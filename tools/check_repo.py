@@ -5,7 +5,8 @@ python3 tools/check_repo.py --update   lower the numbers in size-budget.json / d
 python3 tools/check_repo.py --init     create size-budget.json from today's oversized files (once)
 
 size-budget.json: {"files": {"<path>": {"lines": n, "bytes": n, "maxLine": n}}, "ignore": [{"glob": "data/*.csv",
-"reason": "why this is not hand-written code"}]}. Only the numbers over the limits are recorded.
+"reason": "why this is not hand-written code"}]}. Only the numbers over the limits are recorded. A file changed
+vs HEAD or new, not in the budget, with 270-300 lines gets a "near limit" warning (exit code unchanged).
 
 TOC check: for every addon folder X/X.toc, each file the TOC lists is there (tracked or new), each .lua/.xml
 in X/ is listed, and all TOCs share one ## Version and one ## Interface.
@@ -36,6 +37,7 @@ import glossary  # noqa: E402
 BUDGET = "size-budget.json"
 LIMITS = {"lines": 300, "bytes": 25000, "maxLine": 400}
 WHAT = {"lines": "lines", "bytes": "bytes", "maxLine": "longest line (chars)"}
+NEAR = 270  # 90% of the line limit: a changed or new file from here on gets a warning (not a failure)
 
 # never committed to these public repos, at any folder level
 LEAK_DIRS = {".claude"}
@@ -86,10 +88,15 @@ def is_leak(path):
 
 
 def ignore_globs(budget):
-    globs = []
-    for entry in budget.get("ignore", []):
-        globs.append(entry if isinstance(entry, str) else entry.get("glob", ""))
-    return [g for g in globs if g]
+    return [g for g in (e if isinstance(e, str) else e.get("glob", "") for e in budget.get("ignore", [])) if g]
+
+
+def fresh(root):
+    """Files changed vs HEAD and the untracked ones, or None when there is no HEAD yet (every file counts)."""
+    out = subprocess.run(["git", "diff", "--name-only", "-z", "HEAD"], cwd=root, capture_output=True)
+    if out.returncode != 0:
+        return None
+    return set(out.stdout.decode("utf-8", "surrogateescape").split("\0")) | set(copy_check.untracked(root))
 
 
 def matches(path, glob):
@@ -226,6 +233,10 @@ def check(root, budget):
             problems.append(f"{path}: now under all limits; remove its entry from {BUDGET} (--update does it)")
         elif any(k in LIMITS and m[k] < v for k, v in rec.items()):
             notes.append(f"{path}: shrank; --update locks in the smaller numbers")
+    new = fresh(root)
+    near = sorted(f"near limit: {p} {m['lines']}/{LIMITS['lines']} lines - put new code in a new file" for p, m in
+                  sizes.items() if NEAR <= m["lines"] <= LIMITS["lines"] and p not in files and (new is None or p in new))
+    notes += near[:10] + ([f"near limit: and {len(near) - 10} more"] if len(near) > 10 else [])
     for path in files:
         if path not in sizes:
             problems.append(f"{path}: in {BUDGET} but not a tracked, size-checked file; remove its entry "

@@ -209,6 +209,46 @@ class Guard(unittest.TestCase):
         out = run(self.root)
         self.assertEqual(out.returncode, 0, out.stdout)
 
+    # Near the line limit: a warning while the file can still be split before it fails.
+    def commit(self):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                        "-c", "core.hooksPath=" + os.path.join(self.root, "no-hooks"), "commit", "-qm", "x"],
+                       cwd=self.root, check=True)
+
+    def test_near_limit_warns_but_passes(self):
+        self.write("a.lua", "x\n" * 270)
+        self.write("b.lua", "x\n" * 269)
+        self.write("c.lua", "x\n" * 300, add=False)
+        out = run(self.root)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("near limit: a.lua 270/300 lines - put new code in a new file", out.stdout)
+        self.assertIn("near limit: c.lua 300/300 lines", out.stdout)
+        self.assertNotIn("b.lua", out.stdout)
+
+    def test_near_limit_only_changed_or_new_files(self):
+        self.write("old.lua", "x\n" * 280)
+        self.write("edited.lua", "x\n" * 280)
+        self.commit()
+        self.write("edited.lua", "x\n" * 281, add=False)
+        self.write("new.lua", "x\n" * 290, add=False)
+        out = run(self.root)
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("near limit: edited.lua 281/300", out.stdout)
+        self.assertIn("near limit: new.lua 290/300", out.stdout)
+        self.assertNotIn("old.lua", out.stdout)
+
+    def test_near_limit_skips_budget_and_ignored_files_and_is_short(self):
+        self.budget({"big.lua": {"lines": 400}}, ignore=[{"glob": "data/*", "reason": "made"}])
+        self.write("big.lua", "x\n" * 290)
+        self.write("data/t.lua", "x\n" * 290)
+        for i in range(12):
+            self.write(f"m{i:02}.lua", "x\n" * 275)
+        out = run(self.root)
+        near = [ln for ln in out.stdout.splitlines() if ln.startswith("near limit:")]
+        self.assertEqual(len(near), 11, out.stdout)
+        self.assertEqual(near[-1], "near limit: and 2 more")
+        self.assertFalse(any("big.lua" in ln or "data/t.lua" in ln for ln in near))
+
 
 if __name__ == "__main__":
     unittest.main()
