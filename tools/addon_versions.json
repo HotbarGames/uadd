@@ -1253,7 +1253,7 @@
   },
   "UADD_GearQuestForever": {
    "addon": "GearQuestForever",
-   "version": "1.4.1",
+   "version": "1.4.2",
    "interface": "16001",
    "files": [
     "Catalog.lua",
@@ -1302,11 +1302,11 @@
     "_generated/ScoringWeights.generated.lua",
     "_generated/StatWeights.generated.lua"
    ],
-   "count": 539,
+   "count": 541,
    "tags": {
-    "L": 539
+    "L": 541
    },
-   "ids": "5381fd88f97919ff5d5de6beb5debb27ded4a86a"
+   "ids": "78ffa63181af41008fb87b080ea626a504fd32eb"
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
@@ -1553,7 +1553,7 @@
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.2.17",
+   "version": "6.3.0",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -1612,7 +1612,9 @@
     "Data/Dungeons/WailingCaverns.lua",
     "Data/Dungeons/ZulFarrak.lua",
     "Data/Enchants.lua",
+    "Data/FavorCrates.lua",
     "Data/FlightPaths.lua",
+    "Data/GatheringGuide.lua",
     "Data/GearWeights.lua",
     "Data/HunterPetSpells.lua",
     "Data/HunterPetTames.lua",
@@ -1650,6 +1652,7 @@
     "DungeonData.lua",
     "DungeonRegistry.lua",
     "ExtraData.lua",
+    "FavorCalc.lua",
     "Flights.lua",
     "Locales/Locale.lua",
     "Locales/deDE.lua",
@@ -1681,6 +1684,8 @@
     "UI/DungeonMap.lua",
     "UI/DungeonPortraits.lua",
     "UI/Dungeons.lua",
+    "UI/FavorCalcUI.lua",
+    "UI/GatherUI.lua",
     "UI/GearMarks.lua",
     "UI/GearPlanner.lua",
     "UI/GearValue.lua",
@@ -1711,11 +1716,11 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 2523,
+   "count": 2653,
    "tags": {
-    "L": 2523
+    "L": 2653
    },
-   "ids": "a21164c8f050210725d4f4faa185cd6d50bfa4ba"
+   "ids": "cc4048eecda5ab74a0c0652a01f9f37c3fe31808"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",
