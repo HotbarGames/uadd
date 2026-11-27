@@ -13,7 +13,8 @@ need our Ukrainian are skipped with a note when none is.
     the same texts and the Broker text stay English. Its own tooltip and its game tooltip lines change,
     the same game tooltip line from other code does not; its chat line changes, an unknown one and
     one from other code do not. No Cyrillic font: no Ukrainian anywhere, English back. The hold key
-    and "/uadd whatstraining off" give the English back, key up and "on" give ours again. Speed and
+    gives the English in our font (records kept); "/uadd whatstraining off", also while held, gives the
+    English in its own fonts with no record left; key up and "on" give ours again. Speed and
     garbage of the miss paths; no half-translated line. The main window made late, on first open
     (WhatsTrainingFloatingFrame, a template title): ours after the next tick, also shown again. Labels made
     from a font object, one switched to another while ours is on (flow_whatstraining_objs.py, --prove).
@@ -24,6 +25,7 @@ import gc
 import os
 import sys
 
+import flow_whatstraining_back
 import halves_mods
 import session
 from flow_whatstraining_texts import MODULE, ROLES, module_there, picks, rows, shipped, templates, title
@@ -163,35 +165,6 @@ def _lines(check, M, p):
     check("the same chat line from other code stays as it is", got == p["chat"], got)
 
 
-def _back(check, M, p, english, on, good):
-    M.nofont(True)
-    n, names = _diff(_snap(M), english)
-    left, _, _ = M.ownTip(lua_str(p["own"]))
-    check("no Cyrillic font: no Ukrainian anywhere, What's Training?'s English",
-          n == 0 and M.anyCyr() == 0 and M.fontCount() == 0 and txt(left or "") == p["own"],
-          (n, names, M.anyCyr(), txt(left or "")))
-    M.nofont(False)
-    n, names = _diff(_snap(M), on)
-    check("Cyrillic font again: our words again", n == 0 and M.fontCount() == good, (n, names))
-    M.key(True)
-    n, names = _diff(_snap(M), english)
-    left, _, _ = M.ownTip(lua_str(p["own"]))
-    check("hold key down: What's Training?'s English, its own font, tooltip lines English",
-          n == 0 and M.fontCount() == 0 and txt(left or "") == p["own"], (n, names, M.fontCount()))
-    M.key(False)
-    n, names = _diff(_snap(M), on)
-    check("hold key up: our words and font again", n == 0 and M.fontCount() == good, (n, names))
-    M.uadd("whatstraining off")
-    n, names = _diff(_snap(M), english)
-    got = txt(M.print(lua_str(p["chat"])))
-    check("/uadd whatstraining off: What's Training?'s English and fonts, chat English",
-          n == 0 and M.fontCount() == 0 and M.fonts()[2] == 0 and got == p["chat"], (n, names, got))
-    M.uadd("whatstraining on")
-    n, names = _diff(_snap(M), on)
-    check("/uadd whatstraining on: our words and fonts again", n == 0 and M.fontCount() == good,
-          (n, names, M.fontCount()))
-
-
 def _late(check, M, p):
     """The main window made on first open, after the module's login scan (Forever's
     WhatsTrainingFloatingFrame: a template title no CreateFontString made)."""
@@ -214,7 +187,7 @@ def game_a(check, facts, p, src, temps):
         english, on, good = _screen(check, M, p)
         facts["words"], facts["fonts"], facts["picked_from"] = int(M.count()), int(M.fontCount()), p["n"]
         _lines(check, M, p)
-        _back(check, M, p, english, on, good)
+        flow_whatstraining_back.back(sys.modules[__name__], check, M, p, english, on, good)
         _late(check, M, p)
         import flow_whatstraining_objs  # labels made from a font object, a pooled row's object switch
         flow_whatstraining_objs.objects(check, M, p)

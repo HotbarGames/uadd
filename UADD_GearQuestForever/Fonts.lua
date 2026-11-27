@@ -8,8 +8,10 @@
 --     object (U.CyrOnLocked, at the size and flags GearQuest just gave it, read back: lesson 2). Its file was set
 --     by hand, and the client keeps such a file over any font object, so when ours does not take the Cyrillic
 --     file goes on by hand (U.CyrOnOwn, lesson 44), and U.FontBack gives GearQuest's file back by path.
---   * Held and off: each such text gets its saved font back (U.FontBack: its object, and the file GearQuest
---     pinned, as GearQuest set it; lesson 18), only while ours is still on it (lesson 23). On again: ours again.
+--   * Off: each such text gets its saved font back (U.FontBack: its object, and the file GearQuest pinned, as
+--     GearQuest set it; lesson 18), only while ours is still on it (lesson 23). On again: ours again. Held: only
+--     the text changes, ours stays and so does the record (U.FontBack leaves it while U.FontsKept; owner,
+--     2026-11-27); a real off while held runs forced (Module.lua Apply).
 --   * GQ:LocaleFontFace (asked by its own font helpers and a few windows) gives our face while ours is in force.
 -- This file sets no font itself: only the core helpers do. Any error leaves GearQuest's own face.
 

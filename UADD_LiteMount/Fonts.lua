@@ -12,8 +12,12 @@
 --     the FontStrings in our font now (docs/LESSONS.md, lesson 2). On false, a text that shows Ukrainian gets its
 --     English back first, then LiteMount's font (lesson 45): a failed fix is never watched by the box guard.
 --   * A Cyrillic font chosen by someone else is left alone.
---   * The English again (the hold key, "/uadd litemount off") puts back what LiteMount had (U.CyrUnfix: its
---     font object, never a file by its path, lesson 18).
+--   * The hold key (owner, 2026-11-27; docs/LESSONS5.md "the hold key keeps our font"): the English shows in our
+--     font and the record stays (U.CyrUnfix leaves both while U.FontsKept). A record goes only once ours is off
+--     the line (LiteMount set its font again while held: that font is its own now).
+--   * Off ("/uadd litemount off", off for errors, UADD off) puts back what LiteMount had, also while held
+--     (U.CyrUnfix inside U.FontsForced: its font object, never a file by its path, lesson 18). So does any give-back
+--     while the module is off, and the "no font took" path.
 
 local _, ns = ...
 local F = {}
@@ -36,10 +40,14 @@ end
 
 local Fix, Fixed
 
-local function OnFont(fs)
-    if guard or not changed[fs] or not ns.WordsWanted() then return end
-    Fixed(fs, true)
-end
+-- LiteMount (or the game) set the font of a line we hold a record for. Wanted: ours on again over it. Held or off,
+-- on an English line: the record goes if ours is off the line now (that font is its own), so a later off never puts
+-- an older font over it (lesson 23); ours still on (a hand-set file over an object): the record stays.
+-- A raw hook on LiteMount's SetFont: under Lc.Guard (pcall, reported and counted, lesson 19), never thrown into it.
+local OnFont = ns.Locale.Guard(function(fs)
+    if guard or not changed[fs] then return end
+    if ns.WordsWanted() then Fixed(fs, true) elseif not Cyrillic(fs) then F.Back(fs) end
+end)
 
 -- Our font on fs while it shows Ukrainian. True when it can draw it now (or there is nothing to fix); false: no
 -- Cyrillic font took, and its own font is back.
@@ -65,17 +73,22 @@ Fix = function(fs, byAddon)
 end
 F.Fix = Fix
 
--- One FontString's font back (the hold key, or a text that is English again; the caller put the English on).
-function F.Back(fs)
+-- One FontString's font back (a text that is English again; the caller put the English on). While the key is held
+-- U.CyrUnfix leaves our font and the record (U.FontsKept). `force`, or the module off (work after the off: a hook,
+-- a show): its own font back also while held (U.FontsForced).
+function F.Back(fs, force)
     if not changed[fs] then return end
     guard = true
-    pcall(UADD.CyrUnfix, fs, changed)
+    local okOn, on = pcall(ns.On)
+    if force or not (okOn and on) then pcall(UADD.FontsForced, UADD.CyrUnfix, fs, changed)
+    else pcall(UADD.CyrUnfix, fs, changed) end
     guard = false
 end
 
 -- Fix, and when no Cyrillic font took (or it threw) on a text that shows Ukrainian: its English back first, as
 -- LiteMount's own setter puts it (a Falling or counts line: Rows.English; the rest: Screen.English, as the walk
--- sets it), then its font (F.Back). A text whose English we do not know keeps ours (U.FontBack: no box).
+-- sets it), then its font (F.Back, forced: also while held). A text whose English we do not know keeps ours
+-- (U.FontBack: no box).
 Fixed = function(fs, byAddon)
     local ok, took = UADD.SafeCall(Fix, fs, byAddon)
     if ok and took then return true end
@@ -84,7 +97,7 @@ Fixed = function(fs, byAddon)
             local put = type(m) == "table" and m.English
             if type(put) == "function" and select(2, pcall(put, fs)) == true then break end
         end
-        F.Back(fs)
+        F.Back(fs, true)
     end
     return false
 end
@@ -116,10 +129,16 @@ function F.HookButton(b)
     if b.SetText then hooksecurefunc(b, "SetText", OnButton) end
 end
 
-function F.Restore()
+-- The FontStrings we hold a record for now (for Restore and the checks).
+function F.Records()
     local list = {}
     for fs in pairs(changed) do list[#list + 1] = fs end
-    for _, fs in ipairs(list) do F.Back(fs) end
+    return list
+end
+
+-- Off: every font back, also while held (End runs inside U.FontsForced from the module's Command).
+function F.Restore()
+    for _, fs in ipairs(F.Records()) do F.Back(fs, true) end
 end
 
 -- For the status line and the checks: how many FontStrings carry our font file now (read back).

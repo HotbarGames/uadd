@@ -8,7 +8,8 @@ again later: a name in another alphabet and back, a language switch. Two strings
 
   * on, then its fitter reads the font back at a new size: our Cyrillic font at that size; its kept file is
     never ours;
-  * hold key: its English in its own file at its latest size; released: ours again at that size;
+  * hold key (owner, 2026-11-27): its English in our font at its latest size, its kept file its own; a read-back
+    while held, released: ours again at that size;
   * a read-back again, then off: its English in its own file at its latest size;
   * after off, a name in another alphabet and back, and a language switch's SetFont of its kept file: its own
     file (never ours with its English); Cyrillic is never in a Latin file at any step.
@@ -29,8 +30,10 @@ MUTANTS = {
     # its SetFont while ours is on is no longer kept: the raw line goes back to its old size
     "readback_size": ("Screen.lua",
                       "    if fonted[fs] then U.SafeCall(K.Asked, fs, fonted[fs], path, size, flags) end\n",
-                      "", STEP + "hold key"),
-    # the font goes back by the game's setter only (as before): the raw line's own kept file stays ours
+                      "", STEP + "off after another read-back"),
+    # the hold key gives its own font back (the old way): held, the English is not in ours
+    "holdback": ("Screen.lua", "    elseif fonted[fs] and not U.FontsKept(fs) then",
+                 "    elseif fonted[fs] then", STEP + "hold key"),    # the font goes back by the game's setter only (as before): the raw line's own kept file stays ours
     "readback_kept": ("Kept.lua", '    local set = rawget(fs, "SetFont")\n', "    local set = nil\n",
                       STEP + "after off"),
 }
@@ -86,8 +89,16 @@ def steps(check, F, src, cut=None):
           loc[4] and loc[2] == 10 and loc[3] == own and raw[4] and raw[2] == 9, (loc, raw))
     M.key(True)
     loc, raw = look("hold")
-    check(STEP + "hold key: its English in its own file at its latest size",
-          loc == (loc_en, own, 10, own, False) and raw == (raw_en, own, 9, "", False), (loc, raw))
+    check(STEP + "hold key: its English in our font at its latest size, its kept file its own",
+          loc[0] == loc_en and loc[4] and loc[2] == 10 and loc[3] == own
+          and raw[0] == raw_en and raw[4] and raw[2] == 9 and raw[3] == "", (loc, raw))
+    R.readBack("loc", 11)               # its fitter while held: kept for the release
+    M.key(False)
+    loc, raw = look("release after a read-back while held")
+    check(STEP + "a read-back while held, released: ours at that size",
+          loc[0] == loc_uk and loc[4] and loc[2] == 11 and loc[3] == own, (loc, raw))
+    R.readBack("loc", 10)
+    M.key(True)
     M.key(False)
     loc, raw = look("release")
     check(STEP + "hold key up: ours again at its latest size",

@@ -117,8 +117,10 @@ def diff(a, b):
     return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
 
 
-def fonts(M):
-    bad, n = M.fonts()
+def fonts(M, held=False):
+    """Wrong fonts in Pawn's windows; held: the hold key is down (its English may stay in our font where the
+    record of its own font is kept, docs/LESSONS5.md)."""
+    bad, n = M.fonts(held)
     return [txt(x) for x in bad.values()], int(n)
 
 

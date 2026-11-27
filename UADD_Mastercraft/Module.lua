@@ -44,10 +44,13 @@ local function Begin()
 end
 ns.Begin = Begin
 
+-- Off: also from a language picked in Mastercraft (Language.lua), so its fonts go back while held too.
 local function End()
-    U.SafeCall(ns.Screen.Sync)
-    U.SafeCall(ns.Tooltip.Restore)
-    U.SafeCall(ns.Chat.Restore)
+    U.FontsForced(function()
+        U.SafeCall(ns.Screen.Sync)
+        U.SafeCall(ns.Tooltip.Restore)
+        U.SafeCall(ns.Chat.Restore)
+    end)
 end
 ns.End = End
 

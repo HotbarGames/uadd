@@ -83,6 +83,9 @@ function S.ManualScan() return ex.ScanRequired.ScanRequiredText:GetText() == AL[
 -- The scanner button and its title.
 local button = CreateFrame("Button", "RARESCANNER_BUTTON", UIParent)
 button.Title = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+-- Its navigation arrows (RSRightNavTemplate): a wanted alert is added there just before its messages show.
+button.NextButton = CreateFrame("Frame", nil, button)
+function button.NextButton:AddWanted() end
 button:Hide()
 S.button = button
 

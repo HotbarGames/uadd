@@ -95,6 +95,44 @@ local S = {
     OPT_HIDE_CHAIN_GLOW_TIP = "Завдання, ланцюжок до якого ви пройшли і яке вже можна взяти, сяє золотом у списку завдань. Позначте, щоб прибрати сяйво (напис «Підберіть це» лишається).",
     FOREVER_ONLY_VIEW = "Лише підземелля Forever",
     FOREVER_ONLY_RCLICK = "Правий клік — вимкнути",
+
+    -- 2.1.7: map notes. Names (a dungeon, a ring, a boss) in a text stay as the addon shows them.
+    MAP_WALK_STOP = "Правий клік — зупинити його рух",
+    MAP_WALK_GO = "Правий клік — знову пустити його в рух",
+    MAP_GROUP_SHOW = "Клацніть, щоб показати його босів",
+    MAP_GROUP_HIDE = "Клацніть, щоб сховати їх",
+    MAP_PAD_ELSEWHERE = "%s позначено на карті. Карта показує зону, де ви є: перейдіть на ній до тієї зони, щоб побачити.",
+    ARROW_DIE_LAVA = "Загиньте в лаві біля ланцюга",
+    ARROW_TALK_GHOST = "Поговоріть привидом: %s",
+
+    -- 2.1.7: the PvP page (Systems/PvP*.lua). Texts with a battleground, an NPC, a currency or a rank
+    -- reward name in plain text stay English (the names come from UALL).
+    PVP_TITLE = G"game.pvp",
+    PVP_BATTLEGROUNDS = G"game.battlegrounds",
+    PVP_ICON_TIP = "Поля бою, на які ви можете потрапити на своєму рівні.",
+    OPT_HIDE_PVP = "Сховати ПвП",
+    OPT_HIDE_PVP_TIP = "Ховає значок ПвП на головній сторінці журналу. До 10 рівня він схований; зніміть позначку, щоб показати його раніше. Також можна клацнути значок правою кнопкою й вибрати «Сховати».",
+    OPT_PVP = G"game.pvp",
+    OPT_PVP_SHOW_ALL = "Показувати всі поля бою",
+    OPT_PVP_SHOW_ALL_TIP = "Сторінка ПвП показує всі поля бою, а не лише ті, на які можна потрапити на вашому рівні.",
+    PVP_BACK = "Назад до полів бою",
+    PVP_QUARTERMASTER = "Інтендант: %s",
+    PVP_QUEST_REWARDS = "Нагороди за завдання",
+    PVP_MOUNTS = "Маунти",
+    PVP_SUPPLIES = "Припаси",
+    PVP_QUESTS = G"game.quest",
+    PVP_LEVEL = G"game.level_n",
+    PVP_RANK = "Ранг %d",
+    PVP_RANK_REWARDS = "Нагороди за ранги",
+    PVP_STRIP_SHOW = "Клацніть, щоб показати всі рівні",
+    PVP_STRIP_HIDE = "Клацніть, щоб сховати рівні",
+    PVP_BACK_REWARDS = "Назад до нагород",
+    PVP_CLICK_QUEST = "Клацніть, щоб побачити завдання",
+    PVP_SEARCH_BG = "Поле бою",
+    PVP_Q_HERO = "Поговоріть: %s. Оберіть одну з нагород.",
+    PVP_Q_XP = "%s досвіду",
+    OPT_SHOW_PVP = "Показати ПвП",
+    OPT_SHOW_PVP_TIP = "Показує значок ПвП на головній сторінці журналу. До 10 рівня він не позначений; позначте, щоб побачити значок раніше. Зніміть позначку, щоб сховати значок; також можна клацнути значок правою кнопкою й вибрати «Сховати».",
 }
 if ns then
     local all = ns.uiStrings or {}

@@ -12,9 +12,11 @@ menu here (menu_compositor.lua) lends its rows out the same way; every forbidden
     the rows the menu's font again.
   * menu B: /uadd tomtom off with the menu open, then open it again: still no error, no forbidden use, and
     the rows English in the menu's own font.
+  * menu C: a stricter stand-in that also forbids GetParent and GetFontObject on a row (outside U.SaveFont): open,
+    hold the key (U.FontsKept and U.FontOursOff on a row too), open again, release, off: no read, no error.
 
 `python3 tools/harness/flow_tomtom_menu.py --prove`: A and B each fail with mutant `set` (AceFont.Set hooks and
-calls fs:SetFont on a menu row again, as before lesson 38).
+calls fs:SetFont on a menu row again, as before lesson 38); C with each of `kept`, `before`, `objectok`, `oursoff`.
 """
 import collections
 import os
@@ -62,6 +64,16 @@ end
 function TTMENU.bad(from) return table.concat(C.bad, "; ", (from or 0) + 1) end
 function TTMENU.nbad() return #C.bad end
 function TTMENU.boxes() return table.concat(H.cyrBoxes(5), "; ") end
+function TTMENU.strict(on) C.strict = on or nil end
+-- The core's give-back helpers on an open row, as a module's Back would call them (TomTom's rows reset on close,
+-- so its own Back never gets there while held): neither may read the row.
+function TTMENU.direct()
+    local fs = C.rows()[1]
+    if not fs then return false end
+    pcall(UADD.FontsKept, fs)
+    pcall(UADD.FontOursOff, fs)
+    return true
+end
 function TTMENU.on() return H.ns.UADD_TomTom.On() and not UADD.IsTurnedOff("tomtom") end
 '''
 
@@ -109,6 +121,25 @@ def _run(check, p):
           f"rows {[txt(x.path) if x else None for x in (r[1], r[2])]}, errors {[m[:120] for _, m, _ in errs[:2]]}, "
           f"forbidden {bad_b[:200]}, faults {int(T.faults) - faults}")
     T.close()
+    # C: a stricter client that also forbids reading GetParent and GetFontObject on a row (C.STRICT). The core
+    # reads neither there (U.Locked first): open, hold the key, release, off with the menu open.
+    M.uadd("tomtom on"); M.wait(0.2)
+    before, nbad = len(c.errors()), int(T.nbad())
+    T.strict(True)
+    T.click(); M.wait(0.1)
+    uk_c = T.rows()[1]
+    M.key(True); M.wait(0.2)
+    direct = T.direct()
+    T.close(); T.click(); M.wait(0.1)                  # opened again while held
+    M.key(False); M.wait(0.2)
+    M.uadd("tomtom off"); M.wait(0.2)
+    T.strict(False)
+    T.close()
+    errs, bad_c = c.errors()[before:], txt(T.bad(nbad))
+    check("menu C: no read of GetParent or GetFontObject on a row: open, held, released, off",
+          direct and not bad_c and not errs and uk_c is not None and uk_c.cyr and uk_c.font,
+          f"helpers ran {direct}, forbidden {bad_c[:300]}, errors {[m[:120] for _, m, _ in errs[:2]]}, "
+          f"row {uk_c and txt(uk_c.path)}")
 
 
 def run(check, facts, cuts=None):
@@ -159,7 +190,19 @@ def proofs():
     old = "if not was.own then ok, took = pcall(UADD.CyrOnLocked, fs) end"
     assert text.count(old) == 1, old
     cut = {"UADD/AceFont.lua": text.replace(old, 'ok, took = pcall(fs.SetFont, fs, path, 12, "")')}
-    return [("tt: menu A", cut), ("tt: menu B", cut)]
+    # Mutants `kept`, `before`, `objectok`, `oursoff`: each puts back one read on a menu row before U.Locked
+    # (menu C fails).
+    kept = {"UADD/FontObject.lua": _replace("UADD/FontObject.lua", "if fs == nil or U.Locked(fs) then",
+                                             "if fs == nil then")}
+    before = {"UADD/Font.lua": _replace("UADD/Font.lua", "local before = not U.Locked(fs) and fs.GetFontObject",
+                                        "local before = fs.GetFontObject")}
+    objectok = {"UADD/FontObject.lua": _replace("UADD/FontObject.lua", "fs ~= nil and not U.Locked(fs) and Up(fs)",
+                                                "fs ~= nil and Up(fs)")}
+    oursoff = {"UADD/FontObject.lua": _replace("UADD/FontObject.lua",
+                                               "    if U.Locked(fs) then return end                     -- a menu row",
+                                               "    if false then return end                     -- a menu row")}
+    return [("tt: menu A", cut), ("tt: menu B", cut), ("tt: menu C", kept), ("tt: menu C", before),
+            ("tt: menu C", objectok), ("tt: menu C", oursoff)]
 
 
 if __name__ == "__main__":

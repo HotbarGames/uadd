@@ -1,10 +1,19 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.2.17. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.3.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.221b7ee1"] = "Білд має понад 51 очко."
+T["Code.ae1ff8cb"] = "Вибрано: Ctrl+C копіює посилання."
+T["Code.58892c15"] = "Посилання скопійовано."
+T["Code.0eb254d2"] = "Вставте сюди посилання на свій білд, коли він буде готовий."
+T["Code.bccd2277"] = "Експорт білда"
+T["Code.4db11540"] = "Ctrl+C копіює білд. Вставте його в Імпорт (Дерева талантів), щоб завантажити знову, або поділіться ним."
+T["Code.c59ece30"] = "Імпорт білда"
+T["Code.6ef6e270"] = "Вставте посилання на білд із talentsforever.com або wowforevertalents.com, або рядок білда OneForAll (Ctrl+V)."
+T["Code.f1a738a2"] = "Плануйте таланти для кожного класу. Дивіться, які заклинання вивчати далі."
 T["Code.2bbacde0"] = "Рівень: %d"
 S["Code.2bbacde0"] = "v"
 T["Code.792dbf69"] = "Доступно: %d"
@@ -267,13 +276,3 @@ T["Code.70595bd3"] = "Здригає землю громовою силою, з�
 S["Code.70595bd3"] = "vvv"
 T["Code.53a0d793"] = "Опутує ворога їдкою павутиною, знерухомлюючи його і завдаючи %s шкоди природою протягом %s сек."
 S["Code.53a0d793"] = "vv"
-T["Code.9cb03d4b"] = "Єдина родина з %s."
-S["Code.9cb03d4b"] = "n"
-T["Code.d6919fa3"] = "Біла шкура лева; позначена як істота, що з'являється не завжди."
-T["Code.e45202b7"] = "Рідкісна поява; єдиний чорний лев, якого можна приборкати; швидка атака: %s."
-S["Code.e45202b7"] = "v"
-T["Code.26890447"] = "Рідкісна нічна шабля з плямистою чорною шкурою, що з'являється не завжди."
-T["Code.8e9b0c93"] = "Елітний блакитний шаблезубий кіт."
-T["Code.f71cb30b"] = "Елітний білий лев, що з'являється не завжди."
-T["Code.597db726"] = "Єдиний шаблезубий кіт лавандового кольору, якого можна приборкати."
-T["Code.93063d24"] = "Червоний ящер, якого викликають через завдання (з'являється)."

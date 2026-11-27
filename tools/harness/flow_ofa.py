@@ -11,7 +11,9 @@ labels set by hand at its own size, the search box's hint, a body signed "- Name
 (dots, money in a paragraph, a zone and coordinates): whole Ukrainian or whole English  13 its tooltip lines with a
 head, a name or its OFA mark, a History row, the dungeon tracker: the same, English from other code and off
 14 its kept hidden pages over the walker's 4000 frames, labels with a colon or in one colour, its tab bar laid
-out again for our names (lesson 48).
+out again for our names (lesson 48)  15 its 6.3.0 pages (flow_ofa_gather.lua: Skill-Up Helper, Trainers, Favor
+calculator): glued lines on a kept page shown later and its tooltip lines, whole Ukrainian or whole English; held the
+English in our font, off in its own.
 mutants(check) cuts one fix out of the module in memory (CUT_LUA, as flow_rts_mod.py) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -81,6 +83,14 @@ MUTANTS = {
     "tabhold": ("Screen.lua", 'U.OnOriginal(function() if ns.On() then Queue() end end, "OneForAll tabs")', "local _ = 0", 14),
     "dressed": ("Words.lua", "P.Exact(s) or Dressed(s)", "P.Exact(s)", 14),
     "tabs": ("Screen.lua", "        if uk then TabName(fs) end\n", "", 14),
+    # 6.3.0 pages (step 15): the tooltip heads, and each route of Routed.lua for their glued lines
+    "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (" }',
+                    "}", 15),
+    "cook": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Beasts, Rank, Hint, Coins }", 15),
+    "beasts": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Cook, Rank, Hint, Coins }", 15),
+    "rank": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Hint, Coins }", 15),
+    "hint": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Coins }", 15),
+    "coins": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Hint }", 15),
     # core UADD/Font.lua (lesson 44): a label set by hand gets the Cyrillic file by hand
     "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end',
             "do return false end", 11),
@@ -109,6 +119,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_tips.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pages.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_gather.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.ofa, box
@@ -116,7 +127,7 @@ def game(saved=None, cut=None):
 
 def results(M, n):
     f = M.R.lang if n == 10 else M.R.gear if n == 11 else M.R.joined if n == 12 else M.R.tips if n == 13 \
-        else M.R.pages if n == 14 else M.R[n]
+        else M.R.pages if n == 14 else M.R.gather if n == 15 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -159,7 +170,7 @@ def steps(check):
     real_keys(check, M)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14):
+    for n in (12, 13, 14, 15):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

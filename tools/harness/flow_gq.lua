@@ -125,22 +125,39 @@ function M.snap()
 end
 
 -- A text shows Cyrillic only on a Cyrillic face, and English only on its own (option labels aside: GearQuest asks
--- LocaleFontFace for them); and H.cyrBoxes over the whole screen.
-function M.fonts()
-    local bad = {}
+-- LocaleFontFace for them); and H.cyrBoxes over the whole screen. Held (tag "held" or "hold"; owner, 2026-11-27,
+-- docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font"): a text that showed ours at the last look not
+-- held keeps our face on its English; any other English still on its own.
+local wasOurs = setmetatable({}, { __mode = "k" })
+function M.fonts(tag)
+    local bad, held = {}, tag == "held" or tag == "hold"
+    local now = {}
     for k, fs in pairs(Texts(true)) do
         local t = fs:GetText() or ""
         local c, ours = t:find(CYR) ~= nil, UADD.IsCyrFont((fs:GetFont())) and true or false
+        if c and ours then now[fs] = true end
         if c and not ours then bad[#bad + 1] = k .. " box: " .. t .. " (" .. tostring((fs:GetFont())) .. ")"
-        elseif ours and not c and t ~= "" and not k:find("^W:opt") then
+        elseif held and wasOurs[fs] and not ours and t ~= "" then
+            bad[#bad + 1] = k .. " held, its own font back: " .. t .. " (" .. tostring((fs:GetFont())) .. ")"
+        elseif ours and not c and t ~= "" and not k:find("^W:opt") and not (held and wasOurs[fs]) then
             bad[#bad + 1] = k .. " English on ours: " .. t
         end
+    end
+    if not held then
+        for fs in pairs(wasOurs) do wasOurs[fs] = nil end
+        for fs in pairs(now) do wasOurs[fs] = true end
     end
     local boxes = H.cyrBoxes(200)
     for _, l in pairs(type(boxes) == "table" and boxes or {}) do bad[#bad + 1] = "box " .. tostring(l) end
     return bad
 end
 
+-- Its language list picks `id` (enUS, ukUA), as its own options do: its language step runs again.
+function M.pick(id)
+    local s = (type(GearQuest.db) == "table" and GearQuest.db.settings) or GearQuestForeverDB.settings
+    s.locale = id
+    GearQuest.ApplyLanguageSetting(s)
+end
 function M.feed(code) assert((loadstring or load)(code))() end
 function M.wait(seconds) for _ = 1, math.ceil(seconds / 0.05 - 1e-6) do H.step(0.05) end end
 function M.uadd(msg) return H.call("/uadd " .. msg, SlashCmdList.UADD, msg) end

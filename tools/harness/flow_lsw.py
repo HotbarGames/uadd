@@ -15,6 +15,7 @@ import sys
 
 import flow_lsw_mixed
 import session
+import tiphand
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import glossary  # noqa: E402
@@ -114,6 +115,7 @@ def game_a(check, facts):
     check("tooltip: Cyrillic font", Cyr(M.tipFont(1)), M.tipFont(1))
     M.leave()
     check("tooltip: font back when hidden", txt(M.tipFont(1)) == "Fonts\\FRIZQT__.TTF", M.tipFont(1))
+    tiphand.step(check, c, M, 1, M.hover, M.leave, UK["shift"], EN["shift"])
     # Chat: its say() lines.
     pre = txt(M.prefix())
     M.say(lua_str(EN["nobody"]))
@@ -156,10 +158,5 @@ def run_checks():
     return checks, facts
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py
-    cs, fs = run_checks()
-    for x in cs:
-        print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))
-    print(fs)
-    print(f"{sum(x.ok for x in cs)}/{len(cs)} passed")
-    sys.exit(0 if all(x.ok for x in cs) else 1)
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py [--prove] (tiphand.py)
+    tiphand.main(run_checks, MODULE)

@@ -161,6 +161,16 @@ class Tokens(unittest.TestCase):
                                                                    ("str", "k", 5)])
         self.assertIn(("name", "x", 3), toks)
 
+    def test_line_breaks_read_as_lua_does(self):
+        """Lua reads \\r\\n, \\n\\r and a lone \\r in a long string as one \\n, drops the first break after
+        the opening bracket, and reads a backslash plus a line break in a quoted string as \\n."""
+        def strs(src):
+            return [t[1] for t in luatok.tokens(src) if t[0] == luatok.STR]
+        self.assertEqual(strs("a = [[one\r\ntwo\rthree\n\rfour\nfive]]"), ["one\ntwo\nthree\nfour\nfive"])
+        self.assertEqual(strs("a = [[\r\nfirst\r\nsecond]]"), ["first\nsecond"])
+        self.assertEqual(strs("a = [==[\rx]==]"), ["x"])
+        self.assertEqual(strs('a = "p\\\r\nq" b = "r\\\rs" c = "t\\\nu"'), ["p\nq", "r\ns", "t\nu"])
+
     def test_fast_reader_matches_slow(self):
         """tokens() (a regex for the common tokens) gives exactly what slow_tokens() (the letter-by-letter
         reader) gives, errors too: on every Lua file of the repo and on odd made-up text."""

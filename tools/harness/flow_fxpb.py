@@ -6,9 +6,10 @@ printMsg lines, what it sends, an edit box and a tooltip it reads back). A small
   * Game A (English client): exact texts, templates (%s/%d, nested, a blanked plural slot; times,
     Completed/Rested and glued texts in flow_fxpb_words.py), a Cyrillic font at the same size and
     flags, cheap bar ticks, chat lines, its minimap tooltip only, sent/read-back texts stay English,
-    the hold key, nameless frames (Settings page, drop-down list; not another addon's dialog, nor its What's New page,
+    the hold key (the English in our font, its record kept), nameless frames (Settings page, drop-down list; not another addon's dialog, nor its What's New page,
     which stays English), its StaticPopup, hints and no half-translated line (flow_fxpb_mixed.py), font put back on a
-    text with no words of ours, combat (no search), "/uadd fxpb off" and "on" again; no Lua errors.
+    text with no words of ours, combat (no search), "/uadd fxpb off" and "on" again, off while held (also in combat:
+    its own fonts, no record); no Lua errors.
   * Game B: no ForeverXP Bar (the module stays idle). Run by run.py.
 """
 import collections
@@ -17,8 +18,10 @@ import os
 import sys
 
 import flow_fxpb_mixed
+import flow_fxpb_off
 import flow_fxpb_words
 import session
+import tiphand
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import fxpb_words  # noqa: E402
@@ -29,10 +32,9 @@ from loader import Addon, Client, lua_str, read_text, txt
 HERE = os.path.dirname(os.path.abspath(__file__))
 STAND_IN = Addon("ForeverXPbar", os.path.join(HERE, "foreverxpbar"), session.FLAVOR)
 MODULE = "UADD_ForeverXPBar"
-HELD = 0.4          # the hold key counts after 0.25 s
+HELD, FRIZ = flow_fxpb_off.HELD, flow_fxpb_off.FRIZ    # the hold key counts after 0.25 s
 TICKS = 1000
 TICK_BUDGET_MS = 0.25   # per bar update with the module on, in the harness's Lua
-FRIZ = "Fonts\\FRIZQT__.TTF"
 
 
 def module_there():
@@ -136,6 +138,7 @@ def game_a(check, facts):
     M.hoverOther()
     _eq(check, "tooltip of another frame untouched", M.tipLine(1), "Left-click: settings")
     M.leave()
+    tiphand.step(check, c, M, 2, M.hover, M.leave, S["Left-click: settings"], "Left-click: settings")
     # Windows: options, a tab shown later, the nameless Settings page.
     M.options(True)
     _eq(check, "options window label", M.text("options"), S["Options"])
@@ -177,7 +180,10 @@ def game_a(check, facts):
     _eq(check, "Shift: label English", M.text("lock"), "Lock Bar")
     _eq(check, "Shift: Completed and Rested English", M.text("underRight"), BOTH_EN)
     _eq(check, "Shift: camp countdown English", M.text("camp"), CAMP_EN)
-    check("Shift: original font back", txt(M.font("underLeft")[0]) == "Interface\\AddOns\\ForeverXPbar\\Fonts\\BigNoodleToo.ttf", M.font("underLeft"))
+    # Held: the English stays in our font (its file draws Latin too), the record of its own font kept (the owner,
+    # 2026-11-27, docs/LESSONS5.md "the hold key keeps our font"); off gives its own font back (below).
+    check("Shift: bar text English in our font, its own font's record kept",
+          Cyr(M.font("underLeft")[0]) and M.kept("underLeft") == (True, True), f"{M.font('underLeft')} {M.kept('underLeft')}")
     _eq(check, "Shift: tooltip English", M.tipLine(2), "Left-click: settings")
     _eq(check, "Shift: hidden window not redrawn", M.text("record"), S["ForeverXP Bar - Record"])
     check("Shift: hidden text marked", M.stale("record"), "")
@@ -193,6 +199,8 @@ def game_a(check, facts):
     _eq(check, "Shift up: Completed and Rested Ukrainian again", M.text("underRight"), BOTH_UK)
     _eq(check, "Shift up: camp countdown Ukrainian again", M.text("camp"), CAMP_UK)
     _eq(check, "Shift up: tooltip Ukrainian again", M.tipLine(2), S["Left-click: settings"])
+    check("Shift up: bar text in our font, the record still its own font (lesson 32)",
+          Cyr(M.font("underLeft")[0]) and M.kept("underLeft") == (True, True), f"{M.font('underLeft')} {M.kept('underLeft')}")
     M.leave()
     # Its StaticPopup question: our words, the hold key, hidden.
     REL = "ForeverXP Bar: the minimap icon setting changed.\n\nReload the UI now to apply and save it?"
@@ -207,7 +215,8 @@ def game_a(check, facts):
     M.wait(HELD)
     _eq(check, "Shift: popup English", M.popup("text")[0], REL)
     _eq(check, "Shift: popup button English", M.popup("button1")[0], "Reload UI")
-    check("Shift: popup font back", txt(M.popup("text")[1]) == FRIZ, M.popup("text")[1])
+    check("Shift: popup English in our font, its own font's record kept",
+          Cyr(M.popup("text")[1]) and M.popupKept() == (True, True), f"{M.popup('text')[1]} {M.popupKept()}")
     M.key(False)
     M.wait(0.1)
     _eq(check, "Shift up: popup Ukrainian", M.popup("text")[0], S[REL])
@@ -233,32 +242,7 @@ def game_a(check, facts):
     M.combat(False)
     M.wait(0.1)
     _eq(check, "after combat: Ukrainian", M.text("underLeft"), want(M, 5000, "uk")[1])
-    # Off: exact English and fonts; on again.
-    M.askReload()
-    M.uadd("fxpb off")
-    _eq(check, "off: popup exact English", M.popup("text")[0], REL)
-    check("off: popup font back", txt(M.popup("text")[1]) == FRIZ, M.popup("text")[1])
-    M.popupHide()
-    _eq(check, "off: own justify kept after its font object is back", M.justify("pageDesc"), "LEFT")
-    check("off: font object's font back", txt(M.font("pageDesc")[0]) == FRIZ, M.font("pageDesc"))
-    _eq(check, "off: bar text exact English", M.text("underLeft"), want(M, 5000, "en")[1])
-    _eq(check, "off: label exact English", M.text("lock"), "Lock Bar")
-    _eq(check, "off: Completed and Rested exact English", M.text("underRight"), BOTH_EN)
-    _eq(check, "off: camp countdown exact English", M.text("camp"), CAMP_EN)
-    own = "Interface\\AddOns\\ForeverXPbar\\Fonts\\BigNoodleToo.ttf"
-    check("off: their own font exact", [(txt(p), s, txt(fl)) for p, s, fl in (M.font("underRight"), M.font("camp"))] == [(own, 12, ""), (own, 10, "OUTLINE")], f"{M.font('underRight')} {M.font('camp')}")
-    _eq(check, "off: #476 exact English", M.text("since"), "+3 levels since you started")
-    p, size, flags = M.font("underLeft")
-    check("off: exact font (file, size, flags)", (txt(p), size, txt(flags)) == ("Interface\\AddOns\\ForeverXPbar\\Fonts\\BigNoodleToo.ttf", 14, ""), f"{p} {size} {flags!r}")
-    check("off: no font of ours left", M.fontCount() == 0, M.fontCount())
-    check("off: chat AddMessage put back", M.chatPutBack(), "")
-    M.tick(5001)
-    _eq(check, "off: a tick stays English", M.text("underLeft"), want(M, 5001, "en")[1])
-    M.uadd("fxpb on")
-    M.tick(5002)
-    _eq(check, "on again: tick Ukrainian", M.text("underLeft"), want(M, 5002, "uk")[1])
-    _eq(check, "on again: label Ukrainian", M.text("lock"), S["Lock Bar"])
-    check("on again: guard", not session.cyr_boxes(c), session.cyr_boxes(c)[:3])
+    flow_fxpb_off.checks(check, _eq, c, M, Cyr, want, REL, S)   # off, on again, off while held
     _errors(c, check, "game A")
 
 
@@ -291,10 +275,5 @@ def run_checks():
     return checks, facts
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_fxpb.py
-    cs, fs = run_checks()
-    for x in cs:
-        print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))
-    print(fs)
-    print(f"{sum(x.ok for x in cs)}/{len(cs)} passed")
-    sys.exit(0 if all(x.ok for x in cs) else 1)
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_fxpb.py [--prove] (tiphand.py)
+    tiphand.main(run_checks, MODULE)

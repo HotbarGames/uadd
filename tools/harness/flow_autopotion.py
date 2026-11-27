@@ -127,10 +127,6 @@ def run_checks():
     return checks, facts
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_autopotion.py
-    cs, fs = run_checks()
-    for x in cs:
-        print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))
-    print(fs)
-    print(f"{sum(x.ok for x in cs)}/{len(cs)} passed")
-    sys.exit(0 if all(x.ok for x in cs) else 1)
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_autopotion.py [--prove] (tiphand.py)
+    import tiphand
+    tiphand.main(run_checks, MODULE)

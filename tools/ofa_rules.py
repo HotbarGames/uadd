@@ -93,6 +93,21 @@ SORTS = {
     "Code.6a448f9b": "nff",   # thanks log: the buff, the player, the emote or text the player set (QoL.lua)
     "Code.ebe093f6": "f",     # the emote the player typed in its option (UI/QoL.lua)
     "Code.83d58a18": "v",     # loot value: money (RunHistory.lua)
+    # 6.3.0
+    "Code.0121e60f": "n",     # Flights.lua: the flight point's place (short(f.landAt), "Camp Taurajo")
+    "Code.f6ba9ff6": "n",     # Flights.lua: the next stop's place, in white
+    "Code.6cd97e0c": "v",     # UI/GatherUI.lua: a level range of its guide data (st.lv, "10-20")
+    "Code.867aae40": "vvn",   # UI/GatherUI.lua: skill range, then the Cooking recipe's name in gold
+    "Code.cbdc9046": "nv",    # UI/GatherUI.lua: the smelted item's name (FLT.ItemName / GetItemInfo), a count
+    "Code.8f1d050b": "tv",    # UI/GatherUI.lua: a rank (L[rk[1]], "Artisan"), a skill
+    "Code.2a248dc8": "tvv",   # UI/GatherUI.lua: a rank (L[rk[1]]), a skill, the new cap
+    "Code.7fbd9c1f": "tv",    # UI/GatherUI.lua: a rank (L[_RANKS[k]]), its cap
+    "Code.cfc9bac2": "n",     # UI/GatherUI.lua: the book's item name (FLT.ItemName / GetItemInfo)
+    "Code.b9499dc2": "v",     # UI/GatherUI.lua: the fee, money (QoL.Money)
+    "Code.ab14b56d": "v",     # UI/FavorCalcUI.lua: the scan's age (SecondsToTime, or "%d min")
+    "Code.1510a021": "vvv",   # UI/FavorCalcUI.lua: Favor, total money, money per Favor
+    "Code.a799ff6f": "vn",    # UI/FavorCalcUI.lua: a count, the bundle's item name (iname)
+    "Code.d75bb296": "v",     # UI/FavorCalcUI.lua: the highest price, money
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)

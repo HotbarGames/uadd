@@ -1,13 +1,10 @@
 """Nothing redraws in combat lockdown: the show-original listeners, a popup forgotten, OpenMap's map toggle.
 
-1. UADD/Original.lua runs in a small Lua world. With InCombatLockdown() true, the hold key engaged or let go
-   runs no listener. PLAYER_REGEN_ENABLED runs each listener once with the final state; a state that ends
-   where it started runs none; a listener that throws does not stop the others; a fight's end whose key check
-   throws still runs what waited. With /uadd combat off the key works in a fight, as the player chose.
-2. UADD/Popups.lua: a dialog of ours hidden in combat (OnHide -> Forget) gets no SetText or SetHeight then,
-   and its English back after combat.
-3. UADD_OpenMap/Screen.lua: the World Map shown and hidden in combat, and its tickers, do no Collect; after
-   combat one look runs while the map is still shown.
+1. UADD/Original.lua in a small Lua world. In combat lockdown the hold key runs no listener. PLAYER_REGEN_ENABLED
+   runs each listener once with the final state; a state that ends where it started runs none; a throwing
+   listener does not stop the others, nor does a throwing key check. With /uadd combat off the key works in a fight.
+2. UADD/Popups.lua: a dialog of ours hidden in combat (OnHide -> Forget) gets no SetText/SetHeight, English after.
+3. UADD_OpenMap/Screen.lua: the map and its tickers do no Collect in combat; after it one look runs if shown.
 The mutant tests take each gate out (in memory) and want the check to fail.
 
 python3 -m unittest tools.test_combat_defer
@@ -119,8 +116,8 @@ def original_problems(source):
     if told(L) != ("F", "F", "F"):
         out.append(f"after combat each listener should run once with the final state F: {told(L)}")
 
-    L.execute("RESET() KEY(true) RESET() COMBAT = true FIRE('PLAYER_REGEN_DISABLED')")
-    L.execute("COMBAT = false FIRE('PLAYER_REGEN_ENABLED')")   # key held all fight: ends where it started
+    L.execute("RESET() KEY(true) RESET() COMBAT = true FIRE('PLAYER_REGEN_DISABLED') "
+              "COMBAT = false FIRE('PLAYER_REGEN_ENABLED')")   # key held all fight: ends where it started
     if told(L) != ("", "", ""):
         out.append(f"a fight that ends where it started ran listeners: {told(L)}")
     L.execute("KEY(false) RESET()")
@@ -150,6 +147,9 @@ SETS, HEIGHTS = 0, 0
 ACCEPT = "Accept"
 UADD.Glossary = { Text = function(id) return ({ ["ui.accept"] = "UK_Accept" })[id] end }
 StaticPopupDialogs = { TEST_Q = { button1 = ACCEPT, text = "Sell it?" } }
+local noop, yes = function() end, function() return true end   -- Font.lua helpers: a Cyrillic font always takes
+UADD.FontsForced, UADD.CyrFix, UADD.CyrUnfix, UADD.CyrFollow, UADD.IsCyrFont =
+    function(fn, ...) return fn(...) end, yes, noop, noop, yes
 local function FS()
     local fs = { t = "" }
     function fs.SetText(self, t) SETS = SETS + 1 self.t = t end
@@ -282,9 +282,9 @@ class CombatDefer(unittest.TestCase):
         self.assertEqual(popup_problems(read(POPUPS)), [])
 
     def test_popup_mutant_no_gate(self):
-        src, gate = read(POPUPS), "    if not Locked() then return Show(d, rec, false) end"
+        src, gate = read(POPUPS), "    if not Locked() then return U.FontsForced(Show, d, rec, false) end"
         self.assertIn(gate, src)
-        self.assertNotEqual(popup_problems(src.replace(gate, "    if true then return Show(d, rec, false) end", 1)), [])
+        self.assertNotEqual(popup_problems(src.replace(gate, gate.replace("not Locked()", "true"), 1)), [])
 
     def test_openmap_toggle_in_combat(self):
         self.assertEqual(map_problems(read(SCREEN)), [])

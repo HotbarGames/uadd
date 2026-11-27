@@ -9,7 +9,8 @@ every text at run time from a feed built here from the installed addon (tools/gq
     an unknown item's row whole English. 2 guide: a page with no Ukrainian stays English, one with it ours, the
     bubble fits. 3 the chat line: a known slot ours, the preview ours, an unknown slot and held whole English.
     4 Orders rows: an item ClassicUA has not settled shows English, then ours on the retry. 5 our font on every
-    Cyrillic text and on no other (and no box on screen): on, held, off, on. 6 hold key, off, on (x3): English
+    Cyrillic text and on no other (and no box on screen): on, held (ours stays on the English: owner, 2026-11-27),
+    off, on; off and English picked while held: its own font. 6 hold key, off, on (x3): English
     exactly, ours exactly. 7 a window made late: ours, English held and off. 8 /uadd gq says on.
     9-11 (flow_gq_menu.py) its right-click menu, copy box and notices.
   * Language games: its saved choice ukUA with the Languages addon absent, there and on, there but off.
@@ -202,6 +203,11 @@ def run_checks():
 
 CUTS = {
     "fontback": ("Fonts.lua", "    if face and U.IsCyrFont(face) then pcall(U.FontBack, w, was) end", "", "fonts"),
+    # gives its font back on the hold key too (the old rule): step 5's held look must fail (owner, 2026-11-27)
+    "holdback": ("Fonts.lua", "    if face and U.IsCyrFont(face) then pcall(U.FontBack, w, was) end",
+                 "    if face and U.IsCyrFont(face) then pcall(U.FontsForced, U.FontBack, w, was) end", "fonts"),
+    # a language picked while held keeps our font: step 5's "English picked while held" must fail
+    "langheld": ("Module.lua", "        return U.FontsForced(Steps, false)\n", "        return Steps(false)\n", "fonts"),
     "fresh": ("Fonts.lua", "    if U.IsCyrFont(face) then return end                  -- ours (or a Cyrillic face) "
               "is on: keep what we saved", "", "fonts"),
     "known": ("Fonts.lua", "    for w in pairs(known) do", "    for w in pairs(saved) do", "fonts"),

@@ -36,6 +36,7 @@ function M.uk(t) return NS().Words.Translate(t) end
 function M.upper(t) return NS().Words.Upper(t) end
 function M.count() return NS().Words.Count() end
 function M.fontCount() return NS().Screen.Count() end
+function M.fontKept() return NS().Screen.Fonted() end     -- records of ours with our font on (held: kept)
 function M.hooked() return NS().Screen.Hooked() end
 
 -- A made-up name the halves check puts in a game-name slot: UALL Forever's Ukrainian for it.

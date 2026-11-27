@@ -98,12 +98,17 @@ R.pages = function()
     M.wait(0.2)
     Res(out, "a kept page whose OnShow it set again after our hook: ours when shown", third:GetText() == UK,
         tostring(third:GetText()))
-    -- the hold key and its release: the English, then ours, each time the bar laid out again. Its LayoutTabs read
-    -- ours back and set it by SetFont: the English still gets its own file back, at its latest size (UADD/FontReadBack.lua)
+    -- the hold key and its release: the English, then ours, each time the bar laid out again. Held, ours stays (owner,
+    -- 2026-11-27: the key changes only the text): its LayoutTabs reads ours back and sets it by SetFont down to 10, and
+    -- the record takes that size (UADD/FontReadBack.lua), so an off gives its own file back at its latest size
+    local function Held(fs)
+        local p, s = fs:GetFont()
+        return CyrFont(fs) and s == 10 and read[1] == p and read[2] == 10
+    end
     local before = laid
     M.key(true)
-    Res(out, "hold: the tab's English in its own file at its latest size, the bar laid out again",
-        name:GetText() == EN and laid > before and Own(name), tostring(laid) .. " " .. FontOf(name))
+    Res(out, "hold: the tab's English in our Cyrillic file at its latest size, the bar laid out again",
+        name:GetText() == EN and laid > before and Held(name), tostring(laid) .. " " .. FontOf(name))
     before = laid
     M.key(false)
     Res(out, "release: ours in a Cyrillic font, the bar laid out again", name:GetText() == UK and CyrFont(name)
@@ -117,6 +122,15 @@ R.pages = function()
     Uadd("on")
     ns.Screen.Sync() M.wait(0.2)
     Res(out, "on again: ours", label:GetText() == UK and Cyr(first:GetText()) and CyrFont(name), tostring(label:GetText()))
+    -- off while the key is held: the English and its own file at its latest size (U.FontsForced in the core's toggle)
+    M.key(true)
+    Uadd("off")
+    Res(out, "off while held: the tab's English in its own file at its latest size",
+        name:GetText() == EN and label:GetText() == EN and Own(name), FontOf(name))
+    M.key(false)
+    Res(out, "off, released: still its own file", name:GetText() == EN and Own(name), FontOf(name))
+    Uadd("on")
+    ns.Screen.Sync() M.wait(0.2)
     F.UI, OneForAllDB = oldUI, oldDB
     for _, p in ipairs(kept) do p:Hide() end
     page:Hide() tab:Hide()

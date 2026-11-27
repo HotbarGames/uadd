@@ -35,16 +35,87 @@ watch:SetScript("OnEvent", function(_, _, name)
     end
 end)
 
--- The game's menu calls the harness lacks: the menu's lines are recorded, in order.
+-- The game's shared menu list (DropDownList1), as its UIDropDownMenu draws it: rows reused, all hidden at each
+-- open, a row keeps the font it had. The menu's lines are also recorded, in order (M.menu).
+local ROW = "GameFontHighlightSmallLeft"
+if not rawget(_G, ROW) then CreateFont(ROW):SetFont("Fonts\\FRIZQT__.TTF", 10, "") end
+local drop = CreateFrame("Button", "DropDownList1", UIParent)
+drop:Hide()
+drop.numButtons = 0
 M.menu = {}
-if not rawget(_G, "UIDropDownMenu_AddButton") then
-    function UIDropDownMenu_AddButton(info) M.menu[#M.menu + 1] = info.text end
-end
-if not rawget(_G, "ToggleDropDownMenu") then
-    function ToggleDropDownMenu(level, _, frame)
-        M.menu = {}
-        frame.initialize(frame, level or 1)
+function UIDropDownMenu_AddButton(info)
+    M.menu[#M.menu + 1] = info.text
+    drop.numButtons = drop.numButtons + 1
+    local name = "DropDownList1Button" .. drop.numButtons
+    local b = rawget(_G, name)
+    if not b then
+        b = CreateFrame("Button", name, drop)
+        _G[name .. "NormalText"] = b:CreateFontString(name .. "NormalText", "ARTWORK", ROW)
     end
+    _G[name .. "NormalText"]:SetText(info.text)
+    b:Show()
+end
+function ToggleDropDownMenu(level, _, frame)
+    drop:Hide()
+    drop.numButtons = 0
+    for i = 1, 8 do
+        local b = rawget(_G, "DropDownList1Button" .. i)
+        if b then b:Hide() end
+    end
+    M.menu = {}
+    frame.initialize(frame, level or 1)
+    drop:Show()
+end
+function M.closeMenu() drop:Hide() end
+
+-- The game's settings list (SettingsPanel.CategoryList): a label for each of GatherMate2's pages, drawn again
+-- when the page is renamed (its category's SetName), as the list follows its categories.
+local catList = CreateFrame("Frame", nil, SettingsPanel)
+SettingsPanel.CategoryList = catList
+M.listRows = {}
+local register = Settings.RegisterCanvasLayoutCategory
+Settings.RegisterCanvasLayoutCategory = function(frame, name)
+    local cat, layout = register(frame, name)
+    for _, p in ipairs(GatherMate2StandInKeys.pages) do
+        if p[2] == name and type(cat) == "table" then
+            local fs = catList:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            fs:SetText(name)
+            M.listRows[#M.listRows + 1] = fs
+            function cat:SetName(n)
+                self.name = n
+                fs:SetText(n)
+            end
+            break
+        end
+    end
+    return cat, layout
+end
+
+-- The settings window open, its list shown, and every page of GatherMate2's opened.
+function M.openSettings()
+    SettingsPanel:Show()
+    catList:Show()
+    for app in pairs(S().cats) do S().OpenPage(app) end
+    M.wait(0.1)
+end
+
+-- Each drawn label as "text|ours|record|own": ours = our Cyrillic file now, record = a font of its own kept to
+-- put back, own = its own font object's file (not ours). Kinds: list (the settings list), page, menu (shown rows).
+local function State(fs, own)
+    local path = fs:GetFont()
+    local ours = UADD.IsCyrFont(path) and true or false
+    local rec = UADD.AceFont.Original(fs) ~= nil
+    return table.concat({ fs:GetText() or "", ours and "1" or "0", rec and "1" or "0",
+        (not ours and path == (own:GetFont())) and "1" or "0", fs:IsVisible() and "1" or "0" }, "\t")
+end
+function M.labels()
+    local out = {}
+    for i, fs in ipairs(M.listRows) do out["list" .. i] = State(fs, GameFontHighlight) end
+    for i, fs in ipairs(S().labels) do out["page" .. i] = State(fs, GameFontHighlight) end
+    for i = 1, drop.numButtons do
+        out["menu" .. i] = State(_G["DropDownList1Button" .. i .. "NormalText"], _G[ROW])
+    end
+    return out
 end
 
 -- Data addons that load (made-up names); any other name goes to the harness as before.
@@ -131,6 +202,7 @@ end
 function M.want(row) return NS().AL[row] end
 function M.count() return NS().Swap.Count() end
 function M.optCount() return NS().Options.Count() end
+function M.fontCount() return NS().Fonts.Count() end   -- texts in our font now (read back)
 
 function M.key(down)
     H.keys.SHIFT = down

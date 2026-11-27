@@ -45,15 +45,20 @@ def run(check, facts):
     on = rows()
     check("names 3+1: then UALL Forever's Ukrainian, in our font", on[0] == UK and N.cyrFont(1), on)
     check("names 2: a name it lacks stays English", on[1] == txt(code[-1]), on)
-    for step, act, want in (("hold key down", lambda: M.key(True), first),
-                            ("hold key up", lambda: M.key(False), on),
-                            ("/uadd scrap off", lambda: M.uadd("scrap off"), first),
-                            ("/uadd scrap on", lambda: M.uadd("scrap on"), on)):
+    # Held: the English in our font (docs/LESSONS5.md); off, also off while held: its own font back.
+    for step, act, want, ours in (("hold key down", lambda: M.key(True), first, True),
+                                  ("hold key up", lambda: M.key(False), on, True),
+                                  ("/uadd scrap off", lambda: M.uadd("scrap off"), first, False),
+                                  ("/uadd scrap on", lambda: M.uadd("scrap on"), on, True),
+                                  ("hold key down again", lambda: M.key(True), first, True),
+                                  ("/uadd scrap off while held", lambda: M.uadd("scrap off"), first, False),
+                                  ("hold key up while off", lambda: M.key(False), first, False),
+                                  ("/uadd scrap on again", lambda: M.uadd("scrap on"), on, True)):
         act()
         c.H.pump(5)
         now, later = rows(False), rows()
         font = N.cyrFont(1)
-        check(f"names 5: {step} (font too)", now == want and later == want and font == (want is on), (now, later, font))
+        check(f"names 5: {step} (font too)", now == want and later == want and font == ours, (now, later, font))
     N.rename(1, "Quix Cloak")
     now = rows()
     check("names 4: a row with another item shows that item's name", now[0] == "Quix Cloak", now)

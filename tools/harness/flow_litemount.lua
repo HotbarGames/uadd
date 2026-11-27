@@ -30,7 +30,7 @@ local CUTS = {
     counts = { "Locale.lua", ', LM_USABLE = { "TOTAL", "COLLECTED" }', "" },
     whole = { "Copies.lua", "            if not pcall(theirs, owner, Stand(DRY, FilterWord)) then broken = true return theirs(owner, root) end\n", "" },
     announce = { "Copies.lua", "        pcall(Labels, list)\n", "" }, uidebug = { "Copies.lua", "                if ok then msg = t end\n", "" },
-}
+}                                -- the hold key's font cuts: flow_litemount_hold.lua
 M.cut, M.wasCut, M.bad = nil, false, nil
 M.tests = {}                     -- key -> a test word, used only where the real data has none
 local runFile = H.runFile

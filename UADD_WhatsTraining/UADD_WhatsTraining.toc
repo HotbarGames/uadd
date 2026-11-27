@@ -15,4 +15,6 @@ data/text03.lua
 data/text04.lua
 Module.lua
 Names.lua
+Own.lua
 Screen.lua
+Counts.lua

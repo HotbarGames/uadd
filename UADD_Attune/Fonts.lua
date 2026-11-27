@@ -59,8 +59,10 @@ Fix = function(fs, byAddon)
 end
 F.Fix = Fix
 
--- One FontString's font back (the hold key, or a text that is English again). While it still shows
--- Cyrillic (Attune drew one of our L words itself) and our words are wanted, the font follows the text.
+-- One FontString's font back (a text that is English again, or off). While it still shows Cyrillic (Attune
+-- drew one of our L words itself) and our words are wanted, the font follows the text. While the hold key is held
+-- U.CyrUnfix leaves ours on and keeps the record (U.FontsKept, docs/LESSONS5.md); every off path runs in
+-- U.FontsForced. The record goes only once ours is off the line (lesson 45).
 function F.Back(fs)
     if not changed[fs] then
         if ns.WordsWanted() then Fix(fs) end
@@ -72,8 +74,16 @@ function F.Back(fs)
     guard = false
 end
 
--- Forget one FontString without touching it (its text is someone else's now).
-function F.Drop(fs) changed[fs] = nil end
+-- One FontString that is no longer Attune's (T.Forget): its own font back by its record (the object, U.CyrUnfix),
+-- also while the hold key is held: no one would give it back later (as a cleared game tooltip line, docs/LESSONS5.md).
+-- Never ours on (F.Back would Fix a line that is not Attune's). Its new owner's Cyrillic, shown: ours stays (no box),
+-- the record too, for the off.
+function F.Give(fs)
+    if not changed[fs] then return end
+    guard = true
+    pcall(UADD.FontsForced, UADD.CyrUnfix, fs, changed)
+    guard = false
+end
 
 -- Every font we changed back as Attune left it.
 function F.Restore()

@@ -15,8 +15,10 @@
 -- first, a file by hand only on a label whose font was set by hand; read back: S.Count counts only those
 -- that really have it; no Cyrillic font: the English stays). The size is never made smaller (lesson 5).
 -- When What's Training? sets its font again while ours is on (a pooled row takes another font object),
--- that font is its own now: saved, ours over it. Off, or the hold key: its English first, then its own
--- font back (U.CyrUnfix): the object it had last, and its own file at its latest size.
+-- that font is its own now: saved, ours over it. The hold key: only the text goes English; our font and its
+-- record stay (U.FontsKept, docs/LESSONS5.md "the hold key keeps our font"). Off (also while held: every off
+-- path runs inside U.FontsForced): its English first, then its own font back (U.CyrUnfix): the object it had
+-- last, and its own file at its latest size. A record goes only once ours is off the line.
 
 local _, ns = ...
 local U = UADD
@@ -25,13 +27,12 @@ local S = {}
 ns.Screen = S
 
 local CYR = "[\208-\210]"
-local function Weak() return setmetatable({}, { __mode = "k" }) end
+local Weak = ns.Own.Weak
 local hooked = Weak()     -- fs -> true: our hooks are on it
 local raw = Weak()        -- fs -> the English What's Training? gave it
 local mine = Weak()       -- fs -> true: it shows our Ukrainian
 local kept = Weak()       -- fs -> its own font before ours (U.SaveFont, kept by U.CyrFix)
 local buttons = Weak()    -- button -> true: our SetText hook is on it
-local owned = Weak()      -- frame -> true: it is What's Training?'s
 local walked = Weak()
 local foreign = Weak()    -- frame -> true: looked at once, with a parent, not What's Training?'s (or forbidden):
                           -- its next CreateFontString leaves at once (an OnShow walk still finds a late one)
@@ -42,32 +43,18 @@ local ROOTS = { "WhatsTrainingOverlay", "WhatsTrainingFrame", "WhatsTrainingSett
     "WhatsTrainingTrainerController", "WhatsTrainingTrainAllConfirmation", "WhatsTrainingTrainAllButton",
     "WhatsTrainingFloatingFrame", "WhatsTrainingCraftingPage" }
 
-local function Is(f, kind) return f.IsObjectType and f:IsObjectType(kind) end
-
--- What's Training?'s frame: a name starting "WhatsTraining" on it or above it; never a tooltip, never a
--- forbidden frame. Only a yes is remembered (a frame can get its parent later).
-local function Owned(f)
-    if type(f) ~= "table" then return false end
-    if owned[f] then return true end
-    local p, n = f, 0
-    while type(p) == "table" and n < 15 do
-        if (p.IsForbidden and p:IsForbidden()) or Is(p, "GameTooltip") then return false end
-        local name = p.GetName and p:GetName()
-        if type(name) == "string" and name:find("^WhatsTraining") then
-            owned[f] = true
-            return true
-        end
-        p = p.GetParent and p:GetParent() or nil
-        n = n + 1
-    end
-    return false
-end
+local Is, Owned = ns.Own.Is, ns.Own.Owned     -- Own.lua: which frames are the addon's
 S.Owned = Owned
 
 -- Its own font back (the caller puts the English back first: while ours still shows Cyrillic the core
--- keeps our font and the record, lesson 45).
+-- keeps our font and the record, lesson 45). Held (U.FontsKept): our font and its record stay, only the text
+-- changed; off runs forced (the core's command, off for errors), so it gives the font back also while held.
 local function Restore(fs)
-    if kept[fs] then pcall(U.CyrUnfix, fs, kept) end
+    if not kept[fs] or U.FontsKept(fs) then return end
+    pcall(U.CyrUnfix, fs, kept)
+    -- Its own file is back and only our object's name is left on it (a label set by hand keeps its file over any
+    -- object, so the core still sees ours): ours is off the line, the record goes.
+    if kept[fs] and not U.IsCyrFont((fs:GetFont())) then kept[fs] = nil end
 end
 
 -- UADD's Cyrillic font at the size the font string has, through the core. True only when it really has
@@ -121,9 +108,15 @@ local function OnFormatted(fs) if not busy then U.SafeCall(OnText, fs, fs:GetTex
 
 -- What's Training? changed the font of one that shows ours. Ours still on (the client keeps a file set by
 -- hand over SetFontObject): nothing to do. Ours gone: U.CyrFix saves that font as its own and puts ours
--- over it; no take: the English back, never Cyrillic in a Latin file.
+-- over it; no take: the English back, never Cyrillic in a Latin file. Held (its English in ours, the record kept):
+-- the addon set its own font over ours (a pooled row's new object), so ours is off the line: that font is its own
+-- now and the record goes (off leaves it, the release saves it again), never the old one put back over it.
 local function OnFont(fs)
-    if busy or not mine[fs] or not kept[fs] then return end
+    if busy or not kept[fs] then return end
+    if not mine[fs] then
+        if not U.FontOursOn(fs) then kept[fs] = nil end
+        return
+    end
     busy = true
     local ok, took = pcall(Cyr, fs)             -- never left busy
     busy = false
@@ -131,7 +124,8 @@ local function OnFont(fs)
 end
 
 -- A new font object while our hand-set file stays (U.CyrOnOwn, or set by hand before us: the client keeps a file
--- set by hand over SetFontObject): that object is its own now, so held and off give it back, not the old one.
+-- set by hand over SetFontObject): that object is its own now, so off gives it back, not the old one (also when
+-- set while held: our file stays then, and so does the record).
 local function NewObject(fs)
     local was = kept[fs]
     if busy or not was or not (was.byhand or was.own) or not U.IsCyrFont((fs:GetFont())) then return end
@@ -281,14 +275,4 @@ function S.Sync()
     for fs in pairs(hooked) do U.SafeCall(Apply, fs) end   -- one bad string leaves the others done
 end
 
-function S.Count()
-    local n = 0
-    for fs in pairs(kept) do if mine[fs] and U.IsCyrFont((fs:GetFont())) then n = n + 1 end end
-    return n
-end
-
-function S.Hooked()
-    local n = 0
-    for _ in pairs(hooked) do n = n + 1 end
-    return n
-end
+S.t = { hooked = hooked, kept = kept, mine = mine }     -- Counts.lua (S.Count, S.Kept, S.Hooked) reads these

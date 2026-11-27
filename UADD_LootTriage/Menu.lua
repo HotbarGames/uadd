@@ -8,8 +8,9 @@
 --   * The menu's FontStrings are never hooked. When the menu hides, each font we set goes back
 --     (Screen.Unfont: UADD.FontBack, lesson 18).
 --   * The hold key and off: the English name (row.choices() gives the English then) goes back on each text that
---     still shows ours, before its font. A text our font cannot take, or that has no English, closes the menu:
---     never Ukrainian in a font without its letters.
+--     still shows ours, before its font. Held, our font stays on the English (owner, 2026-11-27); off and a hidden
+--     menu give the game's font back, also while held. A text our font cannot take, or that has no English, closes
+--     the menu: never Ukrainian in a font without its letters.
 --   * Hooks run under UADD.SafeCall (lesson 19). An off for errors runs Restore through the module's off.
 -- Nothing is written into the menu's description or into LootTriage's tables.
 
@@ -37,7 +38,7 @@ function M.CanFont()
         probe = fs
     end
     local ok = ns.Screen.Font(probe)
-    ns.Screen.Unfont(probe)
+    U.FontsForced(ns.Screen.Unfont, probe)       -- a probe, not a text shown: its own font back, also while held
     return ok
 end
 
@@ -90,12 +91,14 @@ local function Show(r, uk)
     return left
 end
 
--- The menu hid (or is no longer ours): every font we set on it back, and forgotten.
+-- The menu hid (or is no longer ours): every font we set on it back, and forgotten. The game's pooled menu, so
+-- also while the hold key is held (U.FontsForced): another menu may show its rows next.
+local function Unfonts(r) for _, p in ipairs(r.list) do ns.Screen.Unfont(p.fs) end end
 local function Forget(menu)
     local r = open[menu]
     if not r then return end
     open[menu] = nil
-    for _, p in ipairs(r.list) do ns.Screen.Unfont(p.fs) end
+    U.FontsForced(Unfonts, r)
 end
 
 local function Close(menu)

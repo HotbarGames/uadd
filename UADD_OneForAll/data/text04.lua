@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.2.17. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.3.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -172,6 +172,13 @@ T["Code.b43bde11"] = "У ваших сумках нічого запропону
 T["Code.fa242829"] = "Предмети завдань, книги, рецепти, інструменти та частини комплектів зберігаються."
 T["Code.b3f6257b"] = "Найдешевший предмет:"
 T["Code.97afb378"] = "Іскри над здобиччю завдань вимкнено. Перезапустіть гру, щоб зміна повністю набула чинності."
+T["Code.8530b194"] = "Зупинка"
+T["Code.c8e4191e"] = "Приземлитися біля наступного майстра польотів на маршруті."
+T["Code.bc71f261"] = "Приземлення біля наступного майстра польотів"
+T["Code.0121e60f"] = "Приземлення: %s"
+S["Code.0121e60f"] = "n"
+T["Code.f6ba9ff6"] = "Далі: %s"
+S["Code.f6ba9ff6"] = "n"
 T["Code.c775d48b"] = "Перетягніть, щоб перемістити."
 T["Code.f5fc475f"] = "Час польоту: приблизно %s"
 S["Code.f5fc475f"] = "v"
@@ -246,10 +253,3 @@ T["Code.944cf9dd"] = "%s більше не викликає сповіщень �
 S["Code.944cf9dd"] = "t"
 T["Code.7c87eb0a"] = "Залишити"
 T["Code.4723fd8e"] = "Залишити цей ранг"
-T["Code.aa8b6a29"] = "Для заклять, які ви навмисно використовуєте в низькому рангу. Про цей ранг більше не повідомлятиметься; Зручності > Закляття показує залишені ранги."
-T["Code.65370a3d"] = "%d {кнопка|кнопки|кнопок}"
-S["Code.65370a3d"] = "v"
-T["Code.65053c74"] = "Закляття кліком"
-T["Code.962d3989"] = "Ранг %s"
-S["Code.962d3989"] = "v"
-T["Code.e16bdc76"] = "Низькі ранги заклять"

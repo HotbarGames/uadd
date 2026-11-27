@@ -6,7 +6,8 @@
 --     back at once. The hooks cannot be removed, so with the module off or another language picked
 --     they do nothing.
 --   * Another language or "/uadd dj off" puts back exactly what the journal had: the font object,
---     the file, the size and the flags.
+--     the file, the size and the flags. While the show-original key is held our font stays, and so does
+--     its record (the owner, 2026-11-27): only the text changes; every off path runs in UADD.FontsForced.
 -- Blizzard's shared font objects are never changed.
 
 local _, ns = ...
@@ -109,12 +110,42 @@ Fix = function(fs, byJournal)
     end
     -- The journal's latest choice, all of it, so F.Restore can put it back exactly.
     changed[fs] = UADD.SaveFont(fs)
+    -- Ours through UADD's Cyrillic font object first (UADD.CyrOnLocked): off gives the journal's object back and
+    -- ours is gone. A file set by hand would stay over that object (the client keeps it), and the journal's
+    -- objects are families with a Cyrillic member, so its Latin file never goes back by path (lesson 18): a later
+    -- Russian text would show boxes. By hand when the journal set its file by hand (`own`: that file stays over
+    -- any object, and goes back by path on off, as the journal set it) or when no object of ours took (the cap):
+    -- then the journal's object first, and off leaves our file, English in a font with Cyrillic.
+    local was = changed[fs]
     guard = true
-    local ok, err = pcall(fs.SetFont, fs, path, size or 12, flags or "")
+    local ok, err, took = true, nil, false
+    if not was.own then
+        ok, took = pcall(UADD.CyrOnLocked, fs)
+        took = ok and took and UADD.IsCyrFont((fs:GetFont()))
+        if not took and was.object and UADD.FontObjectOK(fs, was.object) then
+            pcall(UADD.ObjectOn, fs, was.object)
+        end
+        -- Our object did not take: the journal had set its file by hand (it stays over any object, lesson 44), at
+        -- its object's own size, so the record could not see it (`own`). UADD.CyrOnOwn puts ours on by hand with
+        -- that proof (`byhand`), so off gives the journal's own file back by path. No object of ours (the cap):
+        -- no proof, by hand below as before.
+        if not took then
+            local okO, yes = pcall(UADD.CyrOnOwn, fs, was)
+            took = okO and yes and UADD.IsCyrFont((fs:GetFont()))
+        end
+    end
+    if not took then ok, err = pcall(fs.SetFont, fs, path, size or 12, flags or "") end
     guard = false
-    if not ok then
+    if not ok or not UADD.IsCyrFont((fs:GetFont())) then
+        -- No font took (read back, lesson 2): its own font back, also while the key is held (UADD.FontsForced).
         changed[fs] = nil
-        error(err, 0)
+        if UADD.IsCyrFont((fs:GetFont())) then
+            guard = true
+            pcall(UADD.FontsForced, UADD.FontBack, fs, was)
+            guard = false
+        end
+        if not ok then error(err, 0) end
+        return
     end
     if not hookedFont[fs] then
         hookedFont[fs] = true
@@ -189,7 +220,10 @@ local function ShowsCyr(btn)
     return t ~= nil and t:find("[\208\209\210][\128-\191]") ~= nil
 end
 
+-- Held (UADD.FontsKept, the owner, 2026-11-27): UADD.ButtonBack leaves our copies and its record, so the button
+-- stays ours here too, for a later off (which runs forced).
 local function ButtonsBack()
+    if UADD.FontsKept() then return end
     for b in pairs(mine) do
         if not ShowsCyr(b) then
             mine[b] = nil
@@ -217,19 +251,26 @@ end
 -- The journal's fonts back, exactly as they were before we changed them (the hooks keep `changed`
 -- up to date with each new choice of the journal). Off and another language call it before the journal draws
 -- its English: a text that still shows our Ukrainian keeps ours (UADD.FontBack would too: no boxes) and its
--- record, for one more try after that draw (the look it asks for, Screen.lua). The next call forgets them all.
+-- record, for one more try after that draw (the look it asks for, Screen.lua). The next call forgets the rest.
+-- The hold key keeps our font (the owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again, the hold key"): while
+-- UADD.FontsKept(fs), a text keeps ours and its record. Every off path runs inside UADD.FontsForced, so this
+-- leaves fonts only when nothing turns the module off. A record whose text still has ours after Put stays too
+-- (lesson 45: forget a record only once ours is off the line).
 function F.Restore()
     pcall(ButtonsBack)
     local last, kept = later, false
     for fs, old in pairs(changed) do
         local keep = false
         if UADD.IsCyrFont((fs:GetFont())) then
-            if not last and LineShowsCyr(fs) then
+            if UADD.FontsKept(fs) then
+                keep = true
+            elseif not last and LineShowsCyr(fs) then
                 keep, kept = true, true
             else
                 guard = true
                 pcall(Put, fs, old)
                 guard = false
+                keep = UADD.IsCyrFont((fs:GetFont())) and not UADD.IsCyrFont(old.path)
             end
         end
         if not keep then changed[fs] = nil end

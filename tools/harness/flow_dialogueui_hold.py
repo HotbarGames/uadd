@@ -1,12 +1,14 @@
-"""UADD_DialogueUI, game F: the hold key gives DialogueUI's own font back (lessons 32, 45).
+"""UADD_DialogueUI, game F: the hold key keeps our font, off gives DialogueUI's own back (owner, 2026-11-27;
+docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font").
 
-  * Held: every shown text exactly DialogueUI's English, in its own font object, file, size and flags;
+  * Held: every shown text exactly DialogueUI's English, in our Cyrillic file, each record kept, no boxes;
     let go: our words in a Cyrillic font again.
   * The font size setting changed while held, as the client does it (the DUIFont_* objects change; a
-    FontString that once got a file by hand keeps it): let go, ours at the new size; held again, its
-    own font at the new size; off, exact fonts.
-  * DialogueUI sets another font object on a FontString while held: let go, held again and off give
-    back that object, never the one before it (mutant `stale`).
+    FontString that once got a file by hand keeps it): let go, ours at the new size; held again, ours.
+  * DialogueUI sets another font object on a FontString while held: the record takes it, so held again
+    keeps ours and off gives back that object, never the one before it.
+  * Off after release, off while held, and an off in combat that runs when combat ends while held: every
+    font exactly DialogueUI's (object, file, size, flags).
   * --prove (python3 tools/harness/flow_dialogueui.py --prove): each cut takes one fix out of the
     module in memory and wants this step to fail.
 """
@@ -16,12 +18,13 @@ import os
 from loader import Client, lua_str, read_text
 
 CUTS = {
-    # The hold key leaves our Cyrillic file on DialogueUI's English (the old way).
-    "holdback": ("Texts.lua", "ns.Fonts.Back(fs)", ""),
-    # Let go after a size change while held: a new record of the stale size the hold put back.
-    "heldsize": ("Fonts.lua", "local o = was and was.back", "local o = false and was.back"),
-    # Let go after DialogueUI set another font object while held: the stale record (old object) kept.
-    "stale": ("Fonts.lua", "UADD.SafeFontObject(fs) == o and SamePath((o:GetFont()), p)", "true"),
+    # The hold key gives DialogueUI's own font back (the old way): held, the English not in ours.
+    "holdback": ("Fonts.lua", "if not old or UADD.FontsKept(fs) then return end", "if not old then return end"),
+    # Let go after a size change while held: ours stays at the old size.
+    "heldsize": ("Fonts.lua", "if not op or (osize == size and oflags == (flags or \"\")) then return end",
+                 "do return end"),
+    # DialogueUI sets another font object while held: the record keeps the old one, so off gives that back.
+    "heldobject": ("Fonts.lua", "if o and o ~= was.object then was.object = o end", ""),
 }
 
 
@@ -32,30 +35,60 @@ def hold(F, c, M, check):
     def chk(name, good, detail=""):
         ok[0] = ok[0] and bool(good)
         check(name, good, detail)
+
+    def held(step):
+        F._all_en(c, M, chk, step, fonts="held")
+        _, n = M.fontsHeld()
+        chk(f"{step}: as many records as before the hold", int(n) == n0, f"{n} of {n0}")
+
     F._all_uk(c, M, chk, "hold font: on")
+    _, n0 = M.fontsHeld()
+    n0 = int(n0)
     M.hold(True, F.HELD)
-    F._all_en(c, M, chk, "hold font: Shift held, DialogueUI's own font", fonts="shown")
+    held("hold font: Shift held, the English in ours")
     M.objectsSize(16)
     M.hold(False, F.HELD)
     F._all_uk(c, M, chk, "hold font: size 16 set while held, then let go")
     chk("hold font: let go, ours at the new size", int(M.size("questType") or 0) == 16, M.size("questType"))
     M.hold(True, F.HELD)
-    F._all_en(c, M, chk, "hold font: held again, its own font at size 16", fonts="shown")
+    held("hold font: held again after the size change")
     M.hold(False, F.HELD)
     F._all_uk(c, M, chk, "hold font: let go again")
     # DialogueUI gives a FontString another font object while held (a pooled one reused; same font):
-    # the release takes that object, so held again and off give it back, never the old one.
+    # ours stays on the line, the record takes that object, so off gives it back, never the old one.
     M.hold(True, F.HELD)
     M.reobject("questType", "DUIFont_Quest_Paragraph")
+    held("hold font: another font object set while held")
     M.hold(False, F.HELD)
     F._all_uk(c, M, chk, "hold font: another font object set while held, then let go")
     M.hold(True, F.HELD)
-    F._all_en(c, M, chk, "hold font: held again after a new font object", fonts="shown")
+    held("hold font: held again after a new font object")
     chk("hold font: held again, the font object set while held", M.objectIs("questType", "DUIFont_Quest_Paragraph"))
     M.hold(False, F.HELD)
     M.uadd("dialogueui off")
     M.wait(0.3)
-    F._all_en(c, M, chk, "hold font: off after a size change while held")
+    F._all_en(c, M, chk, "hold font: off after a size change and a new object while held")
+    # Off while held: its own font at once, and still after the release.
+    M.uadd("dialogueui on")
+    M.wait(F.WAIT)
+    F._all_uk(c, M, chk, "hold font: on again")
+    M.hold(True, F.HELD)
+    M.uadd("dialogueui off")
+    M.wait(0.3)
+    F._all_en(c, M, chk, "hold font: off while held")
+    M.hold(False, F.HELD)
+    F._all_en(c, M, chk, "hold font: off while held, let go")
+    # Off in combat waits for its end (Screen.lua); combat ends while held: its own font all the same.
+    M.uadd("dialogueui on")
+    M.wait(F.WAIT)
+    F._all_uk(c, M, chk, "hold font: on once more")
+    M.combat(True)
+    M.uadd("dialogueui off")
+    M.hold(True, F.HELD)
+    M.combat(False)
+    M.wait(0.3)
+    F._all_en(c, M, chk, "hold font: off in combat, combat ends while held")
+    M.hold(False, F.HELD)
     return ok[0]
 
 

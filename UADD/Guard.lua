@@ -95,7 +95,7 @@ local function Line(fs, kind)
     local o = fs.GetFontObject and fs:GetFontObject()
     if type(o) ~= "table" or not o.GetFont or not SamePath((o:GetFont()), p) then return end
     local _, size, flags = fs:GetFont()
-    U.FontBack(fs, { object = o })             -- its object again, colour and the rest kept
+    U.FontsForced(U.FontBack, fs, { object = o })   -- its object again (also while held), colour and the rest kept
     -- A game line gets a Cyrillic font OBJECT first (SetFontObject, like menu rows: right whether or not
     -- the client drops a hand-set file then). Only when that does not take (the client keeps a file set
     -- by hand over SetFontObject, lesson 44) the Cyrillic file goes on by hand at the line's own size (it

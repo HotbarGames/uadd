@@ -15,8 +15,9 @@
 -- Where Mastercraft would shrink a translated text to fit (mcFitTo, its button; or a one-line label that
 -- is cut off), we shrink it the same way, one point at a time, to mcMinSize or 3/4 of its size.
 -- Headings in capitals (ns.SetUpper: mcUpper) are translated from mcUpper and put in Ukrainian capitals.
--- Off, or the hold key: Mastercraft's own text and font again (Restore: its English, or the language it
--- is on now, drawn by its own SetText; a text it changed since is left alone).
+-- Off, or the hold key: Mastercraft's own text again (Restore: its English, or the language it is on now,
+-- drawn by its own SetText; a text it changed since is left alone). Off gives its own font back too; the
+-- hold key keeps ours and its record (the owner, 2026-11-27; U.FontsKept): only the text changes.
 
 local _, ns = ...
 local U = UADD
@@ -60,7 +61,7 @@ local function Font(fs, on)
         fs.mcSetFont(fs, path, size, flags or "")
         local now = fs:GetFont()
         fonted[fs] = U.IsCyrFont(now) and was or nil
-    elseif fonted[fs] then
+    elseif fonted[fs] and not U.FontsKept(fs) then   -- held: ours and its record stay (UADD/FontObject.lua)
         local was = fonted[fs]
         fonted[fs] = nil
         local path, size, flags = K.Back(fs, was)
@@ -260,6 +261,13 @@ end
 function S.Count()
     local n = 0
     for fs in pairs(fonted) do if mine[fs] and U.IsCyrFont((fs:GetFont())) then n = n + 1 end end
+    return n
+end
+
+-- For the checks: font strings with a record of ours that carry our font now (held: they keep it).
+function S.Fonted()
+    local n = 0
+    for fs in pairs(fonted) do if U.IsCyrFont((fs:GetFont())) then n = n + 1 end end
     return n
 end
 

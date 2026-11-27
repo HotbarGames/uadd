@@ -158,7 +158,7 @@ run they found more boxes, in core and in 16 modules:
 
 **Rule.** The font follows the text.
 
-- Cyrillic on screen is always in a font with Cyrillic. Once the text is English, its exact old font goes back.
+- Cyrillic on screen is always in a font with Cyrillic. English after an off: its exact old font (held: ours stays, LESSONS5.md).
 - Never a Latin file pinned by path on a line whose object is a family (game tooltip lines).
 - Forget a saved font only once our font is off the line (`U.CyrFix`, `U.CyrUnfix`, `U.SaveFont`, `U.FontBack`).
 - A check sets English through the same setter the addon uses.

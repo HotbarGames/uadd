@@ -44,7 +44,9 @@ end
 
 -- ── The right-click menu ───────────────────────────────────────────────────────────────────────
 
-local function RowsBack()
+-- The list is the game's shared one: once our menu is gone its rows are the next menu's, so their fonts go back
+-- also while the key is held (U.FontsForced; held alone keeps ours, lesson 32 again).
+local function RowsGone()
     for fs, was in pairs(rows) do
         rows[fs] = nil
         local t = GetText(fs)
@@ -53,6 +55,7 @@ local function RowsBack()
         pcall(U.CyrUnfix, fs, kept)
     end
 end
+local function RowsBack() U.FontsForced(RowsGone) end
 
 local function SyncRows(on)
     local list = rawget(_G, LIST)

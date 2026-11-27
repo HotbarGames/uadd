@@ -11,4 +11,5 @@
 
 # Our Ukrainian only (made by tools/make_sal_text.py build), then the code.
 data/text01.lua
+Lookup.lua
 Module.lua

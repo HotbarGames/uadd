@@ -1,6 +1,5 @@
 -- UADD.Popups: the game's StaticPopup questions of a translated addon in Ukrainian (docs/LESSONS3.md,
--- "Lesson 1 again, in Auctionator's popups"). One helper for every module whose addon has its own
--- StaticPopupDialogs entries.
+-- "Lesson 1 again, in Auctionator's popups"). One helper for every module whose addon has StaticPopupDialogs.
 --   * A module registers its dialogs (by name, or by a name start in any case) and the words of their
 --     buttons: game globals (ACCEPT, CANCEL, ...) and the addon's own L words, each with a glossary id.
 --   * Each button field (button1..4) of those entries holds our word while it still holds the English,
@@ -12,8 +11,7 @@
 --     The dialog grows or shrinks by the text's height change (SetHeight only). In combat only the fields;
 --     a dialog shown then gets its buttons' English back on the hold key and off (Unrecorded). A dialog
 --     forgotten in combat (hidden, another question, off) is not redrawn then: after combat (AfterCombat).
---   * Every hook runs under UADD.Safe(key): 5 errors turn the module off, and Off puts the English back
---     under a plain pcall. The worst case is a dialog left English.
+--   * Hooks run under UADD.Safe(key): 5 errors turn the module off; Off gives the English back (plain pcall).
 local U = UADD
 local P = {}
 U.Popups = P
@@ -114,8 +112,10 @@ local function Show(d, rec, uk)
         local want, other = uk and p.uk or p.en, uk and p.en or p.uk
         if U.Plain(p.fs:GetText()) == other then p.fs:SetText(want) end
         local font = uk and s.fix or s.back
-        if font then pcall(font, p.fs) elseif not uk then U.CyrUnfix(p.fs, fonts)   -- the English first, then its font
-        elseif U.Plain(p.fs:GetText()) == p.uk and not U.CyrFix(p.fs, fonts) then p.fs:SetText(p.en) end   -- no boxes
+        if font then pcall(font, p.fs) elseif not uk then U.CyrUnfix(p.fs, fonts) end   -- the English first, then its font
+        -- No Cyrillic font took (ours or the module's fix): the English, then its font, never boxes (lesson 46 again).
+        if uk and U.Plain(p.fs:GetText()) == p.uk and not (font and U.IsCyrFont((p.fs:GetFont())) or not font and
+            U.CyrFix(p.fs, fonts)) then p.fs:SetText(p.en) if s.back then pcall(U.FontsForced, s.back, p.fs) end end
     end
     local h1, h = rec.text and rec.text:GetHeight(), d.GetHeight and d:GetHeight()
     if h and h0 and h1 and h1 ~= h0 then d:SetHeight(h + h1 - h0) end
@@ -128,7 +128,7 @@ local function Forget(d)
     local rec = open[d]
     if not rec then return end
     open[d] = nil
-    if not Locked() then return Show(d, rec, false) end
+    if not Locked() then return U.FontsForced(Show, d, rec, false) end   -- a shared frame: its font back, also held
     later[d] = rec
     waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
 end
@@ -150,7 +150,7 @@ end
 HookHide = function(d)
     if hookedHide[d] or not d.HookScript then return end
     hookedHide[d] = true
-    d:HookScript("OnHide", function(self) pcall(Forget, self) if bare[self] then pcall(Follow, self, bare[self]) end end)
+    d:HookScript("OnHide", function(self) pcall(Forget, self) if bare[self] then pcall(U.FontsForced, Follow, self, bare[self]) end end)
 end
 
 local function ShowOne(s, which)
@@ -207,7 +207,7 @@ local function AfterCombat(self)
     for d, rec in pairs(later) do
         later[d] = nil
         local again = d:IsShown() and rawget(d, "which") == rec.which and Wanted(rec.spec)
-        if again and not open[d] then pcall(Rescan, rec.spec) elseif not open[d] then pcall(Show, d, rec, false) end
+        if again and not open[d] then pcall(Rescan, rec.spec) elseif not open[d] then pcall(U.FontsForced, Show, d, rec, false) end
     end
 end
 waiter:SetScript("OnEvent", function(self) pcall(AfterCombat, self) end)

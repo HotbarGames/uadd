@@ -72,8 +72,125 @@ local function Recipe(s)                          -- a recipe's item, whole: the
     return nil
 end
 
+-- 6.3.0 Skill-Up Helper (UI/GatherUI.lua), lessons 6 and 31: a grey tail its code glues on, "  |cff9d9d9d(x)|r", x a
+-- whole text of ours ("level 25-27", "about 20", a note).
+local GREYTAIL, COOK, GOLDNAME = "  |cff9d9d9d(", "Cooking ", "|cffffd200"
+local function Tail(s, at)                         -- ours for the tail at `at`, "" for none, nil when not ours
+    if at > #s then return "" end
+    if sub(s, at, at + #GREYTAIL - 1) ~= GREYTAIL or sub(s, -3) ~= ")|r" then return nil end
+    local inner = sub(s, at + #GREYTAIL, -4)
+    local x = W.Atom(inner)
+    if not x then                                  -- "level 25-27": a range Shapes does not take as one value
+        local a, b = find(inner, "%d+%-%d+")
+        if a then x = Slot(inner, a, b, "v", sub(inner, a, b)) end
+    end
+    return x and (GREYTAIL .. x .. ")|r") or nil
+end
+-- "Expert (up to 225)" (a trainer's tooltip): its rank, ours whole, and the cap.
+local function Rank(s)
+    local rank, cap = s:match("^(%u%a+) %(up to (%d+)%)$")
+    local k = "Code." .. U.Hash("%s (up to %d)")
+    local t = ns.OFA[k]
+    if not rank or type(t) ~= "string" or ns.SORT[k] ~= "tv" then return nil end
+    local uk = P.Exact(rank)
+    if not uk then return false end
+    local ok, out = pcall(string.format, t, uk, cap)
+    return ok and out or false
+end
+-- The Skill-Up Helper's rank hints (UI/GatherUI.lua 293, 295): a rank, ours whole (L[rk[1]]), and numbers.
+local HINTS = {
+    { "^Learn (%u%a+) now %(needs skill (%d+)%) %- see Trainers%.$", "Learn %s now (needs skill %d) - see Trainers.", "tv" },
+    { "^Next: (%u%a+) from skill (%d+) raises the cap to (%d+)%.$", "Next: %s from skill %d raises the cap to %d.", "tvv" },
+}
+local function Hint(s)
+    local c = sub(s, 1, 1)
+    if c ~= "L" and c ~= "N" then return nil end
+    for i = 1, #HINTS do
+        local h = HINTS[i]
+        local rank, a, b = s:match(h[1])
+        if rank then
+            local k = "Code." .. U.Hash(h[2])
+            local t = ns.OFA[k]
+            if type(t) ~= "string" or ns.SORT[k] ~= h[3] then return nil end
+            local uk = P.Exact(rank)
+            if not uk then return false end
+            local ok, out = pcall(string.format, t, uk, a, b)
+            return ok and out or false
+        end
+    end
+    return nil
+end
+-- Money runs and numbers in one template of values only ("120 Favor for <money>  ·  <money> per Favor"): each money
+-- run is a %s, each other number a %d; every slot must be `v`, else not this line.
+local COINS = "[%d,%.]+|T[^|]*|t"
+local function Coins(s)
+    if #s > 300 or not find(s, "|T", 1, true) then return nil end
+    local parts, vals, pos = {}, {}, 1
+    while pos <= #s and #vals < 6 do
+        local a, b = find(s, COINS, pos)
+        local d, e = find(s, "%d+", pos)
+        if d and (not a or d < a) and not (a and d == a) then
+            parts[#parts + 1] = sub(s, pos, d - 1) .. "%d"
+            vals[#vals + 1] = sub(s, d, e)
+            pos = e + 1
+        elseif a then
+            while true do
+                local _, e2 = find(s, "^ " .. COINS, b + 1)
+                if not e2 then break end
+                b = e2
+            end
+            parts[#parts + 1] = sub(s, pos, a - 1) .. "%s"
+            vals[#vals + 1] = sub(s, a, b)
+            pos = b + 1
+        else
+            break
+        end
+    end
+    if #vals < 2 then return nil end
+    local k = "Code." .. U.Hash(table.concat(parts) .. sub(s, pos))
+    local t = ns.OFA[k]
+    if type(t) ~= "string" or ns.SORT[k] ~= string.rep("v", #vals) then return nil end
+    local ok, out = pcall(string.format, t, unpack(vals))
+    return ok and U.Plural(out, true) or nil
+end
+-- "Cooking 1-75: |cffffd200<recipe>|r" with maybe a grey tail: the recipe through the Item route, then Spell.
+local function Cook(s)
+    if sub(s, 1, #COOK) ~= COOK then return nil end
+    local lo, hi, e = s:match("^Cooking (%d+)%-(%d+): |cffffd200()")
+    local k = "Code." .. U.Hash(COOK .. "%d-%d: %s")
+    local t = ns.OFA[k]
+    if not e or type(t) ~= "string" or ns.SORT[k] ~= "vvn" then return nil end
+    local r = find(s, "|r", e, true)
+    if not r then return false end
+    local name = sub(s, e, r - 1)
+    P.asked = true                                 -- a game name, as in Zone
+    local uk = name ~= "" and (P.Item(name) or Spell(name))
+    local tail = Tail(s, r + 2)
+    if not uk or uk == name or not tail then return false end
+    local ok, out = pcall(string.format, t, lo, hi, GOLDNAME .. uk .. "|r")
+    return ok and (out .. tail) or false
+end
+-- "Mottled Scytheclaw, Mottled Razormaw  |cff9d9d9d(level 25-27)|r": its beasts (or lockboxes), each asked as an
+-- NPC; one unknown name, or a tail not ours: the whole line English.
+local function Beasts(s)
+    local g = find(s, GREYTAIL, 1, true)
+    local head = g and g < 400 and sub(s, 1, g - 1)
+    if not head or not find(head, "^%u[%a' ,%-]*%a$") then return nil end
+    local out, n, pos = {}, 0, 1
+    while pos <= #head do
+        local c = find(head, ", ", pos, true) or (#head + 1)
+        local uk = Npc(sub(head, pos, c - 1))
+        n = n + 1
+        if not uk or n > 12 then return false end
+        out[n] = uk
+        pos = c + 2
+    end
+    local tail = Tail(s, g)
+    return tail and (table.concat(out, ", ") .. tail) or false
+end
+
 -- Ours, false (its template, a name no source knows: the whole line English), or nil (none of these lines).
-local ROUTED = { Cast, Use, Sold, Level, Recipe }
+local ROUTED = { Cast, Use, Sold, Level, Recipe, Cook, Beasts, Rank, Hint, Coins }
 function W.Routed(s)
     for i = 1, #ROUTED do
         local r = ROUTED[i](s)
@@ -86,7 +203,9 @@ end
 local HEADS = { "Drops from: ", "Target: ", "On your wishlist: ", "Killed after ", "Quests in your log: ",
     "Instances this hour: ", "The game lets you enter ", "Sort by ", "Last scan here: ",
     "Ready again in about ", "Coordinates: ", "Object: ", "Territory: ", "Flight time: ", "Guild: ", "Twinks: ", CAST, USE, SOLD,
-    TAG }
+    TAG,
+    -- 6.3.0 UI/GatherUI.lua tooltips: an item's skill and what to keep, a trainer's ranks ("Expert (up to 225)")
+    "Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (" }
 for i = 1, #RECIPE do HEADS[#HEADS + 1] = RECIPE[i] end
 
 -- "Level <n> <class>": only with a class the glossary knows (the game's "Level 12 Beast" lines are not asked).

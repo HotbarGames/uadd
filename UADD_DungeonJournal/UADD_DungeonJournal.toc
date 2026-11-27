@@ -26,6 +26,7 @@ Map.lua
 Head.lua
 Whole.lua
 Language.lua
+Redraw.lua
 Search.lua
 Popup.lua
 Buttons.lua

@@ -64,6 +64,7 @@ function M.uk(t) return NS().Words.Translate(t) end
 function M.count() return NS().Words.Count() end
 function M.fontCount() return NS().Screen.Count() end
 function M.hooked() return NS().Screen.Hooked() end
+function M.kept() return NS().Screen.Kept() end      -- font records on lines that have ours on (held: kept)
 
 -- A made-up name the halves check puts in a game-name slot: UALL Forever's Ukrainian for it.
 function M.names(en, uk)
@@ -173,7 +174,14 @@ function M.objLabels(text)
     end
     M.wait(0.1)                         -- the C_Timer tick: the queued CreateFontString work
 end
-function M.objSwitch() M.objs.row:SetFontObject(Obj("B")) end
+function M.objSwitch(key) M.objs.row:SetFontObject(Obj(key or "B")) end
+-- Each label: does the module keep a font record for it (held: kept; off: none left).
+function M.objKept()
+    local out = {}
+    for k, fs in pairs(M.objs) do out[k] = NS().Screen.Kept(fs) end
+    return out
+end
+function M.handKept() return NS().Screen.Kept(M.hand) end
 -- Each label: { text, file (lower case), size, file is a Cyrillic one }.
 function M.objState()
     local out = {}

@@ -9,7 +9,10 @@
 --     calls F.Fix again on every text it shows (ours then takes the object's new size and flags),
 --     and the hooks below catch a new SetFont at once (a Cyrillic one from DialogueUI: we let go).
 --   * "/uadd dialogueui off" puts back exactly what DialogueUI had: font object, file, size, flags.
---     So does the hold key, once its English is back (F.Back); the release puts ours on again.
+--   * The hold key keeps our font (the owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again, the hold
+--     key keeps our font"): only the text goes English, our file draws it, and every record stays for a
+--     later off. A font object DialogueUI sets while held goes into the record (ours stays on the line).
+--     Inside U.FontsForced (a repair, UADD/Original.lua TellAgain) F.Back really gives the font back.
 
 local _, ns = ...
 local F = {}
@@ -28,8 +31,19 @@ end
 
 local Fix
 
+-- Held, ours still on the line: a font object DialogueUI set now is its own from here on (the client keeps our
+-- hand-set file over it), so a later off gives that one back, never the one before it.
+local function Held(fs)
+    local was = changed[fs]
+    if not UADD.IsCyrFont((fs:GetFont())) then return end
+    local o = UADD.SafeFontObject(fs)
+    if o and o ~= was.object then was.object = o end
+end
+
 local function OnFont(fs)
-    if guard or not changed[fs] or not ns.WordsWanted() or ns.Screen.WaitCombat() then return end
+    if guard or not changed[fs] then return end
+    if ns.On() and not ns.WordsWanted() then return UADD.SafeCall(Held, fs) end
+    if not ns.WordsWanted() or ns.Screen.WaitCombat() then return end
     UADD.SafeCall(Fix, fs, true)
 end
 
@@ -64,19 +78,10 @@ Fix = function(fs, byDUI)
         if not op or (osize == size and oflags == (flags or "")) then return end
         size, flags = osize, oflags
     else
+        -- Its own font on the line now (first time, its own SetFont, or a forced F.Back): a fresh record.
         local op, osize, oflags = ObjectFont(fs)
-        local was = changed[fs]
-        local o = was and was.back and was.follows and op and was.object
-        if type(o) == "table" and UADD.SafeFontObject(fs) == o and SamePath((o:GetFont()), p) then
-            -- Its own font given back on the hold key (F.Back): it still follows its object, whose size
-            -- may have changed while held (that FontString kept the file and size put back by hand).
-            -- Only while the record still holds: DialogueUI may have set another object or its own file
-            -- while held (OnFont skips it then); then a fresh record below.
-            was.back, size, flags = nil, osize, oflags
-        else
-            changed[fs] = { path = p, size = size, flags = flags, object = UADD.SafeFontObject(fs),
-                follows = SamePath(op, p) and osize == size and oflags == (flags or "") }
-        end
+        changed[fs] = { path = p, size = size, flags = flags, object = UADD.SafeFontObject(fs),
+            follows = SamePath(op, p) and osize == size and oflags == (flags or "") }
     end
     guard = true
     local ok, err = pcall(fs.SetFont, fs, path, size or 12, flags or "")
@@ -108,22 +113,23 @@ local function Put(fs, old)
     fs:SetFont(old.path, old.size or 12, old.flags or "")
 end
 
--- The hold key (Texts.lua, after its English is back): its own font again, its record kept, so the
--- release (Texts.Apply -> F.Fix) puts ours on at DialogueUI's latest size (lessons 32, 45). Never while
--- the text shows Cyrillic (DialogueUI - UALL's): that stays in our file. Never in combat (callers).
+-- The hold key (Texts.lua, after its English is back). Held: ours stays, the record too (U.FontsKept).
+-- Forced (a repair while not held): its own font again, English first (lesson 45); the record stays until
+-- F.Fix finds its own font on the line. Never while the text shows Cyrillic (DialogueUI - UALL's): that
+-- stays in our file. Never in combat (callers).
 function F.Back(fs)
     local old = changed[fs]
-    if not old or old.back then return end
+    if not old or UADD.FontsKept(fs) then return end
     local t = UADD.Plain(fs:GetText())
     if type(t) ~= "string" or t:find("[\208-\211]") or not UADD.IsCyrFont((fs:GetFont())) then return end
     guard = true
     local ok, err = pcall(Put, fs, old)
     guard = false
     if not ok then error(err, 0) end
-    old.back = true
 end
 
--- Every font we changed back as DialogueUI left it.
+-- Every font we changed back as DialogueUI left it (off; also while held). A record is forgotten only
+-- once ours is off the line (lesson 45).
 function F.Restore()
     for fs, old in pairs(changed) do
         if UADD.IsCyrFont((fs:GetFont())) then
@@ -131,7 +137,7 @@ function F.Restore()
             pcall(Put, fs, old)
             guard = false
         end
-        changed[fs] = nil
+        if not UADD.IsCyrFont((fs:GetFont())) then changed[fs] = nil end
     end
 end
 

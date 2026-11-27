@@ -10,7 +10,8 @@
 --     menus: the first level), and GameTooltip lines while the tooltip's owner is inside a Bagnon window
 --     and shows no item.
 --   * Read back: F.Count counts only the FontStrings whose font file really is ours now (lesson 2).
---   * "/uadd bagnon off" and the hold key put back exactly what Bagnon had.
+--   * "/uadd bagnon off" puts back exactly what Bagnon had. While the hold key is held (U.FontsKept) the English
+--     stays in our font and every record stays, for a later off (docs/LESSONS5.md, "the hold key keeps our font").
 
 local _, ns = ...
 local U = UADD

@@ -175,11 +175,13 @@ def checks(check, eq, M, EN, UK, Cyr, c):
     M.menu(True, 3)
     M.wait(0.1)
     _same(check, "before Shift: Ukrainian", _all(M, EN, UK, "uk", "D"))
-    # Hold Shift: English, its own fonts.
+    # Hold Shift: English, still in our font (its file draws Latin too), the record of its own font kept
+    # (the owner, 2026-11-27, docs/LESSONS5.md "the hold key keeps our font").
     M.key(True)
     M.wait(0.4)
     _same(check, "Shift held: English", _all(M, EN, UK, "en", "D"))
-    check("Shift held: button keeps its own font", not Cyr(M.font("swap")[0]), M.font("swap")[0])
+    check("Shift held: button English in our font, its own font's record kept",
+          Cyr(M.font("swap")[0]) and M.kept("swap"), f"{M.font('swap')[0]} kept={M.kept('swap')}")
     M.hover()
     eq(check, "Shift held: tooltip English", M.tipLine(1), EN["shift"])
     check("Shift held: tooltip font", txt(M.tipFont(1)) == FRIZ, M.tipFont(1))
@@ -222,3 +224,25 @@ def checks(check, eq, M, EN, UK, Cyr, c):
     M.hover()
     eq(check, "on again: tooltip Ukrainian", M.tipLine(1), UK["shift"])
     M.leave()
+    # Off while Shift is held: its own fonts back all the same; then off while held in combat (the off waits
+    # for combat's end and runs outside the slash command: U.FontsForced in Screen.lua).
+    for combat in (False, True):
+        what = "off while held" + (" in combat" if combat else "")
+        M.key(True)
+        M.wait(0.4)
+        if combat:
+            M.combat(True)
+        M.uadd("layerswap off")
+        if combat:
+            M.wait(0.2)
+            M.combat(False)
+        M.wait(0.2)
+        _same(check, what + ": exact English", _all(M, EN, UK, "en", "E"))
+        check(what + ": our fonts gone", M.fontCount() == 0, M.fontCount())
+        check(what + ": button its own font", not Cyr(M.font("swap")[0]), M.font("swap")[0])
+        M.key(False)
+        M.wait(0.4)
+        check(what + ", released: button its own font", not Cyr(M.font("swap")[0]), M.font("swap")[0])
+        M.uadd("layerswap on")
+        M.wait(1.2)
+        _same(check, what + ", on again: Ukrainian", _all(M, EN, UK, "uk", "E"))

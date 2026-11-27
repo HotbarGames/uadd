@@ -108,15 +108,16 @@ function U.TipLines(o)
         if hookedTip[tip] then return end
         hookedTip[tip] = true
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
+        -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
         local function Add(self, a, b)
-            if changed[self] then U.SafeCall(Settle, self, "add") end
+            if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
             U.SafeCall(Redo, self, a, b)
         end
         hooksecurefunc(tip, "AddLine", function(self, text) Add(self, text) end)
         hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
         hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
         if tip.HookScript then
-            tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(Settle, self, "clear") end)
+            tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(U.FontsForced, Settle, self, "clear") end)
         end
     end
 

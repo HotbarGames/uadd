@@ -45,6 +45,17 @@ def _font(M, w):
     return None if f is None else (txt(f[0]), f[1], txt(f[2]))
 
 
+def _kept(M, w):
+    """(a record of its own font kept, that record is its own file, not ours): docs/LESSONS5.md, the hold key."""
+    return tuple(M.kept("popup", M.popupOf(w[1]), w[2]) if w[0] == "popup" else M.kept(*w))
+
+
+def _left(M, w):
+    """Off: any record left. Our object under the line's own file set by hand is not ours (core OursOn) and comes
+    off with the record (OursOff), so none may stay (docs/LESSONS5.md "our object under its own file")."""
+    return _kept(M, w)[0]
+
+
 def shown(M):
     return {w: (read(M, w), _font(M, w)) for w in WHERE}
 
@@ -100,23 +111,62 @@ def game_a(check, facts, d):
           ("RAIDS", "World of Warcraft", True, True), (M.si("group"), M.si("expac"), M.si("archived"), M.si("willnotdo")))
     types = [txt(M.typeOf(a, s)) for a, s in (("20", "30"), ("30", "30"), ("30", "115"), ("20", "40"))]
     check("stored step TYPE stays English", types == ["Pick Up", "Kill", "Interact", "Item"], types)
-    # Shift: the exact English; up again: ours.
+    # Shift: the exact English; up again: ours. Held: the English stays in our font with its record kept (the owner, 2026-11-27, docs/LESSONS5.md "the hold
+    # key keeps our font"); off, also while held, gives its own font back.
     want = {k: v[0] for k, v in d["shown"].items()}
+    on = shown(M)
+    recs = {k: _kept(M, k) for k in WHERE}
     M.key(True)
     M.wait(HELD)
-    got = {k: v[0] for k, v in shown(M).items()}
+    held = shown(M)
+    got = {k: v[0] for k, v in held.items()}
     bad = [f"{k}: {got[k]!r} | {want[k]!r}" for k in WHERE if got[k] != want[k]]
     check("Shift held: every text exact English", not bad, bad[:3])
+    ourf = [k for k in WHERE if on[k][1] and Cyr(on[k][1][0])]
+    bad = [f"{k}: {held[k][1]} {_kept(M, k)}" for k in ourf
+           if not (held[k][1] and Cyr(held[k][1][0])) or (recs[k][0] and _kept(M, k)[:2] != (True, True))]
+    check(f"Shift held: English in our font, records kept ({len(ourf)} texts, "
+          f"{sum(1 for k in ourf if recs[k][0])} records)", ourf and any(recs[k][0] for k in ourf) and not bad, bad[:3])
     M.key(False)
     M.wait(0.1)
     ours = shown(M)
     check("Shift up: ours again", ours[("node", "20")][0] == w.uk("Quest", "Warlord's Command")
           and ours[("tree", "RAIDS")][0] == "|cffA0A0A0" + w.t("Raids") + "|r", ours[("node", "20")])
+    # Off while Shift is held, then off while held in combat (the off waits for combat's end and runs outside the
+    # slash command: U.FontsForced in Screen.lua): every text and font exact English, no record left.
+    for combat in (False, True):
+        what = "off while held" + (" in combat" if combat else "")
+        M.key(True)
+        M.wait(HELD)
+        if combat:
+            M.combat(True)
+        M.uadd("attune off")
+        if combat:
+            M.wait(0.1)
+            M.combat(False)
+        M.wait(0.1)
+        got = shown(M)
+        bad = [f"{k}: {got[k]!r} | {d['shown'][k]!r}" for k in WHERE if got[k] != d["shown"][k]]
+        bad += [f"{k}: record kept" for k in WHERE if _left(M, k)]
+        check(what + ": every text and font exact English, no record", not bad and M.fontCount() == 0,
+              (bad[:3], M.fontCount()))
+        M.key(False)
+        M.wait(0.1)
+        got = shown(M)
+        bad = [f"{k}: {got[k]!r} | {d['shown'][k]!r}" for k in WHERE if got[k] != d["shown"][k]]
+        check(what + ", released: still exact English and fonts", not bad and M.fontCount() == 0, (bad[:3], M.fontCount()))
+        M.uadd("attune on")
+        M.wait(0.1)
+        again = shown(M)
+        bad = [f"{k}: {again[k]!r} | {ours[k]!r}" for k in WHERE if again[k] != ours[k]]
+        check(what + ", on again: ours as before", not bad, bad[:3])
     # Off: exact English and fonts, chat unwrapped; on again.
     M.uadd("attune off")
     got = shown(M)
     bad = [f"{k}: {got[k]!r} | {d['shown'][k]!r}" for k in WHERE if got[k] != d["shown"][k]]
     check("off: every text and font exact English", not bad, bad[:3])
+    left = [k for k in WHERE if _left(M, k)]
+    check("off: no record of its font left", not left, left[:3])
     check("off: chat unwrapped, no font of ours left", M.chatPutBack() and not M.chatActive() and M.fontCount() == 0,
           (M.chatPutBack(), M.chatActive(), M.fontCount()))
     M.slash("help")
@@ -238,7 +288,9 @@ def run_checks():
     return checks, facts
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_att.py
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_att.py; --prove: flow_att_prove.py
+    if "--prove" in sys.argv:
+        sys.exit(1 if __import__("flow_att_prove").prove(run_checks) else 0)
     cs, fs = run_checks()
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))

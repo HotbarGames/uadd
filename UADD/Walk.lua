@@ -5,7 +5,7 @@
 --     nothing while off or held unless ours shows on it now. A Button gets SetText hooks too (it draws into its
 --     label without the label's SetText). The fonts of its states are the core's (ButtonFont.lua, lesson 46).
 --   * Each FontString keeps its last English and our answer for it: the same text asks no lookup (lesson 12).
---   * Off and the hold key put the English back only where ours still shows (lesson 23), then the font.
+--   * Off and the hold key put the English back only where ours still shows (lesson 23); off, then the font (held: ours stays).
 --   * Hooks go on only while the module is on (lesson 37): off only gives things back.
 --   * Our font: UADD's Cyrillic font object (U.CyrOnLocked), read back (lesson 2); the label's own font is saved
 --     first (U.SaveFont, never while ours is on: lesson 32) and put back with U.FontBack (lesson 18). A text whose
@@ -91,11 +91,11 @@ function U.Walk(spec)
     end
     local function Unfont(fs)
         if not fonted[fs] then return end
-        fonted[fs] = nil
         fixing = true
         local ok, err = pcall(U.FontBack, fs, saved[fs])
         fixing = false
-        saved[fs] = nil
+        if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end   -- held: kept
+        fonted[fs], saved[fs] = nil, nil
         if not ok then Fault(err) end
     end
 

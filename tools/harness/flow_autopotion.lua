@@ -52,6 +52,8 @@ end
 function M.hash(name) return S().spec[name].hash end
 function M.text(name) return S().texts[name]:GetText() end
 function M.font(name) return S().texts[name]:GetFont() end
+-- The record of its own font before ours is still there (the hold key keeps it, docs/LESSONS5.md).
+function M.kept(name) return NS().Fonts.Original(S().texts[name]) ~= nil end
 function M.shown(name) return S().texts[name]:IsVisible() end
 function M.width(name) return S().texts[name]:GetStringWidth() end
 function M.hooked(name) return NS().Texts.Hooked(S().texts[name]) end

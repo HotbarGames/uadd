@@ -142,37 +142,8 @@ def menu(M, open_=False):
     return [tuple(x.split("\t")) for x in lines(M.menu(open_))]
 
 
-def menu_steps(check, M):
-    """14: the game's pooled menu (not under its window) its dropdown opens; 15: a tooltip with a forbidden owner."""
-    def ours(m):
-        return len(m) >= 3 and all(cyr(t) and f == "1" for t, f, _ in m)
-
-    def english(m):
-        return len(m) >= 3 and all(not cyr(t) and f == "0" and o == "1" for t, f, o in m)
-    m = menu(M, True)
-    check("14 its dropdown's menu: our names in our Cyrillic font", ours(m), m)
-    M.key(True)
-    h = menu(M)
-    M.key(False)
-    r = menu(M)
-    check("14 menu, hold key: English, the game's font object; released: ours", english(h) and ours(r), (h, r))
-    M.uadd("lt off")
-    o = menu(M)
-    o2 = menu(M, True)
-    check("14 menu, off: English with the game's font object back, also opened again", english(o) and english(o2),
-          (o, o2))
-    M.closeMenu()
-    M.uadd("lt on")
-    m = menu(M, True)
-    M.closeMenu()
-    check("14 menu, on again: ours; hidden: none left in our font", ours(m) and int(M.menuCount()) == 0, m)
-    out, reported, faults = M.forbiddenTip(lua_str("Quix plain line"))
-    out = lines(out)
-    check("15 a tooltip with a forbidden owner: no error, no fault", reported == 0 and faults == 0
-          and out == ["Quix plain line"], (out, reported, faults))
-
-
 def steps(check, c, M, E, A, en):
+    import flow_lt_menu
     import flow_lt_news
     on = {k: v for k, v in A.items() if v != E.get(k)}
     check("1 its window ours", sum(1 for k in on if k.startswith("W:")) >= 5 and all(cyr(on[k]) for k in on),
@@ -205,7 +176,7 @@ def steps(check, c, M, E, A, en):
                                                  for i in (1, 2, 3)), [A.get("C:%d" % i) for i in (1, 2, 3)])
     check("9 panel row ours", all(cyr(A[k]) for k in ("P:name", "P:buttonText", "P:tooltip", "R:text", "R:button")),
           {k: A[k] for k in A if k[:2] in ("P:", "R:")})
-    menu_steps(check, M)
+    flow_lt_menu.menu_steps(sys.modules[__name__], check, M)
     dlg = S.dialog.text
     check("10 What's New stays its English (lesson 43)", E["X"] and "\n" in E["X"] and not cyr(E["X"])
           and A["X"] == E["X"], A["X"][:200])

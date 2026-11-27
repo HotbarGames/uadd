@@ -11,7 +11,8 @@
 --     we changed (hooksecurefunc, once per FontString) and the Cyrillic font goes back at once. The
 --     hooks cannot be removed, so with the module off they do nothing.
 --   * "/uadd openmap off" puts back exactly what OpenMap had (UADD.FontBack): the font object, and
---     the file, size and flags it had set by hand.
+--     the file, size and flags it had set by hand. The show-original key keeps ours (only the text
+--     changes, owner 2026-11-27); a record is forgotten only once ours is off the line.
 --   * The game's shared lines (StaticPopup texts and buttons, GameTooltip lines) never get a font by
 --     hand: only UADD's font object (F.Shared), and the saved object back (F.Back). No hooks on them.
 --   * The options window is not done here: its widgets are shared with other addons' windows
@@ -94,20 +95,27 @@ function F.Shared(fs)
 end
 
 -- One FontString back as it was (a StaticPopup's or a tooltip line: shared with other addons),
--- only while ours is still on it (never over a font set since).
+-- only while ours is still on it (never over a font set since). While the show-original key is held
+-- UADD.FontBack leaves ours (owner, 2026-11-27: the key changes only the text; docs/LESSONS5.md
+-- "Lesson 32 again, the hold key keeps our font"), so the record stays until ours is off the line:
+-- a later off, or the dialog let go (inside UADD.FontsForced), still has it to give back.
+local function Gone(fs) return not UADD.IsCyrFont((fs:GetFont())) end
+
 function F.Back(fs)
     local old = changed[fs] or shared[fs]
     if not old then return end
-    if UADD.IsCyrFont((fs:GetFont())) then Back(fs, old) end
-    changed[fs], shared[fs] = nil, nil
+    if not Gone(fs) then Back(fs, old) end
+    if Gone(fs) then changed[fs], shared[fs] = nil, nil end
 end
 
--- Every font we changed back as OpenMap (or the game) left it.
+-- Every font we changed back as OpenMap (or the game) left it (its off runs inside UADD.FontsForced).
 function F.Restore()
     for _, t in ipairs({ changed, shared }) do
-        for fs, old in pairs(t) do
-            if UADD.IsCyrFont((fs:GetFont())) then Back(fs, old) end
-            t[fs] = nil
+        local list = {}
+        for fs in pairs(t) do list[#list + 1] = fs end
+        for _, fs in ipairs(list) do
+            if not Gone(fs) then Back(fs, t[fs]) end
+            if Gone(fs) then t[fs] = nil end
         end
     end
 end

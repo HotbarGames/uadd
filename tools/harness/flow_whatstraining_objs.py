@@ -4,10 +4,13 @@ What's Training?'s own labels are made from a font object (CreateFontString with
 skills list's pooled rows switch object while shown (a header's, then a recipe's). The client keeps a file set by
 hand over SetFontObject (tools/harness/client_facts.py), so a Cyrillic file put on by hand and given back by the
 object alone stays: held and off would show the English in our file, at the size it had before the switch.
-The step wants ours in a Cyrillic file at each label's own size, also after the switch, and, held and off, the
-English in the label's own file at its latest size (M.objLabels, M.objState in flow_whatstraining.lua).
-A label the addon set by hand (ours on by hand) that then takes another object while ours is on: held and off
-give back that object (M.handLabel, mutant `handobj`).
+The step wants ours in a Cyrillic file at each label's own size, also after the switch; held, the English in
+ours at that size with the record kept (the owner, 2026-11-27: the hold key keeps our font, mutant `holdback`);
+off, also while held, the English in the label's own file at its latest size with no record left (M.objLabels,
+M.objState, M.objKept in flow_whatstraining.lua). A pooled row that takes its own object while held (ours off
+it): off while held leaves that object, never the old record's (mutant `heldswitch`).
+A label the addon set by hand (ours on by hand) that then takes another object while ours is on: held, ours on
+it; off gives back that object (M.handLabel, mutant `handobj`).
 
   python3 tools/harness/flow_whatstraining_objs.py --prove   (or flow_whatstraining.py --prove): each mutant
   cuts one part of the fix out of UADD_WhatsTraining/Screen.lua and wants the step to fail.
@@ -44,18 +47,50 @@ def objects(check, M, p):
     ok1 = ours(first, {"plain": 13, "row": 13}) and ours(switched, sizes)
     check("labels from a font object: ours in a Cyrillic file at their own size, also after the row's object "
           "switch (13 to 10)", ok1, (first, switched))
+    def held_ours(s, size):             # held: only the text changes, ours stays at each label's own size
+        return len(s) == 2 and all(s[k][0] == p["label"] and s[k][3] and s[k][2] == size[k] for k in s)
+
+    def kept(want_kept):
+        vals = list(M.objKept().values())
+        return len(vals) == 2 and all(bool(v) == want_kept for v in vals)
+
     M.key(True)
-    held = _objs(M)
+    held, held_kept = _objs(M), kept(True)
     M.key(False)
     back = _objs(M)
     M.uadd("whatstraining off")
-    off = _objs(M)
+    off, off_kept = _objs(M), kept(False)
     M.uadd("whatstraining on")
     again = _objs(M)
-    ok2 = english(held) and english(off) and ours(back, sizes) and ours(again, sizes)
-    check("labels from a font object, held and off: the English in its own file at its latest size; key up and "
-          "on: ours again", ok2, (held, off, back, again))
-    return ok1 and ok2 and hand(check, M, p, want)
+    ok2 = (held_ours(held, sizes) and held_kept and english(off) and off_kept and ours(back, sizes)
+           and ours(again, sizes))
+    check("labels from a font object: held, the English in ours at its own size, records kept; off: the English "
+          "in its own file at its latest size, no record; key up and on: ours again",
+          ok2, (held, held_kept, off, off_kept, back, again))
+    # Off while held; then held, the pooled row takes object A again (ours off it) and off while held: A stays.
+    M.key(True)
+    M.uadd("whatstraining off")
+    off_held, off_held_kept = _objs(M), kept(False)
+    M.key(False)
+    released = _objs(M)
+    M.uadd("whatstraining on")
+    again2 = _objs(M)
+    M.key(True)
+    M.objSwitch("A")
+    M.uadd("whatstraining off")
+    switched_off = _objs(M)
+    M.key(False)
+    M.uadd("whatstraining on")
+    again3 = _objs(M)
+    own_a = {"plain": OBJ_A, "row": OBJ_A}
+    ok3 = (english(off_held) and off_held_kept and english(released) and ours(again2, sizes)
+           and len(switched_off) == 2 and all(switched_off[k][0] == p["label"] and (switched_off[k][1],
+                                                switched_off[k][2]) == own_a[k] for k in switched_off)
+           and ours(again3, {"plain": 13, "row": 13}))
+    check("labels from a font object, off while held: the English in its own file, no record; a row's object set "
+          "while held, then off: that object, not the old one; on: ours again",
+          ok3, (off_held, off_held_kept, released, again2, switched_off, again3))
+    return ok1 and ok2 and ok3 and hand(check, M, p, want)
 
 
 def _hand(M):
@@ -71,30 +106,47 @@ def hand(check, M, p, want):
     M.handSwitch()
     switched = _hand(M)
     M.key(True)
-    held = _hand(M)
+    held, held_kept = _hand(M), bool(M.handKept())
     M.key(False)
     back = _hand(M)
     M.uadd("whatstraining off")
-    off = _hand(M)
+    off, off_kept = _hand(M), bool(M.handKept())
     M.uadd("whatstraining on")
     again = _hand(M)
+    M.key(True)
+    M.uadd("whatstraining off")
+    off_held, off_held_kept = _hand(M), bool(M.handKept())
+    M.key(False)
+    M.uadd("whatstraining on")
+    again2 = _hand(M)
 
     def ours(s):
         return s[0] == want and s[3] and s[2] == OBJ_A[1]
 
+    def held_ours(s):                   # held: the English in our hand-set file at its size, on object B
+        return s[0] == p["label"] and s[3] and s[2] == OBJ_A[1] and s[4]
+
     def english(s):
         return s[0] == p["label"] and (s[1], s[2]) == OBJ_A and s[4]
 
-    ok = ours(first) and ours(switched) and english(held) and ours(back) and english(off) and ours(again)
-    check("a label set by hand, then a font object set while ours is on: held and off, the English in its own "
-          "file and size on that new object; key up and on: ours again", ok, (first, switched, held, back, off, again))
+    ok = (ours(first) and ours(switched) and held_ours(held) and held_kept and ours(back) and english(off)
+          and not off_kept and ours(again) and english(off_held) and not off_held_kept and ours(again2))
+    check("a label set by hand, then a font object set while ours is on: held, the English in ours, record kept; "
+          "off, also while held: the English in its own file and size on that new object, no record; key up and "
+          "on: ours again", ok, (first, switched, held, held_kept, back, off, off_kept, again, off_held,
+                                 off_held_kept, again2))
     return ok
 
 
 # Each cuts one part of the fix out of Screen.lua as it loads.
 CUTS = {
     # going back: the record dropped, nothing put back (English left in our file)
-    "unfix": ("Screen.lua", "    if kept[fs] then pcall(U.CyrUnfix, fs, kept) end\n", "    kept[fs] = nil\n"),
+    "unfix": ("Screen.lua", "    pcall(U.CyrUnfix, fs, kept)\n", "    kept[fs] = nil\n"),
+    # the hold key gives its own font back (the old way): held, the English is not in ours
+    "holdback": ("Screen.lua", "    if not kept[fs] or U.FontsKept(fs) then return end\n",
+                 "    if not kept[fs] then return end\n    pcall(U.FontsForced, U.CyrUnfix, fs, kept)\n"),
+    # held, the addon sets its own object over ours: the stale record stays, off while held puts the old one back
+    "heldswitch": ("Screen.lua", "        if not U.FontOursOn(fs) then kept[fs] = nil end\n", ""),
     # a font object switch while ours is on: no fix again (Cyrillic in the new object's Latin file)
     "refix": ("Screen.lua", "    local ok, took = pcall(Cyr, fs)", "    local ok, took = true, true"),
     # a new font object while our hand-set file stays: the record keeps the old object (held and off give it back)

@@ -12,7 +12,7 @@
 --           break, " - ", ": " or a word in small letters (a glued text or a phrase: the line stays English)
 --        n  a game name (item, zone, NPC), or a list of them with counts: UALL Forever's Ukrainian for
 --           every name, or the whole line stays English
---        t  our text: translated again (empty stays empty);  b  blank (an English plural ending): dropped
+--        t  our text, or a list of them with ", ": translated again (empty stays empty);  b  blank (an English plural ending): dropped
 --        e  a whole text of ours, looked up as it is: never a game name, never a line split in parts
 --      Any slot that holds English we have no Ukrainian for keeps the whole line English (no half lines).
 --   7. a text with a percent after it ("<word> 75%"): the text translated, the percent kept;
@@ -45,26 +45,12 @@ function W.Index() return ix end
 
 -- Splits by plain find, never a pattern with two lazy runs (Split.lua, docs/LESSONS2.md lesson 22).
 local P = ns.Split
-local Strip, Trim = P.Strip, P.Trim
+local Trim = P.Trim
 
--- An English word: a run of Latin letters, but not a short unit right after a number ("5m", "10 sec")
--- nor "x" before one ("x3"). Colour codes, icons and links do not count.
-local function HasLatin(v)
-    if type(v) ~= "string" or not v:find("%a") then return false end
-    v = Strip(v, "|H", "|h", 2):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    v = Strip(v, "|T", "|t", 1)
-    local from = 1
-    while true do
-        local a, b = v:find("%a+", from)
-        if not a then return false end
-        local before, after = v:sub(1, a - 1), v:sub(b + 1, b + 1)
-        local unit = b - a < 3 and before:find("%d%s?$") ~= nil
-        local times = b == a and v:sub(a, a):lower() == "x" and after:find("%d") ~= nil
-        if not unit and not times then return true end
-        from = b + 1
-    end
-end
+-- WordsUtil.lua: HasLatin (an English word in a text) and Upper (Ukrainian capitals for a heading).
+local HasLatin = ns.WordsUtil.HasLatin
 W.HasLatin = HasLatin
+W.Upper = ns.WordsUtil.Upper
 
 -- A game name in a slot: UALL Forever's Ukrainian, with its colour put back; false when there is none.
 -- A list ("2 <item>, <item>", "<zone> or <zone>") is asked name by name: all of them, or false. One name
@@ -129,6 +115,19 @@ local function Name(v, routes, one)
 end
 W.Name = Name
 
+-- A t slot may hold a list of our texts joined with ", " (Mastercraft 2.1.3, Modules.lua: the modules a switch
+-- also turns off): every part ours, else nil and the whole line stays English. At most 20 parts (17 modules).
+local function Texts(v)
+    if not v:find(", ", 1, true) then return nil end
+    local out = {}
+    for part in (v .. ", "):gmatch("(.-), ") do
+        local t = part ~= "" and #out < 20 and Translate(part)
+        if not t then return nil end
+        out[#out + 1] = t
+    end
+    return table.concat(out, ", ")
+end
+
 local function Slot(k, v, rec)
     local sort = rec.sort and rec.sort[k] or "v"
     -- A free slot holds one name: a wide gap, a line break, " - " or ": " in it means a text glued on
@@ -143,7 +142,7 @@ local function Slot(k, v, rec)
     if sort == "n" then return Name(v) end
     if sort == "t" or sort == "e" then
         if v == "" then return v end
-        local t = sort == "e" and ix:Exact(v) or sort == "t" and Translate(v)
+        local t = sort == "e" and ix:Exact(v) or sort == "t" and (Translate(v) or Texts(v))
         return t or not HasLatin(v) and v or false
     end
     if not HasLatin(v) then return v end
@@ -284,17 +283,6 @@ function W.Try(s)
     waited = false
     local uk = Translate(s)
     return uk, waited
-end
-
--- Ukrainian capitals where Mastercraft writes a heading in capitals (its own capitals lack і ї є ґ).
--- Latin letters too, when the text has no colour codes or icons (they must keep their case).
-function W.Upper(s)
-    if type(s) ~= "string" then return s end
-    if not s:find("|", 1, true) then s = s:upper() end
-    s = s:gsub("\208([\176-\191])", function(c) return "\208" .. string.char(c:byte() - 32) end)
-    s = s:gsub("\209([\128-\143])", function(c) return "\208" .. string.char(c:byte() + 32) end)
-    s = s:gsub("\209\148", "\208\132"):gsub("\209\150", "\208\134"):gsub("\209\151", "\208\135")
-    return (s:gsub("\210\145", "\210\144"))
 end
 
 function W.Forget() wipe(cache) size = 0 end

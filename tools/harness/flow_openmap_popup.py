@@ -3,10 +3,10 @@ pins someone shared, delete all pins, the report's second step and ClassicUI For
 
 Each is whole Ukrainian in a font with Ukrainian letters: texts OpenMap took from L as it asked and
 the ones it read as its files loaded (its buttons, the report's text). The shared pins' zones and
-notes stay exactly as they came, on, held and off. The hold key gives OpenMap's English (the font
-stays only on a text that still has Ukrainian letters: a player's note); a hidden dialog gets the
-game's fonts back, so another addon's question in it is as before; "/uadd openmap off" puts the
-English and the fonts back exactly. Called from flow_openmap.in_game; Lua helpers in
+notes stay exactly as they came, on, held and off. The hold key gives OpenMap's English in our font
+(owner, 2026-11-27: only the text changes); a hidden dialog gets the game's fonts back, also while
+the key is held, so another addon's question in it is as before; "/uadd openmap off" puts the
+English and the fonts back exactly, also while the key is held. Called from flow_openmap.in_game; Lua helpers in
 flow_openmap_popup.lua.
 """
 import os
@@ -53,8 +53,8 @@ def run(s, check):
     held, held_cyr = _texts(P, i), txt(P.cyr(i))
     M.key(False)
     M.wait(0.1)
-    check("popup: hold key gives OpenMap's English; the note's font kept, the buttons' back",
-          held == ["Quix shared 2 map pin(s) with you:" + rest, "Add them", "Ignore"] and held_cyr == "100",
+    check("popup: hold key gives OpenMap's English, every part still in our font (owner, 2026-11-27)",
+          held == ["Quix shared 2 map pin(s) with you:" + rest, "Add them", "Ignore"] and held_cyr == "111",
           [held, held_cyr])
     check("popup: hold key released, Ukrainian again", _texts(P, i)[1:] == ["Додати", "Ігнорувати"]
           and txt(P.cyr(i)) == "111", [_texts(P, i), txt(P.cyr(i))])
@@ -62,6 +62,18 @@ def run(s, check):
     P.hide(i)
     check("popup: hidden, its fonts back as the game had them", _fonts(P, i) == game and P.count() == 0,
           [_fonts(P, i), game])
+    # Hidden while the key is held: the game's dialog is let go, so its fonts go back now (U.FontsForced).
+    P.shared("Quix", lua_str(NOTES), 2)
+    i = P.of("OPENMAP_PINS_SHARED")
+    M.key(True)
+    M.wait(HELD)
+    held_cyr = txt(P.cyr(i))
+    P.hide(i)
+    hidden = _fonts(P, i)
+    M.key(False)
+    M.wait(0.1)
+    check("popup: hidden while the key is held, its fonts back as the game had them (ours kept until then)",
+          held_cyr == "111" and hidden == game and P.count() == 0, [held_cyr, hidden, game])
     P.other()
     i = P.of("OTHER_ADDON_QUESTION")
     check("popup: another addon's question in the same dialog: its English and the game's fonts",
@@ -99,5 +111,16 @@ def run(s, check):
     i = P.of("OPENMAP_CLASSICUI_MAP")
     check("popup: /uadd openmap on, Ukrainian again", _texts(P, i)[0].startswith("У ClassicUI Forever")
           and txt(P.cyr(i))[0] == "1", _texts(P, i)[:1])
+    M.key(True)
+    M.wait(HELD)
+    held_cyr = txt(P.cyr(i))[0]
+    s.uadd("openmap off")
+    got, fonts = _texts(P, i), _fonts(P, i)
+    M.key(False)
+    M.wait(0.1)
+    check("popup: /uadd openmap off while the key is held, English and the game's fonts back exactly",
+          held_cyr == "1" and got[0] == key and fonts == game and P.count() == 0, [held_cyr, got[0][:40], fonts, game])
+    s.uadd("openmap on")
+    s.pump(30)
     P.hideAll()
     check("popup: all hidden, nothing kept", P.count() == 0, P.count())

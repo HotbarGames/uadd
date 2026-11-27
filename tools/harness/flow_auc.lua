@@ -111,6 +111,12 @@ end
 function M.text(...) local fs = Find(...) return fs and fs:GetText() end
 function M.font(...) local fs = Find(...) if fs then return fs:GetFont() end end
 function M.shown(...) local fs = Find(...) return fs ~= nil and fs:IsVisible() end
+-- The hold key keeps our font and the record of its own (owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again,
+-- the hold key keeps our font"): is a record kept, and is it its own file (not ours)?
+function M.kept(...)
+    local p = NS().Fonts.Original(Find(...))
+    return p ~= nil, p ~= nil and not UADD.IsCyrFont(p)
+end
 function M.hooked(...) return NS().Texts.Hooked(Find(...)) end
 function M.rowsMade(list) return #S().lists[list].rows end
 

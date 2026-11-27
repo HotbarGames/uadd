@@ -21,16 +21,29 @@ local mine = {}       -- FontString -> the text we put in its place
 local hooked = {}     -- FontString or Button -> true once its SetText is hooked
 local stale = {}      -- FontString -> true: hidden at the last Sync, put right when it shows (T.Flush)
 local guard = false   -- up while we set a text ourselves
-local enWidth = {}    -- FontString -> the width of Auto Potion's text in its own font (for Screen.Refit)
-local ukWidth = {}    -- FontString -> the width of our words in our font, as the box was fitted to them
+local fit = {}        -- FontString -> the label width its box is fitted to now (only boxes we fitted)
+
+local function Width(fs) return fs.GetStringWidth and fs:GetStringWidth() or 0 end
 
 local function Put(fs, text)
-    local w = fs.GetStringWidth and fs:GetStringWidth() or 0
+    local w = Width(fs)
     guard = true
     local ok, err = pcall(fs.SetText, fs, text)
     guard = false
     if not ok then error(err, 0) end
     return w
+end
+
+-- The box around fs fitted to its label as it shows now, text and font (Screen.Refit), from the width it was
+-- fitted to; `from` only the first time (the box as Auto Potion fitted it). Always after the font: while the hold
+-- key is held our font stays under the English (docs/LESSONS5.md), and our file measures it otherwise than Auto
+-- Potion's own, so a box fitted to the English in its own font would cut it, or miss part of its click area.
+local function Fit(fs, from)
+    from = fit[fs] or from
+    if from == nil then return end                 -- a box we never fitted stays as Auto Potion left it
+    local to = Width(fs)
+    ns.Screen.Refit(fs, from, to)
+    fit[fs] = to
 end
 
 -- Missed texts (UADD/Missed.lua): a check box's label is a spell or item name from the game, unless it
@@ -45,12 +58,11 @@ end
 -- back first, its box fitted again when it was fitted to ours, then its font (lesson 45). A failed fix is never
 -- watched by the box guard, so this is the only way back from boxes.
 function T.English(fs)
-    if mine[fs] and U.Plain(fs:GetText()) == mine[fs] then
-        Put(fs, orig[fs])
-        if ukWidth[fs] then U.SafeCall(ns.Screen.Refit, fs, ukWidth[fs], enWidth[fs]) end
-    end
-    mine[fs], ukWidth[fs] = nil, nil
+    local put = mine[fs] and U.Plain(fs:GetText()) == mine[fs]
+    if put then Put(fs, orig[fs]) end
+    mine[fs] = nil
     ns.Fonts.Back(fs)
+    if put then U.SafeCall(Fit, fs) end
 end
 
 -- One FontString as it should be now: our words while they are wanted, Auto Potion's otherwise.
@@ -69,19 +81,17 @@ function T.Apply(fs, quick)
                 return ns.Fonts.Back(fs)
             end
             local w = Put(fs, uk)
-            mine[fs], enWidth[fs] = uk, w
+            mine[fs] = uk
             if not ns.Fonts.Fix(fs) then return T.English(fs) end   -- no Cyrillic font took (lesson 45)
-            ukWidth[fs] = fs:GetStringWidth()
-            return ns.Screen.Refit(fs, w, ukWidth[fs])
+            return Fit(fs, w)
         elseif quick then return end
         if not ns.Fonts.Fix(fs) then T.English(fs) end
     elseif mine[fs] then
-        if orig[fs] ~= now then
-            local w = Put(fs, orig[fs])
-            ns.Screen.Refit(fs, ukWidth[fs] or w, enWidth[fs])
-        end
-        mine[fs], ukWidth[fs] = nil, nil
+        local put = orig[fs] ~= now
+        if put then Put(fs, orig[fs]) end
+        mine[fs] = nil
         ns.Fonts.Back(fs)
+        if put then Fit(fs) end
     end
 end
 
@@ -129,17 +139,18 @@ function T.Flush()
     end
 end
 
--- "/uadd autopotion off": every text back to Auto Potion's, its box fitted again, then forget them.
--- The box is fitted from the width our words had when they were put (ukWidth): by now the font may be
--- Auto Potion's again (Screen.Restore), so measuring now would give another width.
+-- "/uadd autopotion off": every text back to Auto Potion's, then its font (English first, lesson 45), then every
+-- box we fitted fitted again to its label as it shows now. Also a box fitted while the hold key was held, to the
+-- English in our font: off gives its own font back, so the width changes again (docs/LESSONS5.md).
 function T.Restore()
     for fs, t in pairs(mine) do
-        if U.Plain(fs:GetText()) == t then
-            local ok, w = pcall(Put, fs, orig[fs])
-            if ok then U.SafeCall(ns.Screen.Refit, fs, ukWidth[fs] or w, enWidth[fs]) end
-        end
+        if U.Plain(fs:GetText()) == t then pcall(Put, fs, orig[fs]) end
     end
-    wipe(mine) wipe(orig) wipe(stale) wipe(enWidth) wipe(ukWidth)
+    for fs in pairs(fit) do
+        pcall(ns.Fonts.Back, fs)
+        U.SafeCall(Fit, fs)
+    end
+    wipe(mine) wipe(orig) wipe(stale) wipe(fit)
 end
 
 -- For the status line and the checks: how many texts show our words now.

@@ -49,7 +49,7 @@ local function Off(key, why)
     local db = type(UADD_DB) == "table" and type(UADD_DB.modules) == "table" and UADD_DB.modules[key]
     wasOn[key] = type(db) == "table" and db.enabled ~= false
     U.quiet = true
-    pcall(spec.Command, "off")
+    pcall(U.FontsForced, spec.Command, "off")    -- also while the key is held: its fonts back (FontObject.lua)
     U.quiet = false
     local h = Health()
     h.off = type(h.off) == "table" and h.off or {}

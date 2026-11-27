@@ -18,15 +18,12 @@ local CYR = "[\208-\211][\128-\191]"
 
 local T = ns.AL or {}
 ns.AL = T
--- By the hash of the English: site-name headers (as they are), a type kept as it is, headers left English on
--- purpose (the whole popup stays English: the lead, 2026-11-22), and which Code keys are what.
-local SITE = { a7caebbf = true, ["4a342bc2"] = true }
-local ASIS = { ["0b880946"] = true }
+-- By the hash of the English (site names and kept types: Head.lua): headers left English on purpose (the
+-- whole popup stays English: the lead, 2026-11-22), and which Code keys are what.
 local STAY = { ["194c866e"] = true, ["489b05d0"] = true }
 local BUTTON = { ["0cf88a3b"] = true }
 local BIND = { ["95cb26ed"] = true, e49fab7b = true }
 local LABEL = { ["62c3ca66"] = true, ["69fa1a2d"] = true, ["54d63e75"] = true, b0a39822 = true }
-local MAXLEN = 200
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
 local function EnglishClient()
@@ -47,39 +44,8 @@ end
 
 -- ── Words ─────────────────────────────────────────────────────────────────────────────────────
 
-local function Fill(tpl, v)       -- tpl with its one %s filled by v (no pattern: v may hold any sign)
-    local a = tpl:find("%s", 1, true)
-    if not a or type(v) ~= "string" then return nil end
-    return tpl:sub(1, a - 1) .. v .. tpl:sub(a + 2)
-end
-
--- The popup's header in our words: a site name as it is, else our head words and our link type; nil if any
--- part has no Ukrainian.
-local function Head(h)
-    local hh = U.Hash(h)
-    if not hh then return nil end
-    if SITE[hh] then return h end
-    local q = h:find(" ", 1, true)
-    if not q then return nil end
-    local tpl = T["Head." .. U.Hash(h:sub(1, q) .. "%s")]
-    local word = h:sub(q + 1)
-    local wh = U.Hash(word)
-    local w = wh and (T["Type." .. wh] or (ASIS[wh] and word))
-    if not tpl or not w then return nil end
-    return Fill(tpl, w)
-end
-
--- (template, header) of the popup's text: its first line is the header, then the template's words.
-local function Split(now)
-    if type(now) ~= "string" or #now > MAXLEN then return nil end
-    local nl = now:find("\n", 1, true) or #now
-    local p = now:find(" ", 1, true)
-    while p and p < nl do
-        local tpl = T["Pop." .. U.Hash("%s" .. now:sub(p))]
-        if tpl then return tpl, now:sub(1, p - 1) end
-        p = now:find(" ", p + 1, true)
-    end
-end
+-- Head.lua: Fill (a template's one %s), Head (the popup's header in our words), SplitPopup (template, header).
+local Fill, Head, Split = ns.Fill, ns.Head, ns.SplitPopup
 
 local function Stays(now)
     local _, h = Split(now)
@@ -111,8 +77,10 @@ end
 local function CyrOn(fs) return On(fs, true) end local function PopFont(fs) return On(fs, false) end
 local function FontBack(fs)
     local o = saved[fs]
-    if o and IsCyr(fs) then pcall(U.FontBack, fs, o) end   -- U.FontBack keeps ours while it still shows Cyrillic:
-    if not (o and IsCyr(fs) and not U.IsCyrFont(o.path)) then saved[fs] = nil end   -- then the record stays too
+    -- U.FontBack keeps ours while it still shows Cyrillic, and while the hold key is held (U.FontsKept, owner
+    -- 2026-11-27: the English in our font); then the record stays too. Off runs forced: its own font back.
+    if o and IsCyr(fs) then pcall(U.FontBack, fs, o) end
+    if not (o and IsCyr(fs) and not U.IsCyrFont(o.path)) then saved[fs] = nil end
 end
 ns.saved = saved
 

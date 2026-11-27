@@ -19,6 +19,13 @@ local BLOCKED = {
         CreateAnimationGroup = true, CreateLine = true, SetForbidden = true },
 }
 local wrapped = {}        -- region -> its own metatable, while the menu has it
+-- C.strict (a flow sets it): a stricter client than seen, that also forbids these reads on a lent FontString.
+-- The core needs them on a menu row only in U.SaveFont (the row's own object, kept to give back; the real client
+-- allows that read), so a check may want no other.
+C.STRICT = { GetParent = true, GetFontObject = true }
+local function Strict(k)
+    return C.strict and C.STRICT[k] and not debug.traceback():find("in function 'SaveFont'", 1, true)
+end
 
 local function Where()
     local tb = debug.traceback("", 3)
@@ -36,12 +43,13 @@ end
 function C.wrap(r)
     if wrapped[r] then return r end
     local own = getmetatable(r)
-    local blocked = BLOCKED[rawget(r, "__type") == "FontString" and "FontString" or "Frame"]
+    local isFs = rawget(r, "__type") == "FontString"
+    local blocked = BLOCKED[isFs and "FontString" or "Frame"]
     local values = {}
     wrapped[r] = own
     setmetatable(r, {
         __index = function(t, k)
-            if blocked[k] then
+            if blocked[k] or (isFs and Strict(k)) then
                 Forbid(k, "Index")
                 return function() Forbid(k, "Call") end   -- the client's stub (kept for its message)
             end

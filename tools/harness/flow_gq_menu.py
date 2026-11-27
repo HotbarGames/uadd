@@ -19,8 +19,9 @@ def _parts(M):
     return {txt(k): txt(v) for k, v in M.parts().items()}
 
 
-def _fonts(M):
-    return [txt(x) for x in M.partFonts().values()]
+def _fonts(M, held=False):
+    """Held: a part that was ours keeps our font on its English (owner, 2026-11-27); else English on its own."""
+    return [txt(x) for x in M.partFonts(held).values()]
 
 
 def _turn(M, how):
@@ -40,8 +41,9 @@ def _loop(M, pre, en):
         _turn(M, how)
         got = {k: v for k, v in _parts(M).items() if k.startswith(pre)}
         want = en if how in ("hold", "off") else A
-        if got != want or _fonts(M):
-            bad.append((how, got, _fonts(M)[:2]))
+        f = _fonts(M, how == "hold")
+        if got != want or f:
+            bad.append((how, got, f[:2]))
     return bad
 
 
@@ -53,7 +55,15 @@ def menu(check, g):
     M.hideMenu()
     if _parts(M) != E or _fonts(M):
         bad.append(("hidden", _parts(M), _fonts(M)[:2]))
-    M.uadd("gq off")                                 # opened while off, then on with it open
+    M.hunt(lua_str("Zorp Helm"))                     # hidden while held: the shared rows are the next menu's
+    if _fonts(M):
+        bad.append(("opened again", _fonts(M)[:2]))
+    M.key(True)
+    M.hideMenu()
+    if _parts(M) != E or _fonts(M):
+        bad.append(("hidden while held", _parts(M), _fonts(M)[:2]))
+    M.key(False)
+    M.uadd("gq off")                                # opened while off, then on with it open
     M.hunt(lua_str("Zorp Helm"))
     off = _parts(M) == E
     M.uadd("gq on")
@@ -102,9 +112,9 @@ def notice(check, g):
             if not M.noticeFits():
                 bad.append((k, how, "does not fit"))
     M.key(True)
-    M.notice(lua_str(en[NOTICES[0]]))              # drawn while held: its English on its own font
-    if _parts(M).get("N:text") != en[NOTICES[0]] or _fonts(M) or not M.noticeFits():
-        bad.append(("drawn held", _parts(M), _fonts(M)[:2]))
+    M.notice(lua_str(en[NOTICES[0]]))              # drawn while held: its English, on our font (it was ours)
+    if _parts(M).get("N:text") != en[NOTICES[0]] or _fonts(M, True) or not M.noticeFits():
+        bad.append(("drawn held", _parts(M), _fonts(M, True)[:2]))
     M.key(False)
     check("11 notices: ours, sized to our font, English held and off, ours again; one drawn while held English",
           not bad, bad[:2])
@@ -114,7 +124,9 @@ def notice(check, g):
 CUTS = {
     "menu": ("Menu.lua", "        hooksecurefunc(\"ToggleDropDownMenu\", G.Guard(OnMenu))\n", "", "menu"),
     "menuhide": ("Menu.lua", "        pcall(U.CyrUnfix, fs, kept)\n    end\nend\n", "    end\nend\n", "menu"),
-    "menusync": ("Menu.lua", "function() if next(rows) ~= nil then SyncRows(on) end end", "function() end", "menu"),
+    "menuheld": ("Menu.lua", "local function RowsBack() U.FontsForced(RowsGone) end", "local function RowsBack() RowsGone() end",
+                 "menu"),
+    "menusync":("Menu.lua", "function() if next(rows) ~= nil then SyncRows(on) end end", "function() end", "menu"),
     "menuowner": ("Menu.lua", "frame == nil or frame ~= rawget(_G, MENU)", "frame == nil", "menu"),
     "copytitle": ("Menu.lua", '    Hook("Log", "CopyHuntName", SyncTitle)\n', "", "copy"),
     "notice": ("Menu.lua", '    Hook("Orders", "ShowNotice", SyncNotice)\n', "", "notice"),

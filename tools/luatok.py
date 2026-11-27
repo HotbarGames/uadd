@@ -19,6 +19,9 @@ _FAST = re.compile(r"""(?P<ws>[ \t\r]+)|(?P<nl>\n+)|(?P<name>[A-Za-z_][A-Za-z0-9
                    re.X)
 
 
+_BREAKS = re.compile(r"\r\n|\n\r|\r")
+
+
 def _long_level(text, i):
     """At text[i] == '[': the level of a long bracket ([[ or [==[), or -1."""
     j = i + 1
@@ -47,7 +50,11 @@ def _step(text, i, n, line, out):
             if text[i] == "\\" and i + 1 < n:
                 e = text[i + 1]
                 m = re.match(r"\d{1,3}", text[i + 1:i + 4])
-                if e in ESCAPES:
+                if e in "\r\n":  # backslash + line break (\r\n, \n\r, \r, \n) is one \n, as in Lua
+                    buf.append("\n")
+                    line += 1
+                    i += 3 if text[i + 2:i + 3] in ("\r", "\n") and text[i + 2] != e else 2
+                elif e in ESCAPES:
                     buf.append(ESCAPES[e])
                     line += e == "\n"
                     i += 2
@@ -66,11 +73,12 @@ def _step(text, i, n, line, out):
     if c == "[" and _long_level(text, i) >= 0:
         level = _long_level(text, i)
         start = i + level + 2
-        if text.startswith("\n", start):
-            start += 1
         end = text.find("]" + "=" * level + "]", start)
         end = n if end < 0 else end
-        out.append((STR, text[start:end], line))
+        body = _BREAKS.sub("\n", text[start:end])  # Lua reads \r\n, \n\r and a lone \r as one \n
+        if body.startswith("\n"):
+            body = body[1:]  # the first line break right after the opening bracket is dropped
+        out.append((STR, body, line))
         return end + level + 2, line + text.count("\n", i, end)
     if c.isalpha() or c == "_":
         m = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[i:])

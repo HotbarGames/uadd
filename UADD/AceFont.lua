@@ -120,7 +120,7 @@ function A.Set(fs, app, widget)
     if not was.own then ok, took = pcall(UADD.CyrOnLocked, fs) end
     if ok and not took and not locked then ok, took = pcall(UADD.CyrOnOwn, fs, was) end
     ok = ok and took and UADD.IsCyrFont((fs:GetFont()))
-    if not ok then pcall(UADD.FontBack, fs, was) end   -- whole English, never half a font
+    if not ok then pcall(UADD.FontsForced, UADD.FontBack, fs, was) end   -- whole English, also while held
     busy = false
     if not ok then Forget(fs) end
 end
@@ -145,12 +145,13 @@ end
 -- Every font of `app` back: only its own records are looked at. `cleared`: their tooltip was cleared, so the
 -- client draws none of its lines; a line that still holds Cyrillic is emptied first (as U.TipLines does), so its
 -- own font object goes back now (lesson 18: no line of a cleared tooltip left on our font).
+-- Held and not cleared: A.Back keeps ours (U.FontsKept); a cleared tooltip's lines are the game's again: forced.
 function A.Stop(app, cleared)
     local list = {}
     for fs in pairs(mine[app] or {}) do list[#list + 1] = fs end
     for _, fs in ipairs(list) do
         if cleared and HasCyr(fs) then pcall(fs.SetText, fs, "") end
-        A.Back(fs)
+        if cleared then pcall(UADD.FontsForced, A.Back, fs) else A.Back(fs) end
     end
 end
 

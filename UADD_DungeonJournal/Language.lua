@@ -8,7 +8,8 @@
 --     or "auto" on an English client (enUS, enGB): Ukrainian is the default. "auto" on any other
 --     client is that client's language, so we step aside until «Українська» is picked.
 -- Picking any other language sets db.choice = "other" and FDJ is left fully alone.
--- While the show-original key is held (UADD.OnOriginal) the journal shows English.
+-- While the show-original key is held (UADD.OnOriginal) the journal shows English, still in our font (the
+-- owner, 2026-11-27): only the text changes. Picking another language gives its fonts back, held or not.
 -- Our choice lives in UADD_DB; FDJ's saved language is never written by us.
 --
 -- A full redraw has no public entry in FDJ, so we press the menu's own English option with
@@ -27,7 +28,6 @@ local installed = false
 local quiet = false
 local labelGuard = false
 local entry                -- our button in the language menu
-local dirty = false        -- a switch came while the journal window was shut: redraw it when it opens
 local lastSaved, lastEnglish   -- FDJ's saved language at the last look, and whether it means English
 
 local function FDJ() return rawget(_G, "ForeverDungeonJournal_NS") end
@@ -75,9 +75,10 @@ local function SetLanguage(...)
     if quiet then return orig.GetLanguage() end
     local db = ns.db
     if db and db.enabled then db.choice = "other" end
-    -- Old fonts back now, before FDJ redraws and sets the fonts for the language just picked.
-    if ns.Fonts then ns.Fonts.Restore() end
-    if ns.Prose then ns.Prose.Restore() end
+    -- Old fonts back now, before FDJ redraws and sets the fonts for the language just picked. An off path:
+    -- forced, so they go back also while the show-original key is held (docs/LESSONS5.md).
+    if ns.Fonts then UADD.FontsForced(ns.Fonts.Restore) end
+    if ns.Prose then UADD.FontsForced(ns.Prose.Restore) end
     L.Forget()
     return orig.SetLanguage(...)
 end
@@ -206,7 +207,7 @@ function L.AddEntry()
     return true
 end
 
--- ── Redraws ───────────────────────────────────────────────────────────────────────────────────
+-- ── Redraws (the light one, the hold key and the mode chooser: Redraw.lua) ───────────────────────────────────────────────────────────────────────────────────
 
 -- Everything, labels included, through FDJ's own English option with saving switched off.
 function L.Redraw()
@@ -222,79 +223,14 @@ function L.Redraw()
     if f.languageSelectorText then FixLabel(f.languageSelectorText) end
     local fdj = FDJ()
     if fdj and type(fdj.RefreshQuestTracker) == "function" then pcall(fdj.RefreshQuestTracker) end
+    UADD.SafeCall(L.Chooser)           -- its first-run mode chooser, set once (Redraw.lua)
+    UADD.SafeCall(L.PvPMenu)           -- the PvP icon's menu, set on show (Redraw.lua)
     ns.Screen.Schedule()
     if not ok then error(err, 0) end
-end
-
--- Is one of FDJ's quest tracker windows shown? They are named ForeverDungeonJournalQuestTracker,
--- ...Tracker2, ...Tracker3 (a saved slot number, so there may be gaps). FDJ shows one only from its
--- own tracker redraw, which draws it in the language of that moment.
-local function TrackerShown()
-    for i = 1, 12 do
-        local t = rawget(_G, "ForeverDungeonJournalQuestTracker" .. (i > 1 and i or ""))
-        if type(t) == "table" and t.IsShown and t:IsShown() then return true end
-    end
-    return false
-end
-
--- Nothing of ours touches the journal's frames in combat: a redraw asked for then (the hold key,
--- names, the window opened after a switch, the folded search) is done once when combat ends; the
--- mark stays till then.
--- FDJ itself redraws its own frames in combat (a click, its Favourites list on a bag update).
-local function InCombat() return InCombatLockdown and InCombatLockdown() end
-local waiter = CreateFrame("Frame")
-waiter:SetScript("OnEvent", function(self)
-    self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-    UADD.SafeCall(L.Light)
-end)
-
--- The open page only (the hold key, names that just arrived): no sound, no menu.
--- Only the shown page is redrawn. A shut journal window is marked and redrawn when it opens
--- (L.OnShown); FDJ shows its search results and its trackers only from a fresh draw.
-function L.Light()
-    if InCombat() then return waiter:RegisterEvent("PLAYER_REGEN_ENABLED") end
-    if not L.Active() then ns.Prose.Restore() end
-    local f, fdj = Frame(), FDJ()
-    if not (f and fdj) then return end
-    -- FDJ's own relabel call, on any page and with the window shut too: the buttons above the home
-    -- cards (Favourites, Loot Filter) are then right when home comes back, and FDJ's chain redraws
-    -- its Favourites window (a window of its own that stays open over any page; shown or not, so
-    -- it is right when it opens) and its open Loot Filter and Run Log windows.
-    if type(fdj.RelocalizeLootFilter) == "function" then pcall(fdj.RelocalizeLootFilter, f) end
-    if f:IsShown() then
-        dirty = false
-        if f.currentView == "home" then
-            if type(fdj.RefreshHomeCards) == "function" then pcall(fdj.RefreshHomeCards) end
-        elseif type(fdj.RefreshRPGPage) == "function" then
-            pcall(fdj.RefreshRPGPage)
-        end
-        local box, results = f.searchEditBox, f.searchResultsFrame
-        local text = box and UADD.Plain(box:GetText()) or ""
-        if text ~= "" and results and results:IsShown() then pcall(ns.Search.Refresh, text) end
-    else
-        dirty = true
-        ns.Screen.WatchShow(f)
-    end
-    if TrackerShown() and type(fdj.RefreshQuestTracker) == "function" then pcall(fdj.RefreshQuestTracker) end
-    UADD.SafeCall(ns.Head.Texts)
-    ns.Screen.Schedule()
-end
-
--- A journal window was shown (Screen.lua's OnShow hook, after FDJ's own draw on show).
-function L.OnShown(frame)
-    if dirty and frame == Frame() then L.Light() end
 end
 
 function L.Choose()
     ns.db.choice = "uk"
     L.Forget()
     L.Redraw()
-end
-
--- The show-original key: English while it is held.
-function L.OnOriginal(show)
-    if not L.Wants() then ns.held = false return end
-    if (ns.held or false) == show then return end
-    ns.held = show
-    L.Light()
 end

@@ -11,7 +11,8 @@
 -- (C.Set: one FontString, never a shared font object; C.Back puts its own back exactly).
 --   * HeaderFont.lua's Look calls C.Canvas(canvas) each time a tab is shown and while it is built.
 --   * Each FontString we handle has its SetText hooked: Ukrainian text gets ours, other text (the
---     English shown while the show-original key is held, UADD/Original.lua) gets its own font back.
+--     English shown while the show-original key is held, UADD/Original.lua) keeps ours while the key
+--     is held (owner, 2026-11-27: only the text changes) and gets its own font back otherwise.
 --     A font set by someone else (a reset, a frame used again) is decided again (OnFont).
 --   * The game's menu: its entry frames are shared by every addon's menus, so ours goes only on
 --     entries of an open Questie dropdown, and comes off when such a frame shows other text.
@@ -125,13 +126,17 @@ function C.Set(fs, redecide)
 end
 
 -- fs's own font back (U.FontBack with the record of C.Set). A menu row the menu reset is left alone.
+-- While the show-original key is held ours stays and so does the record (owner, 2026-11-27: the key
+-- changes only the text; docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font"): on release
+-- C.Set finds ours on and the record still the label's own. An off runs inside U.FontsForced; once
+-- off, the key does nothing for Questie, so a text it sets English later gets its own font, held or not.
 function C.Back(fs)
     local was = fs and rec[fs]
-    if not was then return end
+    if not was or (active and UADD.FontsKept(fs)) then return end
     rec[fs] = nil
     if was.locked and not Ours(fs) then return end
     busy = true
-    pcall(UADD.FontBack, fs, was)
+    if active then pcall(UADD.FontBack, fs, was) else pcall(UADD.FontsForced, UADD.FontBack, fs, was) end
     busy = false
 end
 

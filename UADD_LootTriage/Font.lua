@@ -23,15 +23,17 @@ function F.On(fs)
     local ok, took = pcall(U.CyrOnLocked, fs)
     if not (ok and took) and not U.Locked(fs) then ok, took = pcall(U.CyrOnOwn, fs, was) end
     if ok and took and IsCyr(fs) then fonted[fs] = was return true end
-    pcall(U.FontBack, fs, was)                    -- whole English, never half a font
+    pcall(U.FontsForced, U.FontBack, fs, was)     -- no font took: whole English, its own font, also while held
     fonted[fs] = nil
     return false
 end
 
--- Its own font back, only while ours is on (a font set on it since is its own: left as it is).
+-- Its own font back, only while ours is on (a font set on it since is its own: left as it is). While the hold key
+-- is held U.FontBack leaves ours on the English (U.FontsKept, owner 2026-11-27, docs/LESSONS5.md), so the record
+-- stays until ours is off the line; an off runs forced (the /uadd command, off for errors): its own font back.
 function F.Off(fs)
     local was = fonted[fs]
     if not was then return end
-    fonted[fs] = nil
     if type(was) == "table" and IsCyr(fs) then pcall(U.FontBack, fs, was) end
+    if not (type(was) == "table" and IsCyr(fs) and not U.IsCyrFont(was.path)) then fonted[fs] = nil end
 end

@@ -8,7 +8,7 @@ SLOT = "L.7c864557"
 
 
 def _fonts(M, tag):
-    return [(tag, txt(x)) for x in M.fonts().values()]
+    return [(tag, txt(x)) for x in M.fonts(lua_str(tag)).values()]   # "held"/"hold": ours stays on its English
 
 
 def ours(check, g):
@@ -76,7 +76,25 @@ def fonts(check, g):
     bad += _fonts(M, "off")
     M.uadd("gq on")
     bad += _fonts(M, "on again")
-    check("5 our font on every Cyrillic text and on no other, no box on screen: on, held, off, on", not bad, bad[:4])
+    # Off while held, and its language changed while held: every text its own font (the hold key alone keeps ours).
+    M.key(True)
+    M.uadd("gq off")
+    bad += _fonts(M, "off while held")
+    M.key(False)
+    bad += _fonts(M, "off, released")
+    M.uadd("gq on")
+    bad += _fonts(M, "on, after")
+    M.key(True)
+    M.pick(lua_str("enUS"))
+    bad += _fonts(M, "English picked while held")
+    M.key(False)
+    bad += _fonts(M, "English picked, released")
+    M.pick(lua_str("ukUA"))
+    bad += _fonts(M, "Ukrainian picked again")
+    if not cyr(snap(M).get("W:lbl1")):
+        bad.append(("Ukrainian picked again", "not ours", snap(M).get("W:lbl1")))
+    check("5 our font on every Cyrillic text and on no other, held our font on its English, no box on screen: on, "
+          "held, off, on; off and English picked while held: its own", not bad, bad[:4])
     return not bad
 
 

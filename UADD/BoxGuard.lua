@@ -140,7 +140,7 @@ function U.BoxGiveUp(fs, sample)
     if type(fs) ~= "table" or bad[fs] then return end
     sample = sample or U.BoxSample(fs)
     bad[fs], live[fs], awake[fs] = true, nil, nil
-    if type(watched[fs]) == "function" then pcall(watched[fs], fs) end
+    if type(watched[fs]) == "function" then pcall(U.FontsForced, watched[fs], fs) end   -- also while held
     if Drawn(fs) and told < MAX_TELL and U.TellAgain then
         told = told + 1
         pcall(U.TellAgain)

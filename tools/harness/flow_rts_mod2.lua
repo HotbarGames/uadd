@@ -127,3 +127,73 @@ R[7] = function()
     menu:Hide()
     return out
 end
+
+-- Step 10 more: the hold key and a popup's font (owner, 2026-11-27, docs/LESSONS5.md "Lesson 32 again"). Held: the
+-- English in our Cyrillic font (Chat.lua Back keeps ours and its record); released: ours. Off, off while held, and
+-- the popup hidden while held: the text's own font back (GameFontHighlight's file). Mutants holdback, holdrecord.
+local base10 = R[10]
+R[10] = function()
+    local out = base10()
+    local key = select(2, next(S.Popups()))
+    local d = StaticPopup_Show(key, "Quix")
+    local fs = d and d.text
+    local function Own() return fs:GetFont() == (GameFontHighlight:GetFont()) end
+    local function St() return tostring(Cyr(fs:GetText())) .. "/" .. tostring(CyrFont(fs)) .. "/" .. tostring(Own()) end
+    local on = St()
+    M.key(true) local held, en = St(), fs:GetText() M.key(false)
+    local rel = St()
+    SlashCmdList.UADD("rts off") M.wait(0.3)
+    local off = St()
+    SlashCmdList.UADD("rts on") M.wait(0.3)
+    local again = St()
+    M.key(true) SlashCmdList.UADD("rts off") M.wait(0.3)
+    local offheld = St()
+    M.key(false) SlashCmdList.UADD("rts on") M.wait(0.3)
+    M.key(true) StaticPopup_Hide(key) M.wait(0.3)
+    local hid = St()
+    M.key(false)
+    local d0 = table.concat({ on, held, rel, off, again, offheld, hid }, " | ")
+    Res(out, "popup held: the English in our Cyrillic font; released: ours",
+        on == "true/true/false" and held == "false/true/false" and tostring(en or "") ~= ""
+        and rel == "true/true/false", d0)
+    Res(out, "popup off, off while held, hidden while held: its own font back; on again ours",
+        off == "false/false/true" and again == "true/true/false" and offheld == "false/false/true"
+        and hid:match("/false/true$") ~= nil, d0)
+    return out
+end
+
+-- Step 10 more: the popup's buttons (docs/LESSONS5.md "Lesson 46 again, a popup font that did not take"). The stand-in's
+-- buttons have bare labels (no font object): once their own font went back by path, they keep that Latin file over
+-- any object. Shown again: text and buttons ours in a Cyrillic file (U.CyrFix puts it on by hand). No Cyrillic font
+-- at all: text and buttons whole English (U.Popups puts the English back), never ours in a Latin file.
+-- Mutants popfix (the old Fix: our object only, its result ignored), popguard (U.Popups trusts the module's fix).
+local base10b = R[10]
+R[10] = function()
+    local out = base10b()
+    local key = select(2, next(S.Popups()))
+    local function Look(d)
+        local s = {}
+        for _, fs in ipairs({ d.text, d.button1:GetFontString(), d.button2:GetFontString() }) do
+            s[#s + 1] = tostring(Cyr(fs:GetText())) .. "/" .. tostring(CyrFont(fs))
+        end
+        return table.concat(s, " ")
+    end
+    local rounds = {}
+    for i = 1, 3 do
+        rounds[i] = Look(StaticPopup_Show(key, "Quix")) M.wait(0.1)
+        StaticPopup_Hide(key) M.wait(0.1)
+    end
+    local path = U.CyrFontPath
+    U.CyrFontPath = function() return nil end
+    local ok, none = pcall(Look, StaticPopup_Show(key, "Quix"))
+    M.wait(0.1)
+    StaticPopup_Hide(key)
+    U.CyrFontPath = path
+    M.wait(0.1)
+    local all, want = table.concat(rounds, " | "), "true/true true/true true/true"
+    Res(out, "popup shown 3 times (buttons with bare labels): text and buttons ours, in a Cyrillic file",
+        all == want .. " | " .. want .. " | " .. want, all)
+    Res(out, "popup with no Cyrillic font at all: text and buttons whole English, never boxes",
+        ok and tostring(none):find("true/") == nil, tostring(none))
+    return out
+end

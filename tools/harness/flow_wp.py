@@ -7,12 +7,13 @@ module's own data (ns.WP, read by M.want and M.fill in flow_wp.lua). Steps: flow
     2 busy flag. 3 footer ticks (lesson 12). 4 distance and time, odd ones too. 5 replace prompts (free slot).
     6 pin names (lesson 13). 13 a pin named after its map: the map's name from UADD.UALL.Zone (made-up maps).
     14 a quest's pin: the tracked quest's title from UADD.UALL.Quest (made-up quests).
-    7 off/on and the hold key (lessons 15, 23). 8 fonts (lessons 2, 18).
+    7 off/on and the hold key (lessons 15, 23). 8 fonts (lessons 2, 18). 16 the hold key and its fonts
+    (lesson 32: held, English in our font, record kept; off, also while held, its own font; flow_wp_hold.py).
     9 settings built late, the 1 s walk stops. 10 keyboard free (lesson 16). 11 10 KB speed (lesson 22).
     No half-translated line (halves_mods.wp).
   * Game B: roots missing. Game E: errors in its SetText (lesson 26). Game C: ruRU client. Game F: 15 five errors
     in its own hooks, then on again: they work (lesson 19, flow_wp_errors.py).
-  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 15 must fail, so they have teeth.
+  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 16 must fail, so they have teeth.
 """
 import collections
 import gc
@@ -20,6 +21,7 @@ import os
 import sys
 
 import flow_wp_errors as E
+import flow_wp_hold as H
 import flow_wp_steps as S
 import halves_mods
 import session
@@ -68,6 +70,7 @@ def game_a(check, p, src, temps):
     S.quest(check, M, p)
     S.offon(check, M, p)
     S.fonts(check, M, p)
+    H.hold(check, M, p)
     S.settings(check, M, p)
     S.speed(check, M)
     M.uadd(lua_str("waypointui"))
@@ -103,7 +106,9 @@ def mutants(check, p):
                            ("quest", "14", lambda M: S.quest(quiet, M, p)),
                            ("guard", "15", lambda M: E.guard(quiet, M, p)),
                            ("guardshow", "15", lambda M: E.guard(quiet, M, p)),
-                           ("guardfont", "15", lambda M: E.guard(quiet, M, p))):
+                           ("guardfont", "15", lambda M: E.guard(quiet, M, p)),
+                           ("holdback", "16", lambda M: H.hold(quiet, M, p)),
+                           ("holdrecord", "16", lambda M: H.hold(quiet, M, p))):
         out = []
         c, M = _game(p, cut=cut)
         ok = run(M)

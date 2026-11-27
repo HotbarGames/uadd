@@ -11,12 +11,16 @@ so every word comes from RareScanner's own locale table. The expected Ukrainian 
     rarescanner off" give the English back exactly, "on" ours again. 5 No half-translated line. 6 Load
     is fast. No Lua errors.
   * Game B: no RareScanner (the module waits).
+
+`python3 tools/harness/flow_rarescanner.py --prove`: step 4's held check fails with mutant `holdback` (FontOff's
+U.FontBack run inside U.FontsForced, in memory: the font back also while the key is held, the old behaviour).
 """
 import os
 import re
 import sys
 from types import SimpleNamespace
 
+import flow_rarescanner_wanted
 import halves_mods
 import session
 
@@ -125,23 +129,44 @@ def game_a(check, facts):
           shown == w("EXPLORER_SCAN_NOT_DONE") and M.titleCyr() and txt(text) == w("EXPLORER_SCAN_NOT_DONE") and cyr,
           (shown, M.titleCyr(), txt(text), cyr))
     facts["fonts"] = int(M.fonts())
-    # 4. Hold key, off, on.
+    # 4. Hold key, off, on. Held: the English stays in our font and every record stays (the owner, 2026-11-27,
+    # docs/LESSONS5.md); off, also off while held: its own font, no record.
+    def title():
+        t, ours, has = M.title()
+        return txt(t), bool(ours), bool(has)
+    fonts_on = int(M.fonts())
     M.key(True)
     down = _baked(M)
     held = txt(M.L("SOUND"))
+    t_held, fonts_held = title(), int(M.fonts())
     M.key(False)
+    t_up = title()
     base_sound = txt(M.english("SOUND"))
     check("4 hold key down: RareScanner's English (table and words read at load)",
           held == base_sound and all(not any("Ѐ" <= ch <= "ӿ" for ch in down[k]) for k in BAKED),
           [(k, down[k][:40]) for k in BAKED if any("Ѐ" <= ch <= "ӿ" for ch in down[k])])
-    check("4 hold key up: ours again", _baked(M) == on and txt(M.L("SOUND")) == w("SOUND"), "")
+    check("4 hold key down: the English in our font, every record kept",
+          not _cyr(t_held[0]) and t_held[1] and t_held[2] and fonts_held == fonts_on > 0, (t_held, fonts_held, fonts_on))
+    check("4 hold key up: ours again, in our font",
+          _baked(M) == on and txt(M.L("SOUND")) == w("SOUND") and _cyr(t_up[0]) and t_up[1] and t_up[2], t_up)
     M.uadd("rarescanner off")
     off = _baked(M)
-    check("4 /uadd rarescanner off: English back exactly, no font of ours",
-          off == down and txt(M.L("SOUND")) == base_sound and not M.titleCyr() and int(M.fonts()) == 0,
-          ([k for k in BAKED if off[k] != down[k]], int(M.fonts())))
+    t_off = title()
+    check("4 /uadd rarescanner off: English back exactly, no font of ours, no record",
+          off == down and txt(M.L("SOUND")) == base_sound and not M.titleCyr() and int(M.fonts()) == 0
+          and not t_off[2], ([k for k in BAKED if off[k] != down[k]], int(M.fonts()), t_off))
     M.uadd("rarescanner on")
     check("4 /uadd rarescanner on: ours again", _baked(M) == on and txt(M.L("SOUND")) == w("SOUND"), "")
+    M.key(True)
+    M.uadd("rarescanner off")
+    t_off = title()
+    check("4 /uadd rarescanner off while held: English, its own font, no record",
+          _baked(M) == down and int(M.fonts()) == 0 and not _cyr(t_off[0]) and not t_off[1] and not t_off[2],
+          (int(M.fonts()), t_off))
+    M.uadd("rarescanner on")
+    M.key(False)
+    t_up = title()
+    check("4 on again, key up: ours in our font", _baked(M) == on and _cyr(t_up[0]) and t_up[1], t_up)
     later(check, M, w)
     # 5. No half-translated line.
     halves_mods.rs(check, M)
@@ -160,6 +185,7 @@ def game_a(check, facts):
     ms = float(M.time(20))
     facts["load_ms"] = round(ms, 2)
     check(f"6 load: start and stop under {LOAD_MS} ms", ms < LOAD_MS, f"{ms:.2f} ms")
+    flow_rarescanner_wanted.run(check, c, M)      # 8. The wanted-rare alerts.
     _errors(c, check, "game A")
 
 
@@ -234,6 +260,36 @@ def run_checks():
     return checks, facts
 
 
+HELD = "rs: 4 hold key down: the English in our font, every record kept"
+
+
+def _holdback():
+    """Mutant `holdback`, the old behaviour: UADD_RareScanner/Fonts.lua's FontOff gives the font back also while the
+    key is held (U.FontsForced around U.FontBack). Only in memory (loader.read_text serves the cut copy); the file
+    is never changed. Returns (plain read_text, cut read_text)."""
+    import loader
+    with open(os.path.join(session.REPO, "UADD_RareScanner", "Fonts.lua"), encoding="utf-8") as f:
+        text = f.read()
+    old, new = "pcall(U.FontBack, fs, was)", "pcall(U.FontsForced, U.FontBack, fs, was)"
+    assert text.count(old) == 1, text.count(old)
+    cut = text.replace(old, new).encode("utf-8").decode("latin-1")   # as read_text: bytes as they are
+    plain = loader.read_text
+
+    def read(path):
+        return cut if path.replace("\\", "/").endswith("/UADD_RareScanner/Fonts.lua") else plain(path)
+    return plain, read
+
+
+if __name__ == "__main__" and "--prove" in sys.argv:   # step 4's held check fails on the old behaviour
+    import loader
+    plain, loader.read_text = _holdback()
+    try:
+        cs, _ = run_checks()
+    finally:
+        loader.read_text = plain
+    failed = [f"{x.name} [{x.detail}]" for x in cs if x.name == HELD and not x.ok]
+    print(("proof ok  " if failed else "PROOF BAD ") + "rs holdback: " + "; ".join(failed)[:300])
+    sys.exit(0 if flow_rarescanner_wanted.prove(run_checks) and failed else 1)   # and step 8's: wrap, restore
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_rarescanner.py
     cs, fs = run_checks()
     for x in cs:

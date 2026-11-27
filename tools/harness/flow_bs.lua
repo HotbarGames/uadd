@@ -132,14 +132,21 @@ function M.snap()
 end
 
 -- A text shows Cyrillic exactly when our font is on it: each label, the text area, the popup; and H.cyrBoxes.
-function M.fonts()
+-- Held (owner, 2026-11-27, docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font"): a text that showed ours
+-- at the last look not held keeps our font on its English; any other text as when not held.
+local wasOurs = setmetatable({}, { __mode = "k" })
+function M.fonts(held)
     local s = S()
     local W = s.W
-    local bad = {}
-    local function one(where, fs)
+    local bad, now = {}, {}
+    -- shown: a popup is shown for this look and hidden after (the game's shared frames: its own font back on hide,
+    -- also while held), so it never counts as ours from an earlier look
+    local function one(where, fs, shown)
         local t = fs:GetText() or ""
         local c, ours = t:find(CYR) ~= nil, UADD.IsCyrFont((fs:GetFont())) and true or false
-        if c ~= ours then bad[#bad + 1] = where .. ": " .. t .. " (" .. tostring((fs:GetFont())) .. ")" end
+        if c and ours and not shown then now[fs] = true end
+        local want = c or (held == true and wasOurs[fs] == true and t ~= "")
+        if want ~= ours then bad[#bad + 1] = where .. (held and " held" or "") .. ": " .. t .. " (" .. tostring((fs:GetFont())) .. ")" end
     end
     one("session", W.session:GetFontString())
     one("filter", W.filterLabel)
@@ -149,22 +156,26 @@ function M.fonts()
     for i, r in ipairs(W.rows) do one("R:" .. i, r) end
     one("text", W.text)
     local d = s.Send()
-    if d then one("P:text", d.text) one("P:b1", d.button1:GetFontString()) one("P:b2", d.button2:GetFontString()) end
+    if d then one("P:text", d.text, true) one("P:b1", d.button1:GetFontString(), true) one("P:b2", d.button2:GetFontString(), true) end
     local boxes = H.cyrBoxes(200)
     if type(boxes) == "string" then boxes = { boxes } end
     for _, l in pairs(type(boxes) == "table" and boxes or {}) do bad[#bad + 1] = "box " .. tostring(l) end
     StaticPopup_Hide(POPUP)
+    if not held then
+        for fs in pairs(wasOurs) do wasOurs[fs] = nil end
+        for fs in pairs(now) do wasOurs[fs] = true end
+    end
     return bad
 end
 
 function M.press() S().Press() end
 -- The mouse over each bottom tab and away, the client switching its label's font by itself (wow_button.lua), each
 -- text looked at while the mouse is over it; and each tab showing ours fitted to it (nothing cut).
-function M.hoverTabs()
+function M.hoverTabs(held)
     local bad = {}
     for i, t in ipairs(S().W.tabs) do
         H.hover(t)
-        for _, x in ipairs(M.fonts()) do bad[#bad + 1] = "over tab" .. i .. ": " .. x end
+        for _, x in ipairs(M.fonts(held)) do bad[#bad + 1] = "over tab" .. i .. ": " .. x end
         H.unhover(t)
         local now = t.Text:GetText()
         if now and now:find(CYR) and rawget(t, "__fitText") ~= now then

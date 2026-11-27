@@ -106,6 +106,49 @@ function M.saved()
     for _ in pairs(NS().Display.saved) do n = n + 1 end
     return n
 end
+-- The hold key keeps our font (owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font").
+-- The texts we gave our font: the anchor's label and the test entries the module knows (D.en).
+local function Ours()
+    local D, list = NS().Display, { Anchor().text }
+    for _, e in pairs(Entries()) do if D.en[e[2]] then list[#list + 1] = e[2] end end
+    return list
+end
+-- Each record of its own font, taken while ours is on; M.own compares with them. Returns how many.
+function M.records()
+    local n = 0
+    M.rec = {}
+    for fs, was in pairs(NS().Display.saved) do M.rec[fs] = { was.object, was.path } n = n + 1 end
+    return n
+end
+-- Held: each of our texts English, in our font, its record kept. (bad count, first bad text, texts looked at)
+function M.held()
+    local D, bad, first, list = NS().Display, 0, nil, Ours()
+    for _, fs in ipairs(list) do
+        local t = fs:GetText() or ""
+        if t:find(CYR) or not UADD.IsCyrFont((fs:GetFont())) or not D.saved[fs] then
+            bad = bad + 1
+            first = first or (t .. " " .. tostring((fs:GetFont())) .. " kept=" .. tostring(D.saved[fs] ~= nil))
+        end
+    end
+    return bad, first, #list
+end
+-- Off: the label and every entry English in its own font (the object recorded while on), no record left.
+function M.own()
+    local D, bad, first = NS().Display, 0, nil
+    local list = { Anchor().text }
+    for _, e in pairs(Entries()) do list[#list + 1] = e[2] end
+    for _, fs in ipairs(list) do
+        local t, p = fs:GetText() or "", fs:GetFont()
+        local r = M.rec and M.rec[fs]
+        if t:find(CYR) or UADD.IsCyrFont(p) or D.saved[fs] ~= nil
+            or (r and r[1] and fs:GetFontObject() ~= r[1]) or (r and not r[1] and p ~= r[2]) then
+            bad = bad + 1
+            first = first or (t .. " " .. tostring(p) .. " kept=" .. tostring(D.saved[fs] ~= nil))
+        end
+    end
+    return bad, first
+end
+
 function M.key(down)
     H.keys.SHIFT = down
     H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", down and 1 or 0)

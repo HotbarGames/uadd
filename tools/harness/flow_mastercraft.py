@@ -186,11 +186,12 @@ def game_a(check, facts, p, src, temps):
     check("chat line we have no Ukrainian for stays English", got == pre + UNKNOWN, got)
     got = txt(M.say(lua_str(p["chat"])))
     check("chat line without Mastercraft's name stays as it is", got == p["chat"], got)
-    # The hold key.
+    # The hold key keeps our font (owner, 2026-11-27): the English in ours, each record kept, no boxes.
     M.key(True)
     n, names = _diff(_snap(M), english)
-    check("hold key down: Mastercraft's English, its own font", n == 0 and M.fontCount() == 0,
-          (n, names, M.fontCount()))
+    boxes = session.cyr_boxes(c)
+    check("hold key down: Mastercraft's English in our font, each record kept, no boxes",
+          n == 0 and M.fontCount() == 0 and M.fontKept() == good and not boxes, (n, names, M.fontKept(), boxes[:3]))
     M.key(False)
     n, names = _diff(_snap(M), on)
     check("hold key up: our words and font again", n == 0 and M.fontCount() == good, (n, names))
@@ -199,11 +200,25 @@ def game_a(check, facts, p, src, temps):
     n, names = _diff(_snap(M), english)
     path, size, _, mc_path, mc_size = M.font("fit")
     check("/uadd mastercraft off: Mastercraft's English, its own font and size",
-          n == 0 and M.fontCount() == 0 and txt(path) == txt(mc_path) and size == mc_size, (n, names, size))
+          n == 0 and M.fontKept() == 0 and txt(path) == txt(mc_path) and size == mc_size, (n, names, size))
     M.uadd("mastercraft on")
     n, names = _diff(_snap(M), on)
     check("/uadd mastercraft on: our words and fonts again", n == 0 and M.fontCount() == good,
           (n, names, M.fontCount()))
+    # Off while held: its own font at once, and still after the release.
+    M.key(True)
+    M.uadd("mastercraft off")
+    n, names = _diff(_snap(M), english)
+    path, size, _, mc_path, mc_size = M.font("fit")
+    check("/uadd mastercraft off while held: Mastercraft's English, its own font and size",
+          n == 0 and M.fontKept() == 0 and txt(path) == txt(mc_path) and size == mc_size, (n, names, size))
+    M.key(False)
+    n, names = _diff(_snap(M), english)
+    check("off while held, let go: still its English in its own font", n == 0 and M.fontKept() == 0, (n, names))
+    M.uadd("mastercraft on")
+    n, names = _diff(_snap(M), on)
+    check("/uadd mastercraft on after off while held: our words and fonts again",
+          n == 0 and M.fontCount() == good, (n, names, M.fontCount()))
     M.uadd("mastercraft")
     check("status: on, with counts", "увімкнено: Mastercraft українською" in txt(M.lastChat(4)), txt(M.lastChat(2)))
     # No half-translated line.

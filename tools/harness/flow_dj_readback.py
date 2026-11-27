@@ -4,11 +4,16 @@ The journal sets a size or flags with the file its GetFont gives (its quest page
 our font on, that passes our Cyrillic file. A made-up text on the journal's window, drawn as the journal draws
 that line (flow_dj_readback.lua, from a chunk in its folder), at a new size on each draw:
   1 on: ours on at the journal's new size; the module still knows the journal's own file, at that size
-  2 held: English, never Cyrillic in a Latin file; its own file known at the latest size
-  3 released: Ukrainian in our file
-  4 off: English in the journal's own file at its latest size and flags, not ours
+  2 held: English in our font (the owner, 2026-11-27: only the text changes); its own file known at the latest
+    size; a give-back that is no off path (the module's Restore, not forced) leaves ours and the record
+  3 released: Ukrainian in our file, the record still the journal's own
+  4 off: English in the journal's own file at its latest size and flags, not ours; no record of the page left
+    with our file but the journal's Russian on a font family (flow_dj_off.left_ok)
   5 on again: Ukrainian in our file
-mutants(check) cuts each fix out of UADD_DungeonJournal/Fonts.lua in memory and wants its step to fail.
+  6 off while held: the journal's own file at its latest size, no unfair record left; released and on again:
+    Ukrainian in ours
+  7 another language picked while held: the journal's own file at once; Українська again: Ukrainian in ours
+mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail.
 Alone: python3 tools/harness/flow_dj_readback.py [--prove]. flow_dj_module.py runs it without --prove.
 """
 import collections
@@ -20,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import flow_dj  # noqa: E402
+import flow_dj_off  # noqa: E402
 import session  # noqa: E402
 from loader import read_text, txt, lua_str  # noqa: E402
 
@@ -49,7 +55,51 @@ MUTANTS = {
     "object": ("Fonts.lua", "if was and UADD.IsCyrFont((fs:GetFont())) then return UADD.SafeCall(NewObject, fs, was) end",
                "", 4),
     # off forgets a text that still shows Ukrainian before the journal draws its English
-    "keep": ("Fonts.lua", "if not last and LineShowsCyr(fs) then", "if false then", 4),
+    # (both guards that keep its record: the one before the draw and the one after Put, lesson 45)
+    "keep": ("Fonts.lua", """            elseif not last and LineShowsCyr(fs) then
+                keep, kept = true, true
+            else
+                guard = true
+                pcall(Put, fs, old)
+                guard = false
+                keep = UADD.IsCyrFont((fs:GetFont())) and not UADD.IsCyrFont(old.path)
+            end""", """            else
+                guard = true
+                pcall(Put, fs, old)
+                guard = false
+            end""", 4),
+    # the old rule: Restore gives the font back while the key is held and forgets the record at once
+    "holdback": ("Fonts.lua", """            if UADD.FontsKept(fs) then
+                keep = true
+            elseif not last and LineShowsCyr(fs) then
+                keep, kept = true, true
+            else
+                guard = true
+                pcall(Put, fs, old)
+                guard = false
+                keep = UADD.IsCyrFont((fs:GetFont())) and not UADD.IsCyrFont(old.path)
+            end""", """            if not last and LineShowsCyr(fs) then
+                keep, kept = true, true
+            else
+                guard = true
+                pcall(Put, fs, old)
+                guard = false
+            end""", 2),
+    # another language picked while held, its give-back not forced: the core leaves our font on
+    "langforced": ("Language.lua", "if ns.Fonts then UADD.FontsForced(ns.Fonts.Restore) end",
+                   "if ns.Fonts then ns.Fonts.Restore() end", 7),
+    # ours by hand on every text, never through our font object first: off leaves our file over the journal's
+    # object (the client keeps a hand-set file), with its record kept (flow_dj_left.lua)
+    "ownblock": ("Fonts.lua", """    if not was.own then
+        ok, took = pcall(UADD.CyrOnLocked, fs)
+        took = ok and took and UADD.IsCyrFont((fs:GetFont()))
+        if not took and was.object and UADD.FontObjectOK(fs, was.object) then
+            pcall(UADD.ObjectOn, fs, was.object)
+        end""", """    if false then""", 4),
+    # our object did not take on a text the journal set by hand at its object's size: ours by hand with no proof
+    # (no `byhand`), so off cannot give the journal's file back
+    "cyronown": ("Fonts.lua", """            local okO, yes = pcall(UADD.CyrOnOwn, fs, was)
+            took = okO and yes and UADD.IsCyrFont((fs:GetFont()))""", "", 4),
 }
 
 
@@ -102,18 +152,26 @@ def steps(s, M):
     n = now(M)
     out.append((1, "on: ours at the journal's new size, its own file known at that size",
                 n["text"] == uk and n["ours"] and n["size"] == 16 and n["rfile"] == p0 and n["rsize"] == 16, n))
+    h = [txt(x) if isinstance(x, (str, bytes)) else x for x in M.handNow()]
+    out.append((1, "on: a text the journal set by hand at its object's size: Ukrainian in our file",
+                h[0] == txt(M.UK2) and h[3], h))
 
     M.size = 14
     s.M.key(True)
     s.M.wait(HELD)
     n = now(M)
-    out.append((2, "held: English, never in a Latin file while Cyrillic; its own file known at the latest size",
-                n["text"] == en and not M.box() and n["rfile"] == p0 and n["rsize"] == 14, n))
+    out.append((2, "held: English in our font; its own file known at the latest size",
+                n["text"] == en and n["ours"] and not M.box() and n["rfile"] == p0 and n["rsize"] == 14, n))
+    M.restore()
+    n = now(M)
+    out.append((2, "held: a give-back that is no off path leaves ours and the record",
+                n["text"] == en and n["ours"] and not M.box() and n["rfile"] == p0 and n["rsize"] == 14, n))
     s.M.key(False)
     s.M.wait(0.1)
     s.pump(5)
     n = now(M)
-    out.append((3, "released: Ukrainian in our file", n["text"] == uk and n["ours"] and not M.box(), n))
+    out.append((3, "released: Ukrainian in our file, the record still the journal's own",
+                n["text"] == uk and n["ours"] and not M.box() and n["rfile"] == p0, n))
 
     M.size = 13
     s.uadd("dj off")
@@ -121,13 +179,59 @@ def steps(s, M):
     out.append((4, "off: English in the journal's own file at its latest size and flags",
                 n["text"] == en and not n["ours"] and n["file"] == p0 and n["size"] == 13 and n["flags"] == ""
                 and not M.box(), f"{n} (its own file {p0})"))
+    ok, detail = flow_dj_off.left_ok(s)
+    out.append((4, "off: no record left with our file, but the journal's Russian on a family", ok, detail))
+    h = [txt(x) if isinstance(x, (str, bytes)) else x for x in M.handNow()]
+    out.append((4, "off: a text the journal set by hand at its object's size: English in its own file",
+                h[0] == txt(M.EN2) and not h[3] and h[1] == p0, f"{h} (its own file {p0})"))
 
     s.uadd("dj on")
     s.pump(20)
     n = now(M)
     out.append((5, "on again: Ukrainian in our file", n["text"] == uk and n["ours"] and not M.box(), n))
+
+    def own(n, size):
+        return (n["text"] == en and not n["ours"] and n["file"] == p0 and n["size"] == size and n["flags"] == ""
+                and not M.box())
+
+    M.size = 12
+    s.M.key(True)
+    s.M.wait(HELD)
+    s.uadd("dj off")
+    n = now(M)
+    out.append((6, "off while held: English in the journal's own file at its latest size", own(n, 12),
+                f"{n} (its own file {p0})"))
+    ok, detail = flow_dj_off.left_ok(s)
+    out.append((6, "off while held: no record left with our file, but the Russian case", ok, detail))
+    s.M.key(False)
+    s.M.wait(0.1)
+    s.pump(5)
+    n = now(M)
+    out.append((6, "off while held, released: still the journal's own", own(n, 12), f"{n} (its own file {p0})"))
+    s.uadd("dj on")
+    s.pump(20)
+    n = now(M)
+    out.append((6, "on after an off while held: Ukrainian in our file", n["text"] == uk and n["ours"] and not M.box(), n))
+
+    M.size = 11
+    s.M.key(True)
+    s.M.wait(HELD)
+    picked = s.switch_language("Русский")
+    n = now(M)
+    out.append((7, "another language picked while held: the journal's own file at once",
+                picked and own(n, 11), f"picked={picked} {n} (its own file {p0})"))
+    s.M.key(False)
+    s.M.wait(0.1)
+    s.pump(20)
+    n = now(M)
+    out.append((7, "another language, released: still the journal's own", own(n, 11), f"{n} (its own file {p0})"))
+    picked = s.switch_language("Українська")
+    s.pump(20)
+    n = now(M)
+    out.append((7, "Українська again: Ukrainian in our file",
+                picked and n["text"] == uk and n["ours"] and not M.box(), f"picked={picked} {n}"))
     errs = s.new_errors()
-    out.append((5, "no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m in errs[:3])))
+    out.append((7, "no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m in errs[:3])))
     return out
 
 
@@ -145,9 +249,9 @@ def reach(step, cut=None):
 
 
 def mutants(check):
-    src = read_text(os.path.join(session.REPO, MODULE, "Fonts.lua"))
     base = {}
     for name, (f, old, new, step) in MUTANTS.items():
+        src = read_text(os.path.join(session.REPO, MODULE, f))
         if src.count(old) != 1:
             check(f"mutant {name}: its fix is in {f} once", False, f"found {src.count(old)} times")
             continue

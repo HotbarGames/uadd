@@ -3,9 +3,10 @@ UADD/Shapes.lua: tools/test_shapes.py (it uses run and caught from here).
 
 Walk: install, a text the font cannot draw, text boxes and skipped frames, a button label whose states the client
 switches itself (SetEnabled, the mouse, a state object set later: lessons 32 and 46, ButtonFont.lua loaded for real),
-the per-text cache (lesson 12), the hold key, combat (lesson 36), a new frame, no font of ours ever saved as the
-text's own (lesson 32, Fresh), a text the addon changed (lesson 23), a lookup that throws
-(lesson 19), and off. Mutants take each fix out and want the test to fail."""
+the per-text cache (lesson 12), the hold key (the English in our font, its record kept), combat (lesson 36), a new
+frame, no font of ours ever saved as the text's own (lesson 32, Fresh), a text the addon changed (lesson 23), a lookup
+that throws (lesson 19), and off while the key is held (its own font back). Mutants take each fix out and want the
+test to fail."""
 import sys
 import unittest
 from pathlib import Path
@@ -49,7 +50,9 @@ function U.CyrHolds(fs)
     local btn = U.LabelButton(fs)
     return not btn or U.ButtonCyr(btn, true)
 end
+function U.FontOursOn(fs) return fs.font == "CYR" end
 function U.FontBack(fs, was)
+    if U.FontsKept() then return end                -- held: ours stays (Font.lua's Back; FontObject.lua is real)
     local btn = U.LabelButton(fs)
     if btn then
         U.ButtonBack(btn)
@@ -174,8 +177,9 @@ for _ = 1, 20 do a:SetText("Hello") end
 want(STATS.lookups == n and a.text == "Привіт", "6 one text asks once: " .. (STATS.lookups - n))
 U.originalShown = true
 STATS.original(true)
-want(a.text == "Hello" and a.font == "LATIN", "7 held: English and its font: " .. a.text .. " " .. a.font)
-want(lbl.text == "Wipe" and lbl.font == "DISABLED", "7 held: the label's own font: " .. lbl.font)
+-- The hold key changes only the text: the English stays in our font (owner, 2026-11-27; docs/LESSONS5.md).
+want(a.text == "Hello" and a.font == "CYR", "7 held: English in our font: " .. a.text .. " " .. a.font)
+want(lbl.text == "Wipe" and lbl.font == "CYR" and AllCyr(btn) == nil, "7 held: the label keeps ours: " .. lbl.font)
 U.originalShown = false
 STATS.original(false)
 want(a.text == "Привіт" and a.font == "CYR", "7 released: ours again")
@@ -211,11 +215,14 @@ Unhover(btn)
 TICK()
 btn:SetEnabled(false)
 a.text = "Hallo"                                       -- the addon drew another language without its SetText
+U.originalShown = true                                 -- off while the key is held: the module's Command, forced
+STATS.original(true)
 ON = false
-W.Sync()
-W.Remove()
+U.FontsForced(function() W.Sync() W.Remove() end)
+U.originalShown = false
+STATS.original(false)
 want(a.text == "Hallo", "11 off leaves a text the addon changed: " .. a.text)
-want(c.text == "Hello" and c.font == "LATIN", "12 off: English and its font: " .. c.text .. " " .. c.font)
+want(c.text == "Hello" and c.font == "LATIN", "12 off while held: English and its font: " .. c.text .. " " .. c.font)
 want(lbl.text == "Wipe" and lbl.font == "DISABLED", "12 off: the label's own font: " .. lbl.text .. " " .. lbl.font)
 want(btn.fonts.Highlight == own and AllCyr(btn) == "Normal", "12 off: the button's own state objects back")
 local fresh = FS("Hello")
@@ -279,6 +286,10 @@ class Walk(unittest.TestCase):
             "combat": ("Walk.lua", "if U.AfterCombat(Run) then return end", ""),
             "newframe": ("Walk.lua", "if not F.Starts(spec, name) then return end", ""),
             "guard": ("Walk.lua", "local ok, uk, keep = pcall(spec.Lookup, t, fs)", "local ok, uk, keep = true, spec.Lookup(t, fs)"),
+            # held: the record stays for a later off; an off (forced) gives the font back also while held
+            "held-keep": ("Walk.lua", "if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end",
+                          ""),
+            "forced": ("FontObject.lua", "true or forced ~= 0 then", "true then"),
         }
         for name, (file, old, new) in mutants.items():
             with self.subTest(name):

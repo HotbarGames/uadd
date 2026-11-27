@@ -12,7 +12,9 @@ in game A after the names:
     ours show their exact English;
   * a template's places (ns.Slots in UADD_Attune/Pairs.lua): made-up English in a place gives no half-translated
     line (halves_mods.att, on every real template; here also in combat, on the template's hint), while
-    real names, values and factions still fit.
+    real names, values and factions still fit;
+  * a label Attune no longer owns (taken by a new owner's SetText, or released to the pool), also while the key
+    is held: its own font back by its record, none left (Fonts.Give; mutants in flow_att_prove.py).
 """
 import re
 
@@ -119,6 +121,53 @@ def slots(check, c, M):
     check("real names, values and the faction still fit their places", ok, real)
 
 
+# A label of another addon's lent into Attune's window (ours, in our font), then no longer Attune's: taken (moved out,
+# its new owner sets a text: T.Forget keepText) or released to the pool (T.Forget). Returns what it is then.
+_LENT = r"""
+local att, NS, gui = HARNESS.att, HARNESS.ns.UADD_Attune, LibStub("AceGUI-3.0")
+local how = ...
+if not att.ref then att.ref = gui:Create("Label") att.ref:SetText("Required level") end
+local g = gui:Create("Label")
+g.frame:SetParent(AttuneStandIn.frame.content) g.frame:Show()
+g:SetText("Required level")
+NS.Screen.Scan()
+att.lent = g
+local fs = g.label
+return tostring(UADD.IsCyrFont((fs:GetFont()))) .. "|" .. tostring(NS.Fonts.Original(fs) ~= nil)
+"""
+_AWAY = r"""
+local att, NS, gui = HARNESS.att, HARNESS.ns.UADD_Attune, LibStub("AceGUI-3.0")
+local how = ...
+local g, fs = att.lent, att.lent.label
+if how == "taken" then g.frame:SetParent(UIParent) g:SetText("Required level") else gui:Release(g) end
+local p, s, f = fs:GetFont()
+local rp, rs, rf = att.ref.label:GetFont()
+local o, ro = fs:GetFontObject(), att.ref.label:GetFontObject()
+att.lent = nil
+if how == "taken" then gui:Release(g) end
+return table.concat({ tostring(p == rp and s == rs and f == rf), tostring(o == ro),
+    tostring(NS.Fonts.Original(fs) == nil), tostring(p), tostring(s) }, "|")
+"""
+
+
+def lent(check, c, M):
+    """docs/LESSONS5.md "the hold key keeps our font": a line Attune no longer owns gets its own font back, by its
+    record (the object), also while the key is held: no one would give it back later (Fonts.Give)."""
+    M.open()
+    for how, held in (("taken", False), ("taken", True), ("released", True)):
+        on = _text(c, f"(function(...) {_LENT} end)('{how}')")
+        if held:
+            M.key(True)
+            M.wait(HELD)
+        got = _text(c, f"(function(...) {_AWAY} end)('{how}')").split("|")
+        if held:
+            M.key(False)
+            M.wait(0.1)
+        check(f"lent label {how}{' while held' if held else ''}: its own font back, no record",
+              on == "true|true" and got[:3] == ["true", "true", "true"], (on, got))
+    c.lua.execute("LibStub('AceGUI-3.0'):Release(HARNESS.att.ref) HARNESS.att.ref = nil")
+
+
 def run(check, c, M):
     """Returns the walks of one bag update."""
     measured(check, c, M)
@@ -126,4 +175,5 @@ def run(check, c, M):
     n = walks_per_bag(check, c, M)
     foreign(check, c, M)
     typed(check, c, M)
+    lent(check, c, M)
     return n

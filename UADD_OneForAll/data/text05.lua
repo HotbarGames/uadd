@@ -1,10 +1,17 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.2.17. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.3.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.aa8b6a29"] = "Для заклять, які ви навмисно використовуєте в низькому рангу. Про цей ранг більше не повідомлятиметься; Зручності > Закляття показує залишені ранги."
+T["Code.65370a3d"] = "%d {кнопка|кнопки|кнопок}"
+S["Code.65370a3d"] = "v"
+T["Code.65053c74"] = "Закляття кліком"
+T["Code.962d3989"] = "Ранг %s"
+S["Code.962d3989"] = "v"
+T["Code.e16bdc76"] = "Низькі ранги заклять"
 T["Code.1b185443"] = "Ці кнопки дій використовують нижчий ранг, ніж ви знаєте."
 T["Code.0df6f7a1"] = "Оновити все"
 T["Code.0d95721d"] = "Пізніше"
@@ -193,6 +200,8 @@ T["Code.1899e03b"] = "Прокачування"
 T["Code.107249a7"] = "звичайні вороги"
 T["Code.3ae14509"] = "Завдання: %s"
 S["Code.3ae14509"] = "n"
+T["Code.735f2b53"] = "Правий клік: додати до списку бажань"
+T["Code.e96ad829"] = "Правий клік: видалити зі списку бажань"
 T["Code.50b225fe"] = "Видалити зі списку бажань"
 T["Code.8a244008"] = "Додати до списку бажань"
 T["Code.616885a5"] = "Список бажань є в Арсеналі > Планувальнику спорядження."
@@ -268,12 +277,3 @@ T["Code.10e4702f"] = "(ви його знаєте)"
 T["Code.f5bbf5f5"] = "(його знає інший ваш персонаж)"
 T["Code.d24bf67a"] = "(ваша гільдія)"
 T["Code.7ca037eb"] = "одягнене"
-T["Code.0b88944f"] = "нове"
-T["Code.6add6016"] = "У вашому списку бажань ще немає зачарування для цього слота.\nКлікніть зірку на зачаруванні, щоб додати його."
-T["Code.7ee31b0e"] = "У наших даних немає нічого, що підходить до цього предмета."
-T["Code.0df52103"] = "Пошук: усі слоти"
-T["Code.8d9e02f3"] = "усі слоти"
-T["Code.bb6c1be2"] = "Рекомендовані: %s"
-S["Code.bb6c1be2"] = "t"
-T["Code.0c5f3a5c"] = "рів. %d"
-S["Code.0c5f3a5c"] = "v"

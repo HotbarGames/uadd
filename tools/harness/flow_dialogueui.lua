@@ -109,6 +109,22 @@ function M.fontsOriginal(shown)
     return bad
 end
 
+-- The hold key keeps our font (owner, 2026-11-27): every shown text that had ours still has our file and its
+-- record (Fonts.Original). Returns the bad ones and how many had ours.
+function M.fontsHeld()
+    local bad, n, F = {}, 0, H.ns.UADD_DialogueUI.Fonts
+    for _, fs in pairs(S().texts) do          -- every named widget (the options page too)
+        if fs:IsVisible() and F.Original(fs) ~= nil then
+            n = n + 1
+            local p, size = fs:GetFont()
+            if not UADD.IsCyrFont(p) then
+                bad[#bad + 1] = ("%s: %s %s, want ours"):format(tostring(fs:GetText()):sub(1, 40), tostring(p), tostring(size))
+            end
+        end
+    end
+    return bad, n
+end
+
 -- DialogueUI's windows: a quest, the settings, the item tooltip, a book.
 function M.showAll()
     H.fire("QUEST_DETAIL")

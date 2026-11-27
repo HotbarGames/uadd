@@ -12,13 +12,16 @@ a last space kept) goes to the module (flow_gm.lua).
     after a word) stays all English; the settings Delete button with the same word is ours. 6 Chat lines:
     the auto import line is ours with the addon's name after the last space; the fail line (an engine
     token glued after it) stays English. 7 Off, on and the hold key, three times: English exactly, then
-    ours exactly. 8 No half line.
+    ours exactly; the drawn labels (settings list, pages) held English in our font, records kept, off their own
+    font. 9 The pin menu's rows: held, ours kept; the shared list hidden while held, their own font
+    (flow_gm_hold.py). 8 No half line. --prove: mutants holdback, menuhide, menuset.
   * Game B: no GatherMate2 (the module waits).
 """
 import os
 import sys
 from types import SimpleNamespace
 
+import flow_gm_hold as hold
 import halves_mods
 import session
 from flow_pawn_game import cyr, diff, errors, test_line
@@ -123,18 +126,29 @@ def game_e(keys):
 
 
 def loop(check, M, en, uk):
-    """Hold key, off and on, three times: English exactly, then ours exactly."""
-    bad = []
+    """Hold key, off and on, three times: English exactly, then ours exactly. Held, the drawn labels in our font
+    keep it and its record (the owner, 2026-11-27, docs/LESSONS5.md); off, also off while held, each its own font
+    (flow_gm_hold.py)."""
+    M.openSettings()
+    base = hold.base(M)
+    kinds = {k.rstrip("0123456789") for k in base}
+    bad, ours = [], int(M.fontCount())
     for i in range(3):
-        for how, want in (("hold", en), ("release", uk), ("off", en), ("on", uk)):
+        for how, want in (("hold", en), ("release", uk), ("off", en), ("on", uk),
+                          ("hold", en), ("off", en), ("on", en), ("release", uk)):
             if how in ("hold", "release"):
                 M.key(how == "hold")
             else:
                 M.uadd("gathermate2 " + how)
             d = diff(want, snap(M))
-            if d or (how in ("off", "hold") and int(M.count()) + int(M.optCount()) != 0):
-                bad.append((i + 1, how, d[:3]))
-    check("7 hold key, off, on (x3): English exactly, then ours exactly", not bad, bad[:3])
+            fonts = int(M.fontCount())
+            fonts_bad = fonts != 0 if how == "off" else how in ("hold", "release") and fonts != ours
+            lab = hold.faults(how, hold.labels(M), base)
+            if d or fonts_bad or lab or (how in ("off", "hold") and int(M.count()) + int(M.optCount()) != 0):
+                bad.append((i + 1, how, d[:3], fonts, ours, lab[:3]))
+    check(f"7 hold key, off, on, off while held (x3): English exactly, then ours exactly; held, {len(base)} drawn "
+          "labels (settings list, pages) English in our font, records kept; off each its own font",
+          not bad and {"list", "page"} <= kinds and len(base) >= 4 and ours >= len(base), (bad[:3], sorted(kinds), ours))
 
 
 def game_a(check, facts, keys, data, en, E):
@@ -177,7 +191,9 @@ def game_a(check, facts, keys, data, en, E):
           uk_auto and uk_auto.endswith(" ") and auto == uk_auto + "Quix" and fail == E["chat"][1] and not cyr(fail),
           (auto, fail))
 
+    M.closeMenu()
     loop(check, M, e, A)
+    hold.menu_held(check, M, NODE)
     halves_mods.gm(check, M, en)
     errors(c, check, "game A")
 
@@ -211,6 +227,8 @@ def run_checks():
     return checks, facts
 
 
+if __name__ == "__main__" and "--prove" in sys.argv:   # mutants holdback, menuhide, menuset (flow_gm_hold.py)
+    sys.exit(0 if hold.prove(run_checks) else 1)
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_gm.py
     cs, fs = run_checks()
     for x in cs:

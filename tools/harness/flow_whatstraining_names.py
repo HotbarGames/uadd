@@ -6,7 +6,7 @@ a stand-in too: UADD.UALL.Spell, .Npc, .Zone, .Item and .Text answer from tables
   2. A name it lacks stays English, whole.
   3. "Not now": English, not asked again within a second, then Ukrainian when the text is set again.
   4. The rank line ("%d ranks of %s", What's Training?'s own English): our words around its spell name.
-  5. Hold key and off: English; key up and on: Ukrainian again.
+  5. Hold key: English in our font; off, also while held: English in its own font; key up and on: Ukrainian again.
   6. Foreign frames (the CreateFontString hook, review 5b): a parented frame of another addon making many font
      strings is looked at once, then left at once; a forbidden frame is never asked for its regions, even when its
      name starts with "WhatsTraining"; a frame with no parent yet is not marked, and is ours once it gets one.
@@ -123,14 +123,20 @@ def run(check, facts):
     check("names 3+1: after a second, set again: Ukrainian in our font",
           on["later"] == UK["Quix Tide"] and N.cyr("later"), on)
     _rank_line(check, M, N, wait)
-    for step, act, want in (("hold key down", lambda: M.key(True), ENGLISH),
-                            ("hold key up", lambda: M.key(False), on),
-                            ("/uadd whatstraining off", lambda: M.uadd("whatstraining off"), ENGLISH),
-                            ("/uadd whatstraining on", lambda: M.uadd("whatstraining on"), on)):
+    # cyr: the spell row in our font? Held keeps ours (the owner, 2026-11-27); off, also while held, gives its own.
+    for step, act, want, cyr in (("hold key down", lambda: M.key(True), ENGLISH, True),
+                                 ("hold key up", lambda: M.key(False), on, True),
+                                 ("/uadd whatstraining off", lambda: M.uadd("whatstraining off"), ENGLISH, False),
+                                 ("/uadd whatstraining on", lambda: M.uadd("whatstraining on"), on, True),
+                                 ("hold key down again", lambda: M.key(True), ENGLISH, True),
+                                 ("/uadd whatstraining off while held", lambda: M.uadd("whatstraining off"),
+                                  ENGLISH, False),
+                                 ("hold key up after off", lambda: M.key(False), ENGLISH, False),
+                                 ("/uadd whatstraining on again", lambda: M.uadd("whatstraining on"), on, True)):
         act()
         wait()
         now = shown()
-        check(f"names 5: {step} (font too)", now == want and N.cyr("spell") == (want is on), (now, N.cyr("spell")))
+        check(f"names 5: {step} (font too)", now == want and N.cyr("spell") == cyr, (now, N.cyr("spell")))
     first, again, text = N.foreign(200, wait)
     check("names 6: another addon's frame: looked at once, then 200 font strings leave at once, its text as it is",
           int(first) > 0 and int(again) == 0 and txt(text) == "Quix Bolt", (first, again, txt(text)))

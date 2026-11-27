@@ -8,8 +8,9 @@
 --   * The change is read back (fs:GetFont) where it counts: F.Fix says false when no Cyrillic font took (the
 --     caller puts the English back), and F.Count counts only the FontStrings in our font now (lesson 2).
 --   * A Cyrillic font chosen by someone else is left alone.
---   * "/uadd autopotion off" and the hold key put back exactly what Auto Potion had (U.CyrUnfix: its font
---     object, never a file by its path, lesson 18).
+--   * "/uadd autopotion off" puts back exactly what Auto Potion had (U.CyrUnfix: its font object, never a file
+--     by its path, lesson 18). While the hold key is held our font stays under the English, and so does the
+--     record (U.FontsKept, docs/LESSONS5.md); every off path runs in U.FontsForced.
 
 local _, ns = ...
 local F = {}
@@ -58,7 +59,8 @@ Fix = function(fs, byAddon)
 end
 F.Fix = Fix
 
--- One FontString's font back (the hold key, or a text that is English again; the caller put the English on).
+-- One FontString's font back (a text that is English again, or off; the caller put the English on). Held: the
+-- core keeps ours and the record (U.CyrUnfix).
 function F.Back(fs)
     if not changed[fs] then return end
     guard = true

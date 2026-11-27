@@ -44,20 +44,29 @@ def game_e():
 
 
 def loop(check, M, en, uk, step):
-    """Hold key, off and on, three times: English exactly, ours exactly, fonts right each time."""
+    """Hold key, off and on, three times: English exactly, ours exactly, fonts right each time. Held, the English
+    stays in our font with its record kept (the owner, 2026-11-27, docs/LESSONS5.md); off, also off while held,
+    every font is Pawn's own again."""
     bad = []
+    last = fonts(M)[1]       # texts in our font in the last Ukrainian state: held, the same ones keep ours
     for i in range(3):
-        for how, want in (("hold", en), ("release", uk), ("off", en), ("on", uk)):
+        for how, want, held in (("hold", en, True), ("release", uk, False), ("off", en, False), ("on", uk, False),
+                                ("hold", en, True), ("off", en, True), ("release", en, False), ("on", uk, False)):
             if how in ("hold", "release"):
                 M.key(how == "hold")
             else:
                 M.uadd("pawn " + how)
-            s, (fbad, n) = snap(M), fonts(M)
+            s, (fbad, n) = snap(M), fonts(M, held and how == "hold")
             # A label set once that Pawn has not set yet (window never opened) may hold Pawn's English:
             # Pawn sets it again on first open.
             d = [k for k in diff(want, s) if not (k not in want and k.startswith("F:") and not _cyr(s[k]))]
-            if d or fbad or (how == "off" and int(M.fontCount()) != 0):
-                bad.append((i + 1, how, d[:3], fbad[:2]))
+            what = how + (" while held" if held and how == "off" else "")
+            gone = want is en and how != "hold" and int(M.fontCount()) != 0      # off: none of ours left
+            lost = how == "hold" and n != last                                # held: ours stays on each
+            if d or fbad or gone or lost:
+                bad.append((i + 1, what, d[:3], fbad[:2], (n, last) if lost else int(M.fontCount())))
+            if want is uk:
+                last = n
     check(f"{step} hold key, off, on (x3): English exactly, then ours exactly; fonts follow", not bad, bad[:3])
 
 

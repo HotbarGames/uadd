@@ -24,7 +24,7 @@ import hashtext  # noqa: E402
 COVERED = {
     "UADD_ForeverXPBar": ("flow_fxpb_mixed.py", "fxpb"),
     "UADD_LayerSwap": ("flow_lsw_mixed.py", "lsw"),
-    "UADD_DialogueUI": ("flow_dialogueui.py", "dui"),
+    "UADD_DialogueUI": ("flow_dialogueui_body.py", "dui"),
     "UADD_Auctionator": ("flow_auc_more.py", "auc"),
     "UADD_Attune": ("flow_att_fix.py", "att"),
     "UADD_OpenMap": ("flow_openmap.py", "openmap"),

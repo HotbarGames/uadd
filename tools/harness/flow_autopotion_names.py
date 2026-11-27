@@ -78,15 +78,21 @@ def run(check, facts):
     check("names 2: a spell and a class UALL Forever lacks stay English", on[3:] == ENGLISH[3:], on)
     asked = {txt(k): int(v) for k, v in N.asked.items()}
     check("names: UALL Forever asked for each game name shown", all(asked.get(w) for w in ENGLISH), asked)
-    for step, act, want in (("hold key down", lambda: M.key(True), ENGLISH),
-                            ("hold key up", lambda: M.key(False), on),
-                            ("/uadd autopotion off", lambda: M.uadd("autopotion off"), ENGLISH),
-                            ("/uadd autopotion on", lambda: M.uadd("autopotion on"), on)):
+    # The font: ours while on and while the hold key is held (its English stays in our font, the owner's call of
+    # 2026-11-27, docs/LESSONS5.md), its own once off, also off while held.
+    for step, act, want, ours in (("hold key down", lambda: M.key(True), ENGLISH, True),
+                                  ("hold key up", lambda: M.key(False), on, True),
+                                  ("/uadd autopotion off", lambda: M.uadd("autopotion off"), ENGLISH, False),
+                                  ("/uadd autopotion on", lambda: M.uadd("autopotion on"), on, True),
+                                  ("hold key down again", lambda: M.key(True), ENGLISH, True),
+                                  ("/uadd autopotion off while held", lambda: M.uadd("autopotion off"), ENGLISH, False),
+                                  ("hold key up, off", lambda: M.key(False), ENGLISH, False),
+                                  ("/uadd autopotion on again", lambda: M.uadd("autopotion on"), on, True)):
         act()
         c.H.pump(5)
         now = [txt(x) for x in N.shown().values()]
         again = show()
         font = N.cyrFont(2)
-        check(f"names 4: {step} (font too)", now == want and again == want and font == (want is on),
+        check(f"names 4: {step} (font too)", now == want and again == want and font == ours,
               (now, again, font))
     fa._errors(c, check, "names")

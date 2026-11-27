@@ -5,7 +5,8 @@
 -- The two buttons that open it (its window's, and the one on the game's Settings panel) show the game's
 -- GAMEMENU_NEW_BUTTON, which ClassicUA alone leaves English. On these two buttons only, our word shows while
 -- that global is English (LiteMount's globals, LESSONS3); the global itself is never written, and one that is
--- already Cyrillic is left as it is. The hold key and off give its text back. Our font stays on through the
+-- already Cyrillic is left as it is. The hold key and off give its text back (held, in our font; off, its own
+-- font: owner, 2026-11-27). Our font stays on through the
 -- window button's hover, which sets the label's font object again (lesson 32), and that button is sized to its
 -- word as the addon sizes it (lesson 5).
 
@@ -34,7 +35,12 @@ local Label
 local function Relabel(lab) if not busy then pcall(Label, lab) end end   -- the addon set its font again (its hover)
 
 local function FontOn(lab) busy = true local ok, yes = pcall(ns.Screen.Font, lab) busy = false return ok and yes end
-local function FontOff(lab) busy = true pcall(ns.Screen.Unfont, lab) busy = false end
+-- Held, Unfont leaves our font on the English (owner, 2026-11-27); a font that did not take goes back forced.
+local function FontOff(lab, force)
+    busy = true
+    if force then pcall(U.FontsForced, ns.Screen.Unfont, lab) else pcall(ns.Screen.Unfont, lab) end
+    busy = false
+end
 
 local function Size(l, lab)
     if l.fit and l.button.SetWidth then l.button:SetWidth(18 + 5 + (lab:GetStringWidth() or 0)) end
@@ -51,7 +57,7 @@ Label = function(lab)
         local ok, path = pcall(lab.GetFont, lab)
         if not (ok and U.IsCyrFont(path)) then          -- no Cyrillic in its font: its English
             lab:SetText(l.en or en)
-            FontOff(lab)
+            FontOff(lab, true)
         end
         Size(l, lab)
     elseif t == NEW_UK then

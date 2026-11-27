@@ -7,8 +7,9 @@ three Lua files (read only). The flow points the mouse at things, runs its key b
   * Game A (on at login): 1 ours: each kind's popup (the NPC type kept as it is), the window's title and labels,
     the two key binding names; what was typed and the URL stay. 2 a link type with no word (enchant) and a header
     left English on purpose (azerite): the whole popup English, its button too; only the first is a missed text.
-    3 the button «Закрити» on our popups. 4 hold key, off and on, three times: English exactly, then ours exactly,
-    no font kept. 5 our font, read back, on every Cyrillic text and on no other. 6 a binding name another addon
+    3 the button «Закрити» on our popups. 4 hold key, off and on, three times: English exactly, then ours exactly;
+    held every font record kept, off none (owner, 2026-11-27). 5 our font, read back, on every Cyrillic text and on
+    no other; held the labels keep ours on their English; off while held each its own font, no record; on again. 6 a binding name another addon
     changed stays as it is on off. 7 /uadd wql says on. Then no half line (halves_mods.wql).
   * Game C (off at login): the player typed the labels' English in the boxes, and the URL line shows one; then on:
     the labels are ours, what was typed and the URL stay (lesson 13).
@@ -139,7 +140,9 @@ def button(check, c, M, E, A):
 
 
 def loop(check, c, M, E, A):
-    bad = []
+    bad, n0, l0 = [], int(M.saved()), int(M.savedLabels())
+    if l0 != 4:
+        bad.append(("on", "label records", l0))
     for i in range(3):
         for how, want in (("hold", E), ("release", A), ("off", E), ("on", A)):
             if how in ("hold", "release"):
@@ -147,21 +150,42 @@ def loop(check, c, M, E, A):
             else:
                 M.uadd("wql " + how)
             d = diff(want, snap(M))
-            n = int(M.saved())
-            if d or (how in ("off", "hold") and n):
-                bad.append((i + 1, how, d[:3], n))
-    check("4 hold key, off, on (x3): English exactly (popups, window, bindings), then ours exactly; no font kept",
-          not bad, bad[:3])
+            n, ln = int(M.saved()), int(M.savedLabels())
+            # held: every label's record kept, our font stays on its English (owner, 2026-11-27); the popup is drawn
+            # again on each show, held in its own font, so held only the labels' records are left; off: none kept
+            if (d or (how == "off" and n) or (how == "hold" and (ln != l0 or n != l0))
+                    or (how in ("release", "on") and (n != n0 or ln != l0))):
+                bad.append((i + 1, how, d[:3], n, n0, ln, l0))
+    check("4 hold key, off, on (x3): English exactly (popups, window, bindings), then ours exactly; held every font "
+          "record kept, off none kept", not bad, bad[:3])
     return not bad
 
 
 def fonts(check, c, M, E, A):
     bad, n = M.fonts()
-    bad = [txt(x) for x in bad.values()]
+    bad = [("on", txt(x)) for x in bad.values()]
     want = 2 * len(OURS) + 4
-    ok = not bad and int(n) == want
-    check(f"5 our font read back: on every Cyrillic text, on no other ({int(n)} of {want})", ok, bad[:4])
-    return ok
+    if int(n) != want:
+        bad.append(("on", "ours on", int(n), want))
+    M.key(True)
+    held, n = M.fonts(True)                      # held: the labels keep ours on their English (2026-11-27)
+    bad += [("held", txt(x)) for x in held.values()]
+    if int(n) != 4:
+        bad.append(("held", "labels in ours", int(n), 4))
+    M.uadd("wql off")                            # off while held: each text its own font, no record left
+    off, n = M.fonts()
+    bad += [("off held", txt(x)) for x in off.values()]
+    if int(n) or int(M.saved()):
+        bad.append(("off held", "ours or records left", int(n), int(M.saved())))
+    M.key(False)
+    M.uadd("wql on")
+    again, n = M.fonts()
+    bad += [("on again", txt(x)) for x in again.values()]
+    if int(n) != want:
+        bad.append(("on again", "ours on", int(n), want))
+    check(f"5 our font read back: on every Cyrillic text, on no other; held the labels keep ours on the English; off "
+          f"while held each its own, no record; on again ({want} texts)", not bad, bad[:4])
+    return not bad
 
 
 def bindings(check, c, M, E, A):
@@ -233,40 +257,10 @@ def run_checks():
     return checks, facts
 
 
-# ── Mutants: each cuts one fix out of the module; its step must fail ─────────────────────────────
-
-CUTS = {
-    "stay": ("Module.lua", "    return h ~= nil and STAY[U.Hash(h)] == true\n", "    return false\n", stays, False),
-    "button": ("Module.lua", "    if uk and not popOurs then return nil end\n", "", stays, False),
-    "bindguard": ("Module.lua", "            if now == uk then _G[name] = en end", "            _G[name] = en",
-                  bindings, False),
-    "getpoint": ("Module.lua", '                if ok and p == "TOPLEFT" and type(y) == "number" and y > 0 then '
-                 "Label(r, out) end\n", "                Label(r, out)\n", typed, True),
-    "urlskip": ("Module.lua", "        if not (r.GetName and r:GetName() == URL) then Label(r, out) end\n",
-                "        Label(r, out)\n", typed, True),
-}
-
-
-def prove():
-    """Each cut: a fresh game without that fix; the step must fail. Returns the exit code."""
-    _, M = game(module=False)
-    E = snap(M)
-    cuts = {k: v[:3] for k, v in CUTS.items()}
-    bad = []
-    for name, (_, _, _, step, off) in CUTS.items():
-        c, M = game(cut=name, cuts=cuts, off=off)
-        ok = step(lambda *_: None, c, M, E, None if off else snap(M))
-        cut = bool(M.wasCut)
-        print(("ok    " if cut and ok is False else "FAIL  ") + f"cut {name}: cut={cut}, step {step.__name__} ok={ok}")
-        if not (cut and ok is False):
-            bad.append(name)
-    print(f"{len(CUTS) - len(bad)}/{len(CUTS)} cuts break their step")
-    return 1 if bad else 0
-
-
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_wql.py [--prove]
-    if "--prove" in sys.argv:
-        sys.exit(prove())
+    if "--prove" in sys.argv:          # the mutants: flow_wql_prove.py
+        import flow_wql_prove
+        sys.exit(flow_wql_prove.prove(sys.modules[__name__]))
     cs, fs = run_checks()
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail[:400]}]" if x.detail else ""))

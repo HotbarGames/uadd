@@ -180,8 +180,7 @@ end
 -- stays English then). Nothing while the English shows, or in combat lockdown.
 function U.TellAgain()
     if U.originalShown or Locked() then return end
-    Run(true)
-    Run(false)
+    U.FontsForced(function() Run(true) Run(false) end)   -- a repair: the fonts really go back between (Font.lua)
 end
 
 -- In combat lockdown no listener runs (they redraw addon windows, some with secure buttons, and write

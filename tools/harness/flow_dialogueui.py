@@ -10,7 +10,8 @@ DialogueUI's own font without Ukrainian letters). Run by run.py after the other 
     "/uadd dialogueui off" (exact English, exact fonts, hooks idle) and "on" again; no Lua errors.
   * Game B: DialogueUI loaded after UADD. Game C: no DialogueUI (idle). Game D: a Russian client
     (the module steps aside). Game E: DialogueUI's page in the game's options made after login.
-    Game F: the hold key gives its own font back, a size change while held (flow_dialogueui_hold.py).
+    Game F: the hold key keeps our font, a size change and a new object while held, off while held
+    (flow_dialogueui_hold.py).
   * Games A, B and E open that page (Options > AddOns > Dialogue UI) and check it in Ukrainian, also
     shown again, with the hold key, off and on: flow_dialogueui_canvas.py (also game E).
 The Lua helpers are in flow_dialogueui.lua. --prove: flow_dialogueui_hold.py's cuts.
@@ -20,9 +21,9 @@ import gc
 import os
 import sys
 
+import flow_dialogueui_body
 import flow_dialogueui_canvas
 import flow_dialogueui_hold
-import halves_mods
 import session
 from loader import Addon, Client, lua_str, read_text, txt
 
@@ -78,8 +79,15 @@ def _all_en(c, M, check, step, fonts=True):
     bad, n = M.compare("en")
     bad = _list(c, bad)
     check(f"{step}: every shown text exactly DialogueUI's English", not bad and n > 0, f"{n} looked at; " + "; ".join(bad[:3]))
-    if fonts:
-        f = _list(c, M.fontsOriginal(fonts == "shown"))   # "shown": the hold key (hidden ones wait)
+    if fonts == "held":   # the hold key keeps our font (owner, 2026-11-27): ours and its record stay
+        f, n = M.fontsHeld()
+        f = _list(c, f)
+        check(f"{step}: every shown text that had ours still in ours, its record kept", not f and n > 0,
+              f"{n} with a record; " + "; ".join(f[:3]))
+        boxes = session.cyr_boxes(c)
+        check(f"{step}: guard (no Ukrainian in a font without Ukrainian letters)", not boxes, boxes[:3])
+    elif fonts:
+        f = _list(c, M.fontsOriginal(fonts == "shown"))   # "shown": every shown font its own (hidden ones wait)
         check(f"{step}: every {'shown ' if fonts == 'shown' else ''}font exactly DialogueUI's (object, file, size, flags)",
               not f, "; ".join(f[:3]))
 
@@ -88,41 +96,6 @@ def _is(M, check, name, step, what):
     got, want = txt(M.text(name)), txt(M.want(name, "uk"))
     check(f"{step}: {what}", got == want, f"{got!r} | want {want!r}")
     return got or ""
-
-
-def _body(c, M, check, facts):
-    """Quest text: the game's prose on DialogueUI's pooled FontStrings (ContentFrame) stays as it is."""
-    check("body: quest text found by DialogueUI's ContentFrame", M.isBody("body1") and not M.isBody("questType"))
-    for name, what in (("body1", "a sentence ending ' completed.' left as the game's"),
-                       ("body2", "'Title: ...' prose left as the game's")):
-        got, en = txt(M.text(name)), txt(M.want(name, "en"))
-        check(f"body: {what}", got == en, got)
-    _is(M, check, "bodyHeader", "body", "a sub-header (one short L value) in Ukrainian")
-    _is(M, check, "bodySuggested", "body", "the suggested-players format (a %d) in Ukrainian")
-    long = "Long ago the shamans sealed the fire. Now the last step of the ritual is completed."
-    check("words: a %s value with '. ' in it is prose (no match)", M.words(long, False) is None, txt(M.words(long, False)))
-    check("words: a %s value over 60 letters (no match)", M.words("Kill " + "the wolves " * 6 + "completed.", False) is None)
-    named = txt(M.words("Wanted: Hogger completed.", False)) or ""
-    check("words: a name in %s still matches", named.startswith("Wanted: Hogger") and named != "Wanted: Hogger completed.",
-          named)
-    check("words: on a quest page a %s format never matches", M.words("Wanted: Hogger completed.", True) is None)
-    _slots(M, check)
-    facts["dialogueui_dupe_keys"] = int(M.dupes())
-
-
-LINK = "|cff1eff00|Hitem:2140::::::::60:::::|h[Carving Knife]|h|r"
-
-
-def _slots(M, check):
-    """What a %s may hold: made-up English in a %s keeps the whole line English (halves_mods.dui, on
-    every format of the installed DialogueUI); values, times and names of the right kind still fit."""
-    halves_mods.dui(check, M)
-    for t, end in (("Time Left: 2 |4Hr:Hr; 5 |4Min:Min;", ": 2 год 5 хв"), ("- You have |cffffffff1,234|r", " |cffffffff1,234|r"),
-                   ("Title: Scarab Lord", ": Scarab Lord"), ("Replace " + LINK, " " + LINK)):
-        got = txt(M.words(t, False)) or ""
-        check(f"words: {t!r} in Ukrainian, its %s kept or translated", got.endswith(end) and got != t, got)
-    n, bad = M.shapes()
-    check("words: Lua's hashes of a game global = make_dui_data.py's", int(n or 0) > 0 and not bad, f"{n} looked at; {bad}")
 
 
 def game_a(check, facts):
@@ -149,7 +122,7 @@ def game_a(check, facts):
     M.uadd("dialogueui status")
     st = txt(M.lastChat(3))
     check("on: status line says on", "увімкнено" in st, st[:160])
-    _body(c, M, check, facts)
+    flow_dialogueui_body.body(sys.modules[__name__], c, M, check, facts)
 
     # A FontString hidden until its first SetText (a pool's spare) was hooked before: Ukrainian at once.
     M.useSpare()
@@ -181,7 +154,7 @@ def game_a(check, facts):
 
     # The hold key.
     M.hold(True, HELD)
-    _all_en(c, M, check, "Shift held", fonts="shown")
+    _all_en(c, M, check, "Shift held", fonts="held")
     qt, qe = txt(M.text("questType")), txt(M.want("questType", "en"))
     check("Shift held: the text set again shows its English", qt == qe, [qt, qe])
     M.hold(False, HELD)
@@ -194,7 +167,7 @@ def game_a(check, facts):
     row = txt(M.text("row1"))
     check("Shift held, settings hidden: its texts not touched", row == txt(M.want("row1", "uk")), row)
     M.root("DUIDialogSettings", True)
-    _all_en(c, M, check, "Shift held, settings shown at once", fonts="shown")
+    _all_en(c, M, check, "Shift held, settings shown at once", fonts="held")
     M.root("DUIDialogSettings", False)
     M.hold(False, HELD)
     M.root("DUIDialogSettings", True)

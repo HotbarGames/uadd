@@ -8,7 +8,8 @@ Localization.lua; when LiteMount is not installed every check is skipped. Lua he
     Mounts filter menu, the General page's names and the rule errors, each both ways (lesson 15); lines glued
     to a game global (DEFAULT, MOUNT, OPTIONS_MENU, KEY_BUTTON1, the counts' TOTAL+COLLECTED; "Announce via" with CHAT; uidebug with
     BUG_CATEGORY5): whole English while that global is English. A filter menu whose generator throws: whole English.
-    4 hold key. 6 the player's names stay as typed, also on a rule's argument button and a Name label (lesson 13). 7 status. 8 off and on. 5 never English over a
+    4 hold key: texts English, kept in our font with their records (owner, 2026-11-27); off, also while held, gives
+    each its own font and leaves no record; the forced give-backs while held (Hd). 6 the player's names stay as typed, also on a rule's argument button and a Name label (lesson 13). 7 status. 8 off and on. 5 never English over a
     text LiteMount changed since (lesson 23). No half line (halves_mods.litemount). 10 five errors turn it off.
   * Game A also: game globals on its own frames (page names, buttons, binding dropdowns, conditions): G.
   * Game B: two spoiled words (a % spec, an escape the English lacks) are not used.
@@ -21,6 +22,7 @@ import os
 import sys
 
 import flow_litemount_globals as G
+import flow_litemount_hold as Hd
 import flow_litemount_shots as Sh
 import flow_litemount_steps as S
 import halves_mods
@@ -47,6 +49,7 @@ def _game(cut=None, bad=False, locale="enUS", noL=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_litemount.lua")))
     G.load(c)
     Sh.load(c)
+    Hd.load(c)
     M = c.H.litemount
     M.feed(None if noL else lua_str(read_text(os.path.join(root(), "Localization.lua"))), noL or None)
     for k, w in S.TESTS.items():
@@ -156,7 +159,7 @@ def game_a(check):
     for step in ("default", "announce", "uidebug"):
         glued(check, M, step)
     S.rules(check, M)
-    S.hold(check, M)
+    Hd.steps(check, M)              # the hold key and its fonts (flow_litemount_hold.py)
     S.names(check, M)
     G.steps(check, M)               # game globals on its frames (flow_litemount_globals.py)
     Sh.steps(check, M)              # the owner's shots and game names (flow_litemount_shots.py)
@@ -190,7 +193,6 @@ def elsewhere(check):
 MUTANTS = {
     "usable": ("spoiled", dict(bad=True), lambda q, c, M: S.spoiled(q, M)),
     "restore": ("off", {}, lambda q, c, M: S.off(q, c, M)),
-    "hold": ("hold", {}, lambda q, c, M: S.hold(q, M)),
     "falling": ("falling", {}, lambda q, c, M: S.falling(q, M)),
     "fields": ("popups", {}, lambda q, c, M: S.popups(q, M)),
     "keep": ("changed", {}, lambda q, c, M: S.changed(q, M)),
@@ -206,6 +208,7 @@ MUTANTS = {
 }
 MUTANTS.update(G.MUTANTS)
 MUTANTS.update(Sh.MUTANTS)
+MUTANTS.update(Hd.MUTANTS)
 
 
 def mutants(check):

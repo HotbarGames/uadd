@@ -5,8 +5,9 @@
 -- and use it again later (a player's name in another alphabet and back, a language switch), so its English would
 -- come out in our file. And a RawText string has no mcSize: its new size lived nowhere. So each SetFont of its own
 -- while ours is on is kept here (the size and flags it asked for, and its file when that is not ours), mcPath
--- never stays ours, and off and held give back its own file at its latest size through its own SetFont, which
--- puts its kept file right too (Screen.lua Font).
+-- never stays ours, and off gives back its own file at its latest size through its own SetFont, which puts its
+-- kept file right too (Screen.lua Font). The hold key keeps ours and this record (the owner, 2026-11-27;
+-- U.FontsKept): a SetFont of its own while held is kept here the same way, for the release or a later off.
 
 local _, ns = ...
 local U = UADD

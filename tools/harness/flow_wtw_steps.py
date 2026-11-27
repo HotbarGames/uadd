@@ -2,27 +2,11 @@
 fresh game with one fix of the module cut out (in memory, flow_wtw.lua M.cut)."""
 import flow_wtw as F
 from flow_pawn_game import cyr, diff
+from flow_wtw_faults import faults, refaults  # noqa: F401  (flow_wtw.py calls S.faults, S.refaults)
 from flow_wtw_gaps import gaps
+from flow_wtw_texts import STEPS
 import flow_wtw_lines as LN
 from loader import lua_str, txt
-
-STEPS = {
-    "loop": "1 on ours, hold key English, release ours, off English with the enUS table exact, on ours (x2)",
-    "locale": "2 another language in its settings: nothing of ours, enUS exact; English again: ours",
-    "once": "3 built-once texts (stub, dialog buttons, also built after login, emoji tabs) both ways",
-    "font": "3 the stub's game fonts: Cyrillic while ours shows, their own font object and file back when off "
-            "(also after its Russian)",
-    "copies": "4 binding names, sound and export labels, date line and list stamp both ways; WEEKDAY_* untouched",
-    "stay": "5 STAY texts stay English while on",
-    "combat": "6 a switch in combat waits for PLAYER_REGEN_ENABLED, off in combat is never a mix (lesson 36)",
-    "langcombat": "6 another language picked in combat: none of ours through its L at once; after: enUS exact",
-    "dups": "3 a built-once text whose Ukrainian another key shares (emoji tab made after ours was in, export "
-            "labels) gets its own English back, held and off",
-    "export": "4 the saved-file export holds its English (sender, day lines) while ours shows",
-    "faults": "7 five errors in its code turn it off for the session, English back (lesson 19)",
-    "refaults": "7 after the off for errors, /uadd wtw on: ours; another language picked: none of ours, enUS exact; "
-                "English again: ours (lesson 19)",
-}
 
 
 def _ours(A, E, prefix):
@@ -83,7 +67,31 @@ def font(check, c, M, E, A, facts=None):
     M.uadd("wtw on")
     ok = body_cyr and btn_cyr and obj and (txt(obody), txt(obtn)) == tuple(was)
     check(STEPS["font"], ok, (txt(body), body_cyr, txt(btn), btn_cyr, txt(obody), obj, txt(obtn), was))
-    return ok
+    # The hold key keeps our font (owner, 2026-11-27): held, its English in ours; released, ours. An off and another
+    # language picked, each while held: their own font object and file back.
+    M.key(True)
+    _, h_body, _, _, h_btn = M.stubFont()
+    held_en = not [k for k, v in F.snap(M).items() if k.startswith("L:") and v != E.get(k)]
+    M.key(False)
+    _, r_body, _, _, r_btn = M.stubFont()
+    M.key(True)
+    M.uadd("wtw off")
+    ob, _, oobj, obt, _ = M.stubFont()
+    M.key(False)
+    M.uadd("wtw on")
+    M.key(True)
+    M.locale(lua_str("deDE"))
+    lb, _, lobj, lbt, _ = M.stubFont()
+    M.key(False)
+    lb2, _, lobj2, lbt2, _ = M.stubFont()
+    M.locale(lua_str("auto"))
+    _, a_body, _, _, a_btn = M.stubFont()
+    hold = (h_body and h_btn and held_en and r_body and r_btn and oobj and (txt(ob), txt(obt)) == tuple(was)
+            and lobj and (txt(lb), txt(lbt)) == tuple(was) and lobj2 and (txt(lb2), txt(lbt2)) == tuple(was)
+            and a_body and a_btn)
+    check(STEPS["fonthold"], hold, ((h_body, h_btn, held_en), (r_body, r_btn), (txt(ob), oobj, txt(obt)),
+                                    (txt(lb), lobj, txt(lbt)), (txt(lb2), lobj2, txt(lbt2)), (a_body, a_btn)))
+    return ok and hold
 
 
 def copies(check, c, M, E, A):
@@ -183,43 +191,6 @@ def export(check, c, M, E, A):
     return ok
 
 
-def faults(check, c, M, E, A=None):
-    M.wait(4)
-    M.throw(5)
-    for _ in range(3):
-        M.key(True)
-        M.key(False)
-    left = int(M.thrown())
-    M.throw(0)
-    M.wait(0.3)
-    d = diff(E, F.snap(M))
-    said = "\n".join(c.chat()[-8:])
-    M.key(True)
-    M.key(False)
-    d2 = diff(E, F.snap(M))
-    ok = left == 0 and not M.on() and "вимкнено до кінця сесії" in said and not d and not d2 and F.enus_exact(M)
-    check(STEPS["faults"], ok, (left, M.on(), d[:3], d2[:2], said[-200:]))
-    return ok
-
-
-def refaults(check, c, M, E, A):
-    """After faults (run here first on a fresh game): on again, then another language picked in its list."""
-    if M.on():
-        faults(lambda *a: None, c, M, E)
-    turned = not M.on()
-    M.uadd("wtw on")
-    M.wait(0.3)
-    on = diff(A, F.snap(M))
-    code = txt(M.locale(lua_str("deDE")))
-    n, first = M.cyrL()
-    exact, drawn = F.enus_exact(M), [k for k, v in F.snap(M).items() if k.startswith("L:") and cyr(v)]
-    back = txt(M.locale(lua_str("auto")))
-    d = diff(A, F.snap(M))
-    ok = turned and not on and code == "deDE" and int(n) == 0 and exact and not drawn and back == "enUS" and not d
-    check(STEPS["refaults"], ok, (turned, on[:2], code, int(n), first and txt(first), exact, drawn[:2], back, d[:2]))
-    return ok
-
-
 def steps(check, facts, c, M, E, A):
     F.E_PATHS = facts.get("E_paths")
     for fn in (loop, locale, once, copies, stay, combat, langcombat, dups, export, gaps, LN.zone, LN.windows):
@@ -239,6 +210,12 @@ CUTS = {
     "font": ("Screen.lua", "then FontOn(fs) else FontOff(fs) end\n", "then FontOff(fs) else FontOff(fs) end\n", font),
     # the record dropped while its Russian kept our font: ours stays on its English after off
     "fontkeep": ("Screen.lua", "not U.IsCyrFont(was.path) then fonts[fs] = was end\n", "false then end\n", font),
+    # the hold key gives the font back again (the rule before 2026-11-27): held, its English not in ours
+    "heldback": ("Screen.lua", "then FontOn(fs) else FontOff(fs) end\n",
+                 "then FontOn(fs) else U.FontsForced(FontOff, fs) end\n", font),
+    # another language picked while held: not done again, or not forced, so ours stays on its German
+    "langheld": ("Module.lua", "    Sync(U.originalShown == true)\n", "    Sync()\n", font),
+    "langforced": ("Module.lua", "then return U.FontsForced(Apply, want) end\n", "then return Apply(want) end\n", font),
     "bindings": ("Swap.lua", "            PutGlobal(name, ua)\n", "", copies),
     "days": ("Module.lua", "    U.SafeCall(ns.Days.Install)\n", "", copies),
     # its data has no Ukrainian for a STAY key, so the cut also gives each one a word, as a bad build would

@@ -38,7 +38,7 @@ local function Visible(f) return type(f) == "table" and f.IsVisible and f:IsVisi
 local waiter = CreateFrame("Frame")
 local function CombatOver(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-    if not ns.On() then return S.Restore() end
+    if not ns.On() then return U.FontsForced(S.Restore) end   -- an off put off: its fonts back, also held
     U.SafeCall(ns.Texts.Sync)
     U.SafeCall(ns.Tooltip.Sync, U.originalShown)
     U.SafeCall(S.Scan)

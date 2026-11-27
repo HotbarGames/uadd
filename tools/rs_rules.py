@@ -45,6 +45,11 @@ GAME = {
     "CONTAINERS_ALLIANCE_CHESTS": "a chest name (RSContainerDB.GetContainerName)",
 }
 
+# Texts in a fixed-size place (lesson 5): the scanner button's line in wanted mode (RSWantedPopup.GetText). Our
+# Ukrainian may be at most BOX_EXTRA letters longer than RareScanner's English (tools/test_rs_text.py, Box).
+BOX = ("WANTED_POPUP_CLICK", "WANTED_POPUP_WAITING", "WANTED_POPUP_NOT_INVITED", "WANTED_POPUP_NO_MOVES_SHORT")
+BOX_EXTRA = 2
+
 # Files whose texts never show on Forever (stage 1 map C): a key used only in them is left out.
 DEAD_FILES = {
     "Core/SpecialEvents/MidnightPrePatch.lua": "retail pre-patch event",

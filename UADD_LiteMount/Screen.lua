@@ -80,7 +80,7 @@ local function Swap(fs, want)
     if new then seen = seen + 1 end
     if new and new ~= t then
         fs:SetText(new)
-        U.SafeCall(ns.Fonts.Settle, fs)                -- its font: ours for Ukrainian, LiteMount's for English
+        U.SafeCall(ns.Fonts.Settle, fs)                -- ours for Ukrainian; English: LiteMount's (held: ours stays)
         if want then ours = ours + 1 end
         return true
     end

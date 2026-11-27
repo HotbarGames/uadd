@@ -3,6 +3,7 @@ game A: the Info, Food and Heal pages (texts and fonts read back), the Reset but
 refitted, tooltips, the hold key, chat lines, key binding names, and "/uadd autopotion off" and "on".
 The expected Ukrainian is data/words.lua's own (ns.AP, read by M.want in flow_autopotion.lua).
 """
+import tiphand
 from loader import lua_str
 from loader import txt as _txt
 
@@ -63,6 +64,17 @@ class Page:
             was = self.font[n]
             if not self.M.isCyr(p) or size != was[1] or txt(flags) != txt(was[2]):
                 bad.append(f"{n}: {txt(p)} {size} {txt(flags)!r} | was {txt(was[0])} {was[1]} {txt(was[2])!r}")
+        check(name, not bad and self.ours(), bad[:3] or f"{len(self.ours())} texts")
+
+    def fonts_held(self, check, name):
+        """The hold key keeps our font (the owner, 2026-11-27, docs/LESSONS5.md): each text English in our file,
+        at the size and with the flags it had, and the record of its own font kept for a later off."""
+        bad = []
+        for n in self.ours():
+            p, size, flags = self.M.font(n)
+            was = self.font[n]
+            if not self.M.isCyr(p) or size != was[1] or txt(flags) != txt(was[2]) or not self.M.kept(n):
+                bad.append(f"{n}: {txt(p)} {size} {txt(flags)!r} kept={self.M.kept(n)}")
         check(name, not bad and self.ours(), bad[:3] or f"{len(self.ours())} texts")
 
     def fonts_back(self, check, name):
@@ -126,11 +138,14 @@ def ukrainian(check, c, M, en):
     M.hover(None)
     _eq(check, "another addon's tooltip (same English) untouched", M.tipLine(1), en[M.tipHash("stopcast")])
     M.leave(None)
-    # 4. The hold key: English back on the shown page, boxes fitted to it; a page opened while held is
-    # English; Ukrainian again on release.
+    tiphand.step(check, c, M, 1, lambda: M.hover("stopcast"), lambda: M.leave("stopcast"),
+                 M.wantHash(M.tipHash("stopcast")), en[M.tipHash("stopcast")])
+    # 4. The hold key: English back on the shown page, still in our font, boxes fitted to the English as it
+    # shows (in our font: no cut label, a click area that reaches it); a page opened while held is English;
+    # Ukrainian again on release.
     M.key(True)
     heal.texts(check, "hold key: Heal page English", english=True)
-    heal.fonts_back(check, "hold key: fonts back")
+    heal.fonts_held(check, "hold key: English in our font, records kept")
     boxes(check, M, "hold key", heal)
     _eq(check, "hold key: binding name English", M.binding(1), M.bindingEn(1))
     M.page("Info", True)
@@ -186,4 +201,16 @@ def ukrainian(check, c, M, en):
     M.setCategory(None)
     M.resetDone()
     _eq(check, "on: chat Ukrainian again", M.lastChat(), M.wantBare("17:bf4baa09"))
+    # Off while the hold key is held: its own fonts back all the same, boxes fitted to its English in them.
+    M.key(True)
+    M.uadd("autopotion off")
+    heal.texts(check, "off while held: Heal page English", english=True)
+    heal.fonts_back(check, "off while held: fonts back")
+    boxes(check, M, "off while held", heal)
+    M.key(False)
+    heal.texts(check, "off while held, released: Heal page English", english=True)
+    heal.fonts_back(check, "off while held, released: fonts back")
+    M.uadd("autopotion on")
+    heal.texts(check, "on after off while held: Heal page Ukrainian again")
+    boxes(check, M, "on after off while held", heal)
     M.page("Heal", False)

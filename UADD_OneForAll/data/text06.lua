@@ -1,10 +1,19 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.2.17. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.3.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.0b88944f"] = "нове"
+T["Code.6add6016"] = "У вашому списку бажань ще немає зачарування для цього слота.\nКлікніть зірку на зачаруванні, щоб додати його."
+T["Code.7ee31b0e"] = "У наших даних немає нічого, що підходить до цього предмета."
+T["Code.0df52103"] = "Пошук: усі слоти"
+T["Code.8d9e02f3"] = "усі слоти"
+T["Code.bb6c1be2"] = "Рекомендовані: %s"
+S["Code.bb6c1be2"] = "t"
+T["Code.0c5f3a5c"] = "рів. %d"
+S["Code.0c5f3a5c"] = "v"
 T["Code.9847f8ba"] = "рів. ~%d"
 S["Code.9847f8ba"] = "v"
 T["Code.699ab1d9"] = "Серед предметів \"%s\" для цього слота у вашому діапазоні рівнів немає покращень.\nПоказано лише предмети кращі за ваші (для вашої спеціалізації).\nКнопка фільтра біля вкладки \"Список бажань\"."
@@ -268,12 +277,3 @@ T["Code.40969301"] = "Невідомий клас у білді."
 T["Code.5c3dd1af"] = "У білді не знайдено талантів."
 T["Code.a767b008"] = "Білд має невідомий формат."
 T["Code.5e8fe691"] = "Білд не підходить до поточних дерев талантів (створений для іншої версії гри?)."
-T["Code.221b7ee1"] = "Білд має понад 51 очко."
-T["Code.ae1ff8cb"] = "Вибрано: Ctrl+C копіює посилання."
-T["Code.58892c15"] = "Посилання скопійовано."
-T["Code.0eb254d2"] = "Вставте сюди посилання на свій білд, коли він буде готовий."
-T["Code.bccd2277"] = "Експорт білда"
-T["Code.4db11540"] = "Ctrl+C копіює білд. Вставте його в Імпорт (Дерева талантів), щоб завантажити знову, або поділіться ним."
-T["Code.c59ece30"] = "Імпорт білда"
-T["Code.6ef6e270"] = "Вставте посилання на білд із talentsforever.com або wowforevertalents.com, або рядок білда OneForAll (Ctrl+V)."
-T["Code.f1a738a2"] = "Плануйте таланти для кожного класу. Дивіться, які заклинання вивчати далі."

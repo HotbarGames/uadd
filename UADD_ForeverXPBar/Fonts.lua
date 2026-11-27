@@ -99,16 +99,18 @@ local function Put(fs, old)
     fs:SetFont(old.path, old.size or 12, old.flags or "")
 end
 
--- One FontString's font back (the hold key, or a text that is English again).
+-- One FontString's font back (a text that is English again, or off). While the hold key is held ours stays,
+-- and so does the record (U.FontsKept, docs/LESSONS5.md); every off path runs in U.FontsForced. The record goes
+-- only once ours is off the line (lesson 45).
 function F.Back(fs)
     local old = changed[fs]
-    if not old then return end
+    if not old or UADD.FontsKept(fs) then return end
     if UADD.IsCyrFont((fs:GetFont())) then
         guard = true
         pcall(Put, fs, old)
         guard = false
     end
-    changed[fs] = nil
+    if not UADD.IsCyrFont((fs:GetFont())) then changed[fs] = nil end
 end
 
 -- Every font we changed back as ForeverXP Bar left it.

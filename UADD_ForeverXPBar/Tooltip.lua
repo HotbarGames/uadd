@@ -18,30 +18,30 @@ local tip                 -- GameTooltip
 
 -- A game tooltip line is never given a file by hand (lesson 18 again, lesson 44): UADD's Cyrillic font
 -- object goes on with SetFontObject, read back. When it does not take, the line gets its object back and
--- its English again: whole English, never boxes. A line that keeps a file set by hand before us (our
--- object is on, its file stayed: lesson 44) has no family left to lose: our file goes on by hand
--- (U.CyrOnOwn), and U.FontBack puts that same file back.
-local function Kept(fs)
-    local o = fs.GetFontObject and fs:GetFontObject()
-    local ok, n = pcall(function() return o:GetName() end)
-    return ok and type(n) == "string" and n:find("^UADD_CyrFont") ~= nil
-end
-
+-- its English again: whole English, never boxes. A line that keeps a file set by hand before us (lesson 44)
+-- has no family left to lose: our file goes on by hand (U.CyrOnOwn, read back), and U.FontBack puts that
+-- same file back. Never a test of our object's name after U.CyrOnLocked: it gives the line's own object
+-- back at once when ours did not take (U.FontUndo; tools/harness/tiphand.py).
 local function FontOn(fs, l)
     if not fonts[fs] then
         if UADD.IsCyrFont((fs:GetFont())) then return end
         fonts[fs] = UADD.SaveFont(fs)
     end
-    if UADD.CyrOnLocked(fs) or Kept(fs) and UADD.CyrOnOwn(fs, fonts[fs]) then return end
+    if UADD.CyrOnLocked(fs) or UADD.CyrOnOwn(fs, fonts[fs]) then return end
     UADD.FontBack(fs, fonts[fs])
     fonts[fs] = nil
     if l then pcall(fs.SetText, fs, l.en) end
     lines[fs] = nil
 end
 
+-- A record goes only once ours is off the line: held, U.FontBack leaves ours (U.FontsKept), and the line's
+-- clear or hide after the release must still find its own font (docs/LESSONS5.md, the hold key keeps our font).
 local function FontsBack()
-    for fs, was in pairs(fonts) do pcall(UADD.FontBack, fs, was) end
-    wipe(fonts)
+    for fs, was in pairs(fonts) do
+        pcall(UADD.FontBack, fs, was)
+        local ok, on = pcall(UADD.FontOursOn, fs)
+        if not (ok and on) then fonts[fs] = nil end
+    end
 end
 
 -- The owner, or one of its parents, is one of ForeverXP Bar's frames.

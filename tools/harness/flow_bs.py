@@ -9,8 +9,9 @@ reads each key). Keys only in this file; the English never.
     line, the send popup; the filter box stays. 2 the session label as a whole line: today, a clock, a date, sent by
     a name (kept), an unknown word and a bare count (whole English). 3 the popup: text and both buttons ours.
     4 the text area: an error text untouched; the no-bugs line ours on the player's font size choice too.
-    5 our font on every Cyrillic text and on no other: on, held, after each button's state change.
-    6 hold key, off and on, three times: English exactly, then ours exactly, no font kept. 8 the text area (an edit
+    5 our font on every Cyrillic text and on no other: on, held (ours stays on the English: owner, 2026-11-27), off
+    while held (its own), after each button's state change. 6 hold key, off and on, three times: English exactly,
+    then ours exactly; held every font record kept, off none. 8 the text area (an edit
     box: its own nameless font record) never gets that record back, so no client crash (lesson 47).
     7 /uadd bs says on.
   * Game C (off at login): the player typed the filter label's text in the filter box; then on: kept (lesson 13).
@@ -27,15 +28,12 @@ from flow_pawn_game import cyr, diff, errors
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bs_source as G  # noqa: E402
-from hashtext import djb2  # noqa: E402
 from flow import Check  # noqa: E402
+from flow_bs_feed import ROLES, WORD, feed  # noqa: E402,F401
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_BugSack", "BugSack"
-ROLES = {"today": "0e2d9ee6", "nobugs": "60fc61d4", "loc": "71531c39", "sent": "3034da1b", "pop": "45e5f276",
-         "send": "7c8c4f2f"}
-WORD = "0f6321ef"
 OFF = {"UADD": "UADD_DB = { modules = { bs = { enabled = false } } }"}
 
 
@@ -45,50 +43,6 @@ def installed():
 
 def module_there():
     return os.path.isfile(os.path.join(session.REPO, MODULE, MODULE + ".toc"))
-
-
-def _q(s):
-    """A Lua string literal (every byte outside plain ASCII as a decimal escape)."""
-    return '"' + "".join(chr(b) if 32 <= b < 127 and b not in (34, 92) else "\\%d" % b
-                         for b in s.encode("utf-8")) + '"'
-
-
-def _list(keys):
-    return "{" + ",".join(_q(k) for k in keys) + "}"
-
-
-def feed():
-    """The stand-in's feed (Lua code): its locale table and which key each part of its window shows."""
-    a = G.addon_dir()
-    en = G.english(a)
-    used, words = G.uses(a)
-    by_hash = {}
-    for k, v in en.items():
-        by_hash.setdefault(djb2(v), k)
-    role = {r: by_hash[h] for r, h in ROLES.items()}
-    roles = set(role.values())
-    win, tips = [], []
-    for key, kind, f, _ in used:
-        if f == "sack.lua" and kind == "window" and key not in roles and key not in win and key in en:
-            win.append(key)
-        if f == "sack.lua" and kind == "tip" and key in en:
-            tips.append(key)
-    assert len(win) == 8 and len(tips) == 4, (len(win), len(tips))
-    lines = {}
-    for key, kind, f, line in used:
-        if f == "config.lua" and kind in ("option", "tip") and key in en:
-            lines.setdefault(line, []).append((kind, key))
-    opts = [(v[0][1], v[1][1]) for _, v in sorted(lines.items()) if len(v) >= 2 and v[0][0] == "option"
-            and v[1][0] == "tip"]
-    rows = [v[0][1] for _, v in sorted(lines.items()) if len(v) == 1 and v[0][0] == "option"]
-    assert len(opts) == 7 and len(rows) == 2, (len(opts), len(rows))
-    word = words[0][0]
-    assert djb2(word) == WORD
-    body = ",".join("[%s]=%s" % (_q(k), _q(v)) for k, v in en.items())
-    return ("BugSackStandInFeed = { L = {%s}, role = {%s}, win = { filter = %s, buttons = %s, tabs = %s }, "
-            "tips = { session = %s, wipe = %s }, opts = {%s}, rows = %s, word = %s }") % (
-        body, ",".join("%s=%s" % (r, _q(k)) for r, k in role.items()), _q(win[0]), _list(win[1:5]),
-        _list(win[5:8]), _list(tips[:2]), _list(tips[2:]), ",".join(_list(p) for p in opts), _list(rows), _q(word))
 
 
 def game(target=True, module=True, cut=None, cuts=None, off=False):
@@ -166,9 +120,15 @@ def boxes(check, c, M, E, A):
     bad = [("on", txt(x)) for x in M.fonts().values()]
     bad += [("tabs on", txt(x)) for x in M.hoverTabs().values()]
     M.key(True)
-    bad += [("held", txt(x)) for x in M.fonts().values()]
-    bad += [("tabs held", txt(x)) for x in M.hoverTabs().values()]
+    bad += [("held", txt(x)) for x in M.fonts(True).values()]       # held: ours stays on its English (2026-11-27)
+    bad += [("tabs held", txt(x)) for x in M.hoverTabs(True).values()]
+    M.uadd("bs off")                                   # off while held: each text its own font, no record left
+    bad += [("off held", txt(x)) for x in M.fonts().values()]
+    if int(M.saved()):
+        bad.append(("off held", "records left", int(M.saved())))
     M.key(False)
+    M.uadd("bs on")
+    bad += [("on again", txt(x)) for x in M.fonts().values()]
     M.press()
     bad += [("pressed", txt(x)) for x in M.fonts().values()]
     bad += [("tabs pressed", txt(x)) for x in M.hoverTabs().values()]
@@ -178,7 +138,9 @@ def boxes(check, c, M, E, A):
 
 
 def loop(check, c, M, E, A):
-    bad = []
+    bad, n0 = [], int(M.saved())
+    if not n0:
+        bad.append(("on", "no font record", n0))
     for i in range(3):
         for how, want in (("hold", E), ("release", A), ("off", E), ("on", A)):
             if how in ("hold", "release"):
@@ -187,9 +149,13 @@ def loop(check, c, M, E, A):
                 M.uadd("bs " + how)
             d = diff(want, snap(M))
             n = int(M.saved())
-            if d or (how in ("off", "hold") and n):
-                bad.append((i + 1, how, d[:3], n))
-    check("6 hold key, off, on (x3): English exactly (window, tooltips, popup), then ours exactly; no font kept",
+            # held: every record kept, our font stays on the English (owner, 2026-11-27); off: none kept
+            if d or (how == "off" and n) or (how != "off" and n != n0):
+                bad.append((i + 1, how, d[:3], n, n0))
+            if how == "on":
+                n0 = n
+    check("6 hold key, off, on (x3): English exactly (window, tooltips, popup), then ours exactly; held every font "
+          "record kept, off none kept",
           not bad, bad[:3])
     return not bad
 
@@ -252,6 +218,9 @@ CUTS = {
     "textarea": ("Screen.lua", 'hooksecurefunc(ta, "SetFontObject", Guard(function(self)',
                  "local _ = (function(f) return f end)(Guard(function(self)", textarea, False),
     "tip": ("Screen.lua", "        if want then HookTip(f) end\n", "", ours, False),
+    # its font back on the hold key too (the old rule): step 5's held look must fail (owner, 2026-11-27)
+    "holdback": ("Screen.lua", "then pcall(U.FontBack, fs, o) end", "then pcall(U.FontsForced, U.FontBack, fs, o) end",
+                 boxes, False),
     "refix": ("Screen.lua", "    if ns.WordsWanted() and t and UK[t] then Fresh(fs) pcall(CyrOn, fs) end", "",
               boxes, False),
     # No "fresh" any more (lesson 32 again): on a button's label the core never saves our copy as its own font

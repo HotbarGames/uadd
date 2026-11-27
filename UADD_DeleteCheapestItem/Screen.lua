@@ -7,6 +7,9 @@
 -- New parts (rows made on a later update, the ignored items window) are found when the game makes a frame whose
 -- name starts so, or whose parent is one we know: one walk on the next frame, never in combat (lesson 35).
 --   * Off and the hold key: each text goes back to its English only while it still shows ours (lesson 23).
+--     Held, the English stays in our font, its record kept; off gives its own font back, also while held: the
+--     core runs "/uadd dci off" and the off for errors inside U.FontsForced. No off work of ours runs elsewhere
+--     (a walk after combat only puts ours on).
 --   * Its hooks run under ns.Guard, not U.Safe: they put the English back after an off for errors too (lesson 19).
 --     They are put on only while the module is on (lesson 37); off only gives things back.
 --   * The player's profile names stay as typed (lesson 13): its profile picker and the name box are not walked.
@@ -51,7 +54,16 @@ local function Font(fs)
     if ok and U.IsCyrFont(path) then fonted[fs] = true return true end
     return false
 end
-local function Unfont(fs) if fonted[fs] then fonted[fs] = nil if A and A.Back then pcall(A.Back, fs) end end end
+-- Its own font back. While the key is held (U.FontsKept) ours stays, and so does the record: only the text changes
+-- (docs/LESSONS5.md, "Lesson 32 again, the hold key"). The record goes only once ours is off the line (lesson 45:
+-- the core keeps ours while the line still shows Cyrillic).
+local function Unfont(fs)
+    if not fonted[fs] or U.FontsKept(fs) then return end
+    if A and A.Back then pcall(A.Back, fs) end
+    if not (A and A.Original and A.Original(fs)) then fonted[fs] = nil end
+end
+-- No font of ours took: its own font back, also while held (whole English, lesson 46).
+local function Unfixed(fs) pcall(U.FontsForced, Unfont, fs) end
 S.Font, S.Unfont = Font, Unfont
 
 local function Put(fs, t)
@@ -73,7 +85,7 @@ local function Apply(fs)
             if Font(fs) then return end
             Put(fs, r.en)                             -- the font cannot draw it now: the English, no boxes
             rec[fs] = nil
-            Unfont(fs)
+            Unfixed(fs)
             return
         end
         rec[fs] = nil
@@ -88,11 +100,11 @@ local function Apply(fs)
             return
         end
         Put(fs, t)
-        Unfont(fs)
+        Unfixed(fs)
     else
         if r and t == r.uk then Put(fs, r.en) end     -- only while it is still ours (lesson 23)
         rec[fs] = nil
-        Unfont(fs)                                    -- the English first, then its font
+        Unfont(fs)                                    -- the English first, then its font (held: ours stays)
     end
 end
 

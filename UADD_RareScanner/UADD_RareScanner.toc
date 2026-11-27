@@ -22,3 +22,4 @@ data/text08.lua
 Module.lua
 Options.lua
 Fonts.lua
+Wanted.lua

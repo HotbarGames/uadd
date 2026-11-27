@@ -30,7 +30,7 @@ local function Visible(f) return type(f) == "table" and f.IsVisible and f:IsVisi
 local waiter = CreateFrame("Frame")
 waiter:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-    if not ns.On() then return S.Restore() end
+    if not ns.On() then return U.FontsForced(S.Restore) end   -- an off put off: its fonts back, also while held
     U.SafeCall(ns.Texts.Sync)
     S.Schedule()
 end)

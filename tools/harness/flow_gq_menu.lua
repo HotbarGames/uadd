@@ -86,13 +86,23 @@ function M.parts()
     for k, fs in pairs(Parts()) do out[k] = fs:GetText() end
     return out
 end
--- Cyrillic only on our face, English only on its own; no box on screen.
-function M.partFonts()
-    local bad = {}
+-- Cyrillic only on our face, English only on its own; no box on screen. Held (owner, 2026-11-27): a part that
+-- showed ours at the last look not held keeps our face on its English (docs/LESSONS5.md, lesson 32 again).
+local wasOurs = setmetatable({}, { __mode = "k" })
+function M.partFonts(held)
+    local bad, now = {}, {}
     for k, fs in pairs(Parts()) do
         local t = fs:GetText() or ""
         local c, ours = t:find(CYR) ~= nil, UADD.IsCyrFont((fs:GetFont())) and true or false
-        if c ~= ours and t ~= "" then bad[#bad + 1] = k .. ": " .. t .. " (" .. tostring((fs:GetFont())) .. ")" end
+        if c and ours then now[fs] = true end
+        local want = c or (held == true and wasOurs[fs] == true)
+        if want ~= ours and t ~= "" then
+            bad[#bad + 1] = k .. (held and " held" or "") .. ": " .. t .. " (" .. tostring((fs:GetFont())) .. ")"
+        end
+    end
+    if not held then
+        for fs in pairs(wasOurs) do wasOurs[fs] = nil end
+        for fs in pairs(now) do wasOurs[fs] = true end
     end
     local boxes = H.cyrBoxes(200)
     for _, l in pairs(type(boxes) == "table" and boxes or {}) do bad[#bad + 1] = "box " .. tostring(l) end

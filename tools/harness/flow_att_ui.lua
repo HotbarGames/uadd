@@ -64,6 +64,16 @@ local function Find(kind, a, b)
 end
 function M.text(...) local fs = Find(...) return fs and fs:GetText() end
 function M.font(...) local fs = Find(...) if fs then return fs:GetFont() end end
+-- The hold key keeps our font and the record of its own (owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again,
+-- the hold key keeps our font"): is a record kept, is it its own file (not ours), and is our font object still
+-- under the line's own file set by hand (the core keeps the record then: U.FontOursOn, UADD/Font.lua)?
+function M.kept(...)
+    local ok, fs = pcall(Find, ...)                 -- a popup not shown: no text there
+    local p = ok and fs and NS().Fonts.Original(fs)
+    local o = ok and fs and fs.GetFontObject and fs:GetFontObject()
+    local n = type(o) == "table" and o.GetName and o:GetName()
+    return p ~= nil, p ~= nil and not UADD.IsCyrFont(p), type(n) == "string" and n:find("^UADD_CyrFont") ~= nil
+end
 function M.size(...) local fs = Find(...) return fs:GetWidth(), fs:GetHeight() end
 function M.nodeSize(sid) local n = _G["Attune_Node_" .. sid] return n:GetWidth(), n:GetHeight() end
 function M.hooked(...) return NS().Texts.Hooked(Find(...)) end

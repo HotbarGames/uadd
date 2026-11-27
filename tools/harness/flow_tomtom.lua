@@ -101,6 +101,32 @@ function M.page(which)
     return texts, fonts, page.name or "", row.tooltip or "", opts[1] and opts[1].label or ""
 end
 function M.latePage() S().LatePage() M.wait(0.1) return M.page("late") end
+
+-- Arrow C (flow_tomtom_arrow.py, the hold key keeps our font): the first page's rows drawn again from TomTom.L,
+-- as the list draws a row (L holds the English while the key is held and after off). Per role (the feed key
+-- of its English): {text, our font?, a record of its own font?, its own font (GameFontNormal's file)?}.
+local ROWS = { row = "row", text = "text", button = "label", ["button:button"] = "button", color = "color" }
+function M.rowsAgain()
+    local own = GameFontNormal:GetFont()
+    local out = {}
+    for role, key in pairs(ROWS) do
+        local fs = S().page.rows[role]
+        local en = TomTomStandInFeed.settings[key]
+        fs:SetText(rawget(TomTom.L, en) or en)
+        local path = fs:GetFont()
+        out[key] = { fs:GetText() or "", UADD.IsCyrFont(path) and true or false, NS().Fonts.Has(fs) and true or false,
+            path == own }
+    end
+    return out
+end
+-- Arrow D: one row set to `text` as TomTom's own SetText (nil: left as it is): {text, ours?, record?, own font?}.
+function M.rowSet(role, text)
+    local fs = S().page.rows[role]
+    if text ~= nil then fs:SetText(text) end
+    local path = fs:GetFont()
+    return { fs:GetText() or "", UADD.IsCyrFont(path) and true or false, NS().Fonts.Has(fs) and true or false,
+        path == GameFontNormal:GetFont() }
+end
 function M.options()
     local row = S().page.inits[1].data
     local opts = row.options()

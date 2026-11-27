@@ -119,18 +119,22 @@ function M.fontCount() return NS().Fonts.Count() end
 function M.wrapOk() return NS().Locale.WrapOk() end
 function M.late() return NS().Locale.LateConfig() end
 
--- Fonts read back: (Cyrillic texts in our font, Cyrillic texts not in it, other texts in it).
+-- Fonts read back: (Cyrillic texts in our font, Cyrillic texts not in it, other texts in it, of those the ones
+-- whose own font is still on record (held: the English stays in ours, docs/LESSONS5.md), texts with a record).
 function M.fonts()
-    local good, bad, wrong = 0, 0, 0
+    local good, bad, wrong, kept, recs = 0, 0, 0, 0, 0
     for _, fs in pairs(S().texts) do
         local t, cyr = fs:GetText(), UADD.IsCyrFont((fs:GetFont()))
+        local rec = UADD.AceFont.Original(fs) ~= nil
+        if rec then recs = recs + 1 end
         if t and t:find("[\208-\210]") then
             if cyr then good = good + 1 else bad = bad + 1 end
         elseif cyr then
             wrong = wrong + 1
+            if rec then kept = kept + 1 end
         end
     end
-    return good, bad, wrong
+    return good, bad, wrong, kept, recs
 end
 
 function M.key(down)

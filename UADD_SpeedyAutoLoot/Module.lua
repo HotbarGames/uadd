@@ -6,7 +6,8 @@
 --   * The test entries shown while the anchor moves: only an entry the addon marks as a test; a real loot
 --     line (the game's item name) is never ours.
 -- Our words get a Ukrainian font (read back, lesson 2). data/text01.lua keeps only UADD.Hash of the English
--- (no licence file: all rights reserved). Off, or the hold key held: English. Not an English client: nothing.
+-- (no licence file: all rights reserved). Off, or the hold key held: English (held: still in our font, its record
+-- kept; off: its own font). Not an English client: nothing.
 
 local ADDON, ns = ...
 local U = UADD
@@ -19,9 +20,7 @@ local HELP = "  |cff58C6FA/sal "                   -- how each line of its /sal 
 local ANCHOR = "SpeedyAutoLoot_LootDisplayAnchor"
 local TEST = "^(|cffffffff%+%d+|r |c%x%x%x%x%x%x%x%x)(.-)(|r)$"   -- a test entry: count, colour, name
 
-ns.AL = ns.AL or {}
-ns.SORT = ns.SORT or {}
-local T, S = ns.AL, ns.SORT
+local T = ns.AL
 
 local function Say(msg) U.Print(NAME .. ": " .. msg) end
 
@@ -41,49 +40,8 @@ function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- ── Words ─────────────────────────────────────────────────────────────────────────────────────
 
--- A text's shape: each number outside a colour code is a %s slot (a % is %%), and the numbers in order.
-local function Shape(s)
-    local parts, vals, i = {}, {}, 1
-    while i <= #s do
-        local a, b = s:find("|c%x%x%x%x%x%x%x%x", i)
-        local seg = s:sub(i, (a or #s + 1) - 1)
-        seg = seg:gsub("%%", "%%%%"):gsub("%d+", function(d) vals[#vals + 1] = d return "%s" end)
-        parts[#parts + 1] = seg
-        if not a then break end
-        parts[#parts + 1] = s:sub(a, b)
-        i = b + 1
-    end
-    return table.concat(parts), vals
-end
-
--- Our Ukrainian for one of its texts, or nil (the line stays English). A template is filled only when each
--- of its slots holds a value (tools/sal_rules.py SORTS).
-local function Lookup(s)
-    s = U.Plain(s)
-    if not s or s == "" then return nil end
-    local k = "Code." .. U.Hash(s)
-    if T[k] and not S[k] then return T[k] end
-    if not s:find("%d") then return nil end
-    local shape, vals = Shape(s)
-    k = "Code." .. U.Hash(shape)
-    local uk, sorts = T[k], S[k]
-    if not uk or type(sorts) ~= "string" or #sorts ~= #vals or sorts:find("[^v]") then return nil end
-    local ok, out = pcall(string.format, uk, (unpack or table.unpack)(vals))
-    return ok and out or nil
-end
-ns.Lookup = Lookup
-
--- Words left once colour codes and slash commands are gone: a line with none is no text to translate.
-local function Words(s)
-    return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("/%w+", ""):find("%a%a")) ~= nil
-end
-
-local function Translate(s)
-    local uk = Lookup(s)
-    if not uk and U.MissedOn() and type(s) == "string" and Words(s) then U.Missed("sal", s) end
-    return uk
-end
-ns.Translate = Translate
+-- Lookup.lua: Lookup (our Ukrainian for a text, or nil), Words (has words beyond slash commands), Translate.
+local Lookup, Words, Translate = ns.Lookup, ns.HasWords, ns.Translate
 
 ns.Words = { Translate = Translate }      -- one table for both hooks (the harness counts its calls)
 ns.ChatName = U.ChatLines({ prefix = FNAME, words = ns.Words, wanted = ns.WordsWanted })
@@ -109,14 +67,16 @@ local function CyrOn(fs)
     local ok, took = pcall(U.CyrOnLocked, fs)
     if not (ok and took) and not U.Locked(fs) then ok, took = pcall(U.CyrOnOwn, fs, was) end
     if ok and took and IsCyr(fs) then D.saved[fs] = was return true end
-    pcall(U.FontBack, fs, was)                   -- whole English, never half a font
+    pcall(U.FontsForced, U.FontBack, fs, was)    -- whole English, never half a font; also while held
     return false
 end
 
-local function FontBack(fs)        -- its object back, a hand-set file too (lessons 18, 44)
+-- Its object back, a hand-set file too (lessons 18, 44). While the hold key is held (U.FontsKept) the core leaves
+-- our font on: the record stays until ours is off the line, so release and a later off still have it (lesson 32).
+local function FontBack(fs)
     local o = D.saved[fs]
-    D.saved[fs] = nil
     if o and IsCyr(fs) then U.FontBack(fs, o) end
+    if not IsCyr(fs) then D.saved[fs] = nil end
 end
 
 local function Put(fs, text)
@@ -129,9 +89,9 @@ end
 local function OnText(fs, text)
     if D.busy then return end
     local b = D.owner[fs]
-    if not (b and b.isPermanent) then
+    if not (b and b.isPermanent) then          -- a real loot line: the entry is the addon's again, also while held
         D.en[fs] = nil
-        if D.saved[fs] then FontBack(fs) end
+        if D.saved[fs] then U.FontsForced(FontBack, fs) end
         return
     end
     text = U.Plain(text)

@@ -9,9 +9,10 @@ Run by run.py after the other flows.
     Cyrillic font; a header and result rows made after the last look in Ukrainian on their first
     draw; dates ("Вівторок, 25 лютого"); the search box, the export list and the AUCTIONATOR_L_*
     globals stay English; templates (total on sale, the posted chat line); item names untouched;
-    the dialog, popup, tooltip and menu; the hold key; combat (tooltip lines without a search);
-    the cost of a burst of row redraws; "/uadd auctionator off" (exact English and fonts, the
-    game's print handler back) and on. Purchase dialogs, joined texts and more: flow_auc_more.py.
+    the dialog, popup, tooltip and menu; the hold key (the English in our font, its record kept);
+    combat (tooltip lines without a search); the cost of a burst of row redraws; "/uadd auctionator
+    off" (exact English and fonts, the game's print handler back) and on; off while held, also in
+    combat (its own fonts, no record). Purchase dialogs, joined texts and more: flow_auc_more.py.
   * Game B: a German client (the module does nothing).
   * Game C: no Auctionator (the module waits).
 """
@@ -23,15 +24,14 @@ import sys
 import flow_auc_head
 import flow_auc_more
 import session
+from flow_auc_hold import FONT, HELD, hold_key, off_held  # noqa: F401
 from loader import Addon, Client, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STAND_IN = Addon("Auctionator", os.path.join(HERE, "auctionator"), session.FLAVOR)
 MODULE = "UADD_Auctionator"
-HELD = 0.4              # the hold key counts after 0.25 s
 ROWS, PASSES = 40, 50   # the redraw burst
 ROW_BUDGET_MS = 0.25    # per row redraw with the module on, in the harness's Lua
-FONT = ("Interface\\AddOns\\Auctionator\\Fonts\\StandIn.ttf", 13, "OUTLINE")
 BLUE = "|cff4cb3ff"
 PREFIX = BLUE + "Auctionator: |r"
 
@@ -143,30 +143,6 @@ def chat_dialogs_tips(check, c, M, Cyr, u, uo):
     M.columnMenu()
 
 
-def hold_key(check, M, u, uo):
-    M.key(True)
-    M.wait(HELD)
-    _eq(check, "Shift: button exact English", M.text("text", "searchButton"), "Search")
-    check("Shift: its own font back", _font(M, "text", "searchButton") == FONT, M.font("text", "searchButton"))
-    _eq(check, "Shift: row cell exact English", M.text("cell", "shop", 2, 2), "Yes")
-    flow_auc_head.held(check, M)
-    _eq(check, "Shift: date exact English", M.text("cell", "history", 1, 1), "Tuesday, February 25")
-    _eq(check, "Shift: tooltip exact English", M.text("tip", 4, "Right"), "|cffffffff3 days|r")
-    _eq(check, "Shift: popup exact English", M.text("popup", "text"), "The price of " + txt(M.link()) +
-        " looks a bit low. Are you sure you want to post at that price?")
-    _eq(check, "Shift: menu exact English", M.text("menu", 1), "Name")
-    M.key(False)
-    M.wait(0.1)
-    _eq(check, "Shift up: button Ukrainian", M.text("text", "searchButton"), uo("Search"))
-    _eq(check, "Shift up: row cell Ukrainian", M.text("cell", "shop", 2, 2), u("UNDERCUT_YES"))
-    _eq(check, "Shift up: date Ukrainian", M.text("cell", "history", 1, 1), "Вівторок, 25 лютого")
-    _eq(check, "Shift up: tooltip Ukrainian", M.text("tip", 4, "Right"), "|cffffffff" + u("X_DAYS") % "3" + "|r")
-    _eq(check, "Shift up: popup Ukrainian", M.text("popup", "text"), u("CONFIRM_POST_LOW_PRICE") % txt(M.link()))
-    _eq(check, "Shift up: menu Ukrainian", M.text("menu", 1), uo("Name"))
-    M.menuHide()
-    M.popupHide()
-
-
 def game_a(check, facts):
     c, M = _game([STAND_IN, _addon("UADD"), _addon(MODULE)])
     Cyr = c.lua.globals().UADD.IsCyrFont
@@ -183,7 +159,7 @@ def game_a(check, facts):
     M.wait(1.0)
     surfaces(check, M, Cyr, u, uo)
     chat_dialogs_tips(check, c, M, Cyr, u, uo)
-    hold_key(check, M, u, uo)
+    hold_key(check, M, Cyr, u, uo)
     flow_auc_more.run(check, c, M, u, uo, facts)
     # Combat: tooltip lines through the cheap path (no search), known cells stay Ukrainian.
     M.combat(True)
@@ -240,6 +216,7 @@ def game_a(check, facts):
     M.results(4)
     _eq(check, "on again: row cell Ukrainian", M.text("cell", "shop", 2, 2), u("UNDERCUT_YES"))
     _eq(check, "on again: button Ukrainian", M.text("text", "searchButton"), uo("Search"))
+    off_held(check, M, Cyr, uo)
     check("guard (no Ukrainian in a font without Ukrainian letters)", not session.cyr_boxes(c), session.cyr_boxes(c)[:3])
     _errors(c, check, "game A")
 

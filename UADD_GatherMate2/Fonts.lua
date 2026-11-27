@@ -17,7 +17,7 @@ ns.Fonts = F
 local APP = "GatherMate2"
 local CYR = "[\208-\210]"                      -- the first byte of a Cyrillic letter in UTF-8
 local MENU = "GatherMate2_GenericDropDownMenu"
-local registered, set = {}, {}
+local registered, set, rows = {}, {}, {}      -- rows: the pin menu's lines on the game's shared menu list
 local panelHooked, menuHooked, tipHooked = false, false, false
 local ldbObj, ldbOrig, ldbOurs
 
@@ -26,16 +26,26 @@ local function Cyr(fs)
     return t and t:find(CYR) and true or false
 end
 
-local function Mark(fs)
+local function Mark(fs, into)
     if ns.On() and Cyr(fs) then
         UADD.AceFont.Set(fs, APP)
-        set[fs] = true
+        local t = into or set
+        t[fs] = true
+    end
+end
+
+-- While the hold key is held AceFont.Back leaves ours and its record (U.FontsKept): such a line stays in its list,
+-- so the next give-back (key up, off) still gives its own font back (docs/LESSONS5.md, "the hold key keeps our font").
+local function Back(list)
+    for fs in pairs(list) do
+        UADD.AceFont.Back(fs)
+        if UADD.AceFont.Original(fs) == nil then list[fs] = nil end
     end
 end
 
 local function BackAll()
-    for fs in pairs(set) do UADD.AceFont.Back(fs) end
-    wipe(set)
+    Back(set)
+    Back(rows)
 end
 
 -- Every FontString of frame f and its shown children (the settings list).
@@ -72,7 +82,7 @@ end
 local function OnMenu(level, _, frame)
     if frame ~= rawget(_G, MENU) or not ns.On() then return end
     local list = rawget(_G, "DropDownList" .. (tonumber(level) or 1))
-    for i = 1, list and tonumber(list.numButtons) or 0 do Mark(rawget(_G, list:GetName() .. "Button" .. i .. "NormalText")) end
+    for i = 1, list and tonumber(list.numButtons) or 0 do Mark(rawget(_G, list:GetName() .. "Button" .. i .. "NormalText"), rows) end
 end
 
 local function OnTipShow(tip)
@@ -86,7 +96,7 @@ end
 local function HookTip(tip)
     if tipHooked or type(tip) ~= "table" or not tip.HookScript then return end
     tipHooked = true
-    tip:HookScript("OnTooltipCleared", function() if next(set) then U.SafeCall(BackAll) end end)
+    tip:HookScript("OnTooltipCleared", function() if next(set) or next(rows) then U.SafeCall(BackAll) end end)
 end
 
 function F.Install()
@@ -101,7 +111,11 @@ function F.Install()
         menuHooked = true
         hooksecurefunc("ToggleDropDownMenu", function(level, value, frame) U.SafeCall(OnMenu, level, value, frame) end)
         local list = rawget(_G, "DropDownList1")
-        if list and list.HookScript then list:HookScript("OnHide", function() if next(set) then BackAll() end end) end
+        -- The game's shared menu list: hidden, its rows go to the next addon's menu, so ours goes back also while held.
+        -- Only its rows: the settings list's labels keep ours while held.
+        if list and list.HookScript then
+            list:HookScript("OnHide", function() if next(rows) then pcall(U.FontsForced, Back, rows) end end)
+        end
     end
     local ldb = LibStub and LibStub("LibDataBroker-1.1", true)
     local obj = ldb and ldb:GetDataObjectByName("GatherMate2")

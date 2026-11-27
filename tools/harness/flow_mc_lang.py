@@ -22,14 +22,11 @@ import os
 import sys
 
 import flow_mastercraft as F
+import flow_mc_lang_proofs
 import loader
-import session
 from loader import Client, lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LANG = os.path.join(session.REPO, F.MODULE, "Language.lua")
-SCREEN = os.path.join(session.REPO, F.MODULE, "Screen.lua")
-CODES = os.path.join(session.REPO, F.MODULE, "LangCodes.lua")
 KNOWN = {"nil", "en", "de"}           # Mastercraft's saved language: never set, or a code it knows
 
 
@@ -147,6 +144,20 @@ def _run(check, facts):
     M.pick("uk")
     check("ours again after its language command", M.on() and _shown(M, 3) == uk and txt(M.lang()) == "en",
           f"on {M.on()} lang {txt(M.lang())} {_shown(M, 3)}")
+    # 10: its language command while the hold key is held (an off outside "/uadd", owner 2026-11-27): the hold
+    # keeps our font, but this off gives its own back at once, so its German is never in our file.
+    c.H.mc.key(True)
+    M.setLanguage("de")
+    s = _shown(M, 3)
+    check("mcl 10 its language command while held: inert, its texts whole German, none in our font",
+          not M.on() and s == de and M.cyr() == 0 and M.cyrFont() == 0,
+          f"on {M.on()} cyr {M.cyr()} font {M.cyrFont()} {s}")
+    c.H.mc.key(False)
+    check("mcl 10 let go after it: still whole German, none in our font",
+          not M.on() and _shown(M, 3) == de and M.cyrFont() == 0, f"font {M.cyrFont()} {_shown(M, 3)}")
+    M.pick("uk")
+    check("ours again after its language command while held", M.on() and _shown(M, 3) == uk and M.cyrFont() > 0,
+          f"on {M.on()} {_shown(M, 3)}")
     # 8: "/uadd mastercraft off" while Mastercraft is on German and our words still show.
     M.saveOnly("de")
     M.uadd("mastercraft off")
@@ -222,66 +233,10 @@ def run_checks(cut=None):
     return checks, facts
 
 
-def _replace(*pairs):
-    """Language.lua with each (old, new) replaced: replace(old, new[, old2, new2 ...])."""
-    with open(LANG, encoding="utf-8") as f:
-        text = f.read()
-    for old, new in zip(pairs[::2], pairs[1::2]):
-        assert old in text, old
-        text = text.replace(old, new)
-    return os.path.basename(LANG), text
-
-
-def _edit(path, pairs):
-    """That module file with each (old, new) replaced."""
-    with open(path, encoding="utf-8") as f:
-        name, text = os.path.basename(path), f.read()
-    for old, new in pairs:
-        assert old in text, old
-        text = text.replace(old, new)
-    return name, text
-
-
-def _screen(*pairs):
-    """Screen.lua with each (old, new) replaced."""
-    return _edit(SCREEN, pairs)
-
-
-def _codes(*pairs):
-    """LangCodes.lua (which language Mastercraft draws in) with each (old, new) replaced."""
-    return _edit(CODES, pairs)
-
-
-# Screen.lua's Restore as it was: its English always put back with the game's setter.
-OLD_RESTORE = (('local still = type(wrote) == "string" and type(raw) == "string" and fs:GetText() == wrote',
-                'local still = type(raw) == "string"'),
-               ("if not ns.Lang or ns.Lang.MastercraftEnglish() then", "if true then"))
-
-
-def proofs():
-    """(step, (file, its text with that step's fix taken out))."""
-    return [
-        ("mcl 7", _screen(*OLD_RESTORE)),
-        ("mcl 8", _screen(OLD_RESTORE[1])),
-        ("mcl 1", _replace('pcall(self.HookScript, self, "OnShow", OnShow)', "local _ = OnShow")),
-        ("mcl 1", _replace("if menu and not done[menu] then Add(b, menu, rows, en) L.Redraw() end",
-                           "if menu and not done[menu] then L.Redraw() end")),
-        # (its rows' PreClick and L.Check both see another language picked: both taken out)
-        ("mcl 2", _replace('for _, r in ipairs(rows) do r:HookScript("PreClick", Safe(Other)) end', "",
-                           'if db and db.choice ~= "other" and sure and lang ~= "en" then', "if false then")),
-        ("mcl 3", _replace('local ok = pcall(fn, en, "LeftButton", false)', "local ok = true")),
-        ("mcl 4", _replace("    if ns.Begin then ns.Begin() end\n    L.Redraw()",
-                           '    MastercraftDB.settings.lang = "uk"\n    if ns.Begin then ns.Begin() end\n    L.Redraw()')),
-        ("mcl 5", _replace('        if r.code == "uk" then return end', "", "    if not en then return end\n", "")),
-        ("mcl 6", _codes(('db.choice ~= "other" and L.MastercraftEnglish()', 'db.choice == "uk" and L.MastercraftEnglish()'))),
-        ("mcl 9", _codes(("    local k = Known()\n", "    local k = nil\n"))),
-    ]
-
-
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_mc_lang.py [--prove]
     if "--prove" in sys.argv:
         bad = 0
-        for step, cut in proofs():
+        for step, cut in flow_mc_lang_proofs.proofs():
             try:
                 cs, _ = run_checks(cut)
                 failed = [x.name for x in cs if x.name.startswith(step) and not x.ok]

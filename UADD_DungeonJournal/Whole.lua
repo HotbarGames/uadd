@@ -133,6 +133,21 @@ local function InEnglish(fn, ...)
     return ok and type(out) == "string" and out or nil
 end
 
+-- FDJ's English for a line of its L: its own call while held; when that fails, its enUS text formatted as its
+-- L does (the text as it is when the format fails, the key when it has none). Always whole English, never the
+-- half line we had (lesson 27).
+local function English(key, ...)
+    local en = InEnglish(origL, key, ...)
+    if en then return en end
+    local fdj = rawget(_G, "ForeverDungeonJournal_NS")
+    local t = type(fdj) == "table" and type(fdj.Locales) == "table" and fdj.Locales.enUS
+    local v = type(t) == "table" and rawget(t, key)
+    if type(v) ~= "string" then return type(key) == "string" and key or "" end
+    if select("#", ...) == 0 then return v end
+    local ok, s = pcall(string.format, v, ...)
+    return ok and type(s) == "string" and s or v
+end
+
 -- Bodley's quests of one title: FDJ glues " (<item or boss>)" onto it, the item as the game says it.
 -- The title and the name both ours, else the whole line English.
 local Title = UADD.Safe("dj", function(out, questID, ...)
@@ -169,15 +184,46 @@ end
 
 local Place = UADD.Safe("dj", function(out, label)
     if type(label) ~= "string" or not Half(out) then return out end
-    if ns.Lang.Active() then return InEnglish(origL, PLACE, label) end
-    if ns.held and ns.Lang.Wants() then return InEnglish(origL, PLACE, CardEnglish(label)) end
+    if ns.Lang.Active() then return English(PLACE, label) end
+    if ns.held and ns.Lang.Wants() then return English(PLACE, CardEnglish(label)) end
     return out
 end)
 
+-- The PvP pages (FDJ's PvPRewards.lua) glue our words to other text (docs/LESSONS2.md lessons 15, 27):
+--   * "Rank N" + a wide dot + the cost in Honor (and Marks): our rank word only while every cost word is ours
+--     too. We have none yet (the owner picks the words for Honor and Marks), so today the line is whole English.
+--   * the hall line: the hall + ", " + the city from the map API, English while our language shows (FDJ asks
+--     the client only in its own language): the hall stays English.
+--   * "Quartermaster: <NPC — zone>": the slot is FDJ.LocalizeFreeText's answer, English when a part is unknown
+--     (above): then the whole line is English.
+local function Ours(keys)
+    local fdj = rawget(_G, "ForeverDungeonJournal_NS")
+    local t = fdj and type(fdj.Locales) == "table" and fdj.Locales[ns.Lang.LOCALE]
+    if type(t) ~= "table" then return false end
+    for _, k in ipairs(keys) do
+        if type(t[k]) ~= "string" then return false end
+    end
+    return true
+end
+
+local GLUE = { PVP_RANK = { "PVP_COST", "PVP_COST_HONOR" }, PVP_HALL_A = { "PVP_HALL_CITY" },
+    PVP_HALL_H = { "PVP_HALL_CITY" } }   -- (no PVP_HALL_CITY: the city is never ours there)
+
+local Pvp = UADD.Safe("dj", function(out, key, ...)
+    if not ns.Lang.Active() then return out end
+    local with = GLUE[key]
+    if with then return Ours(with) and out or English(key, ...) end
+    if Half(out) then return English(key, ...) end
+    return out
+end)
+local SPECIAL = { PVP_RANK = Pvp, PVP_HALL_A = Pvp, PVP_HALL_H = Pvp, PVP_QUARTERMASTER = Pvp,
+    [PLACE] = function(out, _, ...) return Place(out, ...) end }
+
 local function Text(key, ...)
-    if key ~= PLACE then return origL(key, ...) end
+    local fix = SPECIAL[key]
+    if not fix then return origL(key, ...) end
     local out = origL(key, ...)
-    local whole = Place(out, ...)
+    local whole = fix(out, key, ...)
     return type(whole) == "string" and whole or out
 end
 

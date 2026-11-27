@@ -93,6 +93,36 @@ class NoEnglish(unittest.TestCase):
                     self.assertFalse(line.startswith(stay), line[:60])
 
 
+def ours():
+    """{key: our Ukrainian} of the one-line T entries in the built data."""
+    out = {}
+    for p in sorted(M.DATA.glob("text*.lua")):
+        for m in re.finditer(r'(?m)^T\["([A-Z0-9_]+)"\] = "((?:[^"\\]|\\.)*)"$', p.read_text(encoding="utf-8")):
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def too_long(en, uk):
+    """Keys of R.BOX whose Ukrainian is more than R.BOX_EXTRA letters longer than the English."""
+    return sorted(k for k in R.BOX if k in uk and k in en and len(uk[k]) > len(en[k]) + R.BOX_EXTRA)
+
+
+class Box(unittest.TestCase):
+    """Lesson 5: the scanner button's wanted line is a fixed-size place; our words no longer than its English."""
+    def test_limit_catches_long(self):
+        key = R.BOX[0]
+        self.assertEqual(too_long({key: "Wobbly gizmo"}, {key: "Хиткий гвинтик!!"}), [key])
+        self.assertEqual(too_long({key: "Wobbly gizmo"}, {key: "Хиткий гвинтик"}), [])
+
+    def test_button_texts_fit(self):
+        rows, _ = M.source(M.addon_dir())
+        if not rows:
+            self.skipTest("RareScanner is not installed")
+        en, uk = {k: e for k, e, *_ in rows}, ours()
+        self.assertEqual([k for k in R.BOX if k not in uk or k not in en], [], "a BOX key has no text")
+        self.assertEqual(too_long(en, uk), [], "shorten our words (lesson 5)")
+
+
 AL_KEY = re.compile(r'\bAL\["([A-Z0-9_]+)"\]')
 SAVE_CALL = r"\b\w*DB\.(?:Set|Add)\w*\("                       # a call that saves (may span lines)
 DB_SET = re.compile(r'\bdb\w*(?:\.\w+|\[[^\]]+\])+\s*=\s*AL\["([A-Z0-9_]+)"\]')

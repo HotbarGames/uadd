@@ -18,6 +18,7 @@ local ROOTS = { "ForeverDungeonJournalFrame", "ForeverDungeonJournalRunTracker",
     "ForeverDungeonJournalFavourites", "ForeverDungeonJournalLootFilterResults",
     "ForeverDungeonJournalOptionsPanel",   -- its page in the game options window
     "ForeverDungeonJournalModeChooser",     -- the first-run choice of journal mode
+    "ForeverDungeonJournalPvPMenu",         -- the PvP icon's right-click menu (on UIParent, not in the journal)
     -- Edit Mode's two menus and its question for a controller
     "ForeverDungeonJournalOrderMenu", "ForeverDungeonJournalViewMenu", "ForeverDungeonJournalResetUIAsk" }
 S.MIN_GAP = 0.1                    -- seconds between two looks, however often the journal reads
@@ -206,7 +207,8 @@ function S.Scan()
     local L = ns.Lang
     local wants = L and L.Wants()
     if ns.Prose then ns.Prose.HookNotes() end      -- in case every read came while a look was pending
-    if not wants then return Fonts.Restore() end
+    -- Our language gone (off, another one picked): an off path, so the fonts go back also while held.
+    if not wants then return UADD.FontsForced(Fonts.Restore) end
     ns.Buttons.Sync()
     wipe(seen)
     failed = nil

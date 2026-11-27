@@ -8,7 +8,8 @@
 --     its files wrote the line (lesson 12);
 --   * its chat lines (U.ChatLines, by its prefix);
 --   * its profile question (U.Popups: our text, the game's yes and no while those are Latin).
--- Off, and while the hold key is held: its English everywhere it went in. The player's profile names stay as typed
+-- Off, and while the hold key is held: its English everywhere it went in (held: in our font; off: in its own, also
+-- off while held, as the core runs our Command inside U.FontsForced). The player's profile names stay as typed
 -- (lesson 13). The game's own item delete question is left to the game. On a client that is not English the module
 -- does nothing. No English of it is stored here.
 

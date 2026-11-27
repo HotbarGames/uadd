@@ -240,6 +240,14 @@ function M.popup(part)
     return fs:GetText(), (fs:GetFont())
 end
 function M.popupHide() StaticPopup_Hide("FOREVERXPBAR_RELOAD_UI") end
+-- The hold key keeps our font and the record of its own (owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again,
+-- the hold key keeps our font"): is a record of its own font kept, and is it its own file (not ours)?
+local function Kept(fs)
+    local p = NS().Fonts.Original(fs)
+    return p ~= nil, p ~= nil and not UADD.IsCyrFont(p)
+end
+function M.kept(name) return Kept(S().texts[name]) end
+function M.popupKept() return Kept(StaticPopup1.text) end
 -- The same FontString key for two texts in a row (its hint), as a bar text that changes.
 local keys = {}
 function M.ukAt(key, en) keys[key] = keys[key] or {} return NS().Words.Text(en, keys[key]) end

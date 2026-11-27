@@ -52,11 +52,14 @@ end
 
 local function Back(o)
     local was = F.saved[o]
-    F.saved[o] = nil
     if not was then return end
     busy = true
     U.SafeCall(U.FontBack, o, was)
     busy = false
+    -- While the hold key is held U.FontBack leaves ours (owner, 2026-11-27: only the text changes): the record
+    -- stays until ours is off, so a later off (inside U.FontsForced) still gives its own back.
+    local ok, p = pcall(o.GetFont, o)
+    if not (ok and U.IsCyrFont(p)) then F.saved[o] = nil end
 end
 
 local function Note(path)

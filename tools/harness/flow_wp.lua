@@ -30,6 +30,12 @@ local CUTS = {
     quest = { { "    local isQuest, uk, wait = ns.Quest(en)", "\n", "    local isQuest, uk, wait = false, nil, nil\n",
                 file = "Words.lua" } },
     wait = { { "        if not wait then st.ken", "\n", "        st.ken, st.kuk, st.klook, st.kmaps = text, uk, st.look, maps\n" } },
+    -- holdback: its font objects given back also while the key is held (the old way); holdrecord: the record
+    -- dropped while ours is still on, so an off has nothing to give back (docs/LESSONS5.md, the hold key).
+    holdback = { { "    U.SafeCall(U.FontBack, o, was)\n", "\n", "    U.SafeCall(U.FontsForced, U.FontBack, o, was)\n",
+                   file = "Fonts.lua" } },
+    holdrecord = { { "    if not (ok and U.IsCyrFont(p)) then F.saved[o] = nil end", "nil end", "    F.saved[o] = nil",
+                     file = "Fonts.lua" } },
 }
 M.cut, M.wasCut = nil, false
 local hits = 0
@@ -157,6 +163,8 @@ local function Obj(which)
 end
 function M.font(which) return Obj(which):GetFont() end
 function M.cyr(which) return UADD.IsCyrFont((Obj(which):GetFont())) and true or false end
+function M.rec(which) return NS().Fonts.saved[Obj(which)] ~= nil end   -- its own font kept for the off
+function M.fontsBack() NS().Fonts.Off() end                             -- the module's own give-back, not forced
 function M.updateFonts(path, footerFlags, pinFlags)
     FontHandler.fontPath = path
     FontHandler.footerFlags, FontHandler.pinpointFlags = footerFlags or "", pinFlags or ""

@@ -35,7 +35,6 @@ STEPS = {
     "spoiled": "1 spoiled words not used (a % spec or an escape the English lacks)",
     "popups": "2 its 7 dialog texts and 4 key binding names ours",
     "falling": "3 Falling dropdown: our word in its radio and on the dropdown (menuGenerator), English while held",
-    "hold": "4 hold key: every text English while held, ours again on release",
     "changed": "5 off and the hold key never write English over a text LiteMount changed since (lesson 23)",
     "filter": "3 Mounts filter menu: our 4 words (menuGenerator), English while held and off, a group named like "
               "one stays as typed, its generator back when off",
@@ -183,18 +182,6 @@ def rules(check, M):
     got = _ways(M, lambda: tx(M.ruleError()))
     ok = bool(uk) and uk != en and got == [uk, en, uk, en, uk]
     check(STEPS["rules"], ok, {"want": (uk, en), "got": got})
-    return ok
-
-
-def hold(check, M):
-    before = cmp(M, "uk")
-    press(M, True)
-    held, left, shown = cmp(M, "en"), M.left(), M.shown()
-    press(M, False)
-    after = cmp(M, "uk")
-    ok = shown is True and before[0] and held[0] and left == 0 and after[0]
-    check(STEPS["hold"], ok, f"before {before[1]} {before[2][:120]}; held {held[1]} {held[2][:200]} (L left {left}); "
-                             f"after {after[1]} {after[2][:120]}")
     return ok
 
 

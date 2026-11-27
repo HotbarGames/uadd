@@ -195,7 +195,8 @@ SlashCmdList.UADD = function(msg)
     elseif spec and type(spec.Command) == "function" then
         -- "/uadd <key> on" installs the module: an error in it turns the module off at once (Safe.lua).
         U.installing = (rest or ""):lower():match("^on") and first or nil
-        U.SafeCall(spec.Command, rest or "")
+        -- On, off or any command, also with the hold key held: each font given back really goes back (FontObject.lua).
+        U.SafeCall(U.FontsForced, spec.Command, rest or "")
         U.installing = nil
     else
         ListModules()

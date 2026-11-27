@@ -14,7 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KEYS = {"now": "3:0b880d79", "skill": "8:c6a9166d", "lost": "11:0b2215f1", "drops": "11:ea053b9b",
         "lvl": "8:1898a046", "bags": "10:69c07182", "bank": "10:69c07261", "quest": "9:3ae14509",
         "sold": "10:166ad36a", "vendor": "10:27784c65", "needs": "16:f39b25e1", "learn": "27:347a4657",
-        "scan": "67:b7b36fd0", "profit": "53:f82331de", "starred": "7:addb0f7a", "ah": "32:25dd4c26"}
+        "scan": "67:b7b36fd0", "profit": "53:f82331de", "starred": "7:addb0f7a", "ah": "32:25dd4c26",
+        "off": "36:d93097a4", "crafters": "8:82188fff", "orders": "12:358317c4", "lfc": "19:0850baa6"}  # 2.1.3 Modules.lua
 ZONE, ZONE_UK, ZONE2, ZONE2_UK = "Quixbury Hollow", "Квіксова Балка", "Wobble Fen", "Хитка Драговина"
 NPC, NPC_UK, NPC2, NPC2_UK = "Gobbix Quill", "Ґоббікс Перо", "Zim Quill", "Зім Перо"
 ITEM, ITEM_UK, QUEST, QUEST_UK = "Wobbly Vest", "Хиткий жилет", "The Wobbly Kid", "Хиткий малий"
@@ -39,6 +40,7 @@ MUTANTS = {
     "quest": ("Rows.lua", "if not (ua and lv and t) then return nil end", "if not (lv and t) then return nil end\n"
               "        ua = ua or title", "a quest UALL Forever lacks"),
     "owner": ("Words.lua", "if own then return own end", "", "a player's counts"),
+    "text list": ("Words.lua", "(Translate(v) or Texts(v))", "Translate(v)", "a list of our texts in a slot"),
     "count": ("Words.lua", "(%d+%-?%d* ?x? )", "(%d+%-?%d*x? )", "<count> x <item>"),
     "tooltip gate": ("Tooltip.lua", "if ns.Rows.Could(s) then return true end", "", "tooltip: a starred recipe"),
     "capitals": ("Glue.lua", "if CAPS[s] then return H.Upper(CAPS[s]) end", "", "the favour heading"),
@@ -251,6 +253,10 @@ def steps(check, F, src, cut=None):
     counts = put(E["bags"] % 13 + ", " + E["bank"] % 5)
     ours("a player's counts", f"|cff3fc7eb{P1}|r  {GREY}{E['bags'] % 13}, {E['bank'] % 5}|r", f"|cff3fc7eb{P1}|r  {GREY}{counts}|r")
     same("a player's counts with English", f"|cff3fc7eb{P1}|r  {GREY}{E['bags'] % 13}, 5 wobbly|r")
+    mods = E["orders"] + ", " + E["lfc"]           # turning Crafters off asks about the two modules that need it
+    ours("a list of our texts in a slot", E["off"] % (E["crafters"], mods),
+         fill("off", want("crafters"), want("orders") + ", " + want("lfc")))
+    same("a list of our texts with one part of English", E["off"] % (E["crafters"], E["orders"] + ", Zzz qqq"))
     got = put("MERCHANT'S FAVOR")
     check("missed: the favour heading", got == FAVOR.upper(), got)
     # the same rows in a tooltip (Tooltip.lua's cheap gate lets them through)

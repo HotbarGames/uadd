@@ -14,7 +14,8 @@
 --     Also STAY below: CHAT_NOTIFICATION_RARE goes to the General channel, to other players; the rest
 --     are saved in RareScanner's own data. They stay English.
 --   * Words RareScanner read once while loading (its settings tables, its pop-ups, its settings page
---     names) are put right in Options.lua; Fonts.lua gives our words a font with Ukrainian letters.
+--     names) are put right in Options.lua; Fonts.lua gives our words a font with Ukrainian letters;
+--     Wanted.lua keeps the wanted-rare raid warning (our title glued to a name) whole English.
 -- On a client that is not English the module does nothing.
 
 local ADDON, ns = ...
@@ -165,12 +166,14 @@ end
 local function Begin()
     if not ns.On() then return end
     U.SafeCall(ns.Fonts.Install)
+    U.SafeCall(ns.Wanted.Install)
     Apply(ns.WordsWanted())
 end
 
 local function End()
     Apply(false)
     U.SafeCall(ns.Fonts.Restore)
+    U.SafeCall(ns.Wanted.Restore)
 end
 ns.Begin, ns.End = Begin, End
 
@@ -211,6 +214,7 @@ end)
 if U.OnOriginal then
     U.OnOriginal(function()
         if not ns.On() then return end
+        U.SafeCall(ns.Wanted.Check)               -- our raid warning wrap, again if another addon lost it
         Apply(ns.WordsWanted())
     end, "RareScanner")
 end

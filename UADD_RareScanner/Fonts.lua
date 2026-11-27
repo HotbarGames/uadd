@@ -4,7 +4,9 @@
 --     label's own size), on that one FontString; its settings pages go through UADD/AceFont.lua. Shared
 --     font objects are never changed.
 --   * Each FontString is hooked once (SetText, SetFormattedText) and decides again on each new text:
---     Cyrillic gets ours, anything else its own font back.
+--     Cyrillic gets ours, anything else its own font back. While the hold key is held (U.FontsKept) the
+--     English stays in our font and the record stays; off (inside U.FontsForced) gives its own back
+--     (docs/LESSONS5.md, "the hold key keeps our font").
 --   * Where: its settings pages (AceFont.Register per app), the page names in the game's settings
 --     list, its own frames (the scanner button, the explorer, the export window made late, its named
 --     tooltips; looked at when they show), its pop-ups (when one is spawned) and its LibQTip tooltips.
@@ -54,7 +56,7 @@ local function FontOn(fs)
     busy = true
     local ok, took = pcall(function() return U.CyrOnLocked(fs) or U.CyrOnOwn(fs, was) end)
     if not (ok and took) then
-        pcall(U.FontBack, fs, was)                  -- whole English, never half a font
+        pcall(U.FontsForced, U.FontBack, fs, was)   -- no font took: whole English font, also while held
         own[fs] = nil
     end
     busy = false
@@ -67,8 +69,9 @@ local function FontOff(fs)
     busy = true
     pcall(U.FontBack, fs, was)
     busy = false
-    -- The font follows the text: U.FontBack keeps ours while the label still shows Cyrillic, so keep the
-    -- record too, and its own font goes back once its English is drawn (the next Decide).
+    -- The font follows the text: U.FontBack keeps ours while the label still shows Cyrillic, and while the
+    -- hold key is held (U.FontsKept), so keep the record too; its own font goes back on the next Decide once
+    -- its English is drawn and the key is up, or on off (U.FontsForced).
     local ok, p = pcall(fs.GetFont, fs)
     if ok and p and U.IsCyrFont(p) then own[fs] = was end
 end
@@ -181,12 +184,50 @@ end
 
 -- A label it drew once with our whole text (a pop-up, the explorer's notice) and does not draw again: held or
 -- off, its English goes back (only while the label still shows exactly ours, lesson 23), and ours again after.
-local flipped = setmetatable({}, { __mode = "k" })   -- FontString -> { English, ours }
+-- A template of ours whose slots are numbers only (the wanted line's countdown, which RareScanner draws again
+-- only once a second) flips at once too, with the same numbers (lesson 15).
+local flipped = setmetatable({}, { __mode = "k" })   -- FontString -> { English, ours, template key }
+
+-- The numbers that fill template `tpl` (only %d slots) to make `t`, or nil. One anchored pattern, no `.-`.
+local function Nums(tpl, t)
+    if type(tpl) ~= "string" or type(t) ~= "string" or not t:find("%d") then return nil end
+    local parts, i = {}, 1
+    while true do
+        local a = tpl:find("%d", i, true)
+        if not a then break end
+        parts[#parts + 1], i = tpl:sub(i, a - 1), a + 2
+    end
+    if #parts == 0 then return nil end
+    parts[#parts + 1] = tpl:sub(i)
+    for n, p in ipairs(parts) do
+        if p:find("%", 1, true) then return nil end    -- another slot kind or a %%: not this way
+        parts[n] = (p:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"))
+    end
+    local got = { t:match("^" .. table.concat(parts, "(%-?%d+)") .. "$") }
+    if #got ~= #parts - 1 then return nil end
+    for n, v in ipairs(got) do got[n] = tonumber(v) end
+    return got
+end
+
+-- `t` drawn from one of our number templates: (key, its numbers) by the text in `side` ("uk" or "en").
+local function Template(t, side, only)
+    for key in pairs(only and { [only] = true } or ns.Templates or {}) do
+        local nums = Nums(side == "uk" and ns.AL[key] or ns.English(key), t)
+        if nums then return key, nums end
+    end
+end
+
 local function Flip(wanted)
     if wanted then
         for fs, p in pairs(flipped) do
             flipped[fs] = nil
-            if fs:GetText() == p[1] then fs:SetText(p[2]) end
+            local t = fs:GetText()
+            if t == p[1] then
+                fs:SetText(p[2])
+            elseif p[3] and (ns.Templates or {})[p[3]] then      -- drawn again in English while held
+                local key, nums = Template(t, "en", p[3])
+                if key then fs:SetText(ns.AL[key]:format(unpack(nums))) end
+            end
         end
         return
     end
@@ -198,6 +239,13 @@ local function Flip(wanted)
         if en then
             flipped[fs] = { en, t }
             fs:SetText(en)
+        elseif t then
+            local key, nums = Template(t, "uk")
+            local ok, line = pcall(string.format, key and ns.English(key) or "", unpack(nums or {}))
+            if key and ok then
+                flipped[fs] = { line, t, key }
+                fs:SetText(line)
+            end
         end
     end
 end
@@ -216,6 +264,9 @@ function F.Restore()
     for _, fs in ipairs(list) do FontOff(fs) end
     UADD.AceFont.Stop(APP)                          -- its settings pages (AceFont.Register)
 end
+
+-- For the checks: does fs still have a record of its own font (ours on it, its own kept for later)?
+function F.Has(fs) return own[fs] ~= nil or UADD.AceFont.Original(fs) ~= nil end
 
 -- FontStrings in our font now, read back from the game.
 function F.Count()

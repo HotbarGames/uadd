@@ -67,22 +67,16 @@ local function PopEnglish(uk)
     return s and back[s] or nil
 end
 
+-- The popup's fonts only through the core (docs/LESSONS5.md "Lesson 46 again, a popup font that did not take"):
+-- U.CyrFix tries our object, then the Cyrillic file by hand (a label that keeps a file set by hand, as a button's
+-- label after its file went back by path), and says false when none took, so U.Popups puts the English back. Held,
+-- U.CyrUnfix leaves ours and keeps the record until ours is off (owner, 2026-11-27: only the text changes).
 local saved = setmetatable({}, { __mode = "k" })
 local function Fix(fs)
-    if type(fs) ~= "table" then return end
-    local ok, path = pcall(fs.GetFont, fs)
-    if ok and U.IsCyrFont(path) then return end
-    if not saved[fs] then
-        local okS, was = pcall(U.SaveFont, fs)
-        if okS and type(was) == "table" then saved[fs] = was end
-    end
-    pcall(U.CyrOnLocked, fs)
+    if type(fs) == "table" then return U.CyrFix(fs, saved) end
 end
 local function Back(fs)
-    local was = type(fs) == "table" and saved[fs]
-    if not was then return end
-    saved[fs] = nil
-    pcall(U.FontBack, fs, was)
+    if type(fs) == "table" then U.CyrUnfix(fs, saved) end
 end
 
 local popupsOk = type(U.Popups) == "table" and type(U.Popups.Register) == "function"

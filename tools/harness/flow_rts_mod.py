@@ -17,7 +17,9 @@ local H, cut = HARNESS, { wasCut = false }
 H.rtscut = cut
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_RoadToSixty" and cut.file and path:sub(-#cut.file) == cut.file then
+    local core = cut.file and cut.file:match("^UADD:(.+)$")          -- "UADD:<file>": a file of the core
+    if cut.file and (core and addon == "UADD" and path == core
+        or not core and addon == "UADD_RoadToSixty" and path:sub(-#cut.file) == cut.file) then
         local a, b = code:find(cut.old, 1, true)
         if a then code, cut.wasCut = code:sub(1, a - 1) .. cut.new .. code:sub(b + 1), true end
     end
@@ -42,6 +44,15 @@ MUTANTS = {
     "spaced": ("Chat.lua", "local PREFIXES = { PREFIX, SPACED }", "local PREFIXES = { PREFIX }", 10),
     "canvas": ("Screen.lua", "if not f then f = Container(cat) end", "", 1),
     "names": ("Screen.lua", "if type(fs) == \"table\" and NameLabel(fs) then return nil, false end", "", 7),
+    # the hold key (2026-11-27, lesson 32): a popup's font given back while held; its record dropped while ours is on
+    "holdback": ("Chat.lua", "    if type(fs) == \"table\" then U.CyrUnfix(fs, saved) end",
+                 "    if type(fs) == \"table\" then U.FontsForced(U.CyrUnfix, fs, saved) end", 10),
+    "holdrecord": ("Chat.lua", "    if type(fs) == \"table\" then U.CyrUnfix(fs, saved) end",
+                   "    local was = type(fs) == \"table\" and saved[fs] saved[fs] = nil if was then U.FontBack(fs, was) end", 10),
+    # lesson 46 again (2026-11-27): the old Fix (our object only, its result ignored); U.Popups trusting a fix
+    "popfix": ("Chat.lua", "    if type(fs) == \"table\" then return U.CyrFix(fs, saved) end",
+               "    if type(fs) == \"table\" then saved[fs] = saved[fs] or U.SaveFont(fs) pcall(U.CyrOnLocked, fs) end", 10),
+    "popguard": ("UADD:Popups.lua", "not (font and U.IsCyrFont((p.fs:GetFont())) or not font and", "not (font or not font and", 10),
     # lesson 43: its What's New window stays English (the old code: a root, no skip)
     "news": ("Screen.lua", "local SKIP = { RoadToSixtyWhatsNew = true }",
              'local SKIP = {} ROOTS[#ROOTS + 1] = "RoadToSixtyWhatsNew"', 1),
@@ -170,7 +181,8 @@ def mutants(check):
     src = {}
     for name, (f, old, new, step) in MUTANTS.items():
         if f not in src:
-            src[f] = read_text(os.path.join(os.path.dirname(HERE), "..", MODULE, f))
+            folder, name = ("UADD", f[5:]) if f.startswith("UADD:") else (MODULE, f)
+            src[f] = read_text(os.path.join(os.path.dirname(HERE), "..", folder, name))
         if src[f].count(old) != 1:
             check(f"mutant {name}: its guard is in {f} once", False, f"found {src[f].count(old)} times")
             continue

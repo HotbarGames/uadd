@@ -73,12 +73,13 @@ function T.Apply(fs, quick, combat)
     end
 end
 
--- One FontString no longer Attune's (an AceGUI widget back in the pool): its English and font back
--- (unless its new owner already set a text), then forgotten.
+-- One FontString no longer Attune's (an AceGUI widget back in the pool, or its new owner set a text): its English
+-- (unless that owner already set a text), then its own font (Fonts.Give), then forgotten. Not ours any more: its font
+-- goes back also while the hold key is held (held, a text of ours keeps our font, docs/LESSONS5.md).
 function T.Forget(fs, keepText)
     if not keepText and mine[fs] and orig[fs] and UADD.Plain(fs:GetText()) == mine[fs] then Put(fs, orig[fs]) end
     orig[fs], mine[fs], lastUk[fs], lastEn[fs] = nil, nil, nil, nil
-    if keepText then ns.Fonts.Drop(fs) else ns.Fonts.Back(fs) end
+    ns.Fonts.Give(fs)
 end
 function T.Known(fs) return orig[fs] ~= nil end
 

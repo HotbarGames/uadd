@@ -6,7 +6,7 @@
 
 Свіжі версії:
 
-- ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap.
+- ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap, DeleteCheapestItem Reloaded.
 - RareScanner: розшукувані рідкісні НІПи і господарі, що кличуть на них, тепер українською. Полювання стало спільним.
 - OneForAll: підказки про заклинання, предмети, торговців і рецепти. Англійської в рейді поменшало.
 - Road to Sixty: фільтри історії й підказка, як показати подорож.
@@ -17,9 +17,11 @@
 
 - Mastercraft: «Що нового» лишаємо англійською. Новини старіють швидше, ніж ми їх перекладаємо.
 - OneForAll: сторінки, які відкриваєш не одразу (професії, підземелля), тепер теж українською, а назви вкладок не залазять на сусідні.
-- OneForAll: рядок «Ціль:» не лишається англійським, поки ім'я НІПа ще в дорозі, а англійська під клавішею оригіналу знову у своєму шрифті.
+- OneForAll: рядок «Ціль:» не лишається англійським, поки ім'я НІПа ще в дорозі.
 - Mastercraft: рядок підказки про те, з чиїх кишень можна дістати предмет, тепер українською. Спритність рук не постраждала.
-- DialogueUI, What's Training? і Mastercraft: англійська під клавішею оригіналу і після вимкнення перекладу знову у своєму шрифті.
+- DialogueUI, What's Training? і Mastercraft: після вимкнення перекладу англійська знову у своєму шрифті.
+- Клавіша оригіналу тепер лише міняє текст, а шрифт лишає наш: менше роботи і жодних квадратиків. Вимкнеш переклад — кожен аддон отримає свій шрифт назад.
+- Dungeon Journal: вікно вибору режиму і меню значка PvP слухаються клавіші оригіналу, а рядки з рангом і ціною в честі не розпадаються навпіл.
 
 ---
 
@@ -27,7 +29,7 @@
 
 Fresh versions:
 
-- ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap.
+- ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap, DeleteCheapestItem Reloaded.
 - RareScanner: wanted rares and the hosts who call you to them are now in Ukrainian. The hunt is a team sport now.
 - OneForAll: tooltips about spells, items, vendors and recipes. Less English left in the raid.
 - Road to Sixty: the history filters and the hint on how to show a journey.
@@ -38,9 +40,11 @@ Fixed:
 
 - Mastercraft: its What's New stays English. News gets old faster than we can translate it.
 - OneForAll: pages you open later (professions, dungeons) are Ukrainian too, and tab names no longer run into each other.
-- OneForAll: the target line no longer stays English while the NPC's name is on its way, and the English under the original-text key is back in its own font.
+- OneForAll: the target line no longer stays English while the NPC's name is on its way.
 - Mastercraft: the tooltip line on whose pockets hold the item is Ukrainian now. Sleight of hand unharmed.
-- DialogueUI, What's Training? and Mastercraft: the English under the original-text key and after turning the translation off is back in its own font.
+- DialogueUI, What's Training? and Mastercraft: after turning the translation off, the English is back in its own font.
+- The original-text key now swaps only the words and keeps our font: less work, no boxes. Turn the translation off and each addon gets its own font back.
+- Dungeon Journal: the mode chooser and the PvP icon's menu listen to the original-text key, and the rank and Honor cost lines no longer split in half.
 
 ## 1.3.0
 

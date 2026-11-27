@@ -69,19 +69,71 @@ reg:RegisterOptionsTable("GM2/Profiles", S.profiles)
 S.otherDb = LibStub("AceDB-3.0"):New("GatherMate2StandInOtherDB", { profile = {} }, "Default")
 S.otherProfiles = dbo:GetOptionsTable(S.otherDb)
 
--- Its pages in the game's settings list, the way AceConfigDialog:AddToBlizOptions makes them.
+-- Its pages in the game's settings list, the way AceConfigDialog:AddToBlizOptions makes them: each an AceGUI
+-- group whose title is a label on its page. Opened (S.OpenPage), a page draws a few check boxes from the first
+-- rows of its options table and AceConfigDialog:FeedGroup feeds them (UADD hooks that call); when the registry
+-- says a table changed, the open pages draw again, as AceConfigDialog redraws an open window. S.labels: every
+-- label drawn, in GameFontHighlight (a font without Cyrillic here).
 local Acd = LibStub:NewLibrary("AceConfigDialog-3.0", 1)
-Acd.BlizOptions, S.cats = {}, {}
+Acd.BlizOptions, S.cats, S.labels = {}, {}, {}
+function Acd:FeedGroup() end
+
+local function Label(parent)
+    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    S.labels[#S.labels + 1] = fs
+    return fs
+end
+
 for _, p in ipairs(K.pages) do
     local app, label = "GM2/" .. p[1], p[2]
     local frame = CreateFrame("Frame")
     local cat = Settings.RegisterCanvasLayoutCategory(frame, label)
-    local group = { frame = frame, title = label }
-    function group:SetTitle(t) self.title = t end
+    local group = { type = "BlizOptionsGroup", frame = frame, userdata = { appName = app }, children = {} }
+    group.label = Label(frame)
+    function group:SetTitle(t)
+        self.title = t
+        self.label:SetText(t)
+    end
+    group:SetTitle(label)
     frame.name = cat.ID
+    -- Each page has its options app, as GatherMate2 registers one per page (here the others show the root's rows).
+    if not reg.tables[app] then reg:RegisterOptionsTable(app, S.root) end
     Acd.BlizOptions[app] = { [app] = group }
     S.cats[app] = { cat = cat, group = group }
 end
+
+local function Opts(app) return app == "GM2/Minimap" and mini or app == "GM2/Profiles" and S.profiles or S.root end
+
+local function Box(parent, app)
+    local w = { type = "CheckBox", userdata = { appName = app }, frame = CreateFrame("Frame", nil, parent) }
+    w.text = Label(w.frame)
+    function w:SetLabel(t) self.text:SetText(t) end
+    return w
+end
+
+local open = {}
+local function Draw(app)
+    local g, rows = S.cats[app].group, {}
+    for k, a in pairs(Opts(app).args or {}) do
+        if type(a) == "table" and type(a.name) == "string" then rows[#rows + 1] = { a.order or 100, tostring(k), a.name } end
+    end
+    table.sort(rows, function(x, y) if x[1] ~= y[1] then return x[1] < y[1] end return x[2] < y[2] end)
+    for i = 1, math.min(3, #rows) do
+        g.children[i] = g.children[i] or Box(g.frame, app)
+        g.children[i]:SetLabel(rows[i][3])
+    end
+    Acd:FeedGroup(app, Opts(app), g)
+end
+
+function S.OpenPage(app)
+    if not S.cats[app] then return end
+    open[app] = true
+    S.cats[app].group.frame:Show()
+    Draw(app)
+end
+reg.RegisterCallback(S, "ConfigTableChange", function()
+    for app in pairs(open) do Draw(app) end
+end)
 
 -- ── The pin menu (world map, right click), built each time it opens ───────────────────────────
 

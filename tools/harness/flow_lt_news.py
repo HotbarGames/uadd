@@ -1,7 +1,8 @@
 """Step 16 of flow_lt.py: the game's word (GAMEMENU_NEW_BUTTON, which ClassicUA alone leaves English) on
 LootTriage's two New buttons, its window's and the one on the game's Settings panel. Ours in our font, also
 through its hover (it sets the label's font object again, lesson 32); the window button sized to it (lesson 5);
-English on the hold key and off; the global never written; one already Cyrillic left as it is.
+English on the hold key (in our font, its record kept: owner, 2026-11-27) and off (its own font), also off while
+held; the global never written; one already Cyrillic left as it is.
 Run from flow_lt.steps, on game A; it leaves the game as it found it.
 """
 from loader import lua_str, txt
@@ -28,12 +29,23 @@ def steps(check, M, E):
     M.hoverNews(False)
     check("16 New button hover sets its font object: ours stays", h == ours and labels(M)[0] == ours,
           (h, labels(M)[0]))
+    n0 = int(M.newsRecords())
     M.key(True)
-    k = labels(M)
+    k, kn = labels(M), int(M.newsRecords())
     M.key(False)
-    r = labels(M)
-    check("16 New buttons, hold key: English; released: ours", k[0][0] == en and k[1][0] == en and k[2] == 0
-          and r[0] == ours and r[1] == ours, (k, r))
+    r, rn = labels(M), int(M.newsRecords())
+    # held: the English in our font, both records kept (owner, 2026-11-27); released: ours, the records its own
+    check("16 New buttons, hold key: English in our font, records kept; released: ours",
+          k[0] == (en, "1") and k[1] == (en, "1") and k[2] == 0 and r[0] == ours and r[1] == ours
+          and n0 == 2 and kn == 2 and rn == 2, (k, r, n0, kn, rn))
+    M.key(True)
+    M.uadd("lt off")                             # off while held: English, its own font, no record left
+    oh, on_ = labels(M), int(M.newsRecords())
+    M.key(False)
+    M.uadd("lt on")
+    check("16 New buttons, off while held: English in its own font, the button sized back, no record; on: ours",
+          oh[0] == (en, "0") and oh[1] == (en, "0") and oh[2] == 0 and on_ == 0 and labels(M)[0] == ours,
+          (oh, on_, labels(M)))
     M.uadd("lt off")
     o = labels(M)
     M.uadd("lt on")

@@ -5,11 +5,13 @@ installed addon's English, fed at run time (dci_feed.py, dci_source.py).
   * Game E (no module): its English: what "off" and the hold key must give back.
   * Game A: 1 every text of its windows, tooltips (also the minimap button's), chat and profile popup: whole
     Ukrainian or whole English, ours where we have words; Cyrillic only in our font. 2 hold key: English; release:
-    ours. 3 off: English as in game E, no hook made by its own redraw (lesson 37); on: ours; three times. 4 lines on
+    ours; 2b held, the English stays in our font with its record kept; off, and off while held, its own font and no
+    record (docs/LESSONS5.md, "Lesson 32 again, the hold key"). 3 off: English as in game E, no hook made by its own redraw (lesson 37); on: ours; three times. 4 lines on
     GameTooltip with another owner cost no Translate. 5 profile names stay as typed (lesson 13). 6 the game's globals:
     ours only while Latin, never written. 7 glued lines: a known name all Ukrainian, an unknown one or a cut name
     whole English. 8 a redraw while shown. 9 the buttons keep their font size (lesson 5). 10 five errors: off, the
-    English back, then on (lesson 19). 11 status. No half line (halves_mods.dci).
+    English back, then on (lesson 19). 11 status. 12 another addon's Ukrainian over ours at off: its own font once
+    its English comes (lesson 45). No half line (halves_mods.dci).
   * Game B (no DeleteCheapestItem Reloaded): "/uadd dci" says it waits.
 """
 import os
@@ -24,6 +26,7 @@ import dci_feed  # noqa: E402
 import dci_rules as R  # noqa: E402
 import dci_source as G  # noqa: E402
 from flow import Check  # noqa: E402
+from flow_dci_late import held_fonts, late_steps  # noqa: E402,F401
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,6 +69,7 @@ def game(module=True, target=True):
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD",) + ((MODULE,) if module else ())]
     c = Client(addons, None, "enUS")
     c.lua.execute(read_text(os.path.join(HERE, "flow_dci.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_dci_more.lua")))
     M = c.H.dci
     if target:
         M.feed(lua_str(feed()))
@@ -144,6 +148,7 @@ def steps(check, c, M, E, A, en):
     M.key(False)
     Rl = snap(M)
     check("2 hold key: English; release: ours", Hd == E and Rl == A, (diff(E, Hd)[:300], diff(A, Rl)[:300]))
+    held_fonts(check, M)
     for i in (1, 2, 3):
         M.uadd("dci off")
         h0 = M.hooks
@@ -203,31 +208,6 @@ def steps(check, c, M, E, A, en):
           (b, tip, b2))
     halves_mods.dci(check, M, templates(en, T))
     return T
-
-
-def late_steps(check, c, M, E, A, SE):
-    SA = {txt(k): v for k, v in M.sizes().items()}
-    check("9 fixed-width buttons keep the addon's font size (lesson 5)", SA == SE and len(SA) >= 4, (SE, SA))
-    errors(c, check, "game A before the errors")
-    M.wait(4)                    # past the settle time after login: an error now counts
-    M.fault(5)
-    M.reopen()                   # the walk hooks the new text
-    for _ in range(8):
-        if M.boom <= 0:
-            break
-        M.poke()
-    left = M.boom
-    M.wait(0.3)                  # U.TurnOff runs the module's off one frame later
-    said = "\n".join(c.chat()[-12:])
-    F = snap(M)
-    check("10 five errors: off, English back (lesson 19)", left == 0 and not M.on() and "вимкнено до кінця сесії" in said
-          and F == E, (left, M.on(), said[-200:], diff(E, F)[:300]))
-    M.uadd("dci on")
-    N = {k: v for k, v in snap(M).items() if k[:2] != "Q:"}   # the popup's: core U.Popups runs under U.Safe (a gap)
-    check("10 then on: ours (its windows)", M.on() and N == {k: v for k, v in A.items() if k[:2] != "Q:"},
-          diff(A, N)[:300])
-    st = txt(M.said("dci"))
-    check("11 status", "увімкнено" in st, st[:300])
 
 
 def run(check, facts):

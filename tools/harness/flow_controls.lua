@@ -165,8 +165,9 @@ local function Exact(fs, want)
     return p == want[1] and s == want[2] and fl == want[3] and fs:GetFontObject() == want[4]
 end
 
--- The show-original key held: a text Questie sets now is English and has exactly its own font; let
--- go, Ukrainian again in ours. Then combat: an English text set in combat keeps ours until it ends.
+-- The show-original key held: a text Questie sets now is English and keeps ours at its size (owner, 2026-11-27: the
+-- key changes only the text), its record kept; let go, Ukrainian again in ours. Then combat: an English text set in
+-- combat keeps ours until it ends, then exactly its own font (the record that came through the hold).
 function F.controlShift()
     local fs = Sample()
     if not fs then return false, "no Ukrainian row title" end
@@ -174,7 +175,9 @@ function F.controlShift()
     F.key("SHIFT", true)
     F.wait(0.5)
     fs:SetText(l10n("General"))
-    local english = fs:GetText() == "General" and Exact(fs, want)
+    local r = { AF().Original(fs) }
+    local english = fs:GetText() == "General" and IsCyr(fs) and select(2, fs:GetFont()) == want[2]
+        and r[1] == want[1] and r[2] == want[2] and r[3] == want[3] and r[4] == want[4]
     F.key("SHIFT", false)
     F.wait(0.5)
     fs:SetText(l10n("General"))
@@ -232,9 +235,12 @@ end
 
 -- After it. The font follows the text: a shown text that still shows Ukrainian keeps a Cyrillic font (a Latin one
 -- there is a box). Then English set on each (as Questie draws it after a reload): exactly its old font object,
--- file, size and flags again. Returns (Ukrainian ok, English ok, n, the first wrong one).
+-- file, size and flags again, with the show-original key held (off, the key keeps no font of ours: owner,
+-- 2026-11-27). Returns (Ukrainian ok, English ok, n, the first wrong one).
 function F.controlAfterOff()
     local cyr, ok, bad = 0, 0, nil
+    F.key("SHIFT", true)
+    F.wait(0.5)
     for _, s in ipairs(H.controlSnap or {}) do
         local fs = s[1]
         if not (HasCyr(fs) and fs:IsVisible()) or IsCyr(fs) then cyr = cyr + 1
@@ -243,5 +249,7 @@ function F.controlAfterOff()
         if Exact(fs, s[2]) then ok = ok + 1
         elseif not bad then bad = "English in " .. Font(fs) .. " want " .. tostring(s[2][1]) .. " " .. tostring(s[2][2]) end
     end
+    F.key("SHIFT", false)
+    F.wait(0.5)
     return cyr, ok, #(H.controlSnap or {}), bad or ""
 end

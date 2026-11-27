@@ -60,11 +60,13 @@ end
 -- the addon's SetFont of our file read back since, FontReadBack.lua). Never on a button's label: its
 -- client changes the object with the state, so the two differing proves nothing there, and a Latin file put
 -- back on it would stay (lesson 46). Only U.CyrOnOwn can prove a label's font was set by hand (`byhand`).
--- `unsafe`: no object of its chain may go back (lesson 47), so U.FontBack leaves the font as it is.
+-- `unsafe`: no object of its chain may go back (lesson 47), so U.FontBack leaves the font as it is. Never ours as
+-- its own (U.OurObject, FontObject.lua): such a record has no object, and U.FontBack takes ours off (U.FontOursOff).
 function U.SaveFont(fs)
     local p, s, f = fs:GetFont()
     local o, unsafe = U.SafeFontObject(fs)
     o = U.FontBase(o)
+    if U.OurObject(o) then o, unsafe = nil, nil end
     local was = { object = o, path = p, size = s, flags = f, unsafe = unsafe or nil }
     if type(o) == "table" and o.GetFont and not U.LabelButton(fs) then
         local op, osize, oflags = o:GetFont()
@@ -119,9 +121,8 @@ local function CyrObject(fs)
     if not path or type(CreateFont) ~= "function" then return nil end
     local _, size, flags = fs:GetFont()
     size, flags = tonumber(size) or 12, flags or ""
-    -- One object per file, size and flags (lesson 44): ObjectOn keeps the FontString's own colour, justify,
-    -- shadow and spacing, so the base object adds nothing. Keyed by the base too, one module's many sizes and
-    -- templates used up the 64 and every later label stayed English.
+    -- One object per file, size and flags (lesson 44; ObjectOn keeps the FontString's own looks). Keyed by the
+    -- base too, one module's many sizes and templates used up the 64 and every later label stayed English.
     local key = ("%s|%.1f|%s"):format(path, size, flags)
     if cyrObjects[key] then return cyrObjects[key] end
     if cyrMade >= 64 then return nil end                   -- never a heap of font objects
@@ -130,8 +131,10 @@ local function CyrObject(fs)
     o:SetFont(path, size, flags)
     if not U.IsCyrFont((o:GetFont())) then return nil end  -- read back (lesson 2): no font, no change
     cyrObjects[key] = o
+    U.MarkOurObject(o)
     return o
 end
+local Undo = U.FontUndo                           -- FontObject.lua: ours did not take, the object before goes back
 
 -- Our font on fs through font objects only (also a menu region, U.Locked); true when it really took. A button's
 -- label: its states' own objects first (ButtonFont.lua), so no state puts another font on; a label that keeps a file
@@ -144,8 +147,10 @@ function U.CyrOnLocked(fs)
     if not yes then
         local o = CyrObject(fs)
         if not o then return false end
+        local before = not U.Locked(fs) and fs.GetFontObject and fs:GetFontObject() or nil   -- menu row: no read
         ObjectOn(fs, o)
         yes = U.IsCyrFont((fs:GetFont()))
+        if not yes then Undo(fs, before, btn) end
     end
     if yes then U.FontWatch(fs) end
     if yes and U.BoxWatch then U.BoxWatch(fs) end
@@ -159,24 +164,24 @@ function U.CyrHolds(fs)
     return not btn or U.ButtonCyr(btn, true)
 end
 
--- A label whose font was set by hand (SetFont, as OneForAll's buttons and nav do) can keep that file over any font
--- object (lesson 44); GetFont cannot tell it when the hand-set size is the object's own. Called only when our font
--- object did not take: the Cyrillic file goes on by hand, at the label's own size and flags, and U.FontBack puts the
--- addon's file back when its object does not. Never on a menu region (lesson 38). True when it took (read back).
+-- A label whose font was set by hand (SetFont, as OneForAll's buttons do) can keep that file over any font object
+-- (lesson 44); GetFont cannot tell it when the hand-set size is the object's own. Then the Cyrillic file goes on by
+-- hand, at its own size and flags; U.FontBack puts the addon's file back. Never on a menu region. True: it took.
 function U.CyrOnOwn(fs, was)
     if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end
     local path = U.CyrFontPath()
     if not path then return false end
     local btn = U.LabelButton(fs)
     if btn and not U.ButtonCyr(btn) then return false end
-    -- A hand-set file only with proof the label keeps one: the addon set it (`own`), or our object was put on
-    -- and did not take. No object at all (the 64 cap, CreateFont failed) proves nothing: a line that follows its
-    -- font family stays English, never gets a file by hand that U.FontBack would later pin back.
+    -- A hand-set file only with proof the label keeps one: `own`, or our object did not take. No object (the 64
+    -- cap) proves nothing: that line stays English, never gets a file by hand that U.FontBack would pin back.
     if not was.own then
         local o = CyrObject(fs)
         if not o then return false end
+        local before = fs.GetFontObject and fs:GetFontObject() or nil
         ObjectOn(fs, o)
         if U.IsCyrFont((fs:GetFont())) then U.FontWatch(fs) return true end
+        Undo(fs, before, btn)
     end
     was.byhand = true                             -- only such a label gets its file back by path (FontBack)
     U.SetFontSelf(fs, path, tonumber(was.size) or 12, was.flags or "")
@@ -198,14 +203,11 @@ local function ShowsCyr(fs)
     t = ok and U.Plain(t) or nil
     return t ~= nil and t:find("[\208\209\210][\128-\191]") ~= nil
 end
-local function OursOn(fs)
-    local o = fs.GetFontObject and fs:GetFontObject() or nil
-    local n = type(o) == "table" and o.GetName and o:GetName()
-    return type(n) == "string" and n:find("^UADD_CyrFont") ~= nil or U.IsCyrFont((fs:GetFont()))
-end
+local OursOn, OursOff = U.FontOursOn, U.FontOursOff   -- FontObject.lua: by the file drawn; our object off
 
 local function Back(fs, was)
     if type(was) ~= "table" then return end
+    if U.FontsKept(fs) then return end            -- held: ours stays, the record too (FontObject.lua)
     if not U.IsCyrFont(was.path) and ShowsCyr(fs) and OursOn(fs) then return end
     if U.Locked(fs) then
         if was.object then ObjectOn(fs, was.object) end
@@ -229,6 +231,7 @@ local function Back(fs, was)
         end
     end
     if was.unsafe and not was.own and not was.byhand then return end   -- lesson 47: no object may go back
+    if not was.object then OursOff(fs) end
     if was.path and was.size then U.SetFontSelf(fs, was.path, was.size, was.flags or "") end
 end
 
@@ -250,7 +253,7 @@ function U.CyrFix(fs, kept)
     local ok, took = pcall(U.CyrOnLocked, fs)
     if ok and not took then ok, took = pcall(U.CyrOnOwn, fs, was) end
     if ok and took and U.IsCyrFont((fs:GetFont())) then kept[fs] = was return true end
-    pcall(U.FontBack, fs, was)
+    pcall(U.FontsForced, U.FontBack, fs, was)     -- no font took: its own back, also while held
     return false
 end
 

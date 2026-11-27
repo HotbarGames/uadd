@@ -11,6 +11,10 @@ The expected Ukrainian is the module's own data (ns.BGN, read by M.want in flow_
     hold key and "/uadd bagnon off" give the base back, key up and "on" give ours again; no half-
     translated line; the speed of the miss paths.
   * Game B: no Bagnon (the module waits).
+
+`python3 tools/harness/flow_bagnon.py --prove`: step 5's held check fails with mutant `holdback` (AceFont.Back
+run inside U.FontsForced in UADD_Bagnon/Fonts.lua, in memory: the font back also while the key is held).
+The game-word checks ("names ...") are flow_bagnon_names.py, run from here (it has no main of its own).
 """
 import collections
 import gc
@@ -158,31 +162,53 @@ def game_a(check, facts, base, rows):
           all(M.stale[i] for i in TAMPER) and all(on.get(n) == base.get(n) for n in STALE_SHOWN),
           [n for n in STALE_SHOWN if on.get(n) != base.get(n)])
     # 4. Fonts read back, also on the bank window made after login.
-    good, badf, wrong = M.fonts()
+    good, badf, wrong, _, _ = M.fonts()
     check(f"fonts: {good} Ukrainian texts in our font, none without, none on English",
           good > 0 and badf == 0 and wrong == 0 and M.fontCount() >= good, (good, badf, wrong, M.fontCount()))
     bank = sum(1 for n, t in on.items() if n.startswith("win:bank:") and t != base.get(n))
     check("bank window made later: Ukrainian", bank > 0, bank)
-    # 5. The hold key: Bagnon's English while held, ours again after.
+    # 5. The hold key: Bagnon's English while held, in our font with every record kept (the owner, 2026-11-27,
+    # docs/LESSONS5.md); ours again after.
     M.key(True)
     M.pages(True)
     n, names = _diff(_snap(M), base)
     check("hold key down: Bagnon's English", n == 0, (n, names))
+    hg, hb, hw, hk, _ = M.fonts()
+    check("hold key down: the English stays in our font, every record kept, no boxes",
+          hb == 0 and hw == hk > 0 and hg + hk >= good > 0, (hg, hb, hw, hk, good))
     M.key(False)
     M.pages(True)
     n, names = _diff(_snap(M), on)
+    ug, ub, uw, _, _ = M.fonts()
     check("hold key up: our words again", n == 0, (n, names))
-    # 6. Off and on.
+    check("hold key up: ours in our font, none on English", ug == good and ub == 0 and uw == 0, (ug, ub, uw, good))
+    # 6. Off and on, also off while held.
     M.uadd("bagnon off")
     M.pages(True)
     n, names = _diff(_snap(M), base)
-    check("/uadd bagnon off: Bagnon's English, no font of ours", n == 0 and M.fontCount() == 0,
-          (n, names, M.fontCount()))
+    recs = M.fonts()[4]
+    check("/uadd bagnon off: Bagnon's English, no font of ours, no record", n == 0 and M.fontCount() == 0 and recs == 0,
+          (n, names, M.fontCount(), recs))
     M.uadd("bagnon on")
     M.pages(True)
     n, names = _diff(_snap(M), on)
-    good2, bad2, wrong2 = M.fonts()
+    good2, bad2, wrong2, _, _ = M.fonts()
     check("/uadd bagnon on: our words and fonts again", n == 0 and good2 == good and bad2 == 0 and wrong2 == 0,
+          (n, names, good2, bad2, wrong2))
+    M.key(True)
+    M.pages(True)
+    M.uadd("bagnon off")
+    M.pages(True)
+    n, names = _diff(_snap(M), base)
+    _, ob, ow, _, orecs = M.fonts()
+    check("/uadd bagnon off while held: Bagnon's English in its own font, no record",
+          n == 0 and M.fontCount() == 0 and ob == 0 and ow == 0 and orecs == 0, (n, names, M.fontCount(), ow, orecs))
+    M.uadd("bagnon on")
+    M.key(False)
+    M.pages(True)
+    n, names = _diff(_snap(M), on)
+    good2, bad2, wrong2, _, _ = M.fonts()
+    check("on again, key up: our words and fonts", n == 0 and good2 == good and bad2 == 0 and wrong2 == 0,
           (n, names, good2, bad2, wrong2))
     # 7. No half-translated line.
     halves_mods.bgn(check, M, rows)
@@ -236,6 +262,20 @@ def run_checks():
     return checks, facts
 
 
+HELD = "bgn: hold key down: the English stays in our font, every record kept, no boxes"
+
+
+if __name__ == "__main__" and "--prove" in sys.argv:   # step 5's held check fails on the old behaviour
+    import loader
+    from flow_bagnon_cut import holdback
+    plain, loader.read_text = holdback()
+    try:
+        cs, _ = run_checks()
+    finally:
+        loader.read_text = plain
+    failed = [f"{x.name} [{x.detail}]" for x in cs if x.name == HELD and not x.ok]
+    print(("proof ok  " if failed else "PROOF BAD ") + "bgn holdback: " + "; ".join(failed)[:300])
+    sys.exit(0 if failed else 1)
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_bagnon.py
     cs, fs = run_checks()
     for x in cs:

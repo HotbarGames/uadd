@@ -15,9 +15,10 @@
 --     stays OpenMap's English.
 --   * When the dialog hides (or the game shows another question in it), its fonts go back, so
 --     other addons' questions in the same dialog look as they did.
---   * The hold key: OpenMap's English; the font stays only on a text that still has Ukrainian
---     letters (a player's note). "/uadd openmap off": the English and the fonts back. Nothing in
---     combat.
+--   * The hold key: OpenMap's English in our font (owner, 2026-11-27: the key changes only the
+--     text; UADD.FontBack leaves ours while it is held, and Fonts.lua keeps the record).
+--     "/uadd openmap off" and a dialog let go (hidden, another question) give the English and the
+--     game's fonts back, also while the key is held (UADD.FontsForced). Nothing in combat.
 
 local _, ns = ...
 local U = UADD
@@ -95,12 +96,13 @@ local function Show(d, rec, uk, done)
     if h and h0 and h1 and h1 ~= h0 then d:SetHeight(h + h1 - h0) end
 end
 
--- The dialog as the game left it, and forgotten.
+-- The dialog as the game left it, and forgotten: its fonts go back also while the key is held, as
+-- the game's dialog shows other addons' questions next (U.FontsForced).
 local function Forget(d)
     local rec = open[d]
     if not rec then return end
     open[d] = nil
-    Show(d, rec, false, true)
+    U.FontsForced(Show, d, rec, false, true)
 end
 
 local function OnShow(which)

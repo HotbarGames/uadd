@@ -10,4 +10,5 @@
 
 # Our Ukrainian only (made by tools/make_wql_text.py build), then the code.
 data/text01.lua
+Head.lua
 Module.lua

@@ -116,6 +116,7 @@ function M.link(name, id) return "|cff1eff00|Hitem:" .. (id or 4711) .. ":::::::
 
 local function Item(name, id) return { name = name, link = M.link(name, id), quality = 2, count = 3, vendor = 12345,
     auction = 20000, id = id } end
+M.Item = Item                                              -- flow_dci_more.lua uses it
 M.STATE = { mode = "bags", items = { Item(M.ITEM, 4711), Item(M.OTHER, 4712) }, free = 3 }
 M.IGNORED = { { id = 4712, name = M.OTHER }, { id = 4713 } }
 
@@ -208,6 +209,61 @@ function M.fonts()
     return bad, n
 end
 
+-- The hold key keeps our font (docs/LESSONS5.md, "Lesson 32 again, the hold key"). M.grab keeps the shown texts
+-- of its windows (no tooltip lines: U.TipLines has them) that show ours in our font, each with the font object its
+-- record will give back. M.look(want): "held" the English in our font, its record kept; "ours" Ukrainian in our
+-- font; "own" English in its own font (that object), no record left. (ok, detail)
+local function Rec(fs) return UADD.AceFont and UADD.AceFont.Original and UADD.AceFont.Original(fs) end
+function M.grab()
+    M.list = {}
+    local n = 0
+    for _, w in ipairs(H.widgets()) do
+        if w.__type == "FontString" and w ~= M.boomFs and w:IsVisible() then
+            local p, mine, tip = w, false, false
+            while p do
+                if type(p.__name) == "string" and p.__name:find("^DCI_") then mine = true end
+                if type(rawget(p, "AddLine")) == "function" or p.GetObjectType and p:GetObjectType() == "GameTooltip" then tip = true end
+                p = p.__parent
+            end
+            local t = w:GetText() or ""
+            if mine and not tip and t:find(CYR) and UADD.IsCyrFont((w:GetFont())) then
+                local _, _, _, obj = Rec(w)
+                M.list[w] = { obj = obj }
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+function M.look(want)
+    local bad, n = {}, 0
+    for fs, r in pairs(M.list or {}) do
+        n = n + 1
+        local t = fs:GetText() or ""
+        local cf, rec, cyr = UADD.IsCyrFont((fs:GetFont())) and true or false, Rec(fs) ~= nil, t:find(CYR) ~= nil
+        local ok
+        if want == "held" then ok = cf and rec and not cyr
+        elseif want == "ours" then ok = cf and cyr
+        else ok = not cf and not rec and not cyr and (r.obj == nil or fs:GetFontObject() == r.obj) end
+        if not ok then bad[#bad + 1] = ("%s (our font %s, record %s)"):format(t, tostring(cf), tostring(rec)) end
+    end
+    return n > 0 and #bad == 0, n .. " texts; " .. table.concat(bad, "; ", 1, math.min(#bad, 4))
+end
+-- A text of ours that another addon's Ukrainian took over, then off, then the addon's English: its own font, no
+-- record (the module drops its record only once ours is off the line, lesson 45). (ok, detail)
+function M.foreign()
+    local fs = next(M.list or {})
+    if not fs then return false, "no text of ours" end
+    local r = M.list[fs]
+    fs:SetText("\208\159\209\128\208\184\208\178\209\150\209\130")          -- Cyrillic that is not ours
+    M.uadd("dci off")
+    fs:SetText("Plain harness words")
+    local cf, rec = UADD.IsCyrFont((fs:GetFont())) and true or false, Rec(fs) ~= nil
+    local ok = not cf and not rec and (r.obj == nil or fs:GetFontObject() == r.obj)
+    M.uadd("dci on")
+    return ok, ("our font %s, record %s"):format(tostring(cf), tostring(rec))
+end
+
 -- Work the tooltip hook does on GameTooltip lines whose owner is not the addon's: Translate calls, cache growth.
 function M.cheap()
     local W, n = NS().Words, 0
@@ -224,60 +280,3 @@ function M.cheap()
     W.Translate = t
     return n, W.CacheSize() - size, out
 end
-
--- n errors in its window's hooks: a text under DCIFrame whose translation throws n times (inside OnSet).
-local BOOM = "Harness boom text"
-function M.fault(n)
-    if not M.boomFs then
-        local W = NS().Words
-        local tr = W.Translate
-        W.Translate = function(t, ...)
-            if t == BOOM and (M.boom or 0) > 0 then M.boom = M.boom - 1 error("harness: a broken text") end
-            return tr(t, ...)
-        end
-        M.boomFs = DCIFrame:CreateFontString("DCI_HarnessBoom")
-    end
-    M.boom = n
-end
-function M.poke() if M.boomFs then M.boomFs:SetText(BOOM) M.boomFs:SetText(nil) end end
-function M.reopen()
-    DCIFrame:Hide()
-    S().Open(M.STATE)
-    M.wait(0.1)
-end
-
--- Every chat line "/uadd msg" printed, joined.
-function M.said(msg)
-    local from, out = #H.chat, {}
-    M.uadd(msg)
-    for i = from + 1, #H.chat do out[#out + 1] = tostring(H.chat[i]) end
-    return table.concat(out, "\n")
-end
--- One chat line of the addon: kind and its argument (an item name or link).
-function M.chat(kind, arg) S().Chat(kind, arg) return M.last() end
--- The loot window's top line for a received item, in a frame of the given width (the addon cuts the name to fit).
-function M.loot(name, width, link)
-    DCIFrame:SetWidth(width or 290)
-    S().Open({ mode = "loot", items = { Item(M.ITEM, 4711) }, receive = 1, bind = true,
-        recv = { name = name, link = link and M.link(name) or name, vendor = 100 } })
-    M.wait(0.1)
-    local t = T(DCI_TopSection_Text1)
-    DCIFrame:SetWidth(290)
-    return t
-end
--- The window drawn again while it is shown (no OnShow): the rows' button for a merchant, as the addon does on
--- MERCHANT_SHOW. (its text, the second tooltip's line for it)
-function M.redraw(merchant)
-    local st = {}
-    for k, v in pairs(M.STATE) do st[k] = v end
-    st.merchant = merchant
-    S().Update(st)
-    M.wait(0.1)
-    S().RowTip(1, "delete")
-    return S().Rows[1].delete:GetText(), T(DCI_SecondTooltipTextLeft1)
-end
--- The game's globals the module reads: their values now, joined.
-function M.globals() return table.concat({ tostring(DELETE), tostring(YES), tostring(NO), tostring(ITEM_BIND_QUEST) }, "|") end
-function M.setGlobal(k, v) _G[k] = v end
-function M.translate(t) return (NS().Words.Translate(t)) end
-function M.cyrBoxes() return H.cyrBoxes(20) end

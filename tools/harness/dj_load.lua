@@ -117,14 +117,18 @@ function DJ.questRows()
     return r
 end
 
--- Language choices: the menu's option buttons and their labels.
+-- Language choices: the menu's option buttons and their labels. The label is the option's first FontString (the
+-- journal makes one per option): the stand-in's GetFontString makes an empty one on a button that has none (the
+-- client gives nil), and core UADD.LabelButton asks it when a look fixes the option's text.
 function DJ.languageOptions()
     local frame = _G.ForeverDungeonJournalFrame
     local r = {}
     if not (frame and frame.languageMenu) then return r end
     for _, b in ipairs(DJ.buttons(frame.languageMenu)) do
         local label
-        for _, c in ipairs(sortedChildren(b)) do if c.__type == "FontString" then label = c.__text end end
+        for _, c in ipairs(sortedChildren(b)) do
+            if c.__type == "FontString" then label = c.__text break end
+        end
         r[#r + 1] = { button = b, label = label }
     end
     return r

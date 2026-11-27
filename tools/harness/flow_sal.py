@@ -5,8 +5,9 @@ runs the installed addon's own two files (read only). The flow runs its /sal com
   * Game E (no UADD_SpeedyAutoLoot): its English: what "off" must give back.
   * Game A (on at login): 1 ours: every chat line of its commands and help (the header has no words and stays),
     the anchor's label, the two test entries (the coin entry is the game's money and stays). 2 Anchor off and on
-    again: the new test entries are ours again. 3 Hold key, off and on, three times: English exactly, then ours
-    exactly. 4 Our font, read back, on every text with Cyrillic and on no other. 5 A loot line the addon does not
+    again: the new test entries are ours again. 3 Hold key, off and on, and off while held, three times: English
+    exactly, then ours exactly; held, the English stays in our font with its records kept; off (also while held),
+    its own font and no record. 4 Our font, read back, on every text with Cyrillic and on no other. 5 A loot line the addon does not
     mark as a test stays English, even named like one. 6 A foreign chat line costs no work of ours (lesson 12).
     7 /uadd sal says on, with counts. Then no half line (the sound line's number).
   * Game B: no Speedy AutoLoot (the module waits; the real client does not load it then: a required dependency).
@@ -79,18 +80,31 @@ def snap(M):
 
 
 def loop(check, M, en, uk):
+    """Held: the English in our font, every record kept (the owner, 2026-11-27, docs/LESSONS5.md "the hold key
+    keeps our font"). Off, and off while held: its own font, no record left."""
+    recs = int(M.records())
     bad = []
     for i in range(3):
-        for how, want in (("hold", en), ("release", uk), ("off", en), ("on", uk)):
+        for how, want in (("hold", en), ("release", uk), ("off", en), ("on", uk),
+                          ("hold", en), ("off", en), ("release", en), ("on", uk)):
             if how in ("hold", "release"):
                 M.key(how == "hold")
             else:
                 M.uadd("sal " + how)
             d = diff(want, snap(M))
             n = int(M.saved())
-            if d or (how in ("off", "hold") and n):
+            if how == "hold":
+                held, first, looked = M.held()
+                if int(held) or int(looked) != recs:
+                    d = d + [("held, not English in ours with its record", txt(first), int(looked))]
+            if how == "off" or (how == "release" and want is en):
+                own, first = M.own()
+                if int(own) or n:
+                    d = d + [("off, not its own font", txt(first), n)]
+            if d or (how == "hold" and n != recs) or (how == "on" and n != recs):
                 bad.append((i + 1, how, d[:3], n))
-    check("3 hold key, off, on (x3): English exactly (chat, label, test entries), then ours exactly", not bad, bad[:3])
+    check(f"3 hold key, off, on, off while held (x3): English exactly (chat, label, test entries), then ours; "
+          f"held: our font, its {recs} records kept; off: its own font, none kept", recs == 3 and not bad, bad[:3])
 
 
 def game_a(check, facts, en, E):

@@ -131,7 +131,9 @@ end
 
 -- Fonts in Pawn's windows: [name] = true for a shown text whose font is wrong (Cyrillic in a font without
 -- our letters, or our font on a text with none), and how many have ours.
-function M.fonts()
+-- `held`: the hold key is down. Its English then stays in our font (the owner, 2026-11-27, docs/LESSONS5.md), so
+-- our font on a text with none is right only where the record of its own font is kept (UADD.AceFont.Original).
+function M.fonts(held)
     local bad, n, seen = {}, 0, {}
     local function walk(f)
         if type(f) ~= "table" or seen[f] or not f.GetObjectType then return end
@@ -140,7 +142,8 @@ function M.fonts()
         if fs and fs:IsVisible() and fs:GetText() then
             local cyr, ours = fs:GetText():find(CYR) ~= nil, cyrFont(fs)
             if ours then n = n + 1 end
-            if cyr ~= ours then bad[#bad + 1] = (f:GetName() or "?") .. "=" .. fs:GetText() end
+            local keptOurs = held and ours and not cyr and UADD.AceFont.Original(fs) ~= nil
+            if cyr ~= ours and not keptOurs then bad[#bad + 1] = (f:GetName() or "?") .. "=" .. fs:GetText() end
         end
         if f:GetObjectType() ~= "FontString" then
             for _, g in ipairs({ f:GetRegions() }) do walk(g) end

@@ -132,9 +132,10 @@ function U.ButtonCyr(btn, look)
 end
 
 -- The button's own objects back, each only while it is still our copy (one the addon set since is its own).
+-- Held (U.FontsKept, FontObject.lua): our copies stay, the record too, for a later off.
 function U.ButtonBack(btn)
     local r = rec[btn]
-    if not r then return end
+    if not r or U.FontsKept() then return end
     rec[btn] = nil
     local was = putting
     putting = true

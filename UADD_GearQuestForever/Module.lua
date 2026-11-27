@@ -61,18 +61,31 @@ end
 ns.Waiting = function() return waiting end      -- for the checks
 
 -- Ours in (true) or its words back (false): the lookup, the load-time words, the open windows, the faces.
-local function Apply(on)
-    if Fighting() then return Later() end
+local function Steps(on)
     U.SafeCall(ns.Loc.Set, on)
     U.SafeCall(ns.Screen.Sync, on)
     U.SafeCall(ns.Glued.Sync, on)
     U.SafeCall(ns.Menu.Sync, on)
 end
+-- The hold key alone keeps our font on its English (lesson 32 again, 2026-11-27). A real off (the module off, its
+-- language changed, an off put off past a fight) gives each text its own font back, also while the key is held.
+-- A held English that becomes a real off (its language changed while held) runs again, forced.
+local keptHeld = false                          -- its English is in for the hold key alone: our font still on it
+local function RealOff() return not (ns.On() and ns.Loc.Choice() == "uk") end
+local function Apply(on)
+    if Fighting() then return Later() end
+    if not on and RealOff() then
+        keptHeld = false
+        return U.FontsForced(Steps, false)
+    end
+    keptHeld = not on
+    Steps(on)
+end
 
 -- The state it should be in now; nothing when it is in it already (unless `force`).
 Sync = function(force)
     local want = ns.WordsWanted()
-    if not force and want == ns.Loc.InForce() then return end
+    if not force and want == ns.Loc.InForce() and not (keptHeld and RealOff()) then return end
     Apply(want)
 end
 ns.Sync = Sync

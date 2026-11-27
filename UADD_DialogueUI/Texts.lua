@@ -66,7 +66,7 @@ function T.Apply(fs, quick)
             if orig[fs] ~= now then Put(fs, orig[fs]) end
             mine[fs] = nil
         end
-        ns.Fonts.Back(fs)             -- held: English first, then its own font (lessons 32, 45)
+        ns.Fonts.Back(fs)             -- held: ours stays (U.FontsKept); forced: English first, then its own
     end
 end
 

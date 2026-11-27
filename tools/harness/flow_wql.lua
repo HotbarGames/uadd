@@ -121,12 +121,21 @@ function M.snap()
 end
 
 -- A text shows Cyrillic exactly when our font is on it: (bad, n with ours). Each kind's popup, then the window.
-function M.fonts()
-    local bad, n = {}, 0
-    local function one(where, text, path)
+-- Held (owner, 2026-11-27, docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font"): a label that showed ours
+-- at the last look not held keeps our font on its English; any other text as when not held. A popup is shown for
+-- this look and hidden after (the game's shared frame: its own font back on hide, also while held), so it never
+-- counts as ours from an earlier look.
+local wasOurs = {}
+function M.fonts(held)
+    local bad, n, now = {}, 0, {}
+    local function one(where, text, path, label)
         local cyr, ours = (text or ""):find(CYR) ~= nil, UADD.IsCyrFont(path) and true or false
         if ours then n = n + 1 end
-        if cyr ~= ours then bad[#bad + 1] = where .. ": " .. tostring(text) end
+        if cyr and ours and label then now[where] = true end
+        local want = cyr or (held == true and label == true and wasOurs[where] == true and (text or "") ~= "")
+        if want ~= ours then
+            bad[#bad + 1] = where .. (held and " held" or "") .. ": " .. tostring(text) .. " (" .. tostring(path) .. ")"
+        end
     end
     for _, k in ipairs(M.KINDS) do
         local t, b, ft, fb = M.link(k)
@@ -135,8 +144,12 @@ function M.fonts()
     end
     -- The labels; not the URL line and what was typed (never ours: drawn in the chat font, Cyrillic or not).
     for k, fs in pairs(W()) do
-        if k ~= "url" and k ~= "typedP" and k ~= "typedS" then one("W:" .. k, fs:GetText(), (fs:GetFont())) end
+        if k ~= "url" and k ~= "typedP" and k ~= "typedS" then one("W:" .. k, fs:GetText(), (fs:GetFont()), true) end
     end
+    local boxes = H.cyrBoxes(200)
+    if type(boxes) == "string" then boxes = { boxes } end
+    for _, l in pairs(type(boxes) == "table" and boxes or {}) do bad[#bad + 1] = "box " .. tostring(l) end
+    if not held then wasOurs = now end
     return bad, n
 end
 
@@ -167,6 +180,12 @@ function M.shown() return NS().Shown() end
 function M.saved()
     local n = 0
     for _ in pairs(NS().saved) do n = n + 1 end
+    return n
+end
+-- The records of the /wql window's labels only (a popup is drawn again on each show, and its record goes on hide).
+function M.savedLabels()
+    local n = 0
+    for _, fs in pairs(W()) do if NS().saved[fs] then n = n + 1 end end
     return n
 end
 

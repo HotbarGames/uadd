@@ -11,18 +11,26 @@ pinned to a file with Cyrillic letters (UADD.IsCyrFont).
     set again and the module goes off once more. After each step the title is capable and still Cyrillic.
   * arrow B: with the module off, UADD code pins the title to its object's Latin file (as the old code did).
     The guard (UADD/Guard.lua) gives it its object back within 2 s and says so once in chat.
+  * arrow C (the hold key keeps our font, docs/LESSONS5.md): the settings page's rows drawn again from TomTom.L.
+    Held: the English in our font, its record kept. Released: Ukrainian in ours. Off: its own font
+    (GameFontNormal's file), no record. Off while held: the same; then on again: Ukrainian in ours.
+  * arrow D: off while held with a row still Ukrainian (ours and its record stay: the font follows the text),
+    then TomTom draws that row English while still held: after the release its own font, no record.
 
 `python3 tools/harness/flow_tomtom_arrow.py --prove`: A fails with AceFont's restore cut, in memory, back to the
-old by-path SetFont; B fails with Guard.lua emptied.
+old by-path SetFont; B fails with Guard.lua emptied; C fails with UADD_TomTom/Fonts.lua's give-back forced
+(`holdback`: U.FontsForced around AceFont.Back, the font back also while held; this flow's own cut reader);
+D fails with `heldoff` (Decide's off branch without U.FontsForced: a redraw while off and held keeps ours).
 """
 import collections
 import os
 import sys
 
 import flow_safe
-from flow_tomtom import _game
+import session
+from flow_tomtom import _game, _w
 from flow_tomtom_texts import module_there, picks, rows, shipped
-from loader import txt
+from loader import lua_str, txt
 
 TITLE = "Шлях до Долини Квіксвуд"
 SAID = "напис показував квадрати".encode("utf-8")
@@ -95,6 +103,53 @@ def _run(check, p):
     said = int(A.said(SAID)) - before
     check("arrow B: a title pinned to its object's Latin file gets its object back (guard), said once",
           pinned and ok and ok2 and said == 1, f"pinned {txt(pinned)}, then {txt(got)}, said {said}")
+    _hold(check, M, p)
+
+
+def _hold(check, M, p):
+    """Arrow C: the settings rows (M.page) drawn again from TomTom.L while the hold key is held and after off."""
+    M.uadd("tomtom on"); M.wait(0.2)
+    M.page()
+    bad = []
+
+    def look(step, english, ours, record):
+        for key, v in M.rowsAgain().items():
+            key, text, cyr, has, own = txt(key), v[1], v[2], v[3], v[4]
+            want = p[key] if english else _w(M, p[key])
+            if (txt(text), cyr, has) != (want, ours, record) or (not ours and not own):
+                bad.append(f"{step} {txt(key)}: {txt(text)[:30]} ours={cyr} record={has} own={own}")
+    look("shown", False, True, True)
+    M.key(True); look("held", True, True, True)            # the English in our font, its record kept
+    M.key(False); look("released", False, True, True)      # Ukrainian in ours
+    M.uadd("tomtom off"); M.wait(0.2); look("off", True, False, False)
+    M.uadd("tomtom on"); M.wait(0.2); look("on", False, True, True)
+    M.key(True); look("held again", True, True, True)
+    M.uadd("tomtom off"); M.wait(0.2); look("off while held", True, False, False)
+    M.key(False)
+    M.uadd("tomtom on"); M.wait(0.2); look("on again", False, True, True)
+    check("arrow C: hold key keeps our font on the settings rows (English, record kept); off gives their own",
+          not bad, "; ".join(bad[:4]))
+    _held_off(check, M, p)
+
+
+def _held_off(check, M, p):
+    """Arrow D: off while held with a row still Ukrainian (its font and record stay: the font follows the text),
+    then TomTom draws that row English while still held: the module is off, so that redraw gives its font back."""
+    M.uadd("tomtom on"); M.wait(0.2)
+    M.page()
+    en = p["row"]
+    M.key(True)
+    M.rowSet("row", lua_str(_w(M, en)))         # a row still Ukrainian while held
+    M.uadd("tomtom off"); M.wait(0.2)
+    mid = M.rowSet("row", None)
+    M.rowSet("row", lua_str(en))                # TomTom draws it English, the key still held
+    M.key(False); M.wait(0.2)
+    v = M.rowSet("row", None)
+    text, cyr, has, own = txt(v[1]), v[2], v[3], v[4]
+    check("arrow D: off while held, a Ukrainian row drawn English later: its own font back, no record",
+          mid[2] and text == en and not cyr and not has and own,
+          f"before {mid[2]}/{mid[3]}; after {text[:30]} ours={cyr} record={has} own={own}")
+    M.uadd("tomtom on"); M.wait(0.2)
 
 
 def run(check, facts, cuts=None):
@@ -106,12 +161,38 @@ def run(check, facts, cuts=None):
         return check("arrow (skipped: too little Ukrainian shipped yet)", True, "")
     plain = None
     if cuts:
-        plain, flow_safe.loader.read_text = flow_safe._cut(cuts)
+        plain = flow_safe.loader.read_text
+        core = {k: v for k, v in cuts.items() if "/" not in k}
+        if core:
+            _, flow_safe.loader.read_text = flow_safe._cut(core)
+        mods = {k: v for k, v in cuts.items() if "/" in k}
+        if mods:
+            flow_safe.loader.read_text = _mod_cut(mods, flow_safe.loader.read_text)
     try:
         _run(check, p)
     finally:
         if plain:
             flow_safe.loader.read_text = plain
+
+
+def _mod_cut(cuts, plain):
+    """A read_text that serves `cuts` ({"UADD_TomTom/Fonts.lua": text}) for a module's files (flow_safe._cut
+    serves only UADD/'s). Only this run's copy, in memory; the module's file is never changed."""
+    def read(path):
+        p = path.replace("\\", "/")
+        for name, text in cuts.items():
+            if p.endswith("/" + name):
+                return text.encode("utf-8").decode("latin-1")   # as read_text: bytes as they are
+        return plain(path)
+    return read
+
+
+def _mod_replace(name, old, new):
+    """<repo>/<name> with `old` (there exactly once) replaced by `new`, in memory."""
+    with open(os.path.join(session.REPO, *name.split("/")), encoding="utf-8") as f:
+        text = f.read()
+    assert text.count(old) == 1, (name, old, text.count(old))
+    return text.replace(old, new)
 
 
 Check = collections.namedtuple("Check", "name ok detail")
@@ -129,7 +210,13 @@ def run_checks(cuts=None):
 def proofs():
     return [("tt: arrow A", {"AceFont.lua": flow_safe._replace(      # the old A.Back: the font back by its path
         "AceFont.lua", "pcall(UADD.FontBack, fs, old)", 'pcall(fs.SetFont, fs, old.path, old.size, old.flags or "")')}),
-            ("tt: arrow B", {"Guard.lua": ""})]
+            ("tt: arrow B", {"Guard.lua": ""}),
+            # holdback: the module gives the font back also while the key is held (the old behaviour)
+            ("tt: arrow C", {"UADD_TomTom/Fonts.lua": _mod_replace(
+                "UADD_TomTom/Fonts.lua", "UADD.AceFont.Back(fs)", "UADD.FontsForced(UADD.AceFont.Back, fs)")}),
+            # heldoff: a redraw with the module off gives the font back only when not held (the old behaviour)
+            ("tt: arrow D", {"UADD_TomTom/Fonts.lua": _mod_replace(
+                "UADD_TomTom/Fonts.lua", "U.FontsForced(UADD.AceFont.Back, fs)", "UADD.AceFont.Back(fs)")})]
 
 
 if __name__ == "__main__":

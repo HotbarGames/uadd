@@ -103,17 +103,22 @@ local function Apply(on)
 end
 
 -- The state it should be in now; nothing when it is in it already (unless `force`).
+-- The hold key keeps our font, only the text changes (owner, 2026-11-27; docs/LESSONS5.md "Lesson 32 again, the
+-- hold key keeps our font"). An off or another language in its list is no hold: its fonts go back, also while the
+-- key is held (U.FontsForced), and also after the wait for a fight's end.
 Sync = function(force)
     local want = ns.WordsWanted()
     if not force and want == ns.Swap.On() then return end
+    if not want and not (ns.On() and ns.Swap.Active() == "enUS") then return U.FontsForced(Apply, want) end
     Apply(want)
 end
 ns.Sync = Sync
 
--- After any change of its settings (its language list, a profile switch): ours in or out to match.
+-- After any change of its settings (its language list, a profile switch): ours in or out to match. While the key
+-- is held ours is out already, but the fonts kept for the hold must follow the language picked: done again.
 local function AfterApply()
     if busy or not ns.On() then return end
-    Sync()
+    Sync(U.originalShown == true)
 end
 
 -- Not U.Safe (lesson 19): after an off for errors U.Safe stays dead for the session, so after "/uadd wtw on"

@@ -107,6 +107,11 @@ function M.spawn(name)
     return f.text:GetText(), UADD.IsCyrFont((f.text:GetFont())) and true or false
 end
 function M.fonts() return NS().Fonts.Count() end
+-- The scanner button's title: its text, our font on it?, a record of its own font kept?
+function M.title()
+    local t = S().button.Title
+    return t:GetText() or "", UADD.IsCyrFont((t:GetFont())) and true or false, NS().Fonts.Has(t) and true or false
+end
 
 function M.key(down)
     H.keys.SHIFT = down

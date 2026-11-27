@@ -19,6 +19,11 @@
  14. An addon's SetFont of our file read back (lesson 48): a label set by hand gets back its own file at its latest
      size and flags; a game tooltip line its object, never a Latin file by path; UADD's own call leaves the record,
      the stack read once per size; no stack counts as the addon's; a hook that keeps failing goes quiet after 5.
+ 15. The hold key keeps our font (owner, 2026-11-27): a stand-in module's labels (an object, a file set by hand, a
+     button) show the English in ours and keep their records; release: Ukrainian in ours, the record its own. Off
+     while held (/uadd, off for errors) and a box guard give-up while held: each its own font (U.FontsForced).
+ 16. Our object under a label's own file (lesson 32 again): ours counts only by the file drawn (U.FontOursOn); ours
+     that did not take is taken off again (U.FontUndo); U.SaveFont never saves our object as a line's own.
   * Mutants (--prove): each step fails with its fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_button.py [--prove]
@@ -40,7 +45,8 @@ def game(cut=None, cuts=None, quiet=False):
     c.H.glyphWidths = True              # before the start: the box guard measures each file once
     if quiet:
         c.H.boxQuiet = True             # a mutant's boxes are its point, not a finding
-    for f in ("flow_button.lua", "flow_button_guard.lua", "flow_button_read.lua"):
+    for f in ("flow_button.lua", "flow_button_guard.lua", "flow_button_read.lua", "flow_button_hold.lua",
+              "flow_button_own.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     M = c.H.btn
     for name, (file, old, new) in (cuts or {}).items():
@@ -75,6 +81,8 @@ label_back = _step("12 back on a label: the addon's newer object, not the saved 
 late_before = _step("13 before the cap: our text on a button", "lateBefore")
 late = _step("13 the cap reached, a new state object: English, never boxes", "late")
 read_back = _step("14 an addon's SetFont of our file: back gives its own file at its latest size", "readBack")
+hold = _step("15 the hold key keeps our font; off and a give-up while held give its own back", "hold")
+own_file = _step("16 our object under a label's own file: not ours, taken off, never saved", "ownFile")
 
 
 def late_game(check, c, M):
@@ -100,6 +108,14 @@ def run(check, facts):
     late_game(check, c, M)
     facts["cap"] = int(c.ev("UADD.ButtonFonts()"))
     errors(c, check, "game B (cap)")
+
+    c, M = game()
+    hold(check, c, M)
+    errors(c, check, "game C (hold)")
+
+    c, M = game()
+    own_file(check, c, M)
+    errors(c, check, "game D (own file)")
 
 
 def run_checks():
@@ -146,6 +162,26 @@ CUTS = {
     "stackfail": ("UADD:FontReadBack.lua", 'if not ok or type(st) ~= "string" then return false end',
                   'if not ok or type(st) ~= "string" then return true end', read_back),
     "faults": ("UADD:FontReadBack.lua", "        if faults >= FAULTS then return end\n", "", read_back),
+    # The hold key keeps our font (owner, 2026-11-27): the switch, its records, and every forced off path.
+    "holdkeep": ("UADD:Font.lua", "    if U.FontsKept(fs) then return end", "", hold),
+    "holdbutton": ("UADD:ButtonFont.lua", "if not r or U.FontsKept() then return end", "if not r then return end", hold),
+    "holdrecord": ("UADD:Font.lua", "if not (ok and still and not U.IsCyrFont(was.path)) then kept[fs] = nil end",
+                   "kept[fs] = nil", hold),
+    "forced": ("UADD:FontObject.lua", "if U.originalShown ~= true or forced ~= 0 then return false end",
+               "if U.originalShown ~= true then return false end", hold),
+    "tipclear": ("UADD:FontObject.lua", "return not (ok and cleared)", "return true", hold),
+    "slash": ("UADD:Core.lua", "U.SafeCall(U.FontsForced, spec.Command, rest or \"\")",
+              "U.SafeCall(spec.Command, rest or \"\")", hold),
+    "safeoff": ("UADD:Safe.lua", "pcall(U.FontsForced, spec.Command, \"off\")", "pcall(spec.Command, \"off\")", hold),
+    "giveupheld": ("UADD:BoxGuard.lua", "pcall(U.FontsForced, watched[fs], fs)", "pcall(watched[fs], fs)", hold),
+    # Our object under a label's own file (lesson 32 again): the old rule (any object of ours counts), no undo, saved.
+    "oursfile": ("UADD:FontObject.lua", "    if p ~= nil then return U.IsCyrFont(p) end\n",
+                 "    if U.IsCyrFont(p) then return true end\n", own_file),
+    "undo": ("UADD:FontObject.lua", "    if U.Locked(fs) then return end\n    if before == nil",
+             "    do return end\n    if before == nil", own_file),
+    "saveours": ("UADD:Font.lua", "    if U.OurObject(o) then o, unsafe = nil, nil end\n", "", own_file),
+    # FontBack of a record with no object: ours stayed on, under its file (step 16 "save, back").
+    "oursoff": ("UADD:Font.lua", "    if not was.object then OursOff(fs) end\n", "", own_file),
 }
 
 

@@ -31,9 +31,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import loader  # noqa: E402
+import flow_dj_chooser  # noqa: E402
 import flow_dj_cua  # noqa: E402
 import flow_dj_head  # noqa: E402
+import flow_dj_intro  # noqa: E402
+import flow_dj_off  # noqa: E402
 import flow_dj_prose  # noqa: E402
+import flow_dj_pvp  # noqa: E402
 import flow_dj_readback  # noqa: E402
 import flow_dj_shift  # noqa: E402
 import flow_dj_summon  # noqa: E402
@@ -62,6 +66,7 @@ class ModuleSession(DJSession):
         super().__init__(saved=saved, locale=locale, addons=addons)
         self.lua.execute(read_text(os.path.join(HERE, "flow_dj_module.lua")))
         self.M = self.H.djm
+        flow_dj_off.load(self)
         self.M.SHARED = self.lua.table_from(SHARED_FONTS)
 
     def uadd(self, msg):
@@ -94,8 +99,10 @@ def run():
     gc.collect()
     run_client_locale(ModuleSession, check, facts)
     gc.collect()
-    # with ClassicUA: no frozen cache, objective lines; the journal's SetFont of our file (lesson 48)
-    for extra in (flow_dj_cua.run, flow_dj_readback.run):
+    # with ClassicUA: no frozen cache, objective lines; the journal's SetFont of our file (lesson 48);
+    # its first-run mode chooser (lesson 15); its PvP pages and menu (lessons 15, 27); its RPG Mode note
+    for extra in (flow_dj_cua.run, flow_dj_readback.run, flow_dj_chooser.run, flow_dj_pvp.run,
+                  flow_dj_intro.run):
         extra(check, facts)
         gc.collect()
     return checks, facts
@@ -228,41 +235,8 @@ def run_main(check, om_check, facts):
     flow_dj_shift.run(s, check, facts)     # Shift on search results and on a shut journal
     flow_dj_summon.run(s, check, facts)    # the summon line, the joined-item row; no half lines
 
-    # 7. Русский: we step aside; Українська: we come back.
-    s.switch_language("Русский")
-    ru_ok = (txt(M.language()) == "ruRU" and s.saved_language() == "ruRU" and txt(M.choice()) == "other"
-             and s.current_language_label() == "Русский")
-    check("picking Русский steps aside", ru_ok and not s.has(boss_uk or "\0"),
-          f"{txt(M.language())} saved={s.saved_language()} choice={txt(M.choice())}")
-    check("our fonts put back under Русский", int(M.ourFonts()) == 0, int(M.ourFonts()))
-    check("the test text's font put back exactly under Русский", txt(triple(M.probeNow(), 3)[0]) == probe_before,
-          txt(triple(M.probeNow(), 3)[0]))
-    ru_set, ru_cyr = triple(M.probeSet(16, lua_str("")), 2)
-    M.probeSet(17, lua_str("OUTLINE"))
-    check("under Русский our font hooks do nothing", not ru_cyr, txt(ru_set))
-    s.switch_language(UK)
-    check("picking Українська comes back", txt(M.language()) == "ukUA" and txt(M.choice()) == "uk"
-          and s.current_language_label() == UK and s.has(boss_uk or "\0"), s.current_language_label())
-    check("FDJ's saved language never ukUA", s.saved_language() == "ruRU", s.saved_language())
-
-    # 8. /uadd dj off: pure FDJ (with its saved Русский); on: Ukrainian again.
-    s.uadd("dj off")
-    loc, content = M.tables()
-    check("/uadd dj off: FDJ as without UADD", not loc and not content and txt(M.language()) == "ruRU"
-          and not M.entryShown(), f"tables={loc},{content} lang={txt(M.language())}")
-    check("/uadd dj off: our fonts put back", int(M.ourFonts()) == 0, int(M.ourFonts()))
-    off_probe = txt(triple(M.probeNow(), 3)[0])
-    off_title, off_title_cyr, _ = triple(M.titleFont(), 3)
-    check("/uadd dj off: the original font back exactly (file, size, flags, object)",
-          off_probe == probe_before and not off_title_cyr and txt(off_title) == facts["title_font"][2],
-          f"{probe_before} -> {off_probe}; title {txt(off_title)} (was {facts['title_font'][2]})")
-    off_set, off_cyr = triple(M.probeSet(16, lua_str("")), 2)
-    M.probeSet(17, lua_str("OUTLINE"))
-    check("/uadd dj off: our font hooks do nothing", not off_cyr, txt(off_set))
-    s.uadd("dj on")
-    check("/uadd dj on: Ukrainian again", txt(M.language()) == "ukUA" and s.has(boss_uk or "\0"),
-          txt(M.language()))
-    check("shared font objects still untouched", txt(M.fonts()) == fonts_before)
+    # 7. Русский steps aside, Українська comes back; 8. /uadd dj off and on (flow_dj_off.py).
+    flow_dj_off.run(s, check, facts, boss_uk, probe_before, fonts_before)
 
     flow_dj_prose.run(s, check)            # the long texts, with a stand-in table
 

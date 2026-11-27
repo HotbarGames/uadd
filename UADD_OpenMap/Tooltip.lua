@@ -67,11 +67,16 @@ local function OnShow(tip)
     end
 end
 
--- Every tooltip line back to its own font object (only while ours is still on it).
+-- Every tooltip line back to its own font object (only while ours is still on it). A cleared or
+-- hidden tooltip's line is the game's again, so it goes back also while the key is held
+-- (UADD.FontsKept); a line that still has ours stays listed, so a later clear or off finds it.
 function T.Stop()
-    for fs in pairs(lines) do
+    local list = {}
+    for fs in pairs(lines) do list[#list + 1] = fs end
+    for _, fs in ipairs(list) do
         pcall(ns.Fonts.Back, fs)
-        lines[fs] = nil
+        local ok, p = pcall(fs.GetFont, fs)
+        if not (ok and UADD.IsCyrFont(p)) then lines[fs] = nil end
     end
 end
 

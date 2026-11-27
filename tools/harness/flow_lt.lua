@@ -211,6 +211,12 @@ function M.menu(open)
     return out
 end
 function M.closeMenu() S().CloseDrop() end
+-- Font records the module keeps (Font.lua `fonted`) on the menu's rows (all of the pool, shown or not).
+function M.menuRecords()
+    local n = 0
+    for _, fs in ipairs(S().menu.rows) do if NS().Fonts.fonted[fs] then n = n + 1 end end
+    return n
+end
 function M.menuCount() return NS().Menu.Count() end
 
 -- A tooltip whose owner is forbidden (any call on one throws, as in the game): (lines, errors reported, faults).
@@ -232,6 +238,11 @@ function M.newsLabels()
     local a, b, btn = NewLabels()
     local function one(fs) return tostring(fs:GetText()) .. "\t" .. (UADD.IsCyrFont((fs:GetFont())) and "1" or "0") end
     return one(a), one(b), btn:GetWidth() - 23 - a:GetStringWidth(), GAMEMENU_NEW_BUTTON
+end
+-- Font records the module keeps (Font.lua `fonted`) on the two New labels.
+function M.newsRecords()
+    local a, b = NewLabels()
+    return (NS().Fonts.fonted[a] and 1 or 0) + (NS().Fonts.fonted[b] and 1 or 0)
 end
 -- The pointer on (true) or off its window's button: its own hover sets the label's font object again.
 function M.hoverNews(enter) local b = S().win.news b:GetScript(enter and "OnEnter" or "OnLeave")(b) end

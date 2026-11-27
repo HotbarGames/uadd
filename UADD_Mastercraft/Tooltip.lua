@@ -6,6 +6,7 @@
 --   * That line gets UADD's Cyrillic font at its size; the tooltip's own font object comes back when
 --     the tooltip is cleared (U.FontBack: never a pinned file, docs/LESSONS2.md lesson 18).
 --   * Off or the hold key: new lines stay English (a tooltip already shown changes when shown again).
+--     A line cleared or filled again is the game's: its font goes back also while held (U.FontsForced).
 
 local _, ns = ...
 local U = UADD
@@ -187,7 +188,7 @@ end
 
 -- A kept line (above) first, also with our words off: one table look for the game's other lines.
 local function Add(self, a, b)
-    if changed[self] then U.SafeCall(Settle, self, "add") end
+    if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
     U.SafeCall(Redo, self, a, b)
 end
 
@@ -197,7 +198,7 @@ local function HookTip(tip)
     hooksecurefunc(tip, "AddLine", function(self, text) Add(self, text) end)
     hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
     hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
-    if tip.HookScript then tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(Settle, self, "clear") end) end
+    if tip.HookScript then tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(U.FontsForced, Settle, self, "clear") end) end
 end
 
 function T.Install()
