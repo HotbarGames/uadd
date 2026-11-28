@@ -13,7 +13,9 @@ head, a name or its OFA mark, a History row, the dungeon tracker: the same, Engl
 14 its kept hidden pages over the walker's 4000 frames, labels with a colon or in one colour, its tab bar laid
 out again for our names (lesson 48)  15 its 6.3.0 pages (flow_ofa_gather.lua: Skill-Up Helper, Trainers, Favor
 calculator): glued lines on a kept page shown later and its tooltip lines, whole Ukrainian or whole English; held the
-English in our font, off in its own.
+English in our font, off in its own.  16 off, then on, with its window open (flow_ofa_reopen.lua): a kept page
+walked from its own OnShow and a view built shown deep under the root are ours again by the module's own on, never
+in combat.
 mutants(check) cuts one fix out of the module in memory (CUT_LUA, as flow_rts_mod.py) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -84,8 +86,8 @@ MUTANTS = {
     "dressed": ("Words.lua", "P.Exact(s) or Dressed(s)", "P.Exact(s)", 14),
     "tabs": ("Screen.lua", "        if uk then TabName(fs) end\n", "", 14),
     # 6.3.0 pages (step 15): the tooltip heads, and each route of Routed.lua for their glued lines
-    "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (" }',
-                    "}", 15),
+    "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",',
+                    "", 15),
     "cook": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Beasts, Rank, Hint, Coins }", 15),
     "beasts": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Cook, Rank, Hint, Coins }", 15),
     "rank": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Hint, Coins }", 15),
@@ -95,6 +97,19 @@ MUTANTS = {
     "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end',
             "do return false end", 11),
     # core UADD/FontReadBack.lua (lesson 48): its LayoutTabs set our file read back; off and held still give its own
+    # off, then on, with the page open (step 16): the deeper walk, and a walk of the open kept pages on each on
+    "depth": ("Screen.lua", "    depth = 30,\n", "", 16),
+    "onwalk": ("Screen.lua", "    if ns.On() then OpenPages() end\n", "", 16),
+    # Hunter Pets > Rare Tames (step 16): its glued row, its zone label
+    "tame": ("Tames.lua", "ROUTED[#ROUTED + 1] = Tame\n", "", 16),
+    "tamezone": ("Tames.lua", "ROUTED[#ROUTED + 1] = TameZone\n", "", 16),
+    "tametag": ("Tames.lua", "    local word = tag and TagWord(tag)\n", "    local word = nil\n", 16),
+    # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate
+    "trainer": ("Tames.lua", "ROUTED[#ROUTED + 1] = Trainer\n", "", 16),
+    "zonexy": ("Tames.lua", "ROUTED[#ROUTED + 1] = ZoneXY\n", "", 16),
+    "wing": ("Joined.lua", "    return Zone(p) or Ask(p, UADD.UALL and UADD.UALL.Text)\n", "    return nil\n", 16),
+    "tails": ("Routed.lua", '    if sub(s, -8) == " trainer" then return true end\n', "", 16),
+    "about": ("Routed.lua", '    "About ", "Current size: " }', "}", 16),
     "readback": ("FontReadBack.lua", "    for _, was in ipairs(take) do was.size, was.flags = size, flags end\n",
                  "", 14),
 }
@@ -120,6 +135,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_tips.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pages.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_gather.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_reopen.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.ofa, box
@@ -127,7 +143,8 @@ def game(saved=None, cut=None):
 
 def results(M, n):
     f = M.R.lang if n == 10 else M.R.gear if n == 11 else M.R.joined if n == 12 else M.R.tips if n == 13 \
-        else M.R.pages if n == 14 else M.R.gather if n == 15 else M.R[n]
+        else M.R.pages if n == 14 else M.R.gather if n == 15 \
+        else M.R.reopen if n == 16 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -170,7 +187,7 @@ def steps(check):
     real_keys(check, M)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15):
+    for n in (12, 13, 14, 15, 16):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

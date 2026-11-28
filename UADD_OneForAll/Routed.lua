@@ -190,7 +190,11 @@ local function Beasts(s)
 end
 
 -- Ours, false (its template, a name no source knows: the whole line English), or nil (none of these lines).
+-- Tames.lua, loaded next, puts its Hunter Pets and trainer readers at the end of this list (W.ROUTED).
 local ROUTED = { Cast, Use, Sold, Level, Recipe, Cook, Beasts, Rank, Hint, Coins }
+W.ROUTED = ROUTED
+local TITLE = "  |cff9d9d9d<"                     -- its trainer tooltip's title mark (Tames.lua Trainer, W.Headed)
+W.TITLE = TITLE
 function W.Routed(s)
     for i = 1, #ROUTED do
         local r = ROUTED[i](s)
@@ -205,7 +209,9 @@ local HEADS = { "Drops from: ", "Target: ", "On your wishlist: ", "Killed after 
     "Ready again in about ", "Coordinates: ", "Object: ", "Territory: ", "Flight time: ", "Guild: ", "Twinks: ", CAST, USE, SOLD,
     TAG,
     -- 6.3.0 UI/GatherUI.lua tooltips: an item's skill and what to keep, a trainer's ranks ("Expert (up to 225)")
-    "Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (" }
+    "Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",
+    -- its trainer tooltip (UI/Professions.lua) and its window's resize grip (UI/MainFrame.lua): the 2026-11-28 log
+    "About ", "Current size: " }
 for i = 1, #RECIPE do HEADS[#HEADS + 1] = RECIPE[i] end
 
 -- "Level <n> <class>": only with a class the glossary knows (the game's "Level 12 Beast" lines are not asked).
@@ -221,5 +227,10 @@ function W.Headed(s)
     for i = 1, #HEADS do
         if sub(s, 1, #HEADS[i]) == HEADS[i] then return true end
     end
+    -- by its last bytes: "<profession> trainer", "<trainer>  |cff9d9d9d<title>|r", "<zone> (x, y)"
+    local z = sub(s, -1)
+    if z == ")" then return find(s, " %(%d+%.%d, %d+%.%d%)$") ~= nil end
+    if z == "r" and sub(s, -3) == ">|r" and find(s, TITLE, 1, true) then return true end
+    if sub(s, -8) == " trainer" then return true end
     return LevelHead(s)
 end

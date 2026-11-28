@@ -125,10 +125,36 @@ F.Look = Look
 
 local function OnRoot(f) U.SafeCall(Look, f) end
 
-local function AddRoot(f)
-    if type(f) ~= "table" or hookedRoot[f] or not f.HookScript then return end
-    hookedRoot[f] = true
-    f:HookScript("OnShow", OnRoot)
+local function AddRoot(f)          -- refused or failed: false, a root F.Scan looks at, never tried again
+    if type(f) ~= "table" or hookedRoot[f] ~= nil then return end
+    hookedRoot[f] = U.HookScript(f, "OnShow", OnRoot) or false
+end
+
+-- Its LibQTip tooltips (map pins) refuse HookScript and report it (lesson 49): the library's Acquire is hooked. A
+-- tooltip is looked at next frame while lent under its last key (a pooled one may be lent again in that frame);
+-- not shown yet: again, up to 3 times. SetText hooks see later changes; F.Scan (login, Sync) the shown ones.
+local tips, pending = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+
+local function TipNow(tip)                                  -- true: looked at; false: lent, not shown; nil: gone
+    if tips[tip] == nil or tip.key ~= tips[tip] then return nil end
+    if not (tip.IsVisible and tip:IsVisible()) then return false end
+    Look(tip) return true
+end
+
+local function Queue(tip, tries, wait)
+    if pending[tip] then return end
+    C_Timer.After(wait, function()
+        pending[tip] = nil local ok, r = U.SafeCall(TipNow, tip)
+        if ok and r == false and tries > 0 then U.SafeCall(Queue, tip, tries - 1, 0.1) end
+    end)
+    pending[tip] = true                                     -- only once After took it: a throw never blocks it
+end
+
+local function Acquired(qt, key)
+    local tip = key ~= nil and type(qt.activeTooltips) == "table" and qt.activeTooltips[key]
+    if type(tip) ~= "table" then return end                 -- off: kept for F.Scan; Look waits for on
+    tips[tip] = key
+    Queue(tip, 3, 0)
 end
 
 local function Collect()
@@ -160,10 +186,7 @@ function F.Install()
     local qt = LibStub and LibStub("LibQTip-1.0RS", true)
     if not qtipHooked and qt and type(qt.Acquire) == "function" then
         qtipHooked = true
-        hooksecurefunc(qt, "Acquire", function(_, key)
-            local tip = type(qt.activeTooltips) == "table" and qt.activeTooltips[key]
-            if tip then AddRoot(tip) end
-        end)
+        hooksecurefunc(qt, "Acquire", function(_, key) U.SafeCall(Acquired, qt, key) end)   -- lesson 49
     end
     local p = rawget(_G, "SettingsPanel")
     if not panelHooked and p and p.HookScript then
@@ -180,6 +203,7 @@ function F.Scan()
     for f in pairs(hookedRoot) do
         if f.IsVisible and f:IsVisible() then U.SafeCall(Look, f) end
     end
+    for tip in pairs(tips) do U.SafeCall(TipNow, tip) end   -- lent and shown ones only
 end
 
 -- A label it drew once with our whole text (a pop-up, the explorer's notice) and does not draw again: held or

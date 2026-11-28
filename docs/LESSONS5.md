@@ -253,3 +253,13 @@ U.CyrUnfix (our object, then the Cyrillic file by hand; false when none took). W
 with no Cyrillic, U.Popups puts the English back first, then its font. Check: `python3 tools/harness/flow_rts.py`
 step 10 "popup shown 3 times" and "no Cyrillic font at all"; mutants `popfix` (the old fix) and `popguard`
 (U.Popups trusts the fix).
+
+**Lesson 48 again, on while a kept page is open (2026-11-28).** The owner turned OneForAll off and on with its
+window open: the tab names came back Ukrainian, the open page stayed English until the window was reopened. The
+walker went only 12 levels down from the roots; the deep page text was reached only by the walk a page's OnShow
+starts, and a page that stays open never shows again. Off forgets every text, so on found nothing deep. Rule: on
+(and every state change that drops our texts) walks each kept page that is open now, the way its OnShow does, on
+the next frame, never in combat (UADD_OneForAll/Screen.lua `OpenPages`); a window with deep pages sets the
+walker's depth to reach them (OneForAll: 30). Check: `python3 tools/harness/flow_ofa.py --prove`, step 16
+(`tools/harness/flow_ofa_reopen.lua`): a page 35 levels down and one built open 22 levels down, off then on with
+the page open, and off/on in combat; mutants `depth` and `onwalk`.

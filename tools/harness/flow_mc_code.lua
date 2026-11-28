@@ -163,6 +163,17 @@ function C.tip(line)
     return got
 end
 
+-- The credits card (Raw.lua R.LookCredits): made, then found on the next frame; a text set on a field.
+function C.credits()
+    S().Credits()
+    H.step(0.05) H.step(0.05)
+end
+function C.credSet(name, text)
+    local fs = S().texts[name]
+    fs:SetText(text)
+    return fs:GetText() or ""
+end
+
 -- The craft orders board and cards (raw strings, Raw.lua's readers): made, then found on the next frame.
 function C.orders()
     S().Orders()
@@ -204,6 +215,15 @@ function C.read(kind, text)
     local fn = kind == "piece" and R.Piece or kind == "age" and R.Age or kind == "deal" and R.Deal
         or kind == "gaps" and R.Gapped() or R.Gapped(R.Who)
     return fn(text) or ""
+end
+
+-- A trade post's tooltip: its three lines as shown, joined by "\n".
+function C.postTip(who, when, text)
+    S().PostTip(who, when, text)
+    local out = {}
+    for i = 1, GameTooltip:NumLines() do out[i] = _G["GameTooltipTextLeft" .. i]:GetText() or "" end
+    GameTooltip:Hide()
+    return table.concat(out, "\n")
 end
 
 -- The new-order toast (a named window made late, one of Mastercraft's own strings).

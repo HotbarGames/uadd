@@ -91,6 +91,17 @@ E{ id = "game.main_character", en = "Main", uk = "Основний", note = "A p
 E{ id = "rep.honored", en = "Honored", uk = "Шанований", note = "Reputation standing, as UALL names it." }
 E{ id = "rep.revered", en = "Revered", uk = "Поважаний", note = "Reputation standing, as UALL names it." }
 E{ id = "rep.exalted", en = "Exalted", uk = "Звеличений", note = "Reputation standing, as UALL names it." }
+E{ id = "rep.hated", en = "Hated", uk = "Зненавиджений", note = "Reputation standing; feminine Зненавиджена by the player's sex. UALL Forever's Factions.lua (Mastercraft, 2026-11-28)." }
+E{ id = "rep.hostile", en = "Hostile", uk = "Ворожий", note = "Reputation standing; feminine Ворожа. UALL Forever's Factions.lua." }
+E{ id = "rep.unfriendly", en = "Unfriendly", uk = "Неприязний", note = "Reputation standing; feminine Неприязна. UALL Forever's Factions.lua." }
+E{ id = "rep.neutral", en = "Neutral", uk = "Нейтральний", note = "Reputation standing; feminine Нейтральна. UALL Forever's Factions.lua." }
+E{ id = "rep.friendly", en = "Friendly", uk = "Дружній", note = "Reputation standing; feminine Дружня. UALL Forever's Factions.lua." }
+E{ id = "npc.rank_tag_elite", en = "elite", uk = "елітний", note = "NPC rank in brackets after a name in a drop line ('Name (elite), level 21'). An adjective: UALL Forever's NpcHooks RANK, ClassicUA's ELITE. Before a kind word it is npc.rank_elite «еліта» (Mastercraft, 2026-11-28)." }
+E{ id = "npc.rank_tag_rare", en = "rare", uk = "рідкісний", note = "NPC rank in brackets after a name; UALL Forever's NpcHooks RANK." }
+E{ id = "npc.rank_tag_rare_elite", en = "rare elite", uk = "рідкісний елітний", note = "NPC rank in brackets after a name; UALL Forever's NpcHooks RANK. Before a kind word: npc.rank_rare_elite." }
+E{ id = "npc.rank_tag_boss", en = "boss", uk = "бос", note = "NPC rank in brackets after a name; lower case like the others. npc.rank_boss is the capitalised label." }
+E{ id = "drop.few_reports", en = "few reports", uk = "мало звітів", note = "In place of a drop chance when too few players reported it (Mastercraft). Ours, 2026-11-28." }
+E{ id = "ui.formerly", en = "formerly", uk = "раніше", note = "Before an addon's old name in brackets (Mastercraft credits). Ours, 2026-11-28." }
 E{ id = "role.tank", en = "Tank", uk = "Танк", note = "Group role that takes the hits." }
 E{ id = "role.healer", en = "Healer", uk = "Цілитель", note = "Group role that heals." }
 E{ id = "role.melee_dps", en = "Melee DPS", uk = "Ближній бій", note = "Group role: damage dealer in melee; short form for narrow columns." }
@@ -103,6 +114,14 @@ E{ id = "step.interact", en = "Interact", uk = "Взаємодіяти", note = 
 E{ id = "icon.interact", en = "Interact", uk = "Взаємодія", note = "Name of the Questie map icon for objectives where you interact with an object or NPC; a noun like 'Розмова'. A step type is step.interact." }
 E{ id = "npc.rank_boss", en = "Boss", uk = "Бос", note = "NPC rank: a dungeon or raid boss." }
 E{ id = "ui.survey", en = "Survey", uk = "Опитування", note = "Asking guild or group members for their progress; a button or tab." }
+
+-- PvP (first used by Dungeon Journal 2.1.7's PvP page, 2026-11-28)
+E{ id = "pvp.honor", en = "Honor", uk = "Честь", note = "PvP honor points. UALL Forever's word (UALLF/UI.lua)." }
+E{ id = "pvp.marks_of_honor", en = "Marks of Honor", uk = "Відзнаки честі", note = "Battleground tokens. ClassicUA's item names (Відзнака честі ...)." }
+E{ id = "pvp.insignia", en = "Insignia", uk = "відзнака", note = "PvP trinket that breaks control; ClassicUA's and UALL Forever's word. Not pvp.marks_of_honor." }
+E{ id = "pvp.rank", en = "Rank", uk = "Ранг", note = "PvP rank (Rank 10). Same word as game.spell_rank, another meaning." }
+E{ id = "pvp.rank_points", en = "Rank Points", uk = "Очки рангу", note = "Points that move a PvP rank. UALL Forever's words." }
+E{ id = "npc.quartermaster", en = "Quartermaster", uk = "Інтендант", note = "NPC that sells for honor or reputation; already used in Dungeon Journal's strings_systems.lua." }
 
 -- Mastercraft (lead's choices 2026-11-19)
 E{ id = "game.rested_xp", en = "Rested XP", uk = "Досвід відпочинку", note = "Bonus experience stored while resting; the same as UADD_ForeverXPBar ships. lead's choice 2026-11-19, Mastercraft." }

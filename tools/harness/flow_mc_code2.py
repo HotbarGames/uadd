@@ -31,7 +31,8 @@ PLAYERS = (("Thrallix", "Тралікс"), ("Jainix", "Джейнікс"))
 SLOW = (("coloured label", ACCENT + "a" * 10240), ("step and grey zones", ("x  " + GREY + "-  ") * 640),
         ("link", "|H" * 5120 + "a"), ("wide gap", "a" + " " * 10240 + "b"), ("quoted note", "a" * 10240 + ': "'),
         ("recipe and count", "a" + " " * 10240 + GREY + "x5|r"), ("many counts", "a " + (GREY + "x5|r") * 640),
-        ("count after colours", "a " + GREY * 1000 + "x5|r"))
+        ("count after colours", "a " + GREY * 1000 + "x5|r"),
+        ("drop line with no colon (Rows.lua R.Could)", "a) - " * 2048))
 KEYS = {"mats": "23:8233d78b", "level": "12:fa0b1e27", "named": "23:ba3c123a", "vendor": "10:27784c65",
         "until": "15:6e3f6556", "missing": "12:f5381934", "now": "3:0b880d79", "likely": "6:c0cf8a0f"}
 

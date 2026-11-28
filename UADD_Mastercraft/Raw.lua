@@ -179,8 +179,25 @@ local function Deal(s)
     return Done(table.concat(out, "\n"), s)
 end
 
+-- The hub's "top crafters this week" row (Mastercraft 2.1.3): the player's name in its status colour, two
+-- spaces, then maybe the profession's icon and its name in grey. The name stays as it is (lesson 13); the
+-- profession is our glossary word (UALL Forever's, lesson 17), or the whole row stays English. A name with
+-- no profession after it has nothing of ours: left as it is.
+local function Top(s)
+    wait = false
+    local a = s:find("|r  ", 1, true)
+    if not a or not s:find("^|c%x%x%x%x%x%x%x%x") or s:find("|r", a + 4, true) == nil then return nil, wait end
+    local head, tail = s:sub(1, a + 3), s:sub(a + 4)
+    local icon, rest = tail:match("^(|T[^|]*|t ?)(.*)$")
+    local c, prof = (rest or tail):match("^(|c%x%x%x%x%x%x%x%x)([^|]+)|r$")
+    if not prof then return nil, wait end
+    local t = Try(prof)
+    if not t or W.HasLatin(t) then return nil, wait end
+    return Done(head .. (icon or "") .. c .. t .. "|r", s)
+end
+
 R.Reader = { Piece = function(s) wait = false; return Done(Piece(s) or nil, s) end, Age = Age,
-    Gapped = Gapped, Who = Who, Deal = Deal }
+    Gapped = Gapped, Who = Who, Deal = Deal, Top = Top }
 
 local function Mark(fs, own, words)
     if type(fs) ~= "table" or marked[fs] or rawget(fs, "mcSetText") ~= nil then return end
@@ -213,6 +230,32 @@ function R.Look(f)
         Mark(l2, own)
     end
     R.LookOrders(f)
+    R.LookCredits(f)
+end
+
+-- The credits card (Tabs/Settings.lua): rows of name, "by <authors>" and what for, found by those fields. The
+-- authors are as they write their names (small letters too, lesson 13): kept; only our "by" before them.
+local function Credit(s)
+    if s:sub(1, 3) ~= "by " or #s > 200 or s:find("[|\n]") or s:find("  ", 1, true) or s:find(" - ", 1, true)
+        or s:find(": ", 1, true) or not s:find("%S", 4) then return nil, false end
+    local probe = W.Try("by Q7")                   -- our "by %s" (its free slot) with a name it takes
+    local head = probe and probe:sub(-2) == "Q7" and probe:sub(1, -3)
+    if not head or W.HasLatin(head) then return nil, false end
+    return head .. s:sub(4), false
+end
+
+function R.LookCredits(f)
+    local rows = rawget(f, "rows")
+    local one = type(rows) == "table" and rows[1]
+    if type(one) ~= "table" or not (rawget(one, "name") and rawget(one, "by") and rawget(one, "what")) then return end
+    for _, row in ipairs(rows) do
+        local fs = type(row) == "table" and rawget(row, "by")
+        if type(fs) == "table" and rawget(fs, "mcSetText") and rawget(fs, "mcWords") == nil then
+            rawset(fs, "mcWords", Credit)
+            ns.Screen.Hook(fs)
+            UADD.SafeCall(ns.Screen.Apply, fs)      -- (hooked before: its text again, through the reader)
+        end
+    end
 end
 
 local function Has(f, ...)
@@ -226,6 +269,12 @@ local OnePart, Gaps, Info = R.Reader.Piece, Gapped(), Gapped(Who)
 
 -- The orders board and its cards (Orders.lua), found by their fields.
 function R.LookOrders(f)
+    -- the hub's top crafters row (Tabs/Crafters.lua): its count (one craft, or a number of them) and its name line
+    if Has(f, "pos", "dot", "count", "text", "hl") then
+        Mark(f.count, Always, OnePart)
+        -- only a line with a profession after the name holds a word of ours; a bare name is left as it is
+        Mark(f.text, function(t) return t:find("|r  |", 1, true) ~= nil end, R.Reader.Top)
+    end
     if Has(f, "name", "sub", "qty", "mats", "tip", "buyer", "age", "btn") then        -- a board row
         Mark(f.sub, Always, OnePart)
         Mark(f.mats, Always)

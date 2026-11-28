@@ -1,12 +1,12 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons (bug, rule, check): 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`.
+`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49 in `LESSONS6.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** You write or review module code (Lua of `UADD/` or `UADD_*/`, not only words): first read all five
-files in full, file by file (again after a compaction); this index is not enough. Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: the `*`
+**Must read.** Writing or reviewing module code (Lua of `UADD/`, `UADD_*/`, not only words): first read all six
+files in full (again after a compaction); this index is not enough. Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: the `*`
 lessons of its group, with `+` cases.
 A: checked in any module. P: in some, or once you register yours. N: no check.
 
@@ -14,14 +14,14 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 
 ## Fonts and drawing
 - 2* P Read a font back from the text; SetFont's return says nothing. Cover windows made later (scan on first open), nameless option pages (by content), tables that copied `L.` words.
-- 5+ P Text in a button, column or shared row: no longer than the English; shorten words, never the font or its scale. Measured only in Auctionator headers, LayerSwap, DCI, TomTom, BugSack: measure yours.
+- 5+ P Text in a button, column or shared row: no longer than the English; shorten words, never the font or its scale. Measure yours.
 - 18*+ A Put an old font back only with U.SaveFont/U.FontBack (the object). By path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
 - 32*+ A Ours on an addon's label: UADD's font on, kept over SetFont, SetFontObject; button: U.ButtonCyr (lesson 46). Never save a font while ours is on. Held: font and record stay (U.FontsKept; not a cleared tooltip); off: U.FontsForced. Ours on: by the file drawn (U.FontOursOn), never by our object.
 - 33* P Game menu checkbox, dropdown: add our initializer that sets button.fontString. Test what is drawn.
 - 38* P Game menu row (MenuUtil): reading SetFont or CreateFontString on it throws. U.Locked, U.CyrOnLocked, read back; else its own object and English.
 - 44* P Label whose font the addon set by hand: our font object first; when it did not take, U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
-- 45*+ A Cyrillic is always in a Cyrillic font. Going back: English first, then the old font (U.CyrFix/CyrUnfix), through the setter the addon uses. The check sees only what flows show. Mutant clients set H.boxQuiet.
-- 46*+ A The client puts a state's font object on a button's label (hover, press, grey): our Cyrillic in every state (U.ButtonCyr/U.ButtonBack), whole or nothing; protected buttons stay English. U.CyrFix false: English first. BoxGuard: whole English (U.BoxGiveUp). Popups: U.CyrFix, else English. Checks: boxes.lua state rule, flow_button.py.
+- 45*+ A Cyrillic is always in a Cyrillic font. Going back: English first, then the old font (U.CyrFix/CyrUnfix), through the setter the addon uses. The check sees only what flows show.
+- 46*+ A The client puts a state's font object on a button's label (hover, press, grey): our Cyrillic in every state (U.ButtonCyr/U.ButtonBack), whole or nothing; protected buttons stay English. U.CyrFix false: English first. BoxGuard: whole English (U.BoxGiveUp). Popups: U.CyrFix, else English.
 - 47* A A saved font object goes back only by U.SetFontObject (U.SafeFontObject): an edit box's own record loops.
 
 ## Hooks and game-wide state
@@ -37,7 +37,8 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 36 P Redraw, walk, popup work: never in combat; core Tell or U.AfterCombat, once, with the final state.
 - 37+ P Code that installs and undoes: install only while ns.On(). Test that after off the addon's own function is back (same function).
 - 39+ P A guard against boxes or dead keys goes in always, on or off; its error gives the addon's own output. Beware code taking the first byte of a Cyrillic name.
-- 48+ P Kept hidden pages fill the 4000-frame walk: skip hidden ones, walk on OnShow.
+- 48+ P Hidden pages fill the 4000-frame walk: skip them, walk on OnShow; on: walk open pages.
+- 49 P Frame a library lends (LibQTip): never HookScript (pcall can't stop it); U.HookScript; hook the library's call, look next frame. Post-hooks under U.SafeCall.
 
 ## Finding and matching texts
 - 1*+ P List every English text shown, also code-built and game globals (ADD, YES): start with scan_addon.py. Never write a global; swap only English, on the addon's own frames. Popups and their buttons: U.Popups.Register; Sushi's: SushiPopups.

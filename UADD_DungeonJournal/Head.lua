@@ -87,7 +87,8 @@ local WRAPS = { HomeLevelText = HomeLevelText, ItemsTBDText = ItemsTBDText, Upda
 -- Only the functions this journal has.
 function H.Install(fdj)
     for name, wrap in pairs(WRAPS) do
-        if type(fdj[name]) == "function" and fdj[name] ~= wrap then orig[name], fdj[name] = fdj[name], wrap end
+        -- FDJ's own kept from the first Install on (lesson 37): never another addon's wrapper on ours.
+        if type(fdj[name]) == "function" and fdj[name] ~= wrap then orig[name], fdj[name] = orig[name] or fdj[name], wrap end
     end
     on = true
 end

@@ -105,6 +105,9 @@ OVERRIDE = {
     # are a recipe or a cooldown's name, then a count or our words in grey: N T, never free (lesson 7 again).)
     # Found by tools/test_mc_slots.py: a vendor and its zone; a recipe (never a player there).
     "10:166ad36a": "N", "11:5f7c4ced": "N",
+    # Read from its code (Tabs/Settings.lua): the supporters cut short (players' names joined, then a count);
+    # a credits row's addon and its old name (addon names, kept as they are).
+    "14:bc3c6cec": "FV", "16:e5407c96": "FF",
     # Texts built in code (IN_CODE below): an icon, a disenchant material, its count, its price; who can
     # craft it (players, kept), the profession; money before "each" / "ea".
     "24:a3fbd071": "VNVV", "19:d68addfb": "FN", "7:32a7c1ce": "V", "5:0adc2fe3": "V",

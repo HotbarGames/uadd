@@ -107,6 +107,14 @@ end
 local function Npc(p) return Ask(p, UADD.UALL and UADD.UALL.Npc) end
 local function Spell(p) return Ask(p, UADD.UALL and UADD.UALL.Spell) end
 
+-- A dungeon of its list, or one wing of one ("Scarlet Monastery: Armory", the 2026-11-28 log): the wing asked
+-- whole through the Zone route, then the Text route (UALLF keeps it there), never split (lesson 9).
+local function Place(p)
+    local uk = W.Dungeon(p)
+    if uk or not find(p, "^%u[%a' ]+: %u[%a' ]+$") then return uk end
+    return Zone(p) or Ask(p, UADD.UALL and UADD.UALL.Text)
+end
+
 -- "Boss (Dungeon), Boss (Dungeon) +3": every name known, else the whole line stays English.
 local function Drops(x)
     local plus = x:match(" %+%d+$") or ""
@@ -116,7 +124,7 @@ local function Drops(x)
         local a = find(x, " (", pos, true)
         local b = a and find(x, ")", a, true)
         if not b then return nil end
-        local boss, place = Npc(sub(x, pos, a - 1)), W.Dungeon(sub(x, a + 2, b - 1))
+        local boss, place = Npc(sub(x, pos, a - 1)), Place(sub(x, a + 2, b - 1))
         if not (boss and place) then return nil end
         n = n + 1
         out[n] = boss .. " (" .. place .. ")"
@@ -236,6 +244,7 @@ local function Slash(s)                           -- "Rare / Optional"
 end
 
 -- For Routed.lua (W.Routed, W.Headed), loaded after this file.
-W.Pieces = { Class = Class, Npc = Npc, Spell = Spell, Slot = Slot, TAG = TAG }
+W.Pieces = { Class = Class, Npc = Npc, Spell = Spell, Slot = Slot, TAG = TAG, Zone = Zone,
+    Text = function(p) return Ask(p, UADD.UALL and UADD.UALL.Text) end }   -- a UI word of the game ("Cat")
 
 function W.Joined(s) return Named(s) or Tag(s) or Slash(s) or Joined(s) or Age(s) or Spot(s) end

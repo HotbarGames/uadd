@@ -99,3 +99,25 @@ function U.OnNewFontString(fn)
     end
     return true
 end
+
+-- U.HookRefused(f): true when f's HookScript is a library's that refuses it, not the game's. LibQTip's tooltips
+-- (RareScanner's map pins) have one: it calls the error handler itself, so a pcall cannot stop the report
+-- (docs/LESSONS6.md lesson 49). Such a frame is never hooked by script: hook the library's own call instead.
+-- A HookScript set on the frame itself (a wrapper of someone's) counts as refused too: the game's is never there.
+function U.HookRefused(f)
+    if type(f) ~= "table" then return true end
+    local ok, h = pcall(function() return f.HookScript end)
+    if not ok or type(h) ~= "function" or rawget(f, "HookScript") ~= nil then return true end   -- its own wrapper
+    local libs = type(LibStub) == "table" and rawget(LibStub, "libs")
+    for _, lib in pairs(type(libs) == "table" and libs or {}) do
+        local p = type(lib) == "table" and rawget(lib, "tipPrototype")
+        if type(p) == "table" and rawget(p, "HookScript") == h then return true end
+    end
+    return false
+end
+
+-- U.HookScript(f, script, fn): f:HookScript(script, fn) under pcall, only on a frame that allows it. True: hooked.
+function U.HookScript(f, script, fn)
+    if U.HookRefused(f) then return false end
+    return (pcall(f.HookScript, f, script, fn))
+end

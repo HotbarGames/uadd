@@ -89,6 +89,7 @@ function L.Light()
     end
     if TrackerShown() and type(fdj.RefreshQuestTracker) == "function" then pcall(fdj.RefreshQuestTracker) end
     UADD.SafeCall(L.Chooser)
+    UADD.SafeCall(ns.PvP.Redraw)
     UADD.SafeCall(L.PvPMenu)
     UADD.SafeCall(ns.Head.Texts)
     ns.Screen.Schedule()

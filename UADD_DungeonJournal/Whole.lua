@@ -191,7 +191,7 @@ end)
 
 -- The PvP pages (FDJ's PvPRewards.lua) glue our words to other text (docs/LESSONS2.md lessons 15, 27):
 --   * "Rank N" + a wide dot + the cost in Honor (and Marks): our rank word only while every cost word is ours
---     too. We have none yet (the owner picks the words for Honor and Marks), so today the line is whole English.
+--     too (ui/strings_pvp.lua); a cost word missing: the whole line English.
 --   * the hall line: the hall + ", " + the city from the map API, English while our language shows (FDJ asks
 --     the client only in its own language): the hall stays English.
 --   * "Quartermaster: <NPC — zone>": the slot is FDJ.LocalizeFreeText's answer, English when a part is unknown
@@ -216,28 +216,42 @@ local Pvp = UADD.Safe("dj", function(out, key, ...)
     if Half(out) then return English(key, ...) end
     return out
 end)
+-- A game name in the slot (an item, an NPC, a place): PvP.lua's P.Slot, under UADD.Safe as the rest (lesson 19).
+local Slot = UADD.Safe("dj", function(out, key, ...) return ns.PvP.Slot(out, key, origL, English, ...) end)
 local SPECIAL = { PVP_RANK = Pvp, PVP_HALL_A = Pvp, PVP_HALL_H = Pvp, PVP_QUARTERMASTER = Pvp,
+    PVP_UPGRADE_WITH = Slot, ARROW_TALK_GHOST = Slot, MAP_PAD_ELSEWHERE = Slot,
     [PLACE] = function(out, _, ...) return Place(out, ...) end }
+
+-- A fix that threw (UADD.Safe counted it and gave nil): a half line FDJ made goes out as its whole English.
+local function Fallback(out, key, ...)
+    if type(out) ~= "string" or not Half(out) or not ns.Lang.Active() then return out end
+    return English(key, ...)
+end
 
 local function Text(key, ...)
     local fix = SPECIAL[key]
     if not fix then return origL(key, ...) end
     local out = origL(key, ...)
     local whole = fix(out, key, ...)
-    return type(whole) == "string" and whole or out
+    if type(whole) == "string" then return whole end
+    local ok, en = pcall(Fallback, out, key, ...)
+    return ok and type(en) == "string" and en or out
+end
+
+-- FDJ's own functions are kept from the first Install on (lesson 37): another addon's wrapper on ours at an
+-- off is never taken as FDJ's own at the next on (it calls ours: a loop). Ours goes on top again.
+local function Wrap(fdj, name, ours, had)
+    if type(fdj[name]) ~= "function" or fdj[name] == ours then return had end
+    had = had or fdj[name]
+    fdj[name] = ours
+    return had
 end
 
 function W.Install(fdj)
-    if type(fdj.LocalizeQuestField) == "function" and fdj.LocalizeQuestField ~= LocalizeQuestField then
-        origField, fdj.LocalizeQuestField = fdj.LocalizeQuestField, LocalizeQuestField
-    end
-    if type(fdj.L) == "function" and fdj.L ~= Text then origL, fdj.L = fdj.L, Text end
-    if type(fdj.LocalizeFreeText) == "function" and fdj.LocalizeFreeText ~= LocalizeFreeText then
-        orig, fdj.LocalizeFreeText = fdj.LocalizeFreeText, LocalizeFreeText
-    end
-    if type(fdj.LocalizeObjectives) == "function" and fdj.LocalizeObjectives ~= LocalizeObjectives then
-        origObjectives, fdj.LocalizeObjectives = fdj.LocalizeObjectives, LocalizeObjectives
-    end
+    origField = Wrap(fdj, "LocalizeQuestField", LocalizeQuestField, origField)
+    origL = Wrap(fdj, "L", Text, origL)
+    orig = Wrap(fdj, "LocalizeFreeText", LocalizeFreeText, orig)
+    origObjectives = Wrap(fdj, "LocalizeObjectives", LocalizeObjectives, origObjectives)
 end
 
 -- Puts FDJ's functions back where nobody wrapped ours since.

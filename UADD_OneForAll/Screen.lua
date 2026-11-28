@@ -65,6 +65,15 @@ local function OnPageShow(f)
     queued = true
     if C_Timer and C_Timer.After then C_Timer.After(0, WalkShown) else WalkShown() end
 end
+-- On again (lesson 15, the owner's shots 2026-11-28): a kept page open now was walked from its own OnShow, deeper
+-- than a walk from the roots reaches, and an "on" with the page still open shows no OnShow. So each "on" walks every
+-- kept page that is open now, as its show does: once, on the next frame, never in combat.
+local function OpenPages()
+    for f in pairs(waiting) do
+        local ok, open = pcall(f.IsVisible, f)
+        if ok and open then OnPageShow(f) end
+    end
+end
 local function Hidden(f)
     if isRoot[f] or type(f) ~= "table" or type(f.IsShown) ~= "function" or f:IsShown() ~= false then return false end
     if type(f.IsProtected) == "function" and f:IsProtected() then return false end
@@ -159,6 +168,10 @@ local W = U.Walk({
     prefix = "OneForAll",
     font = true,
     hints = true,                                  -- the item search box's "Search all items..." (lesson 44)
+    -- Its views sit deep (window, tab body, view, scroll frame, scroll child, row, ...): a view built shown (Hunter
+    -- Pets > Rare Tames) was past the walker's 12 levels from the roots, so its rows were never seen (the owner's
+    -- shots, 2026-11-28). Kept hidden pages are left out (Hidden), so a deeper walk stays within its 4000 frames.
+    depth = 30,
 })
 S.W = W
 
@@ -174,6 +187,7 @@ end
 -- On: walk again; off or held: the English back where ours shows. Either way the tab bar is laid out again.
 function S.Sync()
     W.Sync()
+    if ns.On() then OpenPages() end
     Queue()
 end
 function S.Remove()

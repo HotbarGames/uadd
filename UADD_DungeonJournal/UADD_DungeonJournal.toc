@@ -15,6 +15,7 @@ ui/strings_rpg.lua
 ui/strings_runlog.lua
 ui/strings_tier.lua
 ui/strings_home.lua
+ui/strings_pvp.lua
 Names.lua
 data/prose.lua
 Prose.lua
@@ -25,6 +26,7 @@ Screen.lua
 Map.lua
 Head.lua
 Whole.lua
+PvP.lua
 Language.lua
 Redraw.lua
 Search.lua

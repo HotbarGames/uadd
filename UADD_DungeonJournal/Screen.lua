@@ -213,6 +213,7 @@ function S.Scan()
     wipe(seen)
     failed = nil
     Try(Fonts.Buttons)
+    Try(ns.PvP.Cards)                    -- the PvP cards' battleground names (PvP.lua)
     for _, name in ipairs(ROOTS) do
         local root = rawget(_G, name)
         if Shown(root) then Walk(root) end

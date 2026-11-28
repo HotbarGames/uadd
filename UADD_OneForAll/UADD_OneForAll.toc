@@ -33,6 +33,7 @@ data/text20.lua
 Words.lua
 Joined.lua
 Routed.lua
+Tames.lua
 Screen.lua
 Chat.lua
 Module.lua

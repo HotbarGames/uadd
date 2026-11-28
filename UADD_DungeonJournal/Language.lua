@@ -95,6 +95,7 @@ function L.Install()
     ns.Fonts.HookMaker(fdj)             -- each new button's states (Fonts.lua, lesson 46)
     ns.Head.Install(fdj)                -- the header's level line (Head.lua)
     ns.Whole.Install(fdj)               -- free-text lines whole (Whole.lua)
+    ns.PvP.Install(fdj)                 -- battleground names (PvP.lua)
     fdj.Locales[L.LOCALE] = ns.Content.Strings()
     if type(fdj.ContentLocales) == "table" then fdj.ContentLocales[L.LOCALE] = ns.Content.Build() end
     installed = true
@@ -114,6 +115,7 @@ function L.Uninstall()
     installed = false
     ns.Head.Uninstall(fdj)              -- also the header's English back
     ns.Whole.Uninstall(fdj)
+    ns.PvP.Uninstall(fdj)
     L.Forget()
     if entry then L.ShowEntry(false) end
 end
@@ -225,6 +227,7 @@ function L.Redraw()
     if fdj and type(fdj.RefreshQuestTracker) == "function" then pcall(fdj.RefreshQuestTracker) end
     UADD.SafeCall(L.Chooser)           -- its first-run mode chooser, set once (Redraw.lua)
     UADD.SafeCall(L.PvPMenu)           -- the PvP icon's menu, set on show (Redraw.lua)
+    UADD.SafeCall(ns.PvP.Redraw)       -- the PvP pages' names, set when they draw (PvP.lua)
     ns.Screen.Schedule()
     if not ok then error(err, 0) end
 end

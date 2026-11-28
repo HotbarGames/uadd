@@ -33,7 +33,8 @@ TIP = "75|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
 KEYS = {"buyer": "5:0ceb89ec", "tip": "3:0b882632", "price": "5:0de6f778", "mats": "9:55c2e867",
         "when": "4:7c8e8c57", "crafter": "7:3a3ece0c", "you": "3:0b883c42", "h": "4:7c730776",
         "min": "6:6552e032", "all": "16:ab6884aa", "asked": "8:5e94e301", "now": "3:0b880d79",
-        "closes": "12:9c9ca49d", "prof": "9:468c47ae", "toast": "41:ea904d2c"}
+        "closes": "12:9c9ca49d", "prof": "9:468c47ae", "toast": "41:ea904d2c",
+        "one": "7:1189f9c6", "crafts": "9:a04c3191"}
 UK = {"buyer": "Покупець", "tip": "Чайові", "price": "Ціна", "mats": "Матеріали", "when": "Коли",
       "crafter": "Майстер", "you": "Ви", "all": "Усе приносить покупець", "asked": "Як просили", "now": "Зараз",
       "prof": "Кравецтво"}
@@ -58,6 +59,7 @@ def run(check, F, src):
     closes = E["closes"] % "2h 5m"
     C.teach(lua_str(closes), lua_str("Закриється за 2h 5m"))
     C.orders()
+    top(check, C, E)
 
     def put(card, field, text):
         return txt(C.ordSet(lua_str(card), lua_str(field), lua_str(text)))
@@ -186,3 +188,31 @@ def mats(check, M, C, put, E, body, body_uk):
     got = walk()
     check("orders: every item named on the materials line: ours (UALL Forever's name), English held and off",
           got == [known_uk, known, known_uk, known, known_uk], got)
+
+
+def top(check, C, E):
+    """The hub's top crafters row (the owner's shot, 2026-11-28): its count and the profession after the name
+    were raw strings nobody looked at. The name stays as it is; a profession we lack keeps the row English.
+    And a trade post's tooltip: the player's name and words stay as typed, also when they read like ours."""
+    def put(field, text):
+        return txt(C.ordSet(lua_str("top"), lua_str(field), lua_str(text)))
+
+    cyr = lambda s: any("Ѐ" <= ch <= "ӿ" for ch in s)
+    latin = lambda s: any("a" <= ch.lower() <= "z" for ch in s.replace("|r", "").replace("|c", ""))
+    one, five = put("count", E["one"]), put("count", E["crafts"] % 5)
+    check("top crafters: the count («1 craft», «5 crafts») is ours, in a Cyrillic font",
+          cyr(one) and cyr(five) and "5" in five and not latin(five) and C.ordCyr(lua_str("top"), lua_str("count")),
+          (one, five))
+    icon = "|TInterface\\Icons\\Trade_Tailoring:14:14:0:0:64:64:5:59:5:59|t "
+    name = "|cff3dc86fThrallix|r  "
+    got = put("text", name + icon + "|cff9a8f7c" + E["prof"] + "|r")
+    want = name + icon + "|cff9a8f7cКравецтво|r"
+    check("top crafters: the name kept, the profession ours (icon and colours kept)", got == want, got)
+    for line in (name + icon + "|cff9a8f7cBlorpsmithing|r", name, name + "|cff9a8f7c" + E["prof"] + " and more|r"):
+        got = put("text", line)
+        check(f"top crafters: a row we cannot make whole stays as it is: {line[-24:]!r}", got == line, got)
+    got = txt(C.postTip(lua_str(E["prof"]), lua_str(E["one"]), lua_str(E["one"])))
+    lines = got.split("\n")
+    # the harness's AddLine draws nothing itself: "" is a line the module left as it is
+    check("trade post tooltip: the player and the words stay as typed, the line between ours (lesson 13)",
+          len(lines) == 3 and lines[0] == "" and lines[2] == "" and cyr(lines[1]), got)

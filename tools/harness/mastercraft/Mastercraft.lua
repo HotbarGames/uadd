@@ -134,8 +134,36 @@ function S.Orders()
     local deal = Make({ "body" })
     deal.invite, deal.whisper, deal.done = CreateFrame("Button", nil, deal), CreateFrame("Button", nil, deal),
         CreateFrame("Button", nil, deal)
-    S.orders = { row = row, sug = sug, post = post, offer = offer, mine = mine, mrow = mrow, deal = deal }
+    -- the hub's top crafters row (2.1.3): pos, a status dot, the name line and the count, all RawText
+    local top = Make({ "pos", "text", "count" })
+    top.dot, top.hl = CreateFrame("Frame", nil, top), top:CreateTexture()
+    S.orders = { row = row, sug = sug, post = post, offer = offer, mine = mine, mrow = mrow, deal = deal, top = top }
     return S.orders
+end
+
+-- Its credits card (Tabs/Settings.lua), made after login: card.rows, each { name, by, what }, its own font
+-- strings (S.Text); and a supporters' line on another card. S.credits = { card, row, other }.
+function S.Credits()
+    local card = CreateFrame("Frame", nil, MastercraftFrame)
+    local row = { name = Text(card, "credName", 12), by = Text(card, "credBy", 11), what = Text(card, "credWhat", 11) }
+    card.rows = { row }
+    local other = CreateFrame("Frame", nil, MastercraftFrame)
+    Text(other, "credOther", 11)                    -- not a credits row: same text, no reader
+    S.credits = { card = card, row = row }
+    return S.credits
+end
+
+-- A trade chat post's tooltip (TradeWatch.lua): the row owns it; the player, when, what the player wrote.
+function S.PostTip(who, when, text)
+    local row = S.post or CreateFrame("Button", nil, MastercraftFrame)
+    S.post = row
+    for _, k in ipairs({ "msg", "head", "when", "info" }) do row[k] = row[k] or RawText(row, 11) end
+    row.whisper = row.whisper or CreateFrame("Button", nil, row)
+    GameTooltip:SetOwner(row, "ANCHOR_LEFT")
+    GameTooltip:AddLine(who)
+    GameTooltip:AddLine(when)
+    GameTooltip:AddLine(text)
+    GameTooltip:Show()
 end
 
 -- Its new-order toast: a named window made the first time an order comes in, one of its own strings.

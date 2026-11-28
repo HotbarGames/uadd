@@ -29,6 +29,21 @@ local function FromMastercraft()
     return st:find("AddOns[/\\]Mastercraft[/\\]") ~= nil
 end
 
+-- A trade chat post's tooltip (TradeWatch.lua, a row with these fields owns it): line 1 is the player's name,
+-- line 3 what the player wrote. Both stay as typed (docs/LESSONS2.md lesson 13), told apart by where they come
+-- from, never by their words; they are not texts of Mastercraft's we missed either. Line 2 (when) is ours.
+local POST = { "msg", "head", "when", "info", "whisper" }
+local function Typed(tip)
+    local owner = tip.GetOwner and tip:GetOwner()
+    if type(owner) ~= "table" then return false end
+    for _, k in ipairs(POST) do
+        if rawget(owner, k) == nil then return false end
+    end
+    local n = tip:NumLines()
+    return n == 1 or n == 3
+end
+T.Typed = Typed
+
 local function Line(tip, side, i)
     local name = tip.GetName and tip:GetName()
     return name and _G[name .. "Text" .. side .. i] or nil
@@ -154,6 +169,7 @@ local function Redo(tip, left, right)
     end
     local maybeL, maybeR = left and Maybe(left, 0), right and Maybe(right, 0)
     if not missed and not maybeL and not maybeR then return end
+    if Typed(tip) then return end     -- a trade post's player and words: as typed, and never a missed text
     local l = maybeL and W.Translate(left) or nil
     local r = maybeR and W.Translate(right) or nil
     if not l and not r then

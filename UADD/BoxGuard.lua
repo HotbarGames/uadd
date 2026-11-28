@@ -159,7 +159,8 @@ local function Shown(frame)
     if list then for fs in pairs(list) do Wake(fs) end end
 end
 
--- Hidden: each frame above it wakes it when it shows (not a protected one, nor one that cannot be hooked).
+-- Hidden: each frame above it wakes it when it shows (not a protected one, nor one that cannot be hooked:
+-- a LibQTip tooltip refuses HookScript, U.HookScript, lesson 49).
 local function Sleep(fs)
     pcall(function()
         local p = fs:GetParent()
@@ -167,7 +168,7 @@ local function Sleep(fs)
             if type(p) ~= "table" then return end
             if hooked[p] == nil then
                 local ok, no = pcall(function() return p:IsForbidden() or p:IsProtected() end)
-                hooked[p] = ok and not no and pcall(p.HookScript, p, "OnShow", Shown) or false
+                hooked[p] = ok and not no and U.HookScript(p, "OnShow", Shown) or false
             end
             if hooked[p] then
                 asleep[p] = asleep[p] or setmetatable({}, weak)

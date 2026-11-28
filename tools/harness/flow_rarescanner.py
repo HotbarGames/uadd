@@ -12,14 +12,14 @@ so every word comes from RareScanner's own locale table. The expected Ukrainian 
     is fast. No Lua errors.
   * Game B: no RareScanner (the module waits).
 
-`python3 tools/harness/flow_rarescanner.py --prove`: step 4's held check fails with mutant `holdback` (FontOff's
-U.FontBack run inside U.FontsForced, in memory: the font back also while the key is held, the old behaviour).
+`--prove`: mutant `holdback` (FontOff's U.FontBack in U.FontsForced: font back while held) fails step 4; 8, 9: own.
 """
 import os
 import re
 import sys
 from types import SimpleNamespace
 
+import flow_rarescanner_qtip
 import flow_rarescanner_wanted
 import halves_mods
 import session
@@ -36,7 +36,7 @@ TARGET = "RareScanner"
 REAL = ("ExternalLibs/LibStub/LibStub.lua", "ExternalLibs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
         "ExternalLibs/AceLocale-3.0/AceLocale-3.0.lua",
         "ExternalLibs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua",
-        "Locales/RareScanner-enUS.lua")
+        "Locales/RareScanner-enUS.lua", "ExternalLibs/LibQTip-1.0/LibQTip-1.0.lua")
 BAKED = ("page", "row", "desc", "value", "category", "title", "dialog", "scan", "tip")
 LOAD_MS = 20
 
@@ -186,6 +186,7 @@ def game_a(check, facts):
     facts["load_ms"] = round(ms, 2)
     check(f"6 load: start and stop under {LOAD_MS} ms", ms < LOAD_MS, f"{ms:.2f} ms")
     flow_rarescanner_wanted.run(check, c, M)      # 8. The wanted-rare alerts.
+    flow_rarescanner_qtip.run(check, c, M)        # 9. Map pin tooltips (LibQTip).
     _errors(c, check, "game A")
 
 
@@ -264,9 +265,8 @@ HELD = "rs: 4 hold key down: the English in our font, every record kept"
 
 
 def _holdback():
-    """Mutant `holdback`, the old behaviour: UADD_RareScanner/Fonts.lua's FontOff gives the font back also while the
-    key is held (U.FontsForced around U.FontBack). Only in memory (loader.read_text serves the cut copy); the file
-    is never changed. Returns (plain read_text, cut read_text)."""
+    """Mutant `holdback`, the old behaviour: Fonts.lua's FontOff gives the font back also while the key is held. Only
+    in memory (loader.read_text serves the cut copy; the file is never changed). Returns (plain, cut) read_text."""
     import loader
     with open(os.path.join(session.REPO, "UADD_RareScanner", "Fonts.lua"), encoding="utf-8") as f:
         text = f.read()
@@ -289,7 +289,8 @@ if __name__ == "__main__" and "--prove" in sys.argv:   # step 4's held check fai
         loader.read_text = plain
     failed = [f"{x.name} [{x.detail}]" for x in cs if x.name == HELD and not x.ok]
     print(("proof ok  " if failed else "PROOF BAD ") + "rs holdback: " + "; ".join(failed)[:300])
-    sys.exit(0 if flow_rarescanner_wanted.prove(run_checks) and failed else 1)   # and step 8's: wrap, restore
+    good = flow_rarescanner_wanted.prove(run_checks) & flow_rarescanner_qtip.prove(run_checks)   # steps 8, 9
+    sys.exit(0 if good and failed else 1)
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_rarescanner.py
     cs, fs = run_checks()
     for x in cs:

@@ -1074,7 +1074,7 @@
   },
   "UADD_DungeonJournal": {
    "addon": "ForeverDungeonJournal",
-   "version": "2.1.5",
+   "version": "2.1.7",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1087,6 +1087,7 @@
     "Data/DungeonEntrances.lua",
     "Data/DungeonRoutes.lua",
     "Data/Dungeons.lua",
+    "Data/PvPRewards.lua",
     "Data/QuestChains.lua",
     "Data/QuestMaps.lua",
     "Data/QuestRewards.lua",
@@ -1125,6 +1126,9 @@
     "Systems/OptionsPanel.lua",
     "Systems/PortraitPool.lua",
     "Systems/ProgressTransfer.lua",
+    "Systems/PvP.lua",
+    "Systems/PvPQuests.lua",
+    "Systems/PvPRewards.lua",
     "Systems/QuestText.lua",
     "Systems/RPGMode.lua",
     "Systems/Resize.lua",
@@ -1143,13 +1147,13 @@
     "UI/ItemComparisonData.lua",
     "UI/ThemeData.lua"
    ],
-   "count": 1703,
+   "count": 1773,
    "tags": {
     "L": 357,
-    "P": 1108,
-    "S": 238
+    "P": 1112,
+    "S": 304
    },
-   "ids": "98229744d6b65fa8ee321d3bd8c7ac860d078170"
+   "ids": "dc5a5110ceefa1b86b4eb5f2645d477c3635bc51"
   },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",

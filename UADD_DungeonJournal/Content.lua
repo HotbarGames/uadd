@@ -37,6 +37,7 @@ local function Show(uk)
     K.proper[f] = uk
     return f
 end
+K.Show = Show   -- PvP.lua's battleground names, which the search list asks for too
 
 -- A name was read, so the journal draws: a look at its windows soon (Screen.lua), and the note
 -- hook once the note exists. Both are skipped while a look is already on its way.
@@ -107,6 +108,7 @@ function K.PlaceNames()
             out[#out + 1] = phrase and phrase:match("{zone:([^{}]+)}") or part
         end
     end
+    for _, en in ipairs(ns.PvP and ns.PvP.Names() or {}) do out[#out + 1] = en end   -- PvP.lua's game names
     return out
 end
 
@@ -158,8 +160,13 @@ function K.Build()
     }
 end
 
--- The UI words: FDJ.L reads active[key], so every read goes through here.
+-- The UI words: FDJ.L reads active[key], so every read goes through here. A key that is only a game name
+-- (PvP.lua's GAME) gets the name from UADD.UALL or nothing (FDJ.L shows its English), never a word of ours.
 function K.Strings()
     local S = ns.uiStrings or {}
-    return Proxy(function(key) return S[key] end)
+    return Proxy(function(key)
+        local game = ns.PvP and ns.PvP.Game(key)
+        if game ~= nil then return game or nil end
+        return S[key]
+    end)
 end

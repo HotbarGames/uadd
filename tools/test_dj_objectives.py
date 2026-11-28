@@ -116,7 +116,7 @@ class Objectives(unittest.TestCase):
         self.assertNotEqual(problems(src.replace(old, new, 1)), [])
 
     def test_mutant_no_wrap(self):       # the wrap not put in: lines stay English
-        self.mutant("origObjectives, fdj.LocalizeObjectives = fdj.LocalizeObjectives, LocalizeObjectives",
+        self.mutant('origObjectives = Wrap(fdj, "LocalizeObjectives", LocalizeObjectives, origObjectives)',
                     "origObjectives = fdj.LocalizeObjectives")
 
     def test_mutant_kill_lines(self):    # kill lines translated too

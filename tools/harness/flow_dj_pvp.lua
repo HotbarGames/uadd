@@ -87,8 +87,79 @@ function M.noEnglish(unknown)
     fdj.GetLanguage = g
     return ok, a, b, c
 end
+-- "Rank N" while a cost word is not ours (taken out of the module's words for the call): as FDJ.L builds it.
+function M.rankNoCost()
+    local S = H.ns.UADD_DungeonJournal.uiStrings
+    local was = S.PVP_COST
+    S.PVP_COST = nil
+    local ok, out = pcall(FDJ().L, "PVP_RANK", 5)
+    S.PVP_COST = was
+    return ok and out or ""
+end
+
+-- ── Game names (UADD_DungeonJournal/PvP.lua) ─────────────────────────────────────────────────
+local function N() return H.ns.UADD_DungeonJournal.Names end
+local function English(key) return rawget(FDJ().Locales.enUS, key) end
+-- The English of a battleground's name (the journal's own call gives it always).
+function M.bgEnglish(key) return (FDJ().PvPBattlegroundInfo(key)) end
+-- A place name "came" from UADD.UALL (as the collector puts it), or went again (uk nil).
+-- Each gives the name it had, to put back.
+local function Put(t, en, uk) local was = t[en] t[en] = uk return was end
+function M.know(en, uk) return Put(N().maps.zones, en, uk) end
+function M.knowItem(en, uk) return Put(N().maps.Item, en, uk) end
+function M.knowNpc(en, uk) return Put(N().maps.Npc, en, uk) end
+function M.english(key) return English(key) end
+-- The shown cards' titles, for a failing step's detail.
+function M.titles()
+    local out = {}
+    for _, c in ipairs({ rawget(_G, "ForeverDungeonJournalPvPPanel").cards:GetChildren() }) do
+        if c:IsShown() and c.title then out[#out + 1] = tostring(c.title:GetText()) end
+    end
+    return table.concat(out, " | ")
+end
+
+-- FDJ.L of a game-name key, with a word of ours put in the module's words for that key (it must not show),
+-- and whether the collector asks for its English (Content.lua's K.PlaceNames).
+function M.gameKey(key)
+    local ns = H.ns.UADD_DungeonJournal
+    local was = ns.uiStrings[key]
+    ns.uiStrings[key] = "Слово"
+    local ok, out = pcall(FDJ().L, key)
+    ns.uiStrings[key] = was
+    local asked = false
+    for _, en in ipairs(ns.Content.PlaceNames()) do if en == English(key) then asked = true end end
+    return ok and out or "", English(key) or "", asked
+end
+
+function M.bgName(key) return FDJ().PvPBattlegroundName(key) end
+
+-- The PvP page's card titles now: each shown title's text and whether it is in a Cyrillic font.
+function M.openCards()
+    local fdj = FDJ()
+    if not (_G.ForeverDungeonJournalFrame and _G.ForeverDungeonJournalFrame:IsShown()) then fdj.ToggleJournal() end
+    if fdj.ClosePvPRewards then fdj.ClosePvPRewards() end
+    fdj.OpenPvPPage()
+    return fdj.IsPvPPageShown()
+end
+function M.card(text)
+    local panel = rawget(_G, "ForeverDungeonJournalPvPPanel")
+    for _, c in ipairs({ panel.cards:GetChildren() }) do
+        local fs = c:IsShown() and c.title
+        if fs and fs:GetText() == text then return true, UADD.IsCyrFont((fs:GetFont())) and true or false end
+    end
+    return false, false
+end
+
+-- Lines whose slot is a game name, as FDJ.L builds them.
+function M.slots(item, npc, pad)
+    local L = FDJ().L
+    return L("PVP_UPGRADE_WITH", item), L("ARROW_TALK_GHOST", npc), L("MAP_PAD_ELSEWHERE", pad)
+end
+
 function M.half(t) return type(t) == "string" and Half(t) end
 function M.cyr(t) return Cyr(t) end
+
+-- (Steps 14-19's helpers: flow_dj_pvp_review.lua, loaded after this file.)
 
 -- ── The PvP icon's right-click menu (ForeverDungeonJournalPvPMenu, on UIParent) ─────────────
 local function Menu() return rawget(_G, "ForeverDungeonJournalPvPMenu") end

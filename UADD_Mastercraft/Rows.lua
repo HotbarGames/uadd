@@ -10,6 +10,16 @@ ns.Rows = R
 R.FAVOR = "Прихильність Крамаря"        -- UALL Forever's word for the trade hub's currency
 
 local NPC, ZONE, QUEST, RECIPE = { "Npc" }, { "Zone" }, { "Text" }, { "Item", "Spell" }
+local FACTION = { "Text" }                     -- (UADD.UALL has no faction route: the UI-text one, or English)
+-- an NPC's rank in a drop line: UALL Forever's words (NpcHooks.lua RANK; ClassicUA's ELITE is the same)
+local RANK = { elite = "елітний", rare = "рідкісний", ["rare elite"] = "рідкісний елітний", boss = "бос" }
+-- a reputation standing (the game's FACTION_STANDING_LABEL1-8): UALL Forever's words (Factions.lua), he / she
+local STANDING = {
+    Hated = { "Зненавиджений", "Зненавиджена" }, Hostile = { "Ворожий", "Ворожа" },
+    Unfriendly = { "Неприязний", "Неприязна" }, Neutral = { "Нейтральний", "Нейтральна" },
+    Friendly = { "Дружній", "Дружня" }, Honored = { "Шанований", "Шанована" },
+    Revered = { "Поважаний", "Поважана" }, Exalted = { "Звеличений", "Звеличена" },
+}
 local COLOUR = "|c%x%x%x%x%x%x%x%x"
 local TAG = { [" (A)"] = " (А)", [" (H)"] = " (О)" }        -- the vendor's side: Alliance, Horde
 -- a zone its data writes short: asked as it is first, then by its whole name
@@ -32,10 +42,13 @@ local function Last(s, mark)
 end
 
 -- The rows above that Mastercraft puts in tooltips (Tooltip.lua's cheap gate, Maybe): true when s has the shape.
+-- A drop line's ") - ...: " is looked for only under Creature's 300 bytes: [^:]+ after each ") - " would take
+-- the square of a long line with no colon (lesson 22).
 function R.Could(s)
     return s:find("^> [^>%s]") ~= nil or s:find("^%d+ x %S") ~= nil or s:find("^" .. COLOUR .. "%*|r ") ~= nil
         or s:find("^" .. COLOUR .. "Mastercraft|r  ") ~= nil or s:find(", level %d") ~= nil
         or s:find("^%a[%a ]*:  |c") ~= nil or s:find("^Drop: ") ~= nil or P.Count(s) ~= nil
+        or #s < 300 and s:find(") - ", 1, true) ~= nil and s:find("%) %- [^:]+: ") ~= nil
         or (s:sub(-3) == ")|r" and s:find(COLOUR .. " %([%d%-]+%)|r$") ~= nil)
 end
 
@@ -106,16 +119,51 @@ function R.New(H)
         return head and (head .. " " .. npc .. (zone and (" (" .. zone .. ")") or "") .. pct)
     end
 
-    -- "<creature>, level 21-22 - <zone>: 0.31%"
+    -- what follows the last ": " of a drop line: a chance as it is, or our "few reports" (its "%s: few reports")
+    local function Chance(t)
+        if not HasLatin(t) then return t end
+        local u = Translate("7" .. t)
+        return u and u:sub(1, 1) == "7" and not HasLatin(u) and u:sub(2) or nil
+    end
+
+    -- "<creature> (elite), level 21-22 - <zone>: 0.31%" (RecipeData's drop lines): the rank, the level and the
+    -- zone each maybe; at least a level or a zone. Every part ours or a game name, else the whole line English.
     local function Creature(s)
-        local a = s:find(", level ", 2, true)
-        if not a then return nil end
-        local n, rest = s:sub(a + 8):match("^(%d+%-?%d*) %- (.+)$")
-        local c = rest and Last(rest, ": ")
-        if not c or HasLatin(rest:sub(c)) then return nil end
-        local npc, zone, lv = One(s:sub(1, a - 1), NPC), Zone(rest:sub(1, c - 1)), Head("Level ")
-        if not (npc and zone and lv) then return nil end
-        return npc .. ", " .. Lower1(lv) .. n .. " - " .. zone .. rest:sub(c)
+        local c = #s < 300 and Last(s, ": ")
+        local tail = c and c > 1 and Chance(s:sub(c))
+        if not tail then return nil end
+        local body, zone, lv = s:sub(1, c - 1), "", ""
+        local d = Last(body, " - ")
+        if d then
+            local z = Zone(body:sub(d + 3))
+            if not z then return nil end
+            body, zone = body:sub(1, d - 1), " - " .. z
+        end
+        local a = body:find(", level ", 2, true)
+        if a then
+            local n, h = body:sub(a + 8):match("^(%d+%-?%d*)$"), Head("Level ")
+            if not (n and h) then return nil end
+            body, lv = body:sub(1, a - 1), ", " .. Lower1(h) .. n
+        elseif not d then return nil end
+        local rank, p = "", body:sub(-1) == ")" and Last(body, " (")
+        if p then
+            rank = RANK[body:sub(p + 2, -2)]
+            if not rank then return nil end
+            body, rank = body:sub(1, p - 1), " (" .. rank .. ")"
+        end
+        local npc = One(body, NPC)
+        return npc and (npc .. rank .. lv .. zone .. tail)
+    end
+
+    -- "<faction>  |cff8a93a6<standing>  75 / 3000|r" (its Forever tab): the faction through a route, the
+    -- standing UALL Forever's word (a Cyrillic one, from the game's global, as it is), the numbers kept
+    local function Standing(s)
+        local name, st, nums = s:match("^([^|]+)  |cff8a93a6([^|]+)  (%-?%d+ / %-?%d+)|r$")
+        local w = st and (STANDING[st] or not HasLatin(st) and { st, st })
+        local ua = w and One(name, FACTION)
+        if not ua then return nil end
+        local fem = type(UnitSex) == "function" and UnitSex("player") == 3
+        return ua .. "  |cff8a93a6" .. (fem and w[2] or w[1]) .. "  " .. nums .. "|r"
     end
 
     -- a mark of the addon's, then a text: "> <text>", a star, its own name in colour
@@ -219,6 +267,6 @@ function R.New(H)
     -- (Owner runs before any template: a slot would ask the player's name as a game name, lesson 13)
     return function(s)
         return Sold(s) or Vendor(s) or Drop(s) or Creature(s) or Marked(s) or Range(s) or Numbers(s) or Learn(s)
-            or Two(s) or Used(s) or Quest(s) or Zones(s)
+            or Two(s) or Used(s) or Quest(s) or Zones(s) or Standing(s)
     end, Owner
 end
