@@ -1,6 +1,6 @@
 # Lessons index
 
-Only this index loads by itself. Full lessons (bug, rule, check): 1-11 and "Before a new addon" in
+Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
 `docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49 in `LESSONS6.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
@@ -60,7 +60,7 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 17 A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban the old.
 - 20 A Game names only through UADD.UALL routes; stubs patch UADD.UALL; list the module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | a line break or edge spaces. Both in every TOC's OptionalDeps.
-- 40* A Saved name cache: sign it with ProviderSig(); never save partial or unsaved; ask nothing before ClassicUA settles. Objective lines: UADD.UALL.Item, else as is.
+- 40*+ A Saved name cache: sign with ProviderSig(), mark each kind's sources; never save partial or unsaved; ask nothing until ClassicUA settles. Objectives: UADD.UALL.Item, else as is.
 - 43* P Never translate What's New, News, changelog windows; no hook there, skip in extractors. Ours: the button that opens it, a one-line notice (KEEP in news_texts.py).
 
 ## Generator, checks, records

@@ -1,0 +1,58 @@
+-- UADD - OneForAll: does a text of ours fit where its English sits (lesson 5)? Never a font made smaller: a text of
+-- ours that would run over its neighbour, or be cut, stays English.
+--   * F.Wider(ours, theirs): a width of ours more than a little over the English one (5% and 2 pixels: rounding and
+--     hinting, as the box limits of other modules allow a little). Caps.lua measures a small-caps twin so.
+--   * F.Label(fs, s, uk): false when uk would not fit the one-line label fs of a fixed width. Only its pet zone labels
+--     (Hunter Pets > Rare Tames: 120 wide, no wrap, UI/HunterPets.lua), measured in UADD's Cyrillic font, as ours
+--     draws, on a hidden probe of our own (U.CyrFix), at the label's own size. Not measurable: as before (ours).
+
+local _, ns = ...
+local U = UADD
+local W = ns.Words
+local F = {}
+ns.Fit = F
+
+local TOL, PX = 1.05, 2
+
+local function Width(fs)
+    local ok, w = pcall(fs.GetStringWidth, fs)
+    return ok and tonumber(w) or 0
+end
+
+function F.Sum(list)                               -- the widths of its pieces, as drawn now
+    local n = 0
+    for _, fs in ipairs(list) do n = n + Width(fs) end
+    return n
+end
+
+function F.Wider(ours, theirs)
+    return type(ours) == "number" and type(theirs) == "number" and ours > theirs * TOL + PX
+end
+
+local probe, kept = nil, {}
+local function Probe()                             -- one hidden text of our own, in UADD's Cyrillic font
+    if probe == nil then
+        probe = false
+        local holder = CreateFrame("Frame")
+        holder:Hide()
+        local p = holder:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
+        if U.CyrFix(p, kept) then probe = p end
+    end
+    return probe or nil
+end
+
+function F.Label(fs, s, uk)
+    if type(uk) ~= "string" or not (W.IsPetZone and W.IsPetZone(s)) then return true end
+    if type(fs) ~= "table" or type(fs.CanWordWrap) ~= "function" or fs:CanWordWrap() ~= false then return true end
+    local box = tonumber(fs:GetWidth())
+    if not box or box <= 0 then return true end
+    local p = Probe()
+    if not p then return true end
+    local _, size = fs:GetFont()
+    local _, psize = p:GetFont()
+    p:SetText(uk)
+    local w = p.GetUnboundedStringWidth and p:GetUnboundedStringWidth() or p:GetStringWidth()
+    p:SetText("")
+    if type(w) ~= "number" or type(size) ~= "number" or type(psize) ~= "number" or psize <= 0 then return true end
+    return w * size / psize <= box + PX
+end

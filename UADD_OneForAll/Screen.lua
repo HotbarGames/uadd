@@ -162,6 +162,7 @@ local W = U.Walk({
         if not s or ProfileName(s) then return nil, false end
         if Typed(s) then return nil, false end
         local uk = ns.Words.Translate(s)
+        if uk and not ns.Fit.Label(fs, s, uk) then return nil end   -- a pet zone label too narrow for ours (lesson 5)
         if uk then TabName(fs) end
         return uk
     end,

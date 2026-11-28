@@ -165,10 +165,21 @@ def _om():
 def _ofa():
     """OneForAll: the stand-in (tools/harness/ofa/) with made-up Ukrainian in ns.OFA, its late window and a chat
     line shown, so the module has changed texts. Its tooltip line is filled, then cleared and hidden, as the game does on hide: U.TipLines leaves a
-    tooltip already shown as it is until it is shown again (UADD/Lines.lua), which off cannot see."""
+    tooltip already shown as it is until it is shown again (UADD/Lines.lua), which off cannot see.
+    First a shake of its small-caps wrap (UADD_OneForAll/Caps.lua) in a game of its own: 300 random acts (odd texts
+    through OneForAll.UI.SmallCaps: nil, "", 10 KB, Cyrillic, `|` codes, a number; off, on, the hold key, another
+    addon's wrapper set and let go; flow_ofa_pets.lua `capsShake`). A problem (an error such as a stack overflow,
+    two twins in one title, its own function not back on off) raises, so chaos.py shows it with the seed."""
     import flow_ofa as F
+    from chaos_steps import SEED
     if not F.module_there():
         return None
+    c, M, _ = F.game()
+    M.inject()
+    bad = M.capsShake(SEED)
+    if bad:
+        raise AssertionError(f"OneForAll small-caps shake (seed {SEED}): {bad[:600]}")
+    del c
     c, M, _ = F.game()
     M.inject()
     c.lua.execute("OneForAllStandIn.Late() OneForAllStandIn.Tip() GameTooltip:ClearLines() GameTooltip:Hide() "

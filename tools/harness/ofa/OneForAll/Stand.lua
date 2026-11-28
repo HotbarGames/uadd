@@ -106,6 +106,45 @@ end
 
 function S.Say(text) FLT.Msg(text) end
 
+-- Its "small caps" title (UI/Widgets.lua UI.SmallCaps, 6.3.0), the same shape: a holder frame, one font string per
+-- letter group (a big first letter, the rest in capitals by UI.Upper), each font set by hand. Callers call it through
+-- the table (UI.SmallCaps(...)) at the time they build, then place the holder.
+FLT.UI = FLT.UI or {}
+local UI = FLT.UI
+function UI.Upper(s) return (s:upper()) end
+-- Its pieces measured as the client draws them: by letters (the harness widget counts bytes, so a Cyrillic letter
+-- would count twice), 6 wide at size 12, in proportion to the piece's size.
+local function Letters(fs)
+    local t = fs:GetText() or ""
+    local _, size = fs:GetFont()
+    return select(2, t:gsub("[^\128-\191]", "")) * 6 * (tonumber(size) or 12) / 12
+end
+function UI.SmallCaps(parent, text, big, small, color, template)
+    local holder = CreateFrame("Frame", nil, parent)
+    local total, gap = 0, math.floor(small * 0.35 + 0.5)
+    local function add(str, size, spacing)
+        local fs = holder:CreateFontString(nil, "OVERLAY", template or "GameFontNormal")
+        rawset(fs, "GetStringWidth", Letters)
+        local font, _, flags = fs:GetFont()
+        if font then fs:SetFont(font, size, flags) end
+        fs:SetText(str)
+        fs:SetTextColor(unpack(color))
+        total = total + spacing
+        fs:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", total, 0)
+        total = total + (fs:GetStringWidth() or 0)
+    end
+    local first = true
+    for word in tostring(text):gmatch("%S+") do
+        local head = word:match("^[\1-\127\192-\255][\128-\191]*") or word:sub(1, 1)
+        add(UI.Upper(head), big, first and 0 or gap)
+        if #word > #head then add(UI.Upper(word:sub(#head + 1)), small, 0) end
+        first = false
+    end
+    holder:SetSize(math.max(1, total), big + 2)
+    return holder
+end
+S.SmallCaps = UI.SmallCaps          -- its own function, for the flow's "off gives it back" check (lesson 37)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:SetScript("OnEvent", function() S.Build() end)

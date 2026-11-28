@@ -49,8 +49,10 @@ SHOWS = {
     "UADD_WaypointUI": {"Zone", "Quest"},              # a pin named after its map or its quest (Words.lua)
     "UADD_LootTriage": {"Item", "Quest"},              # item and quest links, quest titles (Slots.lua, Words.lua)
     "UADD_WhatTheWhisper": {"Zone"},                  # zone alert (Lines.lua)
-    "UADD_OneForAll": {"Npc", "Spell", "Zone"},       # n slots of tooltip lines (Joined.lua, Words.lua)
+    "UADD_OneForAll": {"Npc", "Spell", "Text", "Zone"},   # n slots of tooltip lines (Joined.lua, Words.lua);
+                                                       # Hunter Pets: family names Text, abilities Spell (Pets.lua)
     "UADD_DeleteCheapestItem": {"Item"},               # item names and links in its chat lines (CodeText, Words.lua)
+    "UADD_RareScanner": {"Npc"},                       # a rare's name line in its map pin tooltips (Names.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

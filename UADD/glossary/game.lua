@@ -51,6 +51,7 @@ E{ id = "game.pet_battle", en = "Pet Battle", uk = "Битва вихованц�
 -- Factions
 E{ id = "game.alliance", en = "Alliance", uk = "Альянс", note = "The Alliance faction." }
 E{ id = "game.horde", en = "Horde", uk = "Орда", note = "The Horde faction." }
+E{ id = "game.neutral", en = "Neutral", uk = "Нейтральний", note = "Neither Alliance nor Horde (a neutral boat or zeppelin route, a neutral town); not the reputation standing rep.neutral. OpenMap, 2026-11-28." }
 
 -- Classes
 E{ id = "class.warrior", en = "Warrior", uk = "Воїн", note = "Class name." }

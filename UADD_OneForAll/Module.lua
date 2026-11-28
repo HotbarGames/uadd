@@ -63,11 +63,12 @@ function ns.Guard(fn)
     end
 end
 
-local Screen, Chat, W = ns.Screen, ns.Chat, ns.Words
+local Screen, Chat, W, Caps = ns.Screen, ns.Chat, ns.Words, ns.Caps
 
 local function Sync()
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
+    U.SafeCall(Caps.Sync)
 end
 ns.Sync = Sync
 
@@ -80,6 +81,7 @@ local function Begin()
     if type(InCombatLockdown) == "function" and InCombatLockdown() then waited = true end
     U.SafeCall(Chat.Install)
     U.SafeCall(Screen.Install)
+    U.SafeCall(Caps.Install)
     Sync()
 end
 
@@ -87,6 +89,7 @@ end
 local function End()
     U.SafeCall(Chat.Remove)
     U.SafeCall(Screen.Remove)
+    U.SafeCall(Caps.Remove)
     W.Forget()
 end
 ns.Begin, ns.End = Begin, End
@@ -138,6 +141,7 @@ if U.OnOriginal then
     U.OnOriginal(function()
         if not ns.On() then return end
         U.SafeCall(Chat.Sync)
+        U.SafeCall(Caps.Sync)                       -- its small-caps titles: no walk sees them (Caps.lua)
     end, TITLE)
 end
 

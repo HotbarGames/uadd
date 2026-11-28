@@ -14,7 +14,7 @@ local ROUTED = W.ROUTED
 -- Hunter Pets > Rare Tames (UI/HunterPets.lua), a glued line (lesson 6): "<name>  |cffbbbbbb<family>, level <n>|r"
 -- with maybe ", speed <x>" before the |r. The name an NPC, the family a UI word of the game ("Cat": the Text route),
 -- "level %s" and "speed %s" our templates of values. One name no source knows: the whole line English.
-local TAMEGREY, TAMES = "  |cffbbbbbb", nil
+local TAMEGREY = "  |cffbbbbbb"
 local function Value(en, v)                       -- one of our templates whose one slot is a value, filled
     local k = "Code." .. U.Hash(en)
     local t = ns.OFA[k]
@@ -49,20 +49,7 @@ local function Tame(s)
     if not name or not family then return false end
     return name .. TAMEGREY .. family .. ", " .. lv .. (sp and (", " .. sp) or "") .. "|r"
 end
--- Its zone label beside each rare tame: a bare zone name, only one of its own list (FLT.PET_RARES), the Zone route.
-local function TameZone(s)
-    if not TAMES then
-        local F = rawget(_G, "OneForAll")
-        local list = type(F) == "table" and rawget(F, "PET_RARES")
-        if type(list) ~= "table" then return nil end
-        TAMES = {}
-        for _, r in pairs(list) do
-            if type(r) == "table" and type(r.zone) == "string" then TAMES[r.zone] = true end
-        end
-    end
-    if not TAMES[s] then return nil end
-    return J.Zone(s) or false
-end
+-- Its zone label beside each rare tame: Pets.lua (PetZone), with every other zone of its pet data.
 
 -- Its trainer tooltip (UI/Professions.lua): "<trainer>  |cff9d9d9d<title>|r". Both are game names: the trainer the
 -- NPC route, the title ("Expert Enchanter") the NPC route, else the Text route (UALLF keeps NPC titles there too).
@@ -88,6 +75,5 @@ local function ZoneXY(s)
 end
 
 ROUTED[#ROUTED + 1] = Tame
-ROUTED[#ROUTED + 1] = TameZone
 ROUTED[#ROUTED + 1] = Trainer
 ROUTED[#ROUTED + 1] = ZoneXY

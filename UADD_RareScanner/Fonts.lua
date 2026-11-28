@@ -3,14 +3,13 @@
 --     that shows Cyrillic gets UADD's Cyrillic font object (or, where that does not take, its file at the
 --     label's own size), on that one FontString; its settings pages go through UADD/AceFont.lua. Shared
 --     font objects are never changed.
---   * Each FontString is hooked once (SetText, SetFormattedText) and decides again on each new text:
---     Cyrillic gets ours, anything else its own font back. While the hold key is held (U.FontsKept) the
---     English stays in our font and the record stays; off (inside U.FontsForced) gives its own back
---     (docs/LESSONS5.md, "the hold key keeps our font").
---   * Where: its settings pages (AceFont.Register per app), the page names in the game's settings
---     list, its own frames (the scanner button, the explorer, the export window made late, its named
---     tooltips; looked at when they show), its pop-ups (when one is spawned) and its LibQTip tooltips.
---     Only RareScanner's own frames and its own library copies are hooked: nothing game-wide (lesson 12).
+--   * Each FontString is hooked once (SetText, SetFormattedText) and decides again on each new text: Cyrillic
+--     gets ours, anything else its own font back (a rare's name line: Names.lua first). Held (U.FontsKept) the
+--     English stays in our font, the record too; off (in U.FontsForced) gives its own back (LESSONS5.md).
+--   * Where: its settings pages (AceFont.Register per app), the page names in the game's settings list, its own
+--     frames (the scanner button, the explorer, the export window made late, its named tooltips; looked at when
+--     they show), its pop-ups (when spawned) and its LibQTip tooltips. Only RareScanner's own frames and library
+--     copies are hooked: nothing game-wide (lesson 12).
 --   * Read back: F.Count counts only FontStrings whose font file really is ours now.
 
 local _, ns = ...
@@ -27,10 +26,9 @@ local ROOTS = { "RARESCANNER_BUTTON", "RSExplorerFrame", "RareScannerTelemetryEx
 local hooked, hookedRoot, seen, registered = {}, {}, {}, {}
 local dialogHooked, qtipHooked, panelHooked = false, false, false
 
--- Its own frames' labels (lesson 44): UADD's Cyrillic font object first; where it does not take (a label
--- whose file was set by hand), the Cyrillic file by hand at its own size (U.CyrOnOwn). U.FontBack with that
--- same record puts its object back, and its file only when we set one by hand. Saved before ours goes on,
--- never while ours is on (lesson 32 again); read back (lesson 2).
+-- Its own frames' labels (lesson 44): UADD's Cyrillic font object first; where it does not take (a file set by hand),
+-- the Cyrillic file by hand at its own size (U.CyrOnOwn). U.FontBack with that record puts its object back, its file
+-- only when we set one by hand. Saved before ours goes on, never while ours is on (lesson 32); read back (lesson 2).
 local own, fontHooked = {}, {}                 -- FontString -> its own font (U.SaveFont); hooked once
 local busy = false                             -- up while we set a font ourselves
 local Decide
@@ -79,6 +77,7 @@ end
 Decide = function(fs)
     if type(fs) ~= "table" or not fs.GetText then return end
     local t = U.Plain(fs:GetText())
+    if t and ns.Names.Swap(fs, t) then return end            -- a rare's name: ours went in, its SetText decided
     if ns.On() and t and t:find(CYR) then FontOn(fs) else FontOff(fs) end
 end
 F.Decide = Decide
@@ -91,6 +90,7 @@ local function HookFs(fs)
     end
     Decide(fs)
 end
+F.Hook = HookFs                                -- Names.lua: its LibQTip cells, as the library makes them
 
 -- Every FontString of frame f and its shown children. Fonts only: protected frames are walked too
 -- (the scanner button is secure), but nothing on them is called but GetRegions and GetChildren.
@@ -130,9 +130,9 @@ local function AddRoot(f)          -- refused or failed: false, a root F.Scan lo
     hookedRoot[f] = U.HookScript(f, "OnShow", OnRoot) or false
 end
 
--- Its LibQTip tooltips (map pins) refuse HookScript and report it (lesson 49): the library's Acquire is hooked. A
--- tooltip is looked at next frame while lent under its last key (a pooled one may be lent again in that frame);
--- not shown yet: again, up to 3 times. SetText hooks see later changes; F.Scan (login, Sync) the shown ones.
+-- Its LibQTip tooltips (map pins) refuse HookScript and report it (lesson 49): the library's Acquire is hooked. A tooltip
+-- is looked at next frame while lent under its last key (a pooled one may be lent again in that frame); not shown yet:
+-- again, up to 3 times. SetText hooks (cells: from their making, Names.lua) see later changes; F.Scan the shown ones.
 local tips, pending = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
 local function TipNow(tip)                                  -- true: looked at; false: lent, not shown; nil: gone
@@ -206,10 +206,9 @@ function F.Scan()
     for tip in pairs(tips) do U.SafeCall(TipNow, tip) end   -- lent and shown ones only
 end
 
--- A label it drew once with our whole text (a pop-up, the explorer's notice) and does not draw again: held or
--- off, its English goes back (only while the label still shows exactly ours, lesson 23), and ours again after.
--- A template of ours whose slots are numbers only (the wanted line's countdown, which RareScanner draws again
--- only once a second) flips at once too, with the same numbers (lesson 15).
+-- A label it drew once with our whole text (a pop-up, the explorer's notice) and does not draw again: held or off,
+-- its English goes back (only while the label still shows exactly ours, lesson 23), and ours again after. A template
+-- of ours with only number slots (the wanted countdown, drawn once a second) flips at once too, same numbers (lesson 15).
 local flipped = setmetatable({}, { __mode = "k" })   -- FontString -> { English, ours, template key }
 
 -- The numbers that fill template `tpl` (only %d slots) to make `t`, or nil. One anchored pattern, no `.-`.
@@ -277,6 +276,7 @@ end
 -- Decide again for every FontString hooked so far (after the words changed: hold key, on, off).
 function F.Sync()
     U.SafeCall(Flip, ns.WordsWanted())
+    U.SafeCall(ns.Names.Back)                       -- held or off: a rare's name line English again
     for fs in pairs(hooked) do U.SafeCall(Decide, fs) end
     if ns.On() then U.SafeCall(F.Scan) end
 end

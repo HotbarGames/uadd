@@ -15,7 +15,8 @@ out again for our names (lesson 48)  15 its 6.3.0 pages (flow_ofa_gather.lua: Sk
 calculator): glued lines on a kept page shown later and its tooltip lines, whole Ukrainian or whole English; held the
 English in our font, off in its own.  16 off, then on, with its window open (flow_ofa_reopen.lua): a kept page
 walked from its own OnShow and a view built shown deep under the root are ours again by the module's own on, never
-in combat.
+in combat.  18 (flow_ofa_pets2.lua) a small-caps title wider than its English, a zone too wide for its label, a Where to
+tame row, a family list: ours whole or English whole.
 mutants(check) cuts one fix out of the module in memory (CUT_LUA, as flow_rts_mod.py) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -102,7 +103,38 @@ MUTANTS = {
     "onwalk": ("Screen.lua", "    if ns.On() then OpenPages() end\n", "", 16),
     # Hunter Pets > Rare Tames (step 16): its glued row, its zone label
     "tame": ("Tames.lua", "ROUTED[#ROUTED + 1] = Tame\n", "", 16),
-    "tamezone": ("Tames.lua", "ROUTED[#ROUTED + 1] = TameZone\n", "", 16),
+    "tamezone": ("Pets.lua", "ROUTED[#ROUTED + 1] = PetZone\n", "", 16),
+    # Hunter Pets > Families (step 17, the owner's shot 2026-11-28): small-caps titles, families, abilities, diets,
+    # tame rows, every zone of its pet data with its tag
+    "smallcaps": ("Caps.lua", "        ui.SmallCaps = t.by[cur] or Make(t, cur)\n", "", 17),
+    "capsfont": ("Caps.lua", "        if not U.CyrFix(fs, kept) then r.bad = true return nil end\n", "", 17),
+    "capshold": ("Module.lua", "        U.SafeCall(Caps.Sync)                       -- its small-caps", "        --", 17),
+    "capsoff": ("Caps.lua", "            tbl.SmallCaps = m.under\n", "", 17),
+    # install/undo in any order (step 17 capsOrder): the swapped UI table, a call back through a wrapper set
+    # after ours (without it: a stack overflow), off gives back what was right under ours, a wrapper that let go
+    # of ours while on (one record for all our wraps: off gave theirs back), a base that leads back into ours
+    "capstable": ("Caps.lua", "        local m = mine[tbl.SmallCaps]\n",
+                  "        local m = tbl == UI() and mine[tbl.SmallCaps]\n", 17),
+    "capsloop": ("Caps.lua", "        if depth > 0 or not ns.On() then\n", "        if not ns.On() then\n", 17),
+    "capsback": ("Caps.lua", "            tbl.SmallCaps = m.under\n", "            tbl.SmallCaps = m.t.base\n", 17),
+    "capsletgo": ("Caps.lua", "    local m = { t = t, under = under }\n",
+                  "    local m = t.m or { t = t } t.m, m.under = m, under\n", 17),
+    "capsbase": ("Caps.lua", "        if not t.base or not t.inside then t.base = cur end\n", "        t.base = cur\n", 17),
+    "family": ("Pets.lua", "ROUTED[#ROUTED + 1] = Family\n", "", 17),
+    "ability": ("Pets.lua", "ROUTED[#ROUTED + 1] = Ability\n", "", 17),
+    "diet": ("Pets.lua", "ROUTED[#ROUTED + 1] = Diet\n", "", 17),
+    "petzones": ("Pets.lua", "        if k == \"zone\" and type(v) == \"string\" then into[v] = true\n",
+                 "        if false then\n", 17),
+    "zonetag": ("Pets.lua", "    local word = TAGS[tag] and P.Exact(tag)\n", "    local word = nil\n", 17),
+    "petgate": ("Pets.lua", "    return t ~= nil and t ~= false and (t.family[s] or t.ability[s]) == true\n",
+                "    return false\n", 17),
+    # the 2026-11-28 review (step 18): a twin wider than its English, its Where to tame row
+    "capswide": ("Caps.lua", "    if Fit.Wider(twin:GetWidth() - pre + Fit.Sum(pieces), holder:GetWidth()) then r.bad = true"
+                 " return nil end\n", "", 18),
+    "where": ("Pets.lua", "table.insert(ROUTED, 1, Where)\n", "", 18),
+    "families": ("Pets.lua", "ROUTED[#ROUTED + 1] = Families\n", "", 18),
+    "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then return nil end", "        if false then", 18),
+    "tamelevel": ("Routed.lua", '    if not x and find(inner, "^%d+%-?%d*$") then x = inner end\n', "", 17),
     "tametag": ("Tames.lua", "    local word = tag and TagWord(tag)\n", "    local word = nil\n", 16),
     # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate
     "trainer": ("Tames.lua", "ROUTED[#ROUTED + 1] = Trainer\n", "", 16),
@@ -136,6 +168,8 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pages.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_gather.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_reopen.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pets.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pets2.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.ofa, box
@@ -144,7 +178,8 @@ def game(saved=None, cut=None):
 def results(M, n):
     f = M.R.lang if n == 10 else M.R.gear if n == 11 else M.R.joined if n == 12 else M.R.tips if n == 13 \
         else M.R.pages if n == 14 else M.R.gather if n == 15 \
-        else M.R.reopen if n == 16 else M.R[n]
+        else M.R.reopen if n == 16 else M.R.pets if n == 17 \
+        else M.R.pets2 if n == 18 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -187,7 +222,7 @@ def steps(check):
     real_keys(check, M)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16):
+    for n in (12, 13, 14, 15, 16, 17, 18):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

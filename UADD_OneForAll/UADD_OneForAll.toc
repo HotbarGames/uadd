@@ -34,6 +34,9 @@ Words.lua
 Joined.lua
 Routed.lua
 Tames.lua
+Pets.lua
+Fit.lua
+Caps.lua
 Screen.lua
 Chat.lua
 Module.lua

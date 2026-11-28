@@ -15,7 +15,8 @@
 --     are saved in RareScanner's own data. They stay English.
 --   * Words RareScanner read once while loading (its settings tables, its pop-ups, its settings page
 --     names) are put right in Options.lua; Fonts.lua gives our words a font with Ukrainian letters;
---     Wanted.lua keeps the wanted-rare raid warning (our title glued to a name) whole English.
+--     Wanted.lua keeps the wanted-rare raid warning (our title glued to a name) whole English; Names.lua
+--     gives a rare's name line in its map pin tooltips the game's Ukrainian name (UADD.UALL.Npc).
 -- On a client that is not English the module does nothing.
 
 local ADDON, ns = ...
@@ -166,6 +167,7 @@ end
 local function Begin()
     if not ns.On() then return end
     U.SafeCall(ns.Fonts.Install)
+    U.SafeCall(ns.Names.Install)
     U.SafeCall(ns.Wanted.Install)
     Apply(ns.WordsWanted())
 end
@@ -205,6 +207,7 @@ frame:SetScript("OnEvent", function(_, event, name)
         U.SafeCall(Ready)
         if ns.On() then
             U.SafeCall(ns.Fonts.Install)
+            U.SafeCall(ns.Names.Install)
             U.SafeCall(ns.Fonts.Scan)
         end
     end

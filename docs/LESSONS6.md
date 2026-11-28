@@ -36,3 +36,24 @@ hovered after our timer threw: every line ours in our font. Mutants `addroot` (H
 `guard` (no U.SafeCall), `sleep` (BoxGuard's plain pcall), `key` (the key the timer saw), `retry` and `pending`
 (pending before After) each fail their step. Core Walk.lua still hooks module roots by a plain pcall: no root is a
 library's frame today; a new root that is one goes through U.HookScript.
+
+**Lesson 40 again, in Dungeon Journal (2026-11-28).** The PvP pages added battleground names to the name
+collector's sources with no version change. The saved copy kept its signature, `N.Start` collected only the
+kinds that were missing, and the cards stayed English in the game. Every flow started with no saved copy, so
+none saw it. Rule: a saved name cache answers only the names it was asked. Save, per kind, a mark of its
+sources (count + hash of id and English) and collect a kind again when the mark differs; a signature bump is
+not enough, since sources can grow without one. Check: `tools/harness/flow_dj_stale.py --prove` (an older
+build, by a cut, saves; this build runs on that save; mutants `marks`, `stamp`: a mark that differs each login,
+`empty`: a kind with no sources must keep its saved names).
+
+**Lesson 37 again, a wrap left on a table the addon swapped (OneForAll, 2026-11-28).** We wrap OneForAll's
+`UI.SmallCaps` (through it our page headers drew boxes). The harness swapped the `UI` table while
+the module was on. Off looked only at the current table, so our wrap stayed on the old one. When that table came
+back, install took our own function as the addon's, and it called itself until a stack overflow (game-breaking;
+caught before release). With another addon's wrapper over ours, a wrong "original" loops by tail calls: no
+overflow, a freeze. Rule: each wrap of ours remembers the function right under it; off puts exactly that back on
+every table where ours is on top, and leaves a later wrapper alone; install never saves a function of ours as
+the original. Check: `tools/harness/flow_ofa.py --prove`, step 17 (`capsOrder` in `flow_ofa_pets.lua`; the
+stand-in foreign wrapper throws after 20 passes, so a loop fails fast), mutants `capstable`, `capsloop`,
+`capsback`, `capsoff`, `capsletgo`, `capsbase`; chaos `capsShake` (300 random calls, off, on, hold, a foreign
+wrapper set and let go).

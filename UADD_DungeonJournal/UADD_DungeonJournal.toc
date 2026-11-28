@@ -17,6 +17,7 @@ ui/strings_tier.lua
 ui/strings_home.lua
 ui/strings_pvp.lua
 Names.lua
+Ask.lua
 data/prose.lua
 Prose.lua
 Built.lua

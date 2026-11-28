@@ -84,6 +84,8 @@ local function Tail(s, at)                         -- ours for the tail at `at`,
         local a, b = find(inner, "%d+%-%d+")
         if a then x = Slot(inner, a, b, "v", sub(inner, a, b)) end
     end
+    -- Hunter Pets > Where to tame (UI/HunterPets.lua): "<beast>  |cff9d9d9d(<level>)|r", a level alone ("38-39")
+    if not x and find(inner, "^%d+%-?%d*$") then x = inner end
     return x and (GREYTAIL .. x .. ")|r") or nil
 end
 -- "Expert (up to 225)" (a trainer's tooltip): its rank, ours whole, and the cap.

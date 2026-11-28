@@ -18,6 +18,7 @@ to fail.
 """
 import os
 
+import flow_rarescanner_names     # step 10: a rare's name line in the same tooltips
 import session
 from loader import txt
 
@@ -88,6 +89,8 @@ STEPS = {"addroot": "rs: 9 qtip: a map pin hovered, no error from our hook on Ac
          "key": "rs: 9 qtip: released and acquired again under another key in the same frame: every line ours",
          "retry": "rs: 9 qtip: filled now, shown a moment later: every line ours",
          "pending": "rs: 9 qtip: hovered again after our part threw: every line ours"}
+for _m in ("look", "key", "retry", "pending"):   # Names.lua hooks cells made later: without it the look must do it
+    CUT[_m].append(flow_rarescanner_names.NOCELL)
 WORD = "EXPLORER_SCAN_NOT_DONE"
 
 
@@ -142,6 +145,7 @@ def run(check, c, M):
     M.wait(0.05)
     check(STEPS["pending"][4:], ok and not _bad(M, want), (ok, _bad(M, want)))
     M.pinRelease()
+    flow_rarescanner_names.run(check, c, M)
 
 
 def prove(run_checks):
@@ -171,4 +175,4 @@ def prove(run_checks):
         detail = failed[0].detail[:200] if failed else ""
         print(("proof ok  " if failed else "PROOF BAD ") + f"rs qtip {name}: " + detail)
         good = good and bool(failed)
-    return good
+    return flow_rarescanner_names.prove(run_checks) and good
