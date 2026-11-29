@@ -56,3 +56,15 @@ E{ id = "game.guild", en = "Guild", uk = "Гільдія", note = "A player guil
 E{ id = "game.duels", en = "Duels", uk = "Дуелі", note = "Player duels as a history filter (Road to Sixty, 2026-11-27)." }
 E{ id = "game.riding", en = "Riding", uk = "Верхова їзда", note = "The riding skill (Road to Sixty, 2026-11-27)." }
 E{ id = "travel.hearth", en = "Hearthstones", uk = "Повернення додому", note = "Uses of a hearthstone, said without the item name (lesson 9). Road to Sixty, 2026-11-27." }
+-- OneForAll rare-tame row and hunter pet families (2026-11-29; families from UALL Forever's "Улюбленець — x" words)
+E{ id = "game.level_short", en = "lvl", uk = "рів.", note = "Level, short. OneForAll's rare-tame row only (2026-11-29); the tooltip keeps the full game.level word." }
+E{ id = "game.attack_speed_short", en = "atk spd", uk = "шв.", note = "Attack speed, short. OneForAll's rare-tame row only (2026-11-29); the tooltip keeps the full word «швидкість»." }
+E{ id = "game.pet_named", en = "Named", uk = "Іменний", note = "A named rare beast, OneForAll (2026-11-29); feminine Іменна." }
+E{ id = "game.pet_teaches", en = "teaches:", uk = "навчає:", note = "A tameable beast teaches this ability, OneForAll (2026-11-29)." }
+E{ id = "pet.family_bat", en = "Bat", uk = "Кажан", note = "Hunter pet family. UALL Forever's «Улюбленець — Кажан» (2026-11-29), OneForAll." }
+E{ id = "pet.family_bird_of_prey", en = "Bird of Prey", uk = "Хижий птах", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "pet.family_carrion_bird", en = "Carrion Bird", uk = "Стерв'ятник", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "pet.family_crocolisk", en = "Crocolisk", uk = "Кроколіск", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "pet.family_hyena", en = "Hyena", uk = "Гієна", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "pet.family_tallstrider", en = "Tallstrider", uk = "Довгоступ", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "pet.family_wind_serpent", en = "Wind Serpent", uk = "Вітряний змій", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }

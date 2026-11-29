@@ -14,6 +14,7 @@ local ROUTED = W.ROUTED
 -- Hunter Pets > Rare Tames (UI/HunterPets.lua), a glued line (lesson 6): "<name>  |cffbbbbbb<family>, level <n>|r"
 -- with maybe ", speed <x>" before the |r. The name an NPC, the family a UI word of the game ("Cat": the Text route),
 -- "level %s" and "speed %s" our templates of values. One name no source knows: the whole line English.
+-- Its tooltip draws the same data again ("<family>, level <n>, attack speed <x>"): Rares.lua, with Stats below.
 local TAMEGREY = "  |cffbbbbbb"
 local function Value(en, v)                       -- one of our templates whose one slot is a value, filled
     local k = "Code." .. U.Hash(en)
@@ -24,30 +25,70 @@ local function Value(en, v)                       -- one of our templates whose 
 end
 -- a rank its data puts after a level ("43 (elite)", Data/HunterPets.lua): the glossary's word in brackets
 local TAMETAG = { elite = "npc.rank_tag_elite" }
-local function TagWord(tag)
-    local G, id = U.Glossary, TAMETAG[tag]
+local function Gloss(id)
+    local G = U.Glossary
     if not (id and G and G.Text) then return nil end
     local ok, uk = pcall(G.Text, id)
-    return ok and type(uk) == "string" and uk or nil
+    return ok and type(uk) == "string" and uk ~= "" and uk or nil
 end
-local function Tame(s)
-    local g = find(s, TAMEGREY, 1, true)
-    if not g or g > 61 or #s > 200 or sub(s, -2) ~= "|r" then return nil end
-    local fam, lvl, rest = sub(s, g + #TAMEGREY, -3):match("^(%u[%a' ]-), level ([%d%-%?]+)(.*)$")
+local function TagWord(tag) return Gloss(TAMETAG[tag]) end
+-- The row's name box is 300 wide and wraps (owner's shot 2026-11-29: «рівень», «швидкість» made a second line):
+-- in the row the short words, as its recipe list's "lvl %s" («рів. %s»); the tooltip has room for the full ones.
+-- A short word only where our full template is in (Value), so the row is ours exactly when it was before.
+-- The short words are the glossary's (game.level_short «рів.», game.attack_speed_short «шв.»); none: the full one.
+local SHORT = { ["level %s"] = "game.level_short", ["speed %s"] = "game.attack_speed_short" }
+local function Fill(en, v, short)
+    local full = Value(en, v)
+    local w = full and short and Gloss(SHORT[en])
+    if not w then return full end
+    return w .. " " .. tostring(v)
+end
+-- A family: the game's UI word (the Text route), else ours for it (its locale key: "Carrion Bird").
+local function Fam(f) return J.Text(f) or P.Exact(f) end
+W.FamilyWord = Fam
+-- A beast: the NPC route; its data spells some names with a capital after the apostrophe ("Rak'Shiri"), the sources
+-- with a small one ("Rak'shiri"): asked that way too.
+local function Beast(p)
+    local uk = Npc(p)
+    if uk or not find(p, "'%u") then return uk end
+    return Npc((p:gsub("'%u", string.lower)))
+end
+W.Beast = Beast
+-- "<family>, level <n>[ (<tag>)][, <speedEn> <x>]": the row's (speedEn "speed", short words) and the tooltip's
+-- ("attack speed", full words) stat text. Ours, false (whole English) or nil (not this text).
+local function Stats(body, speedEn, short)
+    local fam, lvl, rest = body:match("^(%u[%a' ]-), level ([%d%-%?]+)(.*)$")
     if not fam then return nil end
     local tag = rest:match("^ %((%l[%l ]*)%)")
     local word = tag and TagWord(tag)
     if tag then rest = sub(rest, #tag + 4) end
-    local speed = rest ~= "" and rest:match("^, speed ([%d%.]+)$")
-    local lv = Value("level %s", word and (lvl .. " (" .. word .. ")") or lvl)
+    local speed = rest ~= "" and sub(rest, 1, #speedEn + 3) == ", " .. speedEn .. " " and
+        sub(rest, #speedEn + 4):match("^(%d[%d%.]*)$")
+    local lv = Fill("level %s", word and (lvl .. " (" .. word .. ")") or lvl, short)
     if not lv or (rest ~= "" and not speed) then return nil end
     if tag and not word then return false end      -- a rank we have no word for: the whole line English
-    local sp = speed and Value("speed %s", speed)
+    local sp = speed and Fill(speedEn .. " %s", speed, short)
     if speed and not sp then return false end
     P.asked = true                                 -- game names, as in Zone
-    local name, family = Npc(sub(s, 1, g - 1)), J.Text(fam)
-    if not name or not family then return false end
-    return name .. TAMEGREY .. family .. ", " .. lv .. (sp and (", " .. sp) or "") .. "|r"
+    local family = Fam(fam)
+    if not family then return false end
+    return family .. ", " .. lv .. (sp and (", " .. sp) or "")
+end
+W.TameStats = Stats
+local function Tame(s)
+    local g = find(s, TAMEGREY, 1, true)
+    if not g or g > 61 or #s > 200 or sub(s, -2) ~= "|r" then return nil end
+    local stats = Stats(sub(s, g + #TAMEGREY, -3), "speed", true)
+    if not stats then return stats end
+    local name = Beast(sub(s, 1, g - 1))
+    if not name then return false end
+    return name .. TAMEGREY .. stats .. "|r"
+end
+-- Fit.lua: is this a rare tame's row (its name box wraps, so it is measured whole)?
+function W.IsTameRow(s)
+    if type(s) ~= "string" or #s > 200 or sub(s, -2) ~= "|r" then return false end
+    local g = find(s, TAMEGREY, 1, true)
+    return g ~= nil and g <= 61 and find(s, ", level ", g, true) ~= nil
 end
 -- Its zone label beside each rare tame: Pets.lua (PetZone), with every other zone of its pet data.
 

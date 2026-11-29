@@ -1,0 +1,116 @@
+"""The mutants of flow_ofa.py: each cuts one fix out of UADD_OneForAll (or the core) in memory, and its step
+must fail (flow_ofa.mutants, run with --prove)."""
+
+# name: (file, old text, new text, the step that must fail)
+MUTANTS = {
+    "font": ("Screen.lua", "font = true,", "font = false,", 1),
+    "remove": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 3),
+    "late": ("Screen.lua", 'prefix = "OneForAll",', 'prefix = "NoSuchPrefix",', 4),
+    "chat": ("Chat.lua", "    U.SafeCall(Chat().Install)\n", "", 5),
+    "from": ("Chat.lua", "from = FROM,", "", 6),
+    "profile": ("Screen.lua", "if not s or ProfileName(s) then", "if not s then", 7),
+    "skip": ("Screen.lua", 'local SKIP_PREFIX = { "OneForAllMapPin", "OneForAllTrainerScanTip", "OneForAllWhatsNew", '
+             '"OneForAllNewsShot" }',
+             "local SKIP_PREFIX = {}", 8),
+    "lang": ("Module.lua", 'ofaEnglish = OfaLanguage() == "enUS"', "ofaEnglish = true", 10),
+    "hints": ("Screen.lua", "    hints = true,", "    hints = false,", 11),
+    "signed": ("Words.lua", " or Signed(one) then", " then", 11),
+    "joined": ("Words.lua", "return Atom(s) or (W.Joined and W.Joined(s))\n", "return Atom(s)\n", 12),
+    "routed": ("Words.lua", "    if W.Routed then\n", "    if false then\n", 13),
+    "unknown": ("Words.lua", "if uk ~= nil then return uk or nil end", "if uk then return uk end", 13),
+    "spell": ("Routed.lua", "Decide(s, #CAST + 1, #s, Spell)", "Decide(s, #CAST + 1, #s, P.Item)", 13),
+    "players": ("Joined.lua", ', ["Guild:"] = Players, ["Twinks:"] = Players }', " }", 13),
+    "levelhead": ("Routed.lua", "    return LevelHead(s)\n", "    return false\n", 13),
+    "heads": ("Words.lua", " or (W.Headed ~= nil and W.Headed(s))", "", 13),
+    "named": ("Joined.lua", "return Named(s) or Tag(s)", "return Tag(s)", 13),
+    # a "not now" from the name sources is never kept (step 13 "target: an NPC that must wait")
+    "npcwait": ("Joined.lua", 'find(p, "%s$") then return nil end\n    P.asked = true',
+                'find(p, "%s$") then return nil end\n    local _ = true', 13),
+    "tag": ("Joined.lua", " or Tag(s) or Slash(s)", " or Slash(s)", 13),
+    "slash": ("Joined.lua", " or Slash(s) or Joined(s)", " or Joined(s)", 13),
+    "age": ("Joined.lua", " or Age(s) or Spot(s) end", " or Spot(s) end", 13),
+    "spot": ("Joined.lua", " or Spot(s) end", " end", 13),
+    "worn": ("Joined.lua", "Atom(last) or Worn(last)", "Atom(last)", 13),
+    "hidden": ("Screen.lua", "    return Hidden(f)\n", "    return false\n", 14),
+    "showwalk": ("Screen.lua", "if f:IsShown() then pcall(S.W.Walk, f) end", "if f:IsShown() then pcall(S.W.Later) end", 14),
+    "rehook": ("Screen.lua", 'if seen == nil or (seen and f:GetScript("OnShow") ~= seen) then', "if seen == nil then", 14),
+    "typed": ("Screen.lua", "        if Typed(s) then return nil, false end\n", "", 14),
+    "tabhold": ("Screen.lua", 'U.OnOriginal(function() if ns.On() then Queue() end end, "OneForAll tabs")', "local _ = 0", 14),
+    "dressed": ("Words.lua", "P.Exact(s) or Dressed(s)", "P.Exact(s)", 14),
+    "tabs": ("Screen.lua", "        if uk then TabName(fs) end\n", "", 14),
+    # 6.3.0 pages (step 15): the tooltip heads, and each route of Routed.lua for their glued lines
+    "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",',
+                    "", 15),
+    "cook": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Beasts, Rank, Hint, Coins }", 15),
+    "beasts": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Cook, Rank, Hint, Coins }", 15),
+    "rank": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Hint, Coins }", 15),
+    "hint": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Coins }", 15),
+    "coins": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Hint }", 15),
+    # core UADD/Font.lua (lesson 44): a label set by hand gets the Cyrillic file by hand
+    "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end',
+            "do return false end", 11),
+    # core UADD/FontReadBack.lua (lesson 48): its LayoutTabs set our file read back; off and held still give its own
+    # off, then on, with the page open (step 16): the deeper walk, and a walk of the open kept pages on each on
+    "depth": ("Screen.lua", "    depth = 30,\n", "", 16),
+    "onwalk": ("Screen.lua", "    if ns.On() then OpenPages() end\n", "", 16),
+    # Hunter Pets > Rare Tames (step 16): its glued row, its zone label
+    "tame": ("Tames.lua", "ROUTED[#ROUTED + 1] = Tame\n", "", 16),
+    "tamezone": ("Pets.lua", "ROUTED[#ROUTED + 1] = PetZone\n", "", 16),
+    # Hunter Pets > Families (step 17, the owner's shot 2026-11-28): small-caps titles, families, abilities, diets,
+    # tame rows, every zone of its pet data with its tag
+    "smallcaps": ("Caps.lua", "        ui.SmallCaps = t.by[cur] or Make(t, cur)\n", "", 17),
+    "capsfont": ("Caps.lua", "        if not U.CyrFix(fs, kept) then r.bad = true return nil end\n", "", 17),
+    "capshold": ("Module.lua", "        U.SafeCall(Caps.Sync)                       -- its small-caps", "        --", 17),
+    "capsoff": ("Caps.lua", "            tbl.SmallCaps = m.under\n", "", 17),
+    # install/undo in any order (step 17 capsOrder): the swapped UI table, a call back through a wrapper set
+    # after ours (without it: a stack overflow), off gives back what was right under ours, a wrapper that let go
+    # of ours while on (one record for all our wraps: off gave theirs back), a base that leads back into ours
+    "capstable": ("Caps.lua", "        local m = mine[tbl.SmallCaps]\n",
+                  "        local m = tbl == UI() and mine[tbl.SmallCaps]\n", 17),
+    "capsloop": ("Caps.lua", "        if depth > 0 or not ns.On() then\n", "        if not ns.On() then\n", 17),
+    "capsback": ("Caps.lua", "            tbl.SmallCaps = m.under\n", "            tbl.SmallCaps = m.t.base\n", 17),
+    "capsletgo": ("Caps.lua", "    local m = { t = t, under = under }\n",
+                  "    local m = t.m or { t = t } t.m, m.under = m, under\n", 17),
+    "capsbase": ("Caps.lua", "        if not t.base or not t.inside then t.base = cur end\n", "        t.base = cur\n", 17),
+    "family": ("Pets.lua", "ROUTED[#ROUTED + 1] = Family\n", "", 17),
+    "ability": ("Pets.lua", "ROUTED[#ROUTED + 1] = Ability\n", "", 17),
+    "diet": ("Pets.lua", "ROUTED[#ROUTED + 1] = Diet\n", "", 17),
+    "petzones": ("Pets.lua", "        if k == \"zone\" and type(v) == \"string\" then into[v] = true\n",
+                 "        if false then\n", 17),
+    "zonetag": ("Pets.lua", "    local word = TAGS[tag] and P.Exact(tag)\n", "    local word = nil\n", 17),
+    "petgate": ("Pets.lua", "    return t ~= nil and t ~= false and (t.family[s] or t.ability[s]) == true\n",
+                "    return false\n", 17),
+    # the 2026-11-28 review (step 18): a twin wider than its English, its Where to tame row
+    "capswide": ("Caps.lua", "    if Fit.Wider(twin:GetWidth() - pre + Fit.Sum(pieces), holder:GetWidth()) then r.bad = true"
+                 " return nil end\n", "", 18),
+    "where": ("Pets.lua", "table.insert(ROUTED, 1, Where)\n", "", 18),
+    "families": ("Pets.lua", "ROUTED[#ROUTED + 1] = Families\n", "", 18),
+    "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then return nil end", "        if false then", 18),
+    "tamelevel": ("Routed.lua", '    if not x and find(inner, "^%d+%-?%d*$") then x = inner end\n', "", 17),
+    "tametag": ("Tames.lua", "    local word = tag and TagWord(tag)\n", "    local word = nil\n", 16),
+    # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate
+    "trainer": ("Tames.lua", "ROUTED[#ROUTED + 1] = Trainer\n", "", 16),
+    "zonexy": ("Tames.lua", "ROUTED[#ROUTED + 1] = ZoneXY\n", "", 16),
+    "wing": ("Joined.lua", "    return Zone(p) or Ask(p, UADD.UALL and UADD.UALL.Text)\n", "    return nil\n", 16),
+    "tails": ("Routed.lua", '    if sub(s, -8) == " trainer" then return true end\n', "", 16),
+    "about": ("Routed.lua", '    "About ", "Current size: " }', "}", 16),
+    "readback": ("FontReadBack.lua", "    for _, was in ipairs(take) do was.size, was.flags = size, flags end\n",
+                 "", 14),
+    # the owner's shot and missed log of 2026-11-29 (step 19, lesson 50): Rare Tames' data in its other forms
+    "tametip": ("Rares.lua", "ROUTED[#ROUTED + 1] = TameTip\n", "", 19),
+    "teach": ("Rares.lua", "ROUTED[#ROUTED + 1] = Teach\n", "", 19),
+    "beastname": ("Rares.lua", "ROUTED[#ROUTED + 1] = Named\n", "", 19),
+    "teachgate": ("Rares.lua", "find(s, TEACHES, 1, true) ~= nil or ns.OFA", "ns.OFA", 19),
+    "numgate": ("Rares.lua", 'or ns.OFA["Code." .. U.Hash(LNumKey(s))] ~= nil', "or false", 19),
+    "famgate": ("Rares.lua", "    if c and c <= 41 and t.family[sub(s, 1, c - 1)] then return true end\n", "", 19),
+    "beastgate": ("Rares.lua", "    if #s <= 60 and t.beast[s] then return true end\n", "", 19),
+    "beastset": ("Pets.lua", '        elseif k == "name" and type(v) == "string" then names[v] = true\n', "", 19),
+    "npccase": ("Tames.lua", "    return Npc((p:gsub(\"'%u\", string.lower)))\n", "    return nil\n", 19),
+    "wherebeast": ("Pets.lua", "W.Beast(sub(s, 1, g - 1)), PetZone(zone)", "J.Npc(sub(s, 1, g - 1)), PetZone(zone)", 19),
+    "short": ("Tames.lua", "    if not full or not (short and SHORT[en]) then return full end\n",
+              "    do return full end\n", 19),
+    "famword": ("Tames.lua", "local function Fam(f) return J.Text(f) or P.Exact(f) end",
+                "local function Fam(f) return J.Text(f) end", 19),
+    "tamefit": ("Fit.lua", "        return w <= box + PX or not F.Wider(w, en)\n", "        return true\n", 19),
+}
+CORE_CUTS = {"Font.lua", "FontReadBack.lua"}  # files cut in the core UADD folder, not the module's

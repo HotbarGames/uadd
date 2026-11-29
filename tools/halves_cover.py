@@ -101,11 +101,6 @@ UNFIT = {
                         "template of one slot (NameSlot), so the whole line stays English"
            for k in "805fca38 dba8f5a8 6a448f9b dbee665a ca2a7b8b 71894578 31774ba8 9d8cd6f1 ef33a4f0 b40742bd "
                     "3299f542 27c6530f".split()},
-        **{"Code." + k: "no Ukrainian for it on purpose: a hunter pet note full of game names (spells, places) "
-                        "we never write (lesson 9)"
-           for k in "0b96a301 a03a1ee0 a501b8fa c4438c7f 709d7f8f 704b50b2 75277a9f 11c1e2f2 0a4fc08e ed642bae "
-                    "13f3acda c8acb9e8 14b55eb6 45a6ad04 0c11e0cf e841de76 dfb4d1e9 ade693b8 979b6913 "
-                    "3d872f28".split()},
         **{"Code." + k: "no Ukrainian for it yet: no text shipped in ns.OFA"
            for k in "ce10d379 a174ec26".split()},
         **{"Code.9856bfbc": "stays English: its literal 1 is read as a value slot, so the one-item line never "

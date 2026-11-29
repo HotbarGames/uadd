@@ -46,6 +46,23 @@ not enough, since sources can grow without one. Check: `tools/harness/flow_dj_st
 build, by a cut, saves; this build runs on that save; mutants `marks`, `stamp`: a mark that differs each login,
 `empty`: a kind with no sources must keep its saved names).
 
+**Lesson 1 again, in Dungeon Journal's PvP pages (2026-11-29).** The owner's shots of build 81a2f19 (in the
+game, file by file) showed the Honor & Ranks card's season, rank title and Rank Points line, a battleground
+page's faction, its standing bar, the standing heads of its reward rows and the quartermaster line in English.
+None goes through FDJ.L: the journal builds them from the game (GetText of the rank and standing keys,
+C_MajorFactions, EXPANSION_SEASON_NAME, PVP_RANK_CURRENT_PROGRESS) or from its own data (the faction name), and
+refreshes the card on its own events. The quartermaster line stayed English since its NPC and places were never
+asked of the collector. Rule: a text the journal takes from the game is ours only while it equals the English the
+journal builds now from the same globals and calls (`READ` in `UADD_DungeonJournal/PvPGame.lua`), hooked on its
+own frame (SetText, so a refresh is caught), only while the page is open (lesson 48), in a Cyrillic font or not
+at all (lesson 45). No global is written; a global already Cyrillic is left. The faction and the rank title are
+game names (lesson 9): asked of the collector (`PvPData.lua` feeds factions, rank titles, vendors' places and the
+NPCs), the title also of the Text route; one unknown keeps the whole line English. Standings use the glossary's
+`rep.*` (ClassicUA's), she-forms when the player is female. Check: `python3 tools/harness/flow_dj_pvp.py
+--prove`, steps 20-24 (`flow_dj_pvp_rank.py` with `.lua`: made-up titles and globals); mutants `season`,
+`ranktitle`, `points`, `titlehalf`, `held`, `faction`, `bar`, `heads`, `lines`, `feminine`, `factions`, `places`,
+`npcs`, `guard`. Not covered: the Fonts.Fix line in `Put` (the walker fixes the font anyway, so no mutant fails).
+
 **Lesson 37 again, a wrap left on a table the addon swapped (OneForAll, 2026-11-28).** We wrap OneForAll's
 `UI.SmallCaps` (through it our page headers drew boxes). The harness swapped the `UI` table while
 the module was on. Off looked only at the current table, so our wrap stayed on the old one. When that table came
@@ -57,3 +74,52 @@ the original. Check: `tools/harness/flow_ofa.py --prove`, step 17 (`capsOrder` i
 stand-in foreign wrapper throws after 20 passes, so a loop fails fast), mutants `capstable`, `capsloop`,
 `capsback`, `capsoff`, `capsletgo`, `capsbase`; chaos `capsShake` (300 random calls, off, on, hold, a foreign
 wrapper set and let go).
+
+**Lesson 9 again, a route word in another sense (Dungeon Journal's rank titles, 2026-11-29).** The rank card asks
+a title of the collector and then of the UI-text route. UALL Forever 1.0.20 has every title in its UI words, but
+not all in the rank sense: "General" is the settings tab's «Загальне», "Grunt" is «Воїн», and four sergeant ranks
+are one «Старший сержант». The Horde's rank 13 would have read «Ранг 13 — Загальне». UALL Forever's faction names
+are not reachable at all: no hook looks them up by the English name, so the factions stay English with UALL Forever
+alone. Rule: before a route's answer goes into a slot, read the source's word for every name that slot can hold
+(here all 28 titles). A word in another sense, or one word for several names, gets no Ukrainian: the name goes on a
+no-word list (`NO_WORD` in `UADD_DungeonJournal/PvPGame.lua`), and its line stays whole English. Never reach a
+source's private table by a back door. Check: `python3 tools/harness/flow_dj_pvp.py --prove`, step 20 (the Text
+route gives «Загальне» for "General": the rank line whole English); mutant `noword`.
+
+## 50. The same data drawn again in another form stayed English
+
+**What went wrong.** In the owner's game (build 81a2f19, OneForAll 6.3.0, 2026-11-29) the Rare Tames page of
+OneForAll's Hunter Pets showed our row, but its tooltip and many lines stayed English. OneForAll draws each
+rare's data more than once. The row is "<name>  <family>, level <n>, speed <x>". The tooltip is "<family>, level
+<n>, attack speed <x>". A "why" sentence ends "...; teaches Claw 4 and Dash 2." We read only the row. Each other
+form had its own gap:
+
+- The tooltip's stat line had no reader. Core's tooltip gate (W.Maybe) also let none of its lines through: a line
+  with a number has no whole-line key, since the number is in the hash.
+- A teach sentence's key held the ability's name inside it ("...; teaches Claw %s."). The ability is a game
+  name, so that key could never be ours. It sat in UNFIT on purpose.
+- Rak'Shiri stayed English: its data spells it with a capital S, ClassicUA and UALL Forever with a small one.
+- Seven families had no UALL Forever word alone, so every row of theirs stayed English.
+- The row's name box (300 wide) wraps, and «рівень», «швидкість» made a second line.
+
+**Rule.**
+
+- Find every place the addon draws one piece of data: its rows, tooltips, search labels, chat. Each form gets a
+  reader of its own, and a flow with a real line of that form.
+- A tooltip line goes through W.Maybe: a form whose line has a number must be known by W.Headed (by its data:
+  a family before ", level ", a name of its data, a teach sentence, a numbered sentence by its LNum key).
+- A sentence with a game name and a number inside: make the key with a slot for each (`n` the name, `v` the
+  number; `tools/ofa_source.py` `teach_key`, `UADD_OneForAll/Rares.lua` `Teach`). The name goes through its route;
+  one unknown keeps the whole line English.
+- A name its data spells in another letter case than the sources: ask the sources' case too (`W.Beast`).
+- A family the routes lack gets our word (the one UALL Forever uses after «Улюбленець»). In a wrapping box,
+  measure the whole line at run time (Fit.lua): ours on one line, else no wider than the English, else English.
+  Short words where the row is tight («рів.», «шв.»); the tooltip keeps the full ones.
+
+**Check.** `python3 tools/harness/flow_ofa.py --prove`, step 19 (`tools/harness/flow_ofa_rares.lua`): the tooltip's
+single, range, elite and decimal lines; teach sentences with one and two abilities, one unknown, and one real
+sentence of its data; Rak'Wobble in the row, alone and in a Where to tame row; a row too wide for its box. Every
+one also from other code, held and off. Mutants `tametip`, `teach`, `beastname`, `teachgate`, `numgate`, `famgate`,
+`beastgate`, `beastset`, `npccase`, `wherebeast`, `short`, `famword`, `tamefit`. `tools/test_ofa_text.py`:
+`test_teach_key` and `RareRowWidth`: every real rare row in PIL's Cyrillic Friz Quadrata at 12 is at most 280
+(the owner saw a wrap near 286); with the old words 4 rows are over 300.

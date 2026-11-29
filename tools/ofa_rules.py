@@ -127,6 +127,8 @@ LONG = {}
 # Data pools and their fixed widths (HunterPets columns, TrainerSpells, LowRank): a note per pool.
 POOL_NOTE = {
     "pets": "Hunter pets: a sentence of its data, numbers as %s (FLT.LNum)",
+    "teach": "Hunter pets: a sentence of its data that ends in what the beast teaches: each ability (a game spell, "
+             "the Spell route) and its rank a slot (UADD_OneForAll/Rares.lua Teach)",
     "boss": "a boss's description in the Dungeons tab",
     "summary": "a key or attunement summary",
     "enchant": "where an enchant comes from (Enchants tab)",
@@ -149,6 +151,8 @@ def sorts(key, en):
     mark = SORTS.get(key, SORTS.get(en))
     if mark is not None:
         return K.sorts_from({key: mark}, key, en)
+    if en in TEACH:
+        return list(TEACH[en])
     letters = K.sorts_from({}, key, en)
     if en in NUMBERED:
         return ["v" for _ in letters]
@@ -156,6 +160,7 @@ def sorts(key, en):
 
 
 NUMBERED = set()         # LNum sentences: each %s was a number (filled by ofa_source)
+TEACH = {}               # "<head>; teaches %s %s[ and %s %s]." -> "nv..": each ability n (the Spell route), its rank v
 
 
 def keep(en, pool="L"):

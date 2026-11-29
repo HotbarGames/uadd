@@ -35,6 +35,7 @@ Joined.lua
 Routed.lua
 Tames.lua
 Pets.lua
+Rares.lua
 Fit.lua
 Caps.lua
 Screen.lua

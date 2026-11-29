@@ -5,24 +5,21 @@ owner has not picked the words for Honor and Marks yet), a hall to the city from
 to an NPC and zone. Whole.lua keeps each line whole English then. The icon's right-click menu is on UIParent and
 sets its label when it shows: it is one of Screen.lua's ROOTS, and Redraw.lua's L.PvPMenu sets it again.
 Read by flow_dj_pvp.lua:
-  1 Honor & Ranks, detailed and Compact: no half line; the rank lines ours, and whole English while a cost word
-    is not ours
-  2 a battleground's page: no half line; the quartermaster line with a known name is whole Ukrainian, with an
-    unknown one whole English
+  1 Honor & Ranks, detailed and Compact: no half line; the rank lines ours, whole English while a cost word is not ours
+  2 a battleground's page: no half line; the quartermaster line whole Ukrainian with a known name, else whole English
   3 the menu shown: Ukrainian in a Cyrillic font
   4 held: English in our font
   5 released: Ukrainian again
   6 off: English in the journal's own font, no unfair record left (flow_dj_off.left_ok)
   7 on: Ukrainian again
   8 no Lua errors
-  9 FDJ's own English call fails: the quartermaster and card swap lines whole English (its enUS text), the rank
-    line whole
-  10 game-name keys (UADD_DungeonJournal/PvP.lua): the name from UADD.UALL or FDJ's English, never a word in
-    ui/strings; the collector asks for each
+  9 FDJ's own English call fails: quartermaster and card swap lines whole English (its enUS), the rank line whole
+  10 game-name keys (PvP.lua): UADD.UALL's name or FDJ's English, never ui/strings; the collector asks for each
   11 the PvP page's cards: a battleground's UALL name in a Cyrillic font; held and off no Ukrainian; on again
   12 FDJ.PvPBattlegroundName: the UALL name, else English
   13 an item, NPC or place in a slot: ours, else the whole line English
   14-19 the review of 2026-11-28: flow_dj_pvp_review.py (with flow_dj_pvp_review.lua)
+  20-24 the texts the pages take from the game: flow_dj_pvp_rank.py (with flow_dj_pvp_rank.lua)
 mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail, each game in its own
 process under CAP seconds (one that runs over it loops, as the game would: caught).
 Alone: python3 tools/harness/flow_dj_pvp.py [--prove]. flow_dj_module.py runs it without --prove.
@@ -38,6 +35,7 @@ sys.path.insert(0, HERE)
 
 import flow_dj  # noqa: E402
 import flow_dj_off  # noqa: E402
+import flow_dj_pvp_rank  # noqa: E402
 import flow_dj_pvp_review  # noqa: E402
 import flow_dj_readback  # noqa: E402
 import session  # noqa: E402
@@ -78,7 +76,7 @@ MUTANTS = {
     # our word glued to an English item, NPC or zone
     "slot": ("Whole.lua", "    PVP_UPGRADE_WITH = Slot, ARROW_TALK_GHOST = Slot, MAP_PAD_ELSEWHERE = Slot,\n", "", 13),
 }
-MUTANTS.update(flow_dj_pvp_review.MUTANTS)     # steps 14-19
+MUTANTS.update({**flow_dj_pvp_review.MUTANTS, **flow_dj_pvp_rank.MUTANTS})     # steps 14-19, 20-24
 
 
 def page(s, key, side, compact):
@@ -212,11 +210,12 @@ def names(s, P):
         and not P.cyr(lua_str(after[2])) and gizmo in after[2]
     yield 13, "a game name in a slot: ours, else the whole line English", ok, (before, after)
     yield from flow_dj_pvp_review.review(s, P)
+    yield from flow_dj_pvp_rank.rank(s, P)
 
 
 def game(cut=None):
     s, _, box = flow_dj_readback.game(cut)
-    for f in ("flow_dj_pvp.lua", "flow_dj_pvp_review.lua"):
+    for f in ("flow_dj_pvp.lua", "flow_dj_pvp_review.lua", "flow_dj_pvp_rank.lua"):
         s.lua.execute(read_text(os.path.join(HERE, f)))
     return s, box
 

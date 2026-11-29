@@ -7,6 +7,8 @@
 --     the search list) and the card titles of the PvP page, which it sets from its own English table.
 -- The hall line glues the hall to the city from the map API, which is English while our language shows:
 -- Whole.lua keeps that line whole English.
+--   * Texts the journal takes from the game, never through FDJ.L (the rank card, a battleground page's faction
+--     and standings): PvPGame.lua; the names they need: PvPData.lua.
 
 local _, ns = ...
 local P = {}
@@ -45,13 +47,18 @@ local function Battlegrounds()
     return out
 end
 
--- The English names to ask for (Content.lua's K.PlaceNames).
+-- The English names to ask for (Content.lua's K.PlaceNames): game-name keys, battlegrounds; then PvPData.lua's
+-- factions, vendors' places and rank titles.
 function P.Names()
     local out = {}
     for key in pairs(GAME) do out[#out + 1] = EnglishOf(key) end
     for _, en in pairs(Battlegrounds()) do out[#out + 1] = en end
+    if ns.PvPData then ns.PvPData.Names(out) end
     return out
 end
+
+-- The quartermasters and honor vendors (Names.lua's N.Sources asks them as NPCs).
+function P.Npcs() return ns.PvPData and ns.PvPData.Npcs() or {} end
 
 -- For K.Strings: nil when the key is not a game name; else our name, or false (FDJ.L shows its English).
 function P.Game(key)
@@ -171,9 +178,15 @@ local function Guard(fn)
 end
 local GuardTitle = Guard(OnTitle)
 
--- Hooks the titles of the page's cards (made when the page first draws) and swaps the ones shown now.
+-- Texts the journal takes from the game (the rank card, a battleground page): PvPGame.lua.
+P.Route, P.Guard = Route, Guard
+
+-- Hooks the titles of the page's cards (made when the page first draws) and swaps the ones shown now; the
+-- Honor & Ranks card's rank lines; a battleground page's game texts.
 -- Only while the page is open (lesson 48): a later show draws its cards again, and a hooked title follows it.
 function P.Cards()
+    local game = ns.PvPGame
+    if game then Guard(game.Rewards)() end     -- its error never stops the card titles below
     local panel = rawget(_G, "ForeverDungeonJournalPvPPanel")
     local box = type(panel) == "table" and panel.cards
     if type(box) ~= "table" or not (panel.IsShown and panel:IsShown()) then return end
@@ -186,6 +199,7 @@ function P.Cards()
             end
             GuardTitle(fs, fs:GetText())
         end
+        if game then game.Card(c) end
     end
 end
 

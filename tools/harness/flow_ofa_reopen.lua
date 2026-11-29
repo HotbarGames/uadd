@@ -84,17 +84,17 @@ R.reopen = function()
     local oddTag = Row("Wobblecat  |cffbbbbbbCat, level 43 (wobbly), speed 1.4|r")
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.3)
-    local ROW = "Хиткокіт  |cffbbbbbbКіт, рівень 16, швидкість 2|r"
+    local ROW = "Хиткокіт  |cffbbbbbbКіт, рів. 16, шв. 2|r"   -- the row's short words (owner's shot 2026-11-29)
     Res(out, "a rare tame's row: name, family, level and speed all ours", row:GetText() == ROW and CyrFont(row),
         tostring(row:GetText()))
-    Res(out, "a rare tame's row without a speed: ours", short:GetText() == "Хиткокіт  |cffbbbbbbКіт, рівень 16|r",
+    Res(out, "a rare tame's row without a speed: ours", short:GetText() == "Хиткокіт  |cffbbbbbbКіт, рів. 16|r",
         tostring(short:GetText()))
     Res(out, "a row with a name or a family no source knows: whole English",
         stranger:GetText() == "Plonkcat  |cffbbbbbbCat, level 16, speed 2|r"
         and family:GetText() == "Wobblecat  |cffbbbbbbGizmo, level 16|r",
         tostring(stranger:GetText()) .. " | " .. tostring(family:GetText()))
     Res(out, "an elite's row (level 43 (elite)): the rank the glossary's word, all ours; an unknown rank: whole English",
-        elite:GetText() == "Хиткокіт  |cffbbbbbbКіт, рівень 43 (елітний), швидкість 1.4|r" and CyrFont(elite)
+        elite:GetText() == "Хиткокіт  |cffbbbbbbКіт, рів. 43 (елітний), шв. 1.4|r" and CyrFont(elite)
         and oddTag:GetText() == "Wobblecat  |cffbbbbbbCat, level 43 (wobbly), speed 1.4|r",
         tostring(elite:GetText()) .. " | " .. tostring(oddTag:GetText()))
     Res(out, "its zone label: the game's name; a zone not in its list stays as it is",

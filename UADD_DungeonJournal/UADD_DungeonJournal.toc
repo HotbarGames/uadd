@@ -28,6 +28,8 @@ Map.lua
 Head.lua
 Whole.lua
 PvP.lua
+PvPData.lua
+PvPGame.lua
 Language.lua
 Redraw.lua
 Search.lua

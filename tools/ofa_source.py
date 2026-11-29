@@ -81,6 +81,23 @@ def lnum_key(text):
     return re.sub(r"\d[\d.]*", one, text.replace("%", "%%"))
 
 
+TEACHES = "; teaches "
+TEACH_PART = re.compile(r"[A-Z][A-Za-z' ]*? \d+")
+
+
+def teach_key(text):
+    """(key text, sorts) of a data sentence that ends "; teaches <ability> <rank>[ and <ability> <rank>]." as
+    UADD_OneForAll/Rares.lua (Teach) builds it from the shown line: the head as it is, each ability and its rank a
+    slot (n, v). None for any other sentence (no teaches, a number or % or | in the head, more than 3 abilities)."""
+    if text.count(TEACHES) != 1 or not text.endswith("."):
+        return None
+    head, tail = text[:-1].split(TEACHES)
+    parts = tail.split(" and ")
+    if not head or re.search(r"[\d%|]", head) or len(parts) > 3 or not all(TEACH_PART.fullmatch(p) for p in parts):
+        return None
+    return head + TEACHES + " and ".join(["%s %s"] * len(parts)) + ".", "nv" * len(parts)
+
+
 NEWS_SECTION = re.compile(r"(?i)^noteworthy changes\b")
 
 
@@ -117,6 +134,7 @@ def source(addon):
         return [], {}
     found, why, groups = {}, {}, []
     R.NUMBERED.clear()
+    R.TEACH.clear()
     DERIVED.clear()
 
     def add(en, place, note, pool):
@@ -160,6 +178,12 @@ def source(addon):
                 r = add(text, (rel, line), R.POOL_NOTE[pool], pool)
                 if r:
                     rows.append(r)
+                tk = numbered and teach_key(en)
+                if tk:
+                    R.TEACH[tk[0]] = tk[1]
+                    r = add(tk[0], (rel, line), R.POOL_NOTE["teach"], pool)
+                    if r:
+                        rows.append(r)
         groups.append((pool, pool, rows))
 
     rows = []

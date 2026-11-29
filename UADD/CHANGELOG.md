@@ -27,6 +27,9 @@
 - Dungeon Journal: вікно вибору режиму і меню значка PvP слухаються клавіші оригіналу, а рядки з рангом і ціною в честі не розпадаються навпіл.
 - RareScanner: підказки над значками на карті знову без помилки, і українською.
 - Репутація в Mastercraft, Attune і OneForAll тепер тими самими словами, що й у ClassicUA: Почесний, Шанований, Возвеличений.
+- OneForAll: рядок рідкісного звіра влазить у вікно, а що він уміє і чого навчає, тепер українською.
+- Mastercraft: рядки креслень тепер українською.
+- Dungeon Journal: на сторінці PvP сезон, ранг, очки рангу, репутація й інтенданти тепер українською.
 
 ---
 
@@ -55,6 +58,9 @@ Fixed:
 - Dungeon Journal: the mode chooser and the PvP icon's menu listen to the original-text key, and the rank and Honor cost lines no longer split in half.
 - RareScanner: the tooltips on its map icons show again with no error, in Ukrainian.
 - Reputation in Mastercraft, Attune and OneForAll now uses the same words as ClassicUA.
+- OneForAll: the rare beast row fits its window, and what the beast can do and teaches is in Ukrainian now.
+- Mastercraft: the blueprint lines are in Ukrainian now.
+- Dungeon Journal: on the PvP page the season, rank, rank points, standings and quartermasters are in Ukrainian now.
 
 ## 1.3.0
 

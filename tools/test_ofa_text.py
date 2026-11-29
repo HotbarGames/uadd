@@ -28,7 +28,8 @@ DE = '''local T = {
   ["R (raid quest)"] = "x",
 }
 '''
-PETS = '''local P = { { desc = "Bites for 12 damage.", why = "Odd gizmo pet." } }
+PETS = '''local P = { { desc = "Bites for 12 damage.", why = "Odd gizmo pet." },
+  { why = "Wobbly gizmo cat; teaches Gizmo Bite 4 and Plonk 2." }, { why = "Gizmo 2 cat; teaches Plonk 3." } }
 '''
 CODE = '''local f = CreateFrame("Frame", "OneForAllGizmo")
 f.title:SetText("Shown gizmo")
@@ -76,6 +77,18 @@ class Source(unittest.TestCase):
             self.assertNotIn(en, self.en)
         self.assertIn("Bites for %s damage.", R.NUMBERED)
         self.assertEqual(R.sorts(code("Bites for %s damage."), "Bites for %s damage."), ["v"])
+
+    def test_teach_key(self):
+        # a sentence naming what a beast teaches (lesson 50): each ability and its rank a slot, as Rares.lua builds it
+        two = "Wobbly gizmo cat; teaches %s %s and %s %s."
+        self.assertEqual(S.teach_key("Wobbly gizmo cat; teaches Gizmo Bite 4 and Plonk 2."), (two, "nvnv"))
+        self.assertIn(two, self.en)
+        self.assertEqual(R.TEACH.get(two), "nvnv")
+        self.assertEqual(R.sorts(code(two), two), ["n", "v", "n", "v"])
+        for odd in ("Gizmo 2 cat; teaches Plonk 3.", "Gizmo cat; teaches Plonk 3", "Gizmo cat; teaches plonk 3.",
+                    "Gizmo cat; teaches Plonk.", "Gizmo; teaches A 1 and B 2 and C 3 and D 4.", "Gizmo cat."):
+            self.assertIsNone(S.teach_key(odd), odd)
+        self.assertNotIn("Gizmo %s cat; teaches %s %s.", self.en)
 
     def test_keys_are_hashes_and_batched(self):
         for key, en, b, places, _ in self.rows:
@@ -157,7 +170,8 @@ class Guards(unittest.TestCase):
 
     def test_files_listed(self):
         self.assertEqual(set(module_code()), {"Words.lua", "Joined.lua", "Routed.lua", "Tames.lua", "Pets.lua",
-                                                "Fit.lua", "Caps.lua", "Screen.lua", "Chat.lua", "Module.lua"})
+                                                "Rares.lua", "Fit.lua", "Caps.lua", "Screen.lua", "Chat.lua",
+                                                "Module.lua"})
         toc = (MOD / "UADD_OneForAll.toc").read_text(encoding="utf-8")
         for name in module_code():
             self.assertIn(name, toc)
@@ -183,6 +197,54 @@ class Guards(unittest.TestCase):
         mod = module_code()["Module.lua"]
         self.assertRegex(mod, r'ofaEnglish = OfaLanguage\(\) == "enUS"')
         self.assertIn("ofaEnglish and db ~= nil", mod)
+
+
+class RareRowWidth(unittest.TestCase):
+    """Hunter Pets > Rare Tames: each rare's row of ours ("<name>  <family>, рів. <n>, шв. <x>") on one line of its
+    300-wide name box (owner's shot 2026-11-29: «рівень», «швидкість» wrapped). Measured with PIL in the client's
+    Cyrillic Friz Quadrata at 12 (GameFontNormal), names from ClassicUA, our words from the module's data and code.
+    The owner saw the box wrap near 286 of these units, so the bound keeps a margin. Skips when a file is missing."""
+    BOUND = 280
+    ADDONS = Path("/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns")
+
+    def test_rows_fit(self):
+        try:
+            from PIL import ImageFont
+            font = ImageFont.truetype(str(self.ADDONS / "DialogueUI/Fonts/frizqt___cyr.ttf"), 12)
+            pets = (self.ADDONS / "OneForAll/Data/HunterPets.lua").read_text(encoding="utf-8")
+            npc = (self.ADDONS / "ClassicUA/entries/classic/npc.lua").read_text(encoding="utf-8")
+            ui = (self.ADDONS / "UALLF/UI.lua").read_text(encoding="utf-8")       # the Text route's family words
+        except (ImportError, OSError) as e:
+            self.skipTest(f"not here: {e}")
+        data = "".join(p.read_text(encoding="utf-8") for p in sorted((MOD / "data").glob("text*.lua")))
+        ours = dict(re.findall(r'^T\["(Code\.[0-9a-f]+)"\] = "((?:[^"\\]|\\.)*)"$', data, re.M))
+        text = {}
+        for en, uk in re.findall(r'^\s*\["([A-Z][A-Za-z ]+)"\] = "([^"]+)",', ui, re.M):
+            text.setdefault(code(en), uk)
+        ours = {**ours, **text}                            # the Text route first (Tames.lua Fam), then ours
+        ids = dict(re.findall(r'\["(level %s|speed %s)"\] = "([a-z_.]+)"', module_code()["Tames.lua"]))
+        gloss = (ROOT / "UADD/glossary/addons.lua").read_text(encoding="utf-8")   # Tames.lua's short words
+        short = {en: re.search(r'id = "' + re.escape(i) + r'", en = "[^"]*", uk = "([^"]+)"', gloss).group(1) + " %s"
+                 for en, i in ids.items()}
+        self.assertEqual(set(short), {"level %s", "speed %s"})
+        elite = re.search(r'id = "npc.rank_tag_elite", en = "elite", uk = "([^"]+)"',
+                          (ROOT / "UADD/glossary/game.lua").read_text(encoding="utf-8")).group(1)
+        rares = pets[pets.index("FLT.PET_RARES"):]
+        rares = rares[:rares.index("\n}")]
+        rows = re.findall(r'\{name="([^"]+)", level="([^"]+)".*?npcID=(\d+).*?family="([^"]+)"(.*?)\}', rares)
+        self.assertGreater(len(rows), 20)
+        worst = []
+        for name, lvl, nid, fam, rest in rows:
+            m = re.search(r"\[" + nid + r'\] = \{ "([^"]+)"', npc)
+            if not m or code(fam) not in ours:
+                continue                                   # stays English
+            sp = re.search(r"speed=([\d.]+)", rest)
+            lv = short["level %s"] % lvl.replace("(elite)", f"({elite})")
+            uk = f"{m.group(1)}  {ours[code(fam)]}, {lv}" + (f", {short['speed %s'] % ('%g' % float(sp.group(1)))}"
+                                                            if sp else "")
+            worst.append((font.getlength(uk), uk))
+        self.assertGreater(len(worst), 20)
+        self.assertLessEqual(max(worst)[0], self.BOUND, max(worst)[1])
 
 
 if __name__ == "__main__":

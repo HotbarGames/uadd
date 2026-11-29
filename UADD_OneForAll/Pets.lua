@@ -1,6 +1,6 @@
 -- UADD - OneForAll: its Hunter Pets words (UI/HunterPets.lua), each known by its own data (Data/HunterPets.lua,
 -- Data/HunterPetTames.lua), never by the English alone. Loaded after Tames.lua: each reader goes at the end of W.ROUTED.
---   a family ("Bat": the list, the title)          the Text route (the game's UI word, as Tames.lua asks it)
+--   a family ("Bat": the list, the title)          the Text route (the game's UI word), else ours (W.FamilyWord)
 --   a pet ability ("Bite": its rows, tooltips)     the Spell route
 --   a diet ("Fruit, Fungus")                       its own words, each ours whole, else the whole line English
 --   a zone ("Eastern Plaguelands", "Blackrock Depths (Dungeon)", "Darkshore; Ashenvale"): each zone the Zone route,
@@ -18,16 +18,17 @@ local ROUTED = W.ROUTED
 
 local DATA = { "PET_FAMILIES", "PET_ABILITIES", "PET_TAMES_EXTRA", "PET_TEACHERS_EXTRA", "PET_RARES" }
 local MAXNODES = 40000
-local sets                                         -- { family =, ability =, diet =, zone = }, read once it has them
+local sets                                         -- { family =, ability =, diet =, zone =, beast = }, read once
 
--- Every `zone` string anywhere in its pet tables (tames, teachers, rares), bounded.
-local function Zones(t, into, depth, budget)
+-- Every `zone` and `name` string anywhere in its pet tables (tames, teachers, rares), bounded.
+local function Zones(t, into, names, depth, budget)
     if depth > 6 or budget[1] <= 0 then return end
     for k, v in pairs(t) do
         budget[1] = budget[1] - 1
         if budget[1] <= 0 then return end
         if k == "zone" and type(v) == "string" then into[v] = true
-        elseif type(v) == "table" then Zones(v, into, depth + 1, budget) end
+        elseif k == "name" and type(v) == "string" then names[v] = true
+        elseif type(v) == "table" then Zones(v, into, names, depth + 1, budget) end
     end
 end
 
@@ -36,7 +37,7 @@ local function Sets()
     local F = rawget(_G, "OneForAll")
     if type(F) ~= "table" then return nil end
     local fams = rawget(F, "PET_FAMILIES")
-    local s = { family = {}, ability = {}, diet = {}, zone = {} }
+    local s = { family = {}, ability = {}, diet = {}, zone = {}, beast = {} }
     for _, f in pairs(type(fams) == "table" and fams or {}) do
         if type(f) == "table" then
             if type(f.name) == "string" then s.family[f.name] = true end
@@ -52,10 +53,13 @@ local function Sets()
     for _, a in pairs(type(abil) == "table" and abil or {}) do
         if type(a) == "table" and type(a.name) == "string" then s.ability[a.name] = true end
     end
-    local budget = { MAXNODES }
+    local budget, names = { MAXNODES }, {}
     for i = 1, #DATA do
         local t = rawget(F, DATA[i])
-        if type(t) == "table" then Zones(t, s.zone, 1, budget) end
+        if type(t) == "table" then Zones(t, s.zone, names, 1, budget) end
+    end
+    for n in pairs(names) do                       -- a beast or teacher: every name that is no family, no ability
+        if not (s.family[n] or s.ability[n]) then s.beast[n] = true end
     end
     sets = s
     return s
@@ -64,7 +68,7 @@ end
 local function Family(s)
     local t = #s <= 40 and Sets()
     if not (t and t.family[s]) or t.ability[s] then return nil end
-    return J.Text(s) or false
+    return W.FamilyWord(s) or false
 end
 
 local function Ability(s)
@@ -128,7 +132,7 @@ local function Families(s)
         if not t.family[w] or t.ability[w] then return nil end
         n = n + 1
         if n > 40 then return nil end
-        out[n] = J.Text(w) or false
+        out[n] = W.FamilyWord(w) or false
         pos = c + 2
     end
     for i = 1, n do if not out[i] then return false end end
@@ -146,7 +150,7 @@ local function Where(s)
     local lvl, zone = sub(s, g + #GREY, d - 1), sub(s, d + #DASH)
     if not find(lvl, "^%d+%-?%d*$") then return false end
     P.asked = true                                 -- game names, as in Zone
-    local name, z = J.Npc(sub(s, 1, g - 1)), PetZone(zone)
+    local name, z = W.Beast(sub(s, 1, g - 1)), PetZone(zone)
     if not name or not z then return false end
     return name .. GREY .. lvl .. DASH .. z
 end
@@ -157,6 +161,8 @@ ROUTED[#ROUTED + 1] = Family
 ROUTED[#ROUTED + 1] = Diet
 ROUTED[#ROUTED + 1] = PetZone
 ROUTED[#ROUTED + 1] = Families
+
+W.PetSets = Sets                                   -- Rares.lua
 
 -- Fit.lua: is this one of its zone labels' texts (a zone of its pet data)?
 function W.IsPetZone(s)

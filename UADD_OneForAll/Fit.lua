@@ -5,6 +5,7 @@
 --   * F.Label(fs, s, uk): false when uk would not fit the one-line label fs of a fixed width. Only its pet zone labels
 --     (Hunter Pets > Rare Tames: 120 wide, no wrap, UI/HunterPets.lua), measured in UADD's Cyrillic font, as ours
 --     draws, on a hidden probe of our own (U.CyrFix), at the label's own size. Not measurable: as before (ours).
+--     And its rare tame rows (a name box 300 wide that wraps): ours on one line, else no wider than its English.
 
 local _, ns = ...
 local U = UADD
@@ -41,18 +42,35 @@ local function Probe()                             -- one hidden text of our own
     return probe or nil
 end
 
-function F.Label(fs, s, uk)
-    if type(uk) ~= "string" or not (W.IsPetZone and W.IsPetZone(s)) then return true end
-    if type(fs) ~= "table" or type(fs.CanWordWrap) ~= "function" or fs:CanWordWrap() ~= false then return true end
-    local box = tonumber(fs:GetWidth())
-    if not box or box <= 0 then return true end
+local function Measure(fs, t)                      -- t's width in UADD's font at fs's size; nil: not measurable
     local p = Probe()
-    if not p then return true end
+    if not p then return nil end
     local _, size = fs:GetFont()
     local _, psize = p:GetFont()
-    p:SetText(uk)
+    p:SetText(t)
     local w = p.GetUnboundedStringWidth and p:GetUnboundedStringWidth() or p:GetStringWidth()
     p:SetText("")
-    if type(w) ~= "number" or type(size) ~= "number" or type(psize) ~= "number" or psize <= 0 then return true end
-    return w * size / psize <= box + PX
+    if type(w) ~= "number" or type(size) ~= "number" or type(psize) ~= "number" or psize <= 0 then return nil end
+    return w * size / psize
+end
+
+local function Bare(t) return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+
+function F.Label(fs, s, uk)
+    if type(uk) ~= "string" or type(fs) ~= "table" or type(fs.GetWidth) ~= "function" then return true end
+    -- a rare tame's row (its name box, 300 wide, wraps: owner's shot 2026-11-29): ours on one line, or no longer than
+    -- its English (that wraps as well)
+    if W.IsTameRow and W.IsTameRow(s) then
+        local box = tonumber(fs:GetWidth())
+        if not box or box <= 0 then return true end
+        local w, en = Measure(fs, Bare(uk)), Measure(fs, Bare(s))
+        if not (w and en) then return true end
+        return w <= box + PX or not F.Wider(w, en)
+    end
+    if not (W.IsPetZone and W.IsPetZone(s)) then return true end
+    if type(fs.CanWordWrap) ~= "function" or fs:CanWordWrap() ~= false then return true end
+    local box = tonumber(fs:GetWidth())
+    if not box or box <= 0 then return true end
+    local w = Measure(fs, uk)
+    return w == nil or w <= box + PX
 end

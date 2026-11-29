@@ -140,7 +140,9 @@ OVERRIDE = {
 # Texts Mastercraft builds in its code, not in its locales (tools/mc_text_lib.py code_rows): by
 # "<bytes>:<hash>" of the shape Words.lua sees. Its item tooltip: a disenchant material row, "Crafted by"
 # players and profession, money with "each" / "ea" after it. (A chance, "<word> 75%", is Words.lua step 7.)
-IN_CODE = {"24:a3fbd071", "19:d68addfb", "7:32a7c1ce", "5:0adc2fe3"}
+# Its Forever tab (Tabs/Forever.lua HowText, also the Codex's Recipes page): a camping object's blueprint label,
+# glued in white before a grey dash and where it drops (Glue.lua Chip; flow_mc_sources.py `blueprints`).
+IN_CODE = {"24:a3fbd071", "19:d68addfb", "7:32a7c1ce", "5:0adc2fe3", "9:c819507a"}
 
 
 def context(en, n):

@@ -121,6 +121,8 @@ E{ id = "pvp.honor", en = "Honor", uk = "Честь", note = "PvP honor points. 
 E{ id = "pvp.marks_of_honor", en = "Marks of Honor", uk = "Відзнаки честі", note = "Battleground tokens. ClassicUA's item names (Відзнака честі ...)." }
 E{ id = "pvp.insignia", en = "Insignia", uk = "відзнака", note = "PvP trinket that breaks control; ClassicUA's and UALL Forever's word. Not pvp.marks_of_honor." }
 E{ id = "pvp.rank", en = "Rank", uk = "Ранг", note = "PvP rank (Rank 10). Same word as game.spell_rank, another meaning." }
+E{ id = "pvp.season", en = "Season", uk = "Сезон", note = "PvP season, shown «Сезон 1». Dungeon Journal PvP (2026-11-29)." }
+E{ id = "pvp.rank_line", en = "Rank %s - %s", uk = "Ранг %s — %s", note = "PvP rank line: number, then the title. UALL Forever's pattern; Dungeon Journal PvP (2026-11-29)." }
 E{ id = "pvp.rank_points", en = "Rank Points", uk = "Очки рангу", note = "Points that move a PvP rank. UALL Forever's words." }
 E{ id = "pvp.premier", en = "Premier", uk = "Добірне", note = "Premier PvP gear (rare level-55 items for Honor). UALL Forever's word for its Premier items («Добірні ...»); Dungeon Journal 2026-11-29." }
 E{ id = "pvp.legacy_points", en = "Legacy Points", uk = "Очки спадщини", note = "Forever's PvP Legacy Points. No source has them: ours (2026-11-29), like pvp.rank_points." }

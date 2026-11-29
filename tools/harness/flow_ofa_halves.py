@@ -18,6 +18,17 @@ from flow import Check  # noqa: E402
 from loader import txt  # noqa: E402
 
 LINK = "|cff1eff00|Hitem:6948::::::::|h[Quix]|h|r"
+ABILITY = "Bite"                     # a pet ability for a teach sentence's n slot, its Spell route stubbed below
+TAUGHT = re.compile(r"(?:; teaches | and )([A-Z][A-Za-z' ]*?) (?:%s|\d+)")
+
+
+def spell_stub(tps):
+    """Lua that makes the Spell route know each ability its teach sentences name (Rares.lua): those in its old L
+    keys ("...; teaches Claw %s.") and ABILITY, each a made-up Cyrillic word; any other name still unknown."""
+    names = {ABILITY} | {n for tp in tps for n in TAUGHT.findall(tp["en"])}
+    table = ", ".join(f'["{n}"] = true' for n in sorted(names) if '"' not in n and "\\" not in n)
+    return ('local known = { ' + table + ' }\n'
+            'UADD.UALL.Spell = function(n) if known[n] then return "Укус" end end').encode("utf-8")
 
 
 def our_word(rows, ours):
@@ -43,6 +54,8 @@ def templates(sorts, ours=()):
         s = sorts.get(key) or ""
         free = {i: halves_mods.NAME for i, c in enumerate(s, 1) if c == "f"}
         good = {i: word for i, c in enumerate(s, 1) if c == "t"}
+        if en in ofa_source.R.TEACH:       # "...; teaches %s %s.": each n slot an ability (Rares.lua, the Spell route)
+            good.update({i: ABILITY for i, c in enumerate(s, 1) if c == "n"})
         tps.append(halves_mods.tpl(key, en, free, good, sorts=s))
     return tps, why
 
@@ -59,6 +72,7 @@ def run_checks():
     ns = c.H.ns.UADD_OneForAll
     sorts = {txt(k): txt(v) for k, v in ns.SORT.items() if isinstance(v, (str, bytes))}
     tps, why = templates(sorts, {txt(k) for k in ns.OFA.keys()})
+    c.lua.execute(spell_stub(tps))
     halves_mods.ofa(check, ns.Words, tps, "" if tps else halves_mods.SKIP)
     return checks, {"templates": len(tps), "source": why if not tps else ""}
 
