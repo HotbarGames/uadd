@@ -40,6 +40,12 @@ BANNED = {
     r"каліграф": ("накреслення (prof.inscription)", "not UALL Forever's word for Inscription"),
     r"ювелірн\w* справ": ("ювелірство (prof.jewelcrafting)", "not UALL Forever's word for Jewelcrafting"),
     r"навич\w* зброї": ("володіння зброєю (weapon.skill)", "not UALL Forever's word for Weapon Skills"),
+    # Reputation standings: ClassicUA's words win (2026-11-29, glossary rep.*). «Шанований» stays allowed:
+    # it is ClassicUA's Revered (it was our Honored before), so check its meaning by hand.
+    r"\bповажан(?:ий|а)\b": ("Шанований / Шанована (rep.revered)", "UALL Forever's Revered; ClassicUA's word wins"),
+    r"\bзвеличен(?:ий|а)\b": ("Возвеличений / Возвеличена (rep.exalted)", "UALL Forever's Exalted; ClassicUA's word wins"),
+    r"\bнеприязн(?:ий|а)\b": ("Недружній / Недружня (rep.unfriendly)", "UALL Forever's Unfriendly; ClassicUA's word wins"),
+    r"\bзненавиджен(?:ий|а)\b": ("Ненависний / Ненависна (rep.hated)", "UALL Forever's Hated; ClassicUA's word wins"),
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {

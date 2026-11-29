@@ -13,12 +13,12 @@ local NPC, ZONE, QUEST, RECIPE = { "Npc" }, { "Zone" }, { "Text" }, { "Item", "S
 local FACTION = { "Text" }                     -- (UADD.UALL has no faction route: the UI-text one, or English)
 -- an NPC's rank in a drop line: UALL Forever's words (NpcHooks.lua RANK; ClassicUA's ELITE is the same)
 local RANK = { elite = "елітний", rare = "рідкісний", ["rare elite"] = "рідкісний елітний", boss = "бос" }
--- a reputation standing (the game's FACTION_STANDING_LABEL1-8): UALL Forever's words (Factions.lua), he / she
+-- a reputation standing (the game's FACTION_STANDING_LABEL1-8): ClassicUA's words (glossary rep.*), he / she
 local STANDING = {
-    Hated = { "Зненавиджений", "Зненавиджена" }, Hostile = { "Ворожий", "Ворожа" },
-    Unfriendly = { "Неприязний", "Неприязна" }, Neutral = { "Нейтральний", "Нейтральна" },
-    Friendly = { "Дружній", "Дружня" }, Honored = { "Шанований", "Шанована" },
-    Revered = { "Поважаний", "Поважана" }, Exalted = { "Звеличений", "Звеличена" },
+    Hated = { "Ненависний", "Ненависна" }, Hostile = { "Ворожий", "Ворожа" },
+    Unfriendly = { "Недружній", "Недружня" }, Neutral = { "Нейтральний", "Нейтральна" },
+    Friendly = { "Дружній", "Дружня" }, Honored = { "Почесний", "Почесна" },
+    Revered = { "Шанований", "Шанована" }, Exalted = { "Возвеличений", "Возвеличена" },
 }
 local COLOUR = "|c%x%x%x%x%x%x%x%x"
 local TAG = { [" (A)"] = " (А)", [" (H)"] = " (О)" }        -- the vendor's side: Alliance, Horde

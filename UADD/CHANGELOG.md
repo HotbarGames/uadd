@@ -26,6 +26,7 @@
 - Клавіша оригіналу тепер лише міняє текст, а шрифт лишає наш: менше роботи і жодних квадратиків. Вимкнеш переклад — кожен аддон отримає свій шрифт назад.
 - Dungeon Journal: вікно вибору режиму і меню значка PvP слухаються клавіші оригіналу, а рядки з рангом і ціною в честі не розпадаються навпіл.
 - RareScanner: підказки над значками на карті знову без помилки, і українською.
+- Репутація в Mastercraft, Attune і OneForAll тепер тими самими словами, що й у ClassicUA: Почесний, Шанований, Возвеличений.
 
 ---
 
@@ -53,6 +54,7 @@ Fixed:
 - The original-text key now swaps only the words and keeps our font: less work, no boxes. Turn the translation off and each addon gets its own font back.
 - Dungeon Journal: the mode chooser and the PvP icon's menu listen to the original-text key, and the rank and Honor cost lines no longer split in half.
 - RareScanner: the tooltips on its map icons show again with no error, in Ukrainian.
+- Reputation in Mastercraft, Attune and OneForAll now uses the same words as ClassicUA.
 
 ## 1.3.0
 

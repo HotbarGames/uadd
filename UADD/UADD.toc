@@ -20,6 +20,7 @@ Original.lua
 Glossary.lua
 glossary/ui.lua
 glossary/game.lua
+glossary/addons.lua
 glossary/quests.lua
 glossary/professions.lua
 glossary/world.lua

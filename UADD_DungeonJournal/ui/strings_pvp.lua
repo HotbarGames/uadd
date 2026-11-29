@@ -1,9 +1,10 @@
 -- UADD: Ukrainian for the rest of the PvP page and one dungeon note of ForeverDungeonJournal 2.1.7
 -- (Systems/PvP*.lua) and one Razorfen Downs note. Same rules as ui/strings.lua; tools/test_dj_strings.py checks it.
 -- The other 2.1.7 texts are in ui/strings_systems.lua. Merged into ns.uiStrings.
--- Left English on purpose (no Ukrainian word in ClassicUA or UALL Forever): PVP_PREMIER, PVP_HONOR_META,
--- PVP_LEGACY, PVP_LEGACY_TEXT, PVP_FIELD_TEXT. RFD_KILL_MALCIN too: the whole line is an NPC's name, which
--- neither has, and we write no game name (docs/LESSONS.md lesson 9).
+-- Left English on purpose: PVP_LEGACY_TEXT (its %s is a quest title that comes in English, so the line
+-- would be half English), RFD_KILL_MALCIN (the whole line is an NPC's name; it needs an NPC route, not a
+-- written name, docs/LESSONS.md lesson 9).
+-- "Premier" is UALL Forever's «Добірні» (its Premier items); «Очки спадщини» is ours (2026-11-29, glossary).
 -- Not here: keys the journal never shows in our language (PVP_STANDING_NOW, PVP_ARENA_TEXT, PVP_Q_INSIGNIA).
 -- Names that stand in plain text come from ClassicUA (UALL Forever where it has no word).
 local _, ns = ...
@@ -15,7 +16,11 @@ local S = {
     PVP_NONE_YET = "Для вашого рівня ще немає поля бою: перше відкривається на 10 рівні.\nУвімкніть у налаштуваннях «Показувати всі поля бою», щоб побачити всі.",
     PVP_HONOR_TITLE = "Честь і ранги",
     PVP_CHOOSE_ONE = "Оберіть одну нагороду за завдання 58 рівня",
-    PVP_FROM_QUEST = "За завдання зі статусом «Звеличений»",
+    PVP_FROM_QUEST = "За завдання зі статусом «Возвеличений»",
+    PVP_HONOR_META = "Добірне спорядження і нагороди за ранги",
+    PVP_PREMIER = "Добірне спорядження",
+    PVP_LEGACY = "Очки спадщини",
+    PVP_FIELD_TEXT = "Віззік Пилошип в Пристроблях, рівень 60. Перші три тижні дають по 300 Честі й 500 очок рангу; тижні 4, 7 і 10 ще й по 1 очку спадщини. Пропущені тижні лишаються відкритими, щоб надолужити.",
     PVP_HONOR = "Честь",
     PVP_COST = "%s Честі + %d %s",
     PVP_COST_HONOR = "%s Честі",
