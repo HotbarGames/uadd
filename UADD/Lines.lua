@@ -4,7 +4,8 @@
 -- U.TipLines(o) -> { Install, Restore, Count }. o.tips: the game's tooltips (by name) the addon adds
 -- lines to; o.own: the addon's own tooltip frames (by name), where every line is the addon's; o.from: a
 -- pattern its files match in debugstack ("AddOns[/\\]WhatsTraining[/\\]"); o.words (U.NewWords);
--- o.wanted(): our words now?; o.missed: the U.Missed key.
+-- o.wanted(): our words now?; o.missed: the U.Missed key; o.memo: the module's words table when
+-- o.words.Maybe(s) depends only on s and those words: its answers are kept (U.MemoMaybe, UADD/Memo.lua).
 --   * Post-hooks on AddLine, AddDoubleLine and SetText. A line changes only when we have Ukrainian for
 --     it and (on the game's tooltips) the call came from the addon's code: the stack is looked at only
 --     then, so a line of the game or another addon that reads the same stays as it is.
@@ -63,6 +64,8 @@ function U.TipLines(o)
     -- Words with no Maybe: no line of the game's tooltips is tried (the worst is an English line; never
     -- every line of the game sent to Translate). The addon's own tooltips are tried as they are.
     local Maybe = W.Maybe or function() return false end
+    if o.memo then Maybe, T.Memo = U.MemoMaybe(o.memo, Maybe) end     -- kept by text (lesson 53)
+    local source = U.SourceMemo()
     local function Redo(tip, left, right)
         if not o.wanted() then return end
         left, right = U.Plain(left), U.Plain(right)     -- nil for a secret text: left as it is
@@ -74,7 +77,12 @@ function U.TipLines(o)
         local l = tryL and W.Translate(left) or nil
         local r = tryR and W.Translate(right) or nil
         if not l and not r then
-            if missed and (mine or From(o.from)) then U.Missed(o.missed, left) end
+            if missed then
+                -- the stack's answer for this text, kept (U.SourceMemo): no debugstack per line on each refill
+                local from = mine or source.Get(left)
+                if from == nil then from = From(o.from) source.Put(left, from) end
+                if from then U.Missed(o.missed, left) end
+            end
             return
         end
         if not mine and not From(o.from) then return end

@@ -124,9 +124,11 @@ local ix = HARNESS.ns.UADD_Mastercraft.Words.Index()
 HARNESS.pickExact = rawget(ix, "Exact")
 local real = ix.Exact
 ix.Exact = function(self, s, ...) if s == "%s" then return "%s" end return real(self, s, ...) end
+HARNESS.ns.UADD_Mastercraft.Words.Forget()
 """ % (PICK, lua_str("Мітка-тест")))
     alone = txt(M.tip(lua_str(PICK))[0] or "")
-    c.lua.execute("HARNESS.ns.UADD_Mastercraft.Words.Index().Exact = HARNESS.pickExact")
+    c.lua.execute("HARNESS.ns.UADD_Mastercraft.Words.Index().Exact = HARNESS.pickExact "
+                  "HARNESS.ns.UADD_Mastercraft.Words.Forget()")
     check("missed: tooltip: the pickpocket label alone goes to the words", alone == "Мітка-тест", alone)
 
 
@@ -165,7 +167,6 @@ def steps(check, F, src, cut=None):
         return txt(C.fill(lua_str(KEYS[k]), *map(lua_str, vals)))
 
     n = [0]
-
     def put(text):
         n[0] += 1
         C.text(lua_str("mi%d" % n[0]))

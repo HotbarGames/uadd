@@ -118,6 +118,26 @@ local function Maybe(s, d)
 end
 T.Maybe = function(s) return Maybe(s, 0) end
 
+-- Maybe's answer kept by the line's text (lesson 53): a bag tooltip is filled again about 5 times a second
+-- while hovered, and a full match on every line of four tooltips cost ~3 ms each time. Maybe depends only on
+-- the text and our index: a new W.Index() or W.Forget empties it; bounded (U.TextMemo). A secret text never
+-- gets here (U.Plain in Redo); a text U.TextMemo will not keep is matched each time, as before.
+local memo, memoIx = U.TextMemo(), nil
+local function Could(s)
+    local ix = W.Index()
+    if ix ~= memoIx then memo.Wipe() memoIx = ix end
+    local v = memo.Get(s)
+    if v ~= nil then return v end
+    return memo.Put(s, Maybe(s, 0) and true or false)
+end
+do
+    local forget = W.Forget
+    W.Forget = function(...) memo.Wipe() return forget(...) end
+end
+T.Memo = memo                                           -- for the checks
+-- The stack's answer for a missed text, kept while /uadd missed is on (U.SourceMemo, lesson 53).
+local source = U.SourceMemo()
+
 -- A game name through one UADD.UALL route (lesson 20; ClassicUA first, lesson 25: no [ ( | or edge spaces
 -- asked): the Ukrainian, or nil and whether the source said "not now".
 local function Ask(en, route)
@@ -168,19 +188,26 @@ local function Redo(tip, left, right)
                 Back(tip, rf, sr, right)
                 if not ok then error(both, 0) end     -- counted by U.SafeCall, as before
             end
-        elseif not sl and not sr and missed and FromMastercraft() then
-            U.Missed("mastercraft", left)       -- not on a "wait": it may be ours on the next fill
+        elseif not sl and not sr and missed then
+            -- not on a "wait": it may be ours on the next fill
+            local from = source.Get(left)
+            if from == nil then from = FromMastercraft() source.Put(left, from) end
+            if from then U.Missed("mastercraft", left) end
         end
         return
     end
-    local maybeL, maybeR = left and Maybe(left, 0), right and Maybe(right, 0)
+    local maybeL, maybeR = left and Could(left), right and Could(right)
     if not missed and not maybeL and not maybeR then return end
     if Typed(tip) then return end     -- a trade post's player and words: as typed, and never a missed text
     local l = maybeL and W.Translate(left) or nil
     local r = maybeR and W.Translate(right) or nil
     if not l and not r then
-        -- the stack walk only while /uadd missed is on
-        if missed and FromMastercraft() then U.Missed("mastercraft", left) end
+        -- the stack walk only while /uadd missed is on, its answer kept by text (U.SourceMemo)
+        if missed then
+            local from = source.Get(left)
+            if from == nil then from = FromMastercraft() source.Put(left, from) end
+            if from then U.Missed("mastercraft", left) end
+        end
         return
     end
     if not FromMastercraft() then return end

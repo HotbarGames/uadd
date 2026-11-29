@@ -166,3 +166,29 @@ name, but the addon fills it from its own list of specs and scales.
 
 **Check.** `python3 tools/harness/flow_gq_specs.py` and `flow_pawn_scales.py`, with their mutants; the slot sort
 `p` in `tools/gq_rules.py`.
+
+## 53. A tooltip filled again and again cost a frame each time
+
+**What went wrong.** In the owner's game (2026-11-29) the FPS dropped while a ring in the bags was hovered. The
+game fills that tooltip and the two compare tooltips again about 5 times a second. Each tooltip hook asked its
+words for every line each time (Mastercraft's Maybe: a full Index:Match), and with `/uadd missed on` it also walked
+the stack (debugstack) for every English line. In the harness, seven modules cost 5.4 ms per fill (8.6 ms with
+missed on: 212 stack walks); the same lines, the same answers, every time.
+
+**Rule.**
+
+- A hook that runs on every fill of a game tooltip keeps an answer that depends only on the text and our words:
+  Mastercraft's Maybe (`Could` in its Tooltip.lua) and U.TipLines with `memo = <its words table>` (U.TextMemo).
+  Only for a Maybe that reads nothing else: one that looks at the tooltip's owner or line count (DCI, LootTriage)
+  gets no `memo`.
+- What is kept is bounded (2000 texts, then the whole table goes), never a text over 512 bytes, a non-string
+  or a secret text (U.Plain). The words table's Forget and a new W.Index() empty it.
+- With missed on, the stack's answer for a text is kept too (U.SourceMemo) and asked again every 64th time, so
+  a text another addon showed first still gets noted. A kept "ours" still calls U.Missed each time: `n` in the
+  saved data counts as before. The stack walk before a write of ours is never kept (the source decides).
+- A "wait" answer (a game name not ready yet) is still not kept (lesson 22).
+
+**Check.** `python3 -m unittest tools.test_tip_memo`: on the Mastercraft and OneForAll stand-ins, a fill the
+same as the last asks the words nothing and walks the stack no more with missed on than off; our line is
+Ukrainian on each fill; missed notes Mastercraft's line once per fill and never the game's; Forget empties; a
+secret text is never kept; the bound holds. Its mutants cut each kept answer out and must fail.

@@ -48,7 +48,7 @@ local function Chat()
     return chat
 end
 
-local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W,
+local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W, memo = W,
     wanted = function() return ns.WordsWanted() end, missed = KEY })
 
 function C.Install()

@@ -151,7 +151,7 @@ end
 -- Maybe: the cheap first test on every line of the game's tooltips (lesson 12): our words, or the
 -- coordinates line's shape. A line that fails it never reaches Translate.
 ns.Tips = U.TipLines({ tips = { "GameTooltip" }, own = { "TomTomTooltip" }, from = FROM, wanted = ns.WordsWanted,
-    missed = "tomtom", words = {
+    missed = "tomtom", memo = ns.Words, words = {
         Translate = function(s) return ns.Words.Translate(s) or Coords(s) or ns.TipPlace(s) end,
         Maybe = function(s) return ns.Words.Maybe(s) or (type(s) == "string" and s:find(COORDS) ~= nil) end } })
 ns.Chat = U.ChatLines({ prefix = PREFIX, words = ns.Words, wanted = ns.WordsWanted })

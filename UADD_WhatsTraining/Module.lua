@@ -47,7 +47,7 @@ ns.Tips = U.TipLines({
     own = { "WhatsTrainingForeverTooltip", "WhatsTrainingTrainerTooltip", "WhatsTrainingTooltip",
         "WhatsTrainingMenuTooltip", "WhatsTrainingCompareTooltip", "WhatsTrainingTomeSpellTooltip",
         "WhatsTrainingSayaadTomeTooltip" },
-    from = FROM, words = ns.Words, wanted = ns.WordsWanted, missed = "whatstraining",
+    from = FROM, words = ns.Words, memo = ns.Words, wanted = ns.WordsWanted, missed = "whatstraining",
 })
 ns.Chat = U.ChatLines({ from = FROM, words = ns.Words, wanted = ns.WordsWanted })
 

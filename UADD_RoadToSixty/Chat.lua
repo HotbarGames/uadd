@@ -46,7 +46,8 @@ local prints = U.PrintHook({ line = Line })
 
 -- ── Tooltips ─────────────────────────────────────────────────────────────────────────────────
 
-local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W, wanted = function() return ns.WordsWanted() end, missed = KEY })
+local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W, memo = W,
+    wanted = function() return ns.WordsWanted() end, missed = KEY })
 
 -- ── Popups ───────────────────────────────────────────────────────────────────────────────────
 

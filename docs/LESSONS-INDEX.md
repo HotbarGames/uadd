@@ -1,7 +1,7 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49-52 in `LESSONS6.md`.
+`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49-53 in `LESSONS6.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
@@ -26,17 +26,18 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 51 A Mark our file lacks (· • ×) on a line in our font: U.Glue swaps it where drawn, exact text back on off; ours joins with « — ». boxes.lua checks font_chars.py.
 
 ## Hooks and game-wide state
-- 12* A Hook on all chat, tooltips or frames: leave first by the cheapest test, before Translate or debugstack. Each-frame hook: each frame keeps its last English, Ukrainian.
+- 12* A Hook on all chat, tooltips or frames: leave first by the cheapest test, before Translate or debugstack. Each-frame hook: keep each frame's last English, Ukrainian.
+- 53 P Refilled tooltip: keep answers by text (U.TextMemo).
 - 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: module off); fonts, keyboard, chat, tooltips, walks only by core helpers. Hook that gives English back or works after off-for-errors: pcall + U.ReportError + U.Fault + ns.On(), not Safe.
 - 21 A New module: a recipe in chaos_mods.py in its commit; it survives odd values, off/on x100, combat, its own errors. Never call geterrorhandler().
 - 22+ A No pattern with two `.-`/`.*` over a line: find(s, mark, 1, true). A path that may answer "wait" is cheap uncached. Time limits by clock.py.
-- 23*+ P Going off: put English back only while the text is still ours, never over what the addon wrote since. Text drawn once keeps its key: two keys may share a Ukrainian.
+- 23*+ P Going off: put English back only while the text is still ours. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P The addon's SetText may draw, then throw: read back, U.Fault each error, write English to the font string if its setter fails.
 - 28* P Another Ukrainian addon hooks the same text: on hold show the addon's last English, whole, in their call. UADD off: leave their line.
 - 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain before a string op; U.GameMade: leave. No scan in combat. Gate by line hash. Wraps off in instances.
 - 36 P Redraw, walk, popup work: never in combat; core Tell or U.AfterCombat, once, with the last state.
-- 37+ P Code that installs and undoes: install only while ns.On(). Test that after off the addon's own function is back (the same).
+- 37+ P Code that installs and undoes: install only while ns.On(). Test that after off the addon's own function is back.
 - 39+ P A guard against boxes or dead keys is in always, on or off; its error gives the addon's own output. Beware code taking a Cyrillic name's first byte.
 - 48+ P Hidden pages fill the 4000-frame walk: skip, walk on OnShow.
 - 49 P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
@@ -56,7 +57,7 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 52 P Slot holding a name of the addon's own set (spec, scale): not free; sources' word, else whole English.
 
 ## Words and game names
-- 3 N Read UALL Forever's Settings.lua (addons.*) and *Hooks.lua first and at each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note the version.
+- 3 N Read UALLF's Settings.lua (addons.*) and *Hooks.lua first and at each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note the version.
 - 4 A Word decided against: BANNED in test_banned_words.py, right word in the glossary, same commit.
 - 8 P The owner picks a word: same turn glossary (owner, date), a GLOSSARY.md row if needed, ban the old one.
 - 9*+ P Never write a game name (item, spell, NPC, zone, quest, event) or leave it Latin: ClassicUA's, then UALLF's, else say it without or whole English. game_names_src.py checks 7 modules: add yours or read each capital. Route word in another sense: NO_WORD.
