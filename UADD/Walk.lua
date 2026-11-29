@@ -33,6 +33,7 @@ function U.Walk(spec)
     local W = {}
     local key, On = spec.key, spec.On
     local Wanted = spec.Wanted or function() return On() and not U.originalShown end
+    local GL = U.Glue or { Real = function(_, t) return t end, Busy = function() end, Watch = function() end }   -- Glue.lua
     local DEPTH, MAX = spec.depth or 12, spec.maxFrames or 4000
     local weak = { __mode = "k" }
     local rec = setmetatable({}, weak)       -- FontString -> { en, uk } while it shows ours
@@ -65,6 +66,7 @@ function U.Walk(spec)
         if not (ok and on and Cyr(fs)) then return false end
         fonted[fs] = true
         U.BoxWatch(fs, English)
+        GL.Watch(fs, key)   -- the addon's glue our file lacks (" · "), held or off too: swapped (U.Glue, lesson 51)
         return true
     end
     -- Our font on fs, read back; true when it can draw Cyrillic now (and in every state of its button).
@@ -102,7 +104,7 @@ function U.Walk(spec)
     local function Text(fs)
         local ok, t = pcall(fs.GetText, fs)
         if not ok then return nil, false end
-        return U.Plain(t), true
+        return GL.Real(fs, U.Plain(t)), true   -- the addon's text, not our glue swap of it
     end
     -- SetText through pcall; what shows counts, not whether it threw (lesson 26).
     local function Put(fs, t)
@@ -164,7 +166,7 @@ function U.Walk(spec)
     end
 
     local OnSet = Guard(function(fs)
-        if busy or (not rec[fs] and not fonted[fs] and not Wanted()) then return end
+        if busy or GL.Busy() or (not rec[fs] and not fonted[fs] and not Wanted()) then return end
         Apply(fs)
     end)
     -- The addon set a font again while ours shows: that font is its own now; ours goes on over it.
@@ -224,10 +226,7 @@ function U.Walk(spec)
 
     -- Off walks only the texts it already knows: it never hooks anything new.
     local function WalkAll()
-        if not On() then
-            for fs in pairs(hooked) do Apply(fs) end
-            return
-        end
+        if not On() then for fs in pairs(hooked) do Apply(fs) end return end
         local seen = { n = 0 }
         for _, f in ipairs(F.Roots(spec)) do
             if not Forbidden(f) then

@@ -1,10 +1,14 @@
 -- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.2. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
--- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text.
+-- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
+-- p a spec label (ours only in a whole block of spec lines: Specs.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["L.7735f852"] = "Показувати, коли GearQuest не оцінює цей предмет"
+T["L.df1dc3d1"] = "Зніміть позначку, щоб сховати рядок про те, що GearQuest не оцінює цей предмет для вашого класу."
+T["L.6132a3e7"] = "Смуга оцінки GearQuest"
 T["L.5ba59306"] = "Показує смугу оцінки в заголовку журналу. Якщо вимкнено, повертається рядок перегляду покращень."
 T["L.b4a8ecb7"] = "Сховати повідомлення в чаті"
 T["L.9f1ba971"] = "Прибирає рядки GearQuest у чаті, зокрема вітання при вході, сповіщення про отримання та відповіді на /gq. Повідомлення про нову версію все одно з'являється. Журнал лишається."
@@ -120,6 +124,10 @@ T["L.f18d8a55"] = "\n%sРекомендовано взяти це завданн
 S["L.f18d8a55"] = "vv"
 T["L.9203cb1a"] = "\nДжерело: "
 T["L.f6a23bbc"] = "Виконано: "
+T["L.42f9996b"] = "%s: не входить у рейтинг для вашого рівня"
+S["L.42f9996b"] = "p"
+T["L.796e4b7d"] = "%s: ранг #%d для вашого рівня"
+S["L.796e4b7d"] = "pv"
 T["L.d564d1cb"] = "Це найкращий варіант для вас у слоті: %s."
 S["L.d564d1cb"] = "t"
 T["L.005979a1"] = "-й"

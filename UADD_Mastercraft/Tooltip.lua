@@ -106,6 +106,12 @@ local function Maybe(s, d)
     end
     local text = s:match("^(.-%S) |c%x%x%x%x%x%x%x%x%d+|r$")
     if text and Maybe(text, d + 1) then return true end
+    -- parts glued with two spaces (Glue.lua Chip: the Codex's blueprint line in a recipe's tooltip): one may be ours
+    if #s <= 400 and s:find("  ", 1, true) and not s:find("   ", 1, true) then
+        for part in (s .. "  "):gmatch("(.-)  ") do
+            if part ~= "" and part ~= s and Maybe(part, d + 1) then return true end
+        end
+    end
     if ns.Rows.Could(s) then return true end
     local words = P.Quoted(s)
     return words ~= nil and Maybe(words, d + 1)

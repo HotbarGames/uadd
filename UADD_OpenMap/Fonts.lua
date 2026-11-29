@@ -75,6 +75,7 @@ Fix = function(fs, byOpenMap)
         hooksecurefunc(fs, "SetFont", OnFont)
         hooksecurefunc(fs, "SetFontObject", OnFont)
     end
+    UADD.Glue.Watch(fs, "openmap")   -- OpenMap's " · ", which our file lacks, held or off too: swapped (U.Glue)
 end
 F.Fix = Fix
 

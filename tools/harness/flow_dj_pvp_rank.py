@@ -175,8 +175,9 @@ def battleground(s, P):
     ok = page_en(a) and page_uk(b, "Тестова ліга") and page_en(c) and page_uk(d, "Тестова ліга") and not errs
     yield 23, "the page held, released, off, on: English, ours, English, ours; no Lua errors", ok, \
         (a, b, c, d, errs[:3])
-    shown, bar, counted = (list(P.readThrows()) + [None] * 3)[:3]
     s.new_errors()
-    ok = bool(shown) and txt(bar or "") and not cyr(txt(bar or "")) and int(counted or 0) > 0
+    shown, bar, counted = (list(P.readThrows()) + [None] * 3)[:3]
+    errs = s.new_errors()     # the guard's error is counted, never a Lua error at the journal's SetText
+    ok = bool(shown) and txt(bar or "") and not cyr(txt(bar or "")) and int(counted or 0) > 0 and not errs
     yield 24, "a reader throws: that text English, the error counted, the page drawn", ok, \
-        (shown, txt(bar or ""), counted)
+        (shown, txt(bar or ""), counted, errs[:2])

@@ -55,10 +55,14 @@ R.gather = function()
     for k, line in pairs(english) do
         Res(out, "page: one name unknown, whole English: " .. k, fs[k]:GetText() == line, fs[k]:GetText())
     end
-    -- held: the English, still in our font; released: ours
+    -- held: the English, still in our font, its "  ·  " (our file has no such glyph) swapped to "  —  " (UADD/Glue.lua),
+    -- U.Glue keeping its exact English; no glyph our file lacks (H.boxGlyph); released: ours
     M.key(true)
     for k, line in pairs(ours) do
-        Res(out, "held: the English in our font: " .. k, fs[k]:GetText() == line and CyrFont(fs[k]), fs[k]:GetText())
+        local t, want = fs[k]:GetText(), UADD.Glue.Swap(line)
+        local en = want ~= line and UADD.Glue.Swapped(fs[k]) == line or want == line
+        Res(out, "held: the English in our font, no glyph it lacks: " .. k, t == want and en and CyrFont(fs[k])
+            and not H.boxGlyph(fs[k]), tostring(t) .. " | " .. tostring(H.boxGlyph(fs[k])))
     end
     M.key(false)
     for k in pairs(ours) do Res(out, "released: ours again: " .. k, Whole(fs[k]:GetText()), fs[k]:GetText()) end

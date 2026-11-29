@@ -225,7 +225,7 @@ W.Whole = Whole
 -- `fresh`: OpenMap has just set its text (the SetText hook), so the key it read from L is known.
 function W.Apply(fs, fresh)
     stale[fs] = nil
-    local now = UADD.Plain(fs:GetText())   -- nil for a secret text (combat): nothing of it is kept
+    local now = U.Glue.Real(fs, UADD.Plain(fs:GetText()))   -- nil when secret (combat); OpenMap's, not our swap
     if mine[fs] == nil or now ~= mine[fs] then   -- OpenMap's own text (new, or set again)
         local en = not fresh and Kept(fs, now) or W.English(now)   -- from L: already our words
         orig[fs], mine[fs] = en or now, en and now or nil
@@ -243,7 +243,7 @@ function W.Apply(fs, fresh)
 end
 
 local function OnText(fs)
-    if guard or type(fs) ~= "table" then return end
+    if guard or type(fs) ~= "table" or U.Glue.Busy() then return end   -- our glue swap (U.Glue): not OpenMap's
     mine[fs] = nil
     if ns.On() and not ns.Screen.WaitCombat() then   -- else after combat, a look puts our words in
         U.SafeCall(W.Apply, fs, true)

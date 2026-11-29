@@ -1,6 +1,6 @@
 # Changelog: 1.0.1 to 1.2.0
 
-Older notes. 1.0.0 is in docs/CHANGELOG-1.0.0.md; newer releases are in UADD/CHANGELOG.md.
+Older notes. 1.0.0 is in docs/CHANGELOG-1.0.0.md; 1.2.1 and 1.2.2 in docs/CHANGELOG-1.2.md; newer releases are in UADD/CHANGELOG.md.
 
 ## 1.2.0
 

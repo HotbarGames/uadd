@@ -71,6 +71,7 @@ Fix = function(fs, byAddon)
         hooksecurefunc(fs, "SetFont", OnFont)
         if fs.SetFontObject then hooksecurefunc(fs, "SetFontObject", OnFont) end
     end
+    UADD.Glue.Watch(fs, "fxpb")     -- a bullet our file lacks, held English too: swapped while ours draws (U.Glue)
 end
 F.Fix = Fix
 

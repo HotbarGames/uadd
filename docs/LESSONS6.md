@@ -123,3 +123,46 @@ one also from other code, held and off. Mutants `tametip`, `teach`, `beastname`,
 `beastgate`, `beastset`, `npccase`, `wherebeast`, `short`, `famword`, `tamefit`. `tools/test_ofa_text.py`:
 `test_teach_key` and `RareRowWidth`: every real rare row in PIL's Cyrillic Friz Quadrata at 12 is at most 280
 (the owner saw a wrap near 286); with the old words 4 rows are over 300.
+
+## 51. A joining mark our font file lacks drew a box
+
+**What went wrong.** In the owner's game (2026-11-29) Dungeon Journal's PvP page showed boxes between the levels of
+an Arathi Basin reward: the journal joins them with a middle dot (·), and UADD's file FRIZQT___CYR.TTF has no such
+letter. A new glyph rule in the harness then found more of the same kind: a · in OpenMap's pin tooltip and editor
+titles, a • on ForeverXP Bar's tooltip, a · in OneForAll's quest, profession and Favor lines. It also found Dungeon
+Journal's language menu (한국어, 简体中文, Français) and the journal's saved German drawn in our file while the key
+was held. Our checks looked only at Cyrillic and Latin letters, so a mark between them passed.
+
+**Rule.**
+
+- An addon may join a line's parts with a mark (· • ×) its own font has and ours lacks. While our file draws
+  that text (our Ukrainian, or the English while the key is held), swap the mark through the core helper
+  U.Glue (`UADD/Glue.lua`; Dungeon Journal, OpenMap, ForeverXP Bar and core Walk use it). When the addon's font
+  goes back, give back its exact text.
+- Our own Ukrainian joins with « — » or a comma, never with such a mark.
+- Never put into our file a text it cannot draw (Korean, Chinese, accented letters). Held: show the English,
+  not the addon's saved other language.
+- A · in a player's own note is swapped too while our file draws it: no box beats lesson 13 here.
+
+**Check.** `tools/harness/boxes.lua` fails on any character outside `tools/font_chars.py` in a text UADD drew in
+our file (`tools/harness/boxes_by.lua` skips texts another addon put our file on); `tools/test_boxes_by.py`.
+Flows: `flow_dj_pvp_dots`, `flow_openmap_dots` (from `flow_dj_module.py`), `flow_ofa` step 12 and its gather
+step 15, the ForeverXP Bar glue proof, each with mutants that fail without the swap. WhatTheWhisper's export
+title (drawn in its own font, which has the dot): ours joins with « — »; `flow_wtw_lines.py` step titlefont reads
+the font back (mutants lnjoin, lnfont).
+
+## 52. A slot the addon fills with a name it made itself mixed the languages
+
+**What went wrong.** In the owner's game (2026-11-29) Pawn and GearQuest Forever showed tooltip lines with our
+Ukrainian around an English spec name («... (Fury): ...»). The slot was marked free, as if it held a player's
+name, but the addon fills it from its own list of specs and scales.
+
+**Rule.**
+
+- A slot the addon fills with a name from its own set (a spec, a built-in scale) is not free: tell it by source.
+- Ask the sources (UADD.UALL.Text) for each name of the set. A name with no source word keeps the whole line
+  English. A source word in another sense (Frost as the spell «Іній») goes in NO_WORD.
+- A scale the player named stays as typed (lesson 13).
+
+**Check.** `python3 tools/harness/flow_gq_specs.py` and `flow_pawn_scales.py`, with their mutants; the slot sort
+`p` in `tools/gq_rules.py`.

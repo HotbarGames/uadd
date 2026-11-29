@@ -1,7 +1,8 @@
 """The symptom check for boxes (boxes.lua; docs/LESSONS2.md lesson 18, LESSONS3.md 32, LESSONS4.md 44), per segment.
 
 Each Client loads boxes.lua (from wow_fontfam.lua), which sends here every hit: a FontString shown and placed at a
-HARNESS.step with Cyrillic text in a font that has none (a box in the game). Built like tipfont.py: take() hands over
+HARNESS.step with Cyrillic text in a font that has none, or a text in UADD's Cyrillic file with a character that file
+lacks (drawable(), LESSONS6.md lesson 51): a box in the game. Built like tipfont.py: take() hands over
 what came in and starts again, merge() joins the parts of one segment that ran in other processes (pool.py), and
 segment() turns them into one check. A client loaded with a cut (a mutant) sets H.boxQuiet and reports nothing.
 A crash of the real client the harness acts out (H.Crash in wow_core.lua: a font object that inherits from itself,
@@ -16,6 +17,13 @@ MAX = 20
 
 def lua_source():
     with open(os.path.join(HERE, "boxes.lua"), encoding="latin-1") as f:
+        return f.read()
+
+
+def by_source():
+    """boxes_by.lua (who put UADD's file on a text), loaded right before boxes.lua; its own function, so a mutant's
+    swap of lua_source (flow_dj_pvp_dots.py) still swaps only boxes.lua."""
+    with open(os.path.join(HERE, "boxes_by.lua"), encoding="latin-1") as f:
         return f.read()
 
 
@@ -44,6 +52,16 @@ def file_cyr(path):
         except Exception:
             pass                                                 # no fontTools or no file: strict
     return _CYR[path]
+
+
+def drawable():
+    """The code points UADD's Cyrillic file draws, as "first-last ..." (tools/font_chars.py, the one list)."""
+    import sys
+    tools = os.path.dirname(HERE)
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from font_chars import RANGES
+    return " ".join(f"{a}-{b}" for a, b in RANGES)
 
 
 def report(name, path, sample):

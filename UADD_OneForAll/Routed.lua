@@ -191,9 +191,35 @@ local function Beasts(s)
     return tail and (table.concat(out, ", ") .. tail) or false
 end
 
+-- Its map pins (MapLandmarks.lua), the 2026-11-29 log. A transport's "To <zone>" (L["To %s"], the zone from its
+-- data or the map API): the Zone route only. A book's "Library Book" and "Library Book (<container>)": both
+-- objects of the game, through the Text route (ClassicUA's objects first); one unknown: the whole line English.
+local TO, BOOK = "To ", "Library Book"
+local function To(s)
+    if sub(s, 1, #TO) ~= TO or not find(s, "^To %u[%a' %-]*%a$") then return nil end
+    return Decide(s, #TO + 1, #s, J.Zone)
+end
+local function Book(s)
+    if sub(s, 1, #BOOK) ~= BOOK then return nil end
+    local box = s:match("^Library Book %((%u[%a' %-]*%a)%)$")
+    if s ~= BOOK and not box then return nil end
+    local uk, inner = J.Text(BOOK), box and J.Text(box)
+    if not uk or (box and not inner) then return false end
+    return box and (uk .. " (" .. inner .. ")") or uk
+end
+-- A flight master's node ("Camp Mojache, Feralas": its flight bar's tooltip, from the game's taxi names): a place
+-- and its zone, each through the Zone route; one unknown: nil (the line stays English).
+local NODE = "^%u[%a' %-]+, %u[%a' %-]+$"
+local function Node(s)
+    if #s > 80 or not find(s, NODE) then return nil end
+    local c = find(s, ", ", 1, true)
+    local a, b = J.Zone(sub(s, 1, c - 1)), J.Zone(sub(s, c + 2))
+    return a and b and (a .. ", " .. b) or nil
+end
+
 -- Ours, false (its template, a name no source knows: the whole line English), or nil (none of these lines).
 -- Tames.lua, loaded next, puts its Hunter Pets and trainer readers at the end of this list (W.ROUTED).
-local ROUTED = { Cast, Use, Sold, Level, Recipe, Cook, Beasts, Rank, Hint, Coins }
+local ROUTED = { Cast, Use, Sold, Level, Recipe, Cook, Beasts, Rank, Hint, Coins, To, Book, Node }
 W.ROUTED = ROUTED
 local TITLE = "  |cff9d9d9d<"                     -- its trainer tooltip's title mark (Tames.lua Trainer, W.Headed)
 W.TITLE = TITLE
@@ -213,7 +239,9 @@ local HEADS = { "Drops from: ", "Target: ", "On your wishlist: ", "Killed after 
     -- 6.3.0 UI/GatherUI.lua tooltips: an item's skill and what to keep, a trainer's ranks ("Expert (up to 225)")
     "Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",
     -- its trainer tooltip (UI/Professions.lua) and its window's resize grip (UI/MainFrame.lua): the 2026-11-28 log
-    "About ", "Current size: " }
+    "About ", "Current size: ",
+    -- the 2026-11-29 log: its map pins (MapLandmarks.lua) and a dungeon's quest counts (UI/Dungeons.lua)
+    TO, BOOK, "Completed: ", "Available: " }
 for i = 1, #RECIPE do HEADS[#HEADS + 1] = RECIPE[i] end
 
 -- "Level <n> <class>": only with a class the glossary knows (the game's "Level 12 Beast" lines are not asked).
@@ -234,5 +262,7 @@ function W.Headed(s)
     if z == ")" then return find(s, " %(%d+%.%d, %d+%.%d%)$") ~= nil end
     if z == "r" and sub(s, -3) == ">|r" and find(s, TITLE, 1, true) then return true end
     if sub(s, -8) == " trainer" then return true end
+    -- "3 quests completed of 3 currently ...", a flight master's node ("Camp Mojache, Feralas")
+    if find(s, "^%d+ quests completed of %d") or find(s, NODE) then return true end
     return LevelHead(s)
 end

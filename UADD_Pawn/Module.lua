@@ -7,6 +7,8 @@
 -- Forever lacks stays English, and so does each line built from it.
 --   * Never ours: its tooltip parsing, number separators, spec names and debug lines (Pawn reads or compares
 --     them), and words Pawn saves into the player's data (lesson 14): those show ours only on screen.
+--   * A tooltip line's scale name (Scales.lua): the player's as typed, Pawn's own by the sources' word, else
+--     the whole line English.
 --   * Off, and while the hold key is held (UADD/Original.lua): the English goes back everywhere it went in,
 --     also into the labels Pawn set once (lesson 15).
 -- On a client that is not English the module does nothing.
@@ -58,12 +60,14 @@ local function Begin()
     U.SafeCall(ns.Swap.Install)
     U.SafeCall(ns.Game.Install)
     U.SafeCall(ns.Fonts.Install)
+    U.SafeCall(ns.Scales.Install)
     Apply(ns.WordsWanted())
 end
 
 local function End()
     Apply(false)
     U.SafeCall(ns.Fonts.Restore)
+    U.SafeCall(ns.Scales.Restore)
 end
 ns.Begin, ns.End = Begin, End
 

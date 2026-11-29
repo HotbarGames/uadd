@@ -68,6 +68,9 @@ end
 
 local function GetLanguage(...)
     if L.Active() then return L.LOCALE end
+    -- Held: English, never the journal's saved other language (German, Korean): held, the text stays in our font,
+    -- which has no accented, Korean or Chinese letters (docs/LESSONS6.md lesson 51).
+    if ns.held and L.Wants() then return "enUS" end
     return orig.GetLanguage(...)
 end
 

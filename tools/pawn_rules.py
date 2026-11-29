@@ -11,6 +11,9 @@ Letters, one per slot:
      realm name, a command word, a key
   n  a game name (an item, a gem): UALL Forever's Ukrainian, else English: the module keeps the line English
   t  another text of ours (a PawnLocal key Pawn fills in)
+  c  a scale's name with its colour and values (a tooltip line's first slot): UADD_Pawn/Scales.lua keeps a
+     player's scale name as typed and puts the sources' word for Pawn's own (its spec names), else the whole
+     line goes English (lesson 13: told apart by the scale it comes from, never by its words)
 A %d or %f is always v. A |cff%s slot is always v. A %s with no entry in SORTS has no sort: the build refuses
 its Ukrainian until one is added. Lua's string.format has no %2$s: the Ukrainian keeps the English order.
 """
@@ -71,11 +74,11 @@ SORTS = {
     "DeleteScaleConfirmation": "ff",    # a scale's name; the word the player must type (the game's own)
     "GemList2": "nn",                   # two gem names
     "StatNameText": "n",                # a stat name, mostly the game's own (PawnStats[1])
-    "TooltipBestAnnotation": "f", "TooltipBestAnnotationSimple": "f",  # the tooltip line: a scale name and
-    "TooltipSecondBestAnnotation": "f", "TooltipSecondBestAnnotationSimple": "f",  # its value
-    "TooltipBigUpgradeAnnotation": "fv",  # the tooltip line; "" (nothing)
-    "TooltipUpgradeAnnotation": "fvv", "TooltipUpgradeNeedsEnhancementsAnnotation": "fvv",
-    "TooltipDowngradeAnnotation": "fvv",
+    "TooltipBestAnnotation": "c", "TooltipBestAnnotationSimple": "c",  # the tooltip line: a scale name and
+    "TooltipSecondBestAnnotation": "c", "TooltipSecondBestAnnotationSimple": "c",  # its value (Scales.lua)
+    "TooltipBigUpgradeAnnotation": "cv",  # the tooltip line; "" (nothing)
+    "TooltipUpgradeAnnotation": "cvv", "TooltipUpgradeNeedsEnhancementsAnnotation": "cvv",
+    "TooltipDowngradeAnnotation": "cvv",
     "TooltipRelicUpgradeAnnotation": "vvv",  # ""; a number; ""
     "TooltipVersusLine": "fvn",         # the advisor's line; a quality colour; the item now worn
     "VisibleScalesHeader": "f",         # the player's name

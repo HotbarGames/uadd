@@ -8,7 +8,8 @@ OneForAll is GPL-3.0-or-later, so its English may be named here. Pools (OneForAl
   summary  Data/DungeonKeys.lua and Data/RaidAttunements.lua summaries
   enchant  Data/Enchants.lua src (where an enchant comes from)
   code     literals its code shows through a text call (SetText, AddLine, labels, ...) and not through L
-Left out on purpose: quest notes and book notes (v1), game names in data (they come from UALL Forever and
+  book     Data.lua note= (where a Library Book lies: its map pin's tooltip); a note with a game name stays English
+Left out on purpose: quest notes (v1), game names in data (they come from UALL Forever and
 ClassicUA), GuildGames.lua and ProfessionGuild.lua literals (their wire and parsing; only L there), Locales/.
 Its news (lesson 43, tools/news_texts.py) stays English: every text of UI/WhatsNew.lua (the "Noteworthy changes"
 window and its screenshot window) that no other file of it uses, and the keys of an old "Noteworthy changes ..."
@@ -41,6 +42,7 @@ PROSE = [("pets", "Data/HunterPets.lua", {"desc=", "effect=", "why=", "note="}, 
          ("summary", "Data/DungeonKeys.lua", {"summary="}, False),
          ("summary", "Data/RaidAttunements.lua", {"summary="}, False),
          ("enchant", "Data/Enchants.lua", {"src="}, False)]
+BOOKS = "Data.lua"                               # FLT's Library Books: each book's note= (MapLandmarks.lua)
 GAME_NAMES = re.compile(r"^[^—]+ — [^—]+$")      # "<NPC> — <zone>" labels: game names (UALL Forever, ClassicUA)
 TILE = re.compile(r'\btile\(\s*\d+\s*,\s*L\["((?:[^"\\]|\\.)*)"\]')
 COLON_KEYS = ["Trade supplies vendors sell these (in every big city):"]
@@ -210,6 +212,14 @@ def source(addon):
         if r:
             rows.append(r)
     groups.append(("code literals", "code", rows))
+
+    rows = []                                  # the Library Books' notes (last, so older batches keep their numbers)
+    for p in sorted(addon.glob(BOOKS)):
+        for en, line, _, ctx in LL.literals(p):
+            r = ctx == "note=" and add(en, (p.relative_to(addon).as_posix(), line), R.POOL_NOTE["book"], "book")
+            if r:
+                rows.append(r)
+    groups.append(("book", "book", rows))
 
     sk = addon / "UI" / "SkillUpUI.lua"
     if sk.is_file():

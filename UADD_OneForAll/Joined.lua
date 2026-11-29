@@ -107,12 +107,20 @@ end
 local function Npc(p) return Ask(p, UADD.UALL and UADD.UALL.Npc) end
 local function Spell(p) return Ask(p, UADD.UALL and UADD.UALL.Spell) end
 
+local function Text(p) return Ask(p, UADD.UALL and UADD.UALL.Text) end
+
 -- A dungeon of its list, or one wing of one ("Scarlet Monastery: Armory", the 2026-11-28 log): the wing asked
--- whole through the Zone route, then the Text route (UALLF keeps it there), never split (lesson 9).
+-- whole through the Zone route, then the Text route (UALLF keeps it there), never split (lesson 9); also in the
+-- sources' own form, "Scarlet Monastery - Graveyard" (ClassicUA's zones, UALLF's UI words: the 2026-11-29 log).
+-- A place its list lacks, or one only UALLF's UI words name ("Krol'dok Stronghold"): Zone, then Text.
 local function Place(p)
     local uk = W.Dungeon(p)
-    if uk or not find(p, "^%u[%a' ]+: %u[%a' ]+$") then return uk end
-    return Zone(p) or Ask(p, UADD.UALL and UADD.UALL.Text)
+    if uk then return uk end
+    if find(p, "^%u[%a' ]+: %u[%a' ]+$") then
+        local dash = (p:gsub(": ", " - ", 1))
+        return Zone(p) or Zone(dash) or Text(p) or Text(dash)
+    end
+    return find(p, "^%u[%a' %-]+$") and (Zone(p) or Text(p)) or nil
 end
 
 -- "Boss (Dungeon), Boss (Dungeon) +3": every name known, else the whole line stays English.
@@ -245,6 +253,6 @@ end
 
 -- For Routed.lua (W.Routed, W.Headed), loaded after this file.
 W.Pieces = { Class = Class, Npc = Npc, Spell = Spell, Slot = Slot, TAG = TAG, Zone = Zone,
-    Text = function(p) return Ask(p, UADD.UALL and UADD.UALL.Text) end }   -- a UI word of the game ("Cat")
+    Text = Text }                                 -- Text: a UI word of the game ("Cat"), an object ("Library Book")
 
 function W.Joined(s) return Named(s) or Tag(s) or Slash(s) or Joined(s) or Age(s) or Spot(s) end

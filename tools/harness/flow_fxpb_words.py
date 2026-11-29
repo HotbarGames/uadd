@@ -15,6 +15,7 @@ DONE_EN, REST_EN = "|cffffbd47Completed: 15.3%|r", "|cFF66B2FFRested: 3.7%|r"
 DONE_UK, REST_UK = "|cffffbd47Виконано: 15.3%|r", "|cFF66B2FFВідпочинок: 3.7%|r"
 BOTH_EN = DONE_EN + " |cFFFFFFFF" + BULLET + "|r " + REST_EN
 BOTH_UK = DONE_UK + " |cFFFFFFFF—|r " + REST_UK
+BOTH_HELD = DONE_EN + " |cFFFFFFFF—|r " + REST_EN   # held, in our file: its bullet swapped (UADD/Glue.lua)
 CAMP_EN, CAMP_UK = "36m", "36хв"
 
 IN_TEMPLATE = (("4h 03m", "4 год 03 хв"), ("2d 5h", "2 д 5 год"), ("5m", "5 хв"), ("<1m", "<1 хв"),

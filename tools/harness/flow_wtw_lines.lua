@@ -52,6 +52,15 @@ function M.windows()
     if d and d:IsShown() then out.export = d.title:GetText() end
     return out
 end
+-- The export title's font read back (lesson 2): its file, is it UADD's Cyrillic file, the box check's glyph rule
+-- on it now (boxes.lua: false, or "glyph U+00B7"), and its text.
+function M.titleFont()
+    local d = _G.WhatTheWhisperCopyDialog
+    local fs = d and d:IsShown() and d.title
+    if not fs then return "", false, "no title", "" end
+    local path = fs:GetFont()
+    return path, UADD.IsCyrFont(path) and true or false, H.boxGlyph(fs) or false, fs:GetText()
+end
 function M.feedKey(field)
     local f = WhatTheWhisperStandInFeed
     return field == "export" and f.export or f.icon[field]

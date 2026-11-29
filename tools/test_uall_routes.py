@@ -53,6 +53,7 @@ SHOWS = {
                                                        # Hunter Pets: family names Text, abilities Spell (Pets.lua)
     "UADD_DeleteCheapestItem": {"Item"},               # item names and links in its chat lines (CodeText, Words.lua)
     "UADD_RareScanner": {"Npc"},                       # a rare's name line in its map pin tooltips (Names.lua)
+    "UADD_GearQuestForever": {"Text"},                 # spec labels in its item tooltips (Specs.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

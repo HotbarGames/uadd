@@ -16,11 +16,13 @@ kept), as the build would take it (tools/pawn_rules.py), goes to the module (flo
   * Game B: first opened while off, then on and off. Game C: first opened with the hold key held.
   * Game D: no Pawn (the module waits).
   * The game's stat names from UALL Forever: flow_pawn_names.py.
+  * A scale's name in its tooltip lines (Scales.lua): flow_pawn_scales.py (alone with --prove: its mutants).
 """
 import os
 import sys
 
 import flow_pawn_names
+import flow_pawn_scales
 import halves_mods
 from flow_pawn_game import cyr as _cyr, diff, errors as _errors, fonts, game as _game, installed, module_there
 from flow_pawn_game import snap, test_data, tip_lines
@@ -254,6 +256,7 @@ def run(check, facts):
     game_b(check, data, E, O)
     game_d(check)
     flow_pawn_names.run(check, data)
+    flow_pawn_scales.run(check, data)
 
 
 def run_checks():

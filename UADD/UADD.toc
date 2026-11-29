@@ -30,6 +30,7 @@ glossary/rares.lua
 glossary/gear.lua
 FontObject.lua
 Font.lua
+Glue.lua
 FontReadBack.lua
 ButtonFont.lua
 Probe.lua

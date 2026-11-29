@@ -177,6 +177,8 @@ def run(check, facts):
     facts["texts"] = len(E)
     halves_mods.gq(check, c)
     errors(c, check, "game A")
+    import flow_gq_specs
+    flow_gq_specs.run(check)                    # its spec lines: whole Ukrainian or whole English (Specs.lua)
     for langs in (None, "on", "off"):
         c, M = game(saved=UKUA, langs=langs)
         S.language(check, Run(c, M, E, ref), langs)

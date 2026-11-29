@@ -24,9 +24,8 @@ sys.path.insert(0, HERE)
 import luatok  # noqa: E402
 from test_ukrainian_letters import shipped_lua, tocs  # noqa: E402
 
-# № is in the Cyrillic code page (UALL Forever item names use it).
-PUNCTUATION = "’«»—…№"
-ALLOWED = re.compile("[\t\n\x20-\x7eЀ-џҐґ" + PUNCTUATION + "]*")
+# The one list (tools/font_chars.py): the box check at run time uses it too.
+from font_chars import ALLOWED, PUNCTUATION  # noqa: E402,F401
 # \ddd byte escapes (after an even number of backslashes): dropped before reading the strings.
 BYTE_ESCAPE = re.compile(r"(?<!\\)((?:\\\\)*)\\\d{1,3}")
 # A TOC line the game shows: "## Title: ...", "## Notes-ukUA: ...".

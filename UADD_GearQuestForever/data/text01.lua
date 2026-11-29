@@ -1,7 +1,8 @@
 -- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.2. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
--- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text.
+-- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
+-- p a spec label (ours only in a whole block of spec lines: Specs.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
@@ -127,6 +128,8 @@ T["L.ce3f6676"] = "Дальній бій"
 T["L.ff78196c"] = "|cffb0b0b0Вимкніть режим симуляції, щоб побачити оцінку GearQuest цього предмета|r"
 T["L.79f6a26b"] = "Ранг #%d для вашого рівня"
 S["L.79f6a26b"] = "v"
+T["L.d0ad0ec3"] = "%s (вибрана спеціалізація): %s"
+S["L.d0ad0ec3"] = "pt"
 T["L.b16d2659"] = "GearQuest не оцінює цей предмет для вашого класу."
 T["L.50d4d585"] = "Не входить у рейтинг для вашого класу."
 T["L.01971242"] = "ваша поточна спеціалізація"
@@ -274,6 +277,3 @@ T["L.eef726ed"] = "Оцінка GearQuest у підказках"
 T["L.1d9e831e"] = "Показує ранг, оцінку та порівняння з вдягненим спорядженням у підказках до спорядження."
 T["L.28e76b7a"] = "Ранги для інших спеціалізацій"
 T["L.4d7cf0bf"] = "Додає ранг, який предмету на вашому рівні дає кожна інша спеціалізація вашого класу, щоб спорядити дві спеціалізації одночасно. Якщо вимкнено, показує лише ту спеціалізацію, якою ви граєте або яку симулюєте."
-T["L.7735f852"] = "Показувати, коли GearQuest не оцінює цей предмет"
-T["L.df1dc3d1"] = "Зніміть позначку, щоб сховати рядок про те, що GearQuest не оцінює цей предмет для вашого класу."
-T["L.6132a3e7"] = "Смуга оцінки GearQuest"

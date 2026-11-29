@@ -11,6 +11,8 @@
 --     the player picked English (or its "English interface" switch); another language is left to GearQuest.
 --   * Words it built once at load: its spec names (GQ.Spec.CLASS_SPECS) are switched both ways (lesson 15), and its
 --     coloured source tag is rebuilt from the label (GQ.GetSourceTag reads a load-time copy).
+--   * A template with a spec label slot (sort "p") is ours only inside a whole block of spec lines (Specs.lua,
+--     through Lc.block); its spec labels stay its English everywhere else.
 --   * Each pair it hands out is learned (our text -> its English key), so Screen.lua can give the English back on
 --     the hold key and off, and ours again after.
 -- Any error leaves GearQuest's own answer. No English of GearQuest is stored here.
@@ -29,6 +31,8 @@ local back = {}              -- ours -> English key (learned from its lookups)
 local templates = {}         -- English key -> ours, for the keys with slots (learned)
 local nlearned, nasked = 0, 0
 local SLOT = "%%[-+#0]*%d*%.?%d*[sdif]"
+local pkeys = {}             -- English key -> ours, for a template with a spec label slot (sort "p"): Lc.Spec
+Lc.block = nil               -- Specs.lua's lookup while it builds a block of spec lines
 
 function Lc.Addon()
     if GQ then return GQ end
@@ -38,7 +42,8 @@ function Lc.Addon()
 end
 
 -- Our Ukrainian for one English key of its locale table, or nil. A key with no letters or of a kind we keep
--- English (STAY in the data) has none. Cached per key, hit or miss.
+-- English (STAY in the data) has none, nor one with a spec label slot (sort "p": ours only inside a whole block,
+-- Lc.Spec). Cached per key, hit or miss.
 local function Ours(key)
     local hit = cache[key]
     if hit ~= nil then return hit or nil end
@@ -47,6 +52,8 @@ local function Ours(key)
         local h = "L." .. U.Hash(key)
         ours = ns.AL[h]
         if type(ours) ~= "string" or ours == "" then ours = nil end
+        local s = ns.SORT and ns.SORT[h]
+        if ours and type(s) == "string" and s:find("p", 1, true) then pkeys[key], ours = ours, nil end
     end
     if ncache >= MAXCACHE then cache, ncache = {}, 0 end    -- text it draws without a lookup (lesson 21: bounded)
     cache[key], ncache = ours or false, ncache + 1
@@ -58,6 +65,18 @@ local function Ours(key)
     return ours
 end
 Lc.Ours = function(key) return type(key) == "string" and Ours(key) or nil end
+
+-- Ours for a template with a spec label slot (sort "p"), learned for Screen.lua; only Specs.lua's block asks it.
+function Lc.Spec(key)
+    if type(key) ~= "string" then return nil end
+    Ours(key)
+    local p = pkeys[key]
+    if p and not back[p] then
+        back[p], templates[key] = key, p
+        nlearned = nlearned + 1
+    end
+    return p
+end
 
 -- A whole English text drawn without its locale table (a page of its guide, a label), keyed X.<hash>.
 function Lc.Text(en)
@@ -156,7 +175,7 @@ local function WrapLookup(g)
         local v = own(t, key)
         if not inForce or v ~= key or type(key) ~= "string" then return v end
         nasked = nasked + 1
-        local ok, ours = pcall(Ours, key)
+        local ok, ours = pcall(Lc.block or Ours, key)
         if ok and ours then return ours end
         if not ok then pcall(U.Fault, "gq", tostring(ours)) end
         return v

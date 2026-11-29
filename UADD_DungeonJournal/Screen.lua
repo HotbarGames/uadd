@@ -76,7 +76,7 @@ local function HookItem(row)
         hookedText[fs] = true
         hooksecurefunc(fs, "SetText", OnText)
     end
-    OnText(fs, fs:GetText())
+    OnText(fs, ns.Glue and ns.Glue.Swapped(fs) or fs:GetText())   -- the journal's "Name ×2", not our "x2" (Glue.lua)
 end
 
 -- ── Counts: "12 предметів", "2/6 завдань" ─────────────────────────────────────────────────────

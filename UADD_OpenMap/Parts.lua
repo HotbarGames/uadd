@@ -20,6 +20,7 @@ local NAMES = { OpenMap = true, Questie = true, ["(Questie)"] = true }   -- addo
 local NOTE = "|cffffffff"   -- after " · ": the player's own note on a pin (OpenMap's pin list)
 local DOT = " \194\183 "   -- OpenMap's " · " (bytes: we only match it, never draw it)
 P.DOT = DOT
+local DASH = " \226\128\148 "   -- " — " in its place in our Ukrainian: UADD's Cyrillic file has no "·"
 local CYR = "[\208\209]"
 
 -- A name kept as it is: an addon's, or a version ("v0.8.9", "1.2.3", "dev").
@@ -104,7 +105,7 @@ local function Head(body, ok)
     end
 end
 
--- A part between " · " and wide gaps, whole Ukrainian, or nil.
+-- A part between " · " and wide gaps, whole Ukrainian, or nil (Run puts " — " for the dot).
 local Seg
 Seg = function(s)
     if Spent() then return nil end
@@ -148,16 +149,17 @@ SegEn = function(s)
     return a and (lead .. a .. trail) or nil
 end
 
--- A plain run, each part through `seg`, the gaps kept.
+-- A plain run, each part through `seg`, the gaps kept (in Ukrainian a dot gap is a dash).
 local function Run(p, seg)
     local out, pos = {}, 1
     while pos <= #p do
         local s, e = p:find(DOT, pos, true)
         local s2, e2 = p:find("%s%s+", pos)
-        if s2 and (not s or s2 < s) then s, e = s2, e2 end
+        local dot = s ~= nil and not (s2 and s2 < s)
+        if not dot and s2 then s, e = s2, e2 end
         local part = seg(p:sub(pos, (s or #p + 1) - 1))
         if not part then return nil end
-        out[#out + 1] = part .. (s and p:sub(s, e) or "")
+        out[#out + 1] = part .. (dot and seg == Seg and DASH or s and p:sub(s, e) or "")
         if not s then break end
         pos = e + 1
     end
@@ -174,10 +176,12 @@ local Walk
 Walk = function(t, seg)
     local pieces = P.Pieces(t)
     if not pieces then return nil end
+    local note = {}   -- read before any piece changes (the dot before a note may become a dash)
+    for i in ipairs(pieces) do note[i] = P.Note(pieces, i) end
     for i, p in ipairs(pieces) do
         local code, inner = p:match("^(" .. C .. ")(.*)|r$")
         local out
-        if P.Note(pieces, i) then
+        if note[i] then
             out = p
         elseif code then
             out = Walk(inner, seg)

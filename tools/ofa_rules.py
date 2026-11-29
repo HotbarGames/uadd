@@ -132,6 +132,7 @@ POOL_NOTE = {
     "boss": "a boss's description in the Dungeons tab",
     "summary": "a key or attunement summary",
     "enchant": "where an enchant comes from (Enchants tab)",
+    "book": "where a Library Book lies (its map pin's tooltip); a note with a game name stays English (no UA)",
     "code": "a literal of its code (not through L)",
     "upper": "a tile label it shows in capitals (SkillUpUI): write it in capitals too",
     "colon": "the text with its colon cut and a full stop (SkillUpUI)",

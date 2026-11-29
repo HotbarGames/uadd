@@ -50,6 +50,7 @@ def checks(check, _eq, c, M, Cyr, want, REL, S):
             M.combat(False)
         M.wait(0.1)
         _eq(check, what + ": bar text exact English", M.text("underLeft"), want(M, 5002, "en")[1])
+        _eq(check, what + ": Completed and Rested exact English (its own bullet back)", M.text("underRight"), BOTH_EN)
         p, size, flags = M.font("underLeft")
         check(what + ": exact font (file, size, flags), no record", (txt(p), size, txt(flags)) == (own, 14, "")
               and M.kept("underLeft")[0] is False, f"{p} {size} {flags!r} {M.kept('underLeft')}")

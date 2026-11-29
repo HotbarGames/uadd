@@ -108,6 +108,8 @@ Fix = function(fs, byJournal)
         if byJournal then changed[fs] = nil end
         return
     end
+    -- A text our file cannot draw (the language menu's 한국어, Français): the journal's font, no record (Glue.lua).
+    if ns.Glue and not ns.Glue.Drawable(fs:GetText()) then changed[fs] = nil return end
     -- The journal's latest choice, all of it, so F.Restore can put it back exactly.
     changed[fs] = UADD.SaveFont(fs)
     -- Ours through UADD's Cyrillic font object first (UADD.CyrOnLocked): off gives the journal's object back and
@@ -152,6 +154,7 @@ Fix = function(fs, byJournal)
         hooksecurefunc(fs, "SetFont", OnSetFont)
         hooksecurefunc(fs, "SetFontObject", OnObject)
     end
+    if ns.Glue then ns.Glue.Watch(fs) end     -- no glue character our file lacks (Glue.lua)
 end
 F.Fix = Fix
 
@@ -276,6 +279,7 @@ function F.Restore()
         if not keep then changed[fs] = nil end
     end
     later = kept
+    if ns.Glue then pcall(ns.Glue.Restore) end   -- each text whose font went back: its own glue (Glue.lua)
     if kept and ns.Screen then pcall(ns.Screen.Schedule) end
 end
 

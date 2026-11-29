@@ -30,6 +30,7 @@ Whole.lua
 PvP.lua
 PvPData.lua
 PvPGame.lua
+Glue.lua
 Language.lua
 Redraw.lua
 Search.lua

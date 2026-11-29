@@ -193,7 +193,8 @@ def export(check, c, M, E, A):
 
 def steps(check, facts, c, M, E, A):
     F.E_PATHS = facts.get("E_paths")
-    for fn in (loop, locale, once, copies, stay, combat, langcombat, dups, export, gaps, LN.zone, LN.windows):
+    for fn in (loop, locale, once, copies, stay, combat, langcombat, dups, export, gaps, LN.zone, LN.windows,
+               LN.titlefont):
         fn(check, c, M, E, A)
     font(check, c, M, E, A, facts)
 

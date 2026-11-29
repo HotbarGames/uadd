@@ -249,6 +249,12 @@ R.joined = function()
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     Res(out, "on the screen: ours", fs:GetText() == lv and CyrFont(fs), fs:GetText())
+    -- held: its English in our file, whose missing dot is swapped (UADD/Glue.lua, lesson 51); no glyph it lacks
+    M.key(true)
+    Res(out, "held: its English in our file, the dot swapped, no glyph it lacks", fs:GetText() == "Level 14  \226\128\148  Done"
+        and UADD.Glue.Swapped(fs) == "Level 14  ·  Done" and CyrFont(fs) and not H.boxGlyph(fs), tostring(fs:GetText()))
+    M.key(false)
+    Res(out, "released: ours again", fs:GetText() == lv, fs:GetText())
     Uadd("off")
     Res(out, "off: the English back", fs:GetText() == "Level 14  ·  Done", fs:GetText())
     Uadd("on")

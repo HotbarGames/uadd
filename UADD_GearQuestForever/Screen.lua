@@ -97,6 +97,7 @@ end
 --   v: a value (a number, a version, a link, a colour): no Latin word in it once codes are out.
 --   f: a name kept as it is, never a glued text (lesson 7).
 --   t: one of its texts: its other side, or nil.
+--   p: one of its spec labels: ours from the sources, or its English back, or nil.
 local function Slot(sort, v, toEnglish)
     if sort == "v" then
         local bare = v:gsub("|H.-|h.-|h", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
@@ -108,6 +109,8 @@ local function Slot(sort, v, toEnglish)
     elseif sort == "t" then
         if toEnglish then return ns.Loc.Back()[v] end
         return ns.Loc.Ours(v)
+    elseif sort == "p" then                                           -- one of its spec labels (Specs.lua)
+        return ns.Specs.Label(v, toEnglish)
     end
     return v
 end

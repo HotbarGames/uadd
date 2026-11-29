@@ -43,7 +43,8 @@ end
 -- combat: a cheap look only (Words.Quick: memo, exact, hint), so known texts stay Ukrainian.
 function T.Apply(fs, quick, combat)
     stale[fs] = nil
-    local now = UADD.Plain(fs:GetText())   -- nil for a secret text (combat): nothing of it is kept
+    -- nil for a secret text (combat): nothing of it is kept. Our swap of its glue: its own English (U.Glue).
+    local now = U.Glue.Real(fs, UADD.Plain(fs:GetText()))
     if mine[fs] == nil or now ~= mine[fs] then   -- ForeverXP Bar's own text (new, or set again)
         local en = now ~= nil and (lastUk[fs] == now and lastEn[fs] or back[now])
         if en then orig[fs], mine[fs] = en, now
@@ -69,7 +70,7 @@ function T.Apply(fs, quick, combat)
 end
 
 local function OnText(fs)
-    if guard or type(fs) ~= "table" then return end
+    if guard or type(fs) ~= "table" or U.Glue.Busy() then return end   -- U.Glue's swap of its glue
     hookCalls = hookCalls + 1
     mine[fs] = nil
     if not ns.On() then return end

@@ -28,8 +28,10 @@ def rs(check, M, note=""):
 
 def pawn(check, M, en=None, note=""):
     """Pawn: the module swaps whole templates; a text Pawn builds is read back as our template (M.fmt) with
-    its values. pawn_rules.SORTS: f free, v a value (English in a v %s is no text Pawn builds: kept as it
-    is); a template with an n slot is never taken (M.usable)."""
+    its values, then through Scales.lua as on the tooltip (M.tipLine). pawn_rules.SORTS: f free, v a value
+    (English in a v %s is no text Pawn builds: kept as it is), c a scale's name (good: a player's scale
+    NAME, made for the check; made-up English names no scale: the line English); a template with an n slot
+    is never taken (M.usable)."""
     if M is None:
         return run(check, "UADD_Pawn", [], None, note or SKIP)
     import re
@@ -38,7 +40,8 @@ def pawn(check, M, en=None, note=""):
     for p, e in sorted(en.items()):
         s = pawn_rules.sorts(p, e)
         if halves_cover.kinds(e) and None not in s and M.usable(lua_str(p)) is not None:
-            tps.append(tpl(p, e, {i: NAME for i, c in enumerate(s, 1) if c == "f"}, sorts=s))
+            tps.append(tpl(p, e, {i: NAME for i, c in enumerate(s, 1) if c == "f"},
+                           {i: "|cff8ec3e6" + NAME + ":" for i, c in enumerate(s, 1) if c == "c"}, sorts=s))
     def tr(tp, t):
         toks = hashtext.tokens(tp["en"])
         pat = "".join(re.escape(x[1]) if x[0] == "lit" else "(.*?)" if x[2][0] == "arg" else "(?:.*?)"
@@ -56,8 +59,13 @@ def pawn(check, M, en=None, note=""):
                     else lua_str(v)
         except ValueError:
             return t
-        return _t(M.fmt(lua_str(tp["id"]), *args))
-    run(check, "UADD_Pawn", tps, tr, note)
+        out = M.tipLine(lua_str(tp["id"]), *args)
+        return t if out is True else _t(out)
+    M.scale("HalvesQuix", NAME)
+    try:
+        run(check, "UADD_Pawn", tps, tr, note)
+    finally:
+        M.scale("HalvesQuix", None)
 
 
 def gm(check, M, en=None, note=""):

@@ -6,6 +6,7 @@ import gc
 import os
 
 import clock
+import flow_mc_blueprint
 import hashtext
 import session
 from loader import Client, lua_str, read_text, txt
@@ -52,7 +53,8 @@ MUTANTS = {
     "pickpocket alone": ("Tooltip.lua", 'text == "" then return nil end', 'text == "" then return false, false end',
                          "the pickpocket label alone"),
 }
-PICK, PICK_UK = "Pick Pocket", "Кишеньковий тест"   # its label (a spell); the Ukrainian a made-up Spell route answer
+MUTANTS.update(flow_mc_blueprint.MUTANTS)          # the blueprint line's forms and a camping object's name
+PICK, PICK_UK ="Pick Pocket", "Кишеньковий тест"   # its label (a spell); the Ukrainian a made-up Spell route answer
 
 
 def pick_row(check, c, C):
@@ -268,6 +270,7 @@ def steps(check, F, src, cut=None):
     tip("a node's skills", "Herbalism:  " + NODE, put("Herbalism") + ":  " + NODE)
     tip("a creature, levels, zone", f"{NPC}, level 21-22 - {ZONE}: 0.31%", f"{NPC_UK}, {low}21-22 - {ZONE_UK}: 0.31%")
     tip("a creature UALL Forever lacks", f"{NO_NPC}, level 21-22 - {ZONE}: 0.31%", "")
+    flow_mc_blueprint.run(check, F, C, en, E, fill, ours, same, tip)
     pick_row(check, c, C)
     if not cut:
         times = [(name, C.slow(lua_str(text))) for name, text in SLOW]

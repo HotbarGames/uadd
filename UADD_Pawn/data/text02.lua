@@ -1,10 +1,11 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.4. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.8. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
--- as it is), n game name (the line stays English), t our text (another path).
+-- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["UI.OptionsTooltipSpecIcon"] = "Показувати значки спеціалізацій"
 T["UI.OptionsTooltipSpecIconTooltip"] = "Увімкніть, щоб показувати значки спеціалізацій поряд з іменами шкал у підказках."
 T["UI.OptionsTooltipUpgradesOnly"] = "Лише покращення"
 T["UI.OptionsTooltipUpgradesOnlyTooltip"] = "Найпростіший варіант.  Показувати відсотки покращення лише для предметів, що покращують ваше спорядження, і позначати найкращі предмети, які у вас є, для кожної шкали.  Для слабших предметів не показувати нічого.\n\n|cff8ec3e6Fire:|r  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t |cff00ff00+10% по" ..

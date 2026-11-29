@@ -22,6 +22,7 @@ ALLOW = {
     ("UADD_ForeverXPBar/Fonts.lua", "set font"): (3, FONT_FIX),
     ("UADD_GatherMate2/Swap.lua", "global write"): (2, SWAP),
     ("UADD_Pawn/Swap.lua", "global write"): (2, SWAP),
+    ("UADD_Pawn/Scales.lua", "global write"): (2, "PawnAddTooltipLine: wrapped only while on; off puts the exact function under ours back"),
     ("UADD_Questie/HeaderFont.lua", "new font"): (1, OWN_FONT),
     ("UADD_Questie/HeaderFont.lua", "set font"): (1, "our own font object UADD_QuestieHeaderFont"),
     ("UADD_Questie/HeaderFont.lua", "put object"): (1, "our own font object UADD_QuestieHeaderFont on its header"),

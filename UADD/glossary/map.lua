@@ -19,6 +19,7 @@ E{ id = "map.flight_path", en = "Flight path", uk = "Шлях польоту", n
 E{ id = "map.flight_masters", en = "Flight masters", uk = "Майстри польотів", note = "plural of npc.flight_master; could move next to it" }
 E{ id = "map.boats", en = "Boats", uk = "Кораблі", note = "boat routes between continents" }
 E{ id = "map.zeppelins", en = "Zeppelins", uk = "Цепеліни", note = "zeppelin routes between continents" }
+E{ id = "map.transport_to", en = "To %s", uk = "Напрямок: %s", note = "a boat or zeppelin pin: where it goes (OneForAll, 2026-11-29); not «До %s», which reads as «until»" }
 E{ id = "map.quill", en = "Quill", uk = "Перо", note = "OpenMap's drawing tool as a whole; its Pen tool is «Олівець»" }
 E{ id = "map.notes", en = "Map notes", uk = "Нотатки на карті", note = "painted areas with a text note" }
 E{ id = "map.zone_levels", en = "Zone levels", uk = "Рівні зон", note = "the level range shown on each zone" }

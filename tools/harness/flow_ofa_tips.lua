@@ -14,11 +14,15 @@ R.tips = function()
     local S, ns = OneForAllStandIn, H.ns.UADD_OneForAll
     local T = S.T
     local A, oldTip, dungeons = UADD.UALL, T.tip, rawget(OneForAll, "DUNGEONS")
-    local zone, npc, item, spell = A.Zone, A.Npc, A.Item, A.Spell
+    local zone, npc, item, spell, text = A.Zone, A.Npc, A.Item, A.Spell, A.Text
     local Names = { ["Sprocket Vale"] = "Долина зубчиків", ["Gizmo Plonker"] = "Плонкач гаджетів",
         ["Old Wobbler"] = "Старий хитун", ["Sprocket Hat"] = "Капелюх зубчика", ["Plonk Shield"] = "Щит плонку",
-        ["Pattern: Sprocket Hat"] = "Викрійка: Капелюх зубчика" }
-    A.Zone = function(n) return n == "Sprocket Vale" and Names[n] or nil end
+        ["Pattern: Sprocket Hat"] = "Викрійка: Капелюх зубчика", ["Sprocket Keep - Cogyard"] = "Твердиня зубчика - Двір",
+        ["Plonk Point"] = "Мис плонку" }
+    local Words = { ["Wobble Hold"] = "Хиткий оплот", ["Library Book"] = "Бібліотечна книга", ["Book"] = "Книга" }
+    A.Zone = function(n) return (n == "Sprocket Vale" or n == "Sprocket Keep - Cogyard" or n == "Plonk Point")
+        and Names[n] or nil end
+    A.Text = function(n) return Words[n] end
     A.Npc = function(n) return (n == "Gizmo Plonker" or n == "Old Wobbler") and Names[n] or nil end
     A.Item = function(n) return (n == "Sprocket Hat" or n == "Pattern: Sprocket Hat") and Names[n] or nil end
     A.Spell = function(n) return n == "Plonk Shield" and Names[n] or nil end
@@ -84,6 +88,28 @@ R.tips = function()
         ns.OFA[Key("Guild:")] .. " Zorp, Pozick Hunt, Smörgi +2")
     Want("twinks: names kept, a class ours", "Twinks: Zorp (Hunter), Blip",
         ns.OFA[Key("Twinks:")] .. " Zorp (" .. hunter .. "), Blip")
+    -- 2026-11-29 missed log: a wing in the sources' " - " form, a place only the Text route names, its map pins'
+    -- "To <zone>", a Library Book (the Text route: ClassicUA's objects) and where it lies, a flight stop
+    -- "<place>, <zone>", the dungeon list's quest counters (numbers: W.Headed, lesson 50).
+    Want("drops: a wing the sources name with a dash", "Drops from: Gizmo Plonker (Sprocket Keep: Cogyard)",
+        head .. " Плонкач гаджетів (Твердиня зубчика - Двір)")
+    Want("drops: a place only the Text route names", "Drops from: Old Wobbler (Wobble Hold)",
+        head .. " Старий хитун (Хиткий оплот)")
+    Want("a map pin: To and a zone", "To Sprocket Vale", F("To %s", "Долина зубчиків"))
+    Want("a Library Book", "Library Book", "Бібліотечна книга")
+    Want("a Library Book and its box", "Library Book (Book)", "Бібліотечна книга (Книга)")
+    Want("a flight stop: a place and its zone", "Plonk Point, Sprocket Vale", "Мис плонку, Долина зубчиків")
+    for _, line in ipairs({ "3 quests completed of 3 currently relevant/available to your character.",
+        "Available: 0  |  Unavailable: 5", "Completed: 3  |  In log: 0", "On a bookshelf inside a pirate building." }) do
+        local t = Mine(line)
+        Res(out, "whole Ukrainian: " .. line, Whole(t), t)
+    end
+    for _, line in ipairs({ "To Wobbly Gizmo", "To ", "To Sprocket Vale wobbly","Library Book (Wobbly)",
+        "Library Book (Book) wobbly", "Library Book wobbly", "Plonk Point, Wobbly Gizmo", "Wobbly Gizmo, Sprocket Vale",
+        "Drops from: Gizmo Plonker (Sprocket Keep: Wobbly)", "Drops from: Gizmo Plonker (Wobbly Hold)",
+        "Available: 0  |  Wobbly: 5", "Completed: 3  |  In log: wobbly", "3 quests completed of 3 wobbly gizmos." }) do
+        Want("an unknown piece, whole English: " .. line, line, line)
+    end
     for _, line in ipairs({ "Click: cast Wobbly Gizmo", "Click: cast ", "Click: cast Sprocket Hat",
         "Click: use Wobbly Gizmo on your off hand", "Click: use  on your main hand", "Sold by Wobbly Gizmo",
         "Sold by wobbly vendors", "Level 40 Wobbly", "Level 40 Hunter wobbly", "Level wobbly Hunter",
@@ -132,7 +158,7 @@ R.tips = function()
     A.Npc = function() error("plonk") end
     ns.Words.Forget()
     Res(out, "a names source that fails: whole English", Mine(line) == line, Mine(line))
-    A.Zone, A.Npc, A.Item, A.Spell, T.tip, OneForAll.DUNGEONS = zone, npc, item, spell, oldTip, dungeons
+    A.Zone, A.Npc, A.Item, A.Spell, A.Text, T.tip, OneForAll.DUNGEONS = zone, npc, item, spell, text, oldTip, dungeons
     ns.Words.Forget()
     return out
 end

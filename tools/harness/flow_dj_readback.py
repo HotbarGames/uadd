@@ -38,7 +38,9 @@ local H, cut = HARNESS, { wasCut = false }
 H.djrbcut = cut
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_DungeonJournal" and cut.file and path:sub(-#cut.file) == cut.file then
+    local want, file = "UADD_DungeonJournal", cut.file           -- "UADD:Glue.lua": a core file
+    if file and file:find(":", 1, true) then want, file = file:match("^(.-):(.*)$") end
+    if addon == want and file and path:sub(-#file) == file then
         local a, b = code:find(cut.old, 1, true)
         if a then code, cut.wasCut = code:sub(1, a - 1) .. cut.new .. code:sub(b + 1), true end
     end

@@ -135,6 +135,12 @@ def testing(text, m):
     return any(f"### {m.title}\n" in d or f'lists "{m.title}"' in d for d in docs)
 
 
+def logged(text, m):
+    """UADD/CHANGELOG.md or its older parts (docs/CHANGELOG-*.md, moved there for size) name the module."""
+    docs = [text] + [p.read_text(encoding="utf-8") for p in sorted((m.root / "docs").glob("CHANGELOG-*.md"))]
+    return any(L.entry(d, m.titles) for d in docs)
+
+
 def has(fmt):
     return lambda t, m: any(fmt.format(m=m, target=x, title=m.title) in t for x in m.targets)
 
@@ -167,7 +173,7 @@ PLACES = [
      lambda t, m: before(t, r"^echo\.\necho Done", bat_block(m)), ALL),
     ("core TOC Notes", "UADD/UADD.toc", lambda t, m: L.entry(section(t, "## Notes:", "\n"), [m.title]),
      lambda t, m: re.sub(r"(?m)^(## Notes: .*)\.$", lambda x: f"{x.group(1)}, {m.title}.", t, count=1), ALL),
-    ("CHANGELOG", "UADD/CHANGELOG.md", said(""), changelog, ALL),
+    ("CHANGELOG", "UADD/CHANGELOG.md", logged, changelog, ALL),
     ("README list", "README.md", lambda t, m: re.search(rf"^- {re.escape(m.title)}(?::|$)", t, re.M),
      lambda t, m: _row(t, m, r"^- Questie: its", "- {m.title}\n"), ALL),
     ("README install", "README.md", has("`{m.folder}`"),

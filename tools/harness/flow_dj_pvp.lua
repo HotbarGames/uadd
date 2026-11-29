@@ -48,7 +48,8 @@ function M.page()
                         halves = halves + 1
                         if sample == "" then sample = Words(t):sub(1, 60) end
                     end
-                    if t:find("  \194\183  ", 1, true) then
+                    local G = H.ns.UADD_DungeonJournal.Glue    -- the journal's own joiner, before our swap
+                    if ((G and G.Swapped(r)) or t):find("  \194\183  ", 1, true) then
                         dots = dots + 1
                         if Cyr(t) then dotsUk = dotsUk + 1 end
                     end

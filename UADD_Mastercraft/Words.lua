@@ -56,8 +56,9 @@ W.Upper = ns.WordsUtil.Upper
 -- A list ("2 <item>, <item>", "<zone> or <zone>") is asked name by name: all of them, or false. One name
 -- may have a count before it ("2 ", "2-3 ", "2x ") or after it (" x10"), or a value after " - " (a price).
 local ROUTES = { "Text", "Zone", "Npc", "Item" }
--- a line that is only a name (never the UI-word route); a guide step's recipe (an enchant is only a spell)
-local BARE, RECIPE = { "Zone", "Npc", "Item" }, { "Item", "Spell" }
+-- a line that is only a name (never the UI-word route; a camping object's name is only a spell in UALL Forever);
+-- a guide step's recipe (an enchant is only a spell)
+local BARE, RECIPE = { "Zone", "Npc", "Item", "Spell" }, { "Item", "Spell" }
 local LISTS = { { ", ", ", " }, { " / ", " / " }, { " or ", " або " } }
 
 local function One(en, routes)
@@ -187,6 +188,12 @@ local function Raw(s)
     if c and not inner:find("|c", 1, true) and not inner:find("|r", 1, true) then
         local t = inner ~= "" and Translate(inner)
         return t and (c .. t .. "|r") or nil
+    end
+    -- 4a. a colour around a line with colours of its own (the Codex's details window: the kind's colour around a
+    -- blueprint line): the inside whole, the outer colour put back as it was
+    if c and inner:find("^|c%x%x%x%x%x%x%x%x") then
+        local t = Translate(inner)
+        if t then return c .. t .. "|r" end
     end
     local icon, rest = s:match("^(|T.-|t%s*)(.+)$")
     if icon then                        -- (else a template may hold the icon in a slot: a disenchant row)

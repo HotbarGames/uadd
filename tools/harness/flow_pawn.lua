@@ -250,6 +250,17 @@ function M.fmt(path, ...)
     local ok, out = pcall(format, t, ...)
     return ok and out or nil
 end
+-- The same line as it reaches the tooltip: through the module's scale-name reader (UADD_Pawn/Scales.lua). Pawn's
+-- own English line for the same values gives true (a %.0f slot rounds the check's 7.5, so not the text fed).
+function M.tipLine(path, ...)
+    local out = M.fmt(path, ...)
+    out = out and NS().Scales.Fix(out)
+    local ok, en = pcall(format, M.english(path), ...)
+    if ok and out == en then return true end
+    return out
+end
+-- A scale in Pawn's list (nil takes it out): the half-line check's player scale.
+function M.scale(key, name) PawnCommon.Scales[key] = name and { LocalizedName = name } or nil end
 
 function M.key(down)
     H.keys.SHIFT = down

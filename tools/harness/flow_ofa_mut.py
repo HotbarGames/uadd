@@ -28,6 +28,16 @@ MUTANTS = {
                 'find(p, "%s$") then return nil end\n    local _ = true', 13),
     "tag": ("Joined.lua", " or Tag(s) or Slash(s)", " or Slash(s)", 13),
     "slash": ("Joined.lua", " or Slash(s) or Joined(s)", " or Joined(s)", 13),
+    # the 2026-11-29 missed log: "To <zone>", "Library Book (Book)", "<place>, <zone>", the quest counters, a wing
+    # in the sources' dash form, a place only the Text route names
+    "to": ("Routed.lua", "Coins, To, Book, Node }", "Coins, Book, Node }", 13),
+    "book": ("Routed.lua", "To, Book, Node }", "To, Node }", 13),
+    "node": ("Routed.lua", "Book, Node }", "Book }", 13),
+    "nodehead": ("Routed.lua", " or find(s, NODE) then return true end", " then return true end", 13),
+    "counthead": ("Routed.lua", 'if find(s, "^%d+ quests completed of %d") or ', "if ", 13),
+    "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: " }', "TO, BOOK }", 13),
+    "dash": ("Joined.lua", "return Zone(p) or Zone(dash) or Text(p) or Text(dash)", "return Zone(p) or Text(p)", 13),
+    "placetext": ("Joined.lua", "and (Zone(p) or Text(p)) or nil", "and Zone(p) or nil", 13),
     "age": ("Joined.lua", " or Age(s) or Spot(s) end", " or Spot(s) end", 13),
     "spot": ("Joined.lua", " or Spot(s) end", " end", 13),
     "worn": ("Joined.lua", "Atom(last) or Worn(last)", "Atom(last)", 13),
@@ -41,11 +51,11 @@ MUTANTS = {
     # 6.3.0 pages (step 15): the tooltip heads, and each route of Routed.lua for their glued lines
     "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",',
                     "", 15),
-    "cook": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Beasts, Rank, Hint, Coins }", 15),
-    "beasts": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins }", "Recipe, Cook, Rank, Hint, Coins }", 15),
-    "rank": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Hint, Coins }", 15),
-    "hint": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Coins }", 15),
-    "coins": ("Routed.lua", "Beasts, Rank, Hint, Coins }", "Beasts, Rank, Hint }", 15),
+    "cook": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins, To", "Recipe, Beasts, Rank, Hint, Coins, To", 15),
+    "beasts": ("Routed.lua", "Recipe, Cook, Beasts, Rank, Hint, Coins, To", "Recipe, Cook, Rank, Hint, Coins, To", 15),
+    "rank": ("Routed.lua", "Beasts, Rank, Hint, Coins, To", "Beasts, Hint, Coins, To", 15),
+    "hint": ("Routed.lua", "Beasts, Rank, Hint, Coins, To", "Beasts, Rank, Coins, To", 15),
+    "coins": ("Routed.lua", "Beasts, Rank, Hint, Coins, To", "Beasts, Rank, Hint, To", 15),
     # core UADD/Font.lua (lesson 44): a label set by hand gets the Cyrillic file by hand
     "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end',
             "do return false end", 11),
@@ -91,11 +101,14 @@ MUTANTS = {
     # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate
     "trainer": ("Tames.lua", "ROUTED[#ROUTED + 1] = Trainer\n", "", 16),
     "zonexy": ("Tames.lua", "ROUTED[#ROUTED + 1] = ZoneXY\n", "", 16),
-    "wing": ("Joined.lua", "    return Zone(p) or Ask(p, UADD.UALL and UADD.UALL.Text)\n", "    return nil\n", 16),
+    "wing": ("Joined.lua", "        return Zone(p) or Zone(dash) or Text(p) or Text(dash)\n", "        return nil\n", 16),
     "tails": ("Routed.lua", '    if sub(s, -8) == " trainer" then return true end\n', "", 16),
-    "about": ("Routed.lua", '    "About ", "Current size: " }', "}", 16),
+    "about": ("Routed.lua", '    "About ", "Current size: ",\n', "", 16),
     "readback": ("FontReadBack.lua", "    for _, was in ipairs(take) do was.size, was.flags = size, flags end\n",
                  "", 14),
+    # core UADD/Walk.lua (lesson 51): its "  ·  " in our file while held, swapped (U.Glue); released, ours again
+    "glue": ("Walk.lua", "        GL.Watch(fs, key)   --", "        --", 15),
+    "gluereal": ("Walk.lua", "return GL.Real(fs, U.Plain(t)), true", "return U.Plain(t), true", 15),
     # the owner's shot and missed log of 2026-11-29 (step 19, lesson 50): Rare Tames' data in its other forms
     "tametip": ("Rares.lua", "ROUTED[#ROUTED + 1] = TameTip\n", "", 19),
     "teach": ("Rares.lua", "ROUTED[#ROUTED + 1] = Teach\n", "", 19),
@@ -107,10 +120,9 @@ MUTANTS = {
     "beastset": ("Pets.lua", '        elseif k == "name" and type(v) == "string" then names[v] = true\n', "", 19),
     "npccase": ("Tames.lua", "    return Npc((p:gsub(\"'%u\", string.lower)))\n", "    return nil\n", 19),
     "wherebeast": ("Pets.lua", "W.Beast(sub(s, 1, g - 1)), PetZone(zone)", "J.Npc(sub(s, 1, g - 1)), PetZone(zone)", 19),
-    "short": ("Tames.lua", "    if not full or not (short and SHORT[en]) then return full end\n",
-              "    do return full end\n", 19),
+    "short": ("Tames.lua", "    local w = full and short and Gloss(SHORT[en])\n", "    local w = nil\n", 19),
     "famword": ("Tames.lua", "local function Fam(f) return J.Text(f) or P.Exact(f) end",
                 "local function Fam(f) return J.Text(f) end", 19),
     "tamefit": ("Fit.lua", "        return w <= box + PX or not F.Wider(w, en)\n", "        return true\n", 19),
 }
-CORE_CUTS = {"Font.lua", "FontReadBack.lua"}  # files cut in the core UADD folder, not the module's
+CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua"}  # files cut in the core UADD folder, not the module's

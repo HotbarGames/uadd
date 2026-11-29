@@ -1,7 +1,7 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49-50 in `LESSONS6.md`.
+`docs/LESSONS.md`, 12-27 in `LESSONS2.md`, 28-39 in `LESSONS3.md`, 40-47 in `LESSONS4.md`, 48 in `LESSONS5.md`, 49-52 in `LESSONS6.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
@@ -16,13 +16,14 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 2* P Read a font back from the text; SetFont's return says nothing. Cover windows made later (scan on first open), nameless option pages (by content), tables copying `L.` words.
 - 5+ P Text in a button, column, shared row: no longer than the English; shorten words, never the font or scale. Measure yours.
 - 18*+ A Put an old font back only by U.SaveFont/U.FontBack (the object). By path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
-- 32*+ A Ours on an addon's label: UADD's font, kept over SetFont, SetFontObject; button: U.ButtonCyr (46). Never save a font while ours is on. Held: font and record stay (U.FontsKept; not a cleared tooltip); off: U.FontsForced. Ours on: by file drawn (U.FontOursOn), not our object.
+- 32*+ A Ours on an addon's label: UADD's font, kept over SetFont, SetFontObject; button: U.ButtonCyr (46). Never save a font while ours is on. Held: U.FontsKept; off: U.FontsForced. Ours on: by file drawn (U.FontOursOn).
 - 33* P Game menu checkbox, dropdown: add our initializer setting button.fontString. Test what is drawn.
 - 38* P Game menu row (MenuUtil): reading SetFont or CreateFontString on it throws. U.Locked, U.CyrOnLocked, read back; else its object and English.
 - 44* P Label whose font the addon set by hand: our font object first; if it fails, U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
 - 45*+ A Cyrillic is always in a Cyrillic font. Going back: English first, then the old font (U.CyrFix/CyrUnfix), by the addon's setter. The check sees only what flows show.
-- 46*+ A The client puts a state's font object on a button label (hover, press, grey): Cyrillic in every state (U.ButtonCyr/ButtonBack), whole or none; protected buttons English. U.CyrFix false: English first. BoxGuard: whole English (U.BoxGiveUp). Popups: U.CyrFix, else English.
+- 46*+ A The client puts a state's font object on a button label (hover, press, grey): Cyrillic in every state (U.ButtonCyr/ButtonBack), whole or none; protected buttons English. BoxGuard: whole English (U.BoxGiveUp).
 - 47* A A saved font object goes back only by U.SetFontObject (U.SafeFontObject): an edit box's record loops.
+- 51 A Mark our file lacks (· • ×) on a line in our font: U.Glue swaps it where drawn, exact text back on off; ours joins with « — ». boxes.lua checks font_chars.py.
 
 ## Hooks and game-wide state
 - 12* A Hook on all chat, tooltips or frames: leave first by the cheapest test, before Translate or debugstack. Each-frame hook: each frame keeps its last English, Ukrainian.
@@ -33,12 +34,12 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 23*+ P Going off: put English back only while the text is still ours, never over what the addon wrote since. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P The addon's SetText may draw, then throw: read back, U.Fault each error, write English to the font string if its setter fails.
 - 28* P Another Ukrainian addon hooks the same text: on hold show the addon's last English, whole, in their call. UADD off: leave their line.
-- 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain before a string op; U.GameMade: leave. New-frame handler, its timer: no scan in combat. Gate by line hash, not length. Wraps off in instances.
+- 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain before a string op; U.GameMade: leave. No scan in combat. Gate by line hash. Wraps off in instances.
 - 36 P Redraw, walk, popup work: never in combat; core Tell or U.AfterCombat, once, with the last state.
 - 37+ P Code that installs and undoes: install only while ns.On(). Test that after off the addon's own function is back (the same).
 - 39+ P A guard against boxes or dead keys is in always, on or off; its error gives the addon's own output. Beware code taking a Cyrillic name's first byte.
-- 48+ P Hidden pages fill the 4000-frame walk: skip, walk on OnShow; on: walk open pages.
-- 49 P Frame a library lends (LibQTip): never HookScript (pcall can't stop it); U.HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
+- 48+ P Hidden pages fill the 4000-frame walk: skip, walk on OnShow.
+- 49 P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
 
 ## Finding and matching texts
 - 1*+ P List every English text shown: code-built, game globals (ADD, YES), game API texts (GetText, ranks, standings); start with scan_addon.py. Never write a global; swap only English, on the addon's own frames. Popups, their buttons: U.Popups.Register; Sushi's: SushiPopups.
@@ -51,7 +52,8 @@ A new kind of problem: a lesson (newest file with room), a check and its line he
 - 30 P Settings sub-pages: by subcategories/parentCategory links, not name; rename only while it holds ours or its English.
 - 31* P Cell of our word + player name, note, money, age: a reader per cell kind swaps only ours; one missing = whole English.
 - 34*+ P Map/quest API English is a game name: U.Place / UADD.UALL.Quest, only if it equals the waypoint/map chain or tracked quest. Never keep "wait". Fix all addons.
-- 50 P One data in several forms (row, tooltip, sentence): a reader and a flow per form. Numbered tooltip lines: W.Maybe only by W.Headed. Game name in a sentence: n slot; ask it in the sources' case too. Wrapping box: measure the whole line.
+- 50 P One data in several forms (row, tooltip, sentence): a reader and a flow per form. Game name in a sentence: n slot, in the sources' case too. Wrapping box: measure the whole line.
+- 52 P Slot holding a name of the addon's own set (spec, scale): not free; sources' word, else whole English.
 
 ## Words and game names
 - 3 N Read UALL Forever's Settings.lua (addons.*) and *Hooks.lua first and at each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note the version.

@@ -10,7 +10,9 @@ Run `python3 tools/make_gq_text.py review` to see the texts (local/gearquest/, g
 Letters, one per slot (key_text.py): v a value (number, money, colour, link), f a free name kept as it is (a
 player, the addon's own name, a version), n a game name (item, zone, NPC, quest, spell, skill: the line stays
 English, as its lookups give it English), t another text of ours, u its own English units (the line stays
-English). Every %s of a template must be sorted here before its Ukrainian builds (key_text.base_check).
+English), p one of its spec labels (GQ.Spec.CLASS_SPECS: the line is ours only inside a whole block of spec
+lines, UADD_GearQuestForever/Specs.lua; elsewhere English). Every %s of a template must be sorted here before its
+Ukrainian builds (key_text.base_check).
 """
 import key_text as K
 
@@ -21,10 +23,10 @@ SIZE = 150          # rows per review batch (one text agent's batch)
 SORTS = {
     "L.00eead0a": "fn", "L.014ec57e": "vnn", "L.04129dec": "vtt", "L.0863c6da": "n",
     "L.12cca58c": "n", "L.1a93b778": "n", "L.1c2b90df": "n", "L.249da6c6": "nun",
-    "L.3574d1a9": "v", "L.39cd57c2": "nu", "L.42f9996b": "n", "L.457ca282": "vnnn",
+    "L.3574d1a9": "v", "L.39cd57c2": "nu", "L.42f9996b": "p", "L.457ca282": "vnnn",
     "L.487fb172": "n", "L.49c0fcc5": "t", "L.4b3e5940": "tvt", "L.5572aa91": "n",
     "L.5bd4587d": "v", "L.60430687": "n", "L.605056a1": "vnnn", "L.62fae1e7": "vvt",
-    "L.6e002485": "v", "L.6f5e7a51": "vv", "L.76ce680c": "n", "L.796e4b7d": "nv",
+    "L.6e002485": "v", "L.6f5e7a51": "vv", "L.76ce680c": "n", "L.796e4b7d": "pv",
     "L.7daf35e5": "t", "L.87ee594c": "tn", "L.88b5f338": "nn", "L.89a29845": "v",
     "L.8a3e3ad4": "vnnn", "L.8a889cf9": "vnn", "L.901e85b2": "nvv", "L.96f290dd": "vnn",
     "L.9e6ac7b7": "n", "L.a0d33c75": "v", "L.a15adaf4": "uu", "L.a4ba060b": "n",
@@ -37,7 +39,7 @@ SORTS = {
     "L.ec9a5326": "vttn", "L.ef95b3dc": "n", "L.f17cb760": "f", "L.f18d8a55": "vv",
     "L.f1eb36a3": "n", "L.f9fe7525": "n", "L.fa12b2ca": "v", "L.facab15d": "v",
     "L.fc8ab34d": "vv",
-    "L.d0ad0ec3": "nt",   # Data.lua: the spec's name (kept English), then our "Rank #%d for your level": stays English
+    "L.d0ad0ec3": "pt",   # Data.lua: the spec's label, then our "Rank #%d for your level" (Specs.lua)
     "L.5897c5ba": "v",    # Log.lua: the guide place (a number)
     "L.85e0cd32": "v",    # Log.lua: money (Orders:CoinText)
     "L.e8c7bbc3": "v",    # Orders.lua: a date and time, numbers only

@@ -1,7 +1,7 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.4. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.8. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
--- as it is), n game name (the line stays English), t our text (another path).
+-- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
@@ -52,23 +52,23 @@ S["RenameScaleEnterName"] = "f"
 T["StatNameText"] = "1 |cffffffff%s|r вартує:"
 S["StatNameText"] = "n"
 T["TooltipBestAnnotation"] = "%s  |cff8ec3e6(найкраща)|r"
-S["TooltipBestAnnotation"] = "f"
+S["TooltipBestAnnotation"] = "c"
 T["TooltipBestAnnotationSimple"] = "%s  ваша найкраща"
-S["TooltipBestAnnotationSimple"] = "f"
+S["TooltipBestAnnotationSimple"] = "c"
 T["TooltipBigUpgradeAnnotation"] = "%s  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00 покращення%s|r"
-S["TooltipBigUpgradeAnnotation"] = "fv"
+S["TooltipBigUpgradeAnnotation"] = "cv"
 T["TooltipRelicUpgradeAnnotation"] = "%s  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+%d рів.%s|r"
 S["TooltipRelicUpgradeAnnotation"] = "vvv"
 T["TooltipSecondBestAnnotation"] = "%s  |cff8ec3e6(друга найкраща)|r"
-S["TooltipSecondBestAnnotation"] = "f"
+S["TooltipSecondBestAnnotation"] = "c"
 T["TooltipSecondBestAnnotationSimple"] = "%s  ваша друга найкраща"
-S["TooltipSecondBestAnnotationSimple"] = "f"
+S["TooltipSecondBestAnnotationSimple"] = "c"
 T["TooltipUpgradeAnnotation"] = "%s  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+%.0f%% покращення%s|r"
-S["TooltipUpgradeAnnotation"] = "fvv"
+S["TooltipUpgradeAnnotation"] = "cvv"
 T["TooltipUpgradeFor1H"] = " для одноручного набору"
 T["TooltipUpgradeFor2H"] = " для дворучної"
 T["TooltipUpgradeNeedsEnhancementsAnnotation"] = "%s  |TInterface\\AddOns\\Pawn\\Textures\\UpgradeArrow:0|t|cff00ff00+%.0f%% потенціал покращення%s|r"
-S["TooltipUpgradeNeedsEnhancementsAnnotation"] = "fvv"
+S["TooltipUpgradeNeedsEnhancementsAnnotation"] = "cvv"
 T["Unusable"] = "(не підходить)"
 T["Usage"] = "Pawn від Vger-Azjol-Nerub\nwww.vgermods.com\n \n/pawn -- показати або сховати вікно Pawn\n/pawn debug [ on | off ] -- сипати налагоджувальні повідомлення в консоль\n/pawn backup -- зберегти всі ваші шкали як теги шкал\n/pawn compare [ left | right ] ItemID | ItemLink -- порівняти предмети\n \nЩоб дізнатися " ..
 	"більше про налаштування Pawn, перегляньте файл довідки (Readme.md), що йде в комплекті з модом.\n"

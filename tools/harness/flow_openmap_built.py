@@ -25,10 +25,11 @@ def _texts(M, s, version, zone):
     return {txt(k): txt(v) for k, v in M.builtTexts().items()}
 
 
-def _want(L, zone, version="v0.8.9"):
-    pin = "%s · %s  45.2, 30.1  |cff99ccff%s|r" % (L("Map pin"), zone, L("Shared by %s").replace("%s", "Quix"))
-    return {"new": f"{L('New note')} · {zone}", "old": f"{L('Note')} #3 · {zone}", "pin": pin,
-            "row": f"{zone} · |cffffffffmy note|r |cffe6c27a({L('drawing')})|r |cff80f070({L('followed')})|r"}
+def _want(L, zone, dot=" — "):
+    """Our Ukrainian joins with " — " (UADD's file has no "·"); OpenMap's English held in our file: ", " (U.Glue)."""
+    pin = "%s%s%s  45.2, 30.1  |cff99ccff%s|r" % (L("Map pin"), dot, zone, L("Shared by %s").replace("%s", "Quix"))
+    return {"new": f"{L('New note')}{dot}{zone}", "old": f"{L('Note')} #3{dot}{zone}", "pin": pin,
+            "row": f"{zone}{dot}|cffffffffmy note|r |cffe6c27a({L('drawing')})|r |cff80f070({L('followed')})|r"}
 
 
 def run(s, M, check):
@@ -45,8 +46,9 @@ def run(s, M, check):
     held = {txt(k): txt(v) for k, v in M.builtTexts().items()}
     M.key(False)
     M.wait(0.1)
-    en = _want(lambda k: k, ZONE)
-    check("built lines, hold key: OpenMap's English back, whole", held == en, {"got": held, "want": en})
+    en = _want(lambda k: k, ZONE, ", ")
+    check("built lines, hold key: OpenMap's English back, whole (its dot swapped in our file)", held == en,
+          {"got": held, "want": en})
     back = {txt(k): txt(v) for k, v in M.builtTexts().items()}
     check("built lines, hold key released: Ukrainian again", back == want, back)
 
@@ -73,7 +75,8 @@ def _note_lines(s, M, note):
     M.built(lua_str("v0.8.9"), lua_str(ZONE), lua_str(note))
     s.pump(5)
     row = txt(M.builtTexts()["row"])
-    got = [("row", row.split(" · ", 1)[-1].split("|r", 1)[0] + "|r")]
+    note_at = row.find("|cffffffff")   # after " · ", " — " or ", " (the dot's form depends on the font drawn)
+    got = [("row", row[note_at:].split("|r", 1)[0] + "|r" if note_at >= 0 else row)]
     for how in ("data", "pin"):
         got.append((how + " tip", txt(M.pinTip(lua_str(note), lua_str(ZONE), how)[1])))
     return got

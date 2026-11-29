@@ -33,7 +33,6 @@ KNOWN = {
     ("UADD_LayerSwap", "README commands"): KEYS + "no /uadd layerswap rows",
     ("UADD_ForeverXPBar", "TESTING"): KEYS + "no section in the test guides",
     ("UADD_LayerSwap", "TESTING"): KEYS + "no section in the test guides",
-    ("UADD_GatherMate2", "CHANGELOG"): KEYS + "never named in UADD/CHANGELOG.md",
     ("UADD_Questie", "TESTING"): "docs/TESTING.md itself starts with Questie's steps, under no heading of its own",
 }
 

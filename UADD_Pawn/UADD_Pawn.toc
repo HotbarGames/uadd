@@ -23,4 +23,5 @@ data/names.lua
 Swap.lua
 Game.lua
 Fonts.lua
+Scales.lua
 Module.lua

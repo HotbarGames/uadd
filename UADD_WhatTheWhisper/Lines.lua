@@ -2,8 +2,10 @@
 --   * The zone alert (a chat line: a name, then the zone the game gives in English). Its template stays English in
 --     the locale table (sort fu), so its own Print gets a whole English line; the wrap here knows that template,
 --     asks the zone's name through UADD.UALL.Zone and prints ours. No name, or not known yet: whole English.
---   * The export window's title: our word, a dot and a group thread's name. That name is saved in English
+--   * The export window's title: its word, its middle dot and a group thread's name. That name is saved in English
 --     (lesson 14, Groups.lua), so for a party, raid ... thread the title shows ours; the saved name never changes.
+--     Ours joins with « — », never its dot (docs/LESSONS6.md lesson 51); held and off: its exact English, dot and
+--     all. The title is drawn in its own font (it has the dot), never in UADD's file: flow_wtw_lines.py reads it back.
 --   * The icon picker's texts, written once each time it opens: switched both ways while it is open (lesson 15).
 --     The conversation's name in its hint (a nickname, a player or a channel) is kept as it is.
 -- Ours only while ours is in its table. Plain pcall, not U.Safe: it must also work after an off for errors
@@ -16,7 +18,8 @@ ns.Lines = N
 
 local ZONE, HINT, EXPORT = "L.26a34d4a", "L.abf52159", "L.b18dc667"
 local CYR = "[\208-\210]"           -- the first byte of a Cyrillic letter in UTF-8
-local DOT = " \194\183 "            -- its own joint in the export title
+local DOT = " \194\183 "            -- its own joint in the export title (its English only)
+local DASH = " \226\128\148 "       -- ours there: our file has no middle dot
 local GROUP = { PARTY = "Група", RAID = "Рейд", INSTANCE_CHAT = "Підземелля", GUILD = "Гільдія", OFFICER = "Офіцери" }
 
 local prints                        -- { orig = its Print, fn = ours } while ours wraps it
@@ -91,9 +94,11 @@ local function Title(d)
     local ours, name = GROUP[GC.Target(conv.id)], conv.name or conv.id
     local t, w = U.Plain(d.title:GetText()), ns.Swap.Word(ns.Swap.KeyFor(EXPORT))
     if not ours or type(name) ~= "string" or not t or not w then return end
-    local theirs = t:sub(-#(DOT .. name)) == DOT .. name
-    if not theirs and t:sub(-#(DOT .. ours)) ~= DOT .. ours then return end
-    return w .. DOT .. (Want() and ours or name), t
+    local function Ends(s) return t:sub(-#s) == s end
+    -- Its own title, ours, or ours as an older build joined it (its dot): a redraw and off/on find each one.
+    if not (Ends(DOT .. name) or Ends(DASH .. ours) or Ends(DOT .. ours)) then return end
+    if Want() then return w .. DASH .. ours, t end
+    return w .. DOT .. name, t
 end
 
 local function ExportTitle()

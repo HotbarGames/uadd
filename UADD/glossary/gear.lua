@@ -42,6 +42,9 @@ E{ id = "gear.hunt", en = { "Hunt", "hunt" }, uk = "Полювання", note = 
 E{ id = "gear.log", en = "Log", uk = "Журнал", note = "GearQuest's main window (its log of gear). lead's choice 2026-11-23, GearQuest Forever." }
 E{ id = "gear.simulator", en = "Simulator", uk = "Симулятор", note = "GearQuest's tab that tries gear on. lead's choice 2026-11-23, GearQuest Forever." }
 E{ id = "gear.score", en = "Score", uk = "Оцінка", note = "An item's number for your spec in GearQuest. lead's choice 2026-11-23, GearQuest Forever." }
+E{ id = "gear.active_spec", en = "active spec", uk = "вибрана спеціалізація", note = "The spec the player has on now, in GearQuest's score line: «%s (вибрана спеціалізація): %s». lead's choice 2026-11-29. A spec name comes only from the sources (UADD.UALL.Text); Subtlety, Beast Mastery, Elemental, Frost and Discipline are source words in another sense (NO_WORD), so their lines stay English." }
+E{ id = "gear.rank_for_level", en = "rank for your level", uk = "ранг для вашого рівня", note = "GearQuest's line «%s: ранг #%d для вашого рівня»: where an item stands among items for the player's level. lead's choice 2026-11-29." }
+E{ id = "gear.unranked", en = "not ranked for your level", uk = "не входить у рейтинг для вашого рівня", note = "GearQuest: the item is not in the list for the player's level. lead's choice 2026-11-29." }
 E{ id = "gear.bis", en = "BiS", uk = "БіС", note = "Best in slot: the best item for a slot (Список БіС). Owner's choice 2026-11-23, OneForAll; Latin BiS is banned there." }
 
 -- Item quality and binding (game words; first needed by Simple Item Level, 2026-11-23)

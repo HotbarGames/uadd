@@ -9,13 +9,13 @@
 --     file_cyr), nor a text that is not UADD's (Theirs below: by the code that set it).
 --   * a Button's own label (lesson 46): each object of the button's states must have a Cyrillic file of its own (the
 --     client puts them on natively, and there a family draws its Latin member), and so must the label's own.
---   * the in-game box guard's repairs (UADD/BoxGuard.lua) are hits too.
---   * UADD_BOXTRACE=1 names each hit's whole call chain.
+--   * a text in UADD's Cyrillic file with a character that file lacks ("glyph U+00B7", Glyph below), unless another
+--     addon put that file on (boxes_by.lua). The in-game box guard's repairs (UADD/BoxGuard.lua) are hits too.
 --   * at each HARNESS.step a suspect that is still one, shown and placed is a HIT: kept in H.boxHits and
 --     sent to H.boxReport (boxes.py, one check per run.py segment) with its name or parent chain, its font
 --     file and a 40-byte sample. UALL Forever's text counts too ("UALLF <name>").
---   * H.boxQuiet (a client loaded with a cut, a mutant) keeps the hits in H.boxHits only.
--- Loaded at the end of wow_fontfam.lua.
+--   * H.boxQuiet (a client loaded with a cut, a mutant) keeps the hits in H.boxHits only. UADD_BOXTRACE=1 names each
+--     hit's whole call chain. Loaded at the end of wow_fontfam.lua.
 local H = HARNESS
 local W = H.Widget
 local FAMILY = { GameTooltipText = true, GameTooltipHeaderText = true, GameTooltipTextSmall = true,
@@ -128,15 +128,69 @@ local function Suspect(fs)
     return true
 end
 
-local function Mark(self, method)
+-- A text drawn in UADD's own Cyrillic file (UADD.IsCyrFont), whoever wrote it (held English too): each character
+-- shown, its codes taken out, must be one that file draws (tools/font_chars.py through boxes.py `drawable`, the one
+-- list); else a hit "glyph U+00B7" (docs/LESSONS6.md lesson 51: «Рівень 28·38» drew a box for each dot).
+local ranges, glyphs, nglyphs = nil, {}, 0
+local function Ranges()
+    if ranges == nil then
+        ranges = false
+        local py = rawget(_G, "python")
+        local ok, v = pcall(function() return py.eval("__import__('boxes').drawable")() end)
+        if ok and type(v) == "string" then
+            ranges = {}
+            for a, b in v:gmatch("(%d+)-(%d+)") do ranges[#ranges + 1] = { tonumber(a), tonumber(b) } end
+        end
+    end
+    return ranges
+end
+local CODES = { { "||", "|" }, { "|c%x%x%x%x%x%x%x%x", "" }, { "|cn[^:|]*:", "" }, { "|r", "" }, { "|T.-|t", "" },
+    { "|A.-|a", "" }, { "|H[^|]*|h", "" }, { "|h", "" }, { "|n", "\n" } }
+local function Outside(t, r)
+    for _, c in ipairs(CODES) do t = t:gsub(c[1], c[2]) end
+    local i, n = 1, #t
+    while i <= n do
+        local c, len, cp = t:byte(i), 1, nil
+        if c < 0x80 then cp = c
+        elseif c >= 0xC2 and c <= 0xF4 then
+            len = c >= 0xF0 and 4 or c >= 0xE0 and 3 or 2
+            cp = c % (len == 2 and 32 or len == 3 and 16 or 8)
+            for k = 1, len - 1 do
+                local b = t:byte(i + k)
+                if not b or b < 0x80 or b > 0xBF then return "glyph bad byte " .. c end
+                cp = cp * 64 + b - 0x80
+            end
+        else return "glyph bad byte " .. c end
+        local fits = false
+        for _, p in ipairs(r) do if cp >= p[1] and cp <= p[2] then fits = true break end end
+        if not fits then return string.format("glyph U+%04X", cp) end
+        i = i + len
+    end
+    return false
+end
+local function Glyph(fs)    -- not when another addon put that file on (H.boxTheirFile, boxes_by.lua)
+    local t, f, by = rawget(fs, "__text"), rawget(fs, "__font"), H.boxTheirFile
+    if type(t) ~= "string" or not t:find("[\128-\255]") or type(f) ~= "table" or (by and by(fs)) then return false end
+    local isCyr, r = rawget(_G, "UADD") and UADD.IsCyrFont, Ranges()
+    if not (isCyr and r and isCyr(f[1])) then return false end
+    if glyphs[t] == nil then
+        if nglyphs > 2000 then glyphs, nglyphs = {}, 0 end
+        glyphs[t], nglyphs = Outside(t, r), nglyphs + 1
+    end
+    return glyphs[t]
+end
+H.boxGlyph = Glyph
+
+local function Mark(self, method, p0)
     local fs = self
     if rawget(fs, "__type") ~= "FontString" then fs = rawget(self, "__fs") end
     if type(fs) ~= "table" or rawget(fs, "__type") ~= "FontString" then return end
+    if fs == self and method ~= "SetText" and H.boxFileBy then H.boxFileBy(fs, p0) end
     if method == "SetText" then
         local t = rawget(fs, "__text")
         theirs[fs] = type(t) == "string" and t:find("[\208\209][\128-\191]") and Theirs(t) or nil
     end
-    if not Suspect(fs) then suspects[fs] = nil return end
+    if not (Suspect(fs) or Glyph(fs)) then suspects[fs] = nil return end
     local at = true                       -- the addon file and line that made it a suspect, for the report
     for level = 3, 14 do
         local info = debug.getinfo(level, "Sl")
@@ -167,8 +221,9 @@ function H.boxMark(b) pcall(Mark, b, "SetFontObject") end
 for _, m in ipairs({ "SetText", "SetFont", "SetFontObject" }) do
     local was = W[m]
     W[m] = function(self, ...)
+        local f0 = type(self) == "table" and rawget(self, "__font")
         local r = { was(self, ...) }
-        pcall(Mark, self, m)
+        pcall(Mark, self, m, type(f0) == "table" and f0[1] or nil)
         return unpack(r)
     end
 end
@@ -207,7 +262,7 @@ end
 local function Look()
     pcall(Guarded)
     for fs in pairs(suspects) do
-        local why = Suspect(fs)
+        local why = Suspect(fs) or Glyph(fs)
         if not why then
             suspects[fs] = nil
         elseif fs:IsVisible() and (fs.__alpha or 1) > 0 and Placed(fs) then

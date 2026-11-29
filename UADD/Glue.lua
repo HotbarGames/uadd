@@ -1,0 +1,161 @@
+-- ── Glue characters UADD's Cyrillic file lacks (docs/LESSONS6.md lesson 51) ─────────────────────────
+-- Addons join parts of a line with a middle dot ("Level 14 · Done", "28 · 38 · 48"), a bullet or a times sign
+-- ("x2"). UADD's Cyrillic file has none of them (tools/font_chars.py), and since the hold key keeps our font
+-- (lesson 32 again) an addon's English is drawn in that file too: «Рівень 28▯38▯48». So while a text is drawn in
+-- our file, each such character is swapped where it is drawn, for one the file has:
+--   * " · " between parts: ", "; a wide or bare dot, a bullet: an em dash; a times sign: "x".
+--   * On every text a module's font code met (U.Glue.Watch(fs, key) after its own hooks), while the file it draws
+--     is UADD's Cyrillic file (by the file drawn, as U.FontOursOn), whatever the module's state: no boxes first
+--     (lesson 39). Hooked once per text (SetText, SetFormattedText); SetFont and SetFontObject only once the text
+--     holds such a byte (most never do: no extra hook on their font calls, lesson 12). The text read back is
+--     checked, never the call's argument: another hook of ours may have set a newer one.
+--   * The file no longer ours (off, the addon's font back): the addon's exact text goes back, only while it still
+--     shows what we swapped (lesson 23); a newer text of the addon is its own.
+--   * A module's own SetText hook leaves our swap alone (U.Glue.Busy()) and reads the text through U.Glue.Real, so
+--     what it keeps as the addon's English is the addon's, not ours.
+--   * A plain pcall guard that reports and counts for the module (lesson 19), so it works again after "on". A
+--     secret text is left (lesson 35). The cheap test first: a text with no byte \194, \195 or \226 leaves at once.
+--   * Never on a game menu's row (U.Locked, lesson 38).
+
+local U = UADD
+local G = {}
+U.Glue = G
+
+-- Wider first (lesson 7): "  ·  " before " · " before a bare dot.
+local SWAPS = {
+    { "  \194\183  ", "  \226\128\148  " },      -- "rank  ·  cost"
+    { " \194\183 ", ", " },                       -- "28 · 38 · 48", "Level 14 · Done"
+    { "\194\183", "\226\128\148" },
+    { "  \226\128\162  ", "  \226\128\148  " },  -- bullets
+    { " \226\128\162 ", " \226\128\148 " },
+    { "\226\128\162", "\226\128\148" },
+    { "\195\151", "x" },                          -- "Name ×2"
+}
+G.SWAPS = SWAPS
+
+local glued = setmetatable({}, { __mode = "k" })   -- fs -> { en = the addon's text, shown = ours }
+local hooked = setmetatable({}, { __mode = "k" })
+local keys = setmetatable({}, { __mode = "k" })    -- fs -> the module key its errors count for
+local busy = false
+
+-- The text with every glue character swapped (the same text when it has none).
+function G.Swap(t)
+    if type(t) ~= "string" or not t:find("[\194\195\226]") then return t end
+    for _, s in ipairs(SWAPS) do
+        if t:find(s[1], 1, true) then t = t:gsub(s[1], s[2]) end
+    end
+    return t
+end
+
+local function Ours(fs)
+    return U.IsCyrFont((fs:GetFont())) and true or false
+end
+
+local function Set(fs, text)
+    busy = true
+    local ok, err = pcall(fs.SetText, fs, text)
+    busy = false
+    if not ok then error(err, 0) end
+end
+
+local Guard
+local fonts = setmetatable({}, { __mode = "k" })   -- fs -> true once its font setters are hooked
+local function HookFonts(fs)
+    if fonts[fs] then return end
+    fonts[fs] = true
+    hooksecurefunc(fs, "SetFont", Guard)
+    hooksecurefunc(fs, "SetFontObject", Guard)
+end
+
+local function Check(fs)
+    if busy then return end
+    local t = U.Plain(fs:GetText())
+    local g = glued[fs]
+    if g and t ~= g.shown then glued[fs], g = nil, nil end      -- a newer text: the addon's or another hook's
+    if type(t) ~= "string" or not (g or t:find("[\194\195\226]")) then return end
+    HookFonts(fs)
+    if not Ours(fs) then
+        if g then                                               -- the addon's own text back, exactly
+            glued[fs] = nil
+            Set(fs, g.en)
+        end
+        return
+    end
+    if g then return end
+    local s = G.Swap(t)
+    if s == t then return end
+    Set(fs, s)
+    if U.Plain(fs:GetText()) == s then glued[fs] = { en = t, shown = s } end
+end
+G.Check = Check
+
+function Guard(fs)
+    local ok, err = pcall(Check, fs)
+    if ok then return end
+    busy = false
+    err = tostring(err)
+    pcall(U.ReportError, err)
+    pcall(U.Fault, keys[fs], err)
+end
+G.Guard = Guard
+
+local function Hook(fs)
+    hooksecurefunc(fs, "SetText", Guard)
+    if fs.SetFormattedText then hooksecurefunc(fs, "SetFormattedText", Guard) end
+end
+
+-- A module's font code: ours is on this text now (`key`: the module its errors count for).
+function G.Watch(fs, key)
+    if type(fs) ~= "table" or U.Locked(fs) then return end
+    if key then keys[fs] = key end
+    if not hooked[fs] then
+        hooked[fs] = true
+        local ok, err = pcall(Hook, fs)
+        if not ok then
+            pcall(U.ReportError, tostring(err))
+            pcall(U.Fault, key, tostring(err))
+        end
+    end
+    Guard(fs)
+end
+
+-- True while the swap sets a text (a module's SetText hook then leaves it).
+function G.Busy() return busy end
+
+-- The addon's text for `t`, read from `fs`: its English when `t` is the swap of ours, else `t` itself.
+function G.Real(fs, t)
+    local g = glued[fs]
+    if g and t == g.shown then return g.en end
+    return t
+end
+
+-- A module's off: each text whose font went back gets its own text back (key nil: every module's).
+function G.Restore(key)
+    local list = {}
+    for fs in pairs(glued) do
+        if not key or keys[fs] == key then list[#list + 1] = fs end
+    end
+    for _, fs in ipairs(list) do Guard(fs) end
+end
+
+-- What UADD's Cyrillic file draws past ASCII (the list in tools/font_chars.py; flow_dj_pvp_dots.py checks the two
+-- agree): the letters U+0400-U+045F by their bytes, and Ґ ґ ’ « » — … №.
+local MORE = { ["\210\144"] = true, ["\210\145"] = true, ["\226\128\153"] = true, ["\194\171"] = true,
+    ["\194\187"] = true, ["\226\128\148"] = true, ["\226\128\166"] = true, ["\226\132\150"] = true }
+
+-- Can our file draw this text, its glue swapped? A secret text or none: true (nothing to say).
+function G.Drawable(t)
+    t = U.Plain(t)
+    if type(t) ~= "string" or not t:find("[\128-\255]") then return true end
+    for c in G.Swap(t):gmatch("[\192-\255][\128-\191]*") do
+        local a, b = c:byte(1, 2)
+        if not (MORE[c] or #c == 2 and (a == 208 or a == 209 and b <= 159)) then return false end
+    end
+    return true
+end
+
+-- For the checks and a module's reader: the addon's text we swapped on this one, or nil.
+function G.Swapped(fs)
+    local g = glued[fs]
+    return g and g.en or nil
+end

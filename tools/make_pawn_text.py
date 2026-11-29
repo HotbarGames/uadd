@@ -29,14 +29,14 @@ BATCHES = R.BATCHES
 HELP = """\
 # Slot letters after "slots:" (what Pawn puts in each slot; tools/pawn_rules.py SORTS):
 #   v a value (a number, a colour, nothing), f a name kept as it is (a scale, a player), n a game name (the
-#   module keeps that line English), t another of these texts.
+#   module keeps that line English), t another of these texts, c a scale's name with its values (Scales.lua).
 # Tooltip lines: keep ": " before the value and a |cff... code at the start where the English has them.
 """
 DATA_HEAD = [
     "-- Made by tools/make_pawn_text.py build from Pawn {ver}. Do not edit: change the review files",
     "-- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.",
     "-- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept",
-    "-- as it is), n game name (the line stays English), t our text (another path).",
+    "-- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).",
     "local _, ns = ...",
     "local T = ns.AL or {}; ns.AL = T",
     "local S = ns.SORT or {}; ns.SORT = S",

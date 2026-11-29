@@ -34,8 +34,8 @@ HELD = flow_dj_readback.HELD
 # name: (file, old text, new text, the step that must fail)
 MUTANTS = {
     # the light redraw (the hold key) leaves the chooser as it was drawn
-    "light": ("Redraw.lua", "    UADD.SafeCall(L.Chooser)\n    UADD.SafeCall(L.PvPMenu)",
-              "    UADD.SafeCall(L.PvPMenu)", 2),
+    "light": ("Redraw.lua", "    UADD.SafeCall(L.Chooser)\n    UADD.SafeCall(ns.PvP.Redraw)",
+              "    UADD.SafeCall(ns.PvP.Redraw)", 2),
     # the full redraw (off, on) leaves it
     "redraw": ("Language.lua", "    UADD.SafeCall(L.Chooser)           -- its first-run mode chooser", "    --", 4),
     # the chooser redrawn in combat

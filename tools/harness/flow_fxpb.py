@@ -26,7 +26,7 @@ import tiphand
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import fxpb_words  # noqa: E402
 import glossary  # noqa: E402
-from flow_fxpb_words import BOTH_EN, BOTH_UK, CAMP_EN, CAMP_UK
+from flow_fxpb_words import BOTH_HELD, BOTH_UK, CAMP_EN, CAMP_UK
 from loader import Addon, Client, lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -178,7 +178,8 @@ def game_a(check, facts):
     M.wait(HELD)
     _eq(check, "Shift: bar text English", M.text("underLeft"), want(M, TICKS + 1, "en")[1])
     _eq(check, "Shift: label English", M.text("lock"), "Lock Bar")
-    _eq(check, "Shift: Completed and Rested English", M.text("underRight"), BOTH_EN)
+    # Its bullet (•) is not in our file: swapped while our file draws it (U.Glue); off gives the exact English back.
+    _eq(check, "Shift: Completed and Rested English, its bullet swapped in our file", M.text("underRight"), BOTH_HELD)
     _eq(check, "Shift: camp countdown English", M.text("camp"), CAMP_EN)
     # Held: the English stays in our font (its file draws Latin too), the record of its own font kept (the owner,
     # 2026-11-27, docs/LESSONS5.md "the hold key keeps our font"); off gives its own font back (below).
@@ -276,4 +277,7 @@ def run_checks():
 
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_fxpb.py [--prove] (tiphand.py)
+    from flow_fxpb_glue import glue_proof
+    if "--prove" in sys.argv and not glue_proof(run_checks, MODULE):
+        sys.exit(1)
     tiphand.main(run_checks, MODULE)
