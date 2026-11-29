@@ -1,0 +1,90 @@
+-- UADD - OneForAll: three lines its code builds around one of our texts, each with a reader of its own (lesson 31):
+-- one part unknown keeps the whole line English. Loaded after Rares.lua: each reader at the end of W.ROUTED.
+--   its buff reminder's weapon line (QoL.lua `label`): "<item> (<hand>)", the item through the Item route
+--     (ClassicUA first), the hand our word; a tooltip line, so W.Headed knows it by its last bytes
+--   the Armory's faction line (UI/Armory.lua): "Your standing: <standing>[  (<n> / <max>)]", the standing the
+--     game's FACTION_STANDING_LABELn (English on Forever): the glossary's rep.* word (ClassicUA's), the numbers kept
+--   the Gear Planner's header (UI/GearPlanner.lua `refreshSlots`): "<player>  <grey>Level <n>[  <dot>]|r", the
+--     player's name kept (lesson 13, known by its source, UnitName), its dot through U.Glue (lesson 51)
+-- Ours, false (its form, a part unknown: the whole line English), or nil (not one of these lines).
+
+local _, ns = ...
+local U = UADD
+local find, sub = string.find, string.sub
+local W = ns.Words
+local P = W.P
+local ROUTED = W.ROUTED
+local CYR = "[\208-\210]"
+
+local function Ours(en, sort)                      -- our template for en, while its slots hold what we think
+    local k = "Code." .. U.Hash(en)
+    local uk = ns.OFA[k]
+    if type(uk) ~= "string" or ns.SORT[k] ~= sort then return nil end
+    return uk
+end
+
+local HANDS = { " (main hand)", " (off hand)" }
+local function Hand(s)
+    if #s > 120 or sub(s, -1) ~= ")" then return nil end
+    for i = 1, #HANDS do
+        local tail = HANDS[i]
+        if sub(s, -#tail) == tail then
+            local item, hand = sub(s, 1, -#tail - 1), P.Exact(sub(tail, 3, -2))
+            if not hand or item == "" or find(item, "[|%[%(%)\n]") or find(item, "^%s") or find(item, "%s$") then
+                return false
+            end
+            P.asked = true                         -- a game name, as in Zone
+            local uk = P.Item(item)
+            if type(uk) ~= "string" or uk == item or not find(uk, CYR) then return false end
+            return uk .. " (" .. hand .. ")"
+        end
+    end
+    return nil
+end
+
+local STAND = "Your standing: "
+local REP = { Hated = "hated", Hostile = "hostile", Unfriendly = "unfriendly", Neutral = "neutral",
+    Friendly = "friendly", Honored = "honored", Revered = "revered", Exalted = "exalted" }
+local function Standing(s)
+    if #s > 80 or sub(s, 1, #STAND) ~= STAND then return nil end
+    local word, tail = sub(s, #STAND + 1), ""
+    local a = find(word, "  (", 1, true)
+    if a then
+        word, tail = sub(word, 1, a - 1), sub(word, a)
+        if not find(tail, "^  %(%d+ / %d+%)$") then return false end
+    end
+    local id = REP[word]
+    if not id then return a and false or nil end   -- its own words alone ("Not met yet"): Shapes, as before
+    local t, G = Ours(STAND .. "%s", "t"), U.Glossary
+    if not t or type(G) ~= "table" or type(G.Text) ~= "function" then return false end
+    local ok, uk = pcall(G.Text, "rep." .. id)
+    if not ok or type(uk) ~= "string" or not find(uk, CYR) then return false end
+    local okf, out = pcall(string.format, t, uk)
+    return okf and out .. tail or false
+end
+
+local GREY, DOT = "  |cffb0b0b0", "  \194\183"
+local function Who(s)
+    if #s > 120 or sub(s, -2) ~= "|r" then return nil end
+    local ok, name = pcall(UnitName, "player")
+    if not ok or type(name) ~= "string" or name == "" or sub(s, 1, #name + #GREY) ~= name .. GREY then return nil end
+    local lvl, dot = sub(s, #name + #GREY + 1, -3):match("^Level (%d+)(.*)$")
+    if not lvl then return nil end
+    local t, G = Ours("Level %s", "v"), U.Glue
+    if not t or (dot ~= "" and dot ~= DOT) or type(G) ~= "table" or type(G.Swap) ~= "function" then return false end
+    local okg, glue = pcall(G.Swap, dot)
+    if not okg or type(glue) ~= "string" or find(glue, "\194\183", 1, true) then return false end
+    local okf, lv = pcall(string.format, t, lvl)
+    return okf and name .. GREY .. lv .. glue .. "|r" or false
+end
+
+ROUTED[#ROUTED + 1] = Hand
+ROUTED[#ROUTED + 1] = Standing
+ROUTED[#ROUTED + 1] = Who
+
+local Headed = W.Headed
+function W.Headed(s)
+    if Headed(s) then return true end
+    if type(s) ~= "string" or #s > 120 or sub(s, -1) ~= ")" then return false end
+    return sub(s, -#HANDS[1]) == HANDS[1] or sub(s, -#HANDS[2]) == HANDS[2]
+end

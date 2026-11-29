@@ -8,8 +8,8 @@ UADD.UALL.Text is a stand-in with made-up Ukrainian for the spec names (read fro
 
   1 Pawn's spec scale with a source word: whole Ukrainian, exact; 2 "not now": whole English, ours once known;
   3 the player's scale: its name as typed in our line; 4 a player's and a Pawn scale with one name: English;
-  5 another class's "Class: Spec": ours with both words, English with one missing; 6 a word in another sense
-  (NO_WORD): English; 7 the unenchanted word Pawn baked, either way: ours in ours, English in English;
+  5 another class's "Class: Spec": ours with both words, English with one missing; 6 a word in another sense:
+  English (NO_WORD), or ours with the glossary's spec word (SENSE: Frost); 7 the unenchanted word Pawn baked, either way: ours in ours, English in English;
   8 a line of the scale alone: ours on, English held; 9 held: whole English; 10 off gives the function under
   ours back, a later wrapper stays, let go and on and off: the same function back; 11 our part throws: Pawn's
   English line, the error reported; 12 the spec icon kept.
@@ -25,6 +25,7 @@ from loader import Addon, lua_str, read_text, txt
 
 UK = {(8, 1): "Таємна тест", (8, 2): "Вогняна тест", (8, 3): "Морозна тест", (4, 3): "Тінь тест"}
 PLUGIN = {"Quixdruid": "Квіксдруїд", "Quixbal": "Квіксбаланс"}
+FROST = "Мороз"                           # glossary spec.frost: the spec's word where the route gives a spell's
 PLAYER = "Zorbo Frosty"
 ICON = "Interface\\Icons\\Quix_Icon"
 
@@ -122,10 +123,11 @@ def s5(check, g):
 def s6(check, g):
     sub = g.en[(4, 3)]
     g.M.scale(lua_str("Quix sub"), lua_str(sub), lua_str("Starter"), 4, 3)
-    fr = g.en[(8, 3)]                                  # the owner's Frost mage: its source word is a spell's
+    fr = g.en[(8, 3)]                     # the owner's Frost mage: the route's word is a spell's (UK[(8, 3)])
     got = [g.show("best", sub), g.show("up", fr, pct=500)]
-    ok = got == [g.want("en", "best", sub), g.want("en", "up", fr, pct=500)]
-    check("scales 6: a source word in another sense (NO_WORD): the line whole English", ok, got)
+    ok = got == [g.want("en", "best", sub), g.want("uk", "up", FROST, pct=500)]
+    check("scales 6: a source word in another sense: the line whole English (NO_WORD), or ours with the spec's "
+          "word from the glossary (SENSE)", ok, got)
     return ok
 
 
@@ -214,6 +216,7 @@ CUTS = {
     "restore": (F, "        _G.PawnAddTooltipLine = cur\n", "", s10),
     "fallback": (F, "local ok2, eng = pcall(Fix, text, true)", "local ok2, eng = true, text", s11),
     "noword": (F, " or NO_WORD[en] then return nil end", " then return nil end", s6),
+    "sense": (F, "    if SENSE[en] then\n", "    if false then\n", s6),
     "ambiguous": (F, "if found and (found ~= name or kind ~= k) then return nil end", "", s4),
     "later": (F, "if not ok or later then return nil end", "if not ok then return nil end", s2),
     "provider": (F, "    if not sc.Provider then return name, false end\n", "", s3),

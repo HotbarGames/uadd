@@ -192,3 +192,35 @@ missed on: 212 stack walks); the same lines, the same answers, every time.
 same as the last asks the words nothing and walks the stack no more with missed on than off; our line is
 Ukrainian on each fill; missed notes Mastercraft's line once per fill and never the game's; Forget empties; a
 secret text is never kept; the bound holds. Its mutants cut each kept answer out and must fail.
+
+## 54. A font family drew Cyrillic in its Cyrillic member: our own file, and still boxes
+
+**What went wrong.** After lesson 51 the owner still saw boxes (2026-11-29) between the levels on the Dungeon
+Journal's PvP reputation rows. Those rows use the journal's font family. For a line with Ukrainian letters the
+family draws it in its Cyrillic member, which is our file, and GetFont names that file. Fonts.lua saw "already
+a Cyrillic font, nothing to do" and returned before U.Glue.Watch, so the "·" stayed and showed as a box.
+
+**Rule.**
+
+- Wherever the file a line is drawn in is a Cyrillic file we know (`U.IsCyrFont`), whoever put it on (we, the
+  addon, a font family), its joining marks go through `U.Glue.Watch`.
+- A branch "the font is already Cyrillic, nothing to do" is never an exit from the glue: watch first, then
+  return.
+
+**Check.** `python3 tools/harness/flow_dj_pvp_member.py --prove`: a row drawn by a family whose Cyrillic member
+is our file shows no mark our file lacks; the mutant `member` (no Watch in that branch) must fail.
+
+## 55. A source word in another sense kept a spec line English; a set label lost its spec
+
+**What went wrong.** In Pawn and GearQuest Forever (2026-11-29) "Frost" stayed English: the first source has
+it only as the spell («Іній»), so the route was in NO_WORD, while UALL Forever has the right spec word. And a
+set + spec label, "Battle Mage (Frost)", was refused whole for its brackets.
+
+**Rule.**
+
+- A word whose first source has it in another sense, where a later source has the right sense, goes in SENSE
+  with a glossary word from that later source (note the source and version). NO_WORD only when no source has it.
+- A label "<set> (<spec>)" is Ukrainian only when both parts have a word; else the whole label stays English.
+
+**Check.** `flow_gq_specs.py` steps 10-11 (`flow_gq_sets.py`) and `flow_pawn_scales.py` step 6, with the
+mutants `sense`, `set`, `setroute`, `keep` and `setneed`: each must fail.

@@ -1,0 +1,71 @@
+-- Step 20 of flow_ofa.py (after flow_ofa.lua, whose helpers it uses): labels its code builds around one of our
+-- texts (UADD_OneForAll/Readers.lua, Joined.lua `Prof`): the Armory's faction standing with its numbers, the Gear
+-- Planner's header (the player's name kept, its dot through U.Glue), a gear row's level and crafted source. Whole
+-- Ukrainian or whole English; on the screen held (the English in our file, no glyph it lacks), off, on again.
+local H = HARNESS
+local M = H.ofa
+local R, h = M.R, M.h
+local Plain, Cyr, CyrFont, Res, Key, Uadd = h.Plain, h.Cyr, h.CyrFont, h.Res, h.Key, h.Uadd
+
+R.labels = function()
+    local out = {}
+    M.inject()
+    local ns = H.ns.UADD_OneForAll
+    local G = UADD.Glossary
+    ns.Words.Forget()
+    local function Tr(s) return ns.Words.Translate(s) end
+    local function F(en, ...) return string.format(ns.OFA[Key(en)], ...) end
+    local function Want(name, en, want) local t = Tr(en) Res(out, name, t == want, tostring(t)) end
+    local function English(name, en) local t = Tr(en) Res(out, name, t == nil, tostring(t)) end
+    -- the Armory: "Your standing: %s" with the game's standing word, and its numbers after a wide gap
+    Want("standing: the glossary's word and its numbers", "Your standing: Neutral  (400 / 3000)",
+        F("Your standing: %s", G.Text("rep.neutral")) .. "  (400 / 3000)")
+    Want("standing: a word its own table lacks", "Your standing: Hostile  (0 / 3000)",
+        F("Your standing: %s", G.Text("rep.hostile")) .. "  (0 / 3000)")
+    Want("standing: no numbers", "Your standing: Exalted", F("Your standing: %s", G.Text("rep.exalted")))
+    for _, en in ipairs({ "Your standing: Wobbly  (400 / 3000)", "Your standing: Neutral  (400 / wobbly)",
+        "Your standing: Neutral  (400 / 3000) wobbly", "Your standing: Neutral wobbly", "Your standing: " }) do
+        English("standing: an unknown part, whole English: " .. en, en)
+    end
+    -- the Gear Planner's header: the player's name (UnitName), "Level %s" ours, its dot swapped for one our file has
+    local me = UnitName("player")
+    local lv = F("Level %s", "47")
+    Want("header: the player, a level and its dot", me .. "  |cffb0b0b0Level 47  ·|r", me .. "  |cffb0b0b0" .. lv .. "  —|r")
+    Want("header: no spec, no dot", me .. "  |cffb0b0b0Level 47|r", me .. "  |cffb0b0b0" .. lv .. "|r")
+    for _, en in ipairs({ "Zorp  |cffb0b0b0Level 47  ·|r", me .. "  |cffb0b0b0Level wobbly|r",
+        me .. "  |cffb0b0b0Level 47  · wobbly|r", me .. "  |cffb0b0b0Level 47 wobbly|r" }) do
+        English("header: not the player or a part unknown, whole English: " .. Plain(en), en)
+    end
+    -- a gear row's sub line: its level need and a crafted item's source (a profession and its skill)
+    local row = Tr("lvl 45  ·  Tailoring 205")
+    Res(out, "a gear row: a level need and a profession with its skill", Cyr(row or "") and not (row or ""):find("·", 1, true)
+        and (row or ""):find(G.Text("prof.tailoring") .. " 205", 1, true) ~= nil and not Plain(row):find("%a%a"), tostring(row))
+    local aid = Tr("lvl 45  ·  First Aid 150")
+    Res(out, "a gear row: a profession of two words", (aid or ""):find(G.Text("prof.first_aid") .. " 150", 1, true) ~= nil, tostring(aid))
+    for _, en in ipairs({ "lvl 45  ·  Wobbling 205", "lvl 45  ·  Tailoring wobbly", "lvl 45  ·  tailoring 205" }) do
+        English("a gear row: an unknown part, whole English: " .. en, en)
+    end
+    -- on the screen: two labels under its window, held, off, on again
+    local f = CreateFrame("Frame", "OneForAllLabelsTest", OneForAllFrame)
+    local a = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local b = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local sa, sb = "Your standing: Neutral  (400 / 3000)", me .. "  |cffb0b0b0Level 47  ·|r"
+    local wa, wb = Tr(sa), Tr(sb)
+    a:SetText(sa) b:SetText(sb)
+    M.wait(0.3)
+    ns.Screen.Sync() M.wait(0.1)
+    Res(out, "on the screen: ours, in our font", wa and a:GetText() == wa and b:GetText() == wb and CyrFont(a) and CyrFont(b),
+        tostring(a:GetText()) .. " | " .. tostring(b:GetText()))
+    M.key(true)
+    Res(out, "held: the English in our file, its dot swapped, no glyph it lacks", a:GetText() == sa
+        and b:GetText() == me .. "  |cffb0b0b0Level 47  —|r" and not H.boxGlyph(b), tostring(b:GetText()))
+    M.key(false)
+    Res(out, "released: ours again", a:GetText() == wa and b:GetText() == wb, tostring(b:GetText()))
+    Uadd("off")
+    Res(out, "off: the English back", a:GetText() == sa and b:GetText() == sb, tostring(b:GetText()))
+    Uadd("on")
+    ns.Screen.Sync() M.wait(0.1)
+    Res(out, "on again: ours", a:GetText() == wa and b:GetText() == wb, tostring(a:GetText()))
+    f:Hide()
+    return out
+end

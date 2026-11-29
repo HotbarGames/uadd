@@ -104,8 +104,9 @@ Fix = function(fs, byJournal)
     local p, size, flags = fs:GetFont()
     if not p then return end
     if UADD.IsCyrFont(p) then
-        -- The journal itself chose a font with Ukrainian letters: nothing of ours to put back.
+        -- A file with Ukrainian letters, the journal's or its family's Cyrillic member: nothing to put back, glue only.
         if byJournal then changed[fs] = nil end
+        if ns.Glue then ns.Glue.Watch(fs) end     -- that file lacks the dot too (flow_dj_pvp_member.py)
         return
     end
     -- A text our file cannot draw (the language menu's 한국어, Français): the journal's font, no record (Glue.lua).

@@ -262,6 +262,9 @@ def run(check, facts, prove=False):
     import flow_mc_sources                  # the lines `/uadd missed` caught (2026-11-28)
     flow_mc_sources.run(check, sys.modules[__name__], src)
     gc.collect()
+    import flow_mc_reported                 # the blueprint lines with the installed UALL Forever (2026-11-29)
+    flow_mc_reported.run(check, sys.modules[__name__], src)
+    gc.collect()
     import flow_mc_readback                # its SetFont of our file read back (lesson 48)
     flow_mc_readback.run(check, sys.modules[__name__], src)
     gc.collect()
@@ -272,6 +275,7 @@ def run(check, facts, prove=False):
         mc_prove.mutants(sys.modules[__name__], check, p)
         gc.collect()
         flow_mc_readback.mutants(check, sys.modules[__name__], src)
+        flow_mc_reported.mutants(check, sys.modules[__name__], src)
 
 
 Check = collections.namedtuple("Check", "name ok detail")

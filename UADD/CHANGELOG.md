@@ -33,6 +33,8 @@
 - Dungeon Journal: на сторінці PvP сезон, ранг, очки рангу, репутація й інтенданти тепер українською.
 - Pawn і GearQuest Forever більше не змішують мови в підказках: назва спеціалізації або українською, або весь рядок англійською.
 - Dungeon Journal, OpenMap, ForeverXP Bar і OneForAll: крапки між словами більше не стають квадратиками, і меню мов у Dungeon Journal теж.
+- OneForAll: джерела речей у планувальнику спорядження, рівні, твоя репутація і рука для зброї тепер українською.
+- Mastercraft: наведення на предмет у сумці більше не гальмує гру.
 
 ---
 
@@ -67,6 +69,8 @@ Fixed:
 - Dungeon Journal: on the PvP page the season, rank, rank points, standings and quartermasters are in Ukrainian now.
 - Pawn and GearQuest Forever no longer mix languages in their tooltips: a spec name is in Ukrainian, or the whole line stays English.
 - Dungeon Journal, OpenMap, ForeverXP Bar and OneForAll: the dots between words no longer turn into boxes, and neither does the Dungeon Journal language menu.
+- OneForAll: item sources in the Gear Planner, levels, your standing and the weapon hand are in Ukrainian now.
+- Mastercraft: hovering an item in your bags no longer slows the game down.
 
 ## 1.3.0
 

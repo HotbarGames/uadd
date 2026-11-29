@@ -17,6 +17,11 @@ is released.** Any module, any window, also when it shows only for a moment (the
   the levels ("Рівень 28▯38▯48▯58"). The journal joins the levels with a middle dot, which UADD's Cyrillic font
   cannot draw. To see it: Dungeon Journal, the PvP icon, Arathi Basin, any reward with several levels.
   Fixed (not yet seen in the game): core UADD/Glue.lua (lesson 51), flow_dj_pvp_dots steps 1-6.
+  Seen again 2026-11-29 after that fix (41ba088), on the rows of the reputation tab: the Glue path does not
+  reach the way these rows are drawn. Still open.
+  Cause found: these rows draw in the Cyrillic member of the journal's font family (our own file), and the
+  "already Cyrillic" exit skipped U.Glue. Fixed (not yet seen in the game): Fonts.lua watches every label
+  drawn in our file (lesson 54), flow_dj_pvp_member.
 - OPEN 2026-11-29 Dungeon Journal, language menu: the names 한국어, 简体中文 and Français were drawn in UADD's
   font, which lacks those letters. Found by the new glyph rule in boxes.lua. To see it: Dungeon Journal, its
   language menu. Fixed (not yet seen in the game): Fonts.lua leaves them in the journal's font, flow step 9.

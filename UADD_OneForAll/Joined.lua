@@ -43,6 +43,16 @@ end
 
 local function Coords(p) return find(p, "^%(?%d+%.?%d*, %d+%.?%d*%)?$") and p or nil end
 
+-- A profession and its skill ("Tailoring 205", a crafted item's source in the Gear Planner): the glossary's word
+-- (UALL Forever's, lesson 17), the number kept.
+local function Prof(p)
+    local G = U.Glossary
+    local name, n = p:match("^(%u[%a ]-) (%d+)$")
+    if not name or #name > 30 or not (G and G.Text) then return nil end
+    local ok, uk = pcall(G.Text, "prof." .. string.lower(name):gsub(" ", "_"))
+    return ok and type(uk) == "string" and find(uk, CYR) and uk .. " " .. n or nil
+end
+
 local Joined
 
 local function Piece(p)
@@ -52,7 +62,7 @@ local function Piece(p)
     core = sub(core, 1, #core - #tail)
     core = core:gsub("^%s+", ""):gsub("%s+$", "")
     if core == "" or not find(core, "%w") then return nil end
-    local uk = Atom(core) or Class(core) or Coords(core) or Value(core) or Zone(core)
+    local uk = Atom(core) or Class(core) or Coords(core) or Value(core) or Zone(core) or Prof(core)
     if not uk then
         local z, c = core:match("^(%u[^%d|%(]-)%s+([%(%d][%d%.,%) ]*)$")
         local zk = z and Zone(z)

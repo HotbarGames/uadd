@@ -99,6 +99,20 @@ R.tips = function()
     Want("a Library Book", "Library Book", "Бібліотечна книга")
     Want("a Library Book and its box", "Library Book (Book)", "Бібліотечна книга (Книга)")
     Want("a flight stop: a place and its zone", "Plonk Point, Sprocket Vale", "Мис плонку, Долина зубчиків")
+    -- the 2026-11-29 evening log: the Gear Planner title's hover, its sources and its slot (our words, W.Headed)
+    Want("gear planner: its sources", "Sources: all", F("Sources: %s", ns.OFA[Key("all")]))
+    Want("gear planner: its slot", "Suggested: Head", F("Suggested: %s", ns.OFA[Key("Head")]))
+    -- its buff reminder's weapon line (QoL.lua `label`): an item through the Item route, the hand ours (W.Headed)
+    Want("buff reminder: an item on its main hand", "Sprocket Hat (main hand)",
+        "Капелюх зубчика (" .. ns.OFA[Key("main hand")] .. ")")
+    Want("buff reminder: an item on its off hand", "Sprocket Hat (off hand)",
+        "Капелюх зубчика (" .. ns.OFA[Key("off hand")] .. ")")
+    for _, line in ipairs({ "Wobbly Gizmo (main hand)", " (off hand)", "Sprocket Hat (wobbly hand)",
+        "Sprocket Hat  (main hand)", "Sprocket Hat |cffffffff(main hand)" }) do
+        Want("buff reminder: an unknown part, whole English: " .. Plain(line), line, line)
+    end
+    Res(out, "buff reminder: the same line from other code stays English",
+        Other("Sprocket Hat (main hand)") == "Sprocket Hat (main hand)", Other("Sprocket Hat (main hand)"))
     for _, line in ipairs({ "3 quests completed of 3 currently relevant/available to your character.",
         "Available: 0  |  Unavailable: 5", "Completed: 3  |  In log: 0", "On a bookshelf inside a pirate building." }) do
         local t = Mine(line)

@@ -52,7 +52,7 @@ CAP = flow_dj_pvp_review.CAP
 # name: (file, old text, new text, the step that must fail)
 MUTANTS = {
     # no glue watch: the journal's dot drawn in our file
-    "glue": ("Fonts.lua", "    if ns.Glue then ns.Glue.Watch(fs) end", "", 1),
+    "glue": ("Fonts.lua", "    if ns.Glue then ns.Glue.Watch(fs) end     -- no glue", "--", 1),
     # the journal's redraw not seen: its English, dot and all, in our file while held
     "gluetext": ("UADD:Glue.lua", '    hooksecurefunc(fs, "SetText", Guard)\n', "", 2),
     # the font back, our swap left on the journal's text

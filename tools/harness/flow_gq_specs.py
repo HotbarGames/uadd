@@ -9,7 +9,7 @@ class has a source word, else whole English (lessons 6, 9, 15). Its parts are ad
   4 hold key, off, on: its English exactly (its cached lines dropped), ours again; off gives its own functions back.
   5 a rolled suffix's name in a line: those lines its English. 6 an off-hand pair's item: the score line its English.
   7 our part throws: its English, the error reported. 8 a line it builds outside these parts: its English.
-  9 a later wrapper over ours stays on off; on wraps ours on top again.
+  9 a later wrapper over ours stays on off; on wraps ours on top again. 10-11 (flow_gq_sets.py): its own sets.
   Mutants (--prove): each step fails with its fix cut out (halves: the check of flow_gq.py on this game).
 """
 import os
@@ -28,10 +28,15 @@ from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 HERE = F.HERE
 ROLES = {"rank": "L.79f6a26b", "sel": "L.d0ad0ec3", "other": "L.796e4b7d", "notr": "L.42f9996b",
          "rolled": "L.a703ad46", "pair": "L.a4c1921f"}
-CLASSES = {"QUIXA": ["Quixarm", "Quixfur", "Quixprot"], "QUIXB": ["Quixarm", "Frost"],
-           "QUIXC": ["Quixarm", "Quixslow"]}
-WORDS = {"Quixarm": "Квіксзброя", "Quixfur": "Квікслють", "Quixprot": "Квіксзахист", "Frost": "Мороз",
-         "Quixslow": "Квіксповільний"}
+CLASSES = {"QUIXA": ["Quixarm", "Quixfur", "Quixprot"], "QUIXB": ["Quixarm", "Subtlety"],
+           "QUIXC": ["Quixarm", "Quixslow"],
+           # flow_gq_sets.py: a spec the route names in another sense (SENSE), labels of its own set (SET)
+           "QUIXD": ["Frost", "Quixarm", "Battle Mage (Frost)", "Battle Mage (Quixarm)"],
+           "QUIXE": ["Quixarm", "Battle Mage (Quixnone)"], "QUIXF": ["Quixarm", "Quixset (Quixarm)"]}
+WORDS = {"Quixarm": "Квіксзброя", "Quixfur": "Квікслють", "Quixprot": "Квіксзахист", "Subtlety": "Скритність",
+         "Quixslow": "Квіксповільний", "Frost": "Іній", "Battle Mage": "Бойовий Маг"}   # what the route says
+UK = dict(WORDS, Frost="Мороз", **{"Battle Mage (Frost)": "Бойовий маг (Мороз)",       # the labels ours shows
+                                   "Battle Mage (Quixarm)": "Бойовий маг (Квіксзброя)"})
 GREY, GOLD, TRAIL = "|cff9d9d9d", "|cffffd100", "|r  |cffffffff12.5|r"
 
 
@@ -90,7 +95,7 @@ class Game:
         only "score", "current" or "others"."""
         uk = which == "uk"
         tp = (lambda r: self.T[ROLES[r]]) if uk else (lambda r: self.K[r])
-        lab = (lambda en: WORDS[en]) if uk else (lambda en: en)
+        lab = (lambda en: UK[en]) if uk else (lambda en: en)
         labels, out = CLASSES[cls], {"score": [], "current": [], "others": []}
         cur = labels[spec - 1]
         if e.get("rank"):
@@ -231,8 +236,9 @@ def run(check):
     if not F.module_there() or not F.installed():
         check("specs: skipped (GearQuest Forever or the module not there)", True)
         return
+    import flow_gq_sets
     g = Game()
-    for step in STEPS:
+    for step in STEPS + flow_gq_sets.STEPS:
         step(check, g)
     errors(g.c, check, "specs")
 
@@ -264,17 +270,17 @@ CUTS = {
 
 
 def prove():
-    cuts = {k: v for k, v in CUTS.items()}
+    import flow_gq_sets as S
+    cuts = dict(CUTS, **S.CUTS)
     bad = []
-    mod = sys.modules[__name__]
-    for name, (_, _, _, step) in CUTS.items():
+    for name, (_, _, _, step) in cuts.items():
         g = Game(cut=name, cuts=cuts)
-        ok = getattr(mod, step)(lambda *_: None, g)
+        ok = getattr(S if name in S.CUTS else sys.modules[__name__], step)(lambda *_: None, g)
         cut = bool(g.M.wasCut)
         print(("ok    " if cut and ok is False else "FAIL  ") + f"cut {name}: cut={cut}, step {step} ok={ok}")
         if not (cut and ok is False):
             bad.append(name)
-    print(f"{len(CUTS) - len(bad)}/{len(CUTS)} cuts break their step")
+    print(f"{len(cuts) - len(bad)}/{len(cuts)} cuts break their step")
     return 1 if bad else 0
 
 

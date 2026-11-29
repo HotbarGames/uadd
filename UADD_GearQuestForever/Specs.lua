@@ -6,7 +6,9 @@
 -- screen, and a line for each other spec of the class. A label is no free slot: it is GearQuest's English.
 --   * A block: those lines for the class on screen. Ukrainian only when every label of the class has a word from
 --     the sources (ClassicUA, then UALL Forever, through UADD.UALL.Text); NO_WORD: a source's word in another
---     sense (lesson 9). Else the whole block is GearQuest's English, its rank text too.
+--     sense (lesson 9); SENSE: the route's word is in another sense, the spec's word is UALL Forever's (glossary);
+--     SET: a label of its own set, "<set> (<spec>)", ours when the set and the spec both have a word. Else the
+--     whole block is GearQuest's English, its rank text too.
 --   * The templates with a label slot (sort "p", tools/gq_rules.py) are ours only inside a Ukrainian block
 --     (Locale.lua refuses them anywhere else).
 --   * A part that puts other English in (sort "n": a rolled suffix's name, the off-hand pair's item) spoils the
@@ -23,7 +25,9 @@ ns.Specs = Sp
 
 local CYR = "[\208-\210]"
 local NO_WORD = { Subtlety = true, ["Beast Mastery"] = true,  -- a source's word in another sense (lesson 9)
-                  Elemental = true, Frost = true, Discipline = true }
+                  Elemental = true, Discipline = true }
+local SENSE = { Frost = "spec.frost" }           -- the route gives the spell «Іній»: the spec's word (glossary)
+local SET = { ["Battle Mage"] = "spec.battle_mage" }   -- its own sets: "<set> (<spec>)"
 local SPOIL = { ["L.a703ad46"] = true, ["L.a4c1921f"] = true }  -- its templates whose slots hold other English
 local PARTS = { { "Data", "GearScoreTooltipLine", "score" }, { "Log", "CurrentSpecRankLine", "current" },
                 { "Log", "OtherSpecRankLines", "others" } }
@@ -40,10 +44,25 @@ end
 
 -- ── Words ─────────────────────────────────────────────────────────────────────────────────────
 
+-- A glossary word (Cyrillic only); nil when there is none.
+local function Gloss(id)
+    local G = U.Glossary
+    local ok, w = pcall(G and G.Text, id)
+    return ok and type(w) == "string" and w:find(CYR) and not w:find("[%a|\n]") and w or nil
+end
+
+local function Keep(en, uk) if uk then back[uk] = en end return uk end
+
 -- Ours for one label GearQuest made, from the sources; nil when there is none now.
 local function Word(en)
     if type(en) ~= "string" or en == "" or NO_WORD[en] then return nil end
+    if SENSE[en] then return Keep(en, Gloss(SENSE[en])) end
     if en:find(CYR) and not en:find("%a") then return en end          -- a label already Ukrainian
+    local set, spec = en:match("^(%a[%a ]-%a) %((%a[%a ]-%a)%)$")     -- a label of its own set
+    if set and SET[set] then
+        local h, w = Gloss(SET[set]), Word(spec)
+        return Keep(en, h and w and h .. " (" .. w .. ")")
+    end
     if en:find("[%[%(|\n]") or en:find("^%s") or en:find("%s$") then return nil end   -- lesson 25
     local hit = words[en]
     if hit ~= nil then return hit or nil end

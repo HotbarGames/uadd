@@ -241,7 +241,9 @@ local HEADS = { "Drops from: ", "Target: ", "On your wishlist: ", "Killed after 
     -- its trainer tooltip (UI/Professions.lua) and its window's resize grip (UI/MainFrame.lua): the 2026-11-28 log
     "About ", "Current size: ",
     -- the 2026-11-29 log: its map pins (MapLandmarks.lua) and a dungeon's quest counts (UI/Dungeons.lua)
-    TO, BOOK, "Completed: ", "Available: " }
+    TO, BOOK, "Completed: ", "Available: ",
+    -- the 2026-11-29 evening log: the Gear Planner title's hover (UI/GearPlanner.lua: its sources, its slot)
+    "Sources: ", "Suggested: ", "Cheap Upgrades: " }
 for i = 1, #RECIPE do HEADS[#HEADS + 1] = RECIPE[i] end
 
 -- "Level <n> <class>": only with a class the glossary knows (the game's "Level 12 Beast" lines are not asked).

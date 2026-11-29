@@ -35,7 +35,8 @@ MUTANTS = {
     "node": ("Routed.lua", "Book, Node }", "Book }", 13),
     "nodehead": ("Routed.lua", " or find(s, NODE) then return true end", " then return true end", 13),
     "counthead": ("Routed.lua", 'if find(s, "^%d+ quests completed of %d") or ', "if ", 13),
-    "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: " }', "TO, BOOK }", 13),
+    "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: ",', "TO, BOOK,", 13),
+    "plannerhead": ("Routed.lua", '"Sources: ", "Suggested: ", "Cheap Upgrades: " }', "}", 13),
     "dash": ("Joined.lua", "return Zone(p) or Zone(dash) or Text(p) or Text(dash)", "return Zone(p) or Text(p)", 13),
     "placetext": ("Joined.lua", "and (Zone(p) or Text(p)) or nil", "and Zone(p) or nil", 13),
     "age": ("Joined.lua", " or Age(s) or Spot(s) end", " or Spot(s) end", 13),
@@ -124,5 +125,14 @@ MUTANTS = {
     "famword": ("Tames.lua", "local function Fam(f) return J.Text(f) or P.Exact(f) end",
                 "local function Fam(f) return J.Text(f) end", 19),
     "tamefit": ("Fit.lua", "        return w <= box + PX or not F.Wider(w, en)\n", "        return true\n", 19),
+    # the owner's shots and missed log of 2026-11-29 evening (Readers.lua, Joined.lua Prof; steps 13 and 20)
+    "hand": ("Readers.lua", "ROUTED[#ROUTED + 1] = Hand\n", "", 13),
+    "handgate": ("Readers.lua", "return sub(s, -#HANDS[1]) == HANDS[1] or sub(s, -#HANDS[2]) == HANDS[2]", "return false", 13),
+    "standing": ("Readers.lua", "ROUTED[#ROUTED + 1] = Standing\n", "", 20),
+    "standtail": ("Readers.lua", '        if not find(tail, "^  %(%d+ / %d+%)$") then return false end\n', "", 20),
+    "who": ("Readers.lua", "ROUTED[#ROUTED + 1] = Who\n", "", 20),
+    "whoname": ("Readers.lua", 'local ok, name = pcall(UnitName, "player")', 'local ok, name = true, s:match("^(%S+)")', 20),
+    "whoglue": ("Readers.lua", "local okg, glue = pcall(G.Swap, dot)", "local okg, glue = true, dot", 20),
+    "prof": ("Joined.lua", "or Zone(core) or Prof(core)", "or Zone(core)", 20),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua"}  # files cut in the core UADD folder, not the module's

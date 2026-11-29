@@ -18,7 +18,8 @@ walked from its own OnShow and a view built shown deep under the root are ours a
 in combat.  18 (flow_ofa_pets2.lua) a small-caps title wider than its English, a zone too wide for its label, a Where to
 tame row, a family list: ours whole or English whole.  19 (flow_ofa_rares.lua, lesson 50) Rare Tames' data in its
 other forms: its tooltip's stat line, "...; teaches <ability> <rank>." sentences, a name alone and in another letter
-case, the row's short words and its width.
+case, the row's short words and its width.  20 (flow_ofa_labels.lua) labels built around one text of ours: a faction
+standing with its numbers, the Gear Planner header (the player's name, its dot), a gear row's crafted source.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -77,6 +78,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pets.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pets2.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_rares.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_labels.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.ofa, box
@@ -86,7 +88,8 @@ def results(M, n):
     f = M.R.lang if n == 10 else M.R.gear if n == 11 else M.R.joined if n == 12 else M.R.tips if n == 13 \
         else M.R.pages if n == 14 else M.R.gather if n == 15 \
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
-        else M.R.pets2 if n == 18 else M.R.rares if n == 19 else M.R[n]
+        else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
+        else M.R.labels if n == 20 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -129,7 +132,7 @@ def steps(check):
     real_keys(check, M)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

@@ -1306,11 +1306,11 @@
     "_generated/ScoringWeights.generated.lua",
     "_generated/StatWeights.generated.lua"
    ],
-   "count": 541,
+   "count": 544,
    "tags": {
-    "L": 541
+    "L": 544
    },
-   "ids": "78ffa63181af41008fb87b080ea626a504fd32eb"
+   "ids": "ae330f01d1452b519f0042c048e739ce1214514e"
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
@@ -1549,11 +1549,11 @@
     "VendorData.lua",
     "Widgets.lua"
    ],
-   "count": 2934,
+   "count": 2935,
    "tags": {
-    "X": 2934
+    "X": 2935
    },
-   "ids": "bc174c97bc822990a6aca73c6e0171f87118783f"
+   "ids": "b51ac79f4b75fbb747a1330edf9fa17c809e1be1"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
@@ -1720,11 +1720,11 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 2653,
+   "count": 2703,
    "tags": {
-    "L": 2653
+    "L": 2703
    },
-   "ids": "cc4048eecda5ab74a0c0652a01f9f37c3fe31808"
+   "ids": "6175ee638e543af7f3871f9b54a9f9c2635c4a24"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",

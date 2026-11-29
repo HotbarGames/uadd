@@ -6,7 +6,8 @@
 --   * The slot's sort is "c" (tools/pawn_rules.py): a scale name this file reads. Which scale it is comes from
 --     PawnCommon.Scales (by source, never by its words): a scale with a Provider is Pawn's, any other the player's.
 --   * The player's name stays as typed (lesson 13). Pawn's name needs a game word from the sources (ClassicUA, then
---     UALL Forever, through UADD.UALL.Text); a "Class: Spec" name needs both. A name we cannot place, one that
+--     UALL Forever, through UADD.UALL.Text; SENSE: the route's word is in another sense, the spec's word is UALL
+--     Forever's, from the glossary); a "Class: Spec" name needs both. A name we cannot place, one that
 --     two scales share, a word missing or "not now": the whole line in Pawn's English template, with its values.
 --   * The values may hold Pawn's word for the unenchanted value (baked once by Pawn): ours in our line, English in
 --     an English one; any other letters left there keep the line English.
@@ -22,7 +23,8 @@ ns.Scales = W
 local CYR = "[\208-\210]"
 local MAX = 600                                   -- longer: not a line Pawn builds
 local NO_WORD = { Subtlety = true, ["Beast Mastery"] = true,   -- a source's word in another sense (lesson 9)
-                  Elemental = true, Frost = true, Discipline = true }
+                  Elemental = true, Discipline = true }
+local SENSE = { Frost = "spec.frost" }            -- the route gives the spell «Іній»: the spec's word (glossary)
 local words, nwords = {}, 0                       -- English -> ours, or false (a real miss); never "not now"
 local patterns = {}                               -- template -> { Lua pattern, kinds }
 local cpaths                                      -- the paths whose first slot is a scale name (sort "c")
@@ -85,6 +87,11 @@ end
 -- Ours for one name Pawn made, from the sources; nil when there is none now.
 local function Word(en)
     if type(en) ~= "string" or en == "" or NO_WORD[en] then return nil end
+    if SENSE[en] then
+        local G = U.Glossary
+        local ok, w = pcall(G and G.Text, SENSE[en])
+        return ok and type(w) == "string" and w:find(CYR) and not w:find("[%a|\n]") and w or nil
+    end
     if en:find(CYR) and not en:find("%a") then return en end         -- a name already Ukrainian
     if en:find("[%[%(|\n]") or en:find("^%s") or en:find("%s$") then return nil end   -- lesson 25
     local hit = words[en]
