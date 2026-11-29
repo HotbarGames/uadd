@@ -1,0 +1,209 @@
+"""The hover moving from one bag item to the next stays cheap (docs/LESSONS6.md, lesson 53; docs/HASH.md, Speed).
+
+A new item is a cold fill: every line is new, so no kept answer helps (U.TextMemo works only for the same text).
+Each tooltip module then asks its own index (UADD/Hash.lua) for the same line, one after another, and most of
+the time went to Hash.lua: the prefix hashes made again by every index, and a 64-bit-safe multiply (MulMod) at
+each place a middle piece could start. Now the next index keeps the prefixes of the same text, the last hash is
+kept, the suffix hashes need no MulMod, and a middle piece's hash is rolled on from the place before, so the
+full check runs only where it fits. The answers are the same (tools/test_hashtext.py, flow_hash.py).
+
+Counted in VM steps, never in ms, so it is the same on any PC:
+  * a bare Lua with Hash.lua: the next index on the same text skips the prefix work; U.Hash of the same text
+    again is almost free; a loose template over a long text costs few steps a byte;
+  * the whole bench (tools/harness/tip_switch.lua, every module flow_focus loads, 16 lines, cold switches): the
+    work in Hash.lua stays under its bound, our line is Ukrainian in a Cyrillic font, the made-up
+    lines stay English, and no new error.
+Mutants: each speed-up cut out of Hash.lua (read at load, the file on disk unchanged) makes its check fail.
+
+Needs lupa and the installed Mastercraft for the bench (its English is read at test time, never kept here).
+python3 -m unittest tools.test_tip_switch
+"""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HARNESS = os.path.join(HERE, "harness")
+HASH = os.path.join(HERE, "..", "UADD", "Hash.lua")
+sys.path.insert(0, HERE)
+sys.path.insert(0, HARNESS)
+
+try:
+    import lupa.lua51 as lua51
+    HAVE_LUPA = True
+except ImportError:
+    HAVE_LUPA = False
+
+# Cuts for the mutants: the speed-up's text in UADD/Hash.lua, and the same without it.
+CUTS = {
+    "prefixes": ("    if S == PS then return end\n", ""),
+    "last hash": ("    if s == lastS then return lastH end\n", ""),
+    "roll": ("(not roll or (base + r) % M == H)", "true"),
+}
+# Hash.lua's work in a cold switch, in samples (one per 100 VM steps): about 940 now (missed off; about 40 with
+# missed on, where the game's own lines leave by their source first), about 1900 without the rolled hash.
+STEPS_BOUND = 1400
+
+
+def bare(cut=None):
+    """A Lua 5.1 with only UADD/Hash.lua (every text plain), and a VM step counter."""
+    with open(HASH, "rb") as f:
+        src = f.read().decode("utf-8")
+    if cut:
+        old, new = CUTS[cut]
+        assert old in src, f"cut {cut}: its text is not in Hash.lua any more"
+        src = src.replace(old, new, 1)
+    L = lua51.LuaRuntime(unpack_returned_tuples=True, encoding=None)
+    L.execute(b"UADD = { Plain = function(v) if type(v) == 'string' then return v end end }")
+    L.execute(src.encode("utf-8"))
+    L.execute(rb"""
+    function STEPS(fn, ...)
+        local n = 0
+        debug.sethook(function() n = n + 1 end, "", 1)
+        fn(...)
+        debug.sethook()
+        return n
+    end
+    -- A template record as tools/hashtext.py writes it: pieces' lengths and hashes, slot kinds.
+    function TPL(pieces, kinds)
+        local len, hash = {}, {}
+        for i, p in ipairs(pieces) do len[i] = #p hash[i] = UADD.Hash(p) end
+        local uk = { "UK" }
+        for i = 1, #kinds do uk[#uk + 1] = i end
+        return { id = table.concat(pieces, "_"), len = len, hash = hash, kinds = kinds, uk = uk }
+    end
+    LONG = string.rep("wobbly gizmo ", 70)
+    OTHER = string.rep("quick bench ", 75)
+    A = UADD.TextIndex({ templates = { TPL({ "wob", "zz" }, { "s" }), TPL({ "", "!!", "" }, { "s", "s" }) } })
+    B = UADD.TextIndex({ templates = { TPL({ "zzzzzz", "" }, { "s" }) } })    -- no piece fits: the prefixes only
+    PRE = UADD.TextIndex({ templates = { TPL({ "wobbly", "" }, { "s" }) } })
+    LOOSE = UADD.TextIndex({ templates = { TPL({ "", "!!", "" }, { "s", "s" }) } })
+    """)
+    return L
+
+
+def bench(cut=None):
+    import flow_focus
+    import flow_mastercraft as F
+    from loader import Client, lua_str, read_text
+    every, _ = flow_focus.addons()
+    c = Client(every, None, "enUS")
+    if cut:
+        old, new = CUTS[cut]
+        c.lua.eval("function(O, N)\n  local H = HARNESS\n  local runFile = H.runFile\n  H.tipcut = 0\n"
+                   "  function H.runFile(addon, path, code)\n"
+                   "    if addon == 'UADD' and path == 'Hash.lua' then\n"
+                   "      local a, b = code:find(O, 1, true)\n"
+                   "      if a then code = code:sub(1, a - 1) .. N .. code:sub(b + 1) H.tipcut = H.tipcut + 1 end\n"
+                   "    end\n    return runFile(addon, path, code)\n  end\nend")(lua_str(old), lua_str(new))
+    for lua in ("flow_mastercraft.lua", "flow_whatstraining.lua", "tip_switch.lua"):
+        c.lua.execute(read_text(os.path.join(HARNESS, lua)))
+    c.start()
+    c.H.pump(60)
+    load_errors = len(c.errors())    # stand-ins that need a library the harness lacks; not UADD's
+    W = c.H.ns.UADD_Mastercraft.Words
+    ours = None
+    for en, kind in F.rows():
+        if kind == "exact" and 4 <= len(en) <= 60 and not any(ch in en for ch in "|%\n"):
+            uk = W.Translate(en)
+            if isinstance(uk, str) and any(0xD0 <= ord(ch) <= 0xD2 for ch in uk):
+                ours = (en, uk)
+                break
+    B = c.H.tipswitch
+    if ours:
+        B.extra = c.lua.eval("function(a) return { {a}, {'Wobbly gizmo of the quick bench'} } end")(ours[0])
+    B.viaLua = True              # the item's own lines through tip:AddLine too: every tooltip hook sees them
+    for i in range(6):
+        B.hover(i % 2, True)
+    return c, B, ours, load_errors
+
+
+@unittest.skipUnless(HAVE_LUPA, "lupa is not installed (pip install lupa)")
+class HashWork(unittest.TestCase):
+    def kept_vs_fresh(self, L):
+        kept = L.eval("function() A:Match(LONG) return STEPS(B.Match, B, LONG) end")()
+        fresh = L.eval("function() A:Match(OTHER) return STEPS(B.Match, B, LONG) end")()
+        return kept, fresh
+
+    def test_1_next_index_keeps_prefixes(self):
+        kept, fresh = self.kept_vs_fresh(bare())
+        self.assertLess(kept * 2, fresh, "the next index made the prefix hashes of the same text again")
+
+    def test_2_same_hash_again_is_free(self):
+        L = bare()
+        first = L.eval("function() return STEPS(UADD.Hash, OTHER) end")()
+        again = L.eval("function() return STEPS(UADD.Hash, OTHER) end")()
+        self.assertLess(again * 10, first, "U.Hash of the same text hashed it again")
+
+    def test_3_loose_template_few_steps_a_byte(self):
+        L = bare()
+        pre = L.eval("function() return STEPS(PRE.Match, PRE, LONG .. 'x') end")()
+        loose = L.eval("function() return STEPS(LOOSE.Match, LOOSE, LONG .. 'y') end")()
+        self.assertLess(loose, pre * 4, "a middle piece is checked in full at each place (no rolled hash)")
+
+    def test_4_answers(self):
+        L = bare()
+        got = L.eval("function() local id, caps = A:Match('wobble zz') "
+                     "local id2, c2 = LOOSE:Match('ab!!cd') return id, caps[1], id2, c2[1], c2[2] end")()
+        self.assertEqual(got, (b"wob_zz", b"ble ", b"_!!_", b"ab", b"cd"))
+
+
+@unittest.skipUnless(HAVE_LUPA, "lupa is not installed (pip install lupa)")
+class Bench(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.c, cls.B, cls.ours, cls.load_errors = bench()
+        if not cls.ours:
+            raise unittest.SkipTest("Mastercraft is not installed, or no plain text of it that we translate")
+
+    def test_1_hash_share(self):
+        for mode in ("off", "on"):
+            self.c.slash("missed " + mode)
+            mine, all_ = self.B.share(60, "UADD/Hash.lua")
+            self.assertLess(mine, STEPS_BOUND, f"Hash.lua's work in a cold switch, missed {mode} (of {all_})")
+        self.c.slash("missed off")
+
+    def test_2_lines(self):
+        self.B.hover(4242, True)
+        lines = self.B.lines().split("\n")
+        en, uk = self.ours
+        self.assertIn(uk + "||Fonts\\FRIZQT___CYR.TTF", lines, "our line is not Ukrainian in a Cyrillic font")
+        for keep in ("Wobbly gizmo of the quick bench||", "Band of the Quixling 4242||", "Gizmo price|42g|"):
+            self.assertTrue(any(l.startswith(keep) and "CYR" not in l for l in lines), keep)
+
+    def test_3_no_new_errors(self):
+        errs = self.c.errors()[self.load_errors:]
+        self.assertEqual(errs, [], "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
+
+
+@unittest.skipUnless(HAVE_LUPA, "lupa is not installed (pip install lupa)")
+class Mutants(unittest.TestCase):
+    """Each speed-up cut out of Hash.lua: the check it backs must fail."""
+
+    def test_prefixes_cut(self):
+        kept, fresh = HashWork.kept_vs_fresh(None, bare("prefixes"))
+        self.assertGreaterEqual(kept * 2, fresh)
+
+    def test_last_hash_cut(self):
+        L = bare("last hash")
+        first = L.eval("function() return STEPS(UADD.Hash, OTHER) end")()
+        again = L.eval("function() return STEPS(UADD.Hash, OTHER) end")()
+        self.assertGreaterEqual(again * 10, first)
+
+    def test_roll_cut(self):
+        L = bare("roll")
+        pre = L.eval("function() return STEPS(PRE.Match, PRE, LONG .. 'x') end")()
+        loose = L.eval("function() return STEPS(LOOSE.Match, LOOSE, LONG .. 'y') end")()
+        self.assertGreaterEqual(loose, pre * 4)
+
+    def test_roll_cut_bench(self):
+        c, B, ours, _ = bench("roll")
+        self.assertEqual(c.H.tipcut, 1, "cut roll: its text is not in Hash.lua any more")
+        if not ours:
+            self.skipTest("Mastercraft is not installed")
+        mine, all_ = B.share(60, "UADD/Hash.lua")
+        self.assertGreaterEqual(mine, STEPS_BOUND)
+
+
+if __name__ == "__main__":
+    unittest.main()

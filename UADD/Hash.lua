@@ -1,30 +1,7 @@
--- Texts by hash: finding another addon's English on screen without keeping its English.
--- Most addons we translate are All Rights Reserved, so our data may not hold their texts. It holds a
--- hash of each English text (djb2, 32 bits: the same as tools/hashtext.py) and our Ukrainian.
---   * UADD.Hash(s): 8 hex digits ("00001505" for ""). UADD_DungeonJournal's prose keys are these too.
---   * UADD.TextIndex(data): an index over a table that tools/hashtext.py writes:
---       data.exact     = { ["<bytes>:<hash>"] = Ukrainian }   -- "14:1f2e3d4c": the length comes first
---       data.templates = { { id = .., len = { .. }, hash = { .. }, kinds = { .. }, uk = { .. } }, .. }
---     A template is an English text with slots (%s, %d, %.1f, %02x, %1$s, ##NAME##, [KEY:..]). Of its
---     English only the literal pieces around the slots are kept, each as its length and hash: a
---     template with N slots has N + 1 pieces (some may be empty). kinds[i] says what slot i may hold.
---     uk is our Ukrainian as pieces: a string is text, a number k is slot k's value (any order).
---   * index:Exact(s) -> Ukrainian or nil. A length no text has is never hashed.
---   * index:Match(s [, after]) -> id, captures, rank: the template `s` was filled in from, and what
---     each slot holds. When several fit, the one with the most literal bytes wins (rank 1 is the
---     best; a tie goes to the earlier one in data.templates), like the modules' "longest English
---     first". `after`: only templates ranked below that one (the next best, when Fill said no).
---   * index:Fill(id, captures [, fn]) -> Ukrainian or nil. fn(k, value, template) may return a new
---     value for slot k (a translated %s), nil to keep it, or false: this template does not fit.
---   * index:Text(s [, fn]) -> Exact, else the best Match whose Fill works (then also its id).
--- Slot kinds: s any text, l one line, d a whole number ("-1,234"), f a number with a point too,
--- x hex digits, x2 two hex digits (a colour byte), t a |T..|t picture (DialogueUI's [KEY:..]).
+-- Texts by hash: finding another addon's English on screen without keeping its English (most addons we
+-- translate are All Rights Reserved). Data: a djb2 hash of each English text (as tools/hashtext.py) and our
+-- Ukrainian. UADD.Hash, UADD.TextIndex and index:Exact/Match/Fill/Text, slot kinds, speed: docs/HASH.md.
 -- A secret string (UADD.Plain says no) gives nil everywhere.
--- Speed (these run in SetText hooks): Match hashes the text once, keeping the hash of every prefix,
--- so the hash of any piece of the text is a few sums. It then tries only the templates whose first
--- piece (or last piece, for a template that starts with a slot) has a length and hash the text has.
--- A middle piece is looked for at each place it could start, by its hash. A miss makes no tables
--- and no strings; a hit makes one table and a string per slot.
 
 UADD = UADD or {}
 local U = UADD
@@ -33,9 +10,13 @@ local byte, floor, format = string.byte, math.floor, string.format
 local M = 4294967296          -- 2^32: the hash is kept below it
 local MAX_LEN = 1000          -- a longer text is never matched against templates
 
+-- The last text hashed (only a U.Plain one gets here) and its hash: a tooltip line asks many modules in turn.
+local lastS, lastH = nil, nil
 local function HashNum(s)
+    if s == lastS then return lastH end
     local h = 5381
     for i = 1, #s do h = (h * 33 + byte(s, i)) % M end    -- below 2^38: a double holds it exactly
+    lastS, lastH = s, h
     return h
 end
 
@@ -64,10 +45,20 @@ for i = 1, MAX_LEN do POW[i] = POW[i - 1] * 33 % M end
 local S, SN, P, CS, CE, BS, BE = "", 0, {}, {}, {}, {}, {}
 local T, N
 
+-- PS: the text P, Q were made for (kept for the next index). Q[L]: the last L bytes' sum (byte * 33^k < 2^40).
+local PS, Q, QN = nil, { [0] = 0 }, 0
 local function Prefixes(n)
+    if S == PS then return end
     local h = 5381
     P[0] = h
     for i = 1, n do h = (h * 33 + byte(S, i)) % M P[i] = h end
+    PS, QN = S, 0
+end
+
+local function Suf(L)       -- the hash of S's last L bytes, without MulMod
+    for k = QN + 1, L do Q[k] = (Q[k - 1] + byte(S, SN - k + 1) * POW[k - 1]) % M end
+    if L > QN then QN = L end
+    return (5381 * POW[L] + Q[L]) % M
 end
 
 -- The hash of S[i..j]: djb2 is P[j] - P[i-1] * 33^len + 5381 * 33^len.
@@ -122,11 +113,19 @@ Try = function(i, cur)
     if kind == "s" and i == N then return Step(i, cur, hi) end
     local pic = kind == "t"
     if pic and (byte(S, cur) ~= BAR or byte(S, cur + 1) ~= UT) then return false end
-    local lo = i == N and hi or cur + MIN[kind]
+    local lo, L = i == N and hi or cur + MIN[kind], T.L[i + 1]
+    -- The next piece's hash at p, rolled on from p - 1 (no MulMod a place): Step runs only where it fits.
+    local roll, H, top, base, r = i < N and L > 0
+    if roll then H, top, base = T.H[i + 1], POW[L - 1], 5381 * POW[L] % M end
     for p = cur, hi do                                  -- the shortest first (as Lua's ".-")
         if kind == "l" and p > cur and byte(S, p - 1) == NL then return false end
-        if p >= lo and (not pic or (byte(S, p - 2) == BAR and byte(S, p - 1) == LT)) and Step(i, cur, p) then
-            return true
+        if p >= lo then
+            if r then r = ((r - byte(S, p - 1) * top) % M * 33 + byte(S, p + L - 1)) % M
+            elseif roll then r = 0 for k = p, p + L - 1 do r = (r * 33 + byte(S, k)) % M end end
+            if (not roll or (base + r) % M == H) and (not pic or (byte(S, p - 2) == BAR and byte(S, p - 1) == LT))
+                and Step(i, cur, p) then
+                return true
+            end
         end
     end
     return false
@@ -137,7 +136,7 @@ local function Whole(rec)
     T, N = rec, rec.N
     local L1, Lz = rec.L[1], rec.L[N + 1]
     if L1 > 0 and P[L1] ~= rec.H[1] then return false end
-    if Lz > 0 and Sub(SN - Lz + 1, SN) ~= rec.H[N + 1] then return false end
+    if Lz > 0 and Suf(Lz) ~= rec.H[N + 1] then return false end
     return Try(1, L1 + 1)
 end
 
@@ -246,7 +245,7 @@ function Index:Match(s, after)
     for k = 1, #lens do
         local L = lens[k]
         if L > n then break end
-        local list = map[L][Sub(n - L + 1, n)]
+        local list = map[L][Suf(L)]
         if list then best = Scan(list, after, best) end
     end
     best = Scan(self.loose, after, best)
