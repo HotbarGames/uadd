@@ -57,6 +57,10 @@ R.secure = function()
     -- again, and a text that shows again itself, each with boxes, are repaired
     local widths = H.glyphWidths
     H.glyphWidths = true                                    -- widths by the letters drawn (wow_button.lua)
+    -- the boxes made here on purpose (and the guard's repairs of them) are this step's point, not a finding: quiet
+    -- till the end, then every other hit of this part is reported as boxes.lua would have (lesson 45)
+    local quiet, before = H.boxQuiet, #H.boxHits
+    H.boxQuiet = true
     local holder = CreateFrame("Frame", "OneForAllFlowSecureHolder", UIParent)
     CreateFrame("Button", nil, holder, "SecureActionButtonTemplate")
     local function Boxed()
@@ -93,5 +97,16 @@ R.secure = function()
     craft:SetParent(nil)
     for c in pairs(rawget(kept, "__children")) do c:SetParent(nil) end
     for c in pairs(rawget(holder, "__children")) do c:SetParent(nil) end
+    H.step(0.016)
+    H.boxQuiet = quiet
+    -- ours: hits on the holder's boxed texts, and the guard's repairs of them (its sample names the frame)
+    local HOLD = "OneForAllFlowSecureHolder"
+    for i = before + 1, #H.boxHits do
+        local hit = H.boxHits[i]
+        local name, sample = tostring(hit.name), tostring(hit.sample)
+        local wanted = (name:find(HOLD, 1, true) == 1 and sample == UK:sub(1, 40))
+            or (name == "UADD box guard" and sample:find(HOLD .. ": " .. UK:sub(1, 20), 1, true) == 1)
+        if not wanted and not quiet and H.boxReport then H.boxReport(hit.name, hit.path, hit.sample) end
+    end
     return out
 end
