@@ -17,7 +17,7 @@
 Полагодили:
 
 - Mastercraft: «Що нового» лишаємо англійською. Новини старіють швидше, ніж ми їх перекладаємо.
-- OneForAll: сторінки, які відкриваєш не одразу (професії, підземелля), тепер теж українською, а назви вкладок не залазять на сусідні.
+- OneForAll: сторінки, які відкриваєш не одразу (професії, підземелля), тепер теж українською, разом із рецептами й гільдійцями, а назви вкладок і груп у Зручностях не залазять на сусідні.
 - OneForAll: рядок «Ціль:» не лишається англійським, поки ім'я НІПа ще в дорозі.
 - OneForAll: якщо вимкнути й увімкнути переклад при відкритому вікні, воно знову українською. Рідкісні звірі для мисливців і їхні підказки теж.
 - Mastercraft: найкращі майстри, рядки здобичі з НІПами, подяки авторам і рядок репутації тепер українською.
@@ -53,7 +53,7 @@ Fresh versions:
 Fixed:
 
 - Mastercraft: its What's New stays English. News gets old faster than we can translate it.
-- OneForAll: pages you open later (professions, dungeons) are Ukrainian too, and tab names no longer run into each other.
+- OneForAll: pages you open later (professions, dungeons) are Ukrainian too, recipes and guild members included, and tab and group names in Quality of Life no longer run into their neighbours.
 - OneForAll: the target line no longer stays English while the NPC's name is on its way.
 - OneForAll: turn the translation off and on with the window open, and it is Ukrainian again. Rare Tames for hunters and their tooltips too.
 - Mastercraft: top crafters, drop lines with NPCs, the credits and the reputation line are in Ukrainian now.

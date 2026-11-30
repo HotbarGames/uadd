@@ -169,7 +169,7 @@ class Guards(unittest.TestCase):
     }
 
     def test_files_listed(self):
-        self.assertEqual(set(module_code()), {"Words.lua", "Joined.lua", "Routed.lua", "Tames.lua", "Pets.lua",
+        self.assertEqual(set(module_code()), {"Words.lua", "Joined.lua", "Routed.lua", "Glued.lua", "Tames.lua", "Pets.lua",
                                                 "Rares.lua", "Readers.lua", "Fit.lua", "Caps.lua", "Screen.lua", "Chat.lua",
                                                 "Module.lua"})
         toc = (MOD / "UADD_OneForAll.toc").read_text(encoding="utf-8")

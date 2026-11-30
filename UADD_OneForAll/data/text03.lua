@@ -5,7 +5,6 @@
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.0e043268"] = "Скинути"
 T["Code.7c8cdc45"] = "Перевірка"
 T["Code.7c89307c"] = "Перемістити"
 T["Code.7c88a1ae"] = "Закріпити"

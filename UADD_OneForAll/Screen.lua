@@ -97,9 +97,11 @@ end
 
 -- Lesson 13: the player's profile names, from its saved profile list (OneForAllDB.profiles: name -> profile).
 -- Read each time the walker asks (a cheap table look), so a profile made or renamed now counts at once.
+-- "Default" is the addon's own profile, which it shows through its own word (Settings.lua pname: L["Default"]), so
+-- it is not the player's text; kept as a name it left the QoL page's "Default" button English (2026-11-30).
 local function ProfileName(s)
     local db = rawget(_G, "OneForAllDB")
-    if type(db) ~= "table" then return false end
+    if s == "Default" or type(db) ~= "table" then return false end
     for _, field in ipairs({ "profiles", "profileKeys" }) do
         local t = rawget(db, field)
         if type(t) == "table" then

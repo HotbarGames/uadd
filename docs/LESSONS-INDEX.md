@@ -45,9 +45,9 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 
 ## Finding and matching texts
 - 1*+ P List every English shown: code-built, game globals (ADD, YES), API texts (GetText, ranks, standings); from scan_addon.py. Never write a global; swap only English, on the addon's frames. Popups, buttons: U.Popups.Register; Sushi's: SushiPopups.
-- 6* P Glued line (name + level, count, zone, colour) is all ours: split, ask each name; one unknown = whole English. Each template: a flow with a real glued line. Never ship "•".
+- 6*+ P Glued line (name + level, count, zone, colour) is all ours: split, ask each name; one unknown = whole English. Each template: a flow with a real glued line. Never ship "•".
 - 7*+ P A free slot holds one name; never a colour code, number, clock or glue-only template. New joiner: SEPS, wider first. Whole-line module: glue=True in halves_mods.
-- 13* P Player's own text (profile, group, note) stays as typed, in lists and labels too; know it by source, not words.
+- 13*+ P Player's own text (profile, group, note) stays as typed, in lists and labels too; know it by source, not words.
 - 14*+ P Word the addon saves or compares stays English (STAY). Saved and shown: wrap the saving call to get English. Search its setters, saved tables.
 - 15*+ P Words set once (load, registered, closure): switch on on/off/hold, or rebuild. Slot the addon fills with its English: whole line English unless ours. Our word via a game global: only while Cyrillic. After updates seek new `..` around L.
 - 27*+ P Our word glued into a line that may stay English: put its English back first, also off and held.
