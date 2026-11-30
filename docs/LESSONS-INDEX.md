@@ -5,21 +5,20 @@ Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing or reviewing module Lua (`UADD/`, `UADD_*/`): read all six
-files in full (again after a compaction); this index is not enough. Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: the `*`
-lessons of its group, with `+` cases.
-A: checked in any module. P: in some, or once you register yours. N: no check.
+**Must read.** Before writing or reviewing module Lua (`UADD/`, `UADD_*/`): all six files in full (again
+after a compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
+A: checked in all modules. P: in some, or once yours is registered. N: none.
 
-New kind of problem: a lesson (newest file with room), a check, its line here, in the fix's commit.
+New problem kind: lesson (newest file with room), check, line here; in the fix's commit.
 
 ## Fonts and drawing
-- 2* P Read a font back from the text; SetFont's return says nothing. Cover windows made later (scan on first open), nameless option pages (by content), tables copying `L.` words.
+- 2* P Read a font back from the text, not SetFont's return. Cover windows made later (scan on first open), nameless option pages (by content), tables copying `L.` words.
 - 5+ P Text in a button, column, shared row: no longer than the English; shorten words, never the font or scale. Measure yours.
-- 18*+ A Put an old font back only by U.SaveFont/U.FontBack (the object). By path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
-- 32*+ A Ours on an addon's label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). Never save a font while ours is on. Held: U.FontsKept; off: U.FontsForced. Ours on: by file drawn (U.FontOursOn).
+- 18*+ A Old font back only by U.SaveFont/U.FontBack (the object). By path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
+- 32*+ A Ours on an addon's label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). Save no font while ours is on. Held: U.FontsKept; off: U.FontsForced. Ours on: by file drawn (U.FontOursOn).
 - 33* P Game menu checkbox, dropdown: add our initializer setting button.fontString. Test what is drawn.
 - 38* P Game menu row (MenuUtil): SetFont or CreateFontString on it throws. U.Locked, U.CyrOnLocked, read back; else its object and English.
-- 44* P Label whose font the addon set by hand: our font object first; if it fails, U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
+- 44* P Label whose font the addon set by hand: our font object first, else U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
 - 45*+ A Cyrillic is always in a Cyrillic font. Going back: English first, then the old font (U.CyrFix/CyrUnfix), by the addon's setter. The check sees only what flows show.
 - 46*+ A Client puts a state's font object on a button label (hover, press, grey): Cyrillic in every state (U.ButtonCyr/ButtonBack), whole or none; protected ones English. BoxGuard: whole English (U.BoxGiveUp).
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); an edit box's record loops.
@@ -30,16 +29,16 @@ New kind of problem: a lesson (newest file with room), a check, its line here, i
 - 12* A Hook on all chat, tooltips, frames: leave first by the cheapest test, before Translate or debugstack. Each-frame hook: keep the last English, Ukrainian.
 - 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
-- 19*+ A Hooks under U.Safe (5 errors: off); fonts, keyboard, chat, tooltips, walks only by core helpers. Hook giving English back or working after off-for-errors: pcall + U.ReportError + U.Fault + ns.On(), not Safe.
-- 21 A New module: a recipe in chaos_mods.py in its commit; it survives odd values, off/on x100, combat, its own errors. Never call geterrorhandler().
+- 19*+ A Hooks under U.Safe (5 errors: off); fonts, keyboard, chat, tooltips, walks only by core helpers. Hook giving English back or run after off-for-errors: pcall + U.ReportError + U.Fault + ns.On(), not Safe.
+- 21 A New module: a chaos_mods.py recipe in its commit; it survives odd values, off/on x100, combat, its own errors. Never call geterrorhandler().
 - 22+ A No pattern with two `.-`/`.*` over a line: find(s, mark, 1, true). A path that may answer "wait" is cheap uncached. Time limits by clock.py.
 - 23*+ P Going off: put English back only while the text is ours. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each error, write English to the font string if its setter fails.
 - 28* P Another UA addon hooks the same text: on hold show the addon's last English, whole, in their call. UADD off: leave their line.
 - 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain before a string op; U.GameMade: leave. No scan in combat. Gate by line hash. Wraps off in instances.
 - 36 P Redraw, walk, popup work: never in combat; core Tell or U.AfterCombat, once, last state.
-- 37+ P Code that installs and undoes: install only while ns.On(). Test: after off the addon's own function is back.
-- 39+ P A guard against boxes or dead keys is in always, on or off; its error gives the addon's own output. Beware code taking a Cyrillic name's first byte.
+- 37+ P Code that installs and undoes: install only if ns.On(). Test: after off the addon's own function is back.
+- 39+ P A guard against boxes or dead keys runs always, on or off; its error gives the addon's own output. Beware code taking a Cyrillic name's first byte.
 - 48+ P Hidden pages fill the 4000-frame walk: skip, walk on OnShow.
 - 49 P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
 
@@ -57,10 +56,10 @@ New kind of problem: a lesson (newest file with room), a check, its line here, i
 - 50 P One data in forms (row, tooltip, sentence): a reader, a flow per form. Game name in a sentence: n slot, in the sources' case too. Wrapping box: measure the whole line.
 - 52 P Slot holding a name of the addon's own set (spec, scale): not free; sources' word, else whole English.
 - 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or English.
-- 56 P Name alone in a row (item): reader by the row's own data, Item route; collector fed from the data pages draw; tooltip gate lets new shapes in.
+- 56 P Item name alone in a row: read by the row's data, Item route; collect what pages draw; gate lets new shapes in.
 
 ## Words and game names
-- 3 N Read UALLF's Settings.lua (addons.*) and *Hooks.lua first and each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note versions.
+- 3 N Read UALLF's Settings.lua (addons.*) and *Hooks.lua each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note versions.
 - 4 A Word decided against: BANNED in test_banned_words.py, right word in glossary, same commit.
 - 8 P Owner picks a word: same turn glossary (owner, date), a GLOSSARY.md row if needed, ban the old one.
 - 9*+ P Never write a game name (item, spell, NPC, zone, quest, event) or leave it Latin: ClassicUA's, then UALLF's, else say it without or whole English. game_names_src.py checks 7 modules: add yours or read each capital. Word in another sense: NO_WORD, SENSE (55).
@@ -72,8 +71,8 @@ New kind of problem: a lesson (newest file with room), a check, its line here, i
 
 ## Generator, checks, records
 - 10 A Checks read untracked files too; local-only files go in .gitignore.
-- 11 A Each record in addon_versions.json has a version (VERSION_FROM). Owner's steps: only what the real client shows.
-- 29 A New Lua file: in the TOC in the same change; a test reading by path checks the TOC too.
+- 11 A Each addon_versions.json record has a version (VERSION_FROM). Owner's steps: only what the real client shows.
+- 29 A New Lua file: in the TOC, same change; a test reading by path checks the TOC too.
 - 41+ A Faster check: same checks, same order; a dead job is a FAIL with its repro; keep old code as reference.
 - 42*+ P --update-versions never hides new texts (--module only for texts English on purpose). Extractor: every place shown (not news), keys as shown (\n, \\).
 
