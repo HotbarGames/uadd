@@ -1,40 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 **Тридцять два аддони оновилися разом. Ми встигли за ними.**
 
 Свіжі версії:
 
 - ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap, DeleteCheapestItem Reloaded.
-- RareScanner: розшукувані рідкісні НІПи і господарі, що кличуть на них, тепер українською. Полювання стало спільним.
-- OneForAll: підказки про заклинання, предмети, торговців і рецепти. Англійської в рейді поменшало.
-- Road to Sixty: фільтри історії й підказка, як показати подорож.
-- LayerSwap: автовихід і картка події.
-- ForeverXP Bar: рядок про найкращу здобич, з кольором предмета як був.
-- Dungeon Journal: нова сторінка PvP. Поля битв, арени, Честь і ранги тепер українською.
+- Dungeon Journal: нова сторінка PvP українською: поля битв, арени, Честь і ранги.
+- RareScanner: розшукувані рідкісні НІПи українською. Полювання стало спільним.
+- OneForAll: професії, підземелля, планувальник спорядження й підказки. Англійської в рейді поменшало.
+- Mastercraft: креслення, найкращі майстри й рядки здобичі.
+- Потроху нового в Road to Sixty, LayerSwap і ForeverXP Bar.
 
 Полагодили:
 
-- Mastercraft: «Що нового» лишаємо англійською. Новини старіють швидше, ніж ми їх перекладаємо.
-- OneForAll: сторінки, які відкриваєш не одразу (професії, підземелля), тепер теж українською, а назви вкладок не залазять на сусідні.
-- OneForAll: рядок «Ціль:» не лишається англійським, поки ім'я НІПа ще в дорозі.
-- OneForAll: якщо вимкнути й увімкнути переклад при відкритому вікні, воно знову українською. Рідкісні звірі для мисливців і їхні підказки теж.
-- Mastercraft: найкращі майстри, рядки здобичі з НІПами, подяки авторам і рядок репутації тепер українською.
-- Mastercraft: рядок підказки про те, з чиїх кишень можна дістати предмет, тепер українською. Спритність рук не постраждала.
-- DialogueUI, What's Training? і Mastercraft: після вимкнення перекладу англійська знову у своєму шрифті.
-- Клавіша оригіналу тепер лише міняє текст, а шрифт лишає наш: менше роботи і жодних квадратиків. Вимкнеш переклад — кожен аддон отримає свій шрифт назад.
-- Dungeon Journal: вікно вибору режиму і меню значка PvP слухаються клавіші оригіналу, а рядки з рангом і ціною в честі не розпадаються навпіл.
-- RareScanner: підказки над значками на карті знову без помилки, і українською.
-- Репутація в Mastercraft, Attune і OneForAll тепер тими самими словами, що й у ClassicUA: Почесний, Шанований, Возвеличений.
-- OneForAll: рядок рідкісного звіра влазить у вікно, а що він уміє і чого навчає, тепер українською.
-- Mastercraft: рядки креслень тепер українською, і креслення для таборів кажуть, де їх шукати, навіть у підказці.
-- OneForAll: знає, де лежать бібліотечні книги, і українською показує, куди пливе човен.
-- Dungeon Journal: на сторінці PvP сезон, ранг, очки рангу, репутація й інтенданти тепер українською.
-- Pawn і GearQuest Forever більше не змішують мови в підказках: назва спеціалізації або українською, або весь рядок англійською.
-- Dungeon Journal, OpenMap, ForeverXP Bar і OneForAll: крапки між словами більше не стають квадратиками, і меню мов у Dungeon Journal теж.
-- OneForAll: джерела речей у планувальнику спорядження, рівні, твоя репутація і рука для зброї тепер українською.
-- Mastercraft: наведення на предмет у сумці більше не гальмує гру.
+- Крапки між словами більше не стають квадратиками в Dungeon Journal, OpenMap, ForeverXP Bar і OneForAll.
+- Клавіша оригіналу тепер міняє лише слова, а шрифт лишає наш. Вимкнеш переклад, і кожен аддон отримає свій шрифт назад.
+- Pawn і GearQuest Forever більше не змішують мови в підказках.
+- Mastercraft більше не гальмує гру, коли наводиш на предмет у сумці. Його «Що нового» лишаємо англійською: новини старіють швидше, ніж ми їх перекладаємо.
 
 ---
 
@@ -43,34 +27,18 @@
 Fresh versions:
 
 - ForeverXP Bar, OneForAll, Road to Sixty, Mastercraft, RareScanner, LayerSwap, WhatTheWhisper, GearQuest Forever, Dungeon Journal, Questie, Forever Quest Pins, Attune, AutoPotion, Auctionator, What's Training?, Bagnon, Scrap, DeleteCheapestItem Reloaded.
-- RareScanner: wanted rares and the hosts who call you to them are now in Ukrainian. The hunt is a team sport now.
-- OneForAll: tooltips about spells, items, vendors and recipes. Less English left in the raid.
-- Road to Sixty: the history filters and the hint on how to show a journey.
-- LayerSwap: auto leave and the event card.
-- ForeverXP Bar: the best drop line, with the item's colour kept.
-- Dungeon Journal: the new PvP page. Battlegrounds, arenas, Honor and ranks are in Ukrainian now.
+- Dungeon Journal: the new PvP page in Ukrainian: battlegrounds, arenas, Honor and ranks.
+- RareScanner: wanted rares in Ukrainian. The hunt is a team sport now.
+- OneForAll: professions, dungeons, the Gear Planner and tooltips. Less English left in the raid.
+- Mastercraft: blueprints, top crafters and drop lines.
+- A little more in Road to Sixty, LayerSwap and ForeverXP Bar.
 
 Fixed:
 
-- Mastercraft: its What's New stays English. News gets old faster than we can translate it.
-- OneForAll: pages you open later (professions, dungeons) are Ukrainian too, and tab names no longer run into each other.
-- OneForAll: the target line no longer stays English while the NPC's name is on its way.
-- OneForAll: turn the translation off and on with the window open, and it is Ukrainian again. Rare Tames for hunters and their tooltips too.
-- Mastercraft: top crafters, drop lines with NPCs, the credits and the reputation line are in Ukrainian now.
-- Mastercraft: the tooltip line on whose pockets hold the item is Ukrainian now. Sleight of hand unharmed.
-- DialogueUI, What's Training? and Mastercraft: after turning the translation off, the English is back in its own font.
-- The original-text key now swaps only the words and keeps our font: less work, no boxes. Turn the translation off and each addon gets its own font back.
-- Dungeon Journal: the mode chooser and the PvP icon's menu listen to the original-text key, and the rank and Honor cost lines no longer split in half.
-- RareScanner: the tooltips on its map icons show again with no error, in Ukrainian.
-- Reputation in Mastercraft, Attune and OneForAll now uses the same words as ClassicUA.
-- OneForAll: the rare beast row fits its window, and what the beast can do and teaches is in Ukrainian now.
-- Mastercraft: the blueprint lines are in Ukrainian now, and camp blueprints tell where to find them, in the tooltip too.
-- OneForAll: it knows where the library books lie, and shows in Ukrainian where the boat sails.
-- Dungeon Journal: on the PvP page the season, rank, rank points, standings and quartermasters are in Ukrainian now.
-- Pawn and GearQuest Forever no longer mix languages in their tooltips: a spec name is in Ukrainian, or the whole line stays English.
-- Dungeon Journal, OpenMap, ForeverXP Bar and OneForAll: the dots between words no longer turn into boxes, and neither does the Dungeon Journal language menu.
-- OneForAll: item sources in the Gear Planner, levels, your standing and the weapon hand are in Ukrainian now.
-- Mastercraft: hovering an item in your bags no longer slows the game down.
+- The dots between words no longer turn into boxes in Dungeon Journal, OpenMap, ForeverXP Bar and OneForAll.
+- The original-text key now swaps only the words and keeps our font. Turn the translation off and each addon gets its own font back.
+- Pawn and GearQuest Forever no longer mix languages in their tooltips.
+- Mastercraft no longer slows the game when you hover an item in your bags. Its What's New stays English: news gets old faster than we can translate it.
 
 ## 1.3.0
 
