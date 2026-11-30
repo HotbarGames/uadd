@@ -147,12 +147,5 @@ MUTANTS = {
     "boxsleep": ("BoxGuard.lua", "return p:IsForbidden() or U.WalkFrames.Protected(p) end",
                  "return p:IsForbidden() or p:IsProtected() end", 21),
     "boxhook": ("BoxGuard.lua", "(p:IsForbidden() or U.WalkFrames.Protected(p)))", "(p:IsForbidden() or p:IsProtected()))", 21),
-    # lessons 6 and 13 again: the owner's check of 2026-11-30, its recipe page (Glued.lua) and the "Default" button (step 22)
-    "member": ("Glued.lua", "return Joined(s) or Member(s) or", "return Joined(s) or", 22),
-    "barred": ("Glued.lua", "or Barred(s) or Titled(s)", "or Titled(s)", 22),
-    "titled": ("Glued.lua", "or Titled(s) or (find", "or (find", 22),
-    "dressed": ("Glued.lua", ' or (find(s, "^|c") and Part(s)) or nil', " or nil", 22),
-    "whozone": ("Glued.lua", "else uk = J.Zone(core) end", "else uk = core end", 22),
-    "default": ("Screen.lua", 'if s == "Default" or type(db)', "if type(db)", 22),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

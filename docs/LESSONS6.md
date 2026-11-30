@@ -284,14 +284,3 @@ every protected frame with all under it, so every page and text in that window w
 
 **Check.** `python3 tools/harness/flow_ofa.py --prove` step 21 (flow_ofa_secure.lua), with the mutants
 `explicit` (the old test), `secure`, `pagehook`, `boxsleep` and `boxhook`: each must fail.
-
-**Lesson 6 again, glued lines on a page, and no missed list showed them (OneForAll, 2026-11-30).** Its recipe
-page glues "<profession> - <filter>", "<part>   |   <part>", a template inside one colour, and a guild member
-"<name>, lvl N <class> - <zone>". Each part was ours, the line was not. The walker (U.Walk) never calls
-U.Missed, so an empty missed list says nothing about labels on a page: test each glued shape in a flow.
-Fix: UADD_OneForAll/Glued.lua, one reader per shape. Check: flow_ofa.py --prove step 22 and its mutants.
-
-**Lesson 13 again, the addon's own profile (OneForAll, 2026-11-30).** Its built-in profile "Default" sits in
-the saved profile list, so the "Default" button counted as the player's text and stayed English. The addon
-shows that profile through its own word (L["Default"]): not typed by the player. Screen.lua ProfileName
-skips it. Check: step 22, mutant `default`.
