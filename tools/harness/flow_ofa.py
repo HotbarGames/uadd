@@ -19,7 +19,9 @@ in combat.  18 (flow_ofa_pets2.lua) a small-caps title wider than its English, a
 tame row, a family list: ours whole or English whole.  19 (flow_ofa_rares.lua, lesson 50) Rare Tames' data in its
 other forms: its tooltip's stat line, "...; teaches <ability> <rank>." sentences, a name alone and in another letter
 case, the row's short words and its width.  20 (flow_ofa_labels.lua) labels built around one text of ours: a faction
-standing with its numbers, the Gear Planner header (the player's name, its dot), a gear row's crafted source.
+standing with its numbers, the Gear Planner header (the player's name, its dot), a gear row's crafted source, its
+item rows' names (lesson 56: by the row's entry, through the Item route; an unknown item and a label that is no row
+English).
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """

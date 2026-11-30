@@ -142,5 +142,41 @@ function ns.Glue(H)
         return Caps(s) or Chip(s)
     end
 
-    return Code, Late, Owner
+    -- its line on a player's tooltip (lesson 56): its name, then up to 3 "<profession> <skill>", joined with its dot.
+    -- Each profession the glossary's word (UALL Forever's, lesson 17), its skill kept; its name kept as it is (an
+    -- addon's name); ours joins with « — » (lesson 51). A part that is no profession of the glossary: whole English.
+    local DOT, PROFS = " \194\183 ", { "alchemy", "blacksmithing", "enchanting", "engineering", "leatherworking",
+        "tailoring", "jewelcrafting", "inscription", "mining", "herbalism", "skinning", "cooking", "first_aid", "fishing" }
+    local HEAD, byName = "Mastercraft" .. DOT, nil
+    local function Prof(name)
+        if not byName then
+            byName = {}
+            local G = UADD.Glossary
+            for _, id in ipairs(PROFS) do
+                local e = type(G) == "table" and type(G.entries) == "table" and G.entries["prof." .. id]
+                local en, uk = type(e) == "table" and e.en, type(e) == "table" and e.uk
+                if type(en) == "string" then en = { en } end   -- G.Add keeps en as a list
+                if type(en) == "table" and type(uk) == "string" and uk:find("[\208-\210]") then
+                    for _, w in ipairs(en) do if type(w) == "string" then byName[w] = uk end end
+                end
+            end
+        end
+        return byName[name]
+    end
+    local function NetTip(s)
+        if #s > 160 or s:sub(1, #HEAD) ~= HEAD then return nil end
+        local out, rest = { "Mastercraft" }, s:sub(#HEAD + 1)
+        while rest ~= "" and #out < 5 do
+            local a = rest:find(DOT, 1, true)
+            if a and a + #DOT > #rest then return nil end
+            local name, skill = (a and rest:sub(1, a - 1) or rest):match("^(%a[%a ]*%a) (%d+)$")
+            local uk = name and Prof(name)
+            if not uk then return nil end
+            out[#out + 1] = uk .. " " .. skill
+            rest = a and rest:sub(a + #DOT) or ""
+        end
+        return rest == "" and #out > 1 and table.concat(out, " — ") or nil
+    end
+
+    return Code, Late, function(s) return NetTip(s) or Owner(s) end
 end

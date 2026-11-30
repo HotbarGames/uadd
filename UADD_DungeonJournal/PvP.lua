@@ -59,6 +59,8 @@ end
 
 -- The quartermasters and honor vendors (Names.lua's N.Sources asks them as NPCs).
 function P.Npcs() return ns.PvPData and ns.PvPData.Npcs() or {} end
+-- The reward items its rows show by name (Names.lua's N.Sources asks them as items).
+function P.Items() return ns.PvPData and ns.PvPData.Items() or {} end
 
 -- For K.Strings: nil when the key is not a game name; else our name, or false (FDJ.L shows its English).
 function P.Game(key)

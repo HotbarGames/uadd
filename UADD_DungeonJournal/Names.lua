@@ -113,6 +113,7 @@ function N.Sources()
     end
     for _, en in ipairs(ns.Content and ns.Content.PlaceNames() or {}) do Add("zones", en) end  -- where
     for _, en in ipairs(ns.PvP and ns.PvP.Npcs() or {}) do Add("Npc", en) end   -- the PvP quartermasters
+    for _, e in ipairs(ns.PvP and ns.PvP.Items() or {}) do Add("Item", e.en, e.id) end   -- PvP reward rows
     for _, e in ipairs(ns.Prose and ns.Prose.Names() or {}) do   -- names in the long texts
         if e[1] ~= "Quest" then Add(e[1], e[2])
         elseif not seen.Quest[e[3]] then

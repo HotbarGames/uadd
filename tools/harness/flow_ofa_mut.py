@@ -134,5 +134,9 @@ MUTANTS = {
     "whoname": ("Readers.lua", 'local ok, name = pcall(UnitName, "player")', 'local ok, name = true, s:match("^(%S+)")', 20),
     "whoglue": ("Readers.lua", "local okg, glue = pcall(G.Swap, dot)", "local okg, glue = true, dot", 20),
     "prof": ("Joined.lua", "or Zone(core) or Prof(core)", "or Zone(core)", 20),
+    # a Gear Planner row's item name never asked of the Item route (lesson 56)
+    "rowitem": ("Screen.lua", "        local item = ns.Words.RowItem(fs, s)", "        local item = nil", 20),
+    # a row known by its words, not by its entry: the same name on a label that is no row would take it
+    "rowsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "e")', 'rawget(r, "e") or { id = 1, name = s }', 20),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua"}  # files cut in the core UADD folder, not the module's

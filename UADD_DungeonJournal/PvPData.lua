@@ -99,6 +99,33 @@ function D.Names(out)
     RankTitles(out)
 end
 
+-- The reward items its rows show by name (lesson 56, docs/LESSONS6.md): each standing's entries ({ name, quality,
+-- id, ... }) and the journal's id-to-name table its rows read first (FDJ.PVP_ITEM_NAMES), by id so the collector's
+-- mark is the same each login. Names.lua's N.Sources asks them as items; the rows' hook (Screen.lua) reads them.
+function D.Items()
+    local fdj, out, ids = FDJ(), {}, {}
+    local names = fdj and type(fdj.PVP_ITEM_NAMES) == "table" and fdj.PVP_ITEM_NAMES or {}
+    for id, en in pairs(names) do
+        if type(id) == "number" and type(en) == "string" and en ~= "" then ids[#ids + 1] = id end
+    end
+    table.sort(ids)
+    for _, id in ipairs(ids) do out[#out + 1] = { en = names[id], id = id } end
+    local function Entries(list)
+        for _, e in ipairs(type(list) == "table" and list or {}) do
+            if type(e) == "table" and type(e[1]) == "string" and e[1] ~= "" then
+                out[#out + 1] = { en = e[1], id = tonumber(e[3]) }
+            end
+        end
+    end
+    for _, s in ipairs(Sides()) do
+        for standing = 1, 8 do Entries(s[standing]) end
+        Entries(s.questRewards)
+        Entries(s.mounts)
+        Entries(s.supplies)
+    end
+    return out
+end
+
 -- The quartermasters and honor vendors (Names.lua's N.Sources asks them as NPCs).
 function D.Npcs()
     local out = {}

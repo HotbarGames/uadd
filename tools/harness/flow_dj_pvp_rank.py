@@ -1,4 +1,4 @@
-"""Steps 20-24 of flow_dj_pvp.py: the texts the journal's PvP pages take from the game, not from FDJ.L (the
+"""Steps 20-25 of flow_dj_pvp.py: the texts the journal's PvP pages take from the game, not from FDJ.L (the
 owner's game, 2026-11-29: the Honor & Ranks card and a battleground page stayed English; LESSONS6.md, "Lesson 1
 again, in Dungeon Journal's PvP pages"). Read by flow_dj_pvp_rank.lua, which flow_dj_pvp.py loads last.
   20 the Honor & Ranks card: season, rank title (a game name: ours when the collector has it, else the whole line
@@ -10,6 +10,8 @@ again, in Dungeon Journal's PvP pages"). Read by flow_dj_pvp_rank.lua, which flo
      quartermaster line whole Ukrainian
   23 held, released, off, on: the page English, Ukrainian, English, Ukrainian; no Lua errors
   24 a reader throws: that text stays English, the error is counted, the page is drawn
+  25 reward rows (lesson 56): every item name the reward data shows is asked of the collector; a row shows the
+     collector's word in a Cyrillic font (Detailed; Compact shows icons), the journal's English while it has none
 """
 from loader import lua_str, txt
 
@@ -19,6 +21,7 @@ TITLE0, TITLE2, TITLE3 = "Wobbly Recruit", "Gizmo Knight", "Gizmo Squire"   # ma
 POINTS_UK = "Очки рангу: |cnHIGHLIGHT_FONT_COLOR:100 / 750|r"
 # The game's Horde rank 13 and UALL Forever's UI word for the settings tab: NO_WORD in PvPGame.lua keeps it English.
 NO_WORD, NO_WORD_UK = "General", "Загальне"
+REWARD_UK = "Тестовий меч"     # a made-up word for the page's first reward item (step 25)
 
 # name: (file, old text, new text, the step that must fail); flow_dj_pvp.py adds them to its MUTANTS
 MUTANTS = {
@@ -45,6 +48,8 @@ MUTANTS = {
     "factions": ("PvPData.lua", "    for _, en in ipairs(D.Factions()) do out[#out + 1] = en end\n", "", 22),
     "places": ("PvPData.lua", "    for _, v in ipairs(Vendors()) do Places(v, out) end\n", "", 22),
     "npcs": ("Names.lua", '    for _, en in ipairs(ns.PvP and ns.PvP.Npcs() or {}) do Add("Npc", en) end', "", 22),
+    # the collector never asks for the reward rows' items (lesson 56)
+    "items": ("Names.lua", '    for _, e in ipairs(ns.PvP and ns.PvP.Items() or {}) do Add("Item", e.en, e.id) end', "", 25),
     # a reader's error reaches the journal's draw, uncounted
     "guard": ("PvPGame.lua", "local GuardGame = ns.PvP.Guard(OnGameText)\n", "local GuardGame = OnGameText\n", 24),
 }
@@ -110,7 +115,7 @@ def held(s, read):
 
 
 def rank(s, P):
-    """Yields (step, name, ok, detail) for steps 20-24."""
+    """Yields (step, name, ok, detail) for steps 20-25."""
     s.new_errors()
     P.rankStage(0, 100, 750)
     P.know(lua_str(TITLE0), lua_str(UK_TITLE0))         # the collector's answer
@@ -181,3 +186,31 @@ def battleground(s, P):
     ok = bool(shown) and txt(bar or "") and not cyr(txt(bar or "")) and int(counted or 0) > 0 and not errs
     yield 24, "a reader throws: that text English, the error counted, the page drawn", ok, \
         (shown, txt(bar or ""), counted, errs[:2])
+    yield from rewards(s, P)
+
+
+def reward(s, P, en):
+    page(s, P)
+    text, font = (list(P.rewardRow(lua_str(en))) + [None] * 2)[:2]
+    return txt(text or ""), bool(font)
+
+
+def rewards(s, P):
+    """Step 25 (lesson 56): the reward rows' item names are asked of the collector and drawn from its answer."""
+    miss, total = (int(x or 0) for x in (list(P.itemsMissing()) + [0, 0])[:2])
+    page(s, P)
+    en = txt(P.firstReward() or "")
+    was = P.knowItem(lua_str(en), None)           # unknown: the row keeps the journal's English
+    P.namesCame()
+    s.M.wait(1)
+    unknown = reward(s, P, en)
+    P.knowItem(lua_str(en), lua_str(REWARD_UK))
+    P.namesCame()
+    s.M.wait(1)
+    full = reward(s, P, en)        # Detailed: Compact draws a battleground's rewards as icons, no names
+    shown = txt(P.rewardTexts() or "")
+    P.knowItem(lua_str(en), was)
+    P.namesCame()
+    ok = total > 0 and miss == 0 and bool(en) and unknown == (en, True) and full == (REWARD_UK, True)
+    yield 25, "reward rows: every item name asked of the collector; a row ours when known, else English", ok, \
+        {"missing": miss, "of": total, "item": en, "unknown": unknown, "full": full, "rows": shown}

@@ -19,7 +19,7 @@ Read by flow_dj_pvp.lua:
   12 FDJ.PvPBattlegroundName: the UALL name, else English
   13 an item, NPC or place in a slot: ours, else the whole line English
   14-19 the review of 2026-11-28: flow_dj_pvp_review.py (with flow_dj_pvp_review.lua)
-  20-24 the texts the pages take from the game: flow_dj_pvp_rank.py (with flow_dj_pvp_rank.lua)
+  20-25 the texts the pages take from the game, the reward rows: flow_dj_pvp_rank.py (with .lua)
 mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail, each game in its own
 process under CAP seconds (one that runs over it loops, as the game would: caught).
 Alone: python3 tools/harness/flow_dj_pvp.py [--prove]. flow_dj_module.py runs it without --prove.
@@ -76,7 +76,7 @@ MUTANTS = {
     # our word glued to an English item, NPC or zone
     "slot": ("Whole.lua", "    PVP_UPGRADE_WITH = Slot, ARROW_TALK_GHOST = Slot, MAP_PAD_ELSEWHERE = Slot,\n", "", 13),
 }
-MUTANTS.update({**flow_dj_pvp_review.MUTANTS, **flow_dj_pvp_rank.MUTANTS})     # steps 14-19, 20-24
+MUTANTS.update({**flow_dj_pvp_review.MUTANTS, **flow_dj_pvp_rank.MUTANTS})     # steps 14-19, 20-25
 
 
 def page(s, key, side, compact):

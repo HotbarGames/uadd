@@ -1,7 +1,7 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 `LESSONS2.md`, 28-39 `LESSONS3.md`, 40-47 `LESSONS4.md`, 48 `LESSONS5.md`, 49-55 `LESSONS6.md`.
+`docs/LESSONS.md`, 12-27 `LESSONS2.md`, 28-39 `LESSONS3.md`, 40-47 `LESSONS4.md`, 48 `LESSONS5.md`, 49-56 `LESSONS6.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
@@ -57,6 +57,7 @@ New kind of problem: a lesson (newest file with room), a check, its line here, i
 - 50 P One data in forms (row, tooltip, sentence): a reader, a flow per form. Game name in a sentence: n slot, in the sources' case too. Wrapping box: measure the whole line.
 - 52 P Slot holding a name of the addon's own set (spec, scale): not free; sources' word, else whole English.
 - 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or English.
+- 56 P Name alone in a row (item): reader by the row's own data, Item route; collector fed from the data pages draw; tooltip gate lets new shapes in.
 
 ## Words and game names
 - 3 N Read UALLF's Settings.lua (addons.*) and *Hooks.lua first and each version: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note versions.

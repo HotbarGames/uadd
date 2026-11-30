@@ -7,6 +7,7 @@
 --   the Gear Planner's header (UI/GearPlanner.lua `refreshSlots`): "<player>  <grey>Level <n>[  <dot>]|r", the
 --     player's name kept (lesson 13, known by its source, UnitName), its dot through U.Glue (lesson 51)
 -- Ours, false (its form, a part unknown: the whole line English), or nil (not one of these lines).
+-- Also W.RowItem: a Gear Planner row's item name, known by its row (below).
 
 local _, ns = ...
 local U = UADD
@@ -76,6 +77,23 @@ local function Who(s)
     if not okg or type(glue) ~= "string" or find(glue, "\194\183", 1, true) then return false end
     local okf, lv = pcall(string.format, t, lvl)
     return okf and name .. GREY .. lv .. glue .. "|r" or false
+end
+
+-- The Gear Planner's item rows (UI/GearPlanner.lua `row`, lesson 56): a row's name line is its entry's item name
+-- alone (`r.e.name`), after it the quest mark when a quest gives it. Known by its source, the row's own entry, never
+-- by its words: the item through the Item route (ClassicUA first), the mark kept. Called by Screen.lua's walker.
+local QMARK = " |TInterface\\GossipFrame\\AvailableQuestIcon:0|t"
+function W.RowItem(fs, s)
+    local okp, r = pcall(fs.GetParent, fs)
+    local e = okp and type(r) == "table" and rawget(r, "name") == fs and rawget(r, "e")
+    if type(e) ~= "table" or type(e.id) ~= "number" or type(e.name) ~= "string" or e.name == "" then return nil end
+    local tail = sub(s, #e.name + 1)
+    if sub(s, 1, #e.name) ~= e.name or (tail ~= "" and (tail ~= QMARK or not e.qid)) then return nil end
+    if #e.name > 80 or find(e.name, "[|%[%(%)\n]") or find(e.name, "^%s") or find(e.name, "%s$") then return false end
+    P.asked = true                                 -- a game name, as in Hand
+    local ok, uk = pcall(P.Item, e.name)
+    if not ok or type(uk) ~= "string" or uk == e.name or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
+    return uk .. tail
 end
 
 ROUTED[#ROUTED + 1] = Hand

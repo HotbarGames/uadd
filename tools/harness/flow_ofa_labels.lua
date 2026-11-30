@@ -1,6 +1,7 @@
 -- Step 20 of flow_ofa.py (after flow_ofa.lua, whose helpers it uses): labels its code builds around one of our
 -- texts (UADD_OneForAll/Readers.lua, Joined.lua `Prof`): the Armory's faction standing with its numbers, the Gear
--- Planner's header (the player's name kept, its dot through U.Glue), a gear row's level and crafted source. Whole
+-- Planner's header (the player's name kept, its dot through U.Glue), a gear row's level and crafted source, its item
+-- rows' names (Readers.lua `W.RowItem`, lesson 56: by the row's entry, the Item route). Whole
 -- Ukrainian or whole English; on the screen held (the English in our file, no glyph it lacks), off, on again.
 local H = HARNESS
 local M = H.ofa
@@ -51,21 +52,53 @@ R.labels = function()
     local b = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     local sa, sb = "Your standing: Neutral  (400 / 3000)", me .. "  |cffb0b0b0Level 47  ·|r"
     local wa, wb = Tr(sa), Tr(sb)
+    -- the Gear Planner's item rows (lesson 56): a row's name line is its entry's item name, the quest mark after it
+    -- when a quest gives it; the item through the Item route. An unknown item, and the same name on a label that is
+    -- no row, stay English.
+    local A, item = UADD.UALL, UADD.UALL.Item
+    local HAT, HAT_UK, QMARK = "Sprocket Hat", "Зубчастий капелюх", " |TInterface\\GossipFrame\\AvailableQuestIcon:0|t"
+    A.Item = function(n) if n == HAT then return HAT_UK end return item and item(n) end
+    local function Row(e)
+        local r = CreateFrame("Button", nil, f)
+        r.name = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        r.e = e
+        return r
+    end
+    local ra, rb, rc = Row({ id = 9001, name = HAT, qid = 77 }), Row({ id = 9002, name = "Wobbly Gizmo" }),
+        Row({ id = 9001, name = HAT })
+    local loose = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local function Rows(want)
+        return ra.name:GetText() == want[1] and rb.name:GetText() == "Wobbly Gizmo" and rc.name:GetText() == want[2]
+            and loose:GetText() == HAT
+    end
+    local function RowsText()
+        return table.concat({ tostring(ra.name:GetText()), tostring(rb.name:GetText()), tostring(rc.name:GetText()),
+            tostring(loose:GetText()) }, " | ")
+    end
+    local ours, english = { HAT_UK .. QMARK, HAT_UK }, { HAT .. QMARK, HAT }
     a:SetText(sa) b:SetText(sb)
+    ra.name:SetText(HAT .. QMARK) rb.name:SetText("Wobbly Gizmo") rc.name:SetText(HAT) loose:SetText(HAT)
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     Res(out, "on the screen: ours, in our font", wa and a:GetText() == wa and b:GetText() == wb and CyrFont(a) and CyrFont(b),
         tostring(a:GetText()) .. " | " .. tostring(b:GetText()))
+    Res(out, "item rows: the Item route's name (its quest mark kept), in our font; an unknown item and a label that "
+        .. "is no row English", Rows(ours) and CyrFont(ra.name) and CyrFont(rc.name), RowsText())
     M.key(true)
     Res(out, "held: the English in our file, its dot swapped, no glyph it lacks", a:GetText() == sa
         and b:GetText() == me .. "  |cffb0b0b0Level 47  —|r" and not H.boxGlyph(b), tostring(b:GetText()))
+    Res(out, "item rows held: the English", Rows(english), RowsText())
     M.key(false)
-    Res(out, "released: ours again", a:GetText() == wa and b:GetText() == wb, tostring(b:GetText()))
+    Res(out, "released: ours again", a:GetText() == wa and b:GetText() == wb and Rows(ours), tostring(b:GetText())
+        .. " | " .. RowsText())
     Uadd("off")
-    Res(out, "off: the English back", a:GetText() == sa and b:GetText() == sb, tostring(b:GetText()))
+    Res(out, "off: the English back", a:GetText() == sa and b:GetText() == sb and Rows(english), tostring(b:GetText())
+        .. " | " .. RowsText())
     Uadd("on")
     ns.Screen.Sync() M.wait(0.1)
-    Res(out, "on again: ours", a:GetText() == wa and b:GetText() == wb, tostring(a:GetText()))
+    Res(out, "on again: ours", a:GetText() == wa and b:GetText() == wb and Rows(ours), tostring(a:GetText())
+        .. " | " .. RowsText())
+    A.Item = item
     f:Hide()
     return out
 end

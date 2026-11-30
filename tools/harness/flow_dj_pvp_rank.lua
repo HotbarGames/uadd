@@ -165,6 +165,59 @@ function M.readThrows()
     return ok and page:IsShown(), page.repBar.label:GetText() or "", Errors() - before
 end
 
+-- ── Step 25: the reward rows' item names (lesson 56) ──────────────────────────────────────────
+-- How many names the journal's reward data shows are not asked of the collector as items, of how many.
+function M.itemsMissing()
+    local fdj, asked = FDJ(), {}
+    for _, e in ipairs(DJ().Names.Sources().Item) do asked[e.en] = true end
+    local all, miss = 0, 0
+    local function Look(en)
+        if type(en) ~= "string" or en == "" then return end
+        all = all + 1
+        if not asked[en] then miss = miss + 1 end
+    end
+    for _, en in pairs(fdj.PVP_ITEM_NAMES or {}) do Look(en) end
+    for _, bg in pairs(fdj.PVP_REWARDS or {}) do
+        for _, side in ipairs({ "Alliance", "Horde" }) do
+            local s = type(bg) == "table" and bg[side]
+            if type(s) == "table" then
+                for _, list in pairs({ s[5], s[6], s[7], s[8], s.questRewards, s.mounts, s.supplies }) do
+                    for _, e in ipairs(type(list) == "table" and list or {}) do Look(type(e) == "table" and e[1]) end
+                end
+            end
+        end
+    end
+    return miss, all
+end
+-- The open page's shown reward rows (an item and a name line).
+local function RewardRows()
+    local page, out = rawget(_G, "ForeverDungeonJournalPvPRewardsPage"), {}
+    for _, r in ipairs({ page.content:GetChildren() }) do
+        if r:IsShown() and type(r.item) == "table" and type(r.item[2]) == "string" and r.name then out[#out + 1] = r end
+    end
+    return out
+end
+function M.firstReward() local r = RewardRows()[1] return r and r.item[2] end
+-- For a failing step's detail: the shown rows' items and texts.
+function M.rewardTexts()
+    local out = {}
+    for i, r in ipairs(RewardRows()) do
+        if i > 4 then break end
+        out[#out + 1] = r.item[2] .. " = " .. tostring(r.name:GetText())
+    end
+    return table.concat(out, "; ")
+end
+-- The row that shows the item en: its text, and whether a Cyrillic text is in a Cyrillic font.
+function M.rewardRow(en)
+    for _, r in ipairs(RewardRows()) do
+        if r.item[2] == en then
+            local t = r.name:GetText() or ""
+            return t, not Cyr(t) or UADD.IsCyrFont((r.name:GetFont()))
+        end
+    end
+    return "", false
+end
+
 -- The standing words for a sex (2 he, 3 she): the stand-in UnitSex.
 local realSex
 function M.sex(n)

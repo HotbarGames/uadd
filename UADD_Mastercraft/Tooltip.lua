@@ -85,8 +85,10 @@ end
 -- W.Translate knows (Words.lua, steps 1-10); false means Translate(s) would surely give nothing.
 -- No pattern with two lazy runs here (Split.lua: by plain find, docs/LESSONS2.md lesson 22).
 local DOT = " \194\183 "
+local NET = "Mastercraft" .. DOT        -- its player line's head (Glue.lua NetTip); 15 bytes, the dot is 2
 local function Maybe(s, d)
     if type(s) ~= "string" or s == "" or d > 6 or not s:find("%a") then return false end
+    if d == 0 and s:sub(1, #NET) == NET then return true end   -- its player line (Glue.lua NetTip)
     local ix = W.Index()
     if ix:Exact(s) or ix:Match(s, 0) then return true end
     if s:find("\n", 1, true) then

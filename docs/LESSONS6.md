@@ -231,3 +231,30 @@ set + spec label, "Battle Mage (Frost)", was refused whole for its brackets.
 
 **Check.** `flow_gq_specs.py` steps 10-11 (`flow_gq_sets.py`) and `flow_pawn_scales.py` step 6, with the
 mutants `sense`, `set`, `setroute`, `keep` and `setneed`: each must fail.
+
+## 56. An item name drawn alone in a row stayed English while the game's tooltip showed it Ukrainian
+
+**What went wrong.** The owner saw (2026-11-30) English item names in OneForAll's Gear Planner rows and in the
+Dungeon Journal's PvP reward rows, while hovering the same item showed UALL Forever's Ukrainian. Two causes:
+
+- OneForAll: a row's name line is the item's name alone. No reader asked the Item route for a bare line (the
+  module's words never hold game names), so it stayed English.
+- Dungeon Journal: its reward rows were already item rows, but the name collector (Names.lua `Sources`) never
+  listed the PvP reward items, so their Ukrainian was never asked and the row had nothing to show.
+
+Mastercraft's line on a player's tooltip ("Mastercraft" and "<profession> <skill>" parts after its dot) stayed
+English the same way: no reader for that shape, and the tooltip's cheap gate let none of its parts through.
+
+**Rule.**
+
+- A game name drawn alone in a row is known by its source (the row's own entry, its id), never by its words,
+  and asked through the Item route (ClassicUA first). An unknown name, or the same words on a label that is no
+  such row, stay English.
+- A collector of names is fed from the same data the pages draw. When a page draws a new kind of list, add it
+  to the collector; the per-kind mark makes saved caches collect it again (lesson 40).
+- A line of profession names takes the glossary's `prof.*` words (lesson 17), its numbers kept; one unknown
+  part keeps the line English. The tooltip gate must let the new shape through, or the reader never runs.
+
+**Check.** `flow_ofa.py --prove` step 20 (mutants `rowitem`, `rowsource`); `flow_dj_pvp.py --prove` step 25
+(mutant `items`); `flow_mastercraft.py --prove` (flow_mc_blueprint.py, mutants `player line` and
+`player line gate`). Each must fail.
