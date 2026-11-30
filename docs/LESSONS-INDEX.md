@@ -28,7 +28,7 @@ New kind of problem: a lesson (newest file with room), a check, its line here, i
 
 ## Hooks and game-wide state
 - 12* A Hook on all chat, tooltips, frames: leave first by the cheapest test, before Translate or debugstack. Each-frame hook: keep the last English, Ukrainian.
-- 53 P Refilled tooltip: keep answers by text (U.TextMemo).
+- 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); fonts, keyboard, chat, tooltips, walks only by core helpers. Hook giving English back or working after off-for-errors: pcall + U.ReportError + U.Fault + ns.On(), not Safe.
 - 21 A New module: a recipe in chaos_mods.py in its commit; it survives odd values, off/on x100, combat, its own errors. Never call geterrorhandler().

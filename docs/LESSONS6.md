@@ -193,6 +193,13 @@ same as the last asks the words nothing and walks the stack no more with missed 
 Ukrainian on each fill; missed notes Mastercraft's line once per fill and never the game's; Forget empties; a
 secret text is never kept; the bound holds. Its mutants cut each kept answer out and must fail.
 
+**Lesson 53 again, every module (2026-11-30).** The check above saw two modules; a new one could leave out
+`memo` unseen. Now every U.TipLines call and every line-by-line tooltip hook keeps its answers, or is in
+EXEMPT with its reason (DCI and LootTriage: their Maybe reads the owner or the line count; with `memo` their
+flows fail). Check: `python3 -m unittest tools.test_tip_memo_all` (static, all `UADD_*` files). The whole
+hover (all modules, cold and warm, missed off and on) has a VM-step bound in `tools/test_tip_switch.py`
+(TOTAL); its mutant cuts the kept answers out and goes over it.
+
 ## 54. A font family drew Cyrillic in its Cyrillic member: our own file, and still boxes
 
 **What went wrong.** After lesson 51 the owner still saw boxes (2026-11-29) between the levels on the Dungeon

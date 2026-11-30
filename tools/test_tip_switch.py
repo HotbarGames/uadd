@@ -10,10 +10,12 @@ full check runs only where it fits. The answers are the same (tools/test_hashtex
 Counted in VM steps, never in ms, so it is the same on any PC:
   * a bare Lua with Hash.lua: the next index on the same text skips the prefix work; U.Hash of the same text
     again is almost free; a loose template over a long text costs few steps a byte;
-  * the whole bench (tools/harness/tip_switch.lua, every module flow_focus loads, 16 lines, cold switches): the
-    work in Hash.lua stays under its bound, our line is Ukrainian in a Cyrillic font, the made-up
-    lines stay English, and no new error.
-Mutants: each speed-up cut out of Hash.lua (read at load, the file on disk unchanged) makes its check fail.
+  * the whole bench (tools/harness/tip_switch.lua, every module flow_focus loads plus DCI and LootTriage, 16
+    lines): all of UADD's work per switch, cold and warm, missed off and on, stays under its bound (TOTAL); the
+    work in Hash.lua in a cold switch stays under its bound, our line is Ukrainian in a Cyrillic font, the
+    made-up lines stay English, and no new error.
+Mutants: each speed-up cut out of Hash.lua, and the kept answers cut out (read at load, the file on disk
+unchanged), make their check fail.
 
 Needs lupa and the installed Mastercraft for the bench (its English is read at test time, never kept here).
 python3 -m unittest tools.test_tip_switch
@@ -43,6 +45,18 @@ CUTS = {
 # Hash.lua's work in a cold switch, in samples (one per 100 VM steps): about 940 now (missed off; about 40 with
 # missed on, where the game's own lines leave by their source first), about 1900 without the rolled hash.
 STEPS_BOUND = 1400
+# The whole hover: samples (one per 100 VM steps) in all UADD files per switch, all 20 modules of the bench, DCI
+# and LootTriage too, in this order on a fresh bench. Measured 2026-11-30: missed off cold 1304, warm 324; missed
+# on cold 1066, warm 345 (cold on is lower: the item lines that repeat are kept from the cold off run). Without
+# the kept answers (U.MemoMaybe and Mastercraft's memo): 2307, 2202, 2380, 2230. Bounds: about x1.3.
+TOTAL = {("off", "cold"): 1700, ("off", "warm"): 420, ("on", "cold"): 1390, ("on", "warm"): 450}
+# Cuts for the whole-hover mutant: (addon, file, text, the same without it); each must be found once.
+WHOLE_CUTS = {
+    "kept answers": [
+        ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),
+        ("UADD_Mastercraft", "Tooltip.lua", "    local v = memo.Get(s)\n    if v ~= nil then return v end\n", ""),
+    ],
+}
 
 
 def bare(cut=None):
@@ -82,20 +96,33 @@ def bare(cut=None):
     return L
 
 
+# Modules whose stand-in sits one folder deeper (flow_focus does not load them): their tooltip hooks join the bench.
+MORE = {"UADD_DeleteCheapestItem": ("deletecheapestitem", "DeleteCheapestItem"),
+        "UADD_LootTriage": ("loottriage", "LootTriage")}
+
+
+def more(Addon):
+    import session
+    return [Addon(name, os.path.join(HARNESS, d, name), session.FLAVOR) for d, name in MORE.values()]
+
+
 def bench(cut=None):
     import flow_focus
     import flow_mastercraft as F
-    from loader import Client, lua_str, read_text
+    import session
+    from loader import Addon, Client, lua_str, read_text
     every, _ = flow_focus.addons()
+    every = more(Addon) + every + [Addon(m, os.path.join(session.REPO, m), session.FLAVOR) for m in MORE]
     c = Client(every, None, "enUS")
-    if cut:
-        old, new = CUTS[cut]
-        c.lua.eval("function(O, N)\n  local H = HARNESS\n  local runFile = H.runFile\n  H.tipcut = 0\n"
+    c.lua.execute("HARNESS.tipcut = 0")
+    for addon, path, old, new in WHOLE_CUTS.get(cut) or ([("UADD", "Hash.lua") + CUTS[cut]] if cut else []):
+        c.lua.eval("function(A, P, O, N)\n  local H = HARNESS\n  local runFile = H.runFile\n"
                    "  function H.runFile(addon, path, code)\n"
-                   "    if addon == 'UADD' and path == 'Hash.lua' then\n"
+                   "    if addon == A and path == P then\n"
                    "      local a, b = code:find(O, 1, true)\n"
                    "      if a then code = code:sub(1, a - 1) .. N .. code:sub(b + 1) H.tipcut = H.tipcut + 1 end\n"
-                   "    end\n    return runFile(addon, path, code)\n  end\nend")(lua_str(old), lua_str(new))
+                   "    end\n    return runFile(addon, path, code)\n  end\nend")(
+            lua_str(addon), lua_str(path), lua_str(old), lua_str(new))
     for lua in ("flow_mastercraft.lua", "flow_whatstraining.lua", "tip_switch.lua"):
         c.lua.execute(read_text(os.path.join(HARNESS, lua)))
     c.start()
@@ -116,6 +143,17 @@ def bench(cut=None):
     for i in range(6):
         B.hover(i % 2, True)
     return c, B, ours, load_errors
+
+
+def whole(c, B):
+    """The whole hover's samples per switch, in TOTAL's order: missed off then on, cold then warm."""
+    got = {}
+    for mode in ("off", "on"):
+        c.slash("missed " + mode)
+        for kind in ("cold", "warm"):
+            got[(mode, kind)] = B.steps(60, kind == "cold")[0]
+    c.slash("missed off")
+    return got
 
 
 @unittest.skipUnless(HAVE_LUPA, "lupa is not installed (pip install lupa)")
@@ -155,6 +193,11 @@ class Bench(unittest.TestCase):
         cls.c, cls.B, cls.ours, cls.load_errors = bench()
         if not cls.ours:
             raise unittest.SkipTest("Mastercraft is not installed, or no plain text of it that we translate")
+
+    def test_0_whole_hover(self):                      # first: TOTAL was measured on a fresh bench
+        got = whole(self.c, self.B)
+        for k, bound in TOTAL.items():
+            self.assertLess(got[k], bound, f"the whole hover, missed {k[0]}, {k[1]}: {got}")
 
     def test_1_hash_share(self):
         for mode in ("off", "on"):
@@ -203,6 +246,15 @@ class Mutants(unittest.TestCase):
             self.skipTest("Mastercraft is not installed")
         mine, all_ = B.share(60, "UADD/Hash.lua")
         self.assertGreaterEqual(mine, STEPS_BOUND)
+
+    def test_kept_answers_cut_bench(self):
+        c, B, ours, _ = bench("kept answers")
+        self.assertEqual(c.H.tipcut, len(WHOLE_CUTS["kept answers"]), "a cut's text is not in its file any more")
+        if not ours:
+            self.skipTest("Mastercraft is not installed")
+        got = whole(c, B)
+        for k, bound in TOTAL.items():
+            self.assertGreaterEqual(got[k], bound, f"missed {k[0]}, {k[1]}: {got}")
 
 
 if __name__ == "__main__":

@@ -171,6 +171,41 @@ function B.share(n, part)
     if not ok then error(err, 0) end
     return mine / n, all / n
 end
+-- The whole hover's work (lesson 53): over n switches, cold (a new item each time) or warm (A and B again and
+-- again, after a few to warm up), the VM steps (one sample per 100) spent in UADD's files (core and modules), in
+-- all; per switch. With `by` (a bench aid, not for a bound): also by module, the first UADD_ file up the stack, so
+-- core work done for a module counts as its own (else UADD). The hook's own steps eat into the count of 100 in Lua
+-- 5.1, so the stack walk samples more often: compare `by` runs only with `by` runs.
+local function Mod(src) return (src or ""):match("AddOns[/\\](UADD[^/\\]*)[/\\]") end
+local coldAt = 9000                                  -- each cold run gets items no run hovered before
+function B.steps(n, cold, by)
+    local ours, all, set, at = 0, 0, debug.sethook, coldAt
+    if cold then coldAt = coldAt + n end
+    local function K(i) return cold and (at + i) or (i % 2) end
+    if not cold then for i = 1, 6 do B.hover(K(i), true) end end
+    set(function()
+        local info = debug.getinfo(2, "S")
+        all = all + 1
+        local m = info and Mod(info.source)
+        if not m then return end
+        ours = ours + 1
+        if not by then return end
+        for lv = 2, 30 do
+            local up = debug.getinfo(lv, "S")
+            if not up then break end
+            local u = Mod(up.source)
+            if u and u ~= "UADD" then m = u break end
+        end
+        by[m] = (by[m] or 0) + 1
+    end, "", 100)
+    debug.sethook = function() end                   -- H.call's watchdog would take ours off
+    local ok, err = pcall(function() for i = 1, n do B.hover(K(i), true) end end)
+    debug.sethook = set
+    set()
+    if not ok then error(err, 0) end
+    for k, v in pairs(by or {}) do by[k] = v / n end
+    return ours / n, all / n, by
+end
 -- Hook calls per switch on keys that match a pattern (a count, not a time: for the checks).
 function B.calls(pattern)
     local c = 0
