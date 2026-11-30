@@ -90,7 +90,7 @@ local function ObjectOn(fs, o)
     for i, m in ipairs(LOOKS) do
         if fs[m[1]] and fs[m[2]] then keep[i] = { fs[m[1]](fs) } end
     end
-    local set = U.SetFontObject(fs, o)
+    local set = U.SetFontObject(fs, o, true)    -- checked above; the looks read between set nothing
     for i, m in ipairs(LOOKS) do
         if keep[i] and keep[i][1] ~= nil then fs[m[2]](fs, unpack(keep[i])) end
     end
@@ -150,7 +150,7 @@ function U.CyrOnLocked(fs)
         local before = not U.Locked(fs) and fs.GetFontObject and fs:GetFontObject() or nil   -- menu row: no read
         ObjectOn(fs, o)
         yes = U.IsCyrFont((fs:GetFont()))
-        if not yes then Undo(fs, before, btn) end
+        if not yes then Undo(fs, before, btn) return false, true end   -- 2nd: tried, undone (U.CyrOnOwn)
     end
     if yes then U.FontWatch(fs) end
     if yes and U.BoxWatch then U.BoxWatch(fs) end
@@ -167,15 +167,15 @@ end
 -- A label whose font was set by hand (SetFont, as OneForAll's buttons do) can keep that file over any font object
 -- (lesson 44); GetFont cannot tell it when the hand-set size is the object's own. Then the Cyrillic file goes on by
 -- hand, at its own size and flags; U.FontBack puts the addon's file back. Never on a menu region. True: it took.
-function U.CyrOnOwn(fs, was)
+function U.CyrOnOwn(fs, was, tried)
     if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end
     local path = U.CyrFontPath()
     if not path then return false end
     local btn = U.LabelButton(fs)
     if btn and not U.ButtonCyr(btn) then return false end
-    -- A hand-set file only with proof the label keeps one: `own`, or our object did not take. No object (the 64
-    -- cap) proves nothing: that line stays English, never gets a file by hand that U.FontBack would pin back.
-    if not was.own then
+    -- A hand-set file only with proof: `own`, or our object did not take (`tried`: U.CyrOnLocked's just now; not on a
+    -- button, ButtonCyr above may change it). No object (64 cap): English, never a file U.FontBack would pin back.
+    if not was.own and (tried ~= true or btn) then
         local o = CyrObject(fs)
         if not o then return false end
         local before = fs.GetFontObject and fs:GetFontObject() or nil
@@ -250,8 +250,8 @@ function U.CyrFix(fs, kept)
     end
     kept[fs] = nil
     local was = U.SaveFont(fs)
-    local ok, took = pcall(U.CyrOnLocked, fs)
-    if ok and not took then ok, took = pcall(U.CyrOnOwn, fs, was) end
+    local ok, took, tried = pcall(U.CyrOnLocked, fs)
+    if ok and not took then ok, took = pcall(U.CyrOnOwn, fs, was, tried) end
     if ok and took and U.IsCyrFont((fs:GetFont())) then kept[fs] = was return true end
     pcall(U.FontsForced, U.FontBack, fs, was)     -- no font took: its own back, also while held
     return false

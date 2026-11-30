@@ -60,12 +60,14 @@ end
 -- true: `o` may go on `fs` (fs nil: a button's state object, ButtonFont.lua).
 function U.FontObjectOK(fs, o)
     if type(o) ~= "table" or o == fs or type(o.GetFont) ~= "function" or not Named(o) then return false end
-    local cur = fs ~= nil and not U.Locked(fs) and Up(fs) or nil      -- a menu row (lesson 38): no read on it
-    if cur ~= nil and (cur == false or Named(cur)) then cur = nil end   -- a named object it follows is no record
-    local seen, p = { [o] = true }, o
-    for _ = 1, DEEP do
+    local seen, p, cur = { [o] = true }, o, nil
+    for i = 1, DEEP do
         local up = Up(p)
         if up == nil then return true end
+        if i == 1 then                            -- read only once o follows an object: ours follows none (no U.Locked)
+            cur = fs ~= nil and not U.Locked(fs) and Up(fs) or nil      -- a menu row (lesson 38): no read on it
+            if cur ~= nil and (cur == false or Named(cur)) then cur = nil end   -- a named one it follows: no record
+        end
         if type(up) ~= "table" or seen[up] or up == fs or up == cur then return false end
         seen[up], p = true, up
     end
@@ -89,8 +91,10 @@ function U.SafeFontObject(fs)
 end
 
 -- SetFontObject only with an object U.FontObjectOK takes, never inside another set of the same text: true when set.
-function U.SetFontObject(fs, o)
-    if type(fs) ~= "table" or setting[fs] or not U.FontObjectOK(fs, o) then return false end
+-- `checked` true: the caller ran U.FontObjectOK(fs, o) just now and set nothing since (Font.lua ObjectOn), so the
+-- same check is not run twice (each runs U.Locked; a cost on every Attune pick).
+function U.SetFontObject(fs, o, checked)
+    if type(fs) ~= "table" or setting[fs] or not (checked == true or U.FontObjectOK(fs, o)) then return false end
     setting[fs] = true
     local ok, err = pcall(fs.SetFontObject, fs, o)
     setting[fs] = nil
