@@ -21,14 +21,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext  # noqa: E402
 import luatok  # noqa: E402
 
 REPO = HERE.parent
 DATA = REPO / "UADD_Bagnon" / "data"           # core.lua, config.lua, faq.lua
 REVIEW = REPO / "local" / "bagnon.txt"
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 FILES = (("core", "core/localization/en.lua"), ("config", "config/localization/en.lua"))
 
 # What each %s holds (docs: "No half translations"). By "table:key".
@@ -58,7 +57,7 @@ def addon_dir(arg=None):
     """BagBrother's folder: the argument, $UADD_ADDONS_DIR/BagBrother, the game's."""
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "BagBrother"
 
 

@@ -134,9 +134,11 @@ If Questie shows a different language, open Questie's options and pick «Укр�
 
 Two tools tell you what needs work. They need no network.
 
-- `python3 tools/drift.py`: run it after the addons update. It says which addons changed since our data was
-  built, and which of their texts are new, gone or changed. "no drift" means there is nothing to do. The texts
-  are in `local/drift/`. After you rebuild the data, run `python3 tools/drift.py --update-versions`.
+- `python3 tools/pin_addons.py`, then `python3 tools/drift.py`: run them after the addons update. The checks
+  and tools read pinned copies of the addons (`local/addons-pinned/`), so an update in the game never fails a
+  check; `pin_addons.py` copies the game's addons into the pin. `drift.py` says which addons changed since our
+  data was built, and which of their texts are new, gone or changed. "no drift" means there is nothing to do.
+  The texts are in `local/drift/`. After you rebuild the data, run `python3 tools/drift.py --update-versions`.
 - `python3 tools/missed.py`: type `/uadd missed on` in the game, play, log out, then run it. It lists, per
   module, the texts that stayed English in the game. All of them are in `local/missed/`.
 
@@ -159,9 +161,9 @@ So for the addons that are not allowed:
 - No English lines of theirs in comments either.
 - Test stand-ins (`tools/harness/`) may use a few short real labels, not whole lists.
 
-`python3 tools/check_repo.py` checks this (the lines that start with `[copy]`). It reads the addons
-installed in WoW; set `UADD_ADDONS_DIR` to use another AddOns folder. An addon that is not installed is
-skipped with a note.
+`python3 tools/check_repo.py` checks this (the lines that start with `[copy]`). It reads the pinned copies
+of the addons (`local/addons-pinned/`, made by `python3 tools/pin_addons.py`), else the addons installed in
+WoW; set `UADD_ADDONS_DIR` to use another AddOns folder. An addon that is not there is skipped with a note.
 
 ## License
 

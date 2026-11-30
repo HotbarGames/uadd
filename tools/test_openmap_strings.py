@@ -26,13 +26,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import glossary  # noqa: E402
 import luatok  # noqa: E402
 import news_texts  # noqa: E402
 import test_font_chars  # noqa: E402  (its ALLOWED: the letters the game fonts draw)
 
 LOCALE = REPO / "UADD_OpenMap" / "ui" / "locale.lua"
-OPENMAP_DEFAULT = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/OpenMap"
+OPENMAP_DEFAULT = str(Path(AP.addons_dir()) / "OpenMap")
 OPENMAP = Path(os.environ.get("OPENMAP_DIR", OPENMAP_DEFAULT))
 
 TABLES = ("MAP", "LOADTIME")

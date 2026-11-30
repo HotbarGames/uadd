@@ -3,12 +3,16 @@
 UADD_Attune, and the same player actions for every game, so a game without the module can be compared.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import addons_path as AP  # noqa: E402
 
 import session
 from loader import Addon, Client, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REAL = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Attune"
+REAL = os.path.join(AP.addons_dir(), "Attune")
 STAND_IN = Addon("Attune", os.path.join(HERE, "attune"), session.FLAVOR)
 MODULE = "UADD_Attune"
 SAVED = ("AttuneLang", "Attune_Data", "Attune_DB", "TreeExpandStatus", "AttuneLastViewed")

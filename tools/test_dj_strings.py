@@ -25,13 +25,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import glossary  # noqa: E402
 import luatok  # noqa: E402
 
 STRINGS = sorted((REPO / "UADD_DungeonJournal" / "ui").glob("strings*.lua"))
 TOC = REPO / "UADD_DungeonJournal" / "UADD_DungeonJournal.toc"
-FDJ_DEFAULT = ("/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/"
-               "ForeverDungeonJournal/Localization/Localization.lua")
+FDJ_DEFAULT = str(Path(AP.addons_dir()) / "ForeverDungeonJournal" / "Localization" / "Localization.lua")
 FDJ_LOCALE = Path(os.environ.get("FDJ_LOCALIZATION", FDJ_DEFAULT))
 
 KEY = re.compile(r"^[A-Z][A-Z0-9_]*$")

@@ -45,8 +45,8 @@ def addon_dir():
         return make_mc_text.addon_dir()
     except Exception:                       # mc_rules may be half-edited: the same lookup
         from pathlib import Path
-        base = os.environ.get("UADD_ADDONS_DIR") or \
-            "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+        import addons_path
+        base = addons_path.addons_dir()
         return Path(base) / "Mastercraft"
 
 

@@ -25,10 +25,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 from hashtext import djb2, key as text_key, lua_str  # noqa: E402
 
-DEFAULT = Path(os.environ.get("DIALOGUEUI_DIR",
-                              "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/DialogueUI"))
+DEFAULT = Path(os.environ.get("DIALOGUEUI_DIR") or Path(AP.addons_dir()) / "DialogueUI")
 LOCALE = REPO / "UADD_DialogueUI" / "ui" / "locale.lua"
 OUT = REPO / "UADD_DialogueUI" / "ui" / "hashes.lua"
 REVIEW = REPO / "local" / "dialogueui.txt"

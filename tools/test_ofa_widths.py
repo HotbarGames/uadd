@@ -13,11 +13,12 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+import addons_path as AP  # noqa: E402
 
 import hashtext as H  # noqa: E402
 
 MOD = ROOT / "UADD_OneForAll"
-ADDONS = Path("/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns")
+ADDONS = Path(AP.addons_dir())
 FONT = ADDONS / "DialogueUI/Fonts/frizqt___cyr.ttf"
 
 

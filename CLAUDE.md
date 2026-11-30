@@ -4,7 +4,7 @@
 
 @docs/LESSONS-INDEX.md
 
-Before you write or review module code (Lua of `UADD/` or `UADD_*/`, not only words), read all six
+Before you write or review module code (Lua of `UADD/` or `UADD_*/`, not only words), read all seven
 `docs/LESSONS*.md` files (not the index) in full.
 
 ## Translation skills
@@ -44,8 +44,9 @@ For the not-allowed ones:
 CurseForge can pull the whole project for it.
 
 **How to check.** `python3 tools/check_repo.py` (the pre-push hook runs it). Lines that start with `[copy]`
-are this rule. It reads the installed addons (their `.lua` and `.xml`) from the WoW `_forever_` AddOns
-folder, or from `$UADD_ADDONS_DIR`; one that is not installed is a note, not a problem. It checks tracked
+are this rule. It reads the addons (their `.lua` and `.xml`) from `$UADD_ADDONS_DIR`, else the pin
+(`local/addons-pinned/`, `tools/pin_addons.py`), else the WoW `_forever_` AddOns folder (`tools/addons_path.py`,
+the only file that names it); one that is not there is a note, not a problem. It checks tracked
 files and untracked ones git does not ignore. It counts their sentences (any file outside `tools/harness/`:
 none; one harness file: 10; all harness files together: 20) and their short labels ("Buy Now"), which fail
 only in bulk (a limit per addon, per file). The scan is cached in `tools/.cache/` (git-ignored) until a file

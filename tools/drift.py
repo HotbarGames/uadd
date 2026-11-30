@@ -1,14 +1,14 @@
 """Which translated addons changed since our data was built, and which of their texts are new, gone or changed.
 
-python3 tools/drift.py                     "no drift" (exit 0), or per module the version old -> new and the
-                                           counts (exit 1); the texts are in local/drift/<module>.txt
-python3 tools/drift.py --update-versions   after a resync: record today's addons in tools/addon_versions.json
-                                           (refused, exit 2, when a module's texts were not all read; a
-                                           module with new texts our data does not name is left out, exit 1,
-                                           unless named with --module)
+python3 tools/drift.py                     pin vs our data: "no drift" (exit 0), or per module the version old ->
+                                           new and the counts (exit 1); the texts are in local/drift/<module>.txt.
+                                           Then game vs pin: the addons the game has newer (information only)
+python3 tools/drift.py --update-versions   after a resync: record the pinned addons in tools/addon_versions.json
+                                           (refused, exit 2, when a module's texts were not all read; a module with
+                                           new texts our data does not name is left out, exit 1, unless --module)
 python3 tools/drift.py --json              the same as machine output (holds the addons' English: never commit it)
 Options: --module NAME (more than once), --addons DIR, --versions FILE, --out DIR, --no-cache.
-
+Reads the pin (tools/addons_path.py); pin the game's addons when you start an update: python3 tools/pin_addons.py.
 Zero tokens, no network. It runs the extraction the generators and tests use (their own functions), and compares
 it with the record in tools/addon_versions.json: per module the addon folder, its TOC Version and Interface,
 its .lua/.xml files, how many texts (per tag) and one hash of all their ids. An id is hashes only (djb2 of the
@@ -284,7 +284,7 @@ def main(argv=None):
         return 0
     drift = drift or bool(incomplete)
     if a.json:
-        print(json.dumps({"drift": drift, "incomplete": incomplete, "notes": notes, "modules": report,
+        print(json.dumps({"drift": drift, "incomplete": incomplete, "notes": notes, "modules": report, "game": __import__("pin_addons").game_lines(a.addons),
                           "cannotSee": BLIND.splitlines()[1:]}, ensure_ascii=False, indent=1))
         return 1 if drift else 0
     for mod, i in report.items():
@@ -292,7 +292,7 @@ def main(argv=None):
         gone = f"{i['goneCount']} gone" + ("" if i["exact"] else " (at least; count only)")
         print(f"{mod}: {i['addon']} {i['old']} -> {i['new']}: {len(i['newTexts'])} new, {gone}, "
               f"{len(i['changedTexts'])} changed{files} -> {i['details']}")
-    print("\n".join(notes + ([] if drift else ["no drift"]) + ["", BLIND]))
+    print("\n".join(notes + ([] if drift else ["no drift"]) + __import__("pin_addons").game_note(a.addons) + ["", BLIND]))
     return 1 if drift else 0
 
 

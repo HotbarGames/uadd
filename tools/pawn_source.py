@@ -9,12 +9,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import luatok  # noqa: E402
 import pawn_rules as R  # noqa: E402
 
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 GLOBAL = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*L\.([A-Za-z0-9_]+)\s*(?:--.*)?$")
 LISTS = ("PawnUITabLabels", "PawnUIHeaders")
 XML_TEXT = re.compile(r'\btext="([A-Za-z_][A-Za-z0-9_]*)"')
@@ -23,7 +22,7 @@ XML_TEXT = re.compile(r'\btext="([A-Za-z_][A-Za-z0-9_]*)"')
 def addon_dir(arg=None):
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "Pawn"
 
 

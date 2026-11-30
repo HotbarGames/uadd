@@ -9,6 +9,10 @@ A crash of the real client the harness acts out (H.Crash in wow_core.lua: a font
 a setter re-entered through its own hook; LESSONS4.md lesson 47) comes in through crash() and fails the same way.
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import addons_path as AP  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = {"hits": [], "crash": []}
@@ -35,7 +39,7 @@ def _text(s):
         return s
 
 
-ADDONS = os.environ.get("UADD_ADDONS_DIR") or "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+ADDONS = AP.addons_dir()
 _CYR = {}
 
 

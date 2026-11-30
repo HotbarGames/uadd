@@ -25,6 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import lsw_rules as R  # noqa: E402
 import fxpb_scan as S  # noqa: E402
 import lsw_words as W  # noqa: E402
@@ -35,7 +36,7 @@ import luatok  # noqa: E402
 REPO = HERE.parent
 DATA = REPO / "UADD_LayerSwap" / "data" / "words.lua"
 REVIEW = REPO / "local" / "layerswap.txt"
-WOW_DIR = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/LayerSwap"
+WOW_DIR = str(Path(AP.addons_dir()) / "LayerSwap")
 MAIN = "LayerSwap.lua"
 FILES = [MAIN]
 # Screen areas: (id, title, [(file, first line, last line)]). The first area that holds a line wins;

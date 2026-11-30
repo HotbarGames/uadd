@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import glossary  # noqa: E402
 import copy_check  # noqa: E402
 import hashtext  # noqa: E402
@@ -32,8 +33,6 @@ MODULE = REPO / "UADD_Attune"
 LOCALE, NOTES = MODULE / "ui" / "locale.lua", MODULE / "ui" / "notes.lua"
 HASHED = MODULE / "data" / "hashed.lua"
 REVIEW = REPO / "local" / "attune.txt"
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 CODE = ("Attune.lua", "AttuneData.lua", "AttuneClassQuests.lua", "AttuneQuestGivers.lua", "AttuneQuestRewards.lua")
 # Keys that stay English (Words.lua skips them too): the guild line goes to other players, the request
 # line is saved into the Survey Log as it is written.
@@ -56,7 +55,7 @@ def addon_dir(arg=None):
         return Path(arg)
     if os.environ.get("ATTUNE_DIR"):
         return Path(os.environ["ATTUNE_DIR"])
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "Attune"
 
 

@@ -1,11 +1,11 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 `LESSONS2.md`, 28-39 `LESSONS3.md`, 40-47 `LESSONS4.md`, 48 `LESSONS5.md`, 49-57 `LESSONS6.md`.
+`docs/LESSONS.md`, 12-27 `LESSONS2.md`, 28-39 `LESSONS3.md`, 40-47 `LESSONS4.md`, 48 `LESSONS5.md`, 49-57 `LESSONS6.md`, 58 `LESSONS7.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing or reviewing module Lua (`UADD/`, `UADD_*/`): all six files in full (again
+**Must read.** Before writing or reviewing module Lua (`UADD/`, `UADD_*/`): all seven files in full (again
 after a compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
 A: checked in all modules. P: in some, or once yours is registered. N: none.
 
@@ -76,6 +76,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 29 A New Lua file: in the TOC, same change; a test reading by path checks the TOC.
 - 41+ A Faster check: same checks, same order; a dead job is a FAIL with its repro; keep old code to compare.
 - 42*+ P --update-versions never hides new texts (--module only for texts English on purpose). Extractor: every place shown (not news), keys as shown (\n, \\).
+- 58 A Tools read other addons only by addons_path.py: the pin (pin_addons.py at an update's start), never the live game. Game newer: a drift note.
 
 ## New addon and release
 - Before a new addon*: do that list first (`docs/LESSONS.md`).

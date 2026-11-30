@@ -8,12 +8,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import luatok  # noqa: E402
 import scrap_rules as R  # noqa: E402
 
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 LOCALE = Path("localization") / "en.lua"
 CODE = ("addons/main/main.lua", "addons/main/pricing.lua", "addons/main/spotlight.lua",
         "addons/merchant/button.lua", "addons/merchant/learning.lua", "addons/merchant/visualizer.lua",
@@ -25,7 +24,7 @@ S, N, Y = luatok.STR, luatok.NAME, luatok.SYM
 def addon_dir(arg=None):
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "Scrap"
 
 

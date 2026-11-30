@@ -10,6 +10,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import key_text as K  # noqa: E402
 import ofa_rules as R  # noqa: E402
@@ -205,7 +206,7 @@ class RareRowWidth(unittest.TestCase):
     Cyrillic Friz Quadrata at 12 (GameFontNormal), names from ClassicUA, our words from the module's data and code.
     The owner saw the box wrap near 286 of these units, so the bound keeps a margin. Skips when a file is missing."""
     BOUND = 280
-    ADDONS = Path("/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns")
+    ADDONS = Path(AP.addons_dir())
 
     def test_rows_fit(self):
         try:

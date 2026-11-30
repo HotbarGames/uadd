@@ -1,11 +1,11 @@
 """Finds the addons and builds game sessions for the flow checks."""
 import os
+import sys
 import time
 
 from loader import Addon, Client
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DEFAULT_ADDONS = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 FLAVOR = "Forever"
 # The client's order: dependencies first, the rest alphabetically.
 ORDER = ["QuestieDB", "Questie", "UADD", "UALLF", "UADD_Questie"]
@@ -13,7 +13,9 @@ THIRD_PARTY = ["QuestieDB", "Questie", "UALLF"]
 
 
 def addons_dir():
-    return os.environ.get("UADD_ADDONS_DIR", DEFAULT_ADDONS)
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import addons_path
+    return addons_path.addons_dir()
 
 
 def missing_addons():

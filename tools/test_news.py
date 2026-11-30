@@ -19,13 +19,14 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+import addons_path as AP  # noqa: E402
 import drift_fqp  # noqa: E402
 import luatok  # noqa: E402
 import news_texts as N  # noqa: E402
 from test_ukrainian_letters import shipped_lua  # noqa: E402
 
-WOW = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
-FQP = Path(os.environ.get("UADD_ADDONS_DIR") or WOW) / "ForeverQuestPins"
+WOW = AP.addons_dir()
+FQP = Path(WOW) / "ForeverQuestPins"
 
 # A global frame name of a news window: an addon prefix, then WhatsNew / News / Changelog as a word part.
 NEWS_NAME = re.compile(r"^[A-Z][A-Za-z0-9]*?(?:WhatsNew|WhatNew|News|Changelog|ChangeLog)(?:[A-Z_0-9]|$)")
@@ -155,7 +156,7 @@ class IsNews(unittest.TestCase):
         self.assertTrue(N.news_row("UADD_X", ("L", None, "Gizmo", "UI/WhatsNew.lua")))
 
 
-MC = Path(os.environ.get("UADD_ADDONS_DIR") or WOW) / "Mastercraft"
+MC = Path(WOW) / "Mastercraft"
 
 
 class MastercraftNews(unittest.TestCase):

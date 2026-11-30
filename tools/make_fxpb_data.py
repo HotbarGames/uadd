@@ -25,6 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import fxpb_rules as R  # noqa: E402
 import fxpb_scan as S  # noqa: E402
 import fxpb_words as W  # noqa: E402
@@ -35,7 +36,7 @@ import luatok  # noqa: E402
 REPO = HERE.parent
 DATA = REPO / "UADD_ForeverXPBar" / "data" / "words.lua"
 REVIEW = REPO / "local" / "foreverxpbar.txt"
-WOW_DIR = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/ForeverXPbar"
+WOW_DIR = str(Path(AP.addons_dir()) / "ForeverXPbar")
 MAIN = "ForeverXPBar.lua"
 # Fonts.lua (font names), Compat70006.lua (no text) and FlightData.lua (flight times, and node names used
 # only to match the game's own taxi names, never shown) are not read; CampData.lua holds only match names.

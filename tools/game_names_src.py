@@ -13,10 +13,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import fxpb_words as FW  # noqa: E402
 import hashtext as H  # noqa: E402
 
-WOW_ADDONS = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 TABLES = [("Items.lua", "itemNames", "item"), ("Spells.lua", "spellNameEN", "spell"),
           ("NpcNames.lua", "npcNames", "npc"), ("World.lua", "zoneNames", "zone"),
           ("Quests.lua", "questTitles", "quest")]
@@ -26,7 +26,7 @@ ROW = re.compile(r'^\s*\[("(?:[^"\\]|\\.)*")\]\s*=\s*("(?:[^"\\]|\\.)*"),')
 def uallf_dir():
     if os.environ.get("UALLF_DIR"):
         return Path(os.environ["UALLF_DIR"])
-    return Path(os.environ.get("UADD_ADDONS_DIR") or WOW_ADDONS) / "UALLF"
+    return Path(AP.addons_dir()) / "UALLF"
 
 
 @functools.lru_cache(maxsize=None)
@@ -259,7 +259,7 @@ def foreverquestpins():
     English itself (GPL-3.0): T["English"] = "Ukrainian" in data/uk_*.lua; the addon's L keys we have no word for
     come with ""."""
     import drift_fqp
-    addon = Path(os.environ.get("UADD_ADDONS_DIR") or WOW_ADDONS) / "ForeverQuestPins"
+    addon = Path(AP.addons_dir()) / "ForeverQuestPins"
     if not addon.is_dir():
         return None
     uk = {en: u for _, _, en, u in fqp_data()}
@@ -275,7 +275,7 @@ def foreverquestpins():
 def litemount():
     """(rows, own words) for UADD_LiteMount, or None without LiteMount. Keyed by its L key: the English is the enUS
     part of its Localization.lua (before the first locale block), our Ukrainian is data/uk.lua (KEY = "...")."""
-    loc = Path(os.environ.get("UADD_ADDONS_DIR") or WOW_ADDONS) / "LiteMount" / "Localization.lua"
+    loc = Path(AP.addons_dir()) / "LiteMount" / "Localization.lua"
     if not loc.is_file():
         return None
     en = {}

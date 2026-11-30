@@ -14,10 +14,11 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import addons_path as AP  # noqa: E402
+
 ADDON = "DeleteCheapestItem"
-ADDON_DIRS = [os.environ.get("UADD_ADDONS_DIR", ""),
-              "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
+ADDON_DIRS = [AP.addons_dir()]
 MAIN = ADDON + ".lua"
 # (file, function) -> how many distinct L reads it has (v1.9.1). The stand-in names them by position.
 COUNTS = {

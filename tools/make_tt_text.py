@@ -19,6 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import luatok  # noqa: E402
 import text_lib as L  # noqa: E402
@@ -29,8 +30,6 @@ LOCAL = ROOT / "local" / "tomtom"
 DATA = ROOT / "UADD_TomTom" / "data"
 FILES, BATCH = 3, 150
 MAX_LINES, MAX_BYTES = 280, 24000
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 LOCALE = "i18n/Localization.enUS.lua"
 XML_HINT = re.compile(r'key="defaultText"\s+value="([^"]*)"')
 
@@ -79,7 +78,7 @@ FEED = "data feed"
 def addon_dir(arg=None):
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "TomTom"
 
 

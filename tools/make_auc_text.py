@@ -26,6 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext  # noqa: E402
 from auc_code_texts import all_code_texts, code_texts  # noqa: E402,F401  (code texts)
 
@@ -34,8 +35,6 @@ MODULE = REPO / "UADD_Auctionator"
 LOCALE = MODULE / "ui" / "locale.lua"
 TEXT_LUA = MODULE / "ui" / "text.lua"
 REVIEW = REPO / "local" / "auctionator.txt"
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 # Where Auctionator writes English straight in its code (the slash commands and their chat lines).
 
 STR = r'"(?:[^"\\]|\\.)*"'
@@ -53,7 +52,7 @@ def addon_dir(arg=None):
         return Path(arg)
     if os.environ.get("AUCTIONATOR_DIR"):
         return Path(os.environ["AUCTIONATOR_DIR"])
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "Auctionator"
 
 

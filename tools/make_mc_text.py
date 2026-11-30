@@ -18,6 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import mc_rules as R  # noqa: E402
 import mc_text_lib as L  # noqa: E402
@@ -28,8 +29,6 @@ LOCAL = ROOT / "local" / "mastercraft"
 DATA = ROOT / "UADD_Mastercraft" / "data"
 FILES = 32                      # data/text01.lua ... text32.lua, all listed in the TOC; filled in order
 MAX_LINES, MAX_BYTES = 280, 24000
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 SHORT = {R.VALUE: "V", R.FREE: "F", R.NAME: "N", R.TEXT: "T", R.BLANK: "B", R.EXACT: "E", None: "?"}
 ONE_G = re.compile(r'^G"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"$')
 
@@ -68,7 +67,7 @@ def addon_dir(arg=None):
     """Mastercraft's folder: the argument, $UADD_ADDONS_DIR/Mastercraft, the game's."""
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "Mastercraft"
 
 

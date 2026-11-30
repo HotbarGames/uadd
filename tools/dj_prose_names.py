@@ -1,9 +1,13 @@
 """Name matching for make_dj_prose.py: which UALLF names a text holds. The rules that turn a
 name into a placeholder are in dj_prose_src.py. Split out of make_dj_prose.py."""
 import re
+import sys
 from pathlib import Path
 
-ADDONS = Path("/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import addons_path as AP  # noqa: E402
+
+ADDONS = Path(AP.addons_dir())
 UALLF_DIR = ADDONS / "UALLF"
 
 ZONE_SKIP = {"Horde", "Alliance"}

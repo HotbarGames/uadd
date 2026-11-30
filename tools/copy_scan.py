@@ -16,12 +16,13 @@ import html
 import json
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import addons_path as AP  # noqa: E402
 CACHE = os.environ.get("UADD_COPY_CACHE", os.path.join(HERE, ".cache", "copy_check.json"))   # "" = no cache
-DEFAULT_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-                "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 # folder name -> why it may not be copied
 RESTRICTED = {
     "Auctionator": "All Rights Reserved in its LICENSE",
@@ -75,10 +76,8 @@ _memo = {}
 
 
 def addons_dir():
-    env = os.environ.get("UADD_ADDONS_DIR")
-    if env:
-        return env
-    return next((d for d in DEFAULT_DIRS if os.path.isdir(d)), DEFAULT_DIRS[0])
+    """$UADD_ADDONS_DIR, else the pin, else the live game folder (tools/addons_path.py)."""
+    return AP.addons_dir()
 
 
 def meaningful(piece):

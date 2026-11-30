@@ -16,7 +16,10 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULT_QUESTIE = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/Questie"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import addons_path as AP  # noqa: E402
+
+DEFAULT_QUESTIE = str(Path(AP.addons_dir()) / "Questie")
 
 ESCAPES = {ord("a"): 7, ord("b"): 8, ord("f"): 12, ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("v"): 11,
            ord("\\"): 92, ord('"'): 34, ord("'"): 39, ord("\n"): 10}

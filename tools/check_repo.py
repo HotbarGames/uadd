@@ -15,8 +15,8 @@ Glossary check (when UADD/Glossary.lua exists): the problems tools/glossary.py f
 its warnings are a one-line note.
 
 Copy check (tools/copy_check.py): no bulk copies of an all-rights-reserved addon's texts or files (the rule is
-in README.md and CLAUDE.md). Reads the installed addons ($UADD_ADDONS_DIR, else the WoW folder); one that is
-not installed is a note.
+in README.md and CLAUDE.md). Reads the addons ($UADD_ADDONS_DIR, else the pin, else the game: addons_path.py);
+one that is not there is a note, and so is one newer in the game than the pin (pin_addons.py).
 
 Files read: the tracked ones and the untracked ones git does not ignore (`git ls-files --others
 --exclude-standard`): those get committed next, so a new file is checked before its first commit, not first
@@ -33,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copy_check  # noqa: E402
 import glossary  # noqa: E402
+import pin_addons  # noqa: E402
 
 BUDGET = "size-budget.json"
 LIMITS = {"lines": 300, "bytes": 25000, "maxLine": 400}
@@ -282,6 +283,7 @@ def main(argv):
     if budget is None:
         budget = {"files": {}, "ignore": []}
     problems, notes = check(root, budget)
+    notes += pin_addons.note()   # an addon newer in the game than the pin: a note, never a problem
     for line in notes:
         print(line)
     for line in problems:

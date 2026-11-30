@@ -42,8 +42,8 @@ LOAD_MS = 20
 
 
 def addon_dir():
-    base = os.environ.get("UADD_ADDONS_DIR") or next(
-        (d for d in make_bgn_text.ADDON_DIRS if os.path.isdir(d)), make_bgn_text.ADDON_DIRS[0])
+    import addons_path
+    base = addons_path.addons_dir()
     return os.path.join(base, TARGET)
 
 

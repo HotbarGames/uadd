@@ -23,11 +23,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import glossary  # noqa: E402
 import make_dui_data  # noqa: E402
 LOCALE = REPO / "UADD_DialogueUI" / "ui" / "locale.lua"
 HASHES = REPO / "UADD_DialogueUI" / "ui" / "hashes.lua"
-DUI_DEFAULT = "/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/DialogueUI"
+DUI_DEFAULT = str(Path(AP.addons_dir()) / "DialogueUI")
 DUI = Path(os.environ.get("DIALOGUEUI_DIR", DUI_DEFAULT))
 ENUS = DUI / "Locales" / "enUS.lua"
 

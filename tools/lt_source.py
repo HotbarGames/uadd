@@ -14,13 +14,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import addons_path as AP  # noqa: E402
 import hashtext as H  # noqa: E402
 import luatok  # noqa: E402
 import lt_rules as R  # noqa: E402
 import news_texts as NT  # noqa: E402
 
-ADDON_DIRS = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns",
-              "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"]
 TOC = "LootTriage.toc"
 NO_TEXT = {"QuestItems.lua", "Sorting.lua"}     # data and bag moves: nothing shown
 S, N, Y = luatok.STR, luatok.NAME, luatok.SYM
@@ -47,7 +46,7 @@ PATH = "\\"     # a texture path (a backslash as Lua reads it)
 def addon_dir(arg=None):
     if arg:
         return Path(arg)
-    base = os.environ.get("UADD_ADDONS_DIR") or next((d for d in ADDON_DIRS if os.path.isdir(d)), ADDON_DIRS[0])
+    base = AP.addons_dir()
     return Path(base) / "LootTriage"
 
 
