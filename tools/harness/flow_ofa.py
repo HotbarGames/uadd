@@ -21,7 +21,8 @@ other forms: its tooltip's stat line, "...; teaches <ability> <rank>." sentences
 case, the row's short words and its width.  20 (flow_ofa_labels.lua) labels built around one text of ours: a faction
 standing with its numbers, the Gear Planner header (the player's name, its dot), a gear row's crafted source, its
 item rows' names (lesson 56: by the row's entry, through the Item route; an unknown item and a label that is no row
-English).
+English).  21 (flow_ofa_secure.lua, lesson 57) a secure button inside its window: pages opened after it ours, the
+secure button's own label English, the box guard still wakes texts on such a frame.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -65,8 +66,9 @@ def _addon(name):
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
 
 
-def game(saved=None, cut=None):
-    """The stand-in, UADD and the module, started; saved: OneForAll's saved data as Lua. Returns (c, M, cut box)."""
+def game(saved=None, cut=None, widths=False):
+    """The stand-in, UADD and the module, started; saved: OneForAll's saved data as Lua; widths: the box guard
+    measures by the letters drawn (H.glyphWidths, from the start). Returns (c, M, cut box)."""
     c = Client([STAND_IN, _addon("UADD"), _addon(MODULE)], {TARGET: saved} if saved else None, "enUS")
     c.lua.execute(CUT_LUA)
     box = c.H.ofacut
@@ -81,6 +83,9 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pets2.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_rares.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_labels.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_secure.lua")))
+    if widths:
+        c.H.glyphWidths = True
     c.start()
     c.H.pump(20)
     return c, c.H.ofa, box
@@ -91,7 +96,7 @@ def results(M, n):
         else M.R.pages if n == 14 else M.R.gather if n == 15 \
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
         else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
-        else M.R.labels if n == 20 else M.R[n]
+        else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -138,14 +143,18 @@ def steps(check):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c
+    c, M, _ = game(widths=True)
+    for name, ok, detail in results(M, 21):
+        check(f"21 {name}", ok, detail)
+    del c
     c, M, _ = game(OTHER)
     for name, ok, detail in results(M, 10):
         check(f"10 {name}", ok, detail)
 
 
 def reach(step, cut=None):
-    """Steps 1..step on a fresh game (step 10: its own game); returns (all passed, cut applied, failing names)."""
-    c, M, box = game(OTHER if step == 10 else None, cut)
+    """Steps 1..step on a fresh game (10 and up: that step alone); returns (all passed, cut applied, failing names)."""
+    c, M, box = game(OTHER if step == 10 else None, cut, widths=step == 21)
     bad = []
     try:
         for n in ((step,) if step >= 10 else range(1, step + 1)):

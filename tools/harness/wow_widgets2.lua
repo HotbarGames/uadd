@@ -93,7 +93,25 @@ function Widget:SetAttribute(k, v) local a = rawget(self, "__attr") or {} rawset
 function Widget:GetAttribute(k) local a = rawget(self, "__attr") return a and a[k] end
 function Widget:IsMovable() return rawget(self, "__movable") or false end
 function Widget:IsResizable() return false end
-function Widget:IsProtected() return false end
+-- Protected as the client tells it (lesson 57): a frame made from a Secure* template is protected itself (true,
+-- true); a frame with one anywhere under it is protected through it (true, false); else false, false.
+local newWidget, secure = H.newWidget, 0
+function H.newWidget(kind, name, parent, template)
+    local w = newWidget(kind, name, parent, template)
+    if type(template) == "string" and template:find("Secure", 1, true) then rawset(w, "__secure", true) secure = secure + 1 end
+    return w
+end
+local function SecureBelow(f, depth)
+    for c in pairs(rawget(f, "__children") or {}) do
+        if rawget(c, "__secure") or (depth < 60 and SecureBelow(c, depth + 1)) then return true end
+    end
+    return false
+end
+function Widget:IsProtected()
+    if rawget(self, "__secure") then return true, true end
+    if secure > 0 and SecureBelow(self, 0) then return true, false end
+    return false, false
+end
 function Widget:GetWrappedWidth() return self:GetStringWidth() end
 function Widget:SetTextToFit(t) self:SetText(t) end
 function Widget:GetValueStep() return 1 end

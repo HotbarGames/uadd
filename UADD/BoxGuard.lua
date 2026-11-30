@@ -159,7 +159,8 @@ local function Shown(frame)
     if list then for fs in pairs(list) do Wake(fs) end end
 end
 
--- Hidden: each frame above it wakes it when it shows (not a protected one, nor one that cannot be hooked:
+-- Hidden: each frame above it wakes it when it shows (not a secure one, U.WalkFrames.Protected: a window with a
+-- secure button inside still counts, lesson 57; never in combat: U.BoxTick; nor one that cannot be hooked:
 -- a LibQTip tooltip refuses HookScript, U.HookScript, lesson 49).
 local function Sleep(fs)
     pcall(function()
@@ -167,7 +168,7 @@ local function Sleep(fs)
         for _ = 1, 20 do
             if type(p) ~= "table" then return end
             if hooked[p] == nil then
-                local ok, no = pcall(function() return p:IsForbidden() or p:IsProtected() end)
+                local ok, no = pcall(function() return p:IsForbidden() or U.WalkFrames.Protected(p) end)
                 hooked[p] = ok and not no and U.HookScript(p, "OnShow", Shown) or false
             end
             if hooked[p] then
@@ -186,7 +187,7 @@ local function Hook(fs)
     hooked[fs] = false
     local ok, no = pcall(function()
         local p = fs:GetParent()
-        return fs:IsForbidden() or (type(p) == "table" and (p:IsForbidden() or p:IsProtected()))
+        return fs:IsForbidden() or (type(p) == "table" and (p:IsForbidden() or U.WalkFrames.Protected(p)))
     end)
     if not ok or no then return end
     for _, name in ipairs(CHANGES) do

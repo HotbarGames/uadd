@@ -14,9 +14,14 @@ function F.Forbidden(f)
     return not ok or yes and true or false
 end
 
+-- True only for a frame that is secure itself (lesson 57). A window with one secure button inside reads protected
+-- too (implicitly: the second return is false); skipping it lost every page built after that button. A client that
+-- gives no second return, or a question that throws: protected (the old way, the text stays English).
 function F.Protected(f)
-    local ok, yes = pcall(function() return f.IsProtected and f:IsProtected() end)
-    return not ok or yes and true or false
+    local ok, yes, own = pcall(function() if f.IsProtected then return f:IsProtected() end end)
+    if not ok then return true end
+    if not yes then return false end
+    return own ~= false
 end
 
 function F.Name(f)

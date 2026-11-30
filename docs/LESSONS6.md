@@ -258,3 +258,29 @@ English the same way: no reader for that shape, and the tooltip's cheap gate let
 **Check.** `flow_ofa.py --prove` step 20 (mutants `rowitem`, `rowsource`); `flow_dj_pvp.py --prove` step 25
 (mutant `items`); `flow_mastercraft.py --prove` (flow_mc_blueprint.py, mutants `player line` and
 `player line gate`). Each must fail.
+
+## 57. One secure button made the whole window "protected", and every page opened after it stayed English
+
+**What went wrong.** The owner saw (2026-11-30) OneForAll's pages stay English once its Professions page had
+been open. That page makes a secure Craft button (SecureActionButtonTemplate). From then on the client says
+the whole window is protected: `IsProtected()` gives true for any frame with a secure frame inside it, with a
+second return of false ("only through a child"). The walker, the page OnShow hook and the box guard skipped
+every protected frame with all under it, so every page and text in that window was left alone.
+
+**Rule.**
+
+- Skip only a frame that is secure itself: `U.WalkFrames.Protected(f)` (true when the second return is not
+  false). A frame protected only through a child is walked; the secure child itself is still skipped, its own
+  label stays English.
+- A client that gives no second return, or a question that throws, counts as protected (the old way: the
+  text stays English, never a touched secure frame). Never in combat stays as before (lesson 36).
+- The box guard (BoxGuard.lua, its OnShow hooks on parents and texts) uses the same test. ButtonFont's state
+  fonts keep the plain test: a button holds no secure button, and a protected one keeps its English label.
+- Other modules still ask the plain `IsProtected()` (Attune, Auctionator, AutoPotion, Bagnon, DCI, DialogueUI,
+  FXPB, LayerSwap, LootTriage, OpenMap, Scrap, TomTom): the same gap, where their addon puts a secure button
+  in a window.
+- The harness stand-in answers like the client: a frame made from a Secure template is protected itself
+  (true, true); a frame with one below it, only through it (true, false).
+
+**Check.** `python3 tools/harness/flow_ofa.py --prove` step 21 (flow_ofa_secure.lua), with the mutants
+`explicit` (the old test), `secure`, `pagehook`, `boxsleep` and `boxhook`: each must fail.

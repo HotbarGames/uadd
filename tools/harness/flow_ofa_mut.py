@@ -138,5 +138,14 @@ MUTANTS = {
     "rowitem": ("Screen.lua", "        local item = ns.Words.RowItem(fs, s)", "        local item = nil", 20),
     # a row known by its words, not by its entry: the same name on a label that is no row would take it
     "rowsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "e")', 'rawget(r, "e") or { id = 1, name = s }', 20),
+    # lesson 57: a window protected only through a secure button inside (step 21). `explicit` is the old F.Protected
+    # (any protected frame skipped with all under it); `secure` walks a secure frame too (its label must stay English)
+    "explicit": ("WalkFrames.lua", "    return own ~= false\n", "    return true\n", 21),
+    "secure": ("WalkFrames.lua", "    if not yes then return false end\n    return own ~= false\n", "    return false\n", 21),
+    "pagehook": ("Screen.lua", "    if U.WalkFrames.Protected(f) then return false end\n",
+                 '    if type(f.IsProtected) == "function" and f:IsProtected() then return false end\n', 21),
+    "boxsleep": ("BoxGuard.lua", "return p:IsForbidden() or U.WalkFrames.Protected(p) end",
+                 "return p:IsForbidden() or p:IsProtected() end", 21),
+    "boxhook": ("BoxGuard.lua", "(p:IsForbidden() or U.WalkFrames.Protected(p)))", "(p:IsForbidden() or p:IsProtected()))", 21),
 }
-CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua"}  # files cut in the core UADD folder, not the module's
+CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

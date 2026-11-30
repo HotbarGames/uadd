@@ -76,7 +76,7 @@ local function OpenPages()
 end
 local function Hidden(f)
     if isRoot[f] or type(f) ~= "table" or type(f.IsShown) ~= "function" or f:IsShown() ~= false then return false end
-    if type(f.IsProtected) == "function" and f:IsProtected() then return false end
+    if U.WalkFrames.Protected(f) then return false end
     local seen = waiting[f]
     if seen == nil or (seen and f:GetScript("OnShow") ~= seen) then
         if type(f.HookScript) ~= "function" or not pcall(f.HookScript, f, "OnShow", OnPageShow) then return false end
