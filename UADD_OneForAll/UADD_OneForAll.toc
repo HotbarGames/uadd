@@ -33,6 +33,7 @@ data/text20.lua
 Words.lua
 Joined.lua
 Routed.lua
+Glued.lua
 Tames.lua
 Pets.lua
 Rares.lua

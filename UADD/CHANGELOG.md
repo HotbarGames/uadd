@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Полагодили:
+
+- OneForAll: сторінки рецептів і гільдійців тепер українською, а назви вкладок не залазять на сусідні.
+
+---
+
+Fixed:
+
+- OneForAll: recipe and guild member pages are in Ukrainian now, and tab names no longer run into their neighbours.
+
 ## 1.4.0
 
 **Тридцять два аддони оновилися разом. Ми встигли за ними.**
