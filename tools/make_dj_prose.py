@@ -69,11 +69,17 @@ def lua_str(s):
     return '"' + s + '"'
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--batches", type=int, default=6)
-    args = ap.parse_args()
+def have_addons():
+    """True when Forever Dungeon Journal and UALL Forever are where the tools read them (tools/addons_path.py)."""
+    from dj_prose_fdj import FDJ_DIR
+    from dj_prose_names import UALLF_DIR
+    return FDJ_DIR.is_dir() and UALLF_DIR.is_dir()
 
+
+def make(nbatches=6):
+    """The en_N files' content, made in memory from the addons (the pin), writing nothing:
+    (batches [(groups, [entry])], entries {en: entry}, uses, braces, used_missing). tools/test_dj_prose.py
+    checks the translators' files against it, since en_N.lua is git-ignored (FDJ's own English)."""
     data = load_fdj()
     names = Names()
     rows, groups = collect(data, names)
@@ -108,14 +114,34 @@ def main():
     by_group = OrderedDict((g, []) for g in groups)
     for e in entries.values():
         by_group.setdefault(e["group"], []).append(e)
-    total = len(entries)
     filled = [g for g, lst in by_group.items() if lst]
-    batches = [filled[a:b] for a, b in partition([len(by_group[g]) for g in filled], args.batches)]
+    batches = [filled[a:b] for a, b in partition([len(by_group[g]) for g in filled], nbatches)]
+    return [(gs, [e for g in gs for e in by_group[g]]) for gs in batches], entries, len(rows), braces, used_missing
 
+
+def file_entry(e):
+    """One entry as en_N.lua holds it (what make_dj_prose_data.load_en gives back)."""
+    out = {"key": e["key"], "kind": ",".join(e["kinds"]), "where": e["where"][:4], "en": e["en"]}
+    if not e["shown"]:
+        out["shown"] = False
+    if e["names"]:
+        out["src"], out["names"] = e["src"], {p: v for p, v in e["names"].items() if v is not None}
+    if e["counts"]:
+        out["counts"] = list(e["counts"])
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--batches", type=int, default=6)
+    args = ap.parse_args()
+
+    made, entries, uses, braces, used_missing = make(args.batches)
+    total = len(entries)
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("en_*.lua"):
         old.unlink()
-    print("entries: %d unique (from %d uses)" % (total, len(rows)))
+    print("entries: %d unique (from %d uses)" % (total, uses))
     kinds = {}
     for e in entries.values():
         for k in e["kinds"]:
@@ -124,9 +150,8 @@ def main():
     print("not shown by FDJ:", sum(1 for e in entries.values() if not e["shown"]))
     print("with placeholders:", sum(1 for e in entries.values() if e["names"]))
     print("number + name (flagged as counts):", sum(1 for e in entries.values() if e["counts"]))
-    for i, gs in enumerate(batches, 1):
-        lst = [e for g in gs for e in by_group[g]]
-        lines = ["-- en_%d.lua: made by tools/make_dj_prose.py from Forever Dungeon Journal. Do not edit." % i,
+    for i, (gs, lst) in enumerate(made, 1):
+        lines =["-- en_%d.lua: made by tools/make_dj_prose.py from Forever Dungeon Journal. Do not edit." % i,
                  "-- Translate `src` (or `en` when there is no src) into uk_%d.lua with the same keys." % i,
                  "-- Groups: " + "; ".join(gs),
                  "return {"]

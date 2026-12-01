@@ -3,7 +3,7 @@
 -- ("x2"). UADD's Cyrillic file has none of them (tools/font_chars.py), and since the hold key keeps our font
 -- (lesson 32 again) an addon's English is drawn in that file too: «Рівень 28▯38▯48». So while a text is drawn in
 -- our file, each such character is swapped where it is drawn, for one the file has:
---   * " · " between parts: ", "; a wide or bare dot, a bullet: an em dash; a times sign: "x".
+--   * " · " between parts: ", "; a wide or bare dot, a bullet: an em dash; a times sign: "x"; ‹ ›: « ».
 --   * On every text a module's font code met (U.Glue.Watch(fs, key) after its own hooks), while the file it draws
 --     is UADD's Cyrillic file (by the file drawn, as U.FontOursOn), whatever the module's state: no boxes first
 --     (lesson 39). Hooked once per text (SetText, SetFormattedText); SetFont and SetFontObject only once the text
@@ -30,6 +30,8 @@ local SWAPS = {
     { " \226\128\162 ", " \226\128\148 " },
     { "\226\128\162", "\226\128\148" },
     { "\195\151", "x" },                          -- "Name ×2"
+    { "\226\128\185", "\194\171" },               -- single angle quotes: our file's double ones
+    { "\226\128\186", "\194\187" },
 }
 G.SWAPS = SWAPS
 

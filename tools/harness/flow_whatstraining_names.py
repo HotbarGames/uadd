@@ -81,7 +81,7 @@ ENGLISH = {"spell": "Quix Bolt", "trainer": "Zorp the Quixy", "missing": "Quix G
 
 
 def _rank():
-    """What's Training?'s own English of the rank line, from the installed addon (None when not there)."""
+    """What's Training?'s own English of the rank line, from the installed addon (None: no such line)."""
     for en, kind in rows():
         for line in en.split("\n"):
             if hashtext.key(line) == RANK_ID:
@@ -149,9 +149,11 @@ def run(check, facts):
 
 
 def _rank_line(check, M, N, wait):
-    en = _rank()
+    if not fw.installed():
+        return check("names 4: rank line (skipped: What's Training? not installed)", True, fw.addon_folder())
+    en = _rank()                    # errors raise; only a missing addon skips (docs/LESSONS7.md lesson 63)
     if not en:
-        return check("names 4: rank line (skipped: What's Training? not installed)", True, "")
+        return check("names 4: rank line found in What's Training?'s English", False, f"no line with id {RANK_ID}")
     line = en % (3, "Quix Bolt")
     N.make("rank", lua_str(line))
     N.make("rank2", lua_str(en % (3, "Quix Gloom")))

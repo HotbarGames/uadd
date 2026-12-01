@@ -246,10 +246,15 @@ class Installed(unittest.TestCase):
         self.assertTrue({"window", "chat", "popup", "tip"} <= kinds, kinds)
 
     def test_build_refuses_none(self):
-        if not (M.LOCAL / "review_01.txt").is_file():
-            self.skipTest("local/bs review files are not here (git-ignored)")
+        # local/ is git-ignored, so the push's export of the commit has none: read the main checkout's, found
+        # as the addon pin is (tools/addons_path.py roots; docs/LESSONS7.md lesson 63)
+        import addons_path as AP
+        local = next((r / "local" / "bs" for r in AP.roots() if (r / "local" / "bs" / "review_01.txt").is_file()),
+                     None)
+        if local is None:
+            self.skipTest("NOT CHECKED: no local/bs review files here or in the main checkout (git-ignored)")
         from glossary import Glossary
-        _, res = K.build(M.SPEC, self.rows, Glossary(), M.LOCAL)
+        _, res = K.build(M.SPEC, self.rows, Glossary(), local)
         self.assertEqual(res["bad"], [])
         self.assertEqual(res["left"], 0)
 

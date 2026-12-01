@@ -1,6 +1,8 @@
-"""The gate for the translators' files: every key in tools/dj_prose/uk_N.lua exists in en_N.lua, and
+"""The gate for the translators' files: every key in tools/dj_prose/uk_N.lua exists in en_N, and
 each Ukrainian text keeps the placeholders, |c/|r/|T codes, %s and numbers of its English
-(make_dj_prose_data.validate). A uk_N file that is missing or does not load yet is skipped.
+(make_dj_prose_data.validate). en_N is made in memory from the pinned addons (english_batches), since
+en_N.lua is git-ignored; no pin: the test says NOT CHECKED. A uk_N file that is missing or does not load
+yet is skipped.
 
 No Latin word may stay in a Ukrainian text (docs/LESSONS.md lesson 9, "Again in Dungeon Journal"):
 `python3 tools/test_dj_prose.py --latin` prints every hit and a KNOWN block to paste here."""
@@ -68,20 +70,35 @@ def print_latin():
     print("\"\"\".split())")
 
 
+def english_batches():
+    """{n: {key: en_N entry}}, made in memory from the pinned Forever Dungeon Journal and UALL Forever
+    (tools/addons_path.py), as tools/make_dj_prose.py writes en_N.lua. en_N.lua is git-ignored (FDJ is all
+    rights reserved), so the push's export of the commit has none: reading the pin is what lets this check run
+    there (docs/LESSONS7.md lesson 63). None when the addons are not there."""
+    import make_dj_prose as G
+    if not G.have_addons():
+        return None
+    made = G.make(len(D.BATCHES))[0]
+    return {n: {e["key"]: G.file_entry(e) for e in lst} for n, (_, lst) in zip(D.BATCHES, made)}
+
+
 @unittest.skipIf(D is None, "lupa is not installed")
 class DjProseTest(unittest.TestCase):
     def test_uk_files_match_en(self):
         lua = D.lua_runtime()
+        made = english_batches()
+        if made is None:
+            from dj_prose_fdj import FDJ_DIR
+            self.skipTest("NOT CHECKED: no Forever Dungeon Journal or UALL Forever in %s (python3 tools/pin_addons.py)"
+                          % FDJ_DIR.parent)
         for n in D.BATCHES:
             with self.subTest(batch=n):
                 if not (D.SRC / ("uk_%d.lua" % n)).exists():
                     self.skipTest("uk_%d.lua not written yet" % n)
-                if not (D.SRC / ("en_%d.lua" % n)).exists():  # not in git: FDJ's own text
-                    self.skipTest("en_%d.lua missing: run tools/make_dj_prose.py" % n)
                 uk = D.load_uk(lua, n)
                 if uk is None:
                     self.skipTest("uk_%d.lua does not load yet (still being written?)" % n)
-                en = D.load_en(lua, n)
+                en = made[n]
                 bad = []
                 for key, text in sorted(uk.items()):
                     if key not in en:

@@ -192,7 +192,7 @@ end
 -- The scale name label holds the player's scale name: never ours, both ways (LESSONS 13).
 local function One(fs, on)
     if fs == rawget(_G, "PawnUIFrame_ScaleNameLabel") and not NoScaleShown() then return end
-    local t = U.Plain(fs:GetText())
+    local t = U.Glue.Real(fs, U.Plain(fs:GetText()))
     if not t or t == "" then return end
     if on then
         local uk = whole[t]

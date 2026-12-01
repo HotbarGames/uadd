@@ -24,8 +24,9 @@ REPO = HERE.parent
 UALLF_FILES = ("NpcNames.lua", "Items.lua", "World.lua", "Quests.lua")   # what the DJ prose reads of UALLF
 BLIND = """What drift.py cannot see:
   * DialogueUI, OpenMap, Questie: only their locale tables are compared; English built in their code is not.
-  * Code files are compared by name only: a new or gone .lua/.xml file shows, a changed one shows only through
-    the texts an extractor reads from it.
+  * Code files are compared by name only: a new or gone .lua/.xml file shows, a changed one shows through the
+    texts an extractor reads, the names a module hooks (drift_hooks.py), and a "code changed, texts same" note
+    (once the record has a code hash). A hooked name still in a comment, or in another pinned addon, passes.
   * Attune: a code string shows only when copy_scan's filter calls it a sentence or a label.
   * ForeverDungeonJournal prose needs lupa and UALLF; without them it is not read (a note, exit 1)."""
 

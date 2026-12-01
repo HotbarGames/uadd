@@ -112,6 +112,14 @@ the gate also lets through a short line (at most 40 bytes, with digits, no | or 
 hash, still cheap (W.Headed, `UADD_OneForAll/Routed.lua`). Check: `python3 tools/harness/flow_ofa.py --prove`,
 step 13 ("Rank 0/5" in its ours list), mutant numhead.
 
+**Lesson 54 again, the core font path drew Pawn's marks as boxes (2026-12-01).** `UADD/AceFont.lua` `A.Set` put our
+file on Pawn's labels without U.Glue.Watch, so with the original-text key held the help page's • lines and the
+swap button's ‹ › drew as boxes; ‹ › were in no swap list either. Rule: every core path that puts our file on a text
+calls U.Glue.Watch, except a tooltip line (it would hook every tooltip in the game, lesson 12) and a game menu row
+(it throws, lesson 38). A mark our file lacks gets a SWAPS entry. A module that reads its own text back to match it
+reads it through U.Glue.Real (`UADD_Pawn/Swap.lua` One()), or our swapped text matches nothing. Check:
+`tools/harness/flow_pawn.py` step 4 "no mark UADD's file lacks" (mutant: cut ‹ › from SWAPS, it fails).
+
 **Lesson 2 again, the harness after Questie 12.16 (2026-12-01).** The main flow died with a TypeError: Questie's new
 code called a frame method (SetPropagateMouseMotion) and a global (RegisterStateDriver) the harness lacked, so its
 init threw and no names were collected. The stand-in gave every edit box auto-focus, so 12.16's search box
@@ -177,3 +185,69 @@ few frames. Rule: a label an addon draws the moment it makes it gets our font in
 FontString's birth (`UADD_Questie/HeaderBorn.lua`, as OpenMap's Born.lua), not by a timed look. A wait for "build
 done" checks every name the addon used for that mark (`UpdateLayout` and `UpdateScrollLayout`), or it never ends.
 Check: `python3 tools/harness/run.py` (Questie "no boxes on screen: main").
+
+## 62. Words glued with no space in RareScanner's Ukrainian, and the old mount word still in it
+
+**What went wrong.** (2026-12-01) The owner saw «незібраніїздові тварини», «незібранівихованці», «незібранііграшки» and
+«незібранівигляди» in RareScanner's Loot Explorer options: the review file's Ukrainian had lost the space after
+«незібрані», and the build only checks slots, colours and line breaks, so it passed. The same texts still said
+«їздові тварини» for mounts; the glossary word is «маунт» (owner, 2026-11-20), but the ban on the old word was only
+in LiteMount's list.
+
+**Rule.** A ban on a decided word (lesson 4) goes in `BANNED` (all modules) unless a game name from ClassicUA or
+UALL Forever legitimately carries it; a per-module list is only for a word that is right elsewhere. A kind of glue
+that a regex can name (a word ending, then a letter) goes in `BANNED` too. Fix the Ukrainian in the review file under
+`local/rs/` and rebuild (`python3 tools/make_rs_text.py build`); never edit `data/text*.lua` by hand.
+Check: `python3 -m unittest tools.test_banned_words` (the «незібран…» join and the mount phrase fail without the fix).
+
+## 63. Checks that passed while they checked nothing
+
+**What went wrong.** An audit (2026-12-01) found three checks that could say "pass" and test nothing:
+
+- What's Training?'s flows caught every error of their English reader and took it as "not installed". A broken
+  reader or a renamed locale file gave a passing "skipped" line.
+- `test_dj_prose` checked the translators' files against `tools/dj_prose/en_N.lua`. That file is git-ignored
+  (Dungeon Journal's English is all rights reserved), and the push checks an export of the commit, so the check
+  always skipped there. `test_bs_text`'s `test_build_refuses_none` skipped the same way (its `local/bs` files).
+- Over 30 flows have a `--prove` mode: it cuts a fix and wants its step to fail. None ran in the push, so a step
+  could rot into "always passes" and nobody would see it.
+
+**Rule.**
+
+- Only a really missing input may skip: the addon's folder is not where `tools/addons_path.py` points. Any other
+  error is a FAIL with the error. An installed addon that gives no text is a FAIL too.
+- A skip says what it did not check and where it looked: "skipped: ..." in a flow, "NOT CHECKED: ..." in a test.
+- A git-ignored input is read where the push can find it: made in memory from the pin, or the main checkout's copy
+  (`addons_path.roots()`). Never only from the folder under test.
+- The cheap proves run in the push (`tools/test_prove.py`). A slow one is listed there with its time, to run by hand.
+
+**Check.**
+
+- `python3 tools/harness/flow_whatstraining.py`: a reader that throws or finds no file gives the FAIL "wt: What's
+  Training?'s English read from the installed addon"; a header key gone gives "glue: ... header keys read".
+- `python3 -m unittest tools.test_dj_prose`: en_N is made from the pin (`make_dj_prose.make`, the same as the
+  en_N.lua files on 2026-12-01); a Ukrainian key with no English fails.
+- `python3 -m unittest tools.test_prove`: each cheap prove exits 0 and shows that its mutants ran. A prove that
+  skips with the pin there, fails, dies or runs too long is a FAIL with its repro line.
+
+## 64. An addon update that changed only code passed every check
+
+**What went wrong.** `tools/drift.py` compared only texts. Modules hook an addon by name (`hooksecurefunc`,
+`rawget(_G, ..)`, `_G.X`, `Obj.field`, `GetAddon`/`ImportModule`). An update that renamed or removed such a name
+and kept its texts gave "no drift", and the window turned English in the game. Example: Questie 12.16 renamed the
+canvas field `UpdateScrollLayout` (UADD_Questie waits for either name, so it held).
+
+**Rule.**
+
+- `tools/drift_hooks.py` lists, per module, each name it hooks or reads in its addon (module side:
+  `tools/drift_hooks_scan.py`) and finds it in the pinned addon (lesson 58). A missing one is drift:
+  "<module>: <name> not found in <addon> <version>".
+- Game names (the harness stand-ins, UADD's core) and names found in another pinned addon are not the addon's.
+  Any other name that is missing on purpose goes in `ALLOW` there, with its reason; an entry found again fails
+  as stale.
+- A version record keeps a hash of the addon's code (`"code"`). Code changed, texts same: drift.py notes it.
+- Only identifiers in `ALLOW` and the output, never the addon's English.
+
+**Check.** `python3 -m unittest tools.test_hook_targets` (each made-up drop is missing; the pin has every target;
+drift.py exits 1 on a missing one and notes "code changed, texts same"). `python3 tools/drift_hooks.py` (`--all`
+lists every target and its verdict).

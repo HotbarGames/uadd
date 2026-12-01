@@ -40,14 +40,11 @@ KEYS = ("AVAILABLE_HEADER", "MISSINGREQS_HEADER", "IGNORED_HEADER", "NEXTLEVEL_H
 
 
 def _english():
-    """{locale key: What's Training?'s English} for KEYS, from the installed addon; None when not there."""
-    try:
-        import make_wt_text as mk
-        names = mk.source(mk.addon_dir())[1]
-    except Exception:
-        return None
-    en = {k: e for e, k in names.items() if k in KEYS}
-    return en if len(en) == len(KEYS) else None
+    """{locale key: What's Training?'s English} for KEYS, from the installed addon. Errors raise: only a
+    missing addon skips, in run() (docs/LESSONS7.md lesson 63)."""
+    import make_wt_text as mk
+    names = mk.source(mk.addon_dir())[1]
+    return {k: e for e, k in names.items() if k in KEYS}
 
 
 def lines(M, en):
@@ -87,9 +84,15 @@ def lines(M, en):
 
 
 def run(check, facts):
-    en = _english()
-    if not en:
-        return check("glue: section headers (skipped: What's Training? not installed)", True, "")
+    if not fw.installed():
+        return check("glue: section headers (skipped: What's Training? not installed)", True, fw.addon_folder())
+    try:
+        en = _english()
+    except Exception as e:
+        return check("glue: What's Training?'s header keys read", False, f"{type(e).__name__}: {e}")
+    gone = [k for k in KEYS if k not in en]
+    if gone:
+        return check("glue: What's Training?'s header keys read", False, f"not in its English: {gone}")
     c, M = fw._game([fw._stand_in(), fw._addon("UADD"), fw._addon(fw.MODULE)], "enUS")
     c.lua.execute(STUB)
     for pair in (FACTION, STANDING):

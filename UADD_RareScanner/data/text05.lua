@@ -5,7 +5,6 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
-T["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "Фільтрувати рідкісних НІП, які сьогодні не дають репутації"
 T["MAP_MENU_FILTER_NPCS"] = "НІП на цій карті"
 T["MAP_MENU_FILTER_DESELECT"] = "Зніміть позначку, щоб відфільтрувати:"
 T["MAP_MENU_FILTER_ALL"] = "Зняти/вибрати все"

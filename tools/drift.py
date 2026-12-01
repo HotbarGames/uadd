@@ -8,6 +8,9 @@ python3 tools/drift.py --update-versions   after a resync: record the pinned add
                                            new texts our data does not name is left out, exit 1, unless --module)
 python3 tools/drift.py --json              the same as machine output (holds the addons' English: never commit it)
 Options: --module NAME (more than once), --addons DIR, --versions FILE, --out DIR, --no-cache.
+Hook targets (lesson 64,tools/drift_hooks.py): a name a module hooks or reads that the pinned addon lacks is drift
+too (not with --addons, not with --update-versions). A record keeps a hash of the addon's code ("code"): code
+changed while the texts did not is a note ("code changed, texts same"), so a look at its hooks is due.
 Reads the pin (tools/addons_path.py); pin the game's addons when you start an update: python3 tools/pin_addons.py.
 Zero tokens, no network. It runs the extraction the generators and tests use (their own functions), and compares
 it with the record in tools/addon_versions.json: per module the addon folder, its TOC Version and Interface,
@@ -29,7 +32,6 @@ import contextlib
 import difflib
 import hashlib
 import json
-import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -37,7 +39,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import copy_scan as C  # noqa: E402
+import drift_hooks as DH  # noqa: E402
 import hashtext as H  # noqa: E402
+from drift_detail import detail, esc, our_uk  # noqa: E402,F401 - our_uk, esc: drift.py's names before the move
 from drift_sources import BLIND, MODULES, scan  # noqa: E402
 from drift_ours import named, our_lines, our_terms  # noqa: E402
 
@@ -136,46 +140,6 @@ def texts_drift(mod, rec, cur, base, lines):
     return [r for r in cur.values() if not named(terms, r, allowed)], [], [], gone, False
 
 
-# ── Our Ukrainian, for the translator ───────────────────────────────────────────────────────────────────
-
-def our_uk(lines, row, allowed=False):
-    """The first line of our data that names the row's key or hash (holds our Ukrainian), or ""."""
-    if not row:
-        return ""
-    tag, key, en, _ = row
-    terms = [H.key(en), H.djb2(en)] + ([key, H.key(key), H.djb2(key)] if key else [])
-    if allowed:
-        terms.append(en)
-    pat = re.compile("|".join(r"(?<![\w:])" + re.escape(t) + r"(?![\w:])" for t in terms if t))
-    return next((ln[:200] for ln in lines if pat.search(ln)), "")
-
-
-def esc(s):
-    return (s or "").replace("\\", "\\\\").replace("\n", "\\n")
-
-
-def detail(mod, info, lines, allowed=False):
-    out = [f"# {mod}: {info['addon']} {info['old']} -> {info['new']}. Made by tools/drift.py.",
-           "# Holds the addon's English: never commit. uk: is the first line of our data naming the old key or hash.", ""]
-    if not info["exact"]:
-        out += ["# No local/drift/base.json for this record: new = every text our data does not name (texts kept",
-                "# English on purpose too); gone is a count only.", ""]
-    for r in info["newTexts"]:
-        out += [f"== new {r[0]}", "key: " + esc(r[1]), "en: " + esc(r[2]),
-                "slots: " + " ".join(m.group(0) for m in H.SLOT.finditer(r[2])), "where: " + r[3], ""]
-    for o, n, ratio in info["changedTexts"]:
-        out += [f"== changed {n[0]} ratio {ratio or 'same key'}", "key: " + esc(n[1]),
-                "old: " + (esc(o[2]) if o[2] is not None else "(old English not kept)"), "en: " + esc(n[2]),
-                "slots: " + " ".join(m.group(0) for m in H.SLOT.finditer(n[2])), "where: " + n[3],
-                "uk: " + our_uk(lines, o if o[2] is not None else n, allowed), ""]
-    for i, o in info["goneTexts"]:
-        out += [f"== gone {i}", "en: " + (esc(o[2]) if o else "(English not kept)"), "uk: " + our_uk(lines, o, allowed), ""]
-    if not info["exact"] and info["goneCount"]:
-        out += [f"== gone: at least {info['goneCount']} text(s), count only (no local/drift/base.json)", ""]
-    out += [f"== new file {f}" for f in info["newFiles"]] + [f"== gone file {f}" for f in info["goneFiles"]]
-    return "\n".join(out) + "\n"
-
-
 # ── Main ────────────────────────────────────────────────────────────────────────────────────────────────
 
 def load(path, default):
@@ -209,7 +173,7 @@ def main(argv=None):
     versions = load(a.versions, {"note": NOTE, "modules": {}})
     base = load(out / "base.json", {})
     cache = {} if a.no_cache else load(CACHE, {})
-    notes, report, drift, recorded, incomplete, held = [], {}, False, [], [], []
+    notes, report, drift, recorded, incomplete, held, same = [], {}, False, [], [], [], []
     explicit = set(wanted) if a.module else set()
     with ThreadPoolExecutor(C.THREADS) as pool:
         for mod in wanted:
@@ -236,7 +200,7 @@ def main(argv=None):
                     if open_:
                         held.append(f"{mod}: {len(open_)} new or changed text(s) our data does not name")
                         continue
-                versions["modules"][mod], base[mod] = record(mod, got, cur), cur
+                versions["modules"][mod], base[mod] = {**record(mod, got, cur), "code": DH.code_hash(folder)}, cur
                 recorded.append(mod)
                 continue
             if not rec:
@@ -261,6 +225,7 @@ def main(argv=None):
                 info["details"] = str(target)
                 continue
             target.unlink(missing_ok=True)
+            same.append((mod, rec))
             if info["goneFiles"]:
                 notes.append(f"{mod}: files gone, texts the same: {', '.join(info['goneFiles'])}")
             if (got["version"], got["interface"]) != (rec["version"], rec.get("interface")):
@@ -282,7 +247,12 @@ def main(argv=None):
                 "Translate them first, or, when the rest stays English on purpose, name each with --module."]))
             return 1
         return 0
-    drift = drift or bool(incomplete)
+    hooks = {} if a.addons else DH.run([m for m in wanted if (addons / MODULES[m][0]).is_dir()], addons, not a.no_cache)
+    for mod, rec in same:   # the module's addon changed its code, not its texts: its hooks may point at nothing now
+        if rec.get("code") and rec["code"] != (hooks[mod]["code"] if mod in hooks else DH.code_hash(addons / rec["addon"])):
+            notes.append(f"{mod}: {rec['addon']} code changed, texts same: hook targets checked; run --update-versions")
+    hooked = DH.problems(hooks)
+    notes, drift = notes + hooked, drift or bool(incomplete) or bool(hooked)
     if a.json:
         print(json.dumps({"drift": drift, "incomplete": incomplete, "notes": notes, "modules": report, "game": __import__("pin_addons").game_lines(a.addons),
                           "cannotSee": BLIND.splitlines()[1:]}, ensure_ascii=False, indent=1))

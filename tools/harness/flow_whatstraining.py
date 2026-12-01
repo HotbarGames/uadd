@@ -28,7 +28,8 @@ import sys
 import flow_whatstraining_back
 import halves_mods
 import session
-from flow_whatstraining_texts import MODULE, ROLES, module_there, picks, rows, shipped, templates, title
+from flow_whatstraining_texts import (MODULE, ROLES, addon_folder, installed, module_there, picks, rows,  # noqa: F401
+                                      shipped, templates, title)
 from halves_cover import kinds
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -218,9 +219,13 @@ def run(check, facts):
     if not module_there():
         check("UADD_WhatsTraining is there", False, "no UADD_WhatsTraining/UADD_WhatsTraining.toc")
         return
-    src = rows()
+    try:                            # only a missing folder skips; any other error is a FAIL (lesson 63)
+        src = rows()
+    except Exception as e:
+        check("What's Training?'s English read from the installed addon", False, f"{type(e).__name__}: {e}")
+        return
     if not src:
-        check("What's Training? checks (skipped: What's Training? is not installed)", True, "")
+        check("What's Training? checks (skipped: What's Training? is not installed)", True, addon_folder())
         halves_mods.wt(check, None, [], halves_mods.SKIP)
         return
     exact, temps = shipped()

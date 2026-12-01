@@ -84,6 +84,17 @@ local function OnFont(fs)
     if type(r.widget) == "function" then UADD.SafeCall(r.widget, fs) else UADD.SafeCall(ApplyWidget, r.widget) end
 end
 
+-- A mark our file lacks (· • ‹ ›) on a text it draws, also the English while the key is held: swapped where drawn,
+-- its exact text back once the font goes back (U.Glue, lessons 51 and 54). No module key: AceFont knows only the app.
+-- Never a tooltip's line: its SetText hook would run on every tooltip of the game (lesson 12). Never a game menu's
+-- row either: even GetParent throws there (lesson 38; U.Glue.Watch leaves it too).
+local function Glue(fs)
+    if UADD.Locked(fs) then return end
+    local p = fs.GetParent and fs:GetParent()
+    if type(p) == "table" and p.GetObjectType and p:GetObjectType() == "GameTooltip" then return end
+    if UADD.Glue and UADD.IsCyrFont((fs:GetFont())) then UADD.Glue.Watch(fs) end
+end
+
 -- Our font file on one FontString, same size and flags; its own font is kept to put back.
 -- `app` names the owner (for Stop and Count); `widget`, when given, gets ours back after a reset:
 -- an AceGUI widget, or a function(fs) that decides again for that one FontString.
@@ -101,12 +112,13 @@ function A.Set(fs, app, widget)
         if UADD.GuardWatch then UADD.GuardWatch(fs) end   -- the guard sees a Latin pin left on it later
     end
     local p = fs:GetFont()
-    if not p or UADD.CyrHolds(fs) then return end    -- ours already, or a font with our letters
+    if not p then return end
+    if UADD.CyrHolds(fs) then return Glue(fs) end    -- ours already, or a font with our letters: still the glue (54)
     if rec[fs] and UADD.IsCyrFont(p) then            -- ours on the label, not in every state of its button (lesson 46)
         busy = true
         pcall(UADD.CyrOnLocked, fs)
         busy = false
-        return
+        return Glue(fs)
     end
     local was = UADD.SaveFont(fs)                    -- path, size, flags, object (and own): lesson 18
     was.app, was.widget = app, widget
@@ -122,7 +134,8 @@ function A.Set(fs, app, widget)
     ok = ok and took and UADD.IsCyrFont((fs:GetFont()))
     if not ok then pcall(UADD.FontsForced, UADD.FontBack, fs, was) end   -- whole English, also while held
     busy = false
-    if not ok then Forget(fs) end
+    if not ok then return Forget(fs) end
+    Glue(fs)
 end
 
 -- One FontString's own font back (UADD.FontBack): its font object always, so the family's Cyrillic

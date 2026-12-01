@@ -13,7 +13,10 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-None open.
+- OPEN 2026-12-01, Pawn (found by an audit, shown in the harness): hold the original-text key with the Pawn
+  window open. The "Getting started" page's • lines and the compare tab's swap button (‹ ›) draw as boxes.
+  Fixed (lesson 54 again: AceFont.Set now calls U.Glue.Watch; ‹ › in Glue SWAPS); check `flow_pawn.py` step 4
+  "no mark UADD's file lacks". Waits for the owner to look in the game.
 
 Closed: the six cases of 2026-11-29 (Dungeon Journal PvP and reputation levels dots, its language menu names,
 its German while the original-text key is held, OpenMap middle dot, ForeverXP Bar bullet, OneForAll middle

@@ -58,7 +58,9 @@ def loop(check, M, en, uk, step):
                 M.key(how == "hold")
             else:
                 M.uadd("pawn " + how)
-            s, (fbad, n) = snap(M), fonts(M, held and how == "hold")
+            glued = how == "hold"    # held: a mark our file lacks is swapped while drawn (U.Glue), read as Pawn's
+            s = {txt(k): txt(v) for k, v in M.snap(True).items()} if glued else snap(M)
+            fbad, n = fonts(M, held and how == "hold")
             # A label set once that Pawn has not set yet (window never opened) may hold Pawn's English:
             # Pawn sets it again on first open.
             d = [k for k in diff(want, s) if not (k not in want and k.startswith("F:") and not _cyr(s[k]))]
@@ -129,6 +131,8 @@ def game_a(check, facts, data, en, E):
     check("4 a page shown later (a tab switch): our font on its Cyrillic texts", not fbad, fbad[:4])
     facts["fonts"] = int(M.fontCount())
     loop(check, M, E["open"], O, "4 window open:")
+    hits = [txt(x) for x in M.boxes().values()]
+    check("4 held, the help page and swap button shown: no mark UADD's file lacks (lesson 51)", not hits, hits[:3])
 
     # Header with a scale slot (Values tab): NoScale ours; a scale's name as it is.
     h0, _ = M.header(2, None)

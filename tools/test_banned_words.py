@@ -50,6 +50,11 @@ BANNED = {
     r"\bзненавиджен(?:ий|а)\b": ("Ненависний / Ненависна (rep.hated)", "UALL Forever's Hated; ClassicUA's word wins"),
     # UALL Forever's word, picked for Leatrix Plus (2026-12-01, glossary ui.dressing_room).
     r"примірочн": ("гардеробна (ui.dressing_room)", "UALL Forever's Dressing Room"),
+    # Mount: the owner's word in every module (2026-11-20; widened from LiteMount 2026-12-01, RareScanner).
+    r"їздов\w* (?:тварин|звір|створін)": ("маунт (маунта, маунти, маунтів; glossary game.mount)",
+                                         "the owner's word for a mount, 2026-11-20"),
+    # Glued words (lesson 62): a lost space after «незібрані» ("незібранііграшки").
+    r"незібран(?:і(?!й)|их)[а-яіїєґ]": ("a space after «незібрані» / «незібраних»", "two words glued, a lost space"),
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {
@@ -71,7 +76,7 @@ BANNED_IN = {
                                "the owner's word for Context Icon, 2026-11-20"),
     },
     "UADD_LiteMount": {
-        r"їздов\w* (?:тварин|звір|створін)|верхов\w* створін|скакун": (
+        r"верхов\w* створін|скакун": (
             "маунт (маунта, маунти, маунтів, на маунті; glossary game.mount)",
             "the owner's word for a mount, 2026-11-20"),
     },
@@ -111,8 +116,11 @@ def hits_in_text(path, text):
     """[(path, line, string, use instead)] for each banned word in the string literals of Lua source text."""
     rules = rules_for(path)
     found = []
+    prev = []
     for kind, value, line in luatok.tokens(text):
-        if kind == luatok.STR:
+        prev = (prev + [value])[-3:]
+        # A glossary note explains a ban, so it names the banned word.
+        if kind == luatok.STR and not (path.startswith("UADD/glossary/") and prev[0] == "note"):
             found += [(path, line, value, use) for rx, _, use in rules if rx.search(value)]
     return found
 

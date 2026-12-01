@@ -61,6 +61,12 @@ about:Hide()
 Fs(about, "PawnUIFrame_AboutTranslationLabel", "PawnUIFrame_AboutTranslationLabel_Text")
 Fs(about, "PawnUIFrame_AboutVersionLabel")
 Fs(about, "PawnUIFrame_MrRobotLabel")
+-- The help page's body (on GameFontHighlight, as PawnUI.xml) and the compare tab's swap button: Pawn's English
+-- there has marks UADD's file lacks (a bullet, single angle quotes), read from its UI globals.
+local help = ui:CreateFontString("PawnUIFrame_GettingStartedLabel")
+help:SetFontObject(GameFontHighlight)
+help:SetText(PawnUIFrame_GettingStartedLabel_Text)
+Btn(ui, "PawnUIFrame_CompareSwapButton"):SetText(PawnUIFrame_CompareSwapButton_Text)
 local box = CreateFrame("EditBox", "PawnUIFrame_ScaleNameBox", ui)
 box:SetAutoFocus(false)
 box:SetText(S.MINE)

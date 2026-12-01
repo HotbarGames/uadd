@@ -40,26 +40,36 @@ def shipped():
     return exact, temps
 
 
+def addon_folder():
+    """What's Training?'s folder, as the tools read it (tools/addons_path.py: the pin, docs/LESSONS7.md lesson 58)."""
+    import make_wt_text as mk
+    return mk.addon_dir()
+
+
+def installed():
+    """True when What's Training?'s folder is there. Only its absence may skip a check (lesson 63)."""
+    return os.path.isdir(addon_folder())
+
+
 def rows():
-    """What's Training?'s English: [(en, kind)], or [] when it is not installed."""
-    try:
-        import make_wt_text as mk
-        d = mk.addon_dir()
-        if not os.path.isdir(d):
-            return []
-        return [(en, kind) for en, kind, _, _, _ in mk.source(d)[0]]
-    except Exception:
+    """What's Training?'s English: [(en, kind)]; [] only when it is not installed (installed()). Any other
+    error raises, and an installed addon that gives no text raises too: a broken reader or a renamed file is
+    a FAIL, never a skip (docs/LESSONS7.md lesson 63)."""
+    import make_wt_text as mk
+    d = addon_folder()
+    if not installed():
         return []
+    src = mk.source(d)[0]
+    if not src:
+        raise RuntimeError(f"What's Training? is in {d}, but no text was read from it (its locale files moved?)")
+    return [(en, kind) for en, kind, _, _, _ in src]
 
 
 def title(exact):
     """The main window's title (its locale key TAB_TEXT) from the installed addon, when we ship Cyrillic
-    Ukrainian for it; else None."""
-    try:
-        import make_wt_text as mk
-        names = mk.source(mk.addon_dir())[1]
-    except Exception:
-        return None
+    Ukrainian for it; else None. Errors raise (lesson 63)."""
+    import make_wt_text as mk
+    names = mk.source(addon_folder())[1]
     en = next((e for e, k in names.items() if k == "TAB_TEXT"), None)
     return en if en and CYR.search(exact.get(hashtext.key(en), "")) else None
 

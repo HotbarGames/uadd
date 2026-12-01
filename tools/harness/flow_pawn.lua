@@ -90,21 +90,29 @@ M.cyrFont = cyrFont
 
 -- Every word Pawn shows that UADD_Pawn may change, as a flat map: PawnLocal (all of it), the UI globals,
 -- the tab label and header lists, the stat rows, every text in Pawn's windows, the saved scales.
+-- `real` (M.snap's): a text whose marks U.Glue swapped reads as Pawn's own (lesson 51 again: chaos's C.Text).
+local real = false
+local function Read(fs)
+    local t = fs:GetText()
+    if real and UADD.Glue then t = UADD.Glue.Real(fs, t) end
+    return t
+end
 local function Texts(f, out, seen)
     if type(f) ~= "table" or seen[f] or not f.GetObjectType then return end
     seen[f] = true
     local name = f:GetName()
     if f:GetObjectType() == "FontString" or f:GetObjectType() == "EditBox" then
-        if name then out["F:" .. name] = f:GetText() end
+        if name then out["F:" .. name] = Read(f) end
         return
     end
-    if name and f.GetFontString and f:GetFontString() then out["F:" .. name] = f:GetFontString():GetText() end
+    if name and f.GetFontString and f:GetFontString() then out["F:" .. name] = Read(f:GetFontString()) end
     for _, g in ipairs({ f:GetRegions() }) do Texts(g, out, seen) end
     for _, c in ipairs({ f:GetChildren() }) do Texts(c, out, seen) end
 end
 
-function M.snap()
+function M.snap(glued)
     local out = {}
+    real = glued and true or false
     for k, v in pairs(PawnLocal) do
         if type(v) == "string" then out["L:" .. k] = v
         elseif type(v) == "table" then
@@ -153,6 +161,15 @@ function M.fonts(held)
     walk(PawnUIFrame)
     walk(PawnInterfaceOptionsFrame)
     return bad, n
+end
+
+-- Box hits (tools/harness/boxes.lua) on Pawn's texts so far, also a mark UADD's file lacks: "name path: sample".
+function M.boxes()
+    local out = {}
+    for _, h in ipairs(H.boxHits or {}) do
+        if tostring(h.name):find("^Pawn") then out[#out + 1] = h.name .. " " .. h.path .. ": " .. h.sample end
+    end
+    return out
 end
 
 -- Paths the module was given whose PawnLocal value is not what the swap should leave there.
