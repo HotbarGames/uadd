@@ -48,6 +48,7 @@ COVERED = {
     "UADD_WowheadQuickLink": ("flow_wql.py", "wql"),
     "UADD_BugSack": ("flow_bs.py", "bs"),
     "UADD_GearQuestForever": ("flow_gq.py", "gq"),
+    "UADD_LeatrixMaps": ("flow_lm.py", "lm"),
     "UADD_RoadToSixty": ("flow_rts_halves.py", "rts"),
     "UADD_OneForAll": ("flow_ofa_halves.py", "ofa"),
 }

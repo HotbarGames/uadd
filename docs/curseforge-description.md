@@ -32,6 +32,7 @@
 - **OneForAll**
 - **GearQuest Forever**
 - **Leatrix Plus**
+- **Leatrix Maps**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -91,6 +92,7 @@ Write the English text, our Ukrainian, and what it should say.
 - OneForAll by Smoergi: https://www.curseforge.com/wow/addons/oneforall
 - GearQuest Forever by Henrik8210: https://www.curseforge.com/wow/addons/gearquest-forever
 - Leatrix Plus by Leatrix: https://www.curseforge.com/wow/addons/leatrix-plus
+- Leatrix Maps by Leatrix: https://www.curseforge.com/wow/addons/leatrix-maps
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -135,6 +137,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **OneForAll**
 - **GearQuest Forever**
 - **Leatrix Plus**
+- **Leatrix Maps**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

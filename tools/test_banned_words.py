@@ -53,6 +53,7 @@ BANNED = {
     # Mount: the owner's word in every module (2026-11-20; widened from LiteMount 2026-12-01, RareScanner).
     r"їздов\w* (?:тварин|звір|створін)": ("маунт (маунта, маунти, маунтів; glossary game.mount)",
                                          "the owner's word for a mount, 2026-11-20"),
+    r"\bпункт\w* польот": ("точки польотів (map.flight_points)", "UALL Forever's word for flight points"),
     # Glued words (lesson 62): a lost space after «незібрані» ("незібранііграшки").
     r"незібран(?:і(?!й)|их)[а-яіїєґ]": ("a space after «незібрані» / «незібраних»", "two words glued, a lost space"),
 }
@@ -89,6 +90,12 @@ BANNED_IN = {
         r"бафф": ("баф (glossary game.buff)", "lead's choice 2026-11-23, OneForAll"),
         r"\bBiS\b": ("БіС (glossary gear.bis)", "the owner's word for BiS, 2026-11-23"),
         r"\bPvP\b": ("ПвП (glossary game.pvp)", "the owner's word for PvP, 2026-11-23"),
+    },
+    "UADD_LeatrixMaps": {
+        # «карта», as «мінікарта» (owner, 2026-11-13). Road to Sixty and the Dungeon Journal still say «мапа»:
+        # move this rule to BANNED once they are changed.
+        r"\b(?:міні)?мап(?:а|и|і|у|ою|ам|ами|ах)?\b": ("карта / мінікарта (glossary map.opacity, game.minimap)",
+                                                     "the map is «карта»; Leatrix Maps' first texts used «мапа», 2026-12-01"),
     },
     "UADD_LeatrixPlus": {
         r"звільн\w* (?:свій )?дух": ("покинути тіло (glossary game.release_spirit)",

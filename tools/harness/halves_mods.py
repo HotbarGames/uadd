@@ -43,6 +43,9 @@ def wql(check, M, tps, note=""): run(check, "UADD_WowheadQuickLink", tps, M and 
 def bs(check, c, note=""): run(check, "UADD_BugSack", *__import__("halves_bs").parts(c, note))  # noqa: E704,E501  BugSack: the session label through the module's hook, chat lines and the popup through ns.Translate (halves_bs.py); c None: not installed
 def gq(check, c, note=""): run(check, "UADD_GearQuestForever", *__import__("halves_gq").parts(c, note))  # noqa: E704,E501  GearQuest Forever: its L learns each template, then Screen.Other turns the line (halves_gq.py); c None: not installed
 
+def lm(check, c, note=""): run(check, "UADD_LeatrixMaps", *__import__("halves_lm").parts(c, note))  # noqa: E704,E501  Leatrix Maps: its templates (lm_source, lm_rules.SORTS) through the module's Words.Translate (halves_lm.py); c None: not installed
+
+
 def ap(check, M):
     """Auto Potion: Words.Text and Words.Bare (the flow's M.uk, M.bare); free slots from
     make_ap_text.FREE, or "(slot free)" in texts(). M None: Auto Potion is not installed."""

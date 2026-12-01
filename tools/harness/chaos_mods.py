@@ -210,6 +210,22 @@ def _lp():
     return c
 
 
+def _lmaps():
+    """Leatrix Maps: the stand-in (tools/harness/lm/) with made-up Ukrainian in ns.LM: a late panel, the pins' three tooltips
+    filled (glued names, a level tail, a discovery body), the hover label and a print, so the module has changed texts."""
+    import flow_lm as F
+    if not F.module_there():
+        return None
+    c, M, _ = F.game()
+    M.inject()
+    c.lua.execute("local S = Leatrix_MapsStandIn S.Late() S.Panel() S.ShowPage() S.Hover(S.cb) GameTooltip:ClearLines() "
+                  "GameTooltip:Hide() S.Print(S.T.say) "
+                  "S.TipDungeon('Zorpwood Hollow', 12, 14) S.TipBoat('Zorpwood Hollow', 'Fizzle Marsh') S.TipLevel('Zorp Gardens') "
+                  "S.TipDiscovery('Fizzle Marsh', 'Zorp Gardens') S.HoverLabel('Fizzle Marsh', true) S.ZoneLabel('Fizzle Marsh', 1, 10)")
+    M.wait(0.5)
+    return c
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -244,6 +260,7 @@ RECIPES = [
     ("UADD_RoadToSixty", "RoadToSixty", _rts),
     ("UADD_OneForAll", "OneForAll", _ofa),
     ("UADD_LeatrixPlus", "Leatrix_Plus", _lp),
+    ("UADD_LeatrixMaps", "Leatrix_Maps", _lmaps),
     ("UADD_GearQuestForever", "GearQuestForever", _gq),
 ]
 

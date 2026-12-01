@@ -277,3 +277,18 @@ whose folder B has not committed: A's commit of that file breaks the install and
 
 **Check.** `python3 -m unittest tools.test_land` (a throwaway repo and bare origin: each refusal, a failed push
 leaves no commit, a second lander waits).
+
+## 66. A root picked by its name's shape alone took a sibling addon's windows
+
+**What went wrong.** UADD_LeatrixPlus took every frame in UISpecialFrames whose name was "F" and 16 letters as a
+window of Leatrix Plus. Leatrix Maps and Leatrix Sounds name their windows in the same shape, so the Plus module
+walked their panels too and put its own words on them. A name's shape says nothing about who made the frame.
+
+**Rule.** A root found by a name pattern is taken only when its owner is proven: noted as made by the addon's own
+files (U.OnNewFrame and the stack, `U.CalledFrom("AddOns[/\\]<Folder>[/\\]")`), hooked from the module's file load
+so frames made at login count; a frame made before that, only by a mark of its own (the main panel's title is the
+addon's name). UADD_LeatrixMaps/Screen.lua was the model. Any other module that picks roots by a name pattern does
+the same.
+
+**Check.** `python3 tools/harness/flow_lp.py --prove`: step 16 makes a sibling's window in that shape from another
+addon's file; it stays English. Mutants: `owner` (no test), `title` (no main-panel mark), `stack` (no "made by").

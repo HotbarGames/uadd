@@ -1,5 +1,5 @@
 """Fails when module code hooks a game-wide path itself, past the core guards (docs/LESSONS3.md lesson 35), or puts a
-text hook under U.Safe (lesson 19: tools/hook_scan.py, which also holds the token helpers).
+text or show hook under U.Safe (lesson 19: tools/hook_scan.py, which also holds the token helpers).
 
 Every chat line, print, CreateFrame and CreateFontString of the game (a BG makes hundreds a second) goes through one
 core hook each: U.ChatHook (UADD/Lines.lua), U.PrintHook (UADD/Print.lua), U.OnNewFrame / U.OnNewFontString
@@ -10,9 +10,7 @@ the line or frame as it was. A module (a file a UADD_*/*.toc loads) may not:
   - hooksecurefunc "CreateFrame" (also through pcall), or a "CreateFontString" method (a widget kind's methods);
   - in a chat handler (U.ChatHook's line and maybe, U.PrintHook's line, a Chat.lua's Line) or a SetText hook, put its
     text through a string op (text:sub, ==, ~=, #, .., sub(text)) before U.Plain: a BG's secret lines throw on one.
-
-python3 -m unittest discover -s tools -p 'test_*.py'
-python3 tools/test_hook_guards.py          (lists every hit: file:line: what)
+python3 -m unittest discover -s tools -p 'test_*.py'; python3 tools/test_hook_guards.py (every hit: file:line: what)
 """
 import os
 import sys
@@ -22,12 +20,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import luatok  # noqa: E402
-from hook_scan import chain_end, function_defs, safe_hits_in_text, top_strings  # noqa: E402
+import hook_scan  # noqa: E402
+from hook_scan import args_at, chain_end, function_defs, safe_hits_in_text, top_strings  # noqa: E402
 import test_no_editbox  # noqa: E402
 
 CALLERS = {"pcall", "xpcall", "securecall"}
 WIDE = {"CreateFrame": "hooksecurefunc(\"CreateFrame\"): use U.OnNewFrame",
         "CreateFontString": "a CreateFontString hook: use U.OnNewFontString"}
+STRING_FNS = {"sub", "find", "match", "gmatch", "gsub", "byte", "len", "lower", "upper", "format", "rep"}
+SAFE_OK = {}                     # text hooks that may stay under U.Safe: path -> why (none today)
+SHOWS, SHOW_HIT = {"hooksecurefunc": "Show", "HookScript": "OnShow"}, "a show hook under U.Safe"
+# Show hooks under U.Safe found at the widening (2026-12-01), lesson-19 gaps: fix with a Guard, take out; add none.
+SHOW_OPEN = {"UADD_Mastercraft/Language.lua": "its window's OnShow (language button install) and a menu's Paint path",
+             "UADD_WowheadQuickLink/Module.lua": "its config window's OnShow (Apply)"}
 
 
 def files():
@@ -38,9 +43,8 @@ def files():
 def hits_in_text(path, text):
     """[(path, line, what)] for each game-wide hook in Lua source text."""
     toks = list(luatok.tokens(text))
-    n = len(toks)
+    n, found = len(toks), []
     sym = lambda j, s: 0 <= j < n and toks[j][0] == luatok.SYM and toks[j][1] == s  # noqa: E731
-    found = []
     for i, (kind, value, line) in enumerate(toks):
         if kind not in (luatok.NAME, luatok.STR):
             continue
@@ -116,8 +120,7 @@ def plain_hits_in_text(path, text):
     """[(path, line, what)]: a chat handler or SetText hook that uses its text before U.Plain (lesson 35)."""
     toks = list(luatok.tokens(text))
     defs = function_defs(toks)
-    byname = {d[0]: d for d in defs.values() if d[0]}
-    found = []
+    byname, found = {d[0]: d for d in defs.values() if d[0]}, []
     for target, at, line in _targets(path, toks, defs):
         d = defs.get(target) if isinstance(target, int) else byname.get(target)
         if not d or len(d[1]) <= at:
@@ -144,9 +147,6 @@ def _plain_at(toks, k):
     return toks[j][1] == "=" and toks[j + 1][1] != "=" and "Plain" in [t[1] for t in toks[j + 1:j + 5]]
 
 
-STRING_FNS = {"sub", "find", "match", "gmatch", "gsub", "byte", "len", "lower", "upper", "format", "rep"}
-
-
 def _string_op_at(toks, k):
     """toks[k] (the text) meets a string op here: text:sub(...), text == x, x ~= text, #text, sub(text, ...)."""
     nxt, nxt2, prev, prev2 = toks[k + 1][1], toks[k + 2][1], toks[k - 1][1], toks[k - 2][1]
@@ -157,35 +157,59 @@ def _string_op_at(toks, k):
     return prev == "(" and prev2 in STRING_FNS
 
 
-def hits():
+def _show_hooks(toks):
+    """[(line, (start, end) of the handler)] of each Show or OnShow hook: hook_scan's _text_hooks, for shows."""
+    out = []
+    for i, (kind, value, line) in enumerate(toks):
+        if kind == luatok.NAME and value in SHOWS and i + 2 < len(toks) and toks[i + 1][1] in ("(", ","):
+            args = args_at(toks, i + 2)
+            at = [k for k, (a, b) in enumerate(args[:3]) if b - a == 1 and toks[a][:2] == (luatok.STR, SHOWS[value])]
+            if at and at[0] + 1 < len(args):
+                out.append((line, args[at[0] + 1]))
+    return out
+
+
+def show_hits_in_text(path, text):
+    """[(path, line, what)]: a Show or OnShow hook under U.Safe, read as hook_scan reads a text hook (lesson 19 again,
+    Leatrix Maps 2026-12-01: its pin tooltip's Show hook stayed dead after "/uadd lm on")."""
+    was, hook_scan._text_hooks = hook_scan._text_hooks, _show_hooks
+    try:
+        return [(p, n, SHOW_HIT + w.split("U.Safe", 1)[1]) for p, n, w in safe_hits_in_text(path, text)]
+    finally:
+        hook_scan._text_hooks = was
+
+
+def scan(*kinds):
+    """[(path, line, what)]: each scan of `kinds` over every module file."""
     found = []
-    for path in files():
-        full = os.path.join(REPO, path)
-        if os.path.isfile(full):
-            with open(full, encoding="utf-8", errors="replace") as f:
-                text = f.read()
-            found += hits_in_text(path, text) + plain_hits_in_text(path, text)
-    return found
-
-
-# Text hooks that may stay under U.Safe: path -> why (none today).
-SAFE_OK = {}
-
-
-def safe_hits():
-    found = []
-    for path in files():
+    for path in [p for p in files() if os.path.isfile(os.path.join(REPO, p))]:
         with open(os.path.join(REPO, path), encoding="utf-8", errors="replace") as f:
-            found += safe_hits_in_text(path, f.read())
+            text = f.read()
+        found += [h for kind in kinds for h in kind(path, text)]
     return found
 
 
 class HookGuards(unittest.TestCase):
     def test_no_text_hook_under_safe(self):
-        found = safe_hits()
-        bad = [f"{p}:{n}: {w} (lesson 19)" for p, n, w in found if p not in SAFE_OK]
+        found = scan(safe_hits_in_text, show_hits_in_text)
+        bad = [f"{p}:{n}: {w} (lesson 19)" for p, n, w in found
+               if p not in SAFE_OK and not (w.startswith(SHOW_HIT) and p in SHOW_OPEN)]
         self.assertEqual(bad, [], "\n".join(bad))
         self.assertEqual(sorted(set(SAFE_OK) - {p for p, _, _ in found}), [], "SAFE_OK entries that hit nothing")
+        shows = {p for p, _, w in found if w.startswith(SHOW_HIT)}
+        self.assertEqual(sorted(set(SHOW_OPEN) - shows), [], "SHOW_OPEN entries that hit nothing: take them out")
+
+    def test_catches_a_show_hook_under_safe(self):
+        src = ('local OnShow = U.Safe("x", function() Install() end) local function Late(t) OnShow(t) end\n'
+               'hooksecurefunc(tip, "Show", U.Safe(KEY, Swap))\n'                                # 2
+               'U.HookScript(WorldMapFrame, "OnShow", U.Safe(KEY, function() Install() end))\n'  # 3
+               'root:HookScript("OnShow", OnShow)\n'                                            # 4
+               'pcall(hooksecurefunc, tip, "Show", Late)\n'                                     # 5
+               'hooksecurefunc(tip, "Show", Guard(Swap)) U.HookScript(f, "OnShow", Guard(function() Install() end))\n'
+               'f:HookScript("OnShow", function() U.SafeCall(Install) end)\n'
+               'hooksecurefunc(tip, "Hide", U.Safe(KEY, Swap)) f:HookScript("OnHide", OnShow)\n'
+               '-- hooksecurefunc(tip, "Show", U.Safe(KEY, Swap)) in a comment\n')
+        self.assertEqual([n for _, n, _ in show_hits_in_text("UADD_X/Pins.lua", src)], [2, 3, 4, 5])
 
     def test_catches_a_text_hook_under_safe(self):
         src = ('local Late = U.Safe("x", function(f) Changed(f) end)\n'
@@ -214,7 +238,7 @@ class HookGuards(unittest.TestCase):
         self.assertEqual([n for _, n, _ in safe_hits_in_text("UADD_X/Screen.lua", src)], [*range(7, 16), 21])
 
     def test_no_module_hooks_a_game_wide_path(self):
-        found = hits()
+        found = scan(hits_in_text, plain_hits_in_text)
         self.assertEqual(found, [], "\n".join(f"{p}:{n}: {w} (lesson 35)" for p, n, w in found))
 
     def test_catches_each_shape(self):
@@ -265,15 +289,12 @@ class HookGuards(unittest.TestCase):
                          [2, 8, 12, 23])
 
     def test_reads_the_modules_not_the_core(self):
-        fs = files()
-        for want in ("UADD_Attune/Screen.lua", "UADD_Mastercraft/Find.lua", "UADD_LayerSwap/Chat.lua"):
-            self.assertIn(want, fs)
-        self.assertNotIn("UADD/Lines.lua", fs)
-        self.assertNotIn("UADD/Widgets.lua", fs)
-        self.assertNotIn("UADD/Print.lua", fs)
-        self.assertIn("UADD_Auctionator/Chat.lua", fs)
+        fs = set(files())
+        self.assertLessEqual({"UADD_Attune/Screen.lua", "UADD_Mastercraft/Find.lua", "UADD_LayerSwap/Chat.lua",
+                              "UADD_Auctionator/Chat.lua"}, fs)
+        self.assertEqual({"UADD/Lines.lua", "UADD/Widgets.lua", "UADD/Print.lua"} & fs, set())
 
 
 if __name__ == "__main__":
-    for p, n, w in hits() + safe_hits():
+    for p, n, w in scan(hits_in_text, plain_hits_in_text, safe_hits_in_text, show_hits_in_text):
         print(f"{p}:{n}: {w}")

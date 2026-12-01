@@ -3,10 +3,12 @@
 -- ours still shows (lesson 23). Its text table, its saved data and the game's globals are never written.
 --   * Its windows: Leatrix Plus gives its main panel, each option panel, its recent chat window and its flight
 --     report a random name ("F" and 16 letters or digits) and puts that name into the game's UISpecialFrames (the
---     Escape list). So the roots are the frames named there in that shape, and its fixed LeaPlusGlobal* frames (the
---     help panel, the mute panel, the minimap button bar, its small buttons). A frame it makes later in that shape
---     or with that prefix starts a look again on the next frame (U.OnNewFrame), so panels made at login or on
---     first open are covered (lesson 2).
+--     Escape list). Leatrix Maps and Leatrix Sounds do the same in the same shape (lesson 66), so a frame named there
+--     in that shape is a root only when it is Leatrix Plus's: seen made by its files (U.OnNewFrame and the stack,
+--     from this file's load on, so its panels made at login count), or its main panel, made when its file loads,
+--     before ours (its title is the addon's name). Also its fixed LeaPlusGlobal* frames (the help panel, the mute
+--     panel, the minimap button bar, its small buttons). A frame it makes later in that shape starts a look again on
+--     the next frame, so panels made at login or on first open are covered (lesson 2).
 --   * Hidden ones (lesson 48): it builds about a hundred option panels and keeps them hidden, and the main panel
 --     keeps its ten pages hidden. A hidden frame is left out of the walk and gets an OnShow hook (U.HookScript,
 --     lesson 49); its show walks only that frame, on the next frame, never in combat (lesson 36).
@@ -36,6 +38,21 @@ local SKIP_PREFIX = { "LeaPlusGlobalInfoCard", "LeaPlusGlobalFlare", "LeaPlusGlo
 -- Its random frame name: 17 bytes, "F" and letters or digits only (its CreateRandomName).
 local function Random(name)
     return type(name) == "string" and #name == 17 and byte(name, 1) == 70 and not find(name, "[^%w]")
+end
+
+local TITLE, FROM = "Leatrix Plus", "AddOns[/\\]Leatrix_Plus[/\\]"
+local made = {}                  -- names of its random frames seen made by its files (the stack at CreateFrame)
+
+-- Its main panel (made before ours): a title text that is the addon's name.
+local function Main(f)
+    local t = rawget(f, "mt")
+    if type(t) ~= "table" or U.WalkFrames.Kind(t) ~= "FontString" then return false end
+    return U.Plain(t:GetText()) == TITLE
+end
+local function Its(f, name)
+    if made[name] then return true end
+    local ok, yes = pcall(Main, f)
+    return ok and yes == true
 end
 
 local isRoot = {}                -- frames given to the walker as roots (shown when met); never left out
@@ -113,7 +130,10 @@ local function Roots()
     if type(sf) == "table" then
         for i = 1, #sf do
             local name = sf[i]
-            if Random(name) then Take(list, rawget(_G, name), name) end
+            if Random(name) then
+                local f = rawget(_G, name)
+                if type(f) == "table" and Its(f, name) then Take(list, f, name) end
+            end
         end
     end
     return list
@@ -197,17 +217,28 @@ local W = U.Walk({
 })
 S.W = W
 
--- A frame made in its random-name shape: look for roots again on the next frame (by then it is in UISpecialFrames).
--- The cheapest test first (lesson 12): the name's length and first byte.
-local frameHook = false
-local function OnNewFrame(_, name)
-    if type(name) ~= "string" or #name ~= 17 or byte(name, 1) ~= 70 or not ns.On() then return end
-    if Random(name) then W.Later() end
+-- A frame made in its random-name shape: by its files, it is one of its windows (noted by name, also while off, so an
+-- "on" later knows it); look for roots again on the next frame (by then it is in UISpecialFrames). The cheapest test
+-- first (lesson 12): the name's length and first byte, then the stack, only for that shape. Hooked when this file
+-- loads (after Leatrix Plus's, before its login work makes its panels); an error is reported and counted (5: off).
+local function Seen(name)
+    if not Random(name) then return end
+    if not made[name] and U.CalledFrom(FROM) then made[name] = true end
+    if made[name] and ns.On and ns.On() then W.Later() end
 end
+local function OnNewFrame(_, name)
+    if type(name) ~= "string" or #name ~= 17 or byte(name, 1) ~= 70 then return end
+    local ok, err = pcall(Seen, name)
+    if not ok then
+        pcall(U.ReportError, tostring(err))
+        if U.Fault then pcall(U.Fault, "lp", tostring(err)) end
+    end
+end
+local frameHook = U.OnNewFrame(OnNewFrame)
 
 function S.Install()
     if not ns.On() then return end
-    if not frameHook then frameHook = U.OnNewFrame(ns.Guard(OnNewFrame)) end
+    if not frameHook then frameHook = U.OnNewFrame(OnNewFrame) end
     W.Install()
 end
 -- On: walk again (and the kept pages open now); off or held: the English back where ours shows.
@@ -223,4 +254,4 @@ end
 function S.Later() W.Later() end
 function S.Count() return W.Count() end
 function S.Shown() return W.Shown() end
-S.Random, S.PlayerLabel = Random, PlayerLabel   -- for the checks
+S.Random, S.PlayerLabel, S.Its = Random, PlayerLabel, Its   -- for the checks

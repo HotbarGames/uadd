@@ -100,13 +100,21 @@ local function CreatePanel(key)
     return f
 end
 
+-- the main panel, made when this file loads (before UADD's module, as the addon does): a random name, a title text
+-- that is the addon's name (`mt`)
+S.early = CreateFrame("Frame", RandomName(), UIParent)
+table.insert(UISpecialFrames, S.early:GetName())
+S.early:Hide()
+
 function S.Build()
     if S.main then return end
-    -- the main panel: a random name, pages are nameless children, page 1 stays hidden until its menu button is used
-    local f = CreateFrame("Frame", RandomName(), UIParent)
+    -- the main panel: pages are nameless children, page 1 stays hidden until its menu button is used
+    local f = S.early
     f:SetSize(570, 370)
     f:SetPoint("CENTER")
-    table.insert(UISpecialFrames, f:GetName())
+    f.mt = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    f.mt:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -16)
+    f.mt:SetText("Leatrix Plus")
     S.main = f
     S.title = MakeTx(f, T.title, 146, -16)
     S.button = CreateButton(f, T.button, T.tip, 16, -60).f

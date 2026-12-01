@@ -1,0 +1,20 @@
+## Interface: 16001, 16000
+## Title: UADD - Leatrix Maps
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Leatrix Maps українською. Частина UADD.
+## Author: HotbarGames
+## Version: 1.4.0
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, Leatrix_Maps
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+data/text02.lua
+Words.lua
+Screen.lua
+PinText.lua
+Pins.lua
+Chat.lua
+Module.lua

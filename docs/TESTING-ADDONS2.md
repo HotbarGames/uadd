@@ -52,3 +52,19 @@ client. Only what the real client can show is here; the harness covers the rest.
 Only in the real client: the font of each window and the message at the screen's middle; box widths (measured
 only as a guess); whether its language setting is read in time (a language other than Automatic or English keeps
 the module off).
+
+### Leatrix Maps
+
+166. Log in. `/uadd` lists "Leatrix Maps". Type `/ltm`: its options panel is Ukrainian, with letters, not boxes;
+     checkbox labels and buttons fit. Click the cog next to two or three options: each small settings window
+     (map opacity, icons, discovery) is Ukrainian and fits; the window size switch reads «Розгорнута» / «У вікні».
+167. Open the world map with its icons on. Point at a dungeon, a boat, a zeppelin, a tram and a portal pin: the
+     first word («Корабель:», «Цепелін:», «Трамвай:», «Портал:») and the place are Ukrainian, or the whole line
+     stays English, never a mix. Point at a flight point and a spirit healer too.
+168. With its discovery option on, point at an area you have not explored: its label is whole Ukrainian or whole
+     English. A button that writes to the chat (reset): Ukrainian.
+169. Hold Shift: English; let go: Ukrainian. `/uadd lm off`: English; `/uadd lm on`: Ukrainian. Leatrix Plus
+     (`/ltp`) still looks as in 162-165: its panels are not touched by the Leatrix Maps module.
+
+Only in the real client: the font of each window and pin tooltip; box widths (measured only as a guess); whether
+its language setting is read in time. The zone and level menus and the map title stay English in this version.

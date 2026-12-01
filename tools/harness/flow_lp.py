@@ -12,7 +12,8 @@ written down)  10 its own language is another one (saved data): the module is of
 when shown, the settings canvas  12 its language Automatic (1): on  13 its durability line (two real words
 read from the addon at run time): ours for 1-3 digits, a broken shape whole English  14 a panel made later copies
 our Ukrainian reload note into a new label: shown in a Cyrillic font, no boxes; held and off English  15 a typed
-minimap list name equal to a text of ours stays as typed (13-15 each in a game of its own). No half-translation run: its
+minimap list name equal to a text of ours stays as typed  16 a sibling addon's window in its name shape (made by that
+addon's file, in UISpecialFrames) stays English (13-16 each in a game of its own). No half-translation run: its
 templates hold only free names and numbers (NO_SLOTS in halves_cover.py).
 Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -50,13 +51,15 @@ end
 # name: (file, old text, new text, the step that must fail)
 MUTANTS = {
     "font": ("Screen.lua", "    font = true,", "    font = false,", 1),
-    "random": ("Screen.lua", "if Random(name) then Take(list, rawget(_G, name), name) end",
-               "Take(list, rawget(_G, name), name)", 1),
+    "owner": ("Screen.lua", 'if type(f) == "table" and Its(f, name) then Take(list, f, name) end',
+              "Take(list, f, name)", 16),
+    "title": ("Screen.lua", "local ok, yes = pcall(Main, f)", "local ok, yes = true, false", 1),
+    "stack": ("Screen.lua", "if not made[name] and U.CalledFrom(FROM) then made[name] = true end", "", 4),
     "skipcard": ("Screen.lua", 'local SKIP_PREFIX = { "LeaPlusGlobalInfoCard", "LeaPlusGlobalFlare", "LeaPlusGlobalKey" }',
                  "local SKIP_PREFIX = {}", 1),
     "star": ("Words.lua", "if byte(s, -1) == 42 then", "if false then", 1),
     "remove": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 3),
-    "late": ("Screen.lua", "if Random(name) then W.Later() end", "if false then W.Later() end", 4),
+    "late": ("Screen.lua", "if made[name] and ns.On and ns.On() then W.Later() end", "", 4),
     "chat": ("Chat.lua", "    U.SafeCall(chat.Install)\n", "", 5),
     "chatfrom": ("Chat.lua", "U.ChatLines({ from = FROM,", "U.ChatLines({", 5),
     "white": ("Words.lua", 'if not find(value, "%a") or (', "if true or (", 5),
@@ -175,7 +178,7 @@ def steps(check):
         except Exception as e:  # noqa: BLE001
             check(f"{n} the step ran", False, str(e)[:300])
         del c
-    for n in (13, 14, 15):
+    for n in (13, 14, 15, 16):
         c, M, _ = game()
         try:
             for name, ok, detail in results(M, n):

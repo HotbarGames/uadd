@@ -1,4 +1,4 @@
--- Steps 13-15 of flow_lp.py. 13: the durability line Leatrix Plus prints after a death. Its two words are real keys of
+-- Steps 13-16 of flow_lp.py. 13: the durability line Leatrix Plus prints after a death. Its two words are real keys of
 -- ours (flow_lp.py reads their English from the installed addon at run time and gives it to M.dur(a, b); none is
 -- written here). 14: a panel made later copies our Ukrainian reload note into a new label (boxes). 15: a minimap list
 -- row with a typed name. Loaded after flow_lp.lua; the stand-in is a Leatrix Plus file for the module.
@@ -52,6 +52,40 @@ R[15] = function()
     M.wait(0.5)
     Res(out, "the main title is ours (the walk ran)", S.title:GetText() == M.UK.title, S.title:GetText())
     Res(out, "a typed name equal to a text of ours stays as typed", fs:GetText() == S.T.title, fs:GetText())
+    return out
+end
+
+-- 16 lesson 66: a window of a sibling addon (Leatrix Maps, Leatrix Sounds) in its random-name shape, made by that
+-- addon's file and put in UISpecialFrames, with a text equal to one of ours: left alone; its own later panel is ours
+local SIBLING = [[
+local name, text = ...
+local f = CreateFrame("Frame", name, UIParent)
+f:SetSize(260, 120)
+f:SetPoint("TOP")
+table.insert(UISpecialFrames, name)
+f.mt = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+f.mt:SetText("Leatrix Maps")
+f.h = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+f.h:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -8)
+f.h:SetText(text)
+f:Show()
+return f
+]]
+R[16] = function()
+    local out = {}
+    M.inject()
+    local S = Leatrix_PlusStandIn
+    local name = S.RandomName()
+    local make = assert(loadstring(SIBLING, "@AddOns/Leatrix_Maps/Board.lua"))
+    local f = make(name, S.T.title)
+    local mine = S.Late()
+    H.ns.UADD_LeatrixPlus.Screen.Later()
+    M.wait(0.5)
+    Res(out, "the main title is ours (the walk ran)", S.title:GetText() == M.UK.title, S.title:GetText())
+    Res(out, "its panel made later is ours", mine:GetText() == M.UK.late, mine:GetText())
+    Res(out, "a sibling addon's window in its name shape stays English", f.h:GetText() == S.T.title and not CyrFont(f.h),
+        tostring(f.h:GetText()) .. " / " .. tostring(f.h:GetFont()))
+    Res(out, "the sibling is not taken as its window", H.ns.UADD_LeatrixPlus.Screen.Its(f, name) == false, "")
     return out
 end
 

@@ -199,6 +199,7 @@ MODULES = {
     "UADD_OneForAll": ("OneForAll", lambda p: __import__("drift_ofa").extract(p), None, ()),   # GPL-3.0-or-later; our data is keyed by hashes, no tracked English
     "UADD_GearQuestForever": ("GearQuestForever", lambda p: __import__("drift_gq").extract(p), None, ()),   # no licence: all rights reserved; our data holds hashes only
     "UADD_LeatrixPlus": ("Leatrix_Plus", lambda p: __import__("drift_lp").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
+    "UADD_LeatrixMaps": ("Leatrix_Maps", lambda p: __import__("drift_lm").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }
 
