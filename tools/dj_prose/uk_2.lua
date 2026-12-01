@@ -51,7 +51,7 @@ return {
   ["d303a745"] = "Це ланцюжок завдань із кроком у підземеллі «{zone:Razorfen Kraul}»",
   ["fa5abda0"] = "Класове завдання шамана з 30-го рівня; відкривається попереднім завданням шамана (завдання з предметом «{item:Air Totem}»). У цьому підземеллі: «{quest:Elemental Aid}». Убийте боса «{npc:Charlga Razorflank}» і заберіть предмет «{item:Tattered Note}»; його отримує кожен шаман із цим завданням. Далі: 20 викривлених тотемів із чотирьох локацій і елітний ритуал у локації «{zone:Thousand Needles}». Хто з НІП Орди видає завдання після підземелля, ще не підтверджено («{npc:Prate Cloudseer}» або «{npc:Rau Cliffrunner}»): дивіться журнал завдань.",
   ["dd1d6df1"] = "Зачекайте, поки «{npc:Furen Longbeard}» закінчить вашу броню.",
-  ["f23278cc"] = "Класове завдання воїна з 20-го рівня. У цьому підземеллі: для завдання «{quest:Fire Hardened Mail}» потрібен предмет «{item:Vial of Phlogiston}» від «{npc:Roogug}», першого боса. Після завдання «{quest:Fire Hardened Mail}» НІП «{npc:Grimand Elmore}» («{zone:Stormwind}»), «{npc:Klockmort Spannerspan}» («{zone:Ironforge}») і ще один НІП («{zone:Darnassus}») виготовляють ще по одній частині:",
+  ["f23278cc"] = "Класове завдання воїна з 20-го рівня. У цьому підземеллі: для завдання «{quest:Fire Hardened Mail}» потрібен предмет «{item:Vial of Phlogiston}» від «{npc:Roogug}», першого боса. Після завдання «{quest:Fire Hardened Mail}» НІП «{npc:Grimand Elmore}» («{zone:Stormwind}»), «{npc:Klockmort Spannerspan}» («{zone:Ironforge}») і «{npc:Mathiel}» («{zone:Darnassus}») виготовляють ще по одній частині:",
   ["b58a5bc5"] = "Зачекайте, поки «{npc:Thun'grim Firegaze}» закінчить вашу броню.",
   ["06f50add"] = "Класове завдання воїна з 20-го рівня. У цьому підземеллі: для завдання «{quest:Brutal Armor}» потрібен предмет «{item:Vial of Phlogiston}» від «{npc:Roogug}», першого боса. Після завдання «{quest:Brutal Armor}» ще один НІП, «{npc:Orm Stonehoof}» («{zone:Thunder Bluff}») і «{npc:Velora Nitely}» виготовляють ще по одній частині:",
   ["11b3361f"] = "Прочитайте предмет «{item:Henrig Lonebrow's Journal}» і віднесіть його до НІП «{npc:Falfindel Waywarder}» у місцевості «{zone:Thalanaar}».",
@@ -176,4 +176,8 @@ return {
   ["5657e515"] = "Здобудьте предмет «{item:Grimy Key}» для НІП «{npc:Magus Wordeen Voidglare}» у місцевості «{zone:Tarren Mill}».",
   ["2193b95c"] = "Це завдання можна взяти разом із завданням «{quest:Prison Break In}».",
   ["86f04fd9"] = "Це завдання виконують у бібліотеці, в зоні порталів Альянсу в місті «{zone:Dalaran}» з доповнення «Гнів Короля-Ліча».",
+  ["7f612bf2"] = "Відкриває телепорт до підземелля «{zone:Gnomeregan}».",
+  ["87eeed04"] = "Поговоріть з НІП «{npc:Tinkmaster Overspark}» у місті «{zone:Ironforge}».",
+  ["9fe535c4"] = "Поговоріть з НІП «{npc:Klockmort Spannerspan}» у місті «{zone:Ironforge}».",
+  ["8f332ac2"] = "Поговоріть з НІП «{npc:Master Mechanic Castpipe}» у місті «{zone:Ironforge}».",
 }

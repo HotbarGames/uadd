@@ -32,6 +32,8 @@ STAY = {
 STAY_PREFIX = ()
 # Slot letters by Code key (or by English), one letter per slot, %d too. A %s missing here is "?" in review.
 SORTS = {
+    "Code.1b81fd25": "f", "Code.76a1a50f": "n", "Code.3f909f1d": "n", "Code.288a1b13": "n",
+    "Code.c6e1d0dc": "n",
     "Code.00ee5646": "vvv", "Code.00f5c353": "n", "Code.015a3685": "n", "Code.01da3541": "f",
     "Code.05494310": "v", "Code.05b15d03": "vf", "Code.06ac75a1": "n", "Code.0a51fcad": "v",
     "Code.0adc2da1": "v", "Code.0b064a70": "n", "Code.0c2189e5": "n", "Code.0c54d8fb": "ntv",

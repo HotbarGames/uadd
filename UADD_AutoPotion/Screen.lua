@@ -1,6 +1,6 @@
 -- Finds Auto Potion's FontStrings and buttons and hands them to Texts.lua (hook once, then our words).
--- The roots are its six settings pages (NAMED), canvases in the game's Settings window: the Info page
--- and the Heal, Mana Potion, Food, Drink and Bandage pages. Auto Potion builds them at its own
+-- The roots are its seven settings pages (NAMED), canvases in the game's Settings window: the Info page
+-- and the Heal, Mana Potion, Food, Drink, Food and Drink (4.2.0) and Bandage pages. Auto Potion builds them at its own
 -- ADDON_LOADED (the Heal page's class spell rows at PLAYER_LOGIN), so they are all there by the time
 -- a page is opened. A look at a page:
 --   * when it shows (OnShow of each root): every FontString inside is hooked, and the shown ones get our
@@ -21,7 +21,7 @@ if type(UADD) == "table" then UADD.AutoPotionScreen = S end   -- for the checks 
 
 local TARGET = "AutoPotion"
 local NAMED = { TARGET, TARGET .. "Heal", TARGET .. "ManaPotion", TARGET .. "Food", TARGET .. "Drink",
-    TARGET .. "Bandage" }
+    TARGET .. "FoodDrink", TARGET .. "Bandage" }
 local BUTTON_PAD, BUTTON_MIN = 20, 120   -- Auto Potion's own numbers for its Reset button
 local ICON_REACH = 6 * 2 + 28            -- gap, icon, gap: before the label of an icon check box
 
@@ -45,7 +45,7 @@ local function Collect()
     end
 end
 
--- The set of the six pages (Tooltip.lua: is a tooltip's owner inside one of them?).
+-- The set of the seven pages (Tooltip.lua: is a tooltip's owner inside one of them?).
 function S.RootSet()
     if next(rootSet) == nil then Collect() end
     return rootSet

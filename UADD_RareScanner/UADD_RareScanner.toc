@@ -23,4 +23,5 @@ Module.lua
 Options.lua
 Fonts.lua
 Names.lua
+Explorer.lua
 Wanted.lua

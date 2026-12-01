@@ -48,7 +48,7 @@ function H.applyTemplate(w, template)
         w.SetFixedWidth = function(self, v) self:SetWidth(v) end
         w.Layout, w.MarkDirty = function() end, function() end
     end
-    if template == "WowScrollBox" then w.FullUpdate = function() end end
+    if template == "WowScrollBox" then w.FullUpdate, w.ScrollToBegin = function() end, function() end end
     if template == "MinimalScrollBar" then w:SetWidth(8) end
     if template == "WowStyle1DropdownTemplate" then H.menuDropdown(w) end
     -- A slider's label and end labels (parentKey Text, Low, High), as Questie 12.8's sliders use them.
@@ -56,6 +56,12 @@ function H.applyTemplate(w, template)
         w.Text = w:CreateFontString(name and name .. "Text", "ARTWORK", "GameFontHighlight")
         w.Low = w:CreateFontString(name and name .. "Low", "ARTWORK", "GameFontHighlightSmall")
         w.High = w:CreateFontString(name and name .. "High", "ARTWORK", "GameFontHighlightSmall")
+    end
+    -- A search box's grey placeholder and clear button (parentKey Instructions, clearButton), as the search box
+    -- in Questie 12.16's options window header uses them.
+    if template == "SearchBoxTemplate" then
+        w.Instructions = w:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+        w.clearButton = CreateFrame("Button", nil, w)
     end
     if template == "UIDropDownMenuTemplate" and name then
         for _, part in ipairs({ "Left", "Middle", "Right", "Icon" }) do w:CreateTexture(name .. part) end

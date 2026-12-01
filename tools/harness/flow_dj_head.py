@@ -67,9 +67,13 @@ def run(s, check, facts):
     rfd, alcaz = on["rfd"], on["alcaz"]
     meta = rfd["dungeonMeta"][0] or ""
     check("head: the level line in Ukrainian", re.fullmatch(r"Рів\. \d+\S*", meta) is not None, meta)
-    check("head: the loot note in Ukrainian", rfd["stockadeItemsTBD"][:2] == (words["itemsSome"], True),
-          rfd["stockadeItemsTBD"])
-    check("head: the quests note in Ukrainian", alcaz["questsTBD"][:2] == (words["quests"], True), alcaz["questsTBD"])
+    # FDJ decides whether a note shows (2.1.9 hides both: ShowsItemsTBD and UpdateQuestsTBD), so these want
+    # our text in a Cyrillic font whether shown or not; "the notes show and hide as FDJ's own" (below, after
+    # the off pass) wants UADD never to change that choice.
+    check("head: the loot note in Ukrainian", (rfd["stockadeItemsTBD"][0], rfd["stockadeItemsTBD"][2])
+          == (words["itemsSome"], True), rfd["stockadeItemsTBD"])
+    check("head: the quests note in Ukrainian", (alcaz["questsTBD"][0], alcaz["questsTBD"][2]) == (words["quests"], True),
+          alcaz["questsTBD"])
     fonts = [k for h in on.values() for k, (t, shown, cyr) in h.items() if shown and CYR.search(t or "") and not cyr]
     check("head: in a font with Ukrainian letters", not fonts, fonts)
 
@@ -85,6 +89,8 @@ def run(s, check, facts):
     off = pages(s, D)
     meta_en = off["rfd"]["dungeonMeta"][0] or ""
     check("/uadd dj off: the level line and notes in English", all(no_cyr(h) for h in off.values()), off)
+    moved = {(p, k): (on[p][k][1], off[p][k][1]) for p in on for k in KEYS if on[p][k][1] != off[p][k][1]}
+    check("head: the notes show and hide as FDJ's own", not moved, moved)
     same = all(alcaz_held[k][:2] == off["alcaz"][k][:2] for k in KEYS)   # text and shown; fonts: flow_dj_module
     check("head: Shift held is the exact English", same,
           f"{alcaz_held} vs off {off['alcaz']}")

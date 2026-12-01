@@ -66,10 +66,66 @@ ex.RareInfo = { Mounts = { Texture = { tooltip = AL["EXPLORER_MOUNTS"] } } }
 ex.Filters = { RestartScanningButton = ex:CreateFontString(nil, "OVERLAY", "GameFontNormal") }
 ex.Control = { ApplyFiltersButton = {} }
 ex.ScanRequired = { ScanRequiredText = ex:CreateFontString(nil, "OVERLAY", "GameFontNormal") }
+
+-- Its lists (flow_rarescanner_explorer.py; names made up there). A row: a button with a Name and its entry
+-- (GetElementData, set before the row's initializer runs). The NPC row: "[done icon ][level - ]name"; the loot row:
+-- the name in its quality's colour; the detail title: the name alone. The search box's hint is the game's SEARCH.
+SEARCH = rawget(_G, "SEARCH") or "Search"            -- a game global; the harness has none
+ex.RareInfo.Name = ex:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+local lists = {}
+for key, kind in pairs({ RareNPCList = "npc", RareLoot = "loot" }) do
+    lists[kind] = CreateFrame("Frame", nil, ex)
+    lists[kind].rows = {}
+    ex[key] = lists[kind]
+end
+local DONE = "|TInterface/RaidFrame/ReadyCheck-Ready:16|t "
+function lists.npc:OnElementInitialize(element, data)
+    local head = data.dead and DONE or ""
+    if data.level then head = head .. data.level .. " - " end
+    element.Name:SetText(head .. data.name)
+end
+function lists.npc:OnElementSelectionChanged(data, selected)
+    if selected then ex.RareInfo.Name:SetText(data.name) end
+end
+function lists.loot:OnElementInitialize(element, data)
+    element.Name:SetText("|cffa335ee" .. data.name .. "|r")
+end
+local plain = { npc = lists.npc.OnElementInitialize, loot = lists.loot.OnElementInitialize }   -- before any hook
+lists.loot.SearchBox = CreateFrame("EditBox", nil, lists.loot, "SearchBoxTemplate")
+lists.loot.SearchBox:SetAutoFocus(false)
+lists.loot.SearchBox.Instructions:SetText(SEARCH)
+local inits, picked = {}, nil                         -- taken into closures on the first open (GenerateClosure)
+local function RowOf(kind, i)
+    local rows = lists[kind].rows
+    if not rows[i] then
+        local b = CreateFrame("Button", nil, lists[kind])
+        b.Name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        function b:GetElementData() return self.data end
+        rows[i] = b
+    end
+    return rows[i]
+end
+-- Row i of list kind ("npc", "loot") shows entry data; raw: through the method as it was at load (a hook missed it).
+function S.Row(kind, i, data, raw)
+    local b = RowOf(kind, i)
+    b.data = data
+    if raw then plain[kind](lists[kind], b, data) else inits[kind](b, data) end
+    return b.Name
+end
+function S.Select(data) picked(data, true) return ex.RareInfo.Name end
+function S.Hint() return lists.loot.SearchBox.Instructions end
+function S.Box() return lists.loot.SearchBox end
+
 local initialized
 function S.OpenExplorer()
     if not initialized then
         initialized = true
+        for kind, l in pairs(lists) do
+            local f = l.OnElementInitialize
+            inits[kind] = function(...) return f(l, ...) end
+        end
+        local sel = lists.npc.OnElementSelectionChanged
+        picked = function(...) return sel(lists.npc, ...) end
         ex.Filters.RestartScanningButton:SetText(AL["EXPLORER_RESCANN"])
         ex.Control.ApplyFiltersButton.tooltip = string.format(AL["EXPLORER_FILTERING_DESC"], AL["EXPLORER_FILTERS"],
             AL["EXPLORER_FILTER_COLLECTIONS"])

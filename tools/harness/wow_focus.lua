@@ -40,11 +40,19 @@ function Widget:Hide()
     if H.focus and not H.focus:IsVisible() then H.focus = nil end
 end
 
+-- Templates whose XML says autoFocus="false" (the client's SearchBoxTemplate: Questie 12.16's options search).
+local NO_AUTO_FOCUS = { SearchBoxTemplate = true }
+
 local create = CreateFrame
 function CreateFrame(...)
     local f = create(...)
     if f.__type == "EditBox" then
-        f.__autoFocus = true
+        local template = select(4, ...)
+        local off = false
+        if type(template) == "string" then
+            for t in template:gmatch("[^,%s]+") do off = off or NO_AUTO_FOCUS[t] == true end
+        end
+        f.__autoFocus = not off
         pending[#pending + 1] = f
     end
     return f

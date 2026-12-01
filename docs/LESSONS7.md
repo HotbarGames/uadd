@@ -30,3 +30,135 @@ an input that changes by itself.
 **How to check.** `python3 -m unittest tools.test_addons_path`: no `tools/` file but the helper holds the
 path; the order env > pin > live; the pin is found from a worktree and from the hook's temp copy; a newer game
 addon is a note.
+
+## 59. A row hook put in after the list took its method never ran
+
+**What went wrong.** RareScanner's Explorer (the owner's shot, 2026-11-30) showed its NPC and loot names and its
+search hint in English. Its lists fill rows through a ScrollBox: on the window's first show, each list gives the
+scroll view its row method wrapped in a closure (GenerateClosure). A hook put on that method after that is never
+called, because the closure holds the old function. The hint is a SearchBoxTemplate's `Instructions`, and the
+module's font walk skips edit boxes.
+
+**Rule.**
+- A row method that a ScrollBox gets through SetElementInitializer (or any closure) is hooked before it is taken:
+  at load or login, only while ns.On() (lesson 37). A hook put in too late does nothing and says nothing.
+- A row the hook missed is read by its data: the row's GetElementData() (the font string's parent, when its
+  `Name` is that font string), not by guessing from the text.
+- The swap runs under pcall + U.ReportError + U.Fault, then reads back (lessons 19, 26); a route's "wait" is not
+  kept and is asked again (lesson 34). A search box: only its hint, never typed text (lesson 44); never write the
+  global SEARCH (lesson 1).
+
+**How to check.** `python3 tools/harness/flow_rarescanner.py --prove`, step "rs: 11 explorer"
+(`tools/harness/flow_rarescanner_explorer.py`; the stand-in takes the row methods at first open, as
+GenerateClosure does). Mutants rows, missed, guard, retry, hint, item, back each fail their step.
+
+## 60. A flow kept the addon's old behaviour after its update
+
+**What went wrong.** In the 1.4.1 update (2026-12-01) flows failed because the addon changed, not UADD: OneForAll
+6.5.0 drew its gear tooltip in a new shape (the old lines' keys were gone), Questie 12.16's search no longer built its
+tabs again, Dungeon Journal 2.1.9 hid two of its own notes on purpose. New flow lines written from memory of the old
+shape, or a check that wants a label shown, test an addon that no longer exists, or blame UADD for the addon's choice.
+
+**Rule.**
+- After an addon update, read a failing flow against the pinned code first (lesson 58). New lines come from the
+  pin's code (its file and line in a comment), never from memory. Better: build them from the pin's literals at run
+  time, by hash, keeping no English (Road to Sixty's step 14, `flow_rts_mod.py` `pieces`).
+- Rewrite a check to what the new version does, keeping what it proved (Questie: search on, the shown tab's
+  Ukrainian still in our font).
+- What the addon decides (a label shown or hidden) is compared with UADD off, never with a fixed value: UADD never
+  changes it.
+
+**How to check.** Dungeon Journal: "head: the notes show and hide as FDJ's own" (`tools/harness/flow_dj_head.py`,
+shown state on vs off). OneForAll: step 13's 6.5.0 gear lines, mutants gear, geargate, geartyped, gearsense, gearnote
+(`python3 tools/harness/flow_ofa.py --prove`). Road to Sixty: step 14 "the pieces ... are the addon's"
+(`pieces_real`). No check yet that OneForAll's hand-written flow lines match the pin.
+
+## More cases of older lessons
+
+**Lesson 42 again, extractors after the 1.4.1 update (2026-12-01).** Three ways new texts went unread:
+- ForeverXP Bar 0.9.72 wraps its texts in its own call `FXPB_Tr(...)`, so the scanner saw a call, not a literal.
+  Rule: an addon's own translate call is read as the literal it wraps, glued to its `..` neighbours and sent where
+  the call's result goes (`TR_CALLS` in `tools/fxpb_scan.py`). After an update, grep for a new wrapper around its
+  literals. Check: `python3 -m unittest tools.test_fxpb_strings` (`test_scanner_and_rules`: a wrapped label, glued
+  pieces, a format, a compare).
+- New code files: drift prints "== new file", but each extractor reads only its own list (FILES, V1, INCLUDE,
+  LOCAL_SOURCES). DeleteCheapestItem's SoulShards.lua, four new Road to Sixty files and Mastercraft's
+  GuideLocale/GatherLocale (texts held in locals and used as keys) were read by none. Rule: each new file drift
+  names goes into its extractor's list, or a note says why it shows nothing (data, debug). Check: none yet.
+- Dungeon Journal 2.1.9 added `KEY = { enUS = ... }` tables inside the table it copies into its locales; our reader
+  missed 4 such keys. A file's own `local X = { enUS = ... }` (a word it picks by language itself) is no locale key.
+  Check: `python3 -m unittest tools.test_dj_strings` (`side_english`; `test_every_key_is_fdj_key`,
+  `test_every_fdj_key_translated`).
+
+**Lesson 12 again, a number line behind the tooltip gate (OneForAll 6.5.0, 2026-12-01).** Its talent tooltip's
+"Rank 0/5" stayed English though our data had "Rank %d/%d". The cheap gate on tooltip lines (W.Maybe) let a line
+through only by a whole-line key or a known head; the numbers are in the hash, so a %d template never passed. Rule:
+the gate also lets through a short line (at most 40 bytes, with digits, no | or %) whose %d form is our key: one
+hash, still cheap (W.Headed, `UADD_OneForAll/Routed.lua`). Check: `python3 tools/harness/flow_ofa.py --prove`,
+step 13 ("Rank 0/5" in its ours list), mutant numhead.
+
+**Lesson 2 again, the harness after Questie 12.16 (2026-12-01).** The main flow died with a TypeError: Questie's new
+code called a frame method (SetPropagateMouseMotion) and a global (RegisterStateDriver) the harness lacked, so its
+init threw and no names were collected. The stand-in gave every edit box auto-focus, so 12.16's search box
+(SearchBoxTemplate: no auto-focus in the client) took the keyboard and the show-original key did nothing. And 12.16
+renamed the canvas field our build wait looked for (UpdateScrollLayout to UpdateLayout), so `HeaderFont.lua` took a
+shown tab as still building and looked at it every 0.1 s. Rule: after an addon update, grep its new code for game
+API the harness lacks and add stand-ins; a stand-in copies its template's XML flags (`NO_AUTO_FOCUS` in
+`tools/harness/wow_focus.lua`). A field the module waits on accepts the old and the new name, and a check counts the
+looks. Check: the main flow (run.py); `tools/harness/flow_controls.py` controlLooks (a built tab is not looked at
+every 0.1 s), mutants updatelayout and searchhint. No check finds missing stand-in API before a flow dies on it.
+
+**Lesson 38 again, in Forever Quest Pins 1.3.0 (2026-12-01).** Its own world map filter button and list are gone;
+the pin filters are now checkbox rows in the game's world map tracking menu (Menu.ModifyMenu), with labels copied
+from L at load, so English. Our hook on the old button was dead code. Rule: our ModifyMenu on the same menu runs
+after its own and adds an initializer to each of its rows: U.CyrOnLocked, read back, then the Ukrainian; no
+Cyrillic font: English; held and off: English only where ours shows; an error: U.Fault and English. Check:
+`python3 tools/harness/flow_fqp.py` step "menu" (`menu_compositor.lua`: lent rows throw on SetFont); mutants menu,
+menufont. scan_addon.py missed the move: the addon calls `pcall(Menu.ModifyMenu, ...)`, and the scanner read only
+a direct call. It reads that form now. Check: `tools/test_scan_addon.py` test_menu (MENU_WOBBLE_GUARDED), test_5.
+
+**Lesson 34 again, Forever Quest Pins' Quest Finder (2026-12-01).** Its new window glues quest titles and zone names
+into rows and tooltips. Rule: a title through UADD.UALL.Quest by the row's quest id, a zone through the Zone route;
+one unknown name, a mixed Cyrillic and Latin answer, or a "wait": the whole line English; a wait is asked again
+(every 3 s, at most 10), never kept. Words the addon compares ("In log") stay out of L (lesson 14): `Finder.lua`
+draws them itself. Check: `python3 tools/harness/flow_fqp.py`, steps 8-10 (`flow_fqp_finder.py`); mutants fwait
+("finder wait"), funknown, fcyrfix, fglue, fcount, frestore.
+
+**Lesson 49 again, LayerSwap's minimap tooltip (2026-12-01).** LibDBIcon fills its own tooltip (not GameTooltip)
+through the data object's OnTooltipShow. Rule: wrap that function on the object (made late, as LayerSwap does), never
+hook the library's frame; another addon's wrapper on top stays; off gives LayerSwap's own function back by identity,
+only while ours is on top; a watch keeps the lines while the button owns the tooltip. Check:
+`python3 tools/harness/flow_lsw.py --prove`, steps "minimap 1" and "minimap 2" (`tools/harness/flow_lsw_mini.py`);
+mutants mini wrap, mini unwrap, mini watch, mini back.
+
+**Lesson 7 again, Road to Sixty's History lines (2026-12-01).** Some of its lines are only glue and slots: a flight
+detail (two zones and a duration) and two short move pieces (a word before a zone, a word between two zones). A
+template with no letters of ours cannot be a data row: the build refuses it, and as a free slot it would swallow
+English. Rule: the module's code builds such a line (`UADD_RoadToSixty/Journal.lua`: «Зона: <zone>», «<from> - <to>»,
+durations in our units), each name through its route; one unknown or a wait: the whole line English. Check:
+`python3 tools/harness/flow_rts.py`, step 14 (lines built from the pin's literals; its move and flight cases; "the
+pieces ... hash to Journal.lua's keys"); mutants jtitle, jdetail, jchar, jmap, jplayed, jdur, jwait. No mutant cuts
+the move or flight builder itself.
+
+**Lesson 9 again, names in Dungeon Journal's prose (2026-12-01).** Two quest texts named an enemy group with a word
+we wrote, and spoke of "the one who gave you the quest" where the giver is known. Rule: a name in prose goes in only
+as a placeholder that UALL Forever has (`{npc:...}`, `{zone:...}`, `{item:...}`); without one, say it without the
+name. Check: none yet.
+
+**Lesson 51 again, the chaos check and U.Glue (2026-12-01).** Chaos fed Forever Quest Pins' Finder a line with a
+dot; U.Glue swapped the dot for our font, and chaos read the swapped text as UADD's change: a "mixed scripts" half
+line the game never shows. Rule: a harness reader that judges whether UADD changed a line reads it through
+UADD.Glue.Real (`C.Text` in `tools/harness/chaos.lua`). Check: `CHAOS_ONLY=UADD_ForeverQuestPins python3
+tools/harness/chaos.py` (84 of 85 before the fix).
+
+**Lesson 17 again, UALL Forever changed its own word (2026-12-01).** Its new version names the Fishing Trainer with
+another word; the glossary test caught our old one. Rule: follow UALL Forever's new word (glossary
+`npc.trainer_fishing`) and ban the old in the same commit (lesson 4). Check: `python3 -m unittest
+tools.test_glossary_uallf` (`test_game_names_are_uallf_words`) and `tools.test_banned_words`.
+
+**Lesson 45 again, Questie 12.16 options tabs (2026-12-01).** Questie 12.16 builds a tab in a coroutine and draws
+the tab name at once, in the game's font; our look after each show came 0.1 s later, so the name showed boxes for a
+few frames. Rule: a label an addon draws the moment it makes it gets our font in that same SetText, hooked at the
+FontString's birth (`UADD_Questie/HeaderBorn.lua`, as OpenMap's Born.lua), not by a timed look. A wait for "build
+done" checks every name the addon used for that mark (`UpdateLayout` and `UpdateScrollLayout`), or it never ends.
+Check: `python3 tools/harness/run.py` (Questie "no boxes on screen: main").

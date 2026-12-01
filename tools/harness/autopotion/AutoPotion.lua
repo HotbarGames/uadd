@@ -11,9 +11,10 @@ local S = { texts = {}, spec = {}, boxes = {}, pages = {}, bindings = {}, bindEn
 AutoPotionStandIn = S
 S.PURPLE = "|cffb48ef9AutoPotion:|r "
 S.RED = "|cffff0000AutoPotion Error:|r "
-S.MACROS = { "AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoManaPotion" }
--- By hash, in S.MACROS order: the five binding names, then their category (Bindings.xml).
-local BINDINGS = { "16:49b12489", "17:c766f9d2", "14:cf0dea18", "15:54c58728", "20:802c6b66" }
+S.MACROS = { "AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoManaPotion", "AutoFoodDrink", "AutoManaGem" }
+-- By hash, in S.MACROS order: the seven binding names, then their category (Bindings.xml).
+local BINDINGS = { "16:49b12489", "17:c766f9d2", "14:cf0dea18", "15:54c58728", "20:802c6b66", "19:a21d2e90",
+    "17:df077126" }
 local CATEGORY = "11:3bb4f737"
 
 -- One text: name -> FontString, and what the flow expects of it (hash, slot values, colour around).
@@ -108,6 +109,13 @@ local function Build()
     Label("manaTitle", Page("ManaPotion"), "GameFontNormalHuge", "13:f9f7a43b")
     Label("drinkTitle", Page("Drink"), "GameFontNormalHuge", "14:dc6fab1f")
     Label("bandageTitle", Page("Bandage"), "GameFontNormalHuge", "16:ad8d3349")
+    -- Food and Drink page (4.2.0, FoodDrinkOptionsFrame.lua): its title is the macro name (stays English), its
+    -- subtitle, and the check box that makes the macro, with a tooltip.
+    local fd = Page("FoodDrink")
+    Label("fdTitle", fd, "GameFontNormalHuge", nil)
+    S.texts.fdTitle:SetText("AutoFoodDrink")
+    Label("fdSub", fd, "GameFontHighlight", "86:e34f8599")
+    CheckBox("fdMacro", fd, "30:f5805965", nil, false, "170:edc0d7ff")
 end
 
 -- Bindings.lua: the binding names, set while it loads.

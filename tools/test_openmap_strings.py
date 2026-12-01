@@ -38,7 +38,10 @@ OPENMAP = Path(os.environ.get("OPENMAP_DIR", OPENMAP_DEFAULT))
 
 TABLES = ("MAP", "LOADTIME")
 SKIP_NAMES = {"OpenMap"}      # only a name: names come from UALL
-SKIP_OTHER = set()
+# OpenMap formats these itself with English in the %s, so a Ukrainian line would be half English:
+# another addon's tip (API.lua), a Questie name (a game name, lesson 9), the game's own button label.
+SKIP_OTHER = {"Right-click: %s", "Not on the map: %s",
+              "%s was blocked. Type /reload here and it works in this battleground."}
 # The Credits page shows only inside the News window, so its words are news too.
 NEWS_PAGES = {"Credits.lua"}
 

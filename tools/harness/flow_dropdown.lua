@@ -73,66 +73,10 @@ local function FindOf(app, value)
     end
 end
 
--- Hidden FontStrings still in our font that show one of `words`: parts of released widgets that
--- AceGUI keeps in its pool for any addon (its pools are local, so they are found this way).
--- Returns how many, and their texts.
-local function Pooled(words)
-    local n, seen = 0, {}
-    for _, w in ipairs(H.widgets()) do
-        if w.GetObjectType and w:GetObjectType() == "FontString" and not w:IsVisible() and words[w:GetText() or ""]
-            and IsCyr(w) then
-            n = n + 1
-            seen[#seen + 1] = w:GetText()
-        end
-    end
-    return n, table.concat(seen, ", ")
-end
-
--- An options window of our own, served by UADD/AceFont.lua as OpenMap's is (UADD_OpenMap/Module.lua):
--- a Ukrainian header, toggle and select in one tab, a toggle in the other.
+-- An options window of our own, served by UADD/AceFont.lua: flow_dropdown_app.lua (flow.py loads it after this file).
 local function App(Check)
-    local AF, ACD, on = UADD.AceFont, LibStub("AceConfigDialog-3.0"), true
-    AF.Register("UADDTest", function() return on end)
-    local function Get() return "a" end
-    local function Set() end
-    LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("UADDTest", { type = "group", childGroups = "tab",
-        args = {
-            g1 = { type = "group", name = "Перша", order = 1, args = {
-                h = { type = "header", name = "Заголовок", order = 1 },
-                t = { type = "toggle", name = "Їжак", order = 2, get = Get, set = Set },
-                s = { type = "select", name = "Ґанок", order = 3, values = { a = "Єнот", b = "Кіт" }, get = Get, set = Set },
-            } },
-            g2 = { type = "group", name = "Друга", order = 2, args = {
-                t = { type = "toggle", name = "Інше", get = Get, set = Set },
-            } },
-        } })
-    ACD:Open("UADDTest")
-    local d = FindOf("UADDTest")
-    Check("own app: a select dropdown", d)
-    if not d then return end
-    Check("own app: the select's label and closed value in our font", IsCyr(d.label) and IsCyr(d.text),
-        Show(Font(d.label)) .. " / " .. Show(Font(d.text)))
-    Open(d)
-    local cyr, latin = Count(d)
-    Check("own app: the open select's items in our font", cyr == 2 and latin == 0, cyr .. " ours, " .. latin .. " not")
-    Close(d)
-    local n1 = AF.Count("UADDTest")
-    local first = { ["Заголовок"] = 1, ["Їжак"] = 1, ["Ґанок"] = 1, ["Єнот"] = 1, ["Кіт"] = 1 }
-    local all = { ["Перша"] = 1, ["Друга"] = 1, ["Інше"] = 1 }
-    for k in pairs(first) do all[k] = 1 end
-    ACD:SelectGroup("UADDTest", "g2")                -- drawn again on the next frame
-    H.step()
-    H.step()
-    local p, left = Pooled(first)
-    Check("own app: other tab: the first tab's widgets released in their own fonts", p == 0, p .. ": " .. left)
-    Check("own app: other tab: its toggle in our font", n1 > 0 and AF.Count("UADDTest", "CheckBox") >= 1,
-        n1 .. " before, " .. AF.Count("UADDTest", "CheckBox") .. " check boxes")
-    ACD:Close("UADDTest")                            -- AceConfigDialog closes it on the next frame
-    H.pump(5, function() return not ACD.OpenFrames["UADDTest"] end)
-    p, left = Pooled(all)
-    Check("own app: closed: nothing in our font, nothing pooled in it", AF.Count("UADDTest") == 0 and p == 0,
-        AF.Count("UADDTest") .. " counted; " .. p .. " hidden: " .. left)
-    on = false
+    F.dropdownApp(Check, { IsCyr = IsCyr, Font = Font, Show = Show, FindOf = FindOf, Open = Open, Close = Close,
+        Count = Count })
 end
 
 -- After "off" the font follows the text: Ukrainian (kept until a reload) in a Cyrillic font, never a box; English set
@@ -150,15 +94,33 @@ local function Follows(fs)
     return not IsCyr(fs), "English in " .. Show(Font(fs))
 end
 
--- The Ukrainian buttons of Questie's own window ("Моя подорож"), and how many are in our font.
+-- The tabs of Questie's own window with Ukrainian buttons: general ("Моя подорож") before 12.16; 12.16's
+-- general tab has none, its tracker tab has one (NativeOptionsTracker.lua:110-113).
+local BUTTON_TABS = { "general", "tracker" }
+
+-- The Ukrainian buttons of Questie's own window, and how many are in our font.
 local function Buttons()
     local buttons, inOurs = {}, 0
-    for _, control in ipairs(rawget(_G, "QuestieOptionsTab_Popup_general").controls) do
-        local fs = control.widget and control.widget.GetFontString and control.widget:GetFontString()
-        if fs and HasCyr({ text = fs }) then buttons[#buttons + 1] = fs end
+    for _, key in ipairs(BUTTON_TABS) do
+        local canvas = rawget(_G, "QuestieOptionsTab_Popup_" .. key)
+        for _, control in ipairs(canvas and canvas.controls or {}) do
+            local fs = control.widget and control.widget.GetFontString and control.widget:GetFontString()
+            if fs and HasCyr({ text = fs }) then buttons[#buttons + 1] = fs end
+        end
     end
     for _, fs in ipairs(buttons) do if IsCyr(fs) then inOurs = inOurs + 1 end end
     return buttons, inOurs
+end
+
+-- Shows the tracker tab of Questie's own window (12.16: the tab with a button) until its build is done.
+-- Returns it, to hide after the checks; nil when it was shown already or does not exist.
+local function ShowTracker()
+    local t = rawget(_G, "QuestieOptionsTab_Popup_tracker")
+    if not t or t:IsShown() then return nil end
+    t:Show()
+    H.pump(400, function() return (rawget(t, "UpdateLayout") or rawget(t, "UpdateScrollLayout")) ~= nil end, 0.05)
+    H.pump(20, nil, 0.05)                      -- HeaderFont's Look comes 0.1 s later
+    return t
 end
 
 -- Questie 12.12 has no older window (no AceConfigDialog, no QuestieOptions module): only the
@@ -166,6 +128,7 @@ end
 local function NoOldWindow(Check)
     local shared = { GameFontNormalSmall:GetFont() }
     QuestieLoader:ImportModule("QuestieOptionsEngine"):ShowFrame()
+    local tracker = ShowTracker()
     local buttons, inOurs = Buttons()
     Check("buttons: in our font", #buttons > 0 and inOurs == #buttons, inOurs .. "/" .. #buttons)
     HF().Stop()
@@ -179,6 +142,7 @@ local function NoOldWindow(Check)
     Check("off: buttons: Ukrainian in Cyrillic font, English in own", back == #buttons, back .. "/" .. #buttons .. why)
     HF().Start()
     Check("on again: buttons in our font", select(2, Buttons()) == #buttons, select(2, Buttons()) .. "/" .. #buttons)
+    if tracker then tracker:Hide() end
     Check("GameFontNormalSmall unchanged", Same({ GameFontNormalSmall:GetFont() }, shared),
         Show({ GameFontNormalSmall:GetFont() }))
 end

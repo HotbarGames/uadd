@@ -98,6 +98,7 @@ function L.Install()
     ns.Fonts.HookMaker(fdj)             -- each new button's states (Fonts.lua, lesson 46)
     ns.Head.Install(fdj)                -- the header's level line (Head.lua)
     ns.Whole.Install(fdj)               -- free-text lines whole (Whole.lua)
+    ns.Map.Install(fdj)                 -- the dungeon map's boss-icon and hide-quests boxes (Map.lua)
     ns.PvP.Install(fdj)                 -- battleground names (PvP.lua)
     fdj.Locales[L.LOCALE] = ns.Content.Strings()
     if type(fdj.ContentLocales) == "table" then fdj.ContentLocales[L.LOCALE] = ns.Content.Build() end
@@ -118,6 +119,7 @@ function L.Uninstall()
     installed = false
     ns.Head.Uninstall(fdj)              -- also the header's English back
     ns.Whole.Uninstall(fdj)
+    ns.Map.Uninstall(fdj)               -- also the boxes' English back
     ns.PvP.Uninstall(fdj)
     L.Forget()
     if entry then L.ShowEntry(false) end
@@ -231,6 +233,7 @@ function L.Redraw()
     UADD.SafeCall(L.Chooser)           -- its first-run mode chooser, set once (Redraw.lua)
     UADD.SafeCall(L.PvPMenu)           -- the PvP icon's menu, set on show (Redraw.lua)
     UADD.SafeCall(ns.PvP.Redraw)       -- the PvP pages' names, set when they draw (PvP.lua)
+    UADD.SafeCall(ns.Map.Labels)       -- the dungeon map's two boxes, set when it draws (Map.lua)
     ns.Screen.Schedule()
     if not ok then error(err, 0) end
 end

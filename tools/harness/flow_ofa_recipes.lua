@@ -1,6 +1,7 @@
 -- Step 22 of flow_ofa.py (after flow_ofa.lua, whose helpers it uses): the owner's check of 2026-11-30 (lessons 6, 13 again).
 -- Its recipe page's lines glued in code (UADD_OneForAll/Glued.lua): the title "<profession> - <filter>", the meta
--- line "<part>   |   <part>", a template inside one colour, a guild member "<name>, lvl N <class> - <zone>": whole
+-- line "<part>   |   <part>", a template inside one colour, a guild member "<name>, lvl N <class> - <zone>", and its
+-- professions overview's "<text>  <grey>|  <text>|r" (OneForAll 6.5.0): whole
 -- Ukrainian or whole English. Its Quality of Life page's "Default" button: ours, though its own profile is named
 -- "Default" (Screen.lua ProfileName); a profile the player named stays as typed. On the screen held, off, on again.
 -- Real words of the module's data; game names through a stubbed Zone route (lesson 20).
@@ -59,19 +60,33 @@ R.recipes = function()
         (member:gsub("Zorp", "wobbly gizmo")) }) do
         English("guild member: a part unknown, whole English: " .. Plain(en), en)
     end
-    -- 5. on the screen, with its own profile "Default" and one the player named like a word of ours
+    -- 5. its professions overview (UI/Professions.lua, the owner's shot of 2026-11-30): two texts of ours joined by a
+    -- grey bar, the grey closed at the end; the skill template's slot holds "265/300" (Glued.lua Greyed)
+    local BAR2 = "  " .. GREY .. "|  "
+    local greyed = "Skill 265/300" .. BAR2 .. "18 known|r"
+    for _, two in ipairs({ { "Skill 265/300", "18 known" }, { "182 recipes", "0 known" },
+        { "You have 0 Favor", "how to earn it" } }) do
+        local l, r = Tr(two[1]), Tr(two[2])
+        Want("grey bar: " .. two[1] .. " | " .. two[2], two[1] .. BAR2 .. two[2] .. "|r", l and r and (l .. BAR2 .. r .. "|r"))
+    end
+    for _, en in ipairs({ "182 recipes" .. BAR2 .. "wobbly gizmo|r", "Wobbly gizmo 5" .. BAR2 .. "0 known|r",
+        "182 recipes" .. BAR2 .. "0 known", "182 recipes" .. BAR2 .. "0 known" .. BAR2 .. "1 known|r",
+        "182 recipes" .. BAR2 .. "|cffffffffwobbly|r 0 known|r" }) do
+        English("grey bar: a part unknown or not closed, whole English: " .. Plain(en), en)
+    end
+    -- 6. on the screen, with its own profile "Default" and one the player named like a word of ours
     local db = OneForAllDB
     local kept = { db.profiles.Default, db.profiles.Details }
     db.profiles.Default, db.profiles.Details = {}, {}
     local f = CreateFrame("Frame", "OneForAllRecipesTest", OneForAllFrame)
-    local lines, ens = {}, { title, meta, hint, member, "Default", "Details" }
+    local lines, ens = {}, { title, meta, hint, member, greyed, "Default", "Details" }
     for i, en in ipairs(ens) do
         lines[i] = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         lines[i]:SetText(en)
     end
     local wants = {}
-    for i = 1, 5 do wants[i] = Tr(ens[i]) end
-    wants[6] = "Details"                               -- the player's profile, as typed (lesson 13)
+    for i = 1, 6 do wants[i] = Tr(ens[i]) end
+    wants[7] = "Details"                               -- the player's profile, as typed (lesson 13)
     local function Shown(want)
         for i, fs in ipairs(lines) do if fs:GetText() ~= want[i] then return false end end
         return true
@@ -80,8 +95,8 @@ R.recipes = function()
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     Res(out, "on the screen: ours, in our font; its \"Default\" ours, a profile the player named kept",
-        wants[1] and wants[5] == Tr("Default") and wants[5] ~= "Default" and Shown(wants) and CyrFont(lines[1])
-        and CyrFont(lines[4]) and CyrFont(lines[5]), Texts())
+        wants[1] and wants[5] and wants[6] == Tr("Default") and wants[6] ~= "Default" and Shown(wants)
+        and CyrFont(lines[1]) and CyrFont(lines[4]) and CyrFont(lines[5]) and CyrFont(lines[6]), Texts())
     M.key(true)
     Res(out, "held: the English", Shown(ens), Texts())
     M.key(false)

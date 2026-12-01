@@ -117,8 +117,24 @@ local function Member(s)
     return where and (c .. name .. "|r" .. who .. DASH .. where) or nil
 end
 
+-- Its professions overview (UI/Professions.lua): two texts joined by a grey bar, the grey closed at the end
+-- ("182 recipes  <grey>|  0 known|r", "You have 0 Favor  <grey>|  how to earn it|r"), and the one template of that
+-- shape ("Skill %s  <grey>|  %d known|r") whose skill slot holds "265/300", two numbers no template key matches.
+-- Each side alone is a whole text of ours (its own key gives the same words); one unknown side: whole English.
+local SEP = "  |cff9d9d9d|  "
+local function Greyed(s)
+    if #s > 200 or sub(s, -2) ~= "|r" then return nil end
+    local a = find(s, SEP, 1, true)
+    if not a or find(s, SEP, a + #SEP, true) then return nil end
+    local l, r = sub(s, 1, a - 1), sub(s, a + #SEP, -3)
+    if l == "" or r == "" or find(l, "|", 1, true) or find(r, "|", 1, true) then return nil end
+    local lk = Atom(l)
+    local rk = lk and Atom(r)
+    return rk and (lk .. SEP .. rk .. "|r") or nil
+end
+
 local Joined = W.Joined
 function W.Joined(s)
-    return Joined(s) or Member(s) or Barred(s) or Titled(s) or (find(s, "^|c") and Part(s)) or nil
+    return Joined(s) or Member(s) or Barred(s) or Greyed(s) or Titled(s) or (find(s, "^|c") and Part(s)) or nil
 end
-W.Glued = { Part = Part, Titled = Titled, Barred = Barred, Member = Member }
+W.Glued = { Part = Part, Titled = Titled, Barred = Barred, Member = Member, Greyed = Greyed }

@@ -266,5 +266,10 @@ function W.Headed(s)
     if sub(s, -8) == " trainer" then return true end
     -- "3 quests completed of 3 currently ...", a flight master's node ("Camp Mojache, Feralas")
     if find(s, "^%d+ quests completed of %d") or find(s, NODE) then return true end
+    -- a short line of a %d template of ours, its numbers alone ("Rank 0/5": its talent tooltip, TalentPlanner.lua;
+    -- the number is in the whole-line hash, so it never passed: English in the owner's shot of 2026-11-30)
+    if #s <= 40 and find(s, "%d") and not find(s, "[|%%]") and ns.OFA["Code." .. U.Hash((s:gsub("%d+", "%%d")))] then
+        return true
+    end
     return LevelHead(s)
 end

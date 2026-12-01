@@ -130,3 +130,5 @@ E{ id = "pet.diet", en = "Meat, Fish, Raw Fish, Fruit, Fungus, Bread, Cheese", u
 E{ id = "npc.quartermaster", en = "Quartermaster", uk = "Інтендант", note = "NPC that sells for honor or reputation; already used in Dungeon Journal's strings_systems.lua." }
 
 -- Words first picked for one addon (Mastercraft, What's Training?, Speedy AutoLoot, OneForAll, Road to Sixty): addons.lua
+E{ id = "game.battleground", en = "Battleground", uk = "Поле бою", note = "One PvP battleground (plural: game.battlegrounds, «Поля бою»). OpenMap, Dungeon Journal, Road to Sixty, 2026-12-01." }
+E{ id = "game.sleeping_bag", en = { "Sleeping Bag", "sleeping bag" }, uk = "спальний мішок", note = "The game's sleeping bag (у спальному мішку). LayerSwap, Dungeon Journal, 2026-12-01." }

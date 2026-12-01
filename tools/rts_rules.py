@@ -11,7 +11,7 @@ Plurals are written in Ukrainian as {one|few|many} after a number slot: "%d {ÐºÐ
 import re
 
 import key_text as K
-from rts_rules2 import BATCH_FILES, BATCHES, NOTES, SORTS, STAY, WORDS     # noqa: F401  (the tables)
+from rts_rules2 import BATCH_FILES, BATCHES, NOTES, ROUTED, SORTS, STAY, WORDS     # noqa: F401  (the tables)
 from test_banned_words import BANNED
 
 MAX_BATCH = 150
@@ -70,7 +70,7 @@ def keep(key, en, ctx=""):
         return False, "machine word"
     if re.fullmatch(r"/\S+|\S*[:=]", en):
         return False, "command or key"
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in ROUTED:
         return False, "game name in a slot"
     return True, ""
 
@@ -91,7 +91,7 @@ def check(key, en, ua):
     problems += K.base_check(en, plain, sorts(key, en))
     if key in STAY:
         problems.append("not a shown text (STAY)")
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in ROUTED:
         problems.append("a game name slot: the line stays English")
     if en.count("|c") != ua.count("|c") or en.count("|r") != ua.count("|r"):
         problems.append("colour codes (|c...|r) differ in number")

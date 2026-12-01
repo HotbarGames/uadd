@@ -26,6 +26,7 @@ COUNTS = {
     (MAIN, "RefreshIgnoredItems"): 3, (MAIN, "ShowIgnoredItems"): 2, (MAIN, "CreateDCIFrame"): 15,
     (MAIN, "UpdateDCIFrame"): 21, ("ProfileUI.lua", "CreateProfileControls"): 10,
     ("Profiles.lua", "ConfirmProfileAction"): 4, ("Broker.lua", "InitializeBroker"): 3,
+    ("SoulShards.lua", "RunSoulShardCleanup"): 1, ("SoulShards.lua", "RequestSoulShardCleanup"): 1,   # v1.14.0
 }
 LREAD = re.compile(r"""\bL\[\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')\s*\]""")
 STR = re.compile(r""""((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'""")

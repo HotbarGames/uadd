@@ -34,9 +34,9 @@ class LessonsIndex(unittest.TestCase):
         self.assertEqual(problems(self.index, self.lessons), [])
 
     def test_it_finds_faults(self):
-        line = next(x for x in self.index.split("\n") if x.startswith("- 2* "))
+        line = next(x for x in self.index.split("\n") if x.startswith("- 33* "))
         for bad in (self.index.replace(line + "\n", ""), self.index + line + "\n", self.index + "- 999 N x\n",
-                    self.index.replace("- 2* ", "- 2*+ "), self.index + "x" * LIMIT):
+                    self.index.replace("- 33* ", "- 33*+ "), self.index + "x" * LIMIT):
             self.assertNotEqual(problems(bad, self.lessons), [])
 
 

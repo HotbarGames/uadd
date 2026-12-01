@@ -120,6 +120,13 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Skill | a profession's skill points, OneForAll ("Навичка") | `game.skill_points`, not `game.pet_ability` |
 | Rank | a spell's rank ("Ранг") | `game.spell_rank`, not a profession rank (`prof.rank_*`) |
 | Lock | keep a window from moving, OneForAll ("Закріпити") | `ui.lock_frame`, not `ui.locked` ("Замкнено") |
+| Battleground | one PvP battleground ("Поле бою"); the category is "Поля бою" | `game.battleground`, `game.battlegrounds` |
+| Gear | Road to Sixty's tab of what you wear ("Спорядження") | `gear.gear` |
+| Gear set | a saved set of worn gear, Mastercraft ("набір спорядження") | `gear.equipment_set`, not the Pawn scale |
+| Inside, In | Road to Sixty: a place after the colon, name stays nominative ("Усередині: ", "Зона: "; not «Усередині» + name) | `rts.inside_in`, `rts.zone_in`; `map.inside` is a rare inside a cave |
+| Area | OpenMap: open ground ("Місцевість"), not a zone | `map.area` |
+| Net | Mastercraft: profit after costs ("Чисте") | `mc.net` |
+| change | the amount a value changed ("зміна"), not an option set to "Change" | `ui.change` |
 | RFD, BRD, Scholo, ... Key | Attune's left list: short dungeon names, and "Key" after them, stay English (owner 2026-11-20) | not an entry: never translate |
 
 Long sentences stay in the module. The base is for short words and phrases that many places share.

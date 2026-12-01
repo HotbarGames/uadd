@@ -23,7 +23,7 @@ import dci_rules as R  # noqa: E402
 
 FOLDER = "DeleteCheapestItem"
 TOC = "DeleteCheapestItem.toc"
-FILES = ["DeleteCheapestItem.lua", "Profiles.lua", "ProfileUI.lua", "Broker.lua"]
+FILES = ["DeleteCheapestItem.lua", "Profiles.lua", "ProfileUI.lua", "Broker.lua", "SoulShards.lua"]
 S, N, Y = luatok.STR, luatok.NAME, luatok.SYM
 
 

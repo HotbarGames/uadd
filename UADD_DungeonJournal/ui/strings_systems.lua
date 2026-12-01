@@ -17,6 +17,7 @@ local S = {
     -- Systems/ItemSource.lua: a quest item a boss drops
     LOOTED_FROM = "Випадає з: %s, %s",
     ITEM_CLICK_BOSS = "Клацніть, щоб показати",
+    ITEM_OPENS = "<Правий клік — відкрити>",
 
     -- Core/Journal.lua: the row under an item that is joined with another into a third (Built.lua)
     LOOT_COMBINE_WITH = "Поєднайте з: %s",
@@ -84,7 +85,7 @@ local S = {
     ARROW_RP_WAIT = "Зачекайте на сценку",
     ARROW_RP_WAIT_TIME = "Зачекайте на сценку (%d с)",
     ARROW_SKIP_NOW = "Поки що пропустити",
-    ARROW_SKIP_NOW_TIP = "Поки що прибрати це завдання з маршруту й перейти до наступного. Щоб повернути його, позначте його в трекері.",
+    ARROW_SKIP_NOW_TIP = "Поки що прибрати це завдання з маршруту й перейти до наступного. Щоб повернути його, знову увімкніть маршрут.",
 
     -- Six statues on a map; %s is a boss name after a colon
     ST_STATUE = "Статуя %d з 6",
@@ -133,6 +134,29 @@ local S = {
     PVP_Q_XP = "%s досвіду",
     OPT_SHOW_PVP = "Показати ПвП",
     OPT_SHOW_PVP_TIP = "Показує значок ПвП на головній сторінці журналу. До 10 рівня він не позначений; позначте, щоб побачити значок раніше. Зніміть позначку, щоб сховати значок; також можна клацнути значок правою кнопкою й вибрати «Сховати».",
+
+    -- 2.1.9: Systems/DarkMode.lua and the new options
+    OPT_DARK_MODE = "Темний режим",
+    OPT_DARK_MODE_TIP = "Затемнює журнал. Сторінки завдань стають не пергаментними, а темними зі світлим текстом: так легше для очей.",
+    OPT_MAPS = "Карти",
+    OPT_HIDE_MAP_BOSS_BUTTON = "Сховати кнопку значків босів",
+    OPT_HIDE_MAP_BOSS_BUTTON_TIP = "Ховає поле значків босів (- і +) унизу ліворуч на картах підземель. Значки босів лишаються того розміру, який ви задали.",
+    OPT_HIDE_MAP_QUESTS_BUTTON = "Сховати кнопку завдань",
+    OPT_HIDE_MAP_QUESTS_BUTTON_TIP = "Ховає поле, яким ховають завдання на картах підземель. Завдання лишаються показаними чи схованими, як ви їх залишили.",
+    OPT_HIDE_BREADCRUMBS = "Сховати вступні завдання",
+    OPT_HIDE_BREADCRUMBS_TIP = "Прибирає необов’язкові вступні завдання: розділ «Вступні завдання» внизу списку завдань підземелля і вступні завдання перед кроком 1 у ланцюжках завдань.",
+
+    -- 2.1.9: Data/Breadcrumbs.lua (one table per key) and Core/Journal.lua: breadcrumb quests
+    BREADCRUMB_NOTE = "Це вступне завдання. Воно необов’язкове: брати його не треба.",
+    BREADCRUMB_LABEL = "Вступне завдання (необов’язкове)",
+    BREADCRUMB_SHOW = "Показати вступні завдання (%d)",
+    BREADCRUMB_HIDE = "Сховати вступні завдання (%d)",
+
+    -- Core/Journal.lua's own table of the same form: the optional part of a quest chain, dungeon places kept on
+    CHAIN_OPTIONAL = "Необов’язковий ланцюжок",
+    OPT_ALWAYS_PLACES = "Завжди показувати місця підземель",
+    OPT_ALWAYS_PLACES_TIP = "Місце кожного підземелля лишається на карті світу, також після /reload і виходу з гри. Клацніть позначку на карті правою кнопкою, щоб прибрати лише її.",
+    ALWAYS_PLACES_ASK = "Завжди показувати місця підземель?",
 }
 if ns then
     local all = ns.uiStrings or {}

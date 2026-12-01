@@ -1,7 +1,7 @@
 -- uk_6.lua: Ukrainian for en_6.lua (Dungeon Journal long texts).
 return {
   ["7120b67f"] = "Вирушайте до підземелля «{zone:Blackmaw Hold}» на континенті «{zone:Kalimdor}» і здобудьте предмет «{item:Reliquary of Tyr}».",
-  ["d3087b8a"] = "Убийте 5 НІП «{npc:Legashi Satyr}», 5 НІП «{npc:Legashi Rogue}» і 5 НІП «{npc:Legashi Hellcaller}» для замовника біля місцевості «{zone:Ruins of Eldarath}».",
+  ["d3087b8a"] = "Убийте 5 НІП «{npc:Legashi Satyr}», 5 НІП «{npc:Legashi Rogue}» і 5 НІП «{npc:Legashi Hellcaller}» для НІП «{npc:Ekkal}» біля місцевості «{zone:Ruins of Eldarath}».",
   ["e6c26f8c"] = "Поговоріть з НІП «{npc:Gatekeeper Rageroar}» у місцевості «{zone:Ursolan}».",
   ["7d4e1c53"] = "Потрібна нейтральна репутація зі «{zone:Timbermaw Hold}».",
   ["21cc271f"] = "Поверніться до НІП «{npc:Gatekeeper Rageroar}» у місцевості «{zone:Ursolan}».",
@@ -46,8 +46,8 @@ return {
   ["883baf73"] = "Принесіть предмети «{item:Claws of the Great Bear}» і «{item:Tusks of the Unbroken}» до НІП «{npc:Ogtinc}» у локації «{zone:Azshara}».",
   ["3275e953"] = "Ці двоє ворогів ходять різними шляхами: пройдіть обидва.",
   ["e8aa7b9f"] = "Знайдіть власника предмета «{item:Feathered Charm Necklace}».",
-  ["ca0ebee2"] = "Увійдіть у підземелля «{zone:Blackmaw Hold}» і здобудьте «{item:Blackmaw Pouch}»: 5 шт. для НІП біля «{zone:Ruins of Eldarath}» у локації «{zone:Azshara}».",
-  ["89f0e428"] = "Потім цей НІП приймає ще торбинки як повторюване завдання («{zone:Timbermaw Hold}» +100).",
+  ["ca0ebee2"] = "Увійдіть у підземелля «{zone:Blackmaw Hold}» і здобудьте «{item:Blackmaw Pouch}»: 5 шт. для НІП «{npc:Ekkal}» біля «{zone:Ruins of Eldarath}» у локації «{zone:Azshara}».",
+  ["89f0e428"] = "Потім НІП «{npc:Ekkal}» приймає ще торбинки як повторюване завдання («{zone:Timbermaw Hold}» +100).",
   ["b3b3a0f4"] = "Знайдіть предмети «{item:Totem of Ursoc}» і «{item:Totem of Ursol}» у підземеллі «{zone:Blackmaw Hold}». Потім поверніть їх до НІП у місцевості «{zone:Ursolan}».",
   ["74195c4a"] = "Принесіть голову ворога до НІП «{npc:Gatekeeper Rageroar}» у місцевості «{zone:Ursolan}».",
   ["88183d28"] = "Повторюване, після першої здачі торбинок.",
@@ -145,7 +145,6 @@ return {
   ["7fab4322"] = "Останній крок. Нагорода — предмет «{item:Fire Hardened Hauberk}».",
   ["27cab65b"] = "Останній крок. Нагорода — предмет «{item:Verigan's Fist}».",
   ["d28bdecb"] = "Останній крок. Нагорода — предмет «{item:Brutal Hauberk}».",
-  ["de37fa9a"] = "Поговоріть з НІП «{npc:Shoni the Shilent}» у місті «{zone:Stormwind}».",
   ["23635e58"] = "Веде одразу до завдання «{quest:Underground Assault}».",
   ["e48fb299"] = "Знайдіть НІП «{npc:Marvon Rivetseeker}» у локації «{zone:Tanaris}».",
   ["9c9a3641"] = "Необов’язкове вступне завдання для Альянсу, що веде до завдання «{quest:Researching the Corruption}».",
@@ -169,4 +168,11 @@ return {
   ["f1cfa740"] = "Якщо хочете допомогти НІП «{npc:Eldrun Stormbreaker}» у місті «{zone:Ironforge}», принесіть йому предмети «{item:Azerothian Diamond}» і «{item:Pristine Black Diamond}».",
   ["0ec1cb7f"] = "Завдання підземелля «{zone:Maraudon}» (див. «{zone:Maraudon}»). Використайте флакон на палаючому дереві поруч із НІП «{npc:Woodwyrd}», а не на НІП «{npc:Woodwyrd}».",
   ["4c7c7f3e"] = "Знайдіть впливового свинобраза в місцевості «{zone:Bristleback Retreat}».",
-}
+  ["da894a43"] = "Повторюване. Нагодуйте м’ясом рослину-м’ясоїда, і вона виплюне насіннєву коробочку.",
+  ["e0713b7e"] = "НІП «{npc:Aurius}» з’являється біля НІП «{npc:Baron Rivendare}», після того як ви віддасте йому предмет «{item:Medallion of Faith}».",
+  ["d7024ee9"] = "Поговоріть з НІП «{npc:Ozzie Togglevolt}» у місцевості «{zone:Kharanos}».",
+  ["5dc447da"] = "Необов’язкове вступне завдання; для завдання «{quest:Horrors in the Highland}» не потрібне.",
+  ["7aa5a78f"] = "Доставте предмет «{item:Bundle of Crocolisk Skins}» до НІП «{npc:James Halloran}», шкірника, у місцевості «{zone:Menethil Harbor}».",
+  ["d3942469"] = "Знайдіть місцевість «{zone:Starfall Village}» у локації «{zone:Winterspring}» і поговоріть з НІП «{npc:Wynd Nightchaser}».",
+  ["22318178"] = "Поговоріть з НІП «{npc:Tonga Runetotem}» у місцевості «{zone:The Crossroads}».",
+  ["fa16679a"] = "Огляньте табір, з якого видно місцевість «{zone:Gol'Bolar Quarry}».",}

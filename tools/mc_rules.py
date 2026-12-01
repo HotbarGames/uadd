@@ -135,6 +135,16 @@ OVERRIDE = {
     # of them joined with ", " (its own texts, T), never a player.
     "9:f63f2a06": "T", "36:d93097a4": "TT", "28:c60624a6": "TT", "30:19b79e37": "TT", "42:d9b68384": "T",
     "43:7d999022": "T",
+    # Mastercraft 2.3.1, RecipeFinder.lua: the trainer row's teacher, glued to its zone ("<npc> - <zone>"): a
+    # game name (n), never a player (the line stays English unless UALL Forever has the whole).
+    "12:d57b4105": "N",
+    # Mastercraft 2.3.1, read from the code that fills each slot. A time or a date (an event's day and clock,
+    # "ago"): V; an item, recipe, NPC, rank, faction, event or a list of mats: N; an alt, a player, a key: F.
+    "14:5a27fcca": "V", "9:0179781e": "V", "44:0b57c961": "V", "13:342a6b75": "V", "8:9f8debe9": "V",
+    "30:1ce4a57f": "V", "70:1ec7fc55": "N", "91:8c91a133": "F", "28:364a701c": "F", "32:66af9f0e": "N",
+    "34:84773c5e": "NNN", "37:9b7378a2": "VNNN", "36:0b9ea9a6": "VNV", "31:e1ccc21e": "FV",
+    "17:a9853b59": "NN", "79:019c1357": "F", "24:0fd720f1": "NV", "97:76c52927": "F", "24:5cba3a8d": "N",
+    "37:2e927391": "N", "34:653b0691": "NN",
 }
 
 # Texts Mastercraft builds in its code, not in its locales (tools/mc_text_lib.py code_rows): by

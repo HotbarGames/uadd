@@ -92,6 +92,7 @@ function L.Light()
     UADD.SafeCall(ns.PvP.Redraw)
     UADD.SafeCall(L.PvPMenu)
     UADD.SafeCall(ns.Head.Texts)
+    UADD.SafeCall(ns.Map.Labels)            -- the dungeon map's two boxes (Map.lua)
     ns.Screen.Schedule()
 end
 

@@ -122,4 +122,5 @@ return {
   ["91c108db"] = "Принесіть тканину «Рунна Тканина»: 40 шт., злитки «{item:Arcanite Bar}»: 6 шт., предмет «{item:Arthas' Tears}»: 10 шт., флакони «{item:Stratholme Holy Water}»: 5 шт. і 150 золотих до НІП «{npc:Grimand Elmore}» у кварталі «{zone:Dwarven District}» міста «{zone:Stormwind}».",
   ["254e1701"] = "Здобудьте галети «{item:Enriched Manna Biscuit}»: 20 шт. — головний складник предмета «{item:Manna-Enriched Horse Feed}» — для НІП «{npc:Merideth Carlson}» у місцевості «{zone:Southshore}» у локації «{zone:Hillsbrad Foothills}». Відомо, що єдиний постачальник цих галет — «{npc:The Argent Dawn}». Також треба дати їй 50 золотих, щоб заспокоїти її вражені почуття.",
   ["59999a7d"] = "Віднесіть предмет «{item:Arcanite Barding}» до НІП «{npc:Lord Grayson Shadowbreaker}» у місті «{zone:Stormwind}», щоб він його оглянув.",
+  ["d0d7f5a4"] = "Щоб узяти це завдання, спершу треба відкрити на мапі місцевість «{zone:Dire Maul}».",
 }

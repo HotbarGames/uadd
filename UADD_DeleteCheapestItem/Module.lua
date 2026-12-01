@@ -7,7 +7,8 @@
 --     U.TipLines, a line of the game's tooltip tried only while the owner is its own (Words.Maybe) and only when
 --     its files wrote the line (lesson 12);
 --   * its chat lines (U.ChatLines, by its prefix);
---   * its profile question (U.Popups: our text, the game's yes and no while those are Latin).
+--   * its profile question and its Soul Shards question (U.Popups: our text, the game's yes and no while those
+--     are Latin).
 -- Off, and while the hold key is held: its English everywhere it went in (held: in our font; off: in its own, also
 -- off while held, as the core runs our Command inside U.FontsForced). The player's profile names stay as typed
 -- (lesson 13). The game's own item delete question is left to the game. On a client that is not English the module
@@ -23,6 +24,7 @@ local TITLE = "DeleteCheapestItem Reloaded"
 local PREFIX = "|cff7f7fff[" .. TITLE .. "] "
 local FROM = "AddOns[/\\]DeleteCheapestItem[/\\]"
 local POPUP = "DCI_PROFILE_ACTION"
+local SHARDS = "DCI_SOUL_SHARD_CLEANUP"   -- its Soul Shards question (SoulShards.lua)
 
 ns.T = ns.T or {}
 ns.SORT = ns.SORT or {}
@@ -51,7 +53,7 @@ local tips = U.TipLines({ tips = { "GameTooltip" }, own = { "DCI_SecondTooltip" 
 local chat = U.ChatLines({ prefix = PREFIX, words = W, wanted = ns.WordsWanted })
 
 -- The profile question: our text (each block alone; the profile names kept as typed), and its English again for
--- a text it drew in our words.
+-- a text it drew in our words. The Soul Shards question the same way (one text with its count).
 local back, nback = {}, 0
 local function PopText(en)
     -- The popup's text is set by the core helper, which does not look at the font: no Cyrillic font, no Ukrainian.
@@ -68,7 +70,7 @@ local function PopEnglish(uk) return back[uk] end
 local popupsOk = type(U.Popups) == "table" and type(U.Popups.Register) == "function"
 if popupsOk then
     U.Popups.Register(KEY, {
-        names = { [POPUP] = true },
+        names = { [POPUP] = true, [SHARDS] = true },
         globals = { YES = "ui.yes", NO = "ui.no" },
         text = PopText, english = PopEnglish, wanted = ns.WordsWanted,
         fix = function(fs) if ns.Screen then ns.Screen.Font(fs) end end,

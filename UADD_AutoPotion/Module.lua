@@ -1,6 +1,6 @@
 -- UADD - Auto Potion: start-up, the status line and "/uadd autopotion ...".
 --
--- Auto Potion's own words (its six settings pages, their tooltips, its chat lines and its key binding
+-- Auto Potion's own words (its seven settings pages, their tooltips, its chat lines and its key binding
 -- names) in Ukrainian. Auto Potion reads its locale table once, while it loads, and sets every label
 -- before this module runs, so its table is not changed: the words are swapped where they show.
 --   * data/words.lua (made by tools/make_ap_text.py) has hashes of its English texts and our Ukrainian.

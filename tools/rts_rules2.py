@@ -18,11 +18,17 @@ STAY = {
     "Code.d702e5a7": "a duration in English units and a game slot name",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
-WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself"}
+WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet"}
+# Templates with a game-name slot (n) that UADD_RoadToSixty/Journal.lua reads itself, by where the line shows (a
+# History row, the map's info line), each name through a UADD.UALL route; one unknown keeps the whole line English.
+# The flight detail (Code.0c857d3c, "nnt") is no row: our form has no letters of its own (two zones, a dash, a
+# duration), so Journal.lua builds it itself.
+ROUTED = {"Code.15605f45", "Code.399f67fa", "Code.d16f1ff0"}
 # A letter per slot, %d too (key_text.py): v value, f the player's own name, n game name, t our text, u English duration.
 # %d, %f and |cff%s slots are v by themselves.
 SORTS = {
-    "Code.c52924cc": "nn", "Code.1cbb536c": "nn", "Code.c97b8fde": "vn", "Code.d16f1ff0": "nn",
+    "Code.c52924cc": "nn", "Code.1cbb536c": "nn", "Code.c97b8fde": "vn", "Code.d16f1ff0": "vnv",
+    "Code.15605f45": "nn", "Code.399f67fa": "vn", "Code.0c857d3c": "nnt",     # ROUTED (Journal.lua)
     "Code.f8f4014a": "vn", "Code.52617094": "f", "Code.1831f4e0": "f", "Code.48204ce8": "ff",
     "Code.44635a7c": "f", "Code.a141cefe": "vv", "Code.205f37f2": "vu", "Code.9207f3ad": "vt",
     "Code.9ff8af0a": "ft", "Code.9147fc0f": "v", "Code.eda961e9": "vv",
@@ -75,7 +81,7 @@ NOTES = {
 }
 # Fixed boxes: key -> the longest UA (letters of its first line); LONG overrides the default limit.
 BOX = {
-    "Code.0b880763", "Code.f06d95ad", "Code.0e2d9ee6", "Code.51bc68df", "Code.8ebab381", "Code.52ad78ad",
+    "Code.7c85b904", "Code.0b880763", "Code.f06d95ad", "Code.0e2d9ee6", "Code.51bc68df", "Code.8ebab381", "Code.52ad78ad",
     "Code.392fdf50", "Code.2bd778c7", "Code.cb152b16", "Code.0dddda23", "Code.7c8ac63b", "Code.7c8c7982",
     "Code.82613931", "Code.ce885eaf", "Code.3e22a095", "Code.0276b293", "Code.adde7058", "Code.ab41f40b",
     "Code.6240e346", "Code.a770e2f7", "Code.4ce5b225", "Code.21bda250",
@@ -85,7 +91,10 @@ BOX = {
 }
 LONG = {
     "Code.0b880763": 8, "Code.a770e2f7": 12, "Code.4ce5b225": 14, "Code.21bda250": 12,
-    "Code.6240e346": 20, "Code.82613931": 22, "Code.ce885eaf": 22, "Code.3e22a095": 22, "Code.0276b293": 22,
+    "Code.6240e346": 20, "Code.82613931": 14, "Code.ce885eaf": 14, "Code.3e22a095": 16, "Code.0276b293": 16,
+    # (the terrain and gear card buttons are 90 and 116 wide: 76 and 89 measured in Friz Quadrata 12, 2026-12-01;
+    # the Gear screen's tab is 94 wide, ours 76)
+    "Code.7c85b904": 11,
     "Code.ca554e64": 14, "Code.a5b4e728": 14, "Code.0d879b84": 14, "Code.cd4f6d8a": 14, "Code.add8a67e": 14,
     "Code.7c85e4eb": 14, "Code.73a63428": 14, "Code.0e01d638": 14, "Code.7c8cec74": 14, "Code.e0ddf63a": 16,
     "Code.adde7058": 16, "Code.ab41f40b": 16, "Code.0d1fc9f5": 16, "Code.ce876053": 16,
@@ -96,5 +105,5 @@ LONG = {
 BATCH_FILES = {"Map.lua": 1, "Screens.lua": 1, "Range.lua": 1, "LevelShot.lua": 1,
                "Panel.lua": 2, "Style.lua": 2, "MinimapButton.lua": 2, "WhatsNew.lua": 2,
                "Options.lua": 3, "Core.lua": 3, "Journal.lua": 3, "LevelChat.lua": 3, "FriendsPanel.lua": 3,
-               "StatsScreen.lua": 4}
+               "StatsScreen.lua": 4, "Parties.lua": 2, "Deaths.lua": 2, "Gathering.lua": 2, "GearScreen.lua": 1}
 BATCHES = [(n, f"batch {n} of Road to Sixty's v1 texts", lambda k, sec: True) for n in range(1, 5)]

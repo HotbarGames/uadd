@@ -2,7 +2,8 @@
 -- its named panel with a heading, a layer line and a button whose label it sets every second (font
 -- object first, then the text, then a smaller font object when the label is too wide), two menus made
 -- only when first opened (the layer menu with an age column, the settings menu with a tooltip on its
--- row) and its chat lines through print with its name in front. Its texts are a few of its real
+-- row), its chat lines through print with its name in front, and its minimap button's LibDBIcon
+-- tooltip (at the end). Its texts are a few of its real
 -- labels, kept in one table (EN) so the checks read them from here (UADD_LayerSwap/data/words.lua
 -- has their hashes).
 local S = {}
@@ -101,3 +102,79 @@ function S.Settings(show)
 end
 function S.Hover() row:GetScript("OnEnter")(row) end
 function S.Leave() row:GetScript("OnLeave")(row) end
+
+-- ── Its minimap button: a LibDataBroker data object that LibDBIcon shows ────────────────────
+-- The parts UADD meets: LibStub, LibDataBroker-1.1 (a data object reads and writes through a store, as the
+-- real one's proxy does) and LibDBIcon's own tooltip (LibDBIconTooltip, lent to every addon's button):
+-- on enter the button sets its owner (which clears it), calls the object's OnTooltipShow on it and shows
+-- it; on leave it hides it. The object is made late (S.Minimap), as LayerSwap makes it at its login
+-- setup. Its three lines come from S.MINI (the flow reads them from the installed LayerSwap; none here):
+-- its name, the layer's title with the host mark glued on while hosting, and the click hint.
+if not rawget(_G, "LibStub") then
+    local libs = {}
+    LibStub = setmetatable({ NewLibrary = function(_, n) libs[n] = libs[n] or {} return libs[n] end }, {
+        __call = function(_, n, silent)
+            if libs[n] == nil and not silent then error("no library " .. tostring(n), 2) end
+            return libs[n]
+        end })
+end
+local LDB = LibStub("LibDataBroker-1.1", true) or LibStub:NewLibrary("LibDataBroker-1.1")
+local store, byName = setmetatable({}, { __mode = "k" }), {}
+local proxy = {
+    __index = function(o, k) return store[o][k] end,
+    __newindex = function(o, k, v) store[o][k] = v end,
+}
+LDB.NewDataObject = LDB.NewDataObject or function(_, name, data)
+    local o = setmetatable({}, proxy)
+    store[o] = {}
+    for k, v in pairs(data) do store[o][k] = v end
+    byName[name] = o
+    return o
+end
+LDB.GetDataObjectByName = LDB.GetDataObjectByName or function(_, name) return byName[name] end
+
+local mtip = CreateFrame("GameTooltip", "LibDBIconTooltip", UIParent)
+for i = 1, 8 do
+    mtip:CreateFontString("LibDBIconTooltipTextLeft" .. i):SetFontObject(i == 1 and GameTooltipHeaderText or GameTooltipText)
+    mtip:CreateFontString("LibDBIconTooltipTextRight" .. i):SetFontObject(GameTooltipText)
+end
+local function mclear(self)
+    for i = 1, 8 do _G["LibDBIconTooltipTextLeft" .. i]:SetText(nil) _G["LibDBIconTooltipTextRight" .. i]:SetText(nil) end
+    self.__lines = 0
+end
+mtip.SetOwner = function(self, owner) self.__owner = owner mclear(self) end
+mtip.GetOwner = function(self) return self.__owner end
+mtip.ClearLines = mclear
+mtip.NumLines = function(self) return self.__lines or 0 end
+mtip.AddLine = function(self, t)
+    self.__lines = (self.__lines or 0) + 1
+    _G["LibDBIconTooltipTextLeft" .. self.__lines]:SetText(t)
+end
+mtip:Hide()
+
+local mbutton, mobj
+S.MINI = {}
+function S.Minimap()
+    if mobj then return mobj end
+    mobj = LDB:NewDataObject("LayerSwap", {
+        type = "launcher",
+        OnTooltipShow = function(tt)
+            local m = S.MINI
+            tt:AddLine("LayerSwap")
+            tt:AddLine(m.title .. (S.state.hosting and m.host or ""))
+            tt:AddLine(m.hint)
+        end,
+    })
+    S.miniOwn = mobj.OnTooltipShow
+    mbutton = CreateFrame("Button", "LibDBIcon10_LayerSwap", UIParent)
+    mbutton:SetScript("OnEnter", function(self)
+        mtip:SetOwner(self, "ANCHOR_NONE")
+        local f = mobj.OnTooltipShow
+        if f then f(mtip) end
+        mtip:Show()
+    end)
+    mbutton:SetScript("OnLeave", function() mtip:Hide() end)
+    return mobj
+end
+function S.MiniHover() mbutton:GetScript("OnEnter")(mbutton) end
+function S.MiniLeave() mbutton:GetScript("OnLeave")(mbutton) end

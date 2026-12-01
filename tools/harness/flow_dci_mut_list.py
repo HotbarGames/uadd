@@ -14,6 +14,7 @@ NEW = {
     "m11 off: its English back": "remove",
     "m12 held: the English in our font, its record kept": "held",
     "m13 another addon's Ukrainian at off, then English: its own font, no record": "foreign",
+    "m14 the Soul Shards chat line and question: ours with their counts": "shards",
 }
 S = list(NEW)
 
@@ -42,4 +43,8 @@ MUTANTS = {
                  S[11]),
     "record": ("Screen.lua", "    if not (A and A.Original and A.Original(fs)) then fonted[fs] = nil end\n",
                "    fonted[fs] = nil\n", S[12]),
+    # the numbers inside a text as slots (the chat line), the whole question before its blocks, its popup name
+    "numbered": ("Slots.lua", "    return Numbered(s, d)\nend", "    return nil\nend", S[13]),
+    "wholeblock": ("Words.lua", "    local whole = Exact(s) or Sl.Numbered(s, 0)\n", "    local whole = nil\n", S[13]),
+    "shardpop": ("Module.lua", "[POPUP] = true, [SHARDS] = true", "[POPUP] = true", S[13]),
 }

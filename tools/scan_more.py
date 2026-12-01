@@ -87,6 +87,11 @@ def find_menus(lf, rel, ctx):
         if callee.startswith("Menu.ModifyMenu") or callee == "Menu.ModifyMenu":
             tag = ident(toks[a[0]].val) if toks[a[0]].kind == STR else lf.src(*a)
             ctx.add("menu", rel, lf.line(o), "Menu.ModifyMenu %s" % tag)
+        elif callee == "pcall" and len(parts) > 1 and lf.src(*parts[0]) == "Menu.ModifyMenu":
+            # pcall(Menu.ModifyMenu, "MENU_...", fn): Forever Quest Pins 1.3.0 (its filters in the tracking menu).
+            b = parts[1]
+            tag = ident(toks[b[0]].val) if toks[b[0]].kind == STR else lf.src(*b)
+            ctx.add("menu", rel, lf.line(o), "Menu.ModifyMenu %s" % tag)
         elif DROP.search(last):
             ctx.add("menu", rel, lf.line(o), last)
         elif last in MENU_METHODS and (callee.startswith("MenuUtil") or ":" in callee):

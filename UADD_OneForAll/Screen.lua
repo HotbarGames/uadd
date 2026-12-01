@@ -164,6 +164,8 @@ local W = U.Walk({
         if not s or ProfileName(s) then return nil, false end
         if Typed(s) then return nil, false end
         local item = ns.Words.RowItem(fs, s)        -- a Gear Planner row's item name (Readers.lua, lesson 56)
+        if item == nil then item = ns.Words.NavClass(fs, s) end   -- its Talent Trees' class list (Readers.lua)
+        if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
         if item == false then return nil, false end
         local uk = item or ns.Words.Translate(s)
         if uk and not ns.Fit.Label(fs, s, uk) then return nil end   -- a pet zone label too narrow for ours (lesson 5)

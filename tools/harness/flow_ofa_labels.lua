@@ -76,6 +76,54 @@ R.labels = function()
             tostring(loose:GetText()) }, " | ")
     end
     local ours, english = { HAT_UK .. QMARK, HAT_UK }, { HAT .. QMARK, HAT }
+    -- its Talent Trees' class list (TalentPlanner.lua `className`, 6.5.0): a side-list button's label holds the
+    -- game's LOCALIZED_CLASS_NAMES_MALE word (English on Forever, never written): the glossary's class word, only on
+    -- such a label; a class the glossary lacks, and the same word on a label that is no list button, stay English.
+    local classes = rawget(_G, "LOCALIZED_CLASS_NAMES_MALE")
+    LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", HUNTER = "Hunter", WOBBLER = "Wobbler" }
+    local function Nav(text)
+        local nb = CreateFrame("Button", nil, f)
+        nb._label = nb:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        nb._label:SetText(text)
+        return nb._label
+    end
+    local na, nh, nw, nloose = Nav("Warrior"), Nav("Hunter"), Nav("Wobbler"), f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    nloose:SetText("Warrior")
+    local cw, ch = G.Text("class.warrior"), G.Text("class.hunter")
+    local function Navs(w, h)
+        return na:GetText() == w and nh:GetText() == h and nw:GetText() == "Wobbler" and nloose:GetText() == "Warrior"
+    end
+    local function NavsText()
+        return table.concat({ tostring(na:GetText()), tostring(nh:GetText()), tostring(nw:GetText()),
+            tostring(nloose:GetText()) }, " | ")
+    end
+    -- its Professions page's nearest-trainer rows (UI/Professions.lua `updateTrainers`, 6.5.0): "<NPC>, <zone>" of
+    -- the row's own trainer entry, both through their routes; one unknown, or the same text on a label that is no
+    -- trainer row, whole English.
+    local npc, zone = A.Npc, A.Zone
+    A.Npc = function(n) if n == "Gizmo Plonker" then return "Плонкач гаджетів" end return npc and npc(n) end
+    A.Zone = function(n) if n == "Sprocket Vale" then return "Долина зубчиків" end return zone and zone(n) end
+    local function Trainer(tr, text)
+        local r = CreateFrame("Frame", nil, f)
+        r.sub = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        r.trainer = tr
+        r.sub:SetText(text)
+        return r.sub
+    end
+    local TEN, TUK = "Gizmo Plonker, Sprocket Vale", "Плонкач гаджетів, Долина зубчиків"
+    local ta = Trainer({ 1, "Gizmo Plonker", "Tinker", "A", 1416, 1, 2, "Sprocket Vale" }, TEN)
+    local tb = Trainer({ 2, "Wobbly Gizmo", "Tinker", "A", 1416, 1, 2, "Sprocket Vale" }, "Wobbly Gizmo, Sprocket Vale")
+    local tc = Trainer({ 3, "Gizmo Plonker", "Tinker", "A", 1416, 1, 2, "Wobbly Vale" }, "Gizmo Plonker, Wobbly Vale")
+    local tloose = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tloose:SetText(TEN)
+    local function Trainers(want)
+        return ta:GetText() == want and tb:GetText() == "Wobbly Gizmo, Sprocket Vale"
+            and tc:GetText() == "Gizmo Plonker, Wobbly Vale" and tloose:GetText() == TEN
+    end
+    local function TrainersText()
+        return table.concat({ tostring(ta:GetText()), tostring(tb:GetText()), tostring(tc:GetText()),
+            tostring(tloose:GetText()) }, " | ")
+    end
     a:SetText(sa) b:SetText(sb)
     ra.name:SetText(HAT .. QMARK) rb.name:SetText("Wobbly Gizmo") rc.name:SetText(HAT) loose:SetText(HAT)
     M.wait(0.3)
@@ -84,7 +132,13 @@ R.labels = function()
         tostring(a:GetText()) .. " | " .. tostring(b:GetText()))
     Res(out, "item rows: the Item route's name (its quest mark kept), in our font; an unknown item and a label that "
         .. "is no row English", Rows(ours) and CyrFont(ra.name) and CyrFont(rc.name), RowsText())
+    Res(out, "class list: the glossary's class words, in our font; a class it lacks and a label that is no list "
+        .. "button English", Navs(cw, ch) and CyrFont(na) and CyrFont(nh), NavsText())
+    Res(out, "trainer rows: the NPC and zone through their routes, in our font; an unknown part and a label that is "
+        .. "no trainer row English", Trainers(TUK) and CyrFont(ta), TrainersText())
     M.key(true)
+    Res(out, "class list held: the English", Navs("Warrior", "Hunter"), NavsText())
+    Res(out, "trainer rows held: the English", Trainers(TEN), TrainersText())
     Res(out, "held: the English in our file, its dot swapped, no glyph it lacks", a:GetText() == sa
         and b:GetText() == me .. "  |cffb0b0b0Level 47  —|r" and not H.boxGlyph(b), tostring(b:GetText()))
     Res(out, "item rows held: the English", Rows(english), RowsText())
@@ -92,13 +146,15 @@ R.labels = function()
     Res(out, "released: ours again", a:GetText() == wa and b:GetText() == wb and Rows(ours), tostring(b:GetText())
         .. " | " .. RowsText())
     Uadd("off")
-    Res(out, "off: the English back", a:GetText() == sa and b:GetText() == sb and Rows(english), tostring(b:GetText())
-        .. " | " .. RowsText())
+    Res(out, "off: the English back", a:GetText() == sa and b:GetText() == sb and Rows(english)
+        and Navs("Warrior", "Hunter") and Trainers(TEN), tostring(b:GetText()) .. " | " .. RowsText() .. " | "
+        .. NavsText() .. " | " .. TrainersText())
     Uadd("on")
     ns.Screen.Sync() M.wait(0.1)
-    Res(out, "on again: ours", a:GetText() == wa and b:GetText() == wb and Rows(ours), tostring(a:GetText())
-        .. " | " .. RowsText())
-    A.Item = item
+    Res(out, "on again: ours", a:GetText() == wa and b:GetText() == wb and Rows(ours) and Navs(cw, ch) and Trainers(TUK),
+        tostring(a:GetText()) .. " | " .. RowsText() .. " | " .. NavsText() .. " | " .. TrainersText())
+    A.Item, A.Npc, A.Zone = item, npc, zone
+    LOCALIZED_CLASS_NAMES_MALE = classes
     f:Hide()
     return out
 end

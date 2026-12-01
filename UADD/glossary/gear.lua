@@ -59,3 +59,5 @@ E{ id = "gear.quality_legendary", en = "Legendary", uk = "Легендарний
 E{ id = "gear.quality_artifact", en = "Artifact", uk = "Артефакт", note = "Item quality 6 (UALL Forever's word)." }
 E{ id = "gear.quality_heirloom", en = "Heirloom", uk = "Реліквія роду", note = "Item quality 7 (UALL Forever's word)." }
 E{ id = "gear.soulbound", en = "Soulbound", uk = "Персональний", note = "An item bound to you (ClassicUA's ITEM_SOULBOUND; UALL Forever says «Прив'язаний до душі»: ClassicUA's word first, owner 2026-11-20)." }
+E{ id = "gear.gear", en = "Gear", uk = "Спорядження", note = "Road to Sixty: the Gear tab (what you wear). Same word as UALL Forever's gear, 2026-12-01." }
+E{ id = "gear.equipment_set", en = { "gear set", "Gear set", "gear sets" }, uk = "набір спорядження", note = "A saved set of worn gear (many: набори спорядження). Mastercraft Angler page, 2026-12-01." }

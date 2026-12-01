@@ -2,15 +2,39 @@
 
 ## Unreleased
 
+**Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**
+
+Свіжі версії:
+
+- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage.
+- Forever Quest Pins: нове вікно пошуку квестів українською. Шукати стало легше, ніж знайти.
+- RareScanner: провідник рідкісних НІПів українською.
+- Road to Sixty: історія і сторінка персонажів. Шлях до 60 тепер з мемуарами.
+- OneForAll: підказка до спорядження. LayerSwap: підказка біля мінікарти.
+- Dungeon Journal: галочки на мапі й назви ланцюжків.
+
 Полагодили:
 
 - OneForAll: сторінки рецептів і гільдійців тепер українською, а назви вкладок не залазять на сусідні.
+- Questie: пошук в опціях більше не підгальмовує.
 
 ---
+
+**The addons updated overnight again. We woke up earlier again.**
+
+Fresh versions:
+
+- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage.
+- Forever Quest Pins: the new quest finder window in Ukrainian. Searching got easier than finding.
+- RareScanner: the rare NPC explorer in Ukrainian.
+- Road to Sixty: the history and characters pages. The road to 60 comes with memoirs now.
+- OneForAll: the gear tooltip. LayerSwap: the minimap tooltip.
+- Dungeon Journal: map checkboxes and chain titles.
 
 Fixed:
 
 - OneForAll: recipe and guild member pages are in Ukrainian now, and tab names no longer run into their neighbours.
+- Questie: search in the options no longer stutters.
 
 ## 1.4.0
 

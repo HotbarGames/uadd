@@ -4,7 +4,7 @@
 --     label's own size), on that one FontString; its settings pages go through UADD/AceFont.lua. Shared
 --     font objects are never changed.
 --   * Each FontString is hooked once (SetText, SetFormattedText) and decides again on each new text: Cyrillic
---     gets ours, anything else its own font back (a rare's name line: Names.lua first). Held (U.FontsKept) the
+--     gets ours, anything else its own font back (a rare's name: Names.lua, Explorer.lua first). Held (U.FontsKept) the
 --     English stays in our font, the record too; off (in U.FontsForced) gives its own back (LESSONS5.md).
 --   * Where: its settings pages (AceFont.Register per app), the page names in the game's settings list, its own
 --     frames (the scanner button, the explorer, the export window made late, its named tooltips; looked at when
@@ -67,9 +67,8 @@ local function FontOff(fs)
     busy = true
     pcall(U.FontBack, fs, was)
     busy = false
-    -- The font follows the text: U.FontBack keeps ours while the label still shows Cyrillic, and while the
-    -- hold key is held (U.FontsKept), so keep the record too; its own font goes back on the next Decide once
-    -- its English is drawn and the key is up, or on off (U.FontsForced).
+    -- The font follows the text: U.FontBack keeps ours while the label shows Cyrillic, and while held (U.FontsKept),
+    -- so keep the record; its own font goes back on the next Decide once English and the key up, or on off (Forced).
     local ok, p = pcall(fs.GetFont, fs)
     if ok and p and U.IsCyrFont(p) then own[fs] = was end
 end
@@ -78,6 +77,7 @@ Decide = function(fs)
     if type(fs) ~= "table" or not fs.GetText then return end
     local t = U.Plain(fs:GetText())
     if t and ns.Names.Swap(fs, t) then return end            -- a rare's name: ours went in, its SetText decided
+    if t and ns.Explorer.Swap(fs, t) then return end         -- an Explorer row's name (Explorer.lua), the same way
     if ns.On() and t and t:find(CYR) then FontOn(fs) else FontOff(fs) end
 end
 F.Decide = Decide
@@ -206,9 +206,8 @@ function F.Scan()
     for tip in pairs(tips) do U.SafeCall(TipNow, tip) end   -- lent and shown ones only
 end
 
--- A label it drew once with our whole text (a pop-up, the explorer's notice) and does not draw again: held or off,
--- its English goes back (only while the label still shows exactly ours, lesson 23), and ours again after. A template
--- of ours with only number slots (the wanted countdown, drawn once a second) flips at once too, same numbers (lesson 15).
+-- A label it drew once with our whole text (a pop-up, the explorer's notice): held or off, its English back (only while
+-- it shows exactly ours, lesson 23), ours after. Our number-only templates (wanted countdown) flip too (lesson 15).
 local flipped = setmetatable({}, { __mode = "k" })   -- FontString -> { English, ours, template key }
 
 -- The numbers that fill template `tpl` (only %d slots) to make `t`, or nil. One anchored pattern, no `.-`.
@@ -277,6 +276,7 @@ end
 function F.Sync()
     U.SafeCall(Flip, ns.WordsWanted())
     U.SafeCall(ns.Names.Back)                       -- held or off: a rare's name line English again
+    U.SafeCall(ns.Explorer.Sync)                    -- Explorer rows' names English again (held, off), its search hint
     for fs in pairs(hooked) do U.SafeCall(Decide, fs) end
     if ns.On() then U.SafeCall(F.Scan) end
 end

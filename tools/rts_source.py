@@ -23,17 +23,22 @@ FOLDER, TOC = "RoadToSixty", "RoadToSixty.toc"
 # The v1 files in TOC order. Journal and FriendsPanel only inside INCLUDE.
 V1 = ["Core.lua", "Map.lua", "Panel.lua", "Options.lua", "MinimapButton.lua", "WhatsNew.lua", "Screens.lua",
       "Style.lua", "StatsScreen.lua", "Range.lua", "LevelShot.lua", "Journal.lua", "LevelChat.lua",
-      "FriendsPanel.lua"]
+      "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua"]
 # Line ranges (first, last) left out: later parts, diagnostics, game globals, the sync lines.
 EXCLUDE = {
     "Core.lua": [(160, 192), (393, 414)],       # error prints (diagnostics); the moved-journey login print
     "Map.lua": [(1058, 1072), (2712, 2732)],    # sync marks; performance diagnostics
-    "Panel.lua": [(510, 680)],                  # per-kind lines (later); the History filter labels are ours
+    # per-kind lines (later), but the travel, level, death, group, gather and flight ones (2026-12-01, the owner's
+    # shots: UADD_RoadToSixty/Journal.lua reads them); the History filter labels are ours
+    "Panel.lua": [(510, 516), (518, 566), (571, 671), (673, 680)],
     "Options.lua": [(176, 192)],                # diagnostics line
     "Style.lua": [(150, 180)],                  # journal kind keys
     "StatsScreen.lua": [(680, 705), (1605, 1735)],   # equipment slot names (game globals); the Life page (later)
 }
-INCLUDE = {"Journal.lua": [(758, 780)], "FriendsPanel.lua": [(15, 30)]}     # /rts stats; the remove-friend popup
+INCLUDE = {"Journal.lua": [(758, 780)], "FriendsPanel.lua": [(15, 30)],     # /rts stats; the remove-friend popup
+           # History's group, death and gather lines (Journal.lua of the module reads them); the Gear screen's tab
+           "Parties.lua": [(258, 302)], "Deaths.lua": [(104, 114)], "Gathering.lua": [(70, 70), (335, 353)],
+           "GearScreen.lua": [(1686, 1686)]}
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.

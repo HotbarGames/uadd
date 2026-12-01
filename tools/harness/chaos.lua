@@ -184,7 +184,14 @@ function C.Seen(addon, max)
     return out
 end
 
-function C.Text(fs) return fs:GetText() end
+-- What the addon's code put there: a mark U.Glue swapped for our font (lesson 51) is read back as it was, so
+-- a line UADD left alone but drew in our font is "untouched", not "changed".
+function C.Text(fs)
+    local t = fs:GetText()
+    local G = UADD and UADD.Glue
+    if G and G.Real then return G.Real(fs, t) end
+    return t
+end
 function C.Orig(fs) return C.orig[fs] end
 function C.IsOurs(fs) return C.ours[fs] ~= nil end
 function C.Reset() for k in pairs(C.n) do C.n[k] = 0 end C.at = {} end

@@ -110,6 +110,10 @@ local W = U.Walk({
     skip = SKIP,
     Lookup = function(en, fs)
         if type(fs) == "table" and NameLabel(fs) then return nil, false end
+        -- a glued line of its History, Characters or map (Journal.lua); a game name not ready: not kept
+        local uk, waited = ns.Journal.Read(en, fs)
+        if uk then return uk end
+        if waited then return nil, false end
         return ns.Words.Translate(en)
     end,
     prefix = "RoadToSixty",

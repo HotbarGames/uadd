@@ -69,13 +69,6 @@ ALLOW = {
         "7:270fcac7": "22:40f65383",     # a button verb (a chat whisper); UALLF's item of that English is another thing
         "27:bb19586f": "58:9909a834",    # the same verb on a help line
         "30:b39fadc8": "32:99020882",    # the author's name, kept in Latin letters as it is
-        "34:75d0dfa7": "83:f98acaca",    # an NPC's short name: our Ukrainian has UALLF's full NPC name
-        "96:e52cdf15": "288:7651ca0c",   # short specialization names: our Ukrainian has UALLF's spell names exactly
-        "36:f2e7fe21": "134:c0d81526",   # the same specializations
-        "38:7b68a52d": "151:747b7702",   # the same specializations
-        "20:4e557136": "38:6ca5c8a4",    # a holiday: UALLF's UI.lua (not read here) has this Ukrainian
-        "67:a35a4aae": "141:0881956d",   # a fishing event: UALLF's UI.lua Ukrainian; the zone is UALLF's
-        "136:db515e66": "220:f460a032",  # the auction house as a place: the glossary's «аукціон» (as in Bagnon)
     },
     "UADD_ForeverQuestPins": {   # reviewed 2026-11-20
         "89:a188e9e3": "177:f584fb5c",   # the event's name: ClassicUA's word (UALLF's tables lack the event)

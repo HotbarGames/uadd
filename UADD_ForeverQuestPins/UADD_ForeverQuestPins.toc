@@ -13,6 +13,7 @@
 data/uk_chat.lua
 data/uk_config.lua
 data/uk_other.lua
+data/uk_finder.lua
 Locale.lua
 Breadcrumb.lua
 Screen.lua
@@ -20,4 +21,7 @@ Pages.lua
 Chat.lua
 Menu.lua
 Tracker.lua
+FinderWords.lua
+FinderTip.lua
+Finder.lua
 Module.lua

@@ -136,9 +136,12 @@ Part = function(x, d) return Line(x, d) or N(x) or Numbers(x) or Kept(x) end
 
 W.Line = function(s) return Line(s, 0) end
 
--- Blocks glued with a blank line (a profile question and its note): each block alone.
+-- Blocks glued with a blank line (a profile question and its note): each block alone. One text of its own with
+-- a blank line and a number in it (the Soul Shards question) is tried whole first.
 local function Blocks(s)
     if not find(s, "\n\n", 1, true) then return Line(s, 0) end
+    local whole = Exact(s) or Sl.Numbered(s, 0)
+    if whole then return whole end
     local out, i = {}, 1
     while true do
         local p = find(s, "\n\n", i, true)

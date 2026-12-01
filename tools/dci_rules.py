@@ -65,10 +65,12 @@ FILE_NOTE = {
     "Profiles.lua": "a profile message or question",
     "ProfileUI.lua": "the profiles part of the settings page",
     "Broker.lua": "the minimap button's tooltip",
+    "SoulShards.lua": "the Soul Shards chat line and question",
 }
 BATCHES = [
     (1, "the main window, tooltips, ignored items, chat and settings (DeleteCheapestItem.lua)", lambda k, sec: sec == 1),
-    (2, "profiles and the minimap tooltip (Profiles.lua, ProfileUI.lua, Broker.lua)", lambda k, sec: True),
+    (2, "profiles, the minimap tooltip and Soul Shards (Profiles.lua, ProfileUI.lua, Broker.lua, SoulShards.lua)",
+     lambda k, sec: True),
 ]
 MAX_BATCH = 150
 

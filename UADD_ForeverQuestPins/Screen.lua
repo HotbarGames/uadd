@@ -14,7 +14,7 @@ local S = {}
 ns.Screen = S
 
 local Guard = Lc.Guard                           -- not U.Safe: works again after an off for errors (lesson 19)
-local ROOTS = { "ForeverQuestPinsSetup", "ForeverQuestPinsBreadcrumb", "ForeverQuestPinsMapFilterList" }
+local ROOTS = { "ForeverQuestPinsSetup", "ForeverQuestPinsBreadcrumb" }
 local DEPTH = 5
 
 local seen, ours = 0, 0
@@ -122,8 +122,7 @@ local function TipHook(self)
     pcall(OnTip, self)
 end
 
--- A frame whose OnEnter tooltip holds its words: its settings checkboxes (Walk), the World Map filter button
--- (Menu.lua).
+-- A frame whose OnEnter tooltip holds its words: its settings checkboxes (Walk).
 function S.TipOn(f)
     if tipped[f] or type(f) ~= "table" or type(f.HookScript) ~= "function" then return end
     tipped[f] = true
@@ -162,6 +161,7 @@ local function Run(want)
     end
     U.SafeCall(ns.Breadcrumb.Switch, want)
     U.SafeCall(ns.Tracker.Switch, want)
+    U.SafeCall(ns.Finder.Switch, want)
     -- The breadcrumb dialog sizes itself to its texts: let it lay out again.
     local p = ns.Breadcrumb.Panel() or rawget(_G, "ForeverQuestPinsBreadcrumb")
     if type(p) == "table" and p.IsShown and p:IsShown() and p.GetScript then
@@ -171,7 +171,7 @@ local function Run(want)
 end
 
 function S.Apply() Run(ns.WordsWanted()) end
--- One of its frames alone, in the words wanted (the filter list after a click, Menu.lua).
+-- One of its frames alone, in the words wanted.
 function S.ApplyTo(f) if type(f) == "table" then Walk(f, DEPTH, ns.WordsWanted(), false) end end
 function S.Restore() Run(false) end           -- off: End runs before db.enabled is false
 function S.Count() return seen, ours end

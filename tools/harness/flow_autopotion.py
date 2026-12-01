@@ -1,4 +1,4 @@
-"""UADD_AutoPotion on a stand-in for Auto Potion (tools/harness/autopotion: its six settings pages built
+"""UADD_AutoPotion on a stand-in for Auto Potion (tools/harness/autopotion: its seven settings pages built
 at its own ADDON_LOADED, check boxes with and without an icon, its Reset button, tooltips on OnEnter,
 its chat lines and its key binding names). The stand-in holds none of Auto Potion's English: this flow
 reads the real texts from the installed addon (make_ap_text.texts) and hands them in by hash before the
@@ -32,7 +32,7 @@ EMPTY = "skipped: data/words.lua has no Ukrainian yet"
 SPEED_N = 10000
 SPEED_MS = 150         # 3 x SPEED_N misses (a text, a chat line, a shown FontString)
 SPEED_KB = 4           # garbage they may make in all
-PAGES = ("Info", "Heal", "ManaPotion", "Food", "Drink", "Bandage")
+PAGES = ("Info", "Heal", "ManaPotion", "Food", "Drink", "FoodDrink", "Bandage")
 
 
 def module_there():
@@ -68,8 +68,8 @@ def _errors(c, check, step):
 def game_a(check, facts, en):
     c, M = _game([STAND_IN, _addon("UADD"), _addon(MODULE)], en)
     # 1. Load order like the game: the pages exist before UADD loads; the module then starts.
-    check("load order: six pages built at Auto Potion's ADDON_LOADED, before UADD",
-          M.pageCount() == 6 and M.uaddAtBuild() is False, (M.pageCount(), M.uaddAtBuild()))
+    check("load order: seven pages built at Auto Potion's ADDON_LOADED, before UADD",
+          M.pageCount() == 7 and M.uaddAtBuild() is False, (M.pageCount(), M.uaddAtBuild()))
     check("module on after login", M.on(), "")
     check("chat wrapped", M.chatActive(), "")
     facts["words"], facts["data"] = int(M.count()), int(M.dataCount())

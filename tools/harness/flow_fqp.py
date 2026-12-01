@@ -1,17 +1,20 @@
 """UADD_ForeverQuestPins on the real Forever Quest Pins (GPL-3.0), read from the installed AddOns folder; when it
-is not installed every check is skipped. Lua helpers: flow_fqp.lua (HARNESS.fqp) and flow_fqp_pages.lua (its pages
-under the main one, its tracker). Steps: flow_fqp_steps.py.
+is not installed every check is skipped. Lua helpers: flow_fqp.lua (HARNESS.fqp), menu_compositor.lua (menu rows
+lent as in the client) and flow_fqp_pages.lua (its pages under the main one, its tracker, the World Map's tracking
+menu). Steps: flow_fqp_steps.py.
 
-  * Game A (English client): 1 at login: World Map filter list, setup window, settings pages (its main one and
-    the 5 under it, found through the category links flow_fqp.lua gives the stand-in), tips and What's New ours.
-    2 World Map filter list and its button's tooltip, off and on. 3 hold key (lessons 15, 23), its canvas label with the level range apart.
+  * Game A (English client): 1 at login: its pin filters in the World Map's tracking menu, setup window, settings
+    pages (its main one and the 5 under it, found through the category links flow_fqp.lua gives the stand-in), tips
+    and What's New ours. 2 its pin filters in the tracking menu (Cyrillic font, no boxes), off and on. 3 hold key (lessons 15, 23), its canvas label with the level range apart.
     4 names in the breadcrumb and abandoned lines (lessons 9, 20), What's New lines with quest names English;
     an untitled quest ("Quest 5", our word) in a line that stays English (lesson 27). 5 off and on (its canvas label apart),
     then 5 errors turn it off and the English comes back, tooltips too (lesson 19). 6 its pages' names in the
     settings tree, its tracker's sort and filter names and its tracker menu: ours, English held and off. 6 no
     half-translated line (halves_mods.fqp).
     6 its tracker's filter-empty line, 7 its hooks after the off for errors and on (flow_fqp_errors.py).
+    8-10 its Quest Finder window: rows, names, a wait, hold, off and on, fonts (flow_fqp_finder.py).
   * Game B: two spoiled words (a % spec, an escape the English lacks) are not used.
+  * Game C: its menu registration fails until PLAYER_ENTERING_WORLD; ours still goes in then (step 2's checks).
   * Mutants (one fix cut from one module file, in memory only): each named step must fail, so it has teeth.
 """
 import collections
@@ -20,6 +23,7 @@ import os
 import sys
 
 import flow_fqp_errors as E
+import flow_fqp_finder as Q
 import flow_fqp_steps as S
 import halves_mods
 import session
@@ -34,15 +38,18 @@ def installed():
     return os.path.isdir(os.path.join(session.addons_dir(), "ForeverQuestPins"))
 
 
-def _game(cut=None, bad=False, locale="enUS"):
+def _game(cut=None, bad=False, locale="enUS", late=False):
     addons = [Addon("ForeverQuestPins", os.path.join(session.addons_dir(), "ForeverQuestPins"), session.FLAVOR)]
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD", MODULE)]
     c = Client(addons, None, locale)
-    for name in ("flow_fqp.lua", "flow_fqp_pages.lua"):
+    for name in ("flow_fqp.lua", "menu_compositor.lua", "flow_fqp_pages.lua", "flow_fqp_finder.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     M = c.H.fqp
     M.cut = cut and lua_str(cut)
+    if cut:
+        c.H.boxQuiet = True             # a mutant's boxes are wanted (its step fails), not in the segment's check
     M.bad = bad or None
+    M.late = late
     c.start()
     c.H.pump(60)
     M.openCanvas()
@@ -70,6 +77,7 @@ def game_a(check, K):
     S.off(check, c, M, K)
     S.pages(check, M)
     E.tracker(check, M)
+    Q.finder(check, c, M)
     halves_mods.fqp(check, M, S.templates(M, K))
     _errors(c, check, "game A before the errors")
     S.faults(check, c, M)
@@ -83,11 +91,18 @@ def game_b(check):
     _errors(c, check, "game B (spoiled words)")
 
 
+def game_c(check):
+    c, M = _game(late=True)
+    S.menu(lambda n, ok, d="": check("its menu ready only at PLAYER_ENTERING_WORLD: " + n, ok, d), M)
+    _errors(c, check, "game C (menu late)")
+
+
 # cut -> (the sub-check it must break, how to reach it on a fresh game).
 MUTANTS = {
     "usable": ("spoiled", dict(bad=True), lambda q, c, M, K: S.spoiled(q, M)),
     "menu": ("menu", {}, lambda q, c, M, K: S.menu(q, M)),
-    "roots": ("menu", {}, lambda q, c, M, K: S.menu(q, M)),
+    "menufont": ("menu", {}, lambda q, c, M, K: S.menu(q, M)),
+    "menupew": ("menu", dict(late=True), lambda q, c, M, K: S.menu(q, M)),
     "hold": ("hold", {}, lambda q, c, M, K: S.hold(q, M)),
     "range": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
     "beta": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
@@ -105,6 +120,14 @@ MUTANTS = {
     "filter": ("filter", {}, lambda q, c, M, K: E.tracker(q, M)),
     "guard": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "guardlist": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
+    "fcyrfix": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "fglue": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "funknown": ("finder strange", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "fcount": ("finder", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "frestore": ("finder off", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "fwait": ("finder wait", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "ftip": ("finder tip", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "fcombat": ("finder combat", {}, lambda q, c, M, K: Q.finder(q, c, M)),
 }
 
 
@@ -132,7 +155,7 @@ def run(check, facts):
     check("its breadcrumb body's two keys found by hash", S.CRUMB in K and S.HINT in K, len(K))
     if S.CRUMB not in K or S.HINT not in K:
         return halves_mods.fqp(check, None, [], "skipped: its keys changed (update-translations)")
-    for game in (lambda: game_a(check, K), lambda: game_b(check), lambda: mutants(check, K)):
+    for game in (lambda: game_a(check, K), lambda: game_b(check), lambda: game_c(check), lambda: mutants(check, K)):
         game()
         gc.collect()
     facts["keys with a slot"] = len(K)

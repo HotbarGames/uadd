@@ -1,4 +1,4 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.13. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.15. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
@@ -169,10 +169,13 @@ T["LOOT_DISPLAY_OPTIONS"] = "Відображення"
 T["LOOT_DISPLAY_OPTIONS_DESC"] = "Налаштування відображення панелі здобичі"
 T["LOOT_TOOLTIP_POSITION"] = "Місце підказки здобичі"
 T["LOOT_TOOLTIP_POSITION_DESC"] = "Визначає, де відносно кнопки показувати підказку здобичі, що з'являється при наведенні миші на значок"
+T["LOOT_ORDER"] = "Порядок здобичі"
+T["LOOT_ORDER_DESC"] = "Визначає порядок здобичі в підказках і на панелі здобичі."
+T["LOOT_ORDER_UPGRADE"] = "За покращенням"
+T["LOOT_ORDER_QUALITY"] = "За якістю"
+T["LOOT_ORDER_DROP_CHANCE"] = "За шансом випадіння"
 T["LOOT_MAX_ITEMS"] = "Кількість предметів"
 T["LOOT_MAX_ITEMS_DESC"] = "Максимальна кількість предметів на панелі здобичі."
 T["LOOT_ITEMS_PER_ROW"] = "Предметів у рядку"
 T["LOOT_ITEMS_PER_ROW_DESC"] = "Кількість предметів у одному рядку панелі здобичі. Якщо вона менша за максимум, буде показано кілька рядків."
 T["LOOT_TOOLTIPS_COVENANT"] = "Показувати потрібний ковенант"
-T["LOOT_TOOLTIPS_COVENANT_DESC"] = "Деякі предмети може забрати лише певний ковенант. Якщо увімкнено, у підказці таких предметів буде вказано потрібний ковенант."
-T["LOOT_TOOLTIPS_CANIMOGIT"] = "Підтримка CanIMogIt"

@@ -37,3 +37,6 @@ E{ id = "map.find_me", en = "Find me", uk = "Знайти мене", note = "but
 E{ id = "map.classic_map", en = "Classic", uk = "Класична", note = "welcome-page choice of map look: the classic full map (карта, feminine). Not a style name (ui.classic_look)" }
 E{ id = "map.teleports", en = "Teleports", uk = "Телепорти", note = "Teleports as a history filter (Road to Sixty, 2026-11-27)." }
 E{ id = "map.flight_paths", en = "Flight paths", uk = "Шляхи польоту", note = "plural of map.flight_path (Road to Sixty filter, 2026-11-27)" }
+E{ id = "map.area", en = "Area", uk = "Місцевість", note = "A map filter or place kind: open ground, not a building or cave. OpenMap, 2026-12-01." }
+E{ id = "map.cave", en = "Cave", uk = "Печера", note = "A map place kind: a cave. OpenMap, 2026-12-01." }
+E{ id = "map.terrain", en = "Terrain", uk = "Рельєф", note = "Road to Sixty: the journey map's terrain button («Рельєф: увімк.»). Not a zone, 2026-12-01." }

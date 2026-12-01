@@ -12,6 +12,9 @@
 -- S.Chat(kind, arg)     a chat line: "ignore" (arg: a name), "reset", "delete" (arg: the item text)
 -- S.Slash(msg)          the slash handler's own lines: "debug", "debug on", "debug off", anything else: the help
 -- S.Delete(text, link)  the popup DCI_RELOADED_DELETE_ITEM through StaticPopup_Show
+-- S.ShardChat(n, keep)  SoulShards.lua's chat line (a count deleted, the limit kept)
+-- S.ShardPopup(extra)   SoulShards.lua's question DCI_SOUL_SHARD_CLEANUP (its count through StaticPopup_Show)
+-- Messages.lua adds S.Broker, S.Chat, S.Slash, S.Delete, S.ShardChat and S.ShardPopup (above).
 -- Config.lua adds S.BuildConfig, S.OpenConfig, S.ConfigTexts, S.SetProfiles, S.ProfilePopup, S.ProfileStatus.
 -- S.F is the feed, S.T[role] one English text (roles below), S.Rows the 100 row tables.
 local addonName = ... or "DeleteCheapestItem"
@@ -32,6 +35,7 @@ local ROLES = {
     "created", "create", "enter2" },
   ConfirmProfileAction = { "popCopy", "popReset", "popDelete", "popShared" },
   InitializeBroker = { "brokerLeft", "brokerRight", "brokerCtrl" },
+  RunSoulShardCleanup = { "shardChat" }, RequestSoulShardCleanup = { "shardPop" },
 }
 local T = {}
 for fn, names in pairs(ROLES) do
@@ -243,40 +247,7 @@ function S.RowTip(i, which)
 end
 
 S.Window = CreateWindowFrame  -- for Ignored.lua
-
-function S.Broker(tip)
-  tip = tip or GameTooltip
-  tip:AddLine(F.title)
-  tip:AddLine(W("brokerLeft"), 1, 1, 1)
-  tip:AddLine(W("brokerRight"), 1, 1, 1)
-  tip:AddLine(W("brokerCtrl"), 1, 1, 1)
-end
-
-function S.Chat(kind, arg)
-  if kind == "ignore" then Say(W("chatIgnore") .. tostring(arg))
-  elseif kind == "reset" then Say(W("chatReset"))
-  else Say(W("chatDelete") .. tostring(arg or "")) end
-end
-
-function S.Slash(msg)
-  local cmd = (msg or ""):lower():match("^%s*(.-)%s*$")
-  local d, h = F.slash[1] or { "", "", "" }, F.slash[2] or { "" }
-  if cmd:find("^debug") then
-    if cmd == "debug" then S.debug = not S.debug else S.debug = cmd:find("on$") ~= nil end
-    Say(d[1] .. (S.debug and d[2] or d[3]))
-  else
-    Say(h[1])
-  end
-end
-
-function S.Delete(text, link)
-  StaticPopupDialogs["DCI_RELOADED_DELETE_ITEM"] = {
-    text = G("DELETE_ITEM", "") .. "\n\n%s\n\n", button1 = G("YES", ""), button2 = G("NO", ""),
-    OnAccept = function(_, data) if data then data() end end,
-    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3, showAlert = true,
-  }
-  return StaticPopup_Show("DCI_RELOADED_DELETE_ITEM", text, link, function() end)
-end
+S.Say = Say                   -- for Messages.lua
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")

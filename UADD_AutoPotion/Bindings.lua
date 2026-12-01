@@ -1,5 +1,5 @@
 -- Auto Potion's lines in the game's Key Bindings window, in Ukrainian.
---   * Each of its five bindings runs a command named after a macro. The window shows
+--   * Each of its seven bindings runs a command named after a macro. The window shows
 --     _G["BINDING_NAME_" .. command] when it is set, else the command itself; Auto Potion's Bindings.lua
 --     sets _G["BINDING_NAME_MACRO " .. macro] to that same command text. Both globals get our words
 --     (the English is read from Auto Potion's own global at run time; none is kept here).
@@ -14,7 +14,8 @@ local _, ns = ...
 local B = {}
 ns.Bindings = B
 
-local MACROS = { "AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoManaPotion" }
+local MACROS = { "AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoFoodDrink", "AutoManaPotion",
+    "AutoManaGem" }
 local saved = {}      -- global name -> { value } before ours (value may be nil)
 local ours = {}       -- global name -> our words
 
@@ -24,7 +25,7 @@ local function Set(name, uk)
     _G[name] = uk
 end
 
--- The bindings' category (one for all five), from the game's binding list, or nil.
+-- The bindings' category (one for all seven), from the game's binding list, or nil.
 local function Category(command)
     if type(GetNumBindings) ~= "function" or type(GetBinding) ~= "function" then return nil end
     for i = 1, GetNumBindings() do

@@ -36,12 +36,13 @@ end
 
 -- A record goes only once ours is off the line: held, U.FontBack leaves ours (U.FontsKept), and the line's
 -- clear or hide after the release must still find its own font (docs/LESSONS5.md, the hold key keeps our font).
+local function BackOne(fs, was)
+    pcall(UADD.FontBack, fs, was)
+    local ok, on = pcall(UADD.FontOursOn, fs)
+    if not (ok and on) then fonts[fs] = nil end
+end
 local function FontsBack()
-    for fs, was in pairs(fonts) do
-        pcall(UADD.FontBack, fs, was)
-        local ok, on = pcall(UADD.FontOursOn, fs)
-        if not (ok and on) then fonts[fs] = nil end
-    end
+    for fs, was in pairs(fonts) do BackOne(fs, was) end
 end
 
 -- The owner, or one of its parents, is one of LayerSwap's frames.
@@ -106,8 +107,144 @@ function T.Stop()
     FontsBack()
 end
 
+-- ── The minimap button's tooltip (LibDBIcon) ────────────────────────────────────────────────────
+-- LibDBIcon fills its own tooltip (LibDBIconTooltip, one frame lent to every addon's button) through the
+-- data object's OnTooltipShow, then shows it. That frame is the library's: no HookScript, no hook on it
+-- (lesson 49). The data object's OnTooltipShow is wrapped instead, only while on; our part runs after the
+-- addon's, under U.SafeCall, and only on the lines it added: each one ours whole or left English (the
+-- layer line glues its name and the host mark with a wide gap: Words.lua's JOINED template, lesson 7).
+-- Our font goes on as above (FontOn). A watch every WATCH s while that tooltip is shown and the button
+-- still owns it gives each line its own font back once it hides or another owner takes it.
+-- Off puts back the function right under ours when ours is on top; a later wrapper is left alone, and ours
+-- under it passes every call through (lesson 37). An older LibDBIcon that lends GameTooltip: the Show
+-- hook above does it (the button is one of Screen's owners).
+local DATA = "LayerSwap"
+local WATCH = 0.25
+local under = setmetatable({}, { __mode = "k" })   -- our wrapper -> the function right under it
+local mini, minifs = {}, {}   -- minimap line -> { en, uk } shown now; lines whose font record may be ours
+local mtip, mowner, wobj      -- the tooltip it was given and its owner then; the data object we wrapped
+local busy, watching = false, false
+
+local function DataObject()
+    local LS = rawget(_G, "LibStub")
+    if LS == nil then return nil end
+    local ok, LDB = pcall(LS, "LibDataBroker-1.1", true)
+    if not ok or type(LDB) ~= "table" or type(LDB.GetDataObjectByName) ~= "function" then return nil end
+    local ok2, obj = pcall(LDB.GetDataObjectByName, LDB, DATA)
+    return ok2 and type(obj) == "table" and obj or nil
+end
+
+-- Each minimap line back to its own font (the caller forces it: a hidden or lent line is not ours to keep).
+local function MiniBack()
+    for fs in pairs(minifs) do
+        if fonts[fs] then BackOne(fs, fonts[fs]) end
+        if not fonts[fs] then minifs[fs] = nil end
+    end
+    wipe(mini)
+    if next(minifs) == nil then mtip, mowner = nil, nil end
+end
+
+local Watch
+local function Look()
+    watching = false
+    if not mtip then return end
+    local ok, still = pcall(function() return mtip:IsShown() and mtip:GetOwner() == mowner end)
+    if ok and still then return Watch() end
+    UADD.FontsForced(MiniBack)
+end
+Watch = function()
+    if watching or not (C_Timer and C_Timer.After) then return end
+    watching = pcall(C_Timer.After, WATCH, function() UADD.SafeCall(Look) end)   -- pending only once taken
+end
+
+-- Our words on the lines the addon's OnTooltipShow added (after the first `from`).
+local function MiniFill(tt, from)
+    if type(tt) ~= "table" or not tt.NumLines or not tt.GetName then return end
+    if tt == tip and Ours(tt.GetOwner and tt:GetOwner()) then return end   -- GameTooltip: OnShow does it
+    local name = tt:GetName()
+    if type(name) ~= "string" then return end
+    mtip, mowner = tt, tt.GetOwner and tt:GetOwner()
+    for i = (from or 0) + 1, tt:NumLines() or 0 do
+        local fs = rawget(_G, name .. "TextLeft" .. i)
+        local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
+        if t and t ~= DATA and t:find("%a") and not t:find(CYR) then   -- its name stays as it is
+            local uk = ns.Words.Text(t)
+            if uk then
+                fs:SetText(uk)
+                mini[fs], minifs[fs] = { en = t, uk = uk }, true
+                FontOn(fs, mini[fs])
+                if UADD.Plain(fs:GetText()) ~= uk then mini[fs] = nil end
+            else
+                UADD.Missed("layerswap", t, fs)
+            end
+        end
+    end
+    if next(minifs) then Watch() end
+end
+
+local function After(tt, from, ok, ...)
+    busy = false
+    if not ok then error((...), 0) end           -- the addon's own error, as it was
+    UADD.SafeCall(MiniFill, tt, from)
+    return ...
+end
+
+local function Wrapped(fn, tt, ...)
+    local base = under[fn]
+    if busy or not ns.WordsWanted() or (InCombatLockdown and InCombatLockdown()) then return base(tt, ...) end
+    UADD.SafeCall(UADD.FontsForced, MiniBack)    -- the last show's lines: the library cleared them
+    local ok, from = pcall(tt.NumLines, tt)
+    busy = true
+    return After(tt, ok and from or 0, pcall(base, tt, ...))
+end
+
+-- Ours on top of the data object's OnTooltipShow (again after another addon let go of its wrapper).
+function T.Wrap()
+    if not ns.On() then return end
+    local obj = DataObject()
+    local cur = obj and obj.OnTooltipShow
+    if type(cur) ~= "function" or under[cur] then return end
+    local fn
+    fn = function(tt, ...) return Wrapped(fn, tt, ...) end
+    under[fn], wobj = cur, obj
+    obj.OnTooltipShow = fn
+end
+
+-- Off: the addon's own function back where ours is on top; the minimap lines English and their fonts back.
+function T.Unwrap()
+    local obj = wobj
+    if obj and under[obj.OnTooltipShow] then
+        local f = obj.OnTooltipShow
+        while under[f] do f = under[f] end
+        obj.OnTooltipShow = f
+    end
+    for fs, l in pairs(mini) do
+        if UADD.Plain(fs:GetText()) == l.uk then pcall(fs.SetText, fs, l.en) end
+    end
+    UADD.FontsForced(MiniBack)
+end
+
+-- The hold key on the shown minimap tooltip.
+local function MiniSync(show)
+    if not mtip or next(mini) == nil then return end
+    local ok, vis = pcall(mtip.IsVisible, mtip)
+    if not (ok and vis) then return end
+    local any = false
+    for fs, l in pairs(mini) do
+        local t = UADD.Plain(fs:GetText())
+        if show and t == l.uk then
+            any = pcall(fs.SetText, fs, l.en) or any
+        elseif not show and t == l.en and ns.WordsWanted() then
+            any = pcall(fs.SetText, fs, l.uk) or any
+            FontOn(fs, l)
+        end
+    end
+    if any then guard = true pcall(mtip.Show, mtip) guard = false end
+end
+
 -- The hold key on a shown tooltip: English back (show) or our words again.
 function T.Sync(show)
+    UADD.SafeCall(MiniSync, show)
     if not tip or not tip:IsVisible() or next(lines) == nil and show then return end
     if show then
         guard = true
@@ -123,6 +260,7 @@ function T.Sync(show)
 end
 
 function T.Install()
+    UADD.SafeCall(T.Wrap)
     tip = rawget(_G, "GameTooltip")
     if hooked or type(tip) ~= "table" or not tip.HookScript then return end
     hooked = true

@@ -68,3 +68,26 @@ E{ id = "pet.family_crocolisk", en = "Crocolisk", uk = "Кроколіск", not
 E{ id = "pet.family_hyena", en = "Hyena", uk = "Гієна", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
 E{ id = "pet.family_tallstrider", en = "Tallstrider", uk = "Довгоступ", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
 E{ id = "pet.family_wind_serpent", en = "Wind Serpent", uk = "Вітряний змій", note = "Hunter pet family. UALL Forever's word (2026-11-29), OneForAll." }
+E{ id = "mc.supply_crate", en = { "supply crate", "Supplies crate" }, uk = "ящик із припасами", note = "The Waylaid Supplies crate a player hands in (kind of item, not its name). Mastercraft, 2026-12-01." }
+E{ id = "mc.never_send", en = "Never send", uk = "Не слати", note = "Mastercraft: the list of items the mailbox helper never sends to alts. A button and a list name, 2026-12-01." }
+E{ id = "mc.accept_mats", en = "accept order with own materials", uk = "Прийняти, з мат.", note = "Mastercraft: button that accepts a crafting order and brings the mats. Short on purpose, 2026-12-01." }
+E{ id = "mc.net", en = "Net", uk = "Чисте", note = "Mastercraft: profit after costs (a column). Short on purpose, 2026-12-01." }
+E{ id = "realm.pve", en = "PvE", uk = "ПвЕ", note = "Realm type: player against environment. Mastercraft, 2026-12-01." }
+E{ id = "realm.rp", en = "RP", uk = "РП", note = "Realm type: role-play. Mastercraft, 2026-12-01." }
+E{ id = "realm.rppvp", en = "RP-PvP", uk = "РП-ПвП", note = "Realm type: role-play with PvP. Mastercraft, 2026-12-01." }
+E{ id = "day.sun", en = "Sun", uk = "Нд", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.mon", en = "Mon", uk = "Пн", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.tue", en = "Tue", uk = "Вт", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.wed", en = "Wed", uk = "Ср", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.thu", en = "Thu", uk = "Чт", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.fri", en = "Fri", uk = "Пт", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "day.sat", en = "Sat", uk = "Сб", note = "Short weekday. Mastercraft, 2026-12-01." }
+E{ id = "dj.boss_icons", en = "Boss icons", uk = "Значки босів", note = "Dungeon Journal: the box on a dungeon map that sets the boss icons' size, 2026-12-01." }
+E{ id = "dj.hide_quests", en = "Hide quests", uk = "Сховати завдання", note = "Dungeon Journal: the box on a dungeon map that hides quest marks, 2026-12-01." }
+E{ id = "dj.optional_chain", en = "Optional chain", uk = "Необов’язковий ланцюжок", note = "Dungeon Journal: a quest chain you may skip, 2026-12-01." }
+E{ id = "dj.always_show_places", en = "Always show dungeon places", uk = "Завжди показувати місця підземель", note = "Dungeon Journal option: show dungeon places on the map at all times, 2026-12-01." }
+E{ id = "rts.zone_in", en = "In %s", uk = "Зона: %s", note = "Road to Sixty: a history row that says where (a zone name after the colon; the name stays nominative). Same colon form as rts.inside_in, 2026-12-01." }
+E{ id = "rts.inside_in", en = "Inside %s", uk = "Усередині: %s", note = "Road to Sixty: a history row inside an instance or zone (colon form; «Усередині» + name gave the wrong case), 2026-12-01." }
+E{ id = "rts.days_short", en = "d", uk = "дн.", note = "Road to Sixty: short unit for days in a duration («2 дн. 3 год»), 2026-12-01." }
+E{ id = "rts.hours_short", en = "h", uk = "год", note = "Road to Sixty: short unit for hours («3 год 5 хв»), 2026-12-01." }
+E{ id = "rts.minutes_short", en = "m", uk = "хв", note = "Road to Sixty: short unit for minutes, 2026-12-01." }

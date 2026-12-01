@@ -170,7 +170,20 @@ function D.blocks()                        -- no half lines: two blocks, one wit
     local r = tr(T("popShared") .. "\n\nQuix wobbly gizmo.") return r == nil, "gives " .. show(r)
 end
 
-function D.later()                         -- a line that asked a route is not kept: ours once the name is known
+function D.shards()                        -- SoulShards.lua: its chat line and its question, ours with their counts
+    local s = S()
+    s.ShardChat(3, 25)
+    local line = H.chat[#H.chat]
+    local d = s.ShardPopup(7)
+    local pop = d and text(d.text)
+    local yes = d and d.button1:GetText()
+    StaticPopup_Hide("DCI_SOUL_SHARD_CLEANUP")
+    local ok = cyr(line) and line:find("3", 1, true) and line:find("25", 1, true)
+        and cyr(pop) and pop:find("7", 1, true) and cyr(yes)
+    return ok and true or false, "chat " .. show(line) .. ", question " .. show(pop) .. ", yes " .. show(yes)
+end
+
+function D.later()                       -- a line that asked a route is not kept: ours once the name is known
     local ready = false
     local _, back = items(function(n) if ready and n == "Zorp Late" then return ZORP end end)
     local line = loot(link("Zorp Late"))

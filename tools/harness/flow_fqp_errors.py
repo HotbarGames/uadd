@@ -9,7 +9,7 @@ from loader import lua_str, read_text, txt
 
 S.STEPS.update({
     "guard": "7 after the off for errors, on again: the breadcrumb hook works (ours; an unknown name and an "
-             "untitled quest whole English; off whole English), the filter list and the tips ours (lesson 19)",
+             "untitled quest whole English; off whole English), the tracking menu filters and the tips ours (lesson 19)",
     "filter": "6 tracker filter-empty line ours, English while held and off, ours again; another text there stays",
 })
 
@@ -28,17 +28,17 @@ def guard(check, c, M, K):
     got["stranger"] = txt(M.body())
     M.setBody(lua_str(full))
     got["full again"] = txt(M.body())
-    M.listEnglish()
-    menu, (shown, tips) = M.menu(), M.tips()      # the click's hook makes the list ours again
+    menu, (shown, tips) = M.menu(), M.tips()      # each open runs our callback again: ours in a Cyrillic font
     on = M.on()
     M.uadd(lua_str("foreverquestpins off"))
     got["off"] = txt(M.body())
     left, tips_off = M.menu()[2], M.tips()[1]
     ok = (off and on and all(S.cyr(got[k]) and not S.latin(got[k]) for k in ("full", "full again"))
           and got["stranger"] == S.body_en(K, "Quest 5", S.STRANGER) and got["off"] == full
-          and menu[1] > 0 and menu[2] == menu[1] and shown > 0 and tips == shown and left == 0 and tips_off == 0)
+          and menu[1] > 0 and menu[2] == menu[1] and menu[3] == 0 and shown > 0 and tips == shown
+          and left == 0 and tips_off == 0)
     check(S.STEPS["guard"], ok, {k: v[:90] for k, v in got.items()} | {
-        "off for errors, on": (off, on), "list": (menu[1], menu[2], left), "tips": (shown, tips, tips_off)})
+        "off for errors, on": (off, on), "menu": (menu[1], menu[2], menu[3], left), "tips": (shown, tips, tips_off)})
     return ok
 
 

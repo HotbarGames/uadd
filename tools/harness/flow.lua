@@ -233,7 +233,7 @@ function F.lateCanvas(key, how)
     sub:SetPoint("TOPLEFT", canvas, "TOPLEFT", 8, -10)
     sub:SetTextColor(0.9, 0.9, 0.9, 1)
     sub:SetText(QuestieLoader:ImportModule("l10n")("General Options"))
-    canvas.UpdateScrollLayout = function() end      -- the build is done
+    canvas.UpdateLayout = function() end            -- the build is done (12.16; UpdateScrollLayout before)
     local category = Settings.RegisterCanvasLayoutCategory(canvas, key)
     if how == "select" then
         SettingsPanel:SelectCategory(category)

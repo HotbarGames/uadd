@@ -9,12 +9,16 @@
 --   The News window (Map/News.lua: What's new, its pages, dates) and its Credits page
 --   (Credits.lua): an addon's news stays its own English (lesson 43, tools/news_texts.py).
 --   The menu's "What's new" entry, which only opens it, and the two update chat lines are ours.
+--   Three texts whose %s OpenMap fills with English we may not show in a Ukrainian line (a line is
+--   all one language): "Right-click: %s" (another addon's tip, through OpenMap's API), "Not on the
+--   map: %s" (a Questie NPC, object or quest name) and "%s was blocked. ..." (the game's own button
+--   label). OpenMap formats them itself, so they stay English.
 --   Text OpenMap writes without L: the changelog and the diagnostic lines of /openmap debug and
 --   bench (about 25). They stay English.
 -- Place names inside a sentence ("Searing Gorge", "Mount Hyjal", "Dire Maul - East") stay English
 -- here: names come from UALL. "Dire Maul - East" is typed in a slash command, so it must stay.
 -- UADD_OpenMap/Locale.lua puts these in OpenMap's L; Words.lua uses them for texts read earlier.
--- Over the 300-line budget on purpose: it is one flat table of 521 texts.
+-- Over the 300-line budget on purpose: it is one flat table of 537 texts.
 local _, ns = ...
 -- G"id" takes a word from the shared base, UADD/glossary/*.lua (see docs/GLOSSARY.md).
 local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil end
@@ -62,8 +66,8 @@ local MAP = {
         "наближення %.1f, текстур намальовано: %d, фрагментів мінікарти: %d",
 
     -- Close.lua (up close)
-    ["At the closest zoom, how much of the game's minimap is mixed in for detail. The painted map always leads."] =
-        "Скільки мінікарти гри домішується для деталей на найбільшому наближенні. Намальована карта завжди головна.",
+    ["At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom)."] =
+        "Скільки мінікарти гри домішується для деталей на найбільшому наближенні, але не більше, ніж «Непрозорість мінікарти» (найбільше, що вона показує на будь-якому наближенні).",
     ["At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom."] =
         "На найбільшому наближенні домішувати мінікарту гри для деталей (дерева, скелі, будівлі). Вимкнено: видно лише намальовану карту, хоч як близько наближайте.",
     ["Caves and dungeon entrances"] = "Печери та входи до підземель",
@@ -87,6 +91,11 @@ local MAP = {
     ["Minimap detail in major cities"] = "Деталі мінікарти у великих містах",
     ["Minimap strength"] = "Сила мінікарти",
     ["Up close"] = "Зблизька",
+
+    -- Battlegrounds.lua
+    ["Battleground maps"] = "Карти полів бою",
+    ["A battleground's map zooms in like the world map, and the game's minimap of it shows its detail up close (as Minimap detail is set). Off: the game's own map, as it was."] =
+        "Карта поля бою наближається, як карта світу, а мінікарта гри показує її деталі зблизька (як задано в «Деталі мінікарти»). Вимкнено: власна карта гри, як і була.",
 
     -- Compat.lua
     ["%s is also changing the world map. Turn off its world map options (or the addon) so the two don't fight."] =
@@ -112,11 +121,11 @@ local MAP = {
     ["Boss places saved in OpenMapDB (worldmap, bossPlaced) once you /reload or log out; tools/map-dungeons/bosses.py --import adds them to OpenMap's data."] =
         "Місця босів збережуться в OpenMapDB (worldmap, bossPlaced), щойно ви зробите /reload або вийдете з гри; tools/map-dungeons/bosses.py --import додає їх до даних OpenMap.",
     ["Bosses, quests and loot are in the tabs at the map's edge"] = "Боси, завдання й здобич: у вкладках біля краю карти",
-    ["Click to pick one"] = "Клацніть, щоб вибрати",
-    ["Click to pick one and open its map"] = "Клацніть, щоб вибрати й відкрити карту",
-    ["Click to see it in NeedRoll"] = "Клацніть, щоб побачити в NeedRoll",
-    ["Click to see what's inside"] = "Клацніть, щоб побачити, що всередині",
-    ["Click to see what's inside (no map of it yet)"] = "Клацніть, щоб побачити, що всередині (карти ще немає)",
+    ["Click: pick one"] = "Клік: вибрати",
+    ["Click: pick one and open its map"] = "Клік: вибрати й відкрити карту",
+    ["Click: see it in NeedRoll"] = "Клік: побачити в NeedRoll",
+    ["Click: see what's inside"] = "Клік: побачити, що всередині",
+    ["Click: see what's inside (no map of it yet)"] = "Клік: побачити, що всередині (карти ще немає)",
     ["click where it is; right-click skips"] = "клацніть, де він; правий клік — пропустити",
     ["Clicking a dungeon entrance opens"] = "Клік по входу до підземелля відкриває",
     ["Draw on this dungeon's map (right-drag pans)"] =
@@ -183,8 +192,8 @@ local MAP = {
     ["Back"] = G"ui.back",
     ["Bosses"] = G"game.bosses",
     ["Cancel"] = G"ui.cancel",
-    ["Click to open its map"] = "Клацніть, щоб відкрити карту",
-    ["Click to see loot in NeedRoll"] = "Клацніть, щоб побачити здобич у NeedRoll",
+    ["Click: open its map"] = "Клік: відкрити карту",
+    ["Click: see its loot in NeedRoll"] = "Клік: побачити здобич у NeedRoll",
     ["Completed"] = G"quest.state_complete",
     ["done"] = "виконано",
     ["Dungeon"] = G"game.dungeon",
@@ -226,8 +235,8 @@ local MAP = {
     ["%d stops"] = "пересадок: %d",
     ["1 stop"] = "1 пересадка",
     ["about %s"] = "близько %s",
-    ["Click, then click another flight master: the route and its time"] =
-        "Клацніть, потім клацніть іншого майстра польотів: маршрут і час",
+    ["Click: pick it, then click another flight master for the route and its time"] =
+        "Клік: вибрати, потім клацнути іншого майстра польотів, щоб побачити маршрут і час",
     ["Click: show the route"] = "Клік: показати маршрут",
     ["From %s: about %s"] = "Звідки: %s, близько %s",
     ["Learned"] = "Вивчено",
@@ -275,8 +284,22 @@ local MAP = {
         "Виберіть одну поведінку. «Центр на гравці»: завжди відкривати на вас. «Центр на гравці, зберегти наближення»: відкривати на вас із тим наближенням, з яким ви закрили карту. «Центр на вашій зоні»: відкривати всю зону, де ви є, хоч би де ви в ній були. «Завжди пам'ятати»: відновлювати попереднє місце й наближення, навіть після зміни зони. «Пам'ятати, поки видно»: відновлювати, лише якщо ви зараз у межах попереднього вигляду, навіть через межі зон. Інакше відкривати на вас. Карти, відкриті для завдання, і далі показують його місце.",
     ["Class-coloured dots for your group anywhere on the stitched map."] =
         "Точки кольору класу для вашої групи будь-де на суцільній карті.",
-    ["Click to stop following it"] = "Клацніть, щоб не стежити",
+    ["Click: stop following it"] = "Клік: не стежити",
     ["Continent"] = G"map.continent",
+    ["%.1f km"] = "%.1f км",
+    ["%d m"] = "%d м",
+    ["A pin you follow on the map sets TomTom's waypoint and arrow as well as Blizzard's."] =
+        "Позначка, за якою ви стежите на карті, ставить точку маршруту й стрілку не лише Blizzard, а й TomTom.",
+    ["Area"] = G"map.area",
+    ["Battleground"] = G"game.battleground",
+    ["Cave"] = G"map.cave",
+    ["NPC"] = G"game.npc",
+    ["Object"] = G"game.object",
+    ["Quest"] = G"game.quest",
+    ["The distance under the game's waypoint arrow on your screen, in meters (km from 1000) instead of yards."] =
+        "Відстань під стрілкою точки маршруту гри на екрані: у метрах (від 1000 — у км), а не в ярдах.",
+    ["TomTom waypoint too"] = "Також точка маршруту TomTom",
+    ["Waypoint distance in meters"] = "Відстань до точки маршруту в метрах",
     ["Find a place"] = "Знайти місце",
     ["Flight master"] = "Майстер польотів",
     ["Somewhere in %s"] = "Десь у зоні %s",
@@ -317,7 +340,8 @@ local MAP = {
     ["All the notes as text, to copy and paste where they're needed."] =
         "Усі нотатки текстом, щоб скопіювати й вставити, куди треба.",
     ["Brush %d"] = "Пензель %d",
-    ["Click to go there, right-click to edit"] = "Клацніть, щоб перейти; правий клік — змінити",
+    ["Click: go there"] = "Клік: перейти туди",
+    ["Right-click: edit it"] = "Правий клік: змінити",
     ["Enter saves, Escape cancels"] = "Enter — зберегти, Escape — скасувати",
     ["Every note: click one to go there."] = "Усі нотатки: клацніть одну, щоб перейти до неї.",
     ["Export"] = "Експорт",
@@ -352,9 +376,9 @@ local MAP = {
     ["Darken unexplored areas"] = "Затемнити недосліджені місця",
     ["Debug overlay (FPS)"] = "Налагоджувальний шар (FPS)",
     ["Detail"] = "Деталі",
-    ["Drag it anywhere round the map's edge."] = "Перетягніть її будь-куди по краю карти.",
-    ["Drag to change width and height. The settings scroll when needed."] =
-        "Перетягніть, щоб змінити ширину й висоту. Налаштування прокручуються, коли треба.",
+    ["Drag: move it anywhere round the map's edge"] = "Перетягнути: перемістити будь-куди по краю карти",
+    ["Drag: change its width and height. The settings scroll when needed."] =
+        "Перетягнути: змінити ширину й висоту. Налаштування прокручуються, коли треба.",
     ["Draw on the map in ink: lines, arrows, rings and raid marks, kept for you. A map pin's card can draw on that pin."] =
         "Малюйте на карті чорнилом: лінії, стрілки, кола й рейдові мітки, і вони збережуться. З картки позначки можна малювати на цій позначці.",
     ["Dungeon bosses"] = "Боси підземель",
@@ -373,14 +397,14 @@ local MAP = {
     ["Glide to where you are. Middle-click the map to center on you at the current zoom."] =
         "Плавно перейти туди, де ви. Клік середньою кнопкою по карті ставить вас у центр на поточному наближенні.",
     ["Hide unexplored areas"] = "Сховати недосліджені місця",
-    ["How far in the minimap's detail starts to mix in: lower comes in sooner, higher later."] =
-        "З якого наближення домішуються деталі мінікарти: менше — раніше, більше — пізніше.",
+    ["How soon the minimap's detail mixes in as you zoom in: further right, sooner. At the far right, Always: from the whole world, at every zoom."] =
+        "Як рано домішуються деталі мінікарти, коли ви наближаєте: що правіше, то раніше. Справа до краю, «Завжди»: від усього світу, на будь-якому наближенні.",
+    ["Always"] = "Завжди",
     ["Icons from"] = "Значки з",
     ["Improves performance"] = "Покращує швидкодію",
     ["Level ranges"] = "Діапазони рівнів",
     ["Map notes"] = G"map.notes",
     ["Minimap"] = G"game.minimap",
-    ["Minimap detail from"] = "Деталі мінікарти з",
     ["Minimap in the gaps"] = "Мінікарта в прогалинах",
     ["Minimap opacity"] = "Непрозорість мінікарти",
     ["Moving about"] = "Пересування",
@@ -475,8 +499,8 @@ local MAP = {
     ["As a code"] = "Кодом",
     ["Blizzard's waypoint and its arrow on it (and TomTom's, if you use it)."] =
         "Точка маршруту Blizzard і стрілка до неї (і TomTom, якщо ви ним користуєтеся).",
-    ["Click to edit its note, follow, share or delete it"] = "Клацніть, щоб змінити нотатку, стежити, поділитися чи видалити",
-    ["Click to go there, right-click to open its card"] = "Клацніть, щоб перейти; правий клік — відкрити картку",
+    ["Click: edit its note, follow, share or delete it"] = "Клік: змінити нотатку, стежити, поділитися чи видалити",
+    ["Right-click: open its card"] = "Правий клік: відкрити картку",
     ["Code"] = "Код",
     ["Colour"] = "Колір",
     ["Ctrl-click on the map drops a pin. Turn it off if another addon drops its own pin on Ctrl-click (Map Pin Enhanced): the menu's Drop a pin still works."] =
@@ -539,9 +563,7 @@ local MAP = {
     ["Map pin"] = G"map.pin",
 
     -- Quests.lua, Report.lua
-    ["Click: track this quest and zoom to it"] = "Клік: стежити за завданням і наблизити до нього",
-    ["Click: track this quest, zoom to it and show it in the quest log"] =
-        "Клік: стежити за завданням, наблизити до нього й показати в журналі завдань",
+    ["Click: zoom to this quest"] = "Клік: наблизити до завдання",
     ["|cffffd100Step 1 of 2:|r draw where it's wrong (if it's a spot), then Next"] =
         "|cffffd100Крок 1 з 2:|r позначте, де помилка (якщо це конкретне місце), потім «Далі»",
     ["1. Open OpenMap's report page on GitHub (Ctrl-C, then paste in your browser):"] =
@@ -557,7 +579,7 @@ local MAP = {
     ["Boat"] = "Корабель",
     ["Zeppelin"] = "Цепелін",
     ["Airship"] = "Дирижабль",
-    ["Click to go to the other end"] = "Клацніть, щоб перейти до іншого кінця",
+    ["Click: go to the other end"] = "Клік: перейти до іншого кінця",
     ["To"] = "Куди:",
 
     -- Sketch.lua (the quill)
@@ -597,8 +619,8 @@ local MAP = {
         "Усе це можна змінити пізніше в меню OpenMap (його кнопка на карті або /openmap).",
     ["ClassicUI Forever's World map option is on. It lays out the world map window itself, which is known to cause problems with OpenMap: the window can't be resized or moved, and in combat parts of the map can go missing.\n\nTurn that option off? Your interface will reload."] =
         "У ClassicUI Forever увімкнено параметр «World map». Він сам розставляє вікно карти світу, а це, як відомо, заважає OpenMap: вікно не можна ні пересунути, ні змінити його розмір, а в бою частини карти можуть зникати.\n\nВимкнути цей параметр? Інтерфейс перезавантажиться.",
-    ["Drag to move the map"] = "Перетягніть, щоб перемістити карту",
-    ["Drag to resize the map"] = "Перетягніть, щоб змінити розмір карти",
+    ["Drag: move the map"] = "Перетягнути: перемістити карту",
+    ["Drag: resize the map"] = "Перетягнути: змінити розмір карти",
     ["Enhance QoL: if its Mover > World Map is on, turn it off. It and OpenMap both size the map, and the map's scale goes wrong."] =
         "Enhance QoL: якщо в ньому ввімкнено Mover > World Map, вимкніть це. І він, і OpenMap змінюють розмір карти, і її масштаб збивається.",
     ["Kept as it is. You can turn it off any time in ClassicUI Forever's options (World map)."] =

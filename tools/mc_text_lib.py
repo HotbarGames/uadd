@@ -57,6 +57,48 @@ def read_keys(path):
     return keys, sections(text)
 
 
+# Mastercraft 2.3.1: the guides' own texts live in two files of their own. Each English is a local string
+# (`local A = "..."` or `local A, B = "...", "..."`) used as a key ([A] = ...) of the language tables there,
+# which Locale.lua's LocaleAdd adds to its locales; the window shows the English through ns.L like the rest.
+LOCAL_SOURCES = ("GuideLocale.lua", "GatherLocale.lua")
+
+
+def local_keys(path):
+    """[(English, line)] of the local strings one file uses as table keys ([NAME] = ...), in the order set.
+    A local whose value is not only plain strings (a concat, a call) is skipped."""
+    t = list(luatok.tokens(luatok.read(path)))
+    val, used = {}, set()
+    for i, tok in enumerate(t):
+        if tok[:2] != (luatok.NAME, "local"):
+            continue
+        names, j = [], i + 1
+        while j < len(t) and t[j][0] == luatok.NAME:
+            names.append(t[j][1])
+            j += 1
+            if j < len(t) and t[j][:2] == (luatok.SYM, ","):
+                j += 1
+            else:
+                break
+        if not names or j >= len(t) or t[j][:2] != (luatok.SYM, "="):
+            continue
+        j, vals = j + 1, []
+        while j < len(t) and t[j][0] == luatok.STR:
+            vals.append(t[j])
+            j += 1
+            if j + 1 < len(t) and t[j][:2] == (luatok.SYM, ",") and t[j + 1][0] == luatok.STR:
+                j += 1
+            else:
+                break
+        if len(vals) == len(names) and not _concat(t, j):
+            for n, v in zip(names, vals):
+                val[n] = (v[1], v[2])
+    for i in range(len(t) - 3):
+        if t[i][:2] == (luatok.SYM, "[") and t[i + 1][0] == luatok.NAME and t[i + 2][:2] == (luatok.SYM, "]") \
+                and t[i + 3][:2] == (luatok.SYM, "="):
+            used.add(t[i + 1][1])
+    return [v for n, v in val.items() if n in used]
+
+
 def _concat(t, j):
     return j + 1 < len(t) and t[j][:2] == (luatok.SYM, ".") and t[j + 1][:2] == (luatok.SYM, ".")
 
@@ -119,6 +161,13 @@ def source(addon):
             sec, sub = secs.get(line, ("Other", ""))
             rows.append((en, kind_of(en), sec, sub, Path(rel).name))
     if rows:
+        for rel in LOCAL_SOURCES:
+            path = Path(addon) / rel
+            for raw, line in (local_keys(path) if path.is_file() else []):
+                en = strip(raw)
+                if en and en not in seen:
+                    seen.add(en)
+                    rows.append((en, kind_of(en), "Guides", rel, rel))
         rows += [r for r in code_rows(addon, R.IN_CODE) if r[0] not in seen]
         rows += [r for r in named_rows(rows) if r[0] not in seen]
     return rows

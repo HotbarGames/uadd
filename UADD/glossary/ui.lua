@@ -142,3 +142,6 @@ E{ id = "ui.wipe", en = "Wipe", uk = "Стерти", note = "Button: delete all 
 E{ id = "ui.addon_compartment_button", en = "Addon compartment button", uk = "Кнопка в меню аддонів", note = "Option: show the addon in the game's addon menu by the minimap (ui.addon_compartment). BugSack, 2026-11-22." }
 E{ id = "ui.auto_leave", en = "Auto leave", uk = "Автовихід", note = "Option: leave the group by itself once the layer swap is done (LayerSwap). lead's choice 2026-11-27." }
 E{ id = "ui.addon_module", en = "Module", uk = "Модуль", note = "A part of an addon the player can turn on or off (Mastercraft's Modules tab). lead's choice 2026-11-27." }
+E{ id = "ui.dark_mode", en = "Dark Mode", uk = "Темний режим", note = "Option: dark look of a window. Dungeon Journal, 2026-12-01." }
+E{ id = "ui.records", en = "Records", uk = "Рекорди", note = "Road to Sixty: the Stats screen heading of personal bests. Not a list of log entries, 2026-12-01." }
+E{ id = "ui.change", en = "change", uk = "зміна", note = "A change, or the amount a value changed (зміна наявного золота). Road to Sixty, OneForAll, 2026-12-01." }

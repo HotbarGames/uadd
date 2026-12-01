@@ -16,6 +16,10 @@ import luatok
 import fxpb_rules as R
 
 MERGE = {("<", "="): "<=", (">", "="): ">=", ("=", "="): "==", ("~", "="): "~=", (".", "."): ".."}
+# The addon's own translate call (0.9.72+): FXPB_Tr("text") gives back the same English for an English
+# player, so the scanner reads it as the literal it wraps, glued to its `..` neighbours and sent where the
+# call's result goes.
+TR_CALLS = {"FXPB_Tr"}
 ARITH = {"+", "-", "*", "/", "%", "^"}
 OPEN, CLOSE = {"(": ")", "[": "]", "{": "}"}, {")", "]", "}"}
 
@@ -132,6 +136,9 @@ def target_of(t, eq):
 def sink_of(t, start, end):
     """Where the expression t[start..end] goes: 'call:Name#argN', 'field:key', 'set:name', 'table',
     'cmp', 'index', 'return', or 'stmt:keyword'. Walks left over `..`, and/or, arithmetic and brackets."""
+    if start >= 2 and t[start - 1][1] == "(" and t[start - 2][0] == luatok.NAME and t[start - 2][1] in TR_CALLS \
+            and end + 1 < len(t) and t[end + 1][1] == ")":
+        return sink_of(t, start - 2, end + 1)          # FXPB_Tr("x"): where its result goes
     nxt = t[end + 1][1] if end + 1 < len(t) else ""
     prev = t[start - 1][1] if start > 0 else ""
     if nxt in ("==", "~=") or prev in ("==", "~="):
@@ -169,6 +176,16 @@ def is_call_paren(t, i):
         return False
     p = t[i - 1]
     return (p[0] == luatok.NAME and p[1] not in R.KEYWORDS) or p[1] in (")", "]") or p[0] == luatok.STR
+
+
+def lit_index(t, a, b):
+    """The string token of the `..` operand t[a..b] when it is a literal or FXPB_Tr("literal"), else None."""
+    if a == b and t[a][0] == luatok.STR:
+        return a
+    if b == a + 3 and t[a][0] == luatok.NAME and t[a][1] in TR_CALLS and t[a + 1][1] == "(" \
+            and t[a + 2][0] == luatok.STR and t[a + 3][1] == ")":
+        return a + 2
+    return None
 
 
 def pieces_to_template(pieces, escape=True):
@@ -220,9 +237,10 @@ def scan(text):
                 ends = e2
             for a, b in parts:
                 blocked.update(top_level(t, a, b))
-            pieces = [("lit", t[a][1]) if a == b and t[a][0] == luatok.STR else ("slot", "") for a, b in parts]
+            at = [lit_index(t, a, b) for a, b in parts]
+            pieces = [("slot", "") if k is None else ("lit", t[k][1]) for k in at]
             if any(k == "lit" for k, _ in pieces):
-                lits = [a for a, b in parts if a == b and t[a][0] == luatok.STR]
+                lits = [k for k in at if k is not None]
                 done.update(lits)
                 sink = sink_of(t, i, ends)
                 tmpl = pieces_to_template(pieces, not sink.startswith("call:format#1"))

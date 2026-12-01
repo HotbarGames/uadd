@@ -10,8 +10,9 @@
 -- So we make one private font object like Game13Font (same size, outline, colour and shadow) and
 -- put it on Questie's own header FontStrings. Game13Font itself is never changed. Questie builds a
 -- tab the first time it is shown, a little later (a coroutine), so we look again for a few
--- seconds after each show. "/uadd questie off" puts Game13Font and the colour back at once.
--- Below: the same for the Ukrainian buttons of a tab and the dropdown lists of the older window.
+-- seconds after each show (12.16 draws the name at once: HeaderBorn.lua). "/uadd questie off"
+-- puts Game13Font and the colour back at once.
+-- Below: the same for the dropdown lists of the older window. The buttons: HeaderButtons.lua.
 
 local _, ns = ...
 local H = {}
@@ -26,7 +27,8 @@ local active = false
 local hooked = {}       -- canvas -> true once we hooked its OnShow
 local changed = {}      -- FontString -> { font object, r, g, b, a } from before our change
 local ours
-local Buttons           -- set below: our font on the Ukrainian buttons of a canvas
+-- Our font on the Ukrainian buttons of a canvas: HeaderButtons.lua (it loads first).
+local function Buttons(canvas) return ns.HeaderButtons(canvas) end
 
 local function Engine()
     local ok, mod = pcall(function() return QuestieLoader:ImportModule("QuestieOptionsEngine") end)
@@ -115,10 +117,13 @@ local function Apply(canvas)
 end
 
 -- Questie 12.8 builds a tab over several frames: the header first, the buttons later. The build is
--- done once Questie sets canvas.UpdateScrollLayout (12.13: QuestieOptionsEngine.lua:400), so until then we
--- keep looking for new buttons. Questie before 12.8 has no canvas.content: nothing to wait for.
+-- done once Questie sets its layout function on the canvas: canvas.UpdateLayout since 12.16
+-- (QuestieOptionsEngine.lua:344), canvas.UpdateScrollLayout before (12.13: :400). Until then we keep
+-- looking for new buttons. A wait on the old name alone never ends on 12.16: every 0.1 s for as long
+-- as a tab shows. Questie before 12.8 has no canvas.content: nothing to wait for.
 local function Building(canvas)
-    return rawget(canvas, "content") ~= nil and rawget(canvas, "UpdateScrollLayout") == nil
+    return rawget(canvas, "content") ~= nil and rawget(canvas, "UpdateLayout") == nil
+        and rawget(canvas, "UpdateScrollLayout") == nil
 end
 
 local function Look(canvas, left)
@@ -142,6 +147,9 @@ end
 -- shown, then swaps the new content and controls in (QuestieOptionsEngine.lua:532-574): no OnShow, and
 -- canvas.UpdateScrollLayout stays set. So we look at such a tab every step until its new content is in,
 -- and a few steps more for the controls it gets later (a failed build: TRIES steps at most).
+-- Questie 12.16's search builds nothing: it shows and hides the built controls and calls
+-- canvas.UpdateLayout on each visible tab (QuestieOptionsEngine.lua:475-510). Nothing new to wait
+-- for, so one look now (a search runs on every key typed: no loop per key).
 local function Rebuilt(canvas, old, left, after)
     if not active or not canvas:IsShown() then return end
     local swapped = rawget(canvas, "content") ~= old
@@ -157,7 +165,8 @@ local function Searched()
     for key in pairs((Engine() or {}).tabs or {}) do
         local canvas = rawget(_G, "QuestieOptionsTab_Popup_" .. tostring(key))
         if type(canvas) == "table" and canvas.IsShown and canvas:IsShown() then
-            Rebuilt(canvas, rawget(canvas, "content"), TRIES, 5)
+            local once = rawget(canvas, "UpdateLayout") ~= nil      -- 12.16: nothing is built again
+            Rebuilt(canvas, rawget(canvas, "content"), once and 1 or TRIES, 5)
         end
     end
 end
@@ -172,39 +181,6 @@ end
 
 local AF = UADD.AceFont
 
-local function InCombat() return InCombatLockdown and InCombatLockdown() end
-
--- The buttons on Questie's tab canvases ("Моя подорож" in Questie's own window) use
--- GameFontHighlight, which Questie puts back on every SetText (QuestieOptionsControls.lua:929),
--- so ours goes on again after each SetText. Questie sizes the button inside that SetText, with
--- GameFontHighlight, before our hook runs; calling it again would only reset the font, so the
--- width stays Questie's (our font file has about the same letter widths). Only buttons that show
--- Cyrillic text.
-local hookedButton = {}
-
-local function ApplyButton(button)
-    local fs = button:GetFontString()
-    local text = fs and UADD.Plain(fs:GetText())
-    if not fs or InCombat() then return end
-    local C = ns.ControlFont                 -- its C.Set / C.Back: right whether or not the client keeps a hand-set file
-    -- The font follows the text, off too: Ukrainian left until /reload keeps ours (ControlFont's Decide).
-    if type(text) == "string" and text:find(CYR) then C.Set(fs) else C.Back(fs) end
-end
-
-Buttons = function(canvas)
-    if InCombat() then return end
-    for _, control in ipairs(type(canvas.controls) == "table" and canvas.controls or {}) do
-        local b = type(control) == "table" and control.widget
-        if type(b) == "table" and b.GetFontString then
-            if not hookedButton[b] then
-                hookedButton[b] = true
-                hooksecurefunc(b, "SetText", function(self) UADD.SafeCall(ApplyButton, self) end)
-            end
-            ApplyButton(b)
-        end
-    end
-end
-
 -- For the checks: how many dropdown list items have our font now.
 function H.ItemCount() return AF.Count("Questie", "^Dropdown%-Item") end
 
@@ -217,9 +193,15 @@ function H.Scan(onlyNew)
     HookPanel()
     local E = Engine()
     if not (E and type(E.tabs) == "table") then return end
-    -- 12.13's own window has a search label («Пошук», GameFontNormalSmall: QuestieOptionsWindow.lua:28-31).
+    -- The search word of its own window («Пошук»): 12.13-12.15 a label (popup.searchLabel,
+    -- GameFontNormalSmall); 12.16 the hint inside the search box (popup.searchBox.Instructions,
+    -- SearchBoxTemplate: QuestieOptionsWindow.lua:90-94). Only that hint, never the typed text (lesson 44).
     local popup = rawget(E, "popup")
-    if type(popup) == "table" and ns.ControlFont then ns.ControlFont.Label(rawget(popup, "searchLabel")) end
+    if type(popup) == "table" and ns.ControlFont then
+        ns.ControlFont.Label(rawget(popup, "searchLabel"))
+        local box = rawget(popup, "searchBox")
+        if type(box) == "table" then ns.ControlFont.Label(rawget(box, "Instructions")) end
+    end
     for key in pairs(E.tabs) do
         for _, mode in ipairs(MODES) do
             local canvas = rawget(_G, "QuestieOptionsTab_" .. mode .. "_" .. tostring(key))
@@ -255,11 +237,13 @@ function H.Start()
     active = true
     if ns.ControlFont then ns.ControlFont.Start() end
     AF.Register("Questie", function() return active end)
+    -- A tab name gets ours in the SetText that sets it, before it is drawn (HeaderBorn.lua, Questie 12.16).
+    ns.HeaderBorn.Install(function() return active end, function(canvas) if active then Apply(canvas) end end)
     local E = Engine()
     if E and not engineHooked and type(E.ShowFrame) == "function" then
         engineHooked = true
         -- Questie's own window makes its canvases on first open and shows the first one at once.
-        -- 12.13's window has a search label («Пошук», GameFontNormalSmall: QuestieOptionsWindow.lua:28-31).
+        -- 12.13's window has a search label, 12.16's a search box hint (H.Scan reaches both).
         hooksecurefunc(E, "ShowFrame", function() if active then H.Scan() end end)
         if type(E.SetSearchText) == "function" then
             hooksecurefunc(E, "SetSearchText", function() UADD.SafeCall(Searched) end)

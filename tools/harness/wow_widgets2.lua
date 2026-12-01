@@ -4,7 +4,7 @@ local Widget = H.Widget
 
 -- Pure setters with no effect the addons can observe.
 for _, name in ipairs({ "SetMotionScriptsWhileDisabled", "SetPropagateKeyboardInput", "EnableKeyboard",
-    "SetVerticalScroll", "SetHorizontalScroll", "UpdateScrollChildRect", "SetOrientation", "SetStatusBarColor",
+    "SetPropagateMouseMotion", "SetVerticalScroll", "SetHorizontalScroll", "UpdateScrollChildRect", "SetOrientation", "SetStatusBarColor",
     "SetObeyStepOnDrag", "SetValueStep", "SetResizable", "SetResizeBounds", "SetMinResize", "SetMaxResize",
     "StartMoving", "StartSizing", "StopMovingOrSizing", "SetUserPlaced", "SetDontSavePosition", "SetIgnoreParentAlpha",
     "SetIgnoreParentScale", "SetScale", "SetFlattensRenderLayers", "SetClipsChildren", "SetShadowColor",

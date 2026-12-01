@@ -163,6 +163,10 @@ end
 local fmt = ERR_CHAT_PLAYER_NOT_FOUND_S or "Nobody called '%s' is here."
 local match = msg:match("You gain (%d+) experience")
 printMsg("10% of " .. n)
+label:SetText(FXPB_Tr("Wrapped label"))
+printMsg(FXPB_Tr("  plums: ") .. n .. FXPB_Tr(" pears|r"))
+printMsg(string.format(FXPB_Tr("%d wrapped plums"), n))
+if FXPB_Tr("wrapped id") == x then x = 2 end
 '''
 
 
@@ -174,8 +178,12 @@ class Fixture(unittest.TestCase):
         got = {(k, t) for a, rows in kept.items() if a != "joined" for k, t, _ in rows}
         self.assertEqual(got, {("exact", "Show Pie Slice"), ("format", "depth set to %s."),
                                ("format", "%d hops, %.1f%% done"), ("format", "%s apples"),
-                               ("exact", "Off"), ("exact", "Quarters"), ("format", "10%% of %s")})
+                               ("exact", "Off"), ("exact", "Quarters"), ("format", "10%% of %s"),
+                               # 0.9.72's FXPB_Tr("x") reads as the literal x, glued and sent where its result goes
+                               ("exact", "Wrapped label"), ("format", "  plums: %s pears|r"),
+                               ("format", "%d wrapped plums")})
         reasons = {it.text: why for why, it, _ in skipped}
+        self.assertEqual(reasons["wrapped id"], "code")
         self.assertEqual(reasons["REP DEBUG: id=%s"], "debug")
         self.assertEqual(reasons["watched faction"], "debug")
         self.assertEqual(reasons["FXPB"], "protocol")

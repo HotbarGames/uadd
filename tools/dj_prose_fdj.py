@@ -14,6 +14,7 @@ DATA_FILES = [
     "Data/DungeonRoutes.lua", "Data/Bosses.lua", "Data/QuestMaps.lua",
     "Data/QuestChains.lua", "Data/QuestRewards.lua", "Data/QuestShareability.lua",
     "Data/QuestUpdates.lua",
+    "Data/Breadcrumbs.lua",   # 2.1.9: breadcrumb quests' details, and the pages that list them
 ]
 
 # Warnings built in Core/Journal.lua with string.format: FDJ passes the template, a string literal,

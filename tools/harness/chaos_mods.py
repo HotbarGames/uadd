@@ -20,7 +20,10 @@ def _lsw():
     import flow_lsw as F
     c, M = F._game([F.STAND_IN, F._addon("UADD"), F._addon(F.MODULE)])
     M.panel(True)
+    M.miniSetup(M.en("swap"), M.en("now"), M.en("options"))   # its minimap tooltip, wrapped by the tick
+    M.miniHosting(True)
     M.wait(1.2)
+    M.miniHover()                                             # shown through the chaos (stand-in labels)
     return c
 
 
@@ -146,6 +149,10 @@ def _fqp():
     M.openCanvas()
     M.crumbtest()
     M.menu()
+    M.fStub()
+    M.fOpen()
+    M.fFill()
+    M.fChaos()     # its Quest Finder: rows with a nil, odd or wrong entry, very long and broken lines
     return c
 
 

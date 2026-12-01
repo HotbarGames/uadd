@@ -69,4 +69,12 @@ T["Quest categories"] = "Категорії завдань"
 -- Sparkle.lua
 T["Quest item sparkles are off. Restart the game to remove them; /reload is not enough."] = "Блиск предметів завдань вимкнено. Щоб він зник, перезапустіть гру; /reload не досить."
 
+-- MinimapButton.lua (its tooltip, drawn from L at each hover)
+T["Left-click: Quest Finder"] = "Лівий клік: пошук завдань"
+T["Right-click: addon settings"] = "Правий клік: налаштування аддона"
+T["Drag to move around the minimap."] = "Тягніть, щоб пересунути по краю мінікарти."
+
+-- Tracker.lua: the line when no quest matches its filter
+T["No quests match this filter."] = "Жодне завдання не відповідає цьому фільтру."
+
 -- What's New (WhatsNew.lua lines, and its login header): none of ours. It stays English (lesson 43).

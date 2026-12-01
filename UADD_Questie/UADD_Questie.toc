@@ -16,5 +16,7 @@ Names.lua
 Tracker.lua
 Original.lua
 ControlFont.lua
+HeaderButtons.lua
+HeaderBorn.lua
 HeaderFont.lua
 Module.lua

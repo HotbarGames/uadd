@@ -111,6 +111,21 @@ function N.Sources()
             end
         end
     end
+    -- Quest chain steps and the breadcrumbs before a chain's first step: the journal draws each step's
+    -- title by its id (FDJ.LocalizeQuestField); a title no source has keeps its English.
+    local fdj = Journal()
+    for _, field in ipairs({ "QUEST_PREREQ_CHAINS", "QUEST_BREADCRUMBS" }) do
+        local lists = type(fdj) == "table" and rawget(fdj, field)
+        for _, list in pairs(type(lists) == "table" and lists or {}) do
+            for _, step in ipairs(type(list) == "table" and list or {}) do
+                if type(step) == "table" and type(step.id) == "number" and type(step.name) == "string"
+                    and step.name ~= "" and not seen.Quest[step.id] then
+                    seen.Quest[step.id] = true
+                    out.Quest[#out.Quest + 1] = { en = step.name, id = step.id }
+                end
+            end
+        end
+    end
     for _, en in ipairs(ns.Content and ns.Content.PlaceNames() or {}) do Add("zones", en) end  -- where
     for _, en in ipairs(ns.PvP and ns.PvP.Npcs() or {}) do Add("Npc", en) end   -- the PvP quartermasters
     for _, e in ipairs(ns.PvP and ns.PvP.Items() or {}) do Add("Item", e.en, e.id) end   -- PvP reward rows

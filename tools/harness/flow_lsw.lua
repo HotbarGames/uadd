@@ -75,6 +75,33 @@ function M.leave() S().Leave() end
 function M.tipLine(i) return _G["GameTooltipTextLeft" .. i]:GetText() end
 function M.tipFont(i) return (_G["GameTooltipTextLeft" .. i]:GetFont()) end
 
+-- Its minimap button's LibDBIcon tooltip (flow_lsw_mini.py): its lines set by the flow, the object made late.
+function M.miniSetup(title, host, hint)
+    S().MINI.title, S().MINI.host, S().MINI.hint = title, host, hint
+    S().Minimap()
+end
+function M.miniTitle(t) S().MINI.title = t end
+function M.miniHosting(on) S().state.hosting = on end
+function M.miniHover() S().MiniHover() end
+function M.miniLeave() S().MiniLeave() end
+function M.miniLine(i) return _G["LibDBIconTooltipTextLeft" .. i]:GetText() end
+function M.miniFont(i) return (_G["LibDBIconTooltipTextLeft" .. i]:GetFont()) end
+function M.miniWrapped() return S().Minimap().OnTooltipShow ~= S().miniOwn end
+function M.miniOwn() return S().Minimap().OnTooltipShow == S().miniOwn end
+-- Another addon wraps the object's OnTooltipShow over ours (lesson 37), or lets go (`false`).
+function M.miniForeign(on)
+    local o = S().Minimap()
+    if on then
+        local under = o.OnTooltipShow
+        M.__foreign = { fn = function(tt, ...) return under(tt, ...) end, under = under }
+        o.OnTooltipShow = M.__foreign.fn
+    elseif M.__foreign then
+        if o.OnTooltipShow == M.__foreign.fn then o.OnTooltipShow = M.__foreign.under end
+        M.__foreign = nil
+    end
+end
+function M.miniForeignTop() return M.__foreign ~= nil and S().Minimap().OnTooltipShow == M.__foreign.fn end
+
 function M.say(msg) S().say(msg) end
 function M.chatLine(msg) DEFAULT_CHAT_FRAME:AddMessage(msg) end
 function M.lastChat() return H.chat[#H.chat] end

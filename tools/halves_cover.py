@@ -86,11 +86,17 @@ UNFIT = {
         {k: "debug line, kept English on purpose (Lc.NAMES): never written into its L"
          for k in ("59:a05b813a", "32:7421be4c", "19:716b8f42")},
         **{k: "/fqp debug or status output, kept English on purpose (data/uk_chat.lua): no Ukrainian for it"
-           for k in ("34:a889335a", "37:a5d0a754", "34:cc8dc0a3")}),
+           for k in ("34:a889335a", "37:a5d0a754", "34:cc8dc0a3")},
+        **{"11:bb90bfca": "stays English on purpose: its Quest Finder's pin menu row (\"Set pin: %s\") is a game "
+                          "menu row (MenuUtil, lesson 38), which Finder.lua leaves English",
+           "198:5f528334": "a real gap: its Quest Finder's Loremaster tooltip holds a game title no source "
+                           "(ClassicUA, UALL Forever) gives yet, so Finder.lua leaves it English"}),
     "UADD_RoadToSixty": dict(
         {k: "stays English on purpose: a slot holds a duration in the addon's English units (sort u in ns.SORT)"
-         for k in ("Code.205f37f2", "Code.83a6ef2d", "Code.667eca79", "Code.16a2068b")},
-        **{"Code.9ff8af0a": "no Ukrainian for it yet: no sort and no text shipped in ns.RTS"}),
+         for k in ("Code.205f37f2", "Code.83a6ef2d", "Code.667eca79")},
+        **{"Code.9ff8af0a": "no Ukrainian for it yet: no sort and no text shipped in ns.RTS",
+           "Code.15605f45": "whole-line path leaves it English on purpose: only Journal.lua's History row reads "
+                            "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"}),
     "UADD_OneForAll": dict(
         {"Code." + k: "a real gap: its t slot holds a capitalised text of ours (a profession, a filter), and Words.lua "
                       "Ours takes only small letters there, so the whole line stays English"

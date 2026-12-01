@@ -94,6 +94,16 @@ def side_english():
         text = luatok.read(path)
         toks = list(luatok.tokens(text))
         for i in range(len(toks) - 2):
+            # 2.1.9 (Data/Breadcrumbs.lua): one table per key, `KEY = { enUS = "text", deDE = ... }`, inside the
+            # table FDJ copies into FDJ.Locales. A file's own `local LABEL = { enUS = ... }` (a word it picks by
+            # language itself, never through L) is no locale key: those names repeat across files.
+            if i >= 4 and toks[i][:2] == (luatok.NAME, "enUS") and toks[i + 1][:2] == (luatok.SYM, "=") \
+                    and toks[i + 2][0] == luatok.STR and toks[i - 3][0] == luatok.NAME \
+                    and toks[i - 4][0] == luatok.SYM and toks[i - 4][1] in ("{", ",") \
+                    and toks[i - 2][:2] == (luatok.SYM, "=") and toks[i - 1][:2] == (luatok.SYM, "{") \
+                    and KEY.match(toks[i - 3][1]):
+                out[toks[i - 3][1]] = toks[i + 2][1]
+                continue
             if toks[i][:2] != (luatok.NAME, "enUS") or toks[i + 1][:2] != (luatok.SYM, "=") \
                     or toks[i + 2][:2] != (luatok.SYM, "{"):
                 continue

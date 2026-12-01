@@ -173,6 +173,10 @@ function M.snap(st)
         if a == "copy" and d then out["Q:yes"], out["Q:no"] = d.button1:GetText(), d.button2:GetText() end
         StaticPopup_Hide("DCI_PROFILE_ACTION")
     end
+    s.ShardChat(3, 25) out["H:shards"] = M.last()
+    local d = s.ShardPopup(7)
+    out["Q:shards"] = d and T(d.text)
+    StaticPopup_Hide("DCI_SOUL_SHARD_CLEANUP")
     return out
 end
 

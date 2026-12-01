@@ -1,13 +1,13 @@
 -- Dungeon Journal's StaticPopup questions (hide the minimap button, delete a run, reset the tracker, reset
--- the dungeon list), through the core helper (UADD/Popups.lua, docs/LESSONS3.md "Lesson 1 again, in
--- Auctionator's popups").
+-- the dungeon list, always show the dungeons' places on the map), through the core helper (UADD/Popups.lua,
+-- docs/LESSONS3.md "Lesson 1 again, in Auctionator's popups").
 --   * The game's YES and NO on their buttons are ours while the global is English and our language is on
 --     (Language.lua: L.Active), English while held, with another language and off. The globals are never
 --     written; one already Cyrillic stays.
---   * The journal draws each question's text itself, in our words while our language is on. The minimap
---     and the dungeon list questions are one whole text of ours each (WHOLE), so a shown one flips both
---     ways too. The run question has a dungeon's name in it and stays as the journal drew it; the tracker
---     question has no words of ours.
+--   * The journal draws each question's text itself, in our words while our language is on. The minimap,
+--     the dungeon list and the map places questions are one whole text of ours each (WHOLE), so a shown one
+--     flips both ways too. The run question has a dungeon's name in it and stays as the journal drew it; the
+--     tracker question has no words of ours.
 --   * No font change: the game's own fonts are left on the dialogs.
 
 local _, ns = ...
@@ -16,7 +16,8 @@ local P = {}
 ns.Popup = P
 
 local KEY = "dj"
-local WHOLE = { "MINIMAP_HIDE_CONFIRM", "RESET_UI_CONFIRM" }     -- the journal's locale keys of whole question texts
+-- The journal's locale keys of whole question texts.
+local WHOLE = { "MINIMAP_HIDE_CONFIRM", "RESET_UI_CONFIRM", "ALWAYS_PLACES_ASK" }
 
 -- The journal's English for a key (read from it in the game, never kept here), and ours.
 local function English(k)
@@ -33,7 +34,7 @@ end
 
 U.Popups.Register(KEY, {
     names = { FOREVERDUNGEONJOURNAL_HIDE_MINIMAP = true, FDJ_RUNLOG_DELETE = true, FDJ_TRACKER_RESET = true,
-        FDJ_RESET_HOME_UI = true },
+        FDJ_RESET_HOME_UI = true, FDJ_ALWAYS_PLACES_ASK = true },
     globals = { YES = "ui.yes", NO = "ui.no" },
     text = function(en)
         for _, k in ipairs(WHOLE) do if en == English(k) then return Ours(k) end end

@@ -5,7 +5,6 @@ local T = ns.UK or {}
 ns.UK = T
 
 -- World map filter list (since 1.1.3 under its own map button), and that button's tooltip
-T["Pin filters"] = "Фільтри значків"
 T["Quest start"] = "Початок завдання"
 T["World and continent quest pins"] = "Значки на картах світу й континентів"
 T["Quests in unexplored areas"] = "Завдання в недосліджених місцях"
@@ -126,3 +125,16 @@ T["Reset hidden quest pins"] = "Скинути сховані значки за�
 T["%d hidden on this character. Shift-click a map pin to hide it."] = "Сховано на цьому персонажі: %d. Shift-клік по значку на карті ховає його."
 T["Show every quest pin you hid with Shift-click on this character. Other characters keep their hidden pins."] = "Показати всі значки, які ви сховали Shift-кліком на цьому персонажі. Інші персонажі зберігають свої сховані значки."
 T["Type /fqp for commands and troubleshooting."] = "Введіть /fqp, щоб побачити команди й поради щодо несправностей."
+
+-- Since 1.2 / 1.3: item drop quests, book icon size, minimap button, Questie chat links (settings and the World
+-- Map tracking menu's filter list, which copies L at load: see local/update-1.4.1/ForeverQuestPins.md)
+T["Item drop quest"] = "Завдання з предметів зі здобичі"
+T["Show item drop quest pins"] = "Показувати значки завдань з предметів зі здобичі"
+T["Quests you start by looting an item, except class, profession, and dungeon / raid quests."] = "Завдання, які починаються з предмета зі здобичі, крім класових, професійних і завдань підземель / рейдів."
+T["Book icon size: %d%%"] = "Розмір значків книг: %d%%"
+T["Show minimap button"] = "Показувати кнопку на мінікарті"
+T["The minimap button opens Quest Finder on left-click and addon settings on right-click."] = "Кнопка на мінікарті: лівий клік відкриває пошук завдань, правий — налаштування аддона."
+T["Turns Questie's plain-text quest links into the game's own clickable quest links. Does nothing while Questie is loaded."] = "Перетворює текстові посилання Questie на завдання на клікабельні посилання гри. Не діє, поки Questie завантажено."
+-- Its tracker's filter names (TrackerFilterLabels, switched in place by Locale.lua)
+T["All quests"] = "Усі завдання"
+T["Tracked only"] = "Лише відстежувані"

@@ -23,7 +23,7 @@ BLANK = {"27:2b29e09b": [2], "41:d966f4b3": [2], "60:9b650cba": [2], "62:cb90be9
 # English there. Every other %s must hold a number, a time or one of the addon's own texts.
 # Never a slot that only holds a colour code or a clock (IsValue takes those): a free slot at the start
 # or end of a text would also take what LayerSwap glues before or after it (docs/LESSONS.md, lesson 7).
-FREE = {"103:4881e899": [2], "105:86995f42": [1, 2], "112:2e1f0ac2": [1], "152:cc668940": [1],
+FREE = {"103:4881e899": [2], "105:86995f42": [1, 2], "112:2e1f0ac2": [1], "108:d1ea5735": [1], "108:356aa4c0": [1, 2], "103:cbfe4ee1": [1],
     "158:7c53154f": [1, 2], "21:9d2b4088": [1],
     "32:43c0159b": [1], "37:a004abe1": [1],
     "43:1da9442c": [1],

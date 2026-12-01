@@ -4,5 +4,6 @@
 ## Version: 0
 
 Stand.lua
+Messages.lua
 Ignored.lua
 Config.lua

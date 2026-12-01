@@ -74,3 +74,12 @@ T["  /fqp nearest  Select the nearest tracked quest"] = "  /fqp nearest  Виб�
 T["Select nearest quest is unavailable in combat."] = "Вибір найближчого завдання недоступний у бою."
 T["Selected the nearest quest."] = "Вибрано найближче завдання."
 T["No tracked quest with a location was found."] = "Не знайдено відстежуваного завдання з відомим місцем."
+
+-- Since 1.2: Quest Finder, minimap button, Questie chat links. Stays English (debug): "  /fqp finderdebug ...".
+T["  /fqp chatlinks Toggle clickable Questie chat links (on by default)"] = "  /fqp chatlinks Клікабельні посилання Questie в чаті (типово увімкнено)"
+T["  /fqp finder  Open Quest Finder"] = "  /fqp finder  Відкрити пошук завдань"
+T["  /fqp finderreset Reset Quest Finder to the screen center"] = "  /fqp finderreset Повернути пошук завдань у центр екрана"
+T["  /fqp options Open addon settings"] = "  /fqp options Відкрити налаштування аддона"
+T["Quest Finder position reset."] = "Положення пошуку завдань скинуто."
+-- also its settings checkbox label
+T["Make Questie chat links clickable"] = "Клікабельні посилання Questie в чаті"

@@ -18,8 +18,19 @@ S.sent = {}      -- what it sent to other players: { kind, text }
 S.texts = {}     -- name -> FontString
 S.fonts = {}     -- name -> { file, size, flags }: the font it set (the checks compare ours with it)
 
+-- Since 0.9.72 its bar texts come from FXPB_CFS: a FontString whose own SetText and SetFont fields are Lua
+-- wrappers (its French/Korean table; an English player gets the text as it is), so UADD's per-object hooks
+-- sit on top of those wrappers, not on the client's methods.
+local function CFS(parent, ...)
+    local fs = parent:CreateFontString(...)
+    local setText, setFont = fs.SetText, fs.SetFont
+    fs.SetText = function(self, text, ...) return setText(self, text, ...) end
+    fs.SetFont = function(self, path, size, flags) return setFont(self, path, size, flags) end
+    return fs
+end
+
 local function Text(parent, name, font, size, flags, text)
-    local fs = parent:CreateFontString(nil, "OVERLAY")
+    local fs = CFS(parent, nil, "OVERLAY")
     fs:SetFont(font, size, flags)
     S.fonts[name] = { font, size, flags }
     if text then fs:SetText(text) end

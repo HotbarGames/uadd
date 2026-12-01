@@ -1,10 +1,12 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.13. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.15. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["LOOT_TOOLTIPS_COVENANT_DESC"] = "Деякі предмети може забрати лише певний ковенант. Якщо увімкнено, у підказці таких предметів буде вказано потрібний ковенант."
+T["LOOT_TOOLTIPS_CANIMOGIT"] = "Підтримка CanIMogIt"
 T["LOOT_TOOLTIPS_CANIMOGIT_DESC"] = "Показувати дані CanIMogIt у підказках здобичі."
 T["LOOT_TOOLTIPS_TSM"] = "Підтримка TSM (TradeSkillMaster)"
 T["LOOT_TOOLTIPS_TSM_DESC"] = "Показувати в підказках здобичі ціни аукціону від TSM (якщо вони є)."
@@ -143,5 +145,3 @@ T["ENABLE_SCAN_MACRO_PER_CHAR"] = "Створити макрос лише для
 T["ENABLE_SCAN_MACRO_PER_CHAR_DESC"] = "Якщо увімкнено, макрос створюється для поточного персонажа, а не спільно для всіх персонажів облікового запису."
 T["EXPLORER_WANTED_TITLE"] = "Система відстеження розшукуваних рідкісних НІП"
 T["EXPLORER_WANTED_ENABLE"] = "Увімкнути відстеження розшукуваних рідкісних НІП"
-T["EXPLORER_WANTED_ENABLE_DESC"] = "Коли систему увімкнено, рідкісні НІП, яких ви позначили як розшукувані, бачать ваша гільдія, ваша група та гравці, з якими вони грають, а інші гравці сповістять вас, коли знайдуть когось із них.\n\nВи також стаєте господарем: коли ви знаходите рідкісного НІП, якого шукають інші гравці, вони автоматичн" ..
-	"о отримують сповіщення, щоб приєднатися до вашої групи й убити його.\n\nЯкщо ви не позначили жодного розшукуваного рідкісного НІП, ви все одно залишаєтеся господарем. Ви нічого не просите, а лише допомагаєте іншим гравцям знаходити їхніх."

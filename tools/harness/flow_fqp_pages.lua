@@ -1,5 +1,6 @@
 -- Lua helpers for flow_fqp.py: Forever Quest Pins' settings pages under its main one (since 1.1) and its quest
--- tracker's sort and filter names and right-click menu, its World Map filter list. Run after flow_fqp.lua, before the game starts.
+-- tracker's sort and filter names and right-click menu, its pin filters in the World Map's tracking menu. Run after
+-- flow_fqp.lua and menu_compositor.lua, before the game starts.
 local H = HARNESS
 local M = H.fqp
 local CYR = "[\208-\211]"
@@ -20,6 +21,24 @@ Settings.RegisterCanvasLayoutSubcategory = function(parent, frame, name)
     end
     M.subs[#M.subs + 1] = c
     return c, layout
+end
+
+-- The World Map's tracking menu (since 1.2 its pin filters are there, Config.lua TryRegisterWorldMapDropdown), drawn
+-- on the compositor's lent rows (menu_compositor.lua, loaded before this file): reading SetFont on a row throws, as in
+-- the client (lesson 38); each checkbox draws the text it was made with, then the initializers added to it (lesson 33).
+local C = H.compositor
+local compose = MenuUtil.CreateContextMenu        -- the compositor's (the tracker's menu below gets its own)
+local MAP = "MENU_WORLD_MAP_TRACKING"
+local mapMenus, modify = {}, Menu.ModifyMenu
+Menu.ModifyMenu = function(tag, fn)
+    if tag == MAP then mapMenus[#mapMenus + 1] = fn return end
+    return modify(tag, fn)
+end
+MenuUtil.CreateCheckbox = function(text)
+    local d = { text = text, inits = {}, items = {} }
+    function d:AddInitializer(fn) self.inits[#self.inits + 1] = fn end
+    function d:SetEnabled() end
+    return d
 end
 
 -- The client's right-click menus (Tracker.lua's ns.OpenTrackerMenu): the last one built, as its texts.
@@ -116,61 +135,46 @@ function M.trackerMenu()
     return table.concat(out, " | "), #out, n
 end
 
--- Its World Map filter list (since 1.1.3): the map opened (its poll makes the button), the button clicked as the
--- player clicks it (its OnClick and every hook on it), the rows' labels read: "|"-joined, how many, how many
--- have Cyrillic. The list is hidden again after.
+-- The World Map's tracking menu opened as the client opens it: a game row of its own, then each ModifyMenu callback
+-- in the order added (Forever Quest Pins', then ours), each row drawn on a lent button. Its rows after its title
+-- read: ("|"-joined, how many, how many show Cyrillic in a Cyrillic font, how many show Cyrillic in a font without
+-- it). The menu is closed after (its rows get their own font back, as in the client).
+M.game = "Show Quest Objectives"                 -- the client's own row before its part: never touched
 function M.menu()
-    if not WorldMapFrame:IsShown() then WorldMapFrame:Show() M.wait(0.3) end
-    local b = rawget(_G, "ForeverQuestPinsMapFilterButton")
-    if not b then return "", 0, 0 end
-    local list = rawget(_G, "ForeverQuestPinsMapFilterList")
-    if list and list:IsShown() then list:Hide() end
-    b:GetScript("OnClick")(b)
-    list = rawget(_G, "ForeverQuestPinsMapFilterList")
-    local out, n = {}, 0
-    for _, row in ipairs(list and UADD.Children(list) or {}) do
-        local fs = rawget(row, "label")
+    C.close()
+    local items
+    compose(WorldMapFrame, function(owner, root)
+        root.Insert = function(self, d) self.items[#self.items + 1] = d end
+        root.EnumerateElementDescriptions = function(self) return ipairs(self.items) end
+        root:CreateCheckbox(M.game)
+        for _, fn in ipairs(mapMenus) do fn(owner, root) end
+        items = root.items
+    end)
+    local rows, out, n, cyr, box, after = C.rows(), {}, 0, 0, 0, false
+    for i = 1, #(items or {}) do
+        local fs = rows[i]
         local t = fs and fs:GetText()
-        if t and t ~= "" then
-            out[#out + 1] = t
-            if t:find(CYR) then n = n + 1 end
+        if i == 1 and t ~= M.game then box = box + 1 end
+        if t == "Forever Quest Pins" then
+            after = true
+        elseif after and t and t ~= "" then
+            out[#out + 1], n = t, n + 1
+            if t:find(CYR) then
+                if UADD.IsCyrFont((fs:GetFont())) then cyr = cyr + 1 else box = box + 1 end
+            end
         end
     end
-    if list then list:Hide() end
-    return table.concat(out, " | "), #out, n
+    C.close()
+    return table.concat(out, " | "), n, cyr, box
 end
--- The list's labels drawn English again, as when Forever Quest Pins builds it.
-function M.listEnglish()
-    local Lc, list = H.ns["UADD_ForeverQuestPins"].Locale, rawget(_G, "ForeverQuestPinsMapFilterList")
-    for _, row in ipairs(list and UADD.Children(list) or {}) do
-        local fs = rawget(row, "label")
-        local en = fs and Lc.En(fs:GetText())
-        if en then fs:SetText(en) end
-    end
-end
--- Our walk after a click throws (only our hook calls it there; its own OnClick runs as before).
-local apply
+-- Our part of the menu throws (only our callback; its own rows are drawn as before).
+local retext
 function M.menuThrow(on)
-    local S = H.ns["UADD_ForeverQuestPins"].Screen
+    local Mn = H.ns["UADD_ForeverQuestPins"].Menu
     if on then
-        apply = apply or S.ApplyTo
-        S.ApplyTo = function() error("harness: walk after a click fails") end
-    elseif apply then
-        S.ApplyTo, apply = apply, nil
+        retext = retext or Mn.Retext
+        Mn.Retext = function() error("harness: our menu part fails") end
+    elseif retext then
+        Mn.Retext, retext = retext, nil
     end
-end
--- The filter button's tooltip: its lines "|"-joined.
-function M.buttonTip()
-    local b = rawget(_G, "ForeverQuestPinsMapFilterButton")
-    local enter = b and b:GetScript("OnEnter")
-    if not enter then return "" end
-    GameTooltip:Hide()
-    enter(b)
-    local out = {}
-    for i = 1, GameTooltip:NumLines() or 0 do
-        local fs = rawget(_G, "GameTooltipTextLeft" .. i)
-        out[#out + 1] = fs and fs:GetText() or ""
-    end
-    GameTooltip:Hide()
-    return table.concat(out, " | ")
 end

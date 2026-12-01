@@ -127,11 +127,12 @@ def _serve(module, text):
     return plain, read
 
 
-def main(run_checks, module):
-    """A flow run alone: its checks, or with --prove each mutant above, which must fail its step."""
+def main(run_checks, module, extra=()):
+    """A flow run alone: its checks, or with --prove each mutant above (and the flow's own `extra`, in the same
+    (step, name, Tooltip.lua text) shape), which must fail its step."""
     if "--prove" in sys.argv:
         bad = 0
-        for step_name, name, text in proofs(module):
+        for step_name, name, text in list(proofs(module)) + list(extra):
             plain, read = _serve(module, text)
             loader.read_text = read
             try:

@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 import extract_questie_keys as eqk  # noqa: E402
 
 LETTERS = "іїєґІЇЄҐ"
-SKIP_DIRS = {"tools", "node_modules", "dist", "build"}
+SKIP_DIRS = {"tools", "node_modules", "dist", "build", "local"}  # local/: git-ignored, holds the addon pin
 
 
 def tocs():

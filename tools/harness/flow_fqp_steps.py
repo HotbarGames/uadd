@@ -23,10 +23,13 @@ TAG = "Forever Quest Pins:|r "
 KNOWN = {"Quix Hunt": "Полювання Квікса", "Zorp Trail": "Стежка Зорпа", "Blatter Vale": "Долина Блаттер"}
 STRANGER = "Wobble Moor"                             # a name UADD.UALL does not know
 STEPS = {
-    "login": "1 at login: World Map filter list, setup window, settings page and tips ours, What's New its English",
+    "login": "1 at login: its pin filters in the World Map tracking menu (Cyrillic font), setup window, settings "
+             "page and tips ours, What's New its English",
     "spoiled": "1 spoiled words not used (a % spec or an escape the English lacks)",
-    "menu": "2 World Map filter list and its button's tooltip ours, off gives its English, on gives ours back",
-    "hold": "3 hold key: filter list, setup window, breadcrumb dialog, tips, What's New and L English, back on release",
+    "menu": "2 its pin filters in the World Map tracking menu ours in a Cyrillic font (no boxes), off gives its "
+            "English, on gives ours back",
+    "hold": "3 hold key: tracking menu filters, setup window, breadcrumb dialog, tips, What's New and L English, "
+            "back on release",
     "hold canvas": "3 hold canvas (texts with a bit glued on: the level range, \" (BETA)\", two joined sentences): "
                    "English while held, ours on release",
     "names": "4 names: the breadcrumb body (its sentence and the line glued after it) ours only when every name "
@@ -34,7 +37,7 @@ STEPS = {
              "nothing; no Lc.NAMES key in L; every What's New line stays English (lesson 43)",
     "untitled": "4 untitled quest (its L[\"Quest \"] is our word): a breadcrumb body that is not ours "
                 "is whole English (\"Quest 5\"), off too; ours when every name is known (lesson 27)",
-    "off": "5 off: filter list, setup window, breadcrumb dialog, tips, What's New and L English again",
+    "off": "5 off: tracking menu filters, setup window, breadcrumb dialog, tips, What's New and L English again",
     "off canvas": "5 off canvas (level range label): English again",
     "on": "5 on again: all ours, status line says so",
     "tree": "6 settings tree: the names of its 5 pages under the main one ours, English while held and off, "
@@ -74,11 +77,11 @@ def body_en(K, t1, t2, zone=None, tail=None):
 
 def counts(M):
     """Cyrillic counts of each place: menu, setup, crumb, canvas, tips, news, L; and the totals they reach."""
-    _, n, menu = M.menu()
+    _, n, menu, box = M.menu()
     tshown, tips = M.tips()
     lines, news, _ = M.news()
     return {"menu": menu, "setup": M.scan("setup")[1], "crumb": M.scan("crumb")[1], "canvas": M.scan("canvas")[1],
-            "tips": tips, "news": news, "left": M.left()}, {"menu": n, "tips": tshown, "news": lines}
+            "tips": tips, "news": news, "left": M.left(), "boxes": box}, {"menu": n, "tips": tshown, "news": lines}
 
 
 def login(check, M):
@@ -87,7 +90,7 @@ def login(check, M):
     # What's New stays its English (lesson 43): lines there, none of them Cyrillic.
     ok = (M.there("canvas") and full["menu"] > 0 and got["menu"] == full["menu"] and got["setup"] > 0
           and got["canvas"] > 0 and not any(miss.values()) and got["tips"] == full["tips"] > 0
-          and full["news"] > 0 and got["news"] == 0)
+          and full["news"] > 0 and got["news"] == 0 and got["boxes"] == 0)
     check(STEPS["login"], ok, (got, full, {k: v[:120] for k, v in miss.items() if v}))
     return ok
 
@@ -100,20 +103,19 @@ def spoiled(check, M):
 
 
 def menu(check, M):
-    _, n, on1 = M.menu()
-    tip1 = M.buttonTip()
+    """Its pin filters in the World Map's tracking menu: each row ours in a Cyrillic font (a row that shows
+    Cyrillic in a font without it counts as boxes), off its English, on ours again."""
+    t1, n, on1, box1 = M.menu()
     M.uadd(lua_str("foreverquestpins off"))
-    _, _, off = M.menu()
-    tip_off = M.buttonTip()
+    t_off, n_off, off, box_off = M.menu()
     left = M.left()
     M.uadd(lua_str("foreverquestpins on"))
-    _, _, on2 = M.menu()
-    tip2 = M.buttonTip()
-    tip1, tip_off, tip2 = txt(tip1), txt(tip_off), txt(tip2)
-    ok = (n > 0 and on1 == n and off == 0 and left == 0 and on2 == n
-          and cyr(tip1) and latin(tip_off) and not cyr(tip_off) and cyr(tip2))
-    check(STEPS["menu"], ok, f"{n} items: on {on1}, off {off} (L left {left}), on again {on2}; "
-          f"tips {tip1} / {tip_off} / {tip2}")
+    _, _, on2, box2 = M.menu()
+    t1, t_off = txt(t1), txt(t_off)
+    ok = (n > 0 and on1 == n and off == 0 and left == 0 and on2 == n and n_off == n
+          and box1 == box_off == box2 == 0 and latin(t_off))
+    check(STEPS["menu"], ok, f"{n} rows: on {on1}, off {off} (L left {left}), on again {on2}; boxes "
+          f"{box1}/{box_off}/{box2}; {t1[:80]} / {t_off[:80]}")
     return ok
 
 
@@ -266,6 +268,13 @@ def templates(M, K):
     head = M.head()
     if head:
         tps.append(halves.tpl("chat head", GOLD + TAG + txt(head), free={1: "Quix"}, path="chat"))
-    tps += [halves.tpl(k, en, path=en) for k, en in sorted(K.items())
-            if k not in (CRUMB, HINT) and "s" in halves_cover.kinds(en)]
+    for k, en in sorted(K.items()):
+        if k in (CRUMB, HINT) or "s" not in halves_cover.kinds(en):
+            continue
+        if M.isFinder(lua_str(en)):     # its Quest Finder's lines: through ns.Finder.Line, names it knows as good
+            good = {i: ("10-20" if en.startswith("Level ") else "Blatter Vale")
+                    for i, kind in enumerate(halves_cover.kinds(en), 1) if kind == "s"}
+            tps.append(halves.tpl(k, en, good=good, path="finder"))
+        else:
+            tps.append(halves.tpl(k, en, path=en))
     return tps

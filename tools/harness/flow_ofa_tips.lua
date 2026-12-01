@@ -43,11 +43,10 @@ R.tips = function()
     local ours = {
         "Killed after 12:34", "Left-click: target and mark with a skull", "Loot rolls",
         "Click: who rolled what on the loot of this run", "Quests in your log: 1 of 4", "On your wishlist: Sprocket Hat",
-        OFA .. UP .. "Upgrade: 4.0%", OFA .. UP .. "Downgrade: 4.0% (overall 2.0%)",
-        OFA .. UP .. "Upgrade: 4.0%  |cffb0b0b0(replaces Sprocket Hat)|r",
         "Coordinates: 12.3, 45.6", "Last scan here: 26 |4Min:Min; ago", "Ready again in about 26 |4Min:Min;.",
         "Sort by Level", "Object: Sprocket Hat", "Territory: Neutral", "Flight time: about 2:05", "Flight time: 12:40",
-        OFA .. "About the same value as your worn item", OFA .. "|TInterface\\Plonk\\star:14:14|t Wishlist",
+        OFA .. "|TInterface\\Plonk\\star:14:14|t Wishlist",
+        "Rank 0/5",                                -- its talent tooltip (6.5.0, the owner's shot of 2026-11-30)
     }
     for _, line in ipairs(ours) do
         local t = Mine(line)
@@ -137,10 +136,59 @@ R.tips = function()
         "Drops from: ", "Last scan here: 26 |4Wob:Wobs; ago", "Last scan here: 2 wobble ago", "Coordinates: 1.2, wobble",
         "Drops from: Gizmo Plonker (Sprocket Vale) wobble", "Target: Wobbly Gizmo", "Target: ",
         "Target: |cff0070ddWobbly Gizmo|r", "Target: |cffff4040>> Wobbly <<|r", OFA .. "Wobbly gizmo",
-        OFA .. UP .. "Upgrade: 4.0%  |cffb0b0b0(wobbly gizmo)|r", OFA .. UP .. "Upgrade: 4.0% (wobbly gizmo)",
-        OFA .. UP .. "Upgrade: 4.0%  |cffb0b0b0(replaces Wobbly Gizmo)|r", OFA .. "|TInterface\\Plonk" }) do
+        OFA .. "|TInterface\\Plonk" }) do
         Want("an unknown piece, whole English: " .. Plain(line), line, line)
     end
+    -- 6.5.0 gear tooltip (UI/GearValue.lua): "<spec or profile>:" in a colour, an arrow, a percent, its grey notes
+    -- on lines of their own. A spec of its set: the sources' word (lesson 52), Frost its SENSE word; a profile or a
+    -- Pawn scale the player named kept as typed (lesson 13); an item through the Item route; one unknown: English.
+    local gw, chardb, pawn = rawget(OneForAll, "GEAR_WEIGHTS"), rawget(_G, "OneForAllCharDB"), rawget(_G, "PawnCommon")
+    OneForAll.GEAR_WEIGHTS = { WARRIOR = { specs = { { name = "Arms" }, { name = "Fury" } } },
+        ROGUE = { specs = { { name = "Subtlety" } } }, MAGE = { specs = { { name = "Frost" } } } }
+    OneForAllCharDB = { gearProfiles = { { name = "Zorp's tank" }, { name = "Fury Plonk" } } }
+    PawnCommon = { Scales = { ["Wobbly Mine"] = { }, ["Wobbly Pawn"] = { Provider = "Plonk" } } }
+    Words.Fury, Words.Subtlety = "Лють", "Хитрість"
+    ns.Words.Forget()
+    local GA, GD = "|A:bags-greenarrow:16:15|a", "|TInterface\\Plonk\\icon_arrow_down:16:16:0:0|t"
+    local FURY, FURYUK, SAME = "|cffc79c6eFury:|r ", "|cffc79c6eЛють:|r ", "About the same value as your worn item"
+    local same, grey = ns.OFA[Key(SAME)], "      |cffb0b0b0"
+    Want("gear: a spec, up", FURY .. GA .. "+4.0%", FURYUK .. GA .. "+4.0%")
+    Want("gear: a spec, up, overall", FURY .. GA .. "+4.0% (overall 2.0%)",
+        FURYUK .. GA .. "+4.0% " .. F("(overall %s%%)", "2.0"))
+    Want("gear: a spec, down", FURY .. GD .. " -12%", FURYUK .. GD .. " -12%")
+    Want("gear: a spec, the slot empty", FURY .. GA .. " (slot empty)", FURYUK .. GA .. " " .. ns.OFA[Key("(slot empty)")])
+    Want("gear: a spec, the same value", FURY .. SAME, FURYUK .. same)
+    Want("gear: Frost, its spec word (SENSE)", "|cff69ccf0Frost:|r " .. SAME,
+        "|cff69ccf0" .. UADD.Glossary.Text("spec.frost") .. ":|r " .. same)
+    Want("gear: its own name kept", "|cffc8961eOneForAll:|r " .. SAME, "|cffc8961eOneForAll:|r " .. same)
+    Want("gear: its custom weights", "|cffc8961eCustom weights:|r " .. SAME,
+        "|cffc8961e" .. ns.OFA[Key("Custom weights")] .. ":|r " .. same)
+    Want("gear: a profile the player named, kept", "|cffc8961eZorp's tank:|r " .. SAME, "|cffc8961eZorp's tank:|r " .. same)
+    Want("gear: a Pawn scale the player named, kept", "|cffc79c6eWobbly Mine:|r " .. SAME, "|cffc79c6eWobbly Mine:|r " .. same)
+    Want("gear: a set bonus lost", "    |cffb0b0b0(set bonus lost)|r " .. GD .. " -1.5%",
+        "    |cffb0b0b0" .. ns.OFA[Key("(set bonus lost)")] .. "|r " .. GD .. " -1.5%")
+    Want("gear: a note, the item it replaces", grey .. "(replaces Sprocket Hat)|r",
+        grey .. F("(replaces %s)", "Капелюх зубчика") .. "|r")
+    Want("gear: a note, the two-hander's partner from the bank",
+        grey .. "(with Sprocket Hat from your bank in the off hand, against your two-hander)|r",
+        grey .. F("(with %s in the off hand, against your two-hander)", F("%s from your bank", "Капелюх зубчика")) .. "|r")
+    Want("gear: a note of its own", grey .. "(worn item has no value for you)|r",
+        grey .. ns.OFA[Key("(worn item has no value for you)")] .. "|r")
+    for _, line in ipairs({ "|cffc79c6eArms:|r " .. SAME, "|cfffff569Subtlety:|r " .. SAME, "|cffc79c6eWobbly Pawn:|r " .. SAME,
+        "|cffc79c6eFury Plonk:|r " .. GA .. " (wobbly)", FURY .. GA .. " (wobbly gizmo)", FURY .. GA .. "+4.0% wobbly",
+        FURY .. GA .. "+4.0% (wobbly 2.0%)", FURY .. "About the same value as your wobbly item", "|cffc79c6eWobbly:|r " .. GA .. "+4.0%",
+        "    |cffb0b0b0(set bonus wobbly)|r " .. GD .. " -1.5%", grey .. "(replaces Wobbly Gizmo)|r", grey .. "(replaces item:123)|r",
+        grey .. "(replaces Sprocket Hat) wobbly|r", grey .. "(with Wobbly Gizmo in the main hand, against your two-hander)|r",
+        grey .. "(with Sprocket Hat in the wobbly hand, against your two-hander)|r", grey .. "(wobbly gizmo)|r" }) do
+        Want("gear: an unknown piece, whole English: " .. Plain(line), line, line)
+    end
+    Res(out, "gear: its lines from other code stay English", Other(FURY .. SAME) == FURY .. SAME
+        and Other(grey .. "(replaces Sprocket Hat)|r") == grey .. "(replaces Sprocket Hat)|r", Other(FURY .. SAME))
+    OneForAllCharDB.gearProfiles[3] = { name = "Fury" }
+    ns.Words.Forget()
+    Want("gear: a profile named like a spec, kept", FURY .. SAME, FURY .. same)
+    OneForAll.GEAR_WEIGHTS, OneForAllCharDB, PawnCommon, Words.Fury, Words.Subtlety = gw, chardb, pawn, nil, nil
+    ns.Words.Forget()
     local line = "Drops from: Gizmo Plonker (Sprocket Vale)"
     Res(out, "the same lines from other code stay English", Other(line) == line and Other(ours[1]) == ours[1]
         and Other(ours[7]) == ours[7], Other(line))

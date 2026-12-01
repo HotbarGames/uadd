@@ -38,6 +38,7 @@ Tames.lua
 Pets.lua
 Rares.lua
 Readers.lua
+Gear.lua
 Fit.lua
 Caps.lua
 Screen.lua

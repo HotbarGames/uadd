@@ -14,7 +14,7 @@ import hashtext
 
 KEYS = {"profit": "53:f82331de", "ah": "34:c42e5a73", "worth": "38:e3d3d1b0", "bags": "10:69c07182",
         "bank": "10:69c07261", "skill": "8:c6a9166d", "lost": "11:0b2215f1", "drops": "11:ea053b9b",
-        "elem": "20:56ec5932", "now": "3:0b880d79", "lvl": "8:1898a046"}
+        "elem": "9:d46a3cb8", "now": "3:0b880d79", "lvl": "8:1898a046"}
 ZONE, ZONE_UK, NPC, NPC_UK, NPC2 = "Quixbury Hollow", "Квіксова Балка", "Gobbix Quill", "Ґоббікс Перо", "Blorp Quill"
 ITEM, ITEM_UK = "Wobbly Vest", "Хиткий жилет"
 TR = (("Iron to Gold", "Залізо на Золото"), ("Mithril to Truesilver", "Міфрил на Істинне срібло"))
@@ -92,9 +92,9 @@ def run(check, F, src):
     check("shots 3: <item> x4 (<profession>)", prof != "Tailoring" and got == f"{ITEM_UK} x4 ({prof})", got)
     same("an item UALL Forever lacks with its profession", f"{NPC2} x4 (Tailoring)")
     # a cooldown chip: a group, or transmute names, then the time, joined with two spaces
-    hours = put("23 hours")
-    got = put(E["elem"] + "  23 hours")
-    check("shots 3: a cooldown group and its time", got == want("elem") + "  " + hours and hours != "23 hours", got)
+    hours = put("1 hour")
+    got = put(E["elem"] + "  1 hour")
+    check("shots 3: a cooldown group and its time", got == want("elem") + "  " + hours and hours != "1 hour", got)
     one = put("1 hour")
     got = put(", ".join(a for a, _ in TR) + "  1 hour")
     check("shots 3: transmute names and their time", got == ", ".join(b for _, b in TR) + "  " + one, got)

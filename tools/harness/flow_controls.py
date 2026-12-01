@@ -26,10 +26,13 @@ def first(f, c, step):
     ok, detail = c.F.controlShift()
     f.check(f"{step}: show-original key keeps our font on option texts (record kept); combat gives their exact own",
             ok, txt(detail))
-    label, ok, n, swapped = c.F.controlSearch()
-    f.check(f"{step}: Questie window: search label in our font", bool(label), str(label))
-    f.check(f"{step}: Questie window: a tab its search builds again has its texts in our font",
-            bool(swapped) and n > 0 and ok == n, f"{ok}/{n}, content swapped {swapped}")
+    looks = int(c.F.controlLooks())
+    f.check(f"{step}: a built options tab left shown is looked at no more (no look every 0.1 s)",
+            0 <= looks <= 2, f"{looks} looks in 3 s")
+    label, ok, n, did = c.F.controlSearch()
+    f.check(f"{step}: Questie window: search word in our font, a typed word left as is", bool(label), str(label))
+    f.check(f"{step}: Questie window: a tab its search lays out again has its texts in our font",
+            bool(txt(did)) and n > 0 and ok == n, f"{ok}/{n}, search {txt(did) or 'did nothing'}")
 
 
 def snapshot(c):
@@ -49,10 +52,16 @@ def after_off(f, c, before, step):
 # Alone, with --prove: each mutant cuts one part of C.Back's hold code (UADD_Questie/ControlFont.lua), only in
 # memory, and names the step that must fail. holdkeep: held, the record dropped and its font given back (the old
 # way); forced: the give-back after off not inside U.FontsForced, so with the key held the label keeps ours.
+# updatelayout (UADD_Questie/HeaderFont.lua): the build wait knows only 12.13's canvas.UpdateScrollLayout, so on
+# 12.16 it never ends and a shown tab is looked at every 0.1 s. searchhint: 12.16's search box hint not ours.
 MUTANTS = {
     "holdkeep": (" or (active and UADD.FontsKept(fs))", "", "first login: show-original key"),
     "forced": ("if active then pcall(UADD.FontBack, fs, was) else pcall(UADD.FontsForced, UADD.FontBack, fs, was) end",
                "pcall(UADD.FontBack, fs, was)", "off: options control texts set English"),
+    "updatelayout": (' and rawget(canvas, "UpdateLayout") == nil', "", "first login: a built options tab",
+                     "HeaderFont.lua"),
+    "searchhint": ('if type(box) == "table" then ns.ControlFont.Label(rawget(box, "Instructions")) end', "",
+                   "first login: Questie window: search word", "HeaderFont.lua"),
 }
 
 
@@ -69,24 +78,24 @@ def run_checks():
     return f.checks, f.facts
 
 
-def _cut(old, new):
+def _cut(old, new, name="ControlFont.lua"):
     import os
     import loader
     import session
-    path = os.path.join(session.REPO, "UADD_Questie", "ControlFont.lua")
+    path = os.path.join(session.REPO, "UADD_Questie", name)
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
     assert text.count(old) == 1, (old, text.count(old))
     cut = text.replace(old, new).encode("utf-8").decode("latin-1")   # as read_text: bytes as they are
     plain = loader.read_text
-    return plain, lambda p: cut if p.replace("\\", "/").endswith("/UADD_Questie/ControlFont.lua") else plain(p)
+    return plain, lambda p: cut if p.replace("\\", "/").endswith("/UADD_Questie/" + name) else plain(p)
 
 
 def prove():
     import loader
     good = True
-    for name, (old, new, step) in MUTANTS.items():
-        plain, loader.read_text = _cut(old, new)
+    for name, (old, new, step, *where) in MUTANTS.items():
+        plain, loader.read_text = _cut(old, new, *where)
         try:
             cs, _ = run_checks()
         finally:

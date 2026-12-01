@@ -122,6 +122,16 @@ def ukrainian(check, c, M, en):
     food.texts(check, "Food page (opened later): texts Ukrainian")
     food.fonts(check, "fonts: our font read back on a page opened later")
     M.page("Food", False)
+    # The Food and Drink page (4.2.0): its subtitle and check box ours, its title (the macro name) English;
+    # the check box's tooltip ours.
+    fd = Page(M, ("fdTitle", "fdSub", "fdMacro"))
+    M.page("FoodDrink", True)
+    fd.texts(check, "Food and Drink page: texts Ukrainian, the macro name whole English")
+    fd.fonts(check, "fonts: our font read back on the Food and Drink page")
+    M.hover("fdMacro")
+    _eq(check, "Food and Drink page: its check box's tooltip Ukrainian", M.tipLine(1), M.wantHash(M.tipHash("fdMacro")))
+    M.leave("fdMacro")
+    M.page("FoodDrink", False)
     # 3. The Heal page: the Reset button and the icon check boxes refitted after our words.
     heal = Page(M, HEAL)
     M.page("Heal", True)
@@ -178,9 +188,9 @@ def ukrainian(check, c, M, en):
     M.chatLine(lua_str("[Guild] Quix: anyone up?"))
     _eq(check, "chat: other chat lines stay", M.lastChat(), "[Guild] Quix: anyone up?")
     # 7. Key bindings.
-    bad = [i for i in range(1, 6) if txt(M.binding(i)) != txt(M.wantHash(hash_of(en, M.bindingEn(i))))
+    bad = [i for i in range(1, 8) if txt(M.binding(i)) != txt(M.wantHash(hash_of(en, M.bindingEn(i))))
            or txt(M.bindingOwn(i)) != txt(M.binding(i))]
-    check("key bindings: the five names Ukrainian (both globals)", not bad, bad)
+    check("key bindings: the seven names Ukrainian (both globals)", not bad, bad)
     _eq(check, "key bindings: the category set (it was unset)", M.category(), M.wantHash("11:3bb4f737"))
     # 4. Off and on.
     M.page("Heal", True)

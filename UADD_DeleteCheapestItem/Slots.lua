@@ -33,6 +33,7 @@ local find, sub, byte, match = string.find, string.sub, string.byte, string.matc
 local CYR = "[\208-\210]"
 local MAXCUTS = 12          -- spaces tried per text
 local MAXQUOTES = 6         -- quote marks tried per text (the profile questions)
+local MAXNUMS = 4           -- numbers made slots per text (the Soul Shards line and question)
 local Codes, InCode, Link, Value, Free = P.Codes, P.InCode, P.Link, P.Value, P.Free
 
 -- Only digits, spaces, separators and colour or texture codes (a count, money), with a digit: kept as it is.
@@ -116,8 +117,26 @@ end
 
 local function Fill(s, slots, d) return P.Fill(s, slots, Resolver(d)) end
 
+-- Numbers inside a text (a count after a colon, a count before a question mark): each digit run outside codes
+-- is a %d slot, then (two at most) each also as %s (P.Flips). One pass over the text; no number, or more than
+-- MAXNUMS: nil. At most 4 keys asked (a money line in the main window has many numbers: one key).
+local function Numbered(s, d)
+    local codes, slots, i = Codes(s), {}, 1
+    while true do
+        local a, b = find(s, "%d+", i)
+        if not a then break end
+        if not InCode(codes, a, b) then
+            if #slots >= MAXNUMS then return nil end
+            slots[#slots + 1] = { a = a, b = b, en = sub(s, a, b), d = true, kind = "num" }
+        end
+        i = b + 1
+    end
+    if #slots == 0 then return nil end
+    return Fill(s, slots, d) or P.Flips(s, slots, Resolver(d), 2)
+end
+
 -- The template shapes of one text: a colour run, a link, the rest after a space, the part before a space,
--- the names in quote marks.
+-- the names in quote marks, its numbers.
 local function Tries(s, d)
     local codes, n = Codes(s), #s
     local uk
@@ -173,7 +192,7 @@ local function Tries(s, d)
             end
         end
     end
-    return nil
+    return Numbered(s, d)
 end
 
 -- A text whose tries met no template of ours never will (the data does not change): kept, so a line that also
@@ -193,4 +212,4 @@ local function Shapes(s, d)
 end
 function Sl.Forget() miss, nmiss = {}, 0 end
 
-Sl.Numbers, Sl.N, Sl.Kept, Sl.Shapes = Numbers, N, Kept, Shapes
+Sl.Numbers, Sl.N, Sl.Kept, Sl.Shapes, Sl.Numbered = Numbers, N, Kept, Shapes, Numbered

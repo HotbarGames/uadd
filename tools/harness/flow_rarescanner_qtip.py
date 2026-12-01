@@ -18,6 +18,7 @@ to fail.
 """
 import os
 
+import flow_rarescanner_explorer  # step 11: the Explorer's search hint and its rows' names
 import flow_rarescanner_names     # step 10: a rare's name line in the same tooltips
 import session
 from loader import txt
@@ -146,6 +147,7 @@ def run(check, c, M):
     check(STEPS["pending"][4:], ok and not _bad(M, want), (ok, _bad(M, want)))
     M.pinRelease()
     flow_rarescanner_names.run(check, c, M)
+    flow_rarescanner_explorer.run(check, c, M)
 
 
 def prove(run_checks):
@@ -175,4 +177,5 @@ def prove(run_checks):
         detail = failed[0].detail[:200] if failed else ""
         print(("proof ok  " if failed else "PROOF BAD ") + f"rs qtip {name}: " + detail)
         good = good and bool(failed)
-    return flow_rarescanner_names.prove(run_checks) and good
+    names = flow_rarescanner_names.prove(run_checks)
+    return flow_rarescanner_explorer.prove(run_checks) and names and good

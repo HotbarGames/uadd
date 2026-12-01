@@ -1,10 +1,11 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.8. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.10. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
 -- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["UI.OptionsTooltipHeader"] = "Параметри підказок"
 T["UI.OptionsTooltipSpecIcon"] = "Показувати значки спеціалізацій"
 T["UI.OptionsTooltipSpecIconTooltip"] = "Увімкніть, щоб показувати значки спеціалізацій поряд з іменами шкал у підказках."
 T["UI.OptionsTooltipUpgradesOnly"] = "Лише покращення"
@@ -179,4 +180,3 @@ T["Stats.WeaponTypeFrill"] = "Предмет у другій руці"
 T["Stats.WeaponTypeFrillInfo"] = "Очки для предмета, якщо це предмет для заклиначів із позначкою «У другій руці».  Не стосується щитів і зброї."
 T["Stats.WeaponTypeGun"] = "Рушниця"
 T["Stats.WeaponTypeGunInfo"] = "Очки для предмета, якщо це рушниця."
-T["Stats.WeaponTypeOffHand"] = "Зброя для другої руки"

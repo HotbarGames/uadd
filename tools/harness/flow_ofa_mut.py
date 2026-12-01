@@ -35,13 +35,20 @@ MUTANTS = {
     "node": ("Routed.lua", "Book, Node }", "Book }", 13),
     "nodehead": ("Routed.lua", " or find(s, NODE) then return true end", " then return true end", 13),
     "counthead": ("Routed.lua", 'if find(s, "^%d+ quests completed of %d") or ', "if ", 13),
+    # its talent tooltip's "Rank 0/5" (6.5.0): a %d template's line passes the cheap gate
+    "numhead": ("Routed.lua", 'and ns.OFA["Code." .. U.Hash((s:gsub("%d+", "%%d")))] then', "and false then", 13),
+    # its 6.5.0 gear tooltip (UI/GearValue.lua): the reader, its gate, a profile the player named, the item note
+    "gear": ("Gear.lua", "ROUTED[#ROUTED + 1] = Gear\n", "", 13),
+    "geargate": ("Gear.lua", "return (headed ~= nil and headed(s)) or Gated(s)", "return headed(s)", 13),
+    "geartyped": ("Gear.lua", "    if Typed(name) then return name end\n", "", 13),
+    "gearsense": ("Gear.lua", "if SENSE[en] then return Gloss(SENSE[en]) end", "", 13),
+    "gearnote": ("Gear.lua", 'if c == "  " then return Note(s) or Bonus(s) end', 'if c == "  " then return Bonus(s) end', 13),
     "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: ",', "TO, BOOK,", 13),
     "plannerhead": ("Routed.lua", '"Sources: ", "Suggested: ", "Cheap Upgrades: " }', "}", 13),
     "dash": ("Joined.lua", "return Zone(p) or Zone(dash) or Text(p) or Text(dash)", "return Zone(p) or Text(p)", 13),
     "placetext": ("Joined.lua", "and (Zone(p) or Text(p)) or nil", "and Zone(p) or nil", 13),
     "age": ("Joined.lua", " or Age(s) or Spot(s) end", " or Spot(s) end", 13),
     "spot": ("Joined.lua", " or Spot(s) end", " end", 13),
-    "worn": ("Joined.lua", "Atom(last) or Worn(last)", "Atom(last)", 13),
     "hidden": ("Screen.lua", "    return Hidden(f)\n", "    return false\n", 14),
     "showwalk": ("Screen.lua", "if f:IsShown() then pcall(S.W.Walk, f) end", "if f:IsShown() then pcall(S.W.Later) end", 14),
     "rehook": ("Screen.lua", 'if seen == nil or (seen and f:GetScript("OnShow") ~= seen) then', "if seen == nil then", 14),
@@ -137,6 +144,13 @@ MUTANTS = {
     # a Gear Planner row's item name never asked of the Item route (lesson 56)
     "rowitem": ("Screen.lua", "        local item = ns.Words.RowItem(fs, s)", "        local item = nil", 20),
     # a row known by its words, not by its entry: the same name on a label that is no row would take it
+    # its Talent Trees' class list (6.5.0): the glossary's class word on a side-list button's label only
+    "navclass": ("Screen.lua", "        if item == nil then item = ns.Words.NavClass(fs, s) end", "", 20),
+    "navsource": ("Readers.lua", 'rawget(b, "_label") ~= fs then return nil end', "false then return nil end", 20),
+    # its nearest-trainer rows (6.5.0): "<NPC>, <zone>" known by the row's own trainer entry
+    "trainerrow": ("Screen.lua", "        if item == nil then item = ns.Words.TrainerRow(fs, s) end", "", 20),
+    "trainersource": ("Readers.lua", 'rawget(r, "sub") == fs and rawget(r, "trainer")',
+                      'rawget(r, "trainer") or { [2] = "Gizmo Plonker", [8] = "Sprocket Vale" }', 20),
     "rowsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "e")', 'rawget(r, "e") or { id = 1, name = s }', 20),
     # lesson 57: a window protected only through a secure button inside (step 21). `explicit` is the old F.Protected
     # (any protected frame skipped with all under it); `secure` walks a secure frame too (its label must stay English)
@@ -149,7 +163,9 @@ MUTANTS = {
     "boxhook": ("BoxGuard.lua", "(p:IsForbidden() or U.WalkFrames.Protected(p)))", "(p:IsForbidden() or p:IsProtected()))", 21),
     # lessons 6 and 13 again: the owner's check of 2026-11-30, its recipe page (Glued.lua) and the "Default" button (step 22)
     "member": ("Glued.lua", "return Joined(s) or Member(s) or", "return Joined(s) or", 22),
-    "barred": ("Glued.lua", "or Barred(s) or Titled(s)", "or Titled(s)", 22),
+    "barred": ("Glued.lua", "or Barred(s) or Greyed(s)", "or Greyed(s)", 22),
+    # OneForAll 6.5.0's professions overview (the owner's shot of 2026-11-30): two texts joined by a grey bar
+    "greyed": ("Glued.lua", "or Greyed(s) or Titled(s)", "or Titled(s)", 22),
     "titled": ("Glued.lua", "or Titled(s) or (find", "or (find", 22),
     "dressed": ("Glued.lua", ' or (find(s, "^|c") and Part(s)) or nil', " or nil", 22),
     "whozone": ("Glued.lua", "else uk = J.Zone(core) end", "else uk = core end", 22),

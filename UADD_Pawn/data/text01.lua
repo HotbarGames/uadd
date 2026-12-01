@@ -1,4 +1,4 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.8. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.10. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
 -- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
@@ -21,7 +21,7 @@ T["UI.CompareSwap"] = "< Обмін >"
 T["UI.CompareSwapTooltip"] = "Поміняти предмет ліворуч місцями з предметом праворуч."
 T["UI.CompareTab"] = "Порівняння"
 T["UI.CompareVersus"] = "—проти—"
-T["UI.CompareWelcomeRight"] = "Покладіть предмет у цю рамку.\n\nМожна порівняти його з тим, що у вас вже є, за допомогою значків у лівому нижньому куті, або покласти інший предмет у рамку ліворуч."
+T["UI.CompareWelcomeRight"] = "Покладіть предмет у цю рамку.\n\nМожна порівняти його з тим, що у вас вже є, за допомогою значків у лівому нижньому куті, або покласти інший предмет в іншу рамку.\n\nПредмети сюди можна також класти за допомогою призначеної клавіші."
 T["UI.CompareYourBest"] = "Ваш найкращий"
 T["UI.GemsHeader"] = "Самоцвіти для %s"
 S["UI.GemsHeader"] = "f"
@@ -152,4 +152,3 @@ T["UI.OptionsShowItemLevelUpgradesTooltip"] = "Окрім звичайних п�
 T["UI.OptionsSocketingAdvisor"] = "Показувати порадника гнізд"
 T["UI.OptionsSocketingAdvisorTooltip"] = "Коли ви вставляєте самоцвіти в предмет, Pawn покаже спливне вікно з порадою, які самоцвіти додати, щоб максимально підсилити його.  (Повний список порад щодо самоцвітів кожного кольору дивіться на вкладці «Самоцвіти», де також можна налаштувати якість самоцвітів.)"
 T["UI.OptionsTab"] = "Параметри"
-T["UI.OptionsTooltipHeader"] = "Параметри підказок"

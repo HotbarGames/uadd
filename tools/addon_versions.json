@@ -3,7 +3,7 @@
  "modules": {
   "UADD_Attune": {
    "addon": "Attune",
-   "version": "16001-46",
+   "version": "16001-47",
    "interface": "16001, 120100, 120105, 120107",
    "files": [
     "Attune.lua",
@@ -24,16 +24,16 @@
     "Locales/zhTW.lua",
     "embeds.xml"
    ],
-   "count": 5290,
+   "count": 5296,
    "tags": {
-    "C": 1349,
-    "L": 3941
+    "C": 1351,
+    "L": 3945
    },
-   "ids": "97b404b5d5789fedcc6eddac26921b802e29d1f9"
+   "ids": "c168f826611bbe94be3e39ca534e1c60d6926ef0"
   },
   "UADD_Auctionator": {
    "addon": "Auctionator",
-   "version": "354",
+   "version": "357",
    "interface": "120100, 120105, 16001, 50504, 38000, 20506, 11508, 11509",
    "files": [
     "Assets_LegacyAH.xml",
@@ -701,7 +701,7 @@
   },
   "UADD_AutoPotion": {
    "addon": "AutoPotion",
-   "version": "4.1.3",
+   "version": "4.2.0",
    "interface": "120105, 120107",
    "files": [
     "Bindings.lua",
@@ -763,6 +763,7 @@
     "Core/Spells/Wrath.lua",
     "FrameXML/BandageOptionsFrame.lua",
     "FrameXML/DrinkOptionsFrame.lua",
+    "FrameXML/FoodDrinkOptionsFrame.lua",
     "FrameXML/FoodOptionsFrame.lua",
     "FrameXML/InfoOptionsFrame.lua",
     "FrameXML/InterfaceOptionsFrame.lua",
@@ -783,11 +784,11 @@
     "code.lua",
     "embeds.xml"
    ],
-   "count": 122,
+   "count": 127,
    "tags": {
-    "X": 122
+    "X": 127
    },
-   "ids": "4606e36a61ae65a715eb9aed24edfde3eda0323f"
+   "ids": "3c13e470bf7bcf7d4992fdfeffe11a785d799599"
   },
   "UADD_Bagnon": {
    "addon": "BagBrother",
@@ -923,7 +924,7 @@
   },
   "UADD_DeleteCheapestItem": {
    "addon": "DeleteCheapestItem",
-   "version": "v1.10.0",
+   "version": "v1.14.0",
    "interface": "11509, 20506, 50504, 16001",
    "files": [
     "Broker.lua",
@@ -931,13 +932,14 @@
     "Gamepad.lua",
     "Localization.lua",
     "ProfileUI.lua",
-    "Profiles.lua"
+    "Profiles.lua",
+    "SoulShards.lua"
    ],
-   "count": 105,
+   "count": 117,
    "tags": {
-    "L": 105
+    "L": 117
    },
-   "ids": "cb7579510134260f2c29d703f6609c5fe6a4490a"
+   "ids": "de0667b2034959fa07f79ed91904750431ea3ed3"
   },
   "UADD_DialogueUI": {
    "addon": "DialogueUI",
@@ -1074,7 +1076,7 @@
   },
   "UADD_DungeonJournal": {
    "addon": "ForeverDungeonJournal",
-   "version": "2.1.7",
+   "version": "2.1.9",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1083,6 +1085,7 @@
     "Core/Journal.lua",
     "Data/ArrowNpcIds.lua",
     "Data/Bosses.lua",
+    "Data/Breadcrumbs.lua",
     "Data/DungeonAliases.lua",
     "Data/DungeonEntrances.lua",
     "Data/DungeonRoutes.lua",
@@ -1107,6 +1110,7 @@
     "Systems/CharacterExport.lua",
     "Systems/CharacterSnapshot.lua",
     "Systems/ClientNames.lua",
+    "Systems/DarkMode.lua",
     "Systems/DoneTickTooltip.lua",
     "Systems/Favourites.lua",
     "Systems/ForeverFilter.lua",
@@ -1147,37 +1151,44 @@
     "UI/ItemComparisonData.lua",
     "UI/ThemeData.lua"
    ],
-   "count": 1773,
+   "count": 1831,
    "tags": {
     "L": 357,
-    "P": 1112,
-    "S": 304
+    "P": 1126,
+    "S": 348
    },
-   "ids": "dc5a5110ceefa1b86b4eb5f2645d477c3635bc51"
+   "ids": "f33a21a7045c11efff059f37088146695534724c"
   },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
-   "version": "v1.1.12",
+   "version": "v1.3.0",
    "interface": "16001",
    "files": [
     "AutoQuests.lua",
+    "Bindings.xml",
     "Breadcrumbs.lua",
+    "ChatQuestLinks.lua",
     "Config.lua",
     "Core.lua",
     "Database/BookQuests.lua",
+    "Database/BreadcrumbTargets.lua",
+    "Database/DungeonChains.lua",
     "Database/EventPolicy.lua",
     "Database/ExcludedQuests.lua",
-    "Database/ForeverQuests.lua",
-    "Database/Metadata.lua",
     "Database/QuestTagCorrections.lua",
+    "Database/QuestieData.lua",
     "Database/VanillaQuests.lua",
+    "Database/ZoneLevels.lua",
     "Eligibility.lua",
     "Events.lua",
     "HiddenQuests.lua",
     "Localization.lua",
     "MapPins.lua",
+    "MinimapButton.lua",
     "NPCTooltips.lua",
     "Nameplates.lua",
+    "QuestFinder.lua",
+    "QuestItemKeybind.lua",
     "QuestLinks.lua",
     "Setup.lua",
     "Sparkle.lua",
@@ -1188,15 +1199,15 @@
     "Waypoints.lua",
     "WhatsNew.lua"
    ],
-   "count": 230,
+   "count": 341,
    "tags": {
-    "L": 230
+    "L": 341
    },
-   "ids": "6b1752387ae217374ca7b8aef7ee3dc71f132ccf"
+   "ids": "4a16aa43c15827092b9798664c3b9282356c466a"
   },
   "UADD_ForeverXPBar": {
    "addon": "ForeverXPbar",
-   "version": "0.9.7",
+   "version": "0.9.72",
    "interface": "120100, 16001, 20505, 20506, 70006",
    "files": [
     "ForeverXPBar.lua",
@@ -1205,13 +1216,16 @@
     "ForeverXPBarFlightData.lua",
     "ForeverXPBarFlightTiming.lua",
     "ForeverXPBarFonts.lua",
+    "ForeverXPBarLocale.lua",
+    "ForeverXPBarLocale_fr.lua",
+    "ForeverXPBarLocale_ko.lua",
     "ForeverXPBarSounds.lua"
    ],
-   "count": 874,
+   "count": 880,
    "tags": {
-    "X": 874
+    "X": 880
    },
-   "ids": "c574c9d55ccc3888b875ddaa99e79ca701d1eee1"
+   "ids": "28d5b5cb6ded217abe73596b27ef150632887553"
   },
   "UADD_GatherMate2": {
    "addon": "GatherMate2",
@@ -1257,7 +1271,7 @@
   },
   "UADD_GearQuestForever": {
    "addon": "GearQuestForever",
-   "version": "1.4.2",
+   "version": "1.4.4",
    "interface": "16001",
    "files": [
     "Catalog.lua",
@@ -1306,26 +1320,26 @@
     "_generated/ScoringWeights.generated.lua",
     "_generated/StatWeights.generated.lua"
    ],
-   "count": 544,
+   "count": 549,
    "tags": {
-    "L": 544
+    "L": 549
    },
-   "ids": "ae330f01d1452b519f0042c048e739ce1214514e"
+   "ids": "1b662cbd5a0287f81681f16078c95bab069af13f"
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
-   "version": "1.14.60",
+   "version": "1.14.65",
    "interface": "11509, 16001, 20506",
    "files": [
     "Bindings.xml",
     "LayerSwap.lua",
     "LayerSwap_Classic.lua"
    ],
-   "count": 459,
+   "count": 496,
    "tags": {
-    "X": 459
+    "X": 496
    },
-   "ids": "cd69ab3e3d9130e248f6e1b0ea4eb77a43e6f58d"
+   "ids": "398864f8a4922f721a4d7cba8449af898cc668be"
   },
   "UADD_LiteMount": {
    "addon": "LiteMount",
@@ -1428,7 +1442,7 @@
   },
   "UADD_LootTriage": {
    "addon": "LootTriage",
-   "version": "1.2.1",
+   "version": "1.2.2",
    "interface": "16001, 120100, 120105",
    "files": [
     "Bags.lua",
@@ -1450,26 +1464,38 @@
   },
   "UADD_Mastercraft": {
    "addon": "Mastercraft",
-   "version": "2.1.3",
+   "version": "2.3.1",
    "interface": "16001",
    "files": [
     "AHPanel.lua",
     "Bindings.xml",
     "CampData.lua",
+    "CheapestNow.lua",
     "Compact.lua",
     "Core.lua",
     "Cost.lua",
     "CraftData.lua",
+    "CraftGuides.lua",
     "CrafterShop.lua",
     "Crafters.lua",
     "Data.lua",
+    "DisenchantData.lua",
     "Extras.lua",
     "Farm.lua",
     "FishData.lua",
     "FishWindow.lua",
     "Fishing.lua",
     "Forever.lua",
+    "GameData.lua",
+    "GatherData.lua",
+    "GatherGuides.lua",
+    "GatherItems.lua",
+    "GatherLocale.lua",
+    "GatherRoute.lua",
     "Goals.lua",
+    "GuideFacts.lua",
+    "GuideLocale.lua",
+    "GuideRoute.lua",
     "Help.lua",
     "Inventory.lua",
     "ItemData.lua",
@@ -1507,6 +1533,7 @@
     "Nodes.xml",
     "Orders.lua",
     "OrdersArt.lua",
+    "OwnLoot.lua",
     "Perf.lua",
     "Places.lua",
     "Prices.lua",
@@ -1514,13 +1541,16 @@
     "QoL.lua",
     "RecipeCard.lua",
     "RecipeData.lua",
+    "RecipeFinder.lua",
     "RecipePanel.lua",
     "Recipes.lua",
     "Reputation.lua",
+    "SeenData.lua",
     "Setup.lua",
     "Shopping.lua",
     "SiteInbox.lua",
     "SkillUpData.lua",
+    "SpecData.lua",
     "Suggest.lua",
     "Tabs/AltView.lua",
     "Tabs/Alts.lua",
@@ -1547,17 +1577,18 @@
     "UI/Blizz.lua",
     "UI/Style.lua",
     "VendorData.lua",
+    "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 2935,
+   "count": 2662,
    "tags": {
-    "X": 2935
+    "X": 2662
    },
-   "ids": "b51ac79f4b75fbb747a1330edf9fa17c809e1be1"
+   "ids": "35b64bd5071e25c6f77ad8b1f673d1d12b0d6948"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.3.0",
+   "version": "6.5.0",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -1570,6 +1601,7 @@
     "Data/BossInfo.lua",
     "Data/ClassQuests.lua",
     "Data/Disenchant.lua",
+    "Data/DungeonAnchors.lua",
     "Data/DungeonDropChance.lua",
     "Data/DungeonEncounters.lua",
     "Data/DungeonKeys.lua",
@@ -1654,6 +1686,7 @@
     "Data/ZoneLevels.lua",
     "Data/ZoneTransitions.lua",
     "DungeonData.lua",
+    "DungeonLocator.lua",
     "DungeonRegistry.lua",
     "ExtraData.lua",
     "FavorCalc.lua",
@@ -1720,15 +1753,15 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 2703,
+   "count": 2800,
    "tags": {
-    "L": 2703
+    "L": 2800
    },
-   "ids": "6175ee638e543af7f3871f9b54a9f9c2635c4a24"
+   "ids": "34378e4b17832692f605cabf948c0cd94816949f"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",
-   "version": "v0.8.13",
+   "version": "v0.8.15",
    "interface": "16001",
    "files": [
     "API.lua",
@@ -1737,6 +1770,7 @@
     "Credits.lua",
     "Data/Forever/ArtEdits.lua",
     "Data/Forever/Banners.lua",
+    "Data/Forever/Battlegrounds.lua",
     "Data/Forever/CaveMinimap.lua",
     "Data/Forever/Caves.lua",
     "Data/Forever/Changelog.lua",
@@ -1774,6 +1808,7 @@
     "Locales/ruRU.lua",
     "Locales/zhCN.lua",
     "Locales/zhTW.lua",
+    "Map/Battlegrounds.lua",
     "Map/Bench.lua",
     "Map/Chart.lua",
     "Map/Close.lua",
@@ -1805,15 +1840,15 @@
     "Map/Window.lua",
     "Map/WorldMap.lua"
    ],
-   "count": 524,
+   "count": 541,
    "tags": {
-    "L": 524
+    "L": 541
    },
-   "ids": "041b65edf0f6ba2ad8ab8c31d8fc6eb21e3f69a7"
+   "ids": "f52f40c2d57d5885053e6d29160595227d12f95c"
   },
   "UADD_Pawn": {
    "addon": "Pawn",
-   "version": "2.14.8",
+   "version": "2.14.10",
    "interface": "16001",
    "files": [
     "AskMrRobot.lua",
@@ -1850,11 +1885,11 @@
    "tags": {
     "L": 367
    },
-   "ids": "3e64dfaa3d18a31a26ddc1d294a9e9fb26ae4c8b"
+   "ids": "368ef82d0e31e0483d6831037cd2e9d596e98a61"
   },
   "UADD_Questie": {
    "addon": "Questie",
-   "version": "12.15.0",
+   "version": "12.16.0",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1982,6 +2017,7 @@
     "Modules/Journey/tabs/Search/SearchTab.lua",
     "Modules/Map/GamepadMapHover.lua",
     "Modules/Map/HBDHooks.lua",
+    "Modules/Map/MapIconVisibility.lua",
     "Modules/Map/ProfessionStations.lua",
     "Modules/Map/QuestieMap.lua",
     "Modules/Map/QuestieMapUtils.lua",
@@ -2049,6 +2085,7 @@
     "Modules/QuestieMenu/ClassTrainers.lua",
     "Modules/QuestieMenu/Mailboxes.lua",
     "Modules/QuestieMenu/MeetingStones.lua",
+    "Modules/QuestieMenu/PetFood.lua",
     "Modules/QuestieMenu/ProfessionTrainers/AlchemyTrainers.lua",
     "Modules/QuestieMenu/ProfessionTrainers/ArchaeologyTrainers.lua",
     "Modules/QuestieMenu/ProfessionTrainers/BlacksmithingTrainers.lua",
@@ -2100,6 +2137,7 @@
     "Modules/Tracker/LinePool/TrackerLine.lua",
     "Modules/Tracker/LinePool/TrackerLinePool.lua",
     "Modules/Tracker/LinePool/TrackerMenu.lua",
+    "Modules/Tracker/LinePool/TrackerQuestLogButton.lua",
     "Modules/Tracker/LinePool/VoiceOverPlayButton.lua",
     "Modules/Tracker/QuestAcceptOrder.lua",
     "Modules/Tracker/QuestieTracker.lua",
@@ -2142,15 +2180,15 @@
     "Questie.lua",
     "embeds.xml"
    ],
-   "count": 2547,
+   "count": 2561,
    "tags": {
-    "L": 2547
+    "L": 2561
    },
-   "ids": "dafa41b385d56a70092789b77fef094bacd2aeb3"
+   "ids": "ae8097aec55cf29b699269fe1c64c9cd2aa2fce5"
   },
   "UADD_RareScanner": {
    "addon": "RareScanner",
-   "version": "1.60.1.13",
+   "version": "1.60.1.15",
    "interface": "16001",
    "files": [
     "Core/Core.xml",
@@ -2374,11 +2412,11 @@
     "Tables/Tables.xml",
     "Tables/ZoneTables.lua"
    ],
-   "count": 802,
+   "count": 807,
    "tags": {
-    "L": 802
+    "L": 807
    },
-   "ids": "772e853d53387aafb64fcbba4dd95872841f9de8"
+   "ids": "a67783f563fd2262546c567a620038c4bfabe226"
   },
   "UADD_RoadToSixty": {
    "addon": "RoadToSixty",
@@ -2451,11 +2489,11 @@
     "ZoneOverlaysAnniversary.lua",
     "ZoneOverlaysEra.lua"
    ],
-   "count": 323,
+   "count": 343,
    "tags": {
-    "L": 323
+    "L": 343
    },
-   "ids": "d3c03f1ca46cae0a3709d3e03f94226dbf2c782f"
+   "ids": "6c23e4461a35d01c39356c602f668fa5300eb348"
   },
   "UADD_Scrap": {
    "addon": "Scrap",

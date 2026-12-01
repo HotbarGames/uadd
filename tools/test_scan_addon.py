@@ -50,6 +50,7 @@ FILES = {
         "local zone = GetZoneText()",
         "StaticPopupDialogs.WOBBLE_ASK = { text = L.HELLO, button1 = ACCEPT, button2 = CANCEL }",
         "Menu.ModifyMenu(\"MENU_WORLD_MAP_TRACKING\", function(owner, root) root:CreateCheckbox(L.BYE) end)",
+        "pcall(Menu.ModifyMenu, \"MENU_WOBBLE_GUARDED\", function(owner, root) end)",
         "function ns.Setup()",
         '  local cat = Settings.RegisterVerticalLayoutCategory("Wobble Options")',
         "  WobbleDB.group = L.GROUP",
@@ -152,6 +153,7 @@ class MadeUp(unittest.TestCase):
 
     def test_menu(self):
         self.assertTrue(has(self.ctx, "menu", "Menu.ModifyMenu MENU_WORLD_MAP_TRACKING"))
+        self.assertTrue(has(self.ctx, "menu", "Menu.ModifyMenu MENU_WOBBLE_GUARDED"))
         self.assertTrue(has(self.ctx, "menu", ":CreateCheckbox L.BYE"))
         self.assertTrue(has(self.ctx, "menu", "inherits UIDropDownMenuTemplate", rel="UI.xml"))
 
@@ -215,10 +217,10 @@ class RealAddons(unittest.TestCase):
         self.assertTrue(has(real("Scrap"), "popup", "button1=G:OKAY"))
 
     def test_5_fqp_world_map_menu(self):
-        # Since 1.1.3 its own button and list on the World Map, no longer the tracking menu.
+        # 1.1.3-1.2: its own button and list on the World Map; since 1.3.0 back in the tracking menu, through pcall.
         c = real("ForeverQuestPins")
-        self.assertTrue(has(c, "menu", "WorldMapFrame child ForeverQuestPinsMapFilterButton"))
-        self.assertTrue(has(c, "menu", "WorldMapFrame child ForeverQuestPinsMapFilterList"))
+        self.assertTrue(has(c, "menu", "Menu.ModifyMenu MENU_WORLD_MAP_TRACKING"))
+        self.assertTrue(has(c, "menu", "MenuUtil.CreateCheckbox"))
 
     def test_6_waypointui_zone_names(self):
         self.assertTrue(has(real("WaypointUI"), "gamename", "C_Map.GetMapInfo <map>"))

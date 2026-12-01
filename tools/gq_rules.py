@@ -42,7 +42,8 @@ SORTS = {
     "L.d0ad0ec3": "pt",   # Data.lua: the spec's label, then our "Rank #%d for your level" (Specs.lua)
     "L.5897c5ba": "v",    # Log.lua: the guide place (a number)
     "L.85e0cd32": "v",    # Log.lua: money (Orders:CoinText)
-    "L.e8c7bbc3": "v",    # Orders.lua: a date and time, numbers only
+    "L.b1aa4f22": "v",    # Log.lua: money (coins)
+    "L.e8c7bbc3": "v",   # Orders.lua: a date and time, numbers only
 }
 
 # Keys never written: a text it saves into the player's data or compares with its own English (lesson 14).

@@ -5,7 +5,7 @@ row, chat lines through say()). The expected Ukrainian is data/words.lua's own w
   * Game A (English client): the panel's heading, layer line (a template) and button label, the
     button's font after its own shrink, the lazy layer menu (a template age column) and settings menu,
     a tooltip over its row, its chat lines (an unknown one and another addon's stay), then
-    flow_lsw_mixed.py: no half-translated line, the hold key, combat, "/uadd layerswap off" and "on".
+    flow_lsw_mini.py: its minimap button's LibDBIcon tooltip; flow_lsw_mixed.py: no half-translated line, the hold key, combat, "/uadd layerswap off" and "on".
   * Game B: no LayerSwap (the module stays idle).
 """
 import collections
@@ -13,6 +13,7 @@ import gc
 import os
 import sys
 
+import flow_lsw_mini
 import flow_lsw_mixed
 import session
 import tiphand
@@ -124,6 +125,7 @@ def game_a(check, facts):
     _eq(check, "chat: unknown say() line stays", M.lastChat(), pre + "Some other line.")
     M.chatLine(lua_str(EN["nobody"]))
     _eq(check, "chat: a line without its name stays", M.lastChat(), EN["nobody"])
+    flow_lsw_mini.checks(check, _eq, M, Cyr)
     flow_lsw_mixed.checks(check, _eq, M, EN, UK, Cyr, c)
     _errors(c, check, "game A")
 
@@ -159,4 +161,4 @@ def run_checks():
 
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py [--prove] (tiphand.py)
-    tiphand.main(run_checks, MODULE)
+    tiphand.main(run_checks, MODULE, flow_lsw_mini.proofs())

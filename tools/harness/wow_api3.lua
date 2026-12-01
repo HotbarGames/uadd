@@ -20,6 +20,7 @@ for name, fn in pairs({
     GetNumQuestChoices = zero, GetQuestLogTimeLeft = none, GetQuestLogSpecialItemInfo = none,
     GetAchievementInfo = none, GetContainerItemInfo = none, GetItemCooldown = function() return 0, 0, 1 end,
     QuestLog_SetSelection = noop, GameTooltip_SetTitle = noop, GameTooltip_AddNormalLine = noop,
+    RegisterStateDriver = noop, UnregisterStateDriver = noop,
 }) do
     if rawget(_G, name) == nil then rawset(_G, name, fn) end
 end

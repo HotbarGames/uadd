@@ -1,7 +1,8 @@
 -- Finds LayerSwap's FontStrings and buttons and hands them to Texts.lua (hook once, then our words).
 -- The roots are its named frames (NAMED): the panel, the small bar and its logo button, the layer
 -- menu, the settings menu and the options window (its page in the game's Settings window). Its
--- minimap button (TIPS) only counts as a tooltip owner: it has no text of its own.
+-- minimap button (TIPS) only counts as a tooltip owner: it has no text of its own (its LibDBIcon
+-- tooltip: Tooltip.lua wraps the data object's OnTooltipShow; the tick tries again until it is there).
 -- LayerSwap makes some frames late (the menus and their rows when first opened, the panel's rows as
 -- layers are seen). Three ways catch them:
 --   * a hook on CreateFrame: a frame named LayerSwap..., or made inside one of its frames, means a
@@ -161,6 +162,7 @@ end
 
 local function Tick()
     if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
+    U.SafeCall(ns.Tooltip.Wrap)                   -- its minimap data object may come after our Begin
     U.SafeCall(S.Scan)
 end
 
@@ -182,6 +184,7 @@ function S.Restore()
     U.SafeCall(ns.Fonts.Restore)
     U.SafeCall(ns.Tooltip.Sync, true)
     U.SafeCall(ns.Tooltip.Stop)
+    U.SafeCall(ns.Tooltip.Unwrap)
 end
 
 function S.Stop()

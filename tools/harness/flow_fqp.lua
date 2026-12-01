@@ -16,32 +16,51 @@ M.subs = {}                                      -- its pages under the main one
 local CUTS = {
     usable = { "Locale.lua", '    if type(en) ~= "string" or type(uk) ~= "string" or en == "" or uk == "" then return false end\n',
                '    do return type(uk) == "string" end\n' },
-    menu = { "Menu.lua", '    b:HookScript("OnClick", Lc.Guard(OnClick))\n', "" },
-    roots = { "Screen.lua", ', "ForeverQuestPinsMapFilterList" }', " }" },
+    menu = { "Menu.lua", "    Menu.ModifyMenu(TAG, Callback)\n", "" },
+    menupew = { "Module.lua", "        if ns.On() then U.SafeCall(ns.Menu.Install) end\n    elseif", "    elseif" },
+    menufont = { "Menu.lua", "    local ok, took = pcall(U.CyrOnLocked, fs)\n"
+                 .. "    if not (ok and took and U.IsCyrFont((fs:GetFont()))) then return end   -- no Cyrillic font: English\n", "" },
     hold = { "Module.lua", "        U.SafeCall(ns.Locale.Sync)\n        U.SafeCall(ns.Screen.Apply)\n    end, ",
              "        U.SafeCall(ns.Locale.Sync)\n    end, " },
     names = { "Breadcrumb.lua", "        if not (u2 and uz) then return nil end\n", "        u2, uz = u2 or t2, uz or z\n" },
     lines = { "Screen.lua", 'if t:find("\\n", 1, true) and #t <= 400 then', "if false then" },
     tail = { "Breadcrumb.lua", "        if text:sub(nl + 1) ~= HINT then return nil end\n", "" },
     restore = { "Screen.lua", "function S.Restore() Run(false) end", "function S.Restore() end" },
-    fault = { "Menu.lua", "Lc.Guard(OnClick)", "function() pcall(OnClick) end" },
+    fault = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)",
+              "function(owner, root) pcall(M.Retext, owner, root) end" },
     range = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(BETA%)" }' },
     beta = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(%d+%-%d+%)" }' },
     join = { "Screen.lua", "local JOINS = 8 ", "local JOINS = 0 " },
     tiphook = { "Screen.lua", '    f:HookScript("OnEnter", TipHook)\n', '    f:HookScript("OnEnter", U.Safe("foreverquestpins", OnTip))\n' },
     guard = { "Breadcrumb.lua", "Lc.Guard(OnBody)", "U.Safe(KEY, OnBody)" },
-    guardlist = { "Menu.lua", "Lc.Guard(OnClick)", 'UADD.Safe("foreverquestpins", OnClick)' },
+    guardlist = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)",
+                  'UADD.Safe("foreverquestpins", function(owner, root) return M.Retext(owner, root) end)' },
     filter = { "Screen.lua", "    U.SafeCall(ns.Tracker.Switch, want)\n", "" },
     pages = { "Pages.lua", "    Subs(main)\n", "" },
     rename = { "Screen.lua", "    for _, cat in ipairs(subs) do U.SafeCall(Rename, cat, want) end\n", "" },
     labels = { "Locale.lua", "                    t[k] = uk\n", "" },
+    -- Its Quest Finder (Finder.lua, flow_fqp_finder.py)
+    fcyrfix = { "Finder.lua", "        if U.CyrFix(fs, kept) then\n", "        if true then\n" },
+    fglue = { "Finder.lua", "            U.Glue.Watch(fs, KEY)\n", "" },
+    funknown = { "FinderWords.lua", "    return ok and Fine(uk, z) and uk or nil\n", "    return ok and Fine(uk, z) and uk or z\n" },
+    fcount = { "Finder.lua", '        hooksecurefunc(p.count, "SetText", Guard(OnCount))', "        do end" },
+    frestore = { "Finder.lua", "                Put(fs, l[1])\n", "" },
+    fwait = { "Finder.lua", "    if waited then waits[fs] = t Later() end\n", "" },
+    ftip = { "Finder.lua", "    pcall(Retip, want)\n", "" }, fcombat = { "Finder.lua", "    if U.AfterCombat(function() scanWait = false SafeScan() end) then", "    if false then" },
     plain = { "Breadcrumb.lua",
               '    if type(t) ~= "string" or type(word) ~= "string" or word == QUEST then return t end\n',
               "    do return t end\n" },
 }
-M.cut, M.wasCut, M.bad = nil, false, nil
+M.cut, M.wasCut, M.bad, M.late, M.pew = nil, false, nil, false, false   -- M.late: its menu fails till the world is in
+local pew = CreateFrame("Frame") pew:RegisterEvent("PLAYER_ENTERING_WORLD") pew:SetScript("OnEvent", function() M.pew = true end)
+local function Late()
+    local fqp = rawget(_G, "ForeverQuestPins") local try = type(fqp) == "table" and fqp.TryRegisterWorldMapDropdown
+    if not M.late or M.lateOn or type(try) ~= "function" then return end
+    M.lateOn, fqp.TryRegisterWorldMapDropdown = true, function(...) if M.pew then return try(...) end return false end
+end
 local runFile = H.runFile
 function H.runFile(addon, path, code)
+    if addon == MOD then Late() end
     local c = M.cut and CUTS[M.cut]
     if addon == MOD and c and path == c[1] then
         local a, b = code:find(c[2], 1, true)
@@ -89,7 +108,7 @@ function M.left()
     return n
 end
 
--- Its World Map filter list and button: flow_fqp_pages.lua.
+-- Its pin filters in the World Map's tracking menu: flow_fqp_pages.lua.
 
 local function Collect(f, out, depth)
     if type(f) ~= "table" or depth > 6 then return out end
@@ -266,6 +285,7 @@ function M.say(msg) DEFAULT_CHAT_FRAME:AddMessage(msg) end
 function M.half(id, t)
     local ns = NS()
     if id == "crumb" then return ns.Breadcrumb.Make(t) or t end
+    if id == "finder" then return ns.Finder.Line(t) or t end          -- a line of its Quest Finder (Finder.lua)
     if id == "chat" then
         local out = ns.ChatWords.Translate(t:sub(5))
         return out and ("|cff" .. out) or t

@@ -38,7 +38,7 @@ E{ id = "npc.trainer_tailoring", en = "Tailoring Trainer", uk = "Тренер К
 E{ id = "npc.trainer_archaeology", en = "Archaeology Trainer", uk = "Учитель Археології", note = "NPC who teaches this skill. UALL Forever has no title: its pattern; owner 2026-11-20." }
 E{ id = "npc.trainer_cooking", en = "Cooking Trainer", uk = "Учитель Кулінарії", note = "NPC who teaches this skill. UALL Forever's word; owner 2026-11-20." }
 E{ id = "npc.trainer_first_aid", en = "First Aid Trainer", uk = "Учитель Першої Допомоги", note = "NPC who teaches this skill. UALL Forever's word; owner 2026-11-20." }
-E{ id = "npc.trainer_fishing", en = "Fishing Trainer", uk = "Учитель Рибальства", note = "NPC who teaches this skill. UALL Forever's word; owner 2026-11-20." }
+E{ id = "npc.trainer_fishing", en = "Fishing Trainer", uk = "Учитель Риболовлі", note = "NPC who teaches this skill. UALL Forever's word (changed in its 2026-12-01 version; our old word is banned)." }
 E{ id = "npc.trainer_riding", en = "Riding Trainer", uk = "Тренер Верхової Їзди", note = "NPC who teaches riding. UALL Forever's word (its Horse Riding Trainer); owner 2026-11-20." }
 E{ id = "npc.trainer_portal", en = "Portal Trainer", uk = "Наставник Порталів", note = "NPC who teaches mages portal spells. UALL Forever's word; owner 2026-11-20." }
 E{ id = "npc.trainer_battle_pet", en = "Battle Pet Trainer", uk = "Наставник бойових вихованців", note = "NPC for pet battles." }

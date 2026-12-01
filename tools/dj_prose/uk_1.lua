@@ -204,4 +204,6 @@ return {
   ["312c74c0"] = "Поговоріть з НІП «{npc:Warden Thelwater}» біля входу в підземелля «{zone:The Stockade}».",
   ["e039aee3"] = "Другий обов’язковий крок до завдання «{quest:The Stockade Riots}».",
   ["ece77cad"] = "Знайдіть НІП «{npc:Daphne Stilwell}» у локації «{zone:Westfall}».",
+  ["de37fa9a"] = "Поговоріть з НІП «{npc:Shoni the Shilent}» у місті «{zone:Stormwind}».",
+  ["3446774e"] = "Поговоріть з НІП «{npc:Caitlin Grassman}» у місцевості «{zone:Menethil Harbor}».",
 }

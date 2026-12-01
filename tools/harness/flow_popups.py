@@ -1,7 +1,7 @@
 """The core popup helper (UADD/Popups.lua) in each module that uses it besides Auctionator (2026-11-21).
 
 LiteMount (its LM_OPTIONS_* dialogs), TomTom (TOMTOM_NEW_PROFILE), Forever Quest Pins (its Wowhead link popup),
-Attune (its survey, raid invite and raid rename questions), Dungeon Journal (the game's YES and NO on its three
+Attune (its survey, raid invite and raid rename questions), Dungeon Journal (the game's YES and NO on its five
 questions) and ForeverXP Bar (YES and NO on its challenge questions) register their dialogs with the helper. Each
 game is the module's own flow game (flow_litemount, flow_tomtom, flow_fqp, flow_att_game, flow_dj_module with the
 real journal, flow_fxpb) with the popup stand-in (flow_popups.lua) put in as it starts. For each module:
@@ -50,7 +50,8 @@ MODS = {
         ("INVITE_ATTUNE_RAID", ("L:Accept", "ui.accept"), ("L:Reject", "ui.reject")),
         ("RENAME_ATTUNE_RAID", ("L:Save", "ui.save"), ("L:Close", "ui.close"))]),
     "dj": ("dj", [(w, ("G:YES", "ui.yes"), ("G:NO", "ui.no")) for w in
-                  ("FOREVERDUNGEONJOURNAL_HIDE_MINIMAP", "FDJ_RUNLOG_DELETE", "FDJ_TRACKER_RESET", "FDJ_RESET_HOME_UI")]),
+                  ("FOREVERDUNGEONJOURNAL_HIDE_MINIMAP", "FDJ_RUNLOG_DELETE", "FDJ_TRACKER_RESET", "FDJ_RESET_HOME_UI",
+                   "FDJ_ALWAYS_PLACES_ASK")]),
     "fxpb": ("fxpb", [(w, ("G:YES", "ui.yes"), ("G:NO", "ui.no")) for w in
                       ("FOREVERXP_ENABLE_CHALLENGE", "FOREVERXP_DISABLE_CHALLENGE")]),
 }

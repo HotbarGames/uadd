@@ -10,7 +10,7 @@ Workflow (Auto Potion installed):
       or changes a %s slot or a colour code is refused; untranslated texts are listed.
 Where the texts come from: every key of Locales/enUS.lua, the key binding names (Bindings.lua) and
 their category (Bindings.xml), and the few chat lines code.lua and the slash command print with the
-addon's name in front. Its debug log lines stay English. Skipped (never translated): the five macro
+addon's name in front. Its debug log lines stay English. Skipped (never translated): the seven macro
 names, which must match the macros in the game, and two keys the addon does not show.
 Lines are Lua string contents (\\n, \\\\). An empty uk: leaves the text English.
 """
@@ -28,7 +28,7 @@ import luatok  # noqa: E402
 REPO = HERE.parent
 DATA = REPO / "UADD_AutoPotion" / "data" / "words.lua"
 REVIEW = REPO / "local" / "autopotion.txt"
-MACROS = ("AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoManaPotion", "AutoManaGem")
+MACROS = ("AutoPotion", "AutoBandage", "AutoFood", "AutoDrink", "AutoManaPotion", "AutoManaGem", "AutoFoodDrink")
 # English on purpose, for tools/missed.py: a slash command, game version labels, and the names of the
 # author's other addons (the Info page's OTHER_ADDONS: "Quality of Life" is the QoL addon's name, not a word).
 STAY_ENGLISH = {"/ap debug", "Retail · WoW Forever", "WoW Forever", "Quality of Life"}

@@ -54,9 +54,14 @@ local function Texts(canvas)
     return out
 end
 
+-- The function Questie sets once a tab's build is done: UpdateLayout since 12.16, UpdateScrollLayout before.
+local function Relayout(canvas)
+    return rawget(canvas, "UpdateLayout") or rawget(canvas, "UpdateScrollLayout")
+end
+
 local function Built(canvas)
     canvas:Show()
-    H.pump(400, function() return canvas.UpdateScrollLayout ~= nil end, 0.05)
+    H.pump(400, function() return Relayout(canvas) ~= nil end, 0.05)
     H.pump(20, nil, 0.05)                      -- HeaderFont's Look comes 0.1 s later
 end
 
@@ -100,7 +105,7 @@ function F.controlRecycle()
     local canvas = Blizz("general")
     canvas:Hide()
     Built(canvas)
-    canvas.UpdateScrollLayout()
+    Relayout(canvas)()
     local n, ok = 0, 0
     for _, t in ipairs(Texts(canvas)) do
         local fs, text = t[1], t[1]:GetText()
@@ -178,6 +183,11 @@ function F.controlShift()
     local r = { AF().Original(fs) }
     local english = fs:GetText() == "General" and IsCyr(fs) and select(2, fs:GetFont()) == want[2]
         and r[1] == want[1] and r[2] == want[2] and r[3] == want[3] and r[4] == want[4]
+    local O, Lc = H.ns.UADD_Questie.Original, H.ns.UADD_Questie.Locale
+    -- A text box with the keyboard (Typing in UADD/Original.lua) stops the key: name it when held fails.
+    local heldIn = english and "" or (" (%q in %s, record %s %s; held %s, state %s, keyboard %s)"):format(
+        tostring(fs:GetText()), Font(fs), tostring(r[1]), tostring(r[2]), tostring(O and O.held),
+        tostring(Lc and Lc.state), tostring(GetCurrentKeyBoardFocus()))
     F.key("SHIFT", false)
     F.wait(0.5)
     fs:SetText(l10n("General"))
@@ -190,36 +200,68 @@ function F.controlShift()
     local after = Exact(fs, want)
     fs:SetText(text)
     local ok = english and back and held and after and Right(fs)
-    return ok, ("held: English %s; let go: ours %s; combat: kept %s, after %s"):format(
-        tostring(english), tostring(back), tostring(held), tostring(after))
+    return ok, ("held: English %s%s; let go: ours %s; combat: kept %s, after %s"):format(
+        tostring(english), heldIn, tostring(back), tostring(held), tostring(after))
 end
 
--- Questie 12.13's own window: its search label, and a search that builds the shown tab again with no
--- OnShow (QuestieOptionsEngine.lua:532-574). Returns the label's font ok, then ok/n of the rebuilt tab's
--- Ukrainian texts in our font (and whether its content was swapped), the search cleared after.
+-- A built tab that stays shown is looked at no more: HeaderFont's wait for a tab's build ends once Questie set
+-- the tab's layout function (canvas.UpdateLayout since 12.16, UpdateScrollLayout before). A wait on a name
+-- Questie no longer sets never ends: a look every 0.1 s for as long as the tab shows. Returns how many times
+-- ControlFont.Canvas ran over 3 s with the built general tab shown and nothing else going on.
+function F.controlLooks()
+    local canvas = Blizz("general")
+    if not canvas then return -1 end
+    Built(canvas)
+    local CF = AF()
+    local was, n = CF.Canvas, 0
+    CF.Canvas = function(...) n = n + 1 return was(...) end
+    H.pump(60, nil, 0.05)
+    CF.Canvas = was
+    return n
+end
+
+-- Questie's own window: its search word, and a search that lays the shown tab out again with no OnShow.
+-- The search word: 12.13-12.15 a label (popup.searchLabel), 12.16 the search box's hint
+-- (popup.searchBox.Instructions, QuestieOptionsWindow.lua:90-94); a word typed in the box is never ours
+-- (lesson 44). The search: 12.13 built the tab again and swapped its content in (QuestieOptionsEngine.lua
+-- 532-574); 12.16 shows and hides the built controls and calls canvas.UpdateLayout (:475-510). Either way
+-- the tab's Ukrainian texts must be in our font after it. Returns the word's font ok, ok/n of the tab's
+-- Ukrainian texts in our font, and what the search did ("swapped" or "laid out"; "" when neither), the
+-- search cleared after.
 function F.controlSearch()
     local E = Engine()
     E:ShowFrame()
     H.pump(20, nil, 0.05)
-    local label = E.popup and E.popup.searchLabel
+    local p = E.popup or {}
+    local box = rawget(p, "searchBox")
+    local label = rawget(p, "searchLabel") or (box and rawget(box, "Instructions"))
     local labelOk = label ~= nil and HasCyr(label) and Right(label)
+    if labelOk and box and box.GetFont then        -- a typed word stays as typed, in the box's own font
+        local font = box:GetFont()
+        box:SetText("\208\159\208\190\209\136\209\131\208\186")   -- "Пошук" typed
+        labelOk = box:GetFont() == font and Right(label)
+        box:SetText("")
+    end
     local canvas = rawget(_G, "QuestieOptionsTab_Popup_general")
-    if not canvas then return labelOk, 0, 0, false end
+    if not canvas then return labelOk, 0, 0, "" end
     Built(canvas)
-    local old = canvas.content
+    local old, relaid = canvas.content, false
+    local was = rawget(canvas, "UpdateLayout")
+    if was then canvas.UpdateLayout = function(...) relaid = true return was(...) end end
     E:SetSearchText(l10n("General"))
-    H.pump(400, function() return canvas.content ~= old end, 0.05)
+    if was then canvas.UpdateLayout = was end
+    if not was then H.pump(400, function() return canvas.content ~= old end, 0.05) end
     H.pump(20, nil, 0.05)
     local n, ok = 0, 0
     for _, t in ipairs(Texts(canvas)) do
         n = n + 1
         if Right(t[1]) then ok = ok + 1 end
     end
-    local swapped = canvas.content ~= old
+    local did = canvas.content ~= old and "swapped" or relaid and "laid out" or ""
     E:SetSearchText("")
     H.pump(20, nil, 0.05)
     E:HideFrame()
-    return labelOk, ok, n, swapped
+    return labelOk, ok, n, did
 end
 
 -- Before "/uadd questie off": every control text in our font now, with the font it had before.

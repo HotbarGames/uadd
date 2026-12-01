@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.3.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.5.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -67,7 +67,6 @@ T["Code.70cfe224"] = "Цінність за кожен пункт кожної �
 T["Code.d7cee2a0"] = "Копіювати зі спеціалізації"
 T["Code.646a7ddd"] = "(замінює %s)"
 S["Code.646a7ddd"] = "n"
-T["Code.184c4b0f"] = "Покращення (слот порожній)"
 T["Code.94267307"] = "DPS зброї (основна рука)"
 T["Code.5008c59d"] = "DPS зброї (друга рука)"
 T["Code.1167e551"] = "Швидкість зброї (основна рука)"
@@ -76,13 +75,8 @@ T["Code.4514c00e"] = "DPS зброї (дальній бій, чарівна па
 T["Code.049e6980"] = "Здоров'я за 5 сек."
 T["Code.7c88f3e2"] = "Мана"
 T["Code.b7bc76b4"] = "Швидкість зброї: за секунду; від'ємне значення = швидша зброя краща."
-T["Code.fc405369"] = "Покращення: %s%%"
-S["Code.fc405369"] = "v"
-T["Code.60f4dd1c"] = "Погіршення: %s%%"
-S["Code.60f4dd1c"] = "v"
 T["Code.be61ed67"] = "(слот порожній)"
 T["Code.f47002e5"] = "(одягнений предмет для вас без цінності)"
-T["Code.aedf448d"] = "Покращення (одягнений предмет для вас без цінності)"
 T["Code.a84a6352"] = "Наведіть на предмет (або Shift-клік, щоб вставити його в рядок), потім введіть /ofa gv."
 T["Code.efb22e55"] = "Цінність спорядження для %s - ваги: %s, рівень %d"
 S["Code.efb22e55"] = "ftv"
@@ -277,3 +271,9 @@ T["Code.7b767fe9"] = "Вставте посилання на білд із talen
 T["Code.40969301"] = "Невідомий клас у білді."
 T["Code.5c3dd1af"] = "У білді не знайдено талантів."
 T["Code.a767b008"] = "Білд має невідомий формат."
+T["Code.5e8fe691"] = "Білд не підходить до поточних дерев талантів (створений для іншої версії гри?)."
+T["Code.221b7ee1"] = "Білд має понад 51 очко."
+T["Code.ae1ff8cb"] = "Вибрано: Ctrl+C копіює посилання."
+T["Code.58892c15"] = "Посилання скопійовано."
+T["Code.0eb254d2"] = "Вставте сюди посилання на свій білд, коли він буде готовий."
+T["Code.bccd2277"] = "Експорт білда"

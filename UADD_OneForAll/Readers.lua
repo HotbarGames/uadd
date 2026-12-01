@@ -96,6 +96,41 @@ function W.RowItem(fs, s)
     return uk .. tail
 end
 
+-- Its Talent Trees' class list (TalentPlanner.lua `className`, 6.5.0): a side-list button's label (UI.NavButton's
+-- `_label`) holding the game's class name from LOCALIZED_CLASS_NAMES_MALE (English on Forever; a game global we
+-- never write, lessons 1, 15). Known by its button and that list: the glossary's class word (W.Pieces.Class), only
+-- while the label is that English; a class the glossary lacks: false (English). Called by Screen.lua's walker, so
+-- its English comes back on off and while held.
+function W.NavClass(fs, s)
+    if #s > 24 or find(s, "[^%a ]") then return nil end
+    local okp, b = pcall(fs.GetParent, fs)
+    if not okp or type(b) ~= "table" or rawget(b, "_label") ~= fs then return nil end
+    local names = rawget(_G, "LOCALIZED_CLASS_NAMES_MALE")
+    if type(names) ~= "table" then return nil end
+    local hit = false
+    for _, v in pairs(names) do
+        if v == s then hit = true break end
+    end
+    if not hit then return nil end
+    local uk = W.Pieces.Class(s)
+    return type(uk) == "string" and find(uk, CYR) and not find(uk, "[%a|]") and uk or false
+end
+
+-- Its Professions page's nearest-trainer rows (UI/Professions.lua `updateTrainers`, 6.5.0): a row's grey line is
+-- "<trainer>, <zone>" of its own trainer entry (`r.trainer`, [2] the NPC, [8] the zone). Known by that row: the NPC
+-- through the Npc route, the zone through the Zone route (ClassicUA first); one unknown: false (whole English).
+function W.TrainerRow(fs, s)
+    local okp, r = pcall(fs.GetParent, fs)
+    local t = okp and type(r) == "table" and rawget(r, "sub") == fs and rawget(r, "trainer")
+    if type(t) ~= "table" then return nil end
+    local npc, zone = rawget(t, 2), rawget(t, 8)
+    if type(npc) ~= "string" or type(zone) ~= "string" or s ~= npc .. ", " .. zone then return nil end
+    local J = W.Pieces
+    local a, z = J.Npc(npc), J.Zone(zone)
+    if not (a and z) or find(a, "|", 1, true) or find(z, "|", 1, true) then return false end
+    return a .. ", " .. z
+end
+
 ROUTED[#ROUTED + 1] = Hand
 ROUTED[#ROUTED + 1] = Standing
 ROUTED[#ROUTED + 1] = Who
