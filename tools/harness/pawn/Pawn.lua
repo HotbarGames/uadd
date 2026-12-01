@@ -46,7 +46,6 @@ S.SaveScales()
 PawnUIOpenedYet = false
 PawnUICurrentScale = L.NoScale
 PawnUICurrentTabNumber = 1
-PawnUITotalScaleLines = 0
 
 -- The window, made at load like Pawn's XML.
 local ui = CreateFrame("Frame", "PawnUIFrame", UIParent)
@@ -98,21 +97,38 @@ function PawnUIUpdateHeader()
     PawnUIHeader:SetText(format(fmt, name))
 end
 
+-- The selector as Pawn's: each refresh hides the old lines, drops their globals, and makes NEW buttons from its
+-- template (a label on the template's state objects, none set by hand); a header line is disabled, so its label
+-- shows the disabled state's object. The line count is a LOCAL of Pawn's file, as in PawnUI.lua (lesson 60):
+-- only the line globals PawnUIScaleLine1..n can be read from outside.
+local blue = CreateFont("PawnFontBlueSmall")
+blue:SetFont(FONT, 10, "")
+local content = CreateFrame("Frame", "PawnUIScaleSelectorScrollContent", selector)
+local PawnUITotalScaleLines = 0
+local function NewLine(text)
+    PawnUITotalScaleLines = PawnUITotalScaleLines + 1
+    local b = CreateFrame("Button", "PawnUIScaleLine" .. PawnUITotalScaleLines, content)
+    b:SetFontString(b:CreateFontString())
+    b:SetNormalFontObject(GameFontHighlight)
+    b:SetHighlightFontObject(GameFontHighlight)
+    b:SetDisabledFontObject(blue)
+    b:SetText(text)
+    return b
+end
+
 function PawnUIFrame_ScaleSelector_Refresh()
-    local n, seen = 0, {}
-    local function Line(text, scale)
-        n = n + 1
-        local b = _G["PawnUIScaleLine" .. n] or Btn(selector, "PawnUIScaleLine" .. n)
-        b.ScaleName = scale
-        b:SetText(text)
-        b:Show()
+    for i = 1, PawnUITotalScaleLines do
+        local b = _G["PawnUIScaleLine" .. i]
+        if b then b:Hide() end
+        _G["PawnUIScaleLine" .. i] = nil
     end
+    PawnUITotalScaleLines = 0
+    local seen = {}
     for _, key in ipairs(S.order) do
         local s = PawnCommon.Scales[key]
-        if s.Header and not seen[s.Header] then seen[s.Header] = true; Line(s.Header) end
-        Line(s.LocalizedName, key)
+        if s.Header and not seen[s.Header] then seen[s.Header] = true; NewLine(s.Header):Disable() end
+        NewLine(s.LocalizedName).ScaleName = key
     end
-    PawnUITotalScaleLines = n
 end
 
 local function Label()

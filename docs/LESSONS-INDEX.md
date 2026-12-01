@@ -82,7 +82,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 41+ A Faster check: same checks and order; dead job = FAIL + repro; keep old code to compare.
 - 42*+ P --update-versions never hides new texts (--module: only texts English on purpose). Extractor: each place shown, keys as shown (\n, \\).
 - 58 A Tools read addons only via addons_path.py (pin, pin_addons.py), never live; game newer: drift note.
-- 60 P Update fails a flow: new lines from pinned code, never memory; shown/hidden vs UADD off.
+- 60+ P Update fails a flow: new lines from pinned code, never memory; shown/hidden vs UADD off.
 - 63 A Only a missing addon skips, named; else FAIL. Ignored input: pin/main checkout. Cheap --prove: test_prove.
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why.
 - 65 A Land only by tools/land.py.

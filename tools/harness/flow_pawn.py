@@ -131,6 +131,13 @@ def game_a(check, facts, data, en, E):
     check("4 a page shown later (a tab switch): our font on its Cyrillic texts", not fbad, fbad[:4])
     facts["fonts"] = int(M.fontCount())
     loop(check, M, E["open"], O, "4 window open:")
+    # Pawn refreshes the selector by itself while the window is open (a click, a new scale): new lines, ours.
+    M.refresh()
+    R = snap(M)
+    lines = {k: (R.get(k), O.get(k)) for k in ("F:PawnUIScaleLine1", "F:PawnUIScaleLine3") if R.get(k) != O.get(k)}
+    fbad, _ = fonts(M)
+    check("4 lesson 60 again: a selector refresh while open keeps the provider lines ours, in our font",
+          not lines and not fbad, (lines, fbad[:3]))
     hits = [txt(x) for x in M.boxes().values()]
     check("4 held, the help page and swap button shown: no mark UADD's file lacks (lesson 51)", not hits, hits[:3])
 

@@ -137,8 +137,7 @@ function M.snap(glued)
     return out
 end
 
--- Fonts in Pawn's windows: [name] = true for a shown text whose font is wrong (Cyrillic in a font without
--- our letters, or our font on a text with none), and how many have ours.
+-- Fonts in Pawn's windows: shown texts whose font is wrong (Cyrillic not in ours, ours on none), and how many have ours.
 -- `held`: the hold key is down. Its English then stays in our font (the owner, 2026-11-27, docs/LESSONS5.md), so
 -- our font on a text with none is right only where the record of its own font is kept (UADD.AceFont.Original).
 function M.fonts(held)
@@ -196,6 +195,7 @@ function M.fontCount() return NS().Fonts.Count() end
 
 function M.open() S().Open() end
 function M.close() S().Close() end
+function M.refresh() PawnUIFrame_ScaleSelector_Refresh() end      -- as Pawn on a click, a new scale, a spec change
 function M.about(on) S().ShowAbout(on) end
 function M.save() S().SaveScales() end
 function M.text(name) local f = _G[name]; return f and (f.GetFontString and f:GetFontString() or f):GetText() end

@@ -24,8 +24,7 @@ ns.Swap = W
 local STAY = { DecimalSeparator = true, ThousandsSeparator = true, EngineeringName = true, TooltipParsing = true,
     Specs = true }
 local DISPLAY = { NoScale = true, ["UI.AskMrRobotProvider"] = true, ["UI.StarterProvider"] = true }
-local ROOTS = { "PawnUIFrame", "PawnInterfaceOptionsFrame", "PawnUIStringDialogSingleLine",
-    "PawnUIStringDialogMultiLine" }
+local ROOTS = { "PawnUIFrame", "PawnInterfaceOptionsFrame", "PawnUIStringDialogSingleLine", "PawnUIStringDialogMultiLine" }
 -- Labels Pawn fills once from a UI global with format (the player's name; Pawn's version).
 local LABELS = {
     { "PawnUIFrame_ShowScaleCheck_Label", "PawnUIFrame_ShowScaleCheck_Label_Text",
@@ -228,9 +227,9 @@ function W.Scan(on)
     end
 end
 
--- Pawn's redraws in order, each with the page that must show for it to run (lesson 67: words only, never the
--- window's state; the scales tab's refresh switches to that tab, and a page shown again picks no stat).
-local REDRAW = { { "PawnUIFrame_ScaleSelector_Refresh" }, { "PawnUI_ScalesTab_Refresh", "PawnUIScalesTabPage" },
+-- Pawn's redraws, each with the page that must show for it to run (lesson 67: words only, never tab or stat). Not
+-- the selector's: it makes every line anew (new hooks per key press); W.Scan swaps their words in place (lesson 60).
+local REDRAW = { { "PawnUI_ScalesTab_Refresh", "PawnUIScalesTabPage" },
     { "PawnUI_ValuesTab_Refresh", "PawnUIValuesTabPage" }, { "PawnUI_CompareTab_Refresh", "PawnUICompareTabPage" },
     { "PawnUIUpdateHeader" } }
 
@@ -261,12 +260,15 @@ local function OnHeader()
     end
 end
 
+-- Selector lines are made anew per refresh; Pawn's count is a file LOCAL (lesson 60): read to the first nil. Header: ours+font.
 local function OnLines()
     if not ns.WordsWanted() then return end
-    for i = 1, tonumber(rawget(_G, "PawnUITotalScaleLines")) or 0 do
+    for i = 1, 500 do
         local line = rawget(_G, "PawnUIScaleLine" .. i)
-        if line and line.ScaleName == nil and line.GetFontString and line:GetFontString() then
+        if type(line) ~= "table" then break end
+        if line.ScaleName == nil and line.GetFontString and line:GetFontString() then
             One(line:GetFontString(), true)
+            if ns.Fonts and ns.Fonts.Look then U.SafeCall(ns.Fonts.Look, line) end
         end
     end
 end

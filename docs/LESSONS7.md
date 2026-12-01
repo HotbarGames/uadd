@@ -186,6 +186,11 @@ FontString's birth (`UADD_Questie/HeaderBorn.lua`, as OpenMap's Born.lua), not b
 done" checks every name the addon used for that mark (`UpdateLayout` and `UpdateScrollLayout`), or it never ends.
 Check: `python3 tools/harness/run.py` (Questie "no boxes on screen: main").
 
+**Lesson 60 again, a local read as a global (Pawn, 2026-12-01).** A selector header stayed English: UADD_Pawn read the
+line count by `rawget(_G, ...)`, but Pawn keeps it `local` (nil, so the loop never ran); the stand-in, from memory, had
+it global. Rule: read from outside only what the pin makes global, else what is surely there (lines to the first nil);
+stand-ins keep the pin's locals; no redraw that remakes frames (hooks pile up). Check: flow_pawn "4 lesson 60 again".
+
 ## 62. Words glued with no space in RareScanner's Ukrainian, and the old mount word still in it
 
 **What went wrong.** (2026-12-01) The owner saw «незібраніїздові тварини», «незібранівихованці», «незібранііграшки» and
