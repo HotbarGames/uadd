@@ -171,10 +171,11 @@ function C.Late(addon, en)
     return fs and fs:GetText()
 end
 
--- The addon's windows closed: every frame its code made, hidden.
+-- The addon's windows closed: every frame its code made, hidden; also its own parts loaded later (Bagnon_Config's
+-- settings pages are Bagnon's windows too: left shown, the box guard's sweep, which now reaches all, counted them).
 function C.HideOwn(addon)
     for f, a in pairs(C.frames) do
-        if a == addon and f.Hide then pcall(f.Hide, f) end
+        if (a == addon or a:sub(1, #addon + 1) == addon .. "_") and f.Hide then pcall(f.Hide, f) end
     end
     local map = rawget(_G, "WorldMapFrame")
     if type(map) == "table" and map.Hide then pcall(map.Hide, map) end
