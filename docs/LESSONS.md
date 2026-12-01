@@ -294,4 +294,7 @@ only what the real client can show: a module with a required dependency is not l
 **Check.** `python3 -m unittest tools.test_drift` (`test_every_version_recorded`). Test steps: manual, read
 each "without <addon>" step against the module's TOC.
 
+**Lesson 39 again (OpenMap, 2026-12-01).** Its GoldKeys cut at a byte of `[:：]`, inside «К», «м» (boxes). Guard such a
+function (whole mark; ASCII to its own); unreachable calls get words it cuts right. Check: flow_openmap_hold "gold keys".
+
 12 and up: `docs/LESSONS2.md`; 28 and up: `docs/LESSONS3.md`; 40 and up: `docs/LESSONS4.md`; 48 and up: `docs/LESSONS5.md`; 49 and up: `docs/LESSONS6.md`.

@@ -8,6 +8,7 @@ the popup steps of flow_openmap_popup.py, and two give-backs called while the ke
 """
 import collections
 import os
+import re
 import sys
 
 import flow_openmap_popup
@@ -53,7 +54,47 @@ function X.tip()
     GameTooltip:Hide()
     return on, held, Cyr(fs), U.OpenMapTooltip.Count()
 end
+-- A map pin's tooltip with one key line, L[key] through ns.GoldKeys (Gold.lua): the line drawn, in our font,
+-- the boxes seen, L[key] now, and the pinned OpenMap's own GoldKeys output for it.
+function X.gold(key)
+    WorldMapFrame:Show()
+    local fs = OpenMapStandIn.GoldTip(key)
+    local t, cyr, boxes = fs:GetText(), Cyr(fs), table.concat(H.cyrBoxes(3), " | ")
+    GameTooltip:Hide()
+    local raw = OpenMap.L[key]
+    return t, cyr, boxes, raw, OpenMapPinGoldKeys(raw)
+end
+X.Key = Key
 """
+
+# The pinned OpenMap's GoldKeys, as its Map/Panel.lua has it (lesson 60: from the pin's code, not memory).
+GOLD_FN = re.compile(r"^local function GoldKeys\(line\)\n.*?^end\n", re.S | re.M)
+L_KEY = re.compile(r'L\["((?:[^"\\]|\\.)*)"\]')
+
+
+def pin_gold():
+    """(GoldKeys's Lua source, [(file, key)]): the L keys OpenMap's map tooltips pass through ns.GoldKeys, read
+    from the pin at run time (no English of theirs here). (None, []) when the pin has no OpenMap."""
+    d = os.path.join(session.addons_dir(), "OpenMap", "Map")
+    panel = os.path.join(d, "Panel.lua")
+    if not os.path.isfile(panel):
+        return None, []
+    m = GOLD_FN.search(read_text(panel).replace("\r\n", "\n"))
+    keys = []
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".lua") or f == "Panel.lua":
+            continue
+        for line in read_text(os.path.join(d, f)).splitlines():
+            if "Gold(" in line or "GoldKeys" in line:
+                keys += [(f, k) for k in L_KEY.findall(line) if (f, k) not in keys]
+    return (m.group(0) if m else ""), keys
+
+
+def gold_want(raw):
+    """OpenMap's gold keys done right: the text before the first whole ":" or "：" in gold."""
+    cut = [i for i in (raw.find(":"), raw.find("：")) if i >= 0]
+    i = min(cut) if cut else -1
+    return raw if i <= 0 else "|cffffd100" + raw[:i] + "|r" + raw[i:]
 
 
 class _S:
@@ -69,6 +110,46 @@ class _S:
         self.pump(40)
 
 
+def gold_steps(c, X, src, keys, check):
+    """Each key line OpenMap's map tooltips draw through ns.GoldKeys (the flight master's "pick it" hint and the
+    rest): on, our Ukrainian whole, its key gold up to a whole colon, in our font, no boxes (the pin's own
+    GoldKeys cut «К» and «м» in half: two boxes); held and off, exactly what the pin's GoldKeys makes of the
+    English."""
+    if not src:
+        check("gold keys", True, "SKIP: missing OpenMap (pin), or its Map/Panel.lua has no GoldKeys")
+        return
+    check("gold keys: read from the pin", len(keys) >= 10 and any(f == "Flights.lua" for f, _ in keys),
+          f"{len(keys)} keys: {sorted({f for f, _ in keys})}")
+    names = [k for _, k in keys]
+
+    def look(k):
+        t, cyr, boxes, raw, own = X.gold(lua_str(k))
+        return txt(t), cyr, txt(boxes), txt(raw), txt(own)
+    bad, ours = [], 0
+    for k in names:
+        t, cyr, boxes, raw, _own = look(k)
+        if not any("Ѐ" <= ch <= "ӿ" for ch in raw):
+            continue                       # no Ukrainian for it: OpenMap's own line (held and off below)
+        ours += 1
+        if t != gold_want(raw) or "�" in t or not cyr or boxes:
+            bad.append([k[:24], t[:60], cyr, boxes[:80]])
+    check("gold keys on: each line whole, key gold to a whole colon, our font, no boxes",
+          ours >= 10 and not bad, [ours] + bad[:3])
+    for state, enter, leave in (("held", lambda: X.Key(True), lambda: X.Key(False)),
+                                ("off", lambda: c.H.om.uadd(lua_str("openmap off")),
+                                 lambda: c.H.om.uadd(lua_str("openmap on")))):
+        enter()
+        c.H.pump(40)
+        bad = []
+        for k in names:
+            t, _cyr, _boxes, raw, own = look(k)
+            if raw != k or t != own:
+                bad.append([k[:24], t[:60], own[:60]])
+        leave()
+        c.H.pump(40)
+        check(f"gold keys {state}: exactly OpenMap's own line of its English", not bad, bad[:3])
+
+
 def run_checks():
     checks = []
 
@@ -77,6 +158,9 @@ def run_checks():
     c = Client([STAND_IN, Addon("UADD", os.path.join(session.REPO, "UADD"), session.FLAVOR), module_addon()],
                None, "enUS")
     c.lua.execute(read_text(os.path.join(HERE, "flow_openmap.lua")))
+    gold_src, gold_keys = pin_gold()
+    if gold_src:                           # before the stand-in loads (Gold.lua reads it then)
+        c.lua.execute("OpenMapPinGoldKeys = (function()\n" + gold_src + "return GoldKeys end)()")
     c.start()
     c.H.pump(60)
     s = _S(c)
@@ -95,6 +179,7 @@ def run_checks():
     on, held, after, n = X.tip()
     check("Tooltip.Stop while held, tooltip shown: its line keeps ours; hidden after release: its own font, none listed",
           on and held and not after and n == 0, [on, held, after, n])
+    gold_steps(c, X, gold_src, gold_keys, check)
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -113,6 +198,8 @@ MUTANTS = {
     # T.Stop forgets a line that still has ours (held).
     "tipstop": ("Tooltip.lua", "        if not (ok and UADD.IsCyrFont(p)) then lines[fs] = nil end",
                 "        lines[fs] = nil", "openmap hold: Tooltip.Stop while held"),
+    # No guard over OpenMap's GoldKeys: «Клік: ...» is cut inside «К» (two boxes).
+    "goldkeys": ("Tooltip.lua", '    rawset(om, "GoldKeys", guardFn)\n', "", "openmap hold: gold keys on"),
 }
 
 

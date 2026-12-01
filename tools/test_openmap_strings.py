@@ -10,7 +10,9 @@
 - each Ukrainian value has the same %s/%d list, |c |r |T |t |H |h |n escapes, newlines and
   leading or trailing spaces as its English key;
 - each value uses only letters the game fonts draw, has no Russian-only letters, and is
-  Ukrainian (has a Cyrillic letter).
+  Ukrainian (has a Cyrillic letter);
+- OpenMap's GoldKeys calls are all reached by our guard (ns.GoldKeys), but Panel.lua's own, where our words
+  must not be cut in half by its byte-wise colon match.
 
 OpenMap is not in this repo: its files are read from the game folder, or from the path in
 OPENMAP_DIR. Without it, the tests that need it are skipped.
@@ -257,6 +259,34 @@ class AgainstOpenMap(unittest.TestCase):
         for key in KEEP:
             self.assertIn(key, uses, "OpenMap no longer has this update line")
             self.assertIn(key, ours_, "an update chat line has no Ukrainian")
+
+    # OpenMap's GoldKeys (Map/Panel.lua) cuts a line at the first byte of ":" or of the full-width "：", one by
+    # one, so a «К» or «м» before the colon is cut in half (two boxes). UADD_OpenMap/Tooltip.lua guards
+    # ns.GoldKeys, which the map tooltips read when they draw (flow_openmap_hold.py "gold keys"); Panel.lua's
+    # own local calls cannot be reached, so our words there must come out whole from OpenMap's own cut.
+    def test_gold_keys(self):
+        bytes_ = b":\xef\xbc\x9a"
+        uk = {k: v for _t, k, v, _line, _gid in resolved()}
+        unguarded, bad = [], []
+        for f in sorted((OPENMAP / "Map").glob("*.lua")):
+            toks = list(luatok.tokens(luatok.read(f)))
+            for i, tok in enumerate(toks):
+                if tok[:2] != (luatok.NAME, "GoldKeys"):
+                    continue
+                if f.name != "Panel.lua":
+                    if toks[i - 1][:2] != (luatok.SYM, ".") or toks[i - 2][:2] != (luatok.NAME, "ns"):
+                        unguarded.append(f"{f.name}:{tok[2]}")
+                elif (toks[i + 1][:2] == (luatok.SYM, "(") and toks[i + 2][:2] == (luatok.NAME, "L")
+                        and toks[i + 3][:2] == (luatok.SYM, "[") and toks[i + 4][0] == luatok.STR):
+                    key = toks[i + 4][1]
+                    b = (uk.get(key) or key).encode("utf-8")
+                    cut = min([b.find(bytes([c])) for c in bytes_ if b.find(bytes([c])) >= 0], default=-1)
+                    if cut >= 0 and not (b[cut:cut + 1] == b":" or b[cut:cut + 3] == "：".encode("utf-8")):
+                        bad.append(f"Panel.lua:{tok[2]} {uk.get(key)!r}")
+                    unguarded.append(None)
+        self.assertGreaterEqual(unguarded.count(None), 3, "Panel.lua's own GoldKeys calls not found")
+        self.assertEqual([u for u in unguarded if u], [], "a GoldKeys call the guard (ns.GoldKeys) does not reach")
+        self.assertEqual(bad, [], "OpenMap's own GoldKeys would cut a letter of ours in half")
 
 
 if __name__ == "__main__":

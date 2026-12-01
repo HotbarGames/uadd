@@ -80,7 +80,37 @@ function T.Stop()
     end
 end
 
+-- OpenMap's GoldKeys (Map/Panel.lua) colours a tooltip line's keys gold: the text before its colon. It finds
+-- the colon by a set of bytes, ":" and the 3 bytes of the full-width "：" one by one; two of them (0x9A, 0xBC)
+-- are also the 2nd byte of «К» and «м». So «Клік: ...» was cut inside its first letter and drew two boxes
+-- (the owner's shot, 2026-12-01; lesson 39 again). A guard, on, held or off: a line of plain ASCII goes
+-- to OpenMap's own function (the same output); any other finds the colon as a whole letter. Our error:
+-- the line as it is, no gold. All of OpenMap's map tooltips read ns.GoldKeys when they draw; Panel.lua's
+-- own 3 calls cannot be reached, so our words there carry no «К» or «м» before the colon (the unit test).
+local FULL, guardFn = "\239\188\154", nil
+local function Keys(line)
+    local a, b = line:find(":", 1, true), line:find(FULL, 1, true)
+    if b and (not a or b < a) then a = b end
+    if not a or a == 1 then return line end
+    return "|cffffd100" .. line:sub(1, a - 1) .. "|r" .. line:sub(a)
+end
+T.Keys = Keys
+
+function T.Guard()
+    local om = rawget(_G, "OpenMap")
+    local own = type(om) == "table" and rawget(om, "GoldKeys")
+    if type(own) ~= "function" or own == guardFn then return end
+    guardFn = function(line)
+        if type(line) ~= "string" or not line:find("[\128-\255]") then return own(line) end
+        local ok, out = pcall(Keys, line)
+        return ok and out or line
+    end
+    rawset(om, "GoldKeys", guardFn)
+end
+pcall(T.Guard)   -- at load: OpenMap (a dependency) has set it by now
+
 function T.Install()
+    pcall(T.Guard)
     local tip = rawget(_G, "GameTooltip")
     if hooked or type(tip) ~= "table" or not tip.HookScript then return end
     hooked = true
