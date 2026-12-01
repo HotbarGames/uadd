@@ -7,7 +7,7 @@
 --     again every 0.05 s while the mouse is over the map. A game name (lesson 9): asked through U.Place and
 --     UADD.UALL.Zone (ClassicUA first, lesson 25), only when it is the name of the map shown, the map under
 --     the cursor or one of the shown map's own maps (lesson 34: by source, not by words). No answer: English.
---     A "wait" is never kept: asked again every 3 s, at most 10 times. Each frame keeps the last English and
+--     A "wait" is never kept: asked again every 3 s, 10 times till a Sync. Each frame keeps the last English and
 --     its answer, so an unchanged name costs no look-up (lesson 12).
 --   * Both labels have a font set by hand (ns.Look:Font): ns.Fonts.Fix puts UADD's Cyrillic font on, read back
 --     (lesson 2); when none took, the English goes back (lesson 46). Held: English in our font; off: English
@@ -86,7 +86,8 @@ end
 
 local function OnText(fs)
     if guard then return end
-    shown[fs] = nil
+    local rec = shown[fs]   -- kept while the label still shows ours (a Sync pass over it): hold and off need it
+    if rec and U.Plain(fs:GetText()) ~= rec.uk then shown[fs] = nil end
     if not ns.WordsWanted() or (InCombatLockdown and InCombatLockdown()) then return end
     local en = U.Plain(fs:GetText())   -- nil for a secret text: left as it is
     if not en or en == "" or en:find(CYR) then return end
@@ -143,16 +144,21 @@ function Pl.Install()
 end
 
 -- As it should be now (hold key, on, off): ours on both labels, or OpenMap's English back where ours shows.
+local function Back(fs, t)
+    if U.Plain(fs:GetText()) == t.uk then Put(fs, t.en) end
+end
+
 function Pl.Sync()
     lastEn, lastUk = nil, nil
+    waits, nWaits = {}, 0           -- a name that ran out of asks gets 10 more after each hold, on, off
     if ns.WordsWanted() then
         Pl.Install()
         for fs in pairs(role) do U.SafeCall(OnText, fs) end
         return
     end
     for fs, t in pairs(shown) do
-        if U.Plain(fs:GetText()) == t.uk then Put(fs, t.en) end
-        shown[fs] = nil
+        U.SafeCall(Back, fs, t)     -- one label's error never keeps the other Ukrainian
+        if U.Plain(fs:GetText()) ~= t.uk then shown[fs] = nil end
     end
 end
 

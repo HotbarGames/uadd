@@ -6,7 +6,9 @@
 -- that shows Cyrillic gets UADD's font object on that one FontString (Fonts.Shared: a game tooltip
 -- line never gets a font file by hand, lesson 18), and the saved object goes back exactly when the
 -- tooltip is cleared or hidden. When the object does not take, the line stays English (never boxes;
--- a player's note keeps its text). The shared font objects are never changed. Nothing is changed in combat; nothing runs per frame (only on the tooltip's Show).
+-- a player's note keeps its text). The shared font objects are never changed. Nothing runs per frame (only on the tooltip's Show).
+-- In combat (Fight below) no word work: L still holds ours (Locale.Sync waits), so each line of ours goes back
+-- to its English, whole; a Cyrillic line not ours (a note) gets UADD's font object. Never boxes (lesson 45 again).
 -- A line OpenMap built from its own English and our words gets the rest in Ukrainian when it is
 -- only that and values ("Level 25  (від 20)": Words.Line), or our words and a zone name UALL saved
 -- ("Куди: Orgrimmar": Parts.lua), so it is never half English.
@@ -49,18 +51,27 @@ end
 -- from L («Клік: …»). The owner is no window of ours (the minimap's edge, the compartment's menu, a display's
 -- button), so Ours() never took it and our lines drew in the game's tooltip font (і, ї boxes). Known by its source:
 -- line 1 is exactly that title, which only Launcher.lua draws (one compare, the cheapest test, lesson 12).
-local title = nil
-local launch = {}   -- the launcher's (or a node pin's) lines from L now -> their English key (hold key, release, off)
+local title = nil   -- kept once known; not known yet (no OpenMap.ACCENT): asked again next time
+local launch = {}   -- the launcher's (or a node pin's) lines from L now -> { en = English key, gold = drawn gold }
 local GOLD = "|cffffd100"
 
 local function Launcher(name)
-    if title == nil then
+    if not title then
         local om = rawget(_G, "OpenMap")
         local acc = type(om) == "table" and rawget(om, "ACCENT")
-        title = type(acc) == "string" and "|cff" .. acc .. "Open|rMap" or false
+        title = type(acc) == "string" and "|cff" .. acc .. "Open|rMap" or nil
     end
     local fs = title and rawget(_G, name .. "TextLeft1")
     return type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText()) == title or false
+end
+
+-- A line through OpenMap's GoldKeys (our guard, T.Guard), as OpenMap golds its key lines; on an error, as it is.
+local function Gold(t)
+    local om = rawget(_G, "OpenMap")
+    local gold = type(om) == "table" and rawget(om, "GoldKeys")
+    if type(gold) ~= "function" then return t end
+    local ok, g = pcall(gold, t)
+    return ok and type(g) == "string" and g or t
 end
 
 -- A launcher line's English key: its text without GoldKeys' gold, as L's key or our word for it.
@@ -75,11 +86,57 @@ local function KeyOf(t)
     return en and Lc.entries[en] and en or nil
 end
 
-local function OnShow(tip)
-    if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
+-- A line of ours as OpenMap draws its English: L's key (gold again when it was), else its English whole.
+local function EnglishOf(t)
+    local key = KeyOf(t)
+    if key then return t:sub(1, #GOLD) == GOLD and Gold(key) or key end
+    return ns.Locale.English(t) or ns.Words.English(t)
+end
+
+local function Fighting() return InCombatLockdown and InCombatLockdown() or false end
+
+-- In combat: OpenMap's tooltip already holds our words (L), in the game's font. No look-ups, no font on our
+-- lines: each goes back to its English (whole English is always fine, boxes never). A Cyrillic line that is
+-- not ours (a pin's note) gets UADD's font object, as out of combat. Cheapest test first: any Cyrillic line.
+local function Fight(tip, name)
+    local n, any = (tip.NumLines and tip:NumLines()) or 0, false
+    for i = 1, n do
+        local fs = rawget(_G, name .. "TextLeft" .. i)
+        local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
+        if type(t) == "string" and t:find(CYR) then any = true break end
+        fs = rawget(_G, name .. "TextRight" .. i)
+        t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
+        if type(t) == "string" and t:find(CYR) then any = true break end
+    end
+    if not any then return end
     local owner = tip.GetOwner and tip:GetOwner()
+    local launcher = Launcher(name)
+    if not launcher and not Ours(owner) then return end
+    local note = not launcher and Note(owner)
+    for i = 1, n do
+        for _, side in ipairs({ "Left", "Right" }) do
+            local fs = rawget(_G, name .. "Text" .. side .. i)
+            local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
+            if type(t) == "string" and t:find(CYR) then
+                local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
+                local en = not mine and EnglishOf(t)
+                if en and not en:find(CYR) then
+                    fs:SetText(en)
+                elseif ns.Fonts.Shared(fs) then
+                    lines[fs] = true
+                end
+            end
+        end
+    end
+end
+
+local function OnShow(tip)
+    if not ns.On() then return end
     local name = tip:GetName()
-    local launcher = type(name) == "string" and Launcher(name)
+    if type(name) ~= "string" then return end
+    if Fighting() then return Fight(tip, name) end
+    local owner = tip.GetOwner and tip:GetOwner()
+    local launcher = Launcher(name)
     if not (launcher or Ours(owner)) then return end
     local note = not launcher and Note(owner)
     local node = not launcher and ns.Nodes.Of(owner)   -- a flight master pin: its node's English name
@@ -88,7 +145,10 @@ local function OnShow(tip)
             local fs = rawget(_G, name .. "Text" .. side .. i)
             local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
             -- a node pin's lines from L too («Вивчено», a key line): English before the font goes back (lesson 45)
-            if (node or launcher and i > 1) and type(t) == "string" then launch[fs] = KeyOf(t) end
+            if (node or launcher and i > 1) and type(t) == "string" then
+                local key = KeyOf(t)          -- gold again on a redraw only where OpenMap golded it
+                launch[fs] = key and { en = key, gold = t:sub(1, #GOLD) == GOLD } or nil
+            end
             local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
             local rec = named[fs]
             if rec and t == rec.uk then
@@ -163,14 +223,12 @@ function T.Sync()
     local om = rawget(_G, "OpenMap")
     local L = type(om) == "table" and rawget(om, "L")
     if type(L) ~= "table" then return end
-    for fs, en in pairs(launch) do
-        local t = L[en]
-        local gold = rawget(om, "GoldKeys")
-        if type(gold) == "function" then
-            local ok, g = pcall(gold, t)
-            if ok and type(g) == "string" then t = g end
-        end
-        if type(t) == "string" then fs:SetText(t) end
+    local want = ns.WordsWanted()
+    for fs, r in pairs(launch) do
+        local t = L[r.en]
+        -- off or held in combat: L keeps ours till combat ends (Locale.Sync waits), so its English key
+        if not want and type(t) == "string" and t:find(CYR) then t = r.en end
+        if type(t) == "string" then fs:SetText(r.gold and Gold(t) or t) end
     end
     if ns.WordsWanted() then OnShow(tip) end
 end

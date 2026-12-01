@@ -28,7 +28,11 @@ is released.** Any module, any window, also when it shows only for a moment (the
   not one of the module's frames, so it never gets UADD's font: і and ї may draw as boxes.
   Fixed (lesson 32 again: UADD_OpenMap/Tooltip.lua knows the launcher tooltip by its title line, gives its lines
   UADD's font object and redraws them on hold, release and off); check `flow_openmap_hold.py` "launcher ..."
-  (mutants `launcher`, `launchsync`). Waits for the owner to look in the game.
+  (mutants `launcher`, `launchsync`). In combat (a review of that fix) the launcher's and the map pins' tooltips
+  also showed our lines in the game's font: the module left every tooltip alone in combat, while L still held our
+  words. Fixed (lesson 45 again, docs/LESSONS8.md: in combat each line of ours goes back to its English, whole; a note gets UADD's font;
+  off in combat redraws the launcher in English); check `flow_openmap_hold.py` "combat ..." (mutants `combat`,
+  `combatoff`). Waits for the owner to look in the game.
 
 Closed: the six cases of 2026-11-29 (Dungeon Journal PvP and reputation levels dots, its language menu names,
 its German while the original-text key is held, OpenMap middle dot, ForeverXP Bar bullet, OneForAll middle

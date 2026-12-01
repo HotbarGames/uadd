@@ -1,11 +1,11 @@
 # Lessons index
 
 Full lessons: 1-11, "Before a new addon":
-`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66: `LESSONS2.md` to `LESSONS7.md`.
+`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, +: `LESSONS2.md` to `LESSONS8.md`.
 Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing/reviewing module Lua (`UADD*/`): all seven files in full (again
+**Must read.** Before writing/reviewing module Lua (`UADD*/`): all eight files in full (again
 after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
 A: checked in all modules. P: in some, or once yours is registered. N: none.
 
@@ -88,5 +88,5 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 65 A Land only by tools/land.py.
 
 ## New addon and release
-- Before a new addon*: do that list first.
+- Before a new addon*: that list first.
 - 24 A Module by TOC Title in README, core TOC Notes, curseforge-description.md + Thanks; no "coming next". Release: paste, stamp the changed page.

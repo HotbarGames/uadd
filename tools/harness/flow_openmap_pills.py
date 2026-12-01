@@ -73,6 +73,7 @@ function X.playerText(t) Bar().player:SetText(t) return Bar().player:GetText() e
 function X.ticks() return OpenMapStandIn.coords.ticks end
 function X.count() return ns.Pills.Count() end
 function X.key(down) M.key(down) M.wait(0.3) end
+function X.sync() ns.Pills.Sync() end
 """
 
 
@@ -155,6 +156,13 @@ def run_checks():
     _p, pc, cur, cc, boxes = look()
     check("12 a font again: Ukrainian in our font", [p, cur] == ["Гравець", "Хиткий Дол"] and pc and cc and not boxes,
           [p, cur, boxes])
+    X.sync()                               # a Sync pass while ours shows (on again, another module's hold)
+    X.key(True)
+    held = look()[0]
+    X.key(False)
+    p, pc, _cur, _cc, boxes = look()
+    check("13 a Sync while ours shows, then held: the player's label English; released: ours",
+          held == "Player" and p == "Гравець" and pc and not boxes, [held, p, boxes])
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -175,6 +183,9 @@ MUTANTS = {
     "fix": ("Pills.lua", "    U.SafeCall(ns.Fonts.Fix, fs)\n", "", "1 "),
     # No read-back: Ukrainian in a font with no Cyrillic.
     "fontback": ("Pills.lua", "        Put(fs, en)\n        shown[fs] = nil\n", "", "11 "),
+    # The record dropped on any SetText, ours too: after a Sync pass the hold finds nothing to give back.
+    "keep": ("Pills.lua", "    if rec and U.Plain(fs:GetText()) ~= rec.uk then shown[fs] = nil end\n", "    shown[fs] = nil\n",
+             "13 "),
     # Not hooked at login: the bar stays English.
     "install": ("Module.lua", "        U.SafeCall(ns.Pills.Install)   -- at login\n", "", "1 "),
     # No Sync on the hold key: the player's label (set once) keeps ours.

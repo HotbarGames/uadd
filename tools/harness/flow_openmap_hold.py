@@ -12,6 +12,7 @@ import re
 import sys
 
 import flow_openmap_popup
+import openmap_combat
 import session
 from flow_openmap import MODULE, STAND_IN, module_addon
 from loader import Addon, Client, lua_str, read_text, txt
@@ -232,6 +233,7 @@ def run_checks():
           on and held and not after and n == 0, [on, held, after, n])
     gold_steps(c, X, gold_src, gold_keys, check)
     launcher_steps(c, X, check)
+    openmap_combat.combat_steps(c, X, check)   # in combat: never a Cyrillic line in the game's font (lesson 45)
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -257,6 +259,7 @@ MUTANTS = {
                  "    if not Ours(owner) then return end", "openmap hold: launcher button on"),
     # No redraw of a shown launcher tooltip on the hold key and off: its Ukrainian stays while held.
     "launchsync": ("Module.lua", "    U.SafeCall(ns.Tooltip.Sync)", "", "openmap hold: launcher button held"),
+    **openmap_combat.MUTANTS,
 }
 
 
