@@ -6,6 +6,8 @@
   Leatrix Plus: новий модуль; його панель опцій, вікна налаштувань, підказки і рядки в чаті українською, поки його власна мова «Automatic» або англійська. Назви зон, предметів, заклинань і гравців лишаються такими, як їх дає гра.
 - Leatrix Maps: new module; its settings panel, the pin tooltips (dungeons, boats, zeppelins, trams, portals) and the discovery areas speak Ukrainian. The map got a little cosier.
   Leatrix Maps: новий модуль; його панель налаштувань, підказки значків (підземелля, кораблі, цепеліни, трамваї, портали) і ділянки відкриття тепер українською. Карта стала трохи затишнішою.
+- Leatrix Sounds: new module; its sound browser, menus, help page and chat lines are in Ukrainian. The murlocs still gurgle in their own language.
+  Leatrix Sounds: новий модуль; його переглядач звуків, меню, сторінка довідки і рядки в чаті тепер українською. Мурлоки й далі булькочуть своєю мовою.
 
 **Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**
 

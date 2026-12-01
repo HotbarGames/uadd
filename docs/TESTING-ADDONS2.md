@@ -68,3 +68,20 @@ the module off).
 
 Only in the real client: the font of each window and pin tooltip; box widths (measured only as a guess); whether
 its language setting is read in time. The zone and level menus and the map title stay English in this version.
+
+### Leatrix Sounds
+
+170. Log in. `/uadd` lists "Leatrix Sounds". Type `/lts`: its window is Ukrainian, with letters, not boxes, in
+     every button state (point at a button, press it). «Назад» and «Далі» fit their buttons. Open its menu: the
+     category rows, «Заглушені» and «Недоступні» fit.
+171. Open its help page: the whole page is Ukrainian and its version line ends «для World of Warcraft Forever».
+     Its settings page: «Типові» fits. Open its language list: «Automatic» is ours, the language names stay as they are.
+172. Right-click a sound: «Заглушити звук»; on a muted one, «Зняти заглушення». Sound rows (file names) stay as they
+     are. Target a creature and show its sounds: the role labels («Агро», «Насмішка», «Оглуш.») fit; mount, pet and
+     creature names stay as the game gives them. Open the mount journal and the pet journal: the row Leatrix Sounds
+     adds to their menus is Ukrainian or English, never boxes.
+173. Hold Shift: English; let go: Ukrainian. `/uadd ls off`: English; `/uadd ls on`: Ukrainian. Leatrix Plus
+     (`/ltp`) and Leatrix Maps (`/ltm`) still look as in 162-169.
+
+Only in the real client: the font of each button state; the widths of its language list and right-click list; the
+rows it adds to the game's menus; the help page height; that its two pop-ups are found as they are made.

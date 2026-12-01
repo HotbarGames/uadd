@@ -101,6 +101,10 @@ BANNED_IN = {
         r"звільн\w* (?:свій )?дух": ("покинути тіло (glossary game.release_spirit)",
                                      "UALL Forever's Release Spirit, lead's choice 2026-12-01; elsewhere a quest may free a spirit"),
     },
+    "UADD_LeatrixSounds": {
+        r"увімкн\w* звук": ("зняти заглушення (glossary ui.unmute)",
+                            "lead's choice 2026-12-01: it undoes «Заглушити звук»; the game's sound stays on either way"),
+    },
 }
 RULES = [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in BANNED.items()]
 RULES_IN = {folder: [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in rules.items()]

@@ -156,4 +156,10 @@ E{ id = "ui.dressing_room", en = "Dressing Room", uk = "Гардеробна", n
 E{ id = "ui.sound_finder", en = { "Sound finder", "Sound Finder" }, uk = "Пошук звуків", note = "A tool that finds the file number of a playing sound. Ours. Leatrix Plus, 2026-12-01." }
 E{ id = "ui.exceptions", en = "Exceptions", uk = "Винятки", note = "A tab or list of things that break the general rule. Leatrix Plus, 2026-12-01." }
 E{ id = "ui.keyboard_key", en = "Key", uk = "Клавіша", note = "A key of the keyboard or the key an action is set to. Not item.key (a door key). Leatrix Plus, 2026-12-01." }
+E{ id = "ui.sound_kit", en = { "Sound kit", "sound kit" }, uk = "набір звуків", note = "The game's group of sounds played together for one event (a spell, a creature's voice). Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.mute", en = "Mute sound", uk = "Заглушити звук", note = "Stop a sound from playing in the game (Leatrix Plus says «Заглушити»). Undone by ui.unmute. Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.muted_sounds", en = "Muted", uk = "Заглушені", note = "Sounds the player muted (a list filter). Not chat.muted (a conversation without sound). Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.unmute", en = "Unmute sound", uk = "Зняти заглушення", note = "Undo ui.mute; «Увімкнути звук» is banned in this module (test_banned_words.py). Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.unplayable", en = "Unplayable", uk = "Недоступні", note = "Sounds that cannot play: locked, missing or with no audio (a list filter). Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.previous", en = "Previous", uk = "Назад", note = "Button: play or show the item before this one. Pairs with ui.next; the same word as ui.back. Leatrix Sounds, 2026-12-01." }
 E{ id = "ui.change", en = "change", uk = "зміна", note = "A change, or the amount a value changed (зміна наявного золота). Road to Sixty, OneForAll, 2026-12-01." }

@@ -9,7 +9,7 @@ The builders from RareScanner on are in chaos_mods2.py.
 import os
 
 import session
-from chaos_mods2 import _att, _bs, _dci, _gm, _gq, _lm, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
+from chaos_mods2 import _att, _bs, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
 from chaos_rs import _rs        # with a shake of its wanted-rare wrap first (Wanted.lua)
 
 SKIPPED = {"UADD_Questie": "needs the real Questie and UALL Forever (flow.py)",
@@ -262,6 +262,7 @@ RECIPES = [
     ("UADD_LeatrixPlus", "Leatrix_Plus", _lp),
     ("UADD_LeatrixMaps", "Leatrix_Maps", _lmaps),
     ("UADD_GearQuestForever", "GearQuestForever", _gq),
+    ("UADD_LeatrixSounds", "Leatrix_Sounds", _ls),
 ]
 
 

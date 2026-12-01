@@ -122,3 +122,7 @@ def _rts():
     S.OpenNews()
     M.wait(0.5)
     return c
+
+def _ls():
+    import flow_ls as F
+    return F.shown() if F.module_there() else None

@@ -1384,6 +1384,26 @@
    },
    "ids": "3f14a91c550478cfc68545dbd737c54899c2beac"
   },
+  "UADD_LeatrixSounds": {
+   "addon": "Leatrix_Sounds",
+   "version": "1.60.38",
+   "interface": "16001",
+   "files": [
+    "Bindings.xml",
+    "Leatrix_Sounds.lua",
+    "Leatrix_Sounds.xml",
+    "Leatrix_Sounds_Creatures.lua",
+    "Leatrix_Sounds_Data.lua",
+    "Leatrix_Sounds_Kits.lua",
+    "Leatrix_Sounds_Locale.lua"
+   ],
+   "count": 213,
+   "tags": {
+    "C": 213
+   },
+   "ids": "b362fd7603e48c1ff954728b8ae90e98230c6da0",
+   "code": "a546e5be282132f93a6284a46bf4bdf7eb0948c8"
+  },
   "UADD_LiteMount": {
    "addon": "LiteMount",
    "version": "12.1.5-3",

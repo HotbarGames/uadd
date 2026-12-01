@@ -17,6 +17,14 @@ E{ id = "game.server_layer", en = "Layer", uk = "Лейер", note = "A copy of 
 E{ id = "game.mount", en = "Mount", uk = "Маунт", note = "A creature or machine you ride or fly on (LiteMount). The owner's word, 2026-11-20: маунт, маунта, маунти, маунтів, на маунті. Not «їздова тварина» (UALL Forever) or «верхове створіння» (ClassicUA): a mechanostrider is no animal. RareScanner's older texts still say «їздові тварини»." }
 E{ id = "game.mount_summon", en = "Summon", uk = "Викликати", note = "Call a mount (LiteMount): «викликати маунта», animate accusative. lead's choice 2026-11-20." }
 E{ id = "game.mount_family", en = "Family", uk = "Родина", note = "LiteMount: a group of mounts with one model (all mechanostriders). Not a pet family. lead's choice 2026-11-20." }
+E{ id = "game.mount_journal", en = "mount journal", uk = "журнал маунтів", note = "The game's collection of mounts (Collections window). Leatrix Sounds, 2026-12-01." }
+E{ id = "game.pet_journal", en = "pet journal", uk = "журнал вихованців", note = "The game's collection of pets (Collections window); a pet is game.pet. Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.pets_tab", en = "Pets", uk = "Пети", note = "Box-only short form for a tab of 5 letters (Leatrix Sounds); elsewhere a pet is game.pet «Вихованець». Also «Маунти й пети» (Mounts & Pets, 13 letters). Leatrix Sounds, 2026-12-01." }
+E{ id = "game.aggro", en = "Aggro", uk = "Агро", note = "A creature turning to attack you; here the sound it makes then. Leatrix Sounds, 2026-12-01." }
+E{ id = "sound.role_taunt", en = "Taunt", uk = "Насмішка", note = "A creature's taunting voice line (a sound role). Not the warrior spell. Leatrix Sounds, 2026-12-01." }
+E{ id = "sound.role_stun", en = "Stun", uk = "Оглуш.", note = "A creature's stunned sound (a sound role); short form for a box of 7 letters, full «Оглушення». Leatrix Sounds, 2026-12-01." }
+E{ id = "sound.role_charge", en = "Charge", uk = "Наскок", note = "A creature's charging sound (a sound role). Not the warrior spell. Leatrix Sounds, 2026-12-01." }
+E{ id = "sound.role_battle_shout", en = "Battle shout", uk = "Бойовий клич", note = "A creature's battle shout sound (a sound role). Leatrix Sounds, 2026-12-01." }
 E{ id = "game.mount_flag", en = "Flag", uk = "Прапор", note = "LiteMount: a tag on a mount (Fly, Swim, Favorite). Not Questie's bit flags («Прапорці»). lead's choice 2026-11-20." }
 E{ id = "game.level", en = "Level", uk = "Рівень", note = "Character, NPC or quest level (a number). Not sound volume." }
 E{ id = "game.level_n", en = "Level %s", uk = "Рівень %s", note = "Level with its number." }

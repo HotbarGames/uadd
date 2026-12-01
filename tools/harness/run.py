@@ -35,6 +35,7 @@ UADD_RoadToSixty's checks run next, on a stand-in for Road to Sixty (flow_rts.py
 check (flow_rts_halves.py).
 UADD_OneForAll's checks run next, on a stand-in for OneForAll (flow_ofa.py), then its half-translation check
 (flow_ofa_halves.py).
+UADD_LeatrixSounds's checks run next, on a stand-in for Leatrix Sounds (flow_ls.py).
 UADD/Missed.lua's checks (texts noted in English, flow_missed.py) run next, on the LayerSwap stand-in.
 UADD/Hash.lua's checks (texts by hash, flow_hash.py) run next.
 ClassicUA as the first name source (flow_classicua.py, lesson 25: its zone hook is a harness stand-in that calls
@@ -114,6 +115,7 @@ def run_all(cache=None):
     import flow_ofa_halves
     import flow_lp
     import flow_lm
+    import flow_ls
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
@@ -138,7 +140,8 @@ def run_all(cache=None):
         ("rs", flow_rarescanner), ("pawn", flow_pawn), ("gm", flow_gm), ("scrap", flow_scrap),
         ("sushipop", flow_sushi_popup), ("sal", flow_sal), ("litemount", flow_litemount), ("wtw", flow_wtw),
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
-        ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
+        ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
+        ("ls", flow_ls), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("keynotice", flow_keynotice), ("focus", flow_focus),
         ("button", flow_button), ("omh", flow_openmap_hold), ("safe", flow_safe), ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's
