@@ -1,7 +1,7 @@
 # Lessons index
 
 Only this index loads by itself. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`, 12-27 `LESSONS2.md`, 28-39 `LESSONS3.md`, 40-47 `LESSONS4.md`, 48 `LESSONS5.md`, 49-57 `LESSONS6.md`, 58-60 `LESSONS7.md`.
+`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48, 49-57, 58-61: `LESSONS2.md` to `LESSONS7.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases in later files:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
@@ -43,6 +43,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 49+ P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
 - 57 P Secure child protects its window (2nd return false): walk it; skip by U.WalkFrames.Protected.
 - 59 P ScrollBox row method taken in a closure: hook it before first show; missed rows by GetElementData; swap under pcall.
+- 61 P List with nil holes (eaten from the front): never `#`, keep a count.
 
 ## Finding and matching texts
 - 1*+ P List every English shown: code-built, game globals, API texts; from scan_addon.py. Never write a global; swap only English, on the addon's frames. Popups: U.Popups.Register; Sushi's: SushiPopups.
@@ -81,5 +82,5 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 60 P Update fails a flow: new lines from the pinned code, never memory; shown/hidden vs UADD off.
 
 ## New addon and release
-- Before a new addon*: do that list first (`docs/LESSONS.md`).
+- Before a new addon*: do that list first.
 - 24 A Module by TOC Title in README, core TOC Notes, curseforge-description.md + Thanks; no "coming next". Release: paste and stamp the changed page.

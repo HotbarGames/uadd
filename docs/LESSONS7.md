@@ -73,6 +73,21 @@ shown state on vs off). OneForAll: step 13's 6.5.0 gear lines, mutants gear, gea
 (`python3 tools/harness/flow_ofa.py --prove`). Road to Sixty: step 14 "the pieces ... are the addon's"
 (`pieces_real`). No check yet that OneForAll's hand-written flow lines match the pin.
 
+## 61. A list eaten from the front, measured with `#`, so the box guard's sweep stopped early
+
+**What went wrong.** A review (2026-12-01) found that the box guard (`UADD/BoxGuard.lua`) looked again at only the
+first 32 or 64 shown texts in its slow sweep. The sweep is a list it eats from the front (`sweep[at] = nil`), and it
+asked `#sweep` for the length. In Lua 5.1 the `#` of a list with nil holes is any border: with 100 texts it said 64,
+so the other 36 were never looked at again. A text there that turned to boxes with no Lua call on it (a font object
+changed under it) stayed boxes. Every flow had fewer than 32 watched texts, so nothing failed.
+
+**Rule.** Never take `#` of a table that has, or may get, nil holes (a list eaten from the front, a list with
+entries set to nil). Keep its length in a counter of your own, set when the list is built.
+
+**How to check.** `python3 tools/harness/flow_button.py --prove`, step 17 "the slow sweep reaches every shown text,
+also past 64" (`boxSweep` in `tools/harness/flow_button_guard.lua`): 100 watched texts turn to boxes with no Lua call;
+all 100 are repaired within 25 s. Its mutant `sweeplen` puts `#sweep` back: 36 of 100 never reached.
+
 ## More cases of older lessons
 
 **Lesson 42 again, extractors after the 1.4.1 update (2026-12-01).** Three ways new texts went unread:

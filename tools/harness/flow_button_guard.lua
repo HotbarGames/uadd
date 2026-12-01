@@ -96,6 +96,42 @@ function M.boxFail()
     end, { f })
 end
 
+-- ── 17 the slow sweep reaches every shown text, also past 64 (a game of its own; lesson 61) ──────
+-- 100 watched texts, each drawn right and looked at once. Then each turns to boxes with no Lua call on it, as when
+-- the client draws a font object changed under it: no hook of ours wakes it, only the sweep (every SWEEP s) finds it.
+-- The sweep is eaten from the front; with #sweep for its length it stopped at 32 or 64, and the rest were never
+-- looked at again. 25 s: two sweep periods and their ticks (MEASURE a tick).
+function M.boxSweep()
+    local f = Holder("FlowBoxSweep")
+    return Quiet(function()
+        local U, bad, all = UADD, {}, {}
+        for i = 1, 100 do
+            local fs = f:CreateFontString(nil, "ARTWORK")
+            fs:SetFontObject(GameFontNormal)
+            fs:SetText(M.EN)
+            Bad(bad, U.CyrFix(fs, {}), "our font did not go on: " .. i)
+            fs:SetText(M.UK)
+            Bad(bad, U.BoxWatched(fs) and H.drawsCyr(fs), "not watched or not drawn right: " .. i)
+            all[i] = fs
+        end
+        Pump(4)                                             -- each looked at once: shown, drawn right
+        local n = U.BoxRepairs()
+        Bad(bad, n == 0, "repairs before the change: " .. n)
+        for _, fs in ipairs(all) do                         -- the client's own change: no Lua call on the text
+            rawset(fs, "__hand", nil)
+            rawset(fs, "__fontObject", GameFontNormal)
+            rawset(fs, "__font", { FRIZ, 12, "" })
+        end
+        Bad(bad, not H.drawsCyr(all[100]), "the setup: no boxes to find")
+        Pump(25)
+        local left = 0
+        for _, fs in ipairs(all) do if not H.drawsCyr(fs) then left = left + 1 end end
+        Bad(bad, left == 0, "texts the sweep never reached: " .. left .. " of 100")
+        Bad(bad, U.BoxRepairs() - n == 100, "repairs: " .. (U.BoxRepairs() - n) .. ", want 100")
+        return bad
+    end, { f })
+end
+
 -- ── 10 the cap (a client of its own) ──────────────────────────────────────────────────────────
 -- ── 13 the cap reached while ours is on: a new state object of the addon gives English, never boxes ──
 -- lateBefore (before the cap step): a button with our text, its English given back by its module (a callback).

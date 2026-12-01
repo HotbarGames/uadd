@@ -24,6 +24,8 @@
      while held (/uadd, off for errors) and a box guard give-up while held: each its own font (U.FontsForced).
  16. Our object under a label's own file (lesson 32 again): ours counts only by the file drawn (U.FontOursOn); ours
      that did not take is taken off again (U.FontUndo); U.SaveFont never saves our object as a line's own.
+ 17. The box guard's slow sweep reaches every shown text, also past 64 (lesson 61): 100 texts turn to boxes with no
+     Lua call on them; each is repaired within two sweep periods.
   * Mutants (--prove): each step fails with its fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_button.py [--prove]
@@ -83,6 +85,7 @@ late = _step("13 the cap reached, a new state object: English, never boxes", "la
 read_back = _step("14 an addon's SetFont of our file: back gives its own file at its latest size", "readBack")
 hold = _step("15 the hold key keeps our font; off and a give-up while held give its own back", "hold")
 own_file = _step("16 our object under a label's own file: not ours, taken off, never saved", "ownFile")
+box_sweep = _step("17 box guard: the slow sweep reaches every shown text, also past 64", "boxSweep")
 
 
 def late_game(check, c, M):
@@ -116,6 +119,10 @@ def run(check, facts):
     c, M = game()
     own_file(check, c, M)
     errors(c, check, "game D (own file)")
+
+    c, M = game()
+    box_sweep(check, c, M)
+    errors(c, check, "game E (sweep)")
 
 
 def run_checks():
@@ -182,6 +189,18 @@ CUTS = {
     "saveours": ("UADD:Font.lua", "    if U.OurObject(o) then o, unsafe = nil, nil end\n", "", own_file),
     # FontBack of a record with no object: ours stayed on, under its file (step 16 "save, back").
     "oursoff": ("UADD:Font.lua", "    if not was.object then OursOff(fs) end\n", "", own_file),
+    # Lesson 61: the sweep's length by # of a list eaten from the front (it stopped at 32 or 64).
+    "sweeplen": ("UADD:BoxGuard.lua",
+                 "    if at > total and beat >= SWEEP and next(live) then\n"
+                 "        sweep, at, total, beat = {}, 1, 0, 0\n"
+                 "        for fs in pairs(live) do total = total + 1 sweep[total] = fs end\n"
+                 "    end\n"
+                 "    while n < LOOK and m < MEASURE and at <= total do",
+                 "    if at > #sweep and beat >= SWEEP and next(live) then\n"
+                 "        sweep, at, beat = {}, 1, 0\n"
+                 "        for fs in pairs(live) do sweep[#sweep + 1] = fs end\n"
+                 "    end\n"
+                 "    while n < LOOK and m < MEASURE and at <= #sweep do", box_sweep),
 }
 
 

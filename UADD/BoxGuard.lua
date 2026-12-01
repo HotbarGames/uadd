@@ -27,7 +27,7 @@ local live = setmetatable({}, weak)           -- FontString -> true: shown when 
 local asleep = setmetatable({}, weak)         -- frame -> { FontString = true }: hidden texts it wakes when it shows
 local hooked = setmetatable({}, weak)         -- a text or frame -> true: hooked (false: one we may not hook)
 local widths, kept, cyrFile = {}, 0, {}
-local probe, repairs, told, fixing, sweep, at, beat = nil, 0, 0, false, {}, 1, 0
+local probe, repairs, told, fixing, sweep, at, total, beat = nil, 0, 0, false, {}, 1, 0, 0
 
 local function Same(a, b)
     return type(a) == "string" and type(b) == "string" and (a:gsub("/", "\\"):lower()) == (b:gsub("/", "\\"):lower())
@@ -247,7 +247,9 @@ function U.BoxCheck(fs)
 end
 
 -- The awake texts first (listed before any is looked at: a look may change the tables), then a slow sweep of the
--- shown ones (a font object changed under them calls nothing on the text). Hidden ones cost nothing.
+-- shown ones (a font object changed under them calls nothing on the text). Hidden ones cost nothing. The sweep is
+-- eaten from the front (sweep[at] = nil), so its length is `total`, never #sweep: # of a list with nil holes in
+-- front is any border (0, 32, 64...), and the sweep stopped early (docs/LESSONS7.md lesson 61).
 local function Tick()
     local list, n, m = {}, 0, 0
     for fs in pairs(awake) do
@@ -260,11 +262,11 @@ local function Tick()
         if Check(list[i]) then m = m + 1 end
     end
     beat = beat + 1
-    if at > #sweep and beat >= SWEEP and next(live) then
-        sweep, at, beat = {}, 1, 0
-        for fs in pairs(live) do sweep[#sweep + 1] = fs end
+    if at > total and beat >= SWEEP and next(live) then
+        sweep, at, total, beat = {}, 1, 0, 0
+        for fs in pairs(live) do total = total + 1 sweep[total] = fs end
     end
-    while n < LOOK and m < MEASURE and at <= #sweep do
+    while n < LOOK and m < MEASURE and at <= total do
         local fs = sweep[at]
         sweep[at], at, n = nil, at + 1, n + 1
         if live[fs] and Check(fs) then m = m + 1 end
@@ -275,7 +277,7 @@ end
 function U.BoxTick()
     if fixing or Fighting() then return end
     fixing = true
-    if not pcall(Tick) then sweep, at = {}, 1 end
+    if not pcall(Tick) then sweep, at, total = {}, 1, 0 end
     fixing = false
 end
 
