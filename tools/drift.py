@@ -3,9 +3,14 @@
 python3 tools/drift.py                     pin vs our data: "no drift" (exit 0), or per module the version old ->
                                            new and the counts (exit 1); the texts are in local/drift/<module>.txt.
                                            Then game vs pin: the addons the game has newer (information only)
-python3 tools/drift.py --update-versions   after a resync: record the pinned addons in tools/addon_versions.json
+python3 tools/drift.py --update-versions --module NAME[,NAME] | --all
+                                           after a resync: record the pinned addons in tools/addon_versions.json
                                            (refused, exit 2, when a module's texts were not all read; a module with
-                                           new texts our data does not name is left out, exit 1, unless --module)
+                                           new texts our data does not name is left out, exit 1, unless --module).
+                                           One of --module or --all is required (exit 2 without). Only the named
+                                           modules' entries are written: the json and base.json are read again
+                                           just before the write, so another session's records stay as they are
+Without --module (--all too), modules another session is still writing are skipped, said on stderr (tools/wip.py).
 python3 tools/drift.py --json              the same as machine output (holds the addons' English: never commit it)
 Options: --module NAME (more than once), --addons DIR, --versions FILE, --out DIR, --no-cache.
 Hook targets (lesson 64,tools/drift_hooks.py): a name a module hooks or reads that the pinned addon lacks is drift
@@ -41,6 +46,7 @@ sys.path.insert(0, str(HERE))
 import copy_scan as C  # noqa: E402
 import drift_hooks as DH  # noqa: E402
 import hashtext as H  # noqa: E402
+import wip  # noqa: E402
 from drift_detail import detail, esc, our_uk  # noqa: E402,F401 - our_uk, esc: drift.py's names before the move
 from drift_sources import BLIND, MODULES, scan  # noqa: E402
 from drift_ours import named, our_lines, our_terms  # noqa: E402
@@ -155,18 +161,33 @@ def save(path, data, **kw):
     path.write_text(json.dumps(data, ensure_ascii=False, **kw) + "\n", encoding="utf-8")
 
 
+def merge_save(versions_path, base_path, names, versions, base):
+    """Writes only names' entries: both files are read again just before the write, so a record another session
+    wrote since this run began stays (two sessions recording their own modules lose nothing)."""
+    now = load(versions_path, {"note": NOTE, "modules": {}})
+    mods = {**now.get("modules", {}), **{m: versions["modules"][m] for m in names}}
+    save(versions_path, {**now, "note": NOTE, "modules": {k: mods[k] for k in sorted(mods)}}, indent=1)
+    save(base_path, {**load(base_path, {}), **{m: base[m] for m in names}})
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], epilog=BLIND,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update-versions", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--module", action="append")
+    ap.add_argument("--module", action="append", help="NAME or NAME,NAME (more than once too)")
+    ap.add_argument("--all", action="store_true", help="every module but those still being written (tools/wip.py)")
     ap.add_argument("--addons", default=None)
     ap.add_argument("--versions", default=str(VERSIONS))
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--no-cache", action="store_true")
     a = ap.parse_args(argv)
-    wanted = [m if m.startswith("UADD_") else "UADD_" + m for m in a.module or MODULES]
+    a.module = [m.strip() for ms in a.module or [] for m in ms.split(",") if m.strip()]
+    if a.update_versions and not a.module and not a.all:
+        print("drift.py: --update-versions needs --module NAME[,NAME] (only those) or --all (every module but "
+              "those still being written)", file=sys.stderr)
+        return 2
+    wanted = [m if m.startswith("UADD_") else "UADD_" + m for m in a.module] or wip.skip(MODULES, "drift.py")
     if not set(wanted) <= set(MODULES):
         ap.error("unknown module: " + ", ".join(sorted(set(wanted) - set(MODULES))))
     addons, out = Path(a.addons or C.addons_dir()), Path(a.out)
@@ -237,10 +258,7 @@ def main(argv=None):
             print("\n".join(notes + [f"not recorded: the texts of {', '.join(incomplete)} were not all read. "
                                      "Fix that (lupa, UALLF, the extractor) and run again."]))
             return 2
-        versions["note"] = NOTE
-        versions["modules"] = {k: versions["modules"][k] for k in sorted(versions["modules"])}
-        save(a.versions, versions, indent=1)
-        save(out / "base.json", base)
+        merge_save(a.versions, out / "base.json", recorded, versions, base)
         print("\n".join(notes + [f"recorded {len(recorded)} module(s) in {a.versions}"]))
         if held:
             print("\n".join(["not recorded (their drift stays shown):"] + held + [

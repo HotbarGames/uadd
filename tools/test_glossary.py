@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 import coverage  # noqa: E402
 import glossary  # noqa: E402
 import luatok  # noqa: E402
+import wip  # noqa: E402 - a module another session is still writing is skipped (never under CI=true)
 
 try:
     import lupa
@@ -181,8 +182,9 @@ class Tokens(unittest.TestCase):
                 return list(fn(text))
             except Exception as e:      # the old reader raises on some letters; the fast one must too
                 return type(e).__name__
+        wip.say(wip.wip_modules(str(REPO)), "test_glossary")
         texts = [p.read_bytes().decode("utf-8", "replace") for p in sorted(REPO.rglob("*.lua"))
-                 if ".git" not in p.parts]
+                 if ".git" not in p.parts and not wip.in_wip(str(p), str(REPO))]
         rng = random.Random(7)
         alpha = list("ab_Z09x. \t\r\n\f\v\"'\\[]=-{}()é²Ж#;,") + ["--", "[[", "]]", "[==[", "]==]", "\\9", "\\\n"]
         texts += ["".join(rng.choice(alpha) for _ in range(rng.randint(0, 30))) for _ in range(20000)]

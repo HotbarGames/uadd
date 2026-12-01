@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import copy_scan  # noqa: E402
+import wip  # noqa: E402 - a module another session is still writing is skipped (never under CI=true)
 
 ROOT = HERE.parent
 MODULES = {"UADD_Bagnon": "BagBrother", "UADD_Scrap": "Scrap"}   # module -> the folder that must be installed
@@ -186,7 +187,7 @@ class SushiPopups(unittest.TestCase):
             owners = _owners(module)
             self.assertIn(folder, owners, f"{module}: OWNERS must name {folder}")
             self.assertTrue(all(re.match(r"^\w+$", o) and not o.startswith("UADD") for o in owners), owners)
-        for d in sorted(ROOT.glob("UADD_*")):
+        for d in sorted(ROOT / n for n in wip.skip([p.name for p in ROOT.glob("UADD_*")], "test_sushi_popups")):
             if (d / "Popups.lua").exists():
                 code = (d / "Popups.lua").read_text(encoding="utf-8")
                 self.assertNotIn("Sushi-3.2", code, f"{d.name}/Popups.lua: Sushi pop-ups go through UADD/SushiPopups.lua")

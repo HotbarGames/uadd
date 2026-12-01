@@ -142,7 +142,7 @@ class DriftWiring(unittest.TestCase):
         (d / "DialogueUI.toc").write_text("## Interface: 11509\n## Version: 1.0\n", encoding="utf-8")
         (d / "Locales" / "enUS.lua").write_text('L["ZORP"] = "Zorp the glimmer";\n', encoding="utf-8")
         (d / "Code.lua").write_text("local a = 1\n", encoding="utf-8")
-        self.assertEqual(self.run_drift("--addons", str(self.addons), "--update-versions")[0], 0)
+        self.assertEqual(self.run_drift("--addons", str(self.addons), "--update-versions", "--all")[0], 0)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

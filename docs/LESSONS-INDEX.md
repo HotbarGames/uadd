@@ -1,11 +1,11 @@
 # Lessons index
 
-Only this index autoloads. Full lessons: 1-11 and "Before a new addon" in
-`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48, 49-57, 58-64: `LESSONS2.md` to `LESSONS7.md`.
+Full lessons: 1-11 and "Before a new addon" in
+`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48, 49-57, 58-65: `LESSONS2.md` to `LESSONS7.md`.
 Read lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`. A `+`: more cases later:
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing/reviewing module Lua (`UADD/`, `UADD_*/`): all seven files in full (again
+**Must read.** Before writing/reviewing module Lua (`UADD*/`): all seven files in full (again
 after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
 A: checked in all modules. P: in some, or once yours is registered. N: none.
 
@@ -83,6 +83,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 60 P Update fails a flow: new lines from pinned code, never memory; shown/hidden vs UADD off.
 - 63 A Only a missing addon skips, named; else FAIL. Ignored input: pin/main checkout. Cheap --prove: test_prove.
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why.
+- 65 A Land only by tools/land.py.
 
 ## New addon and release
 - Before a new addon*: do that list first.

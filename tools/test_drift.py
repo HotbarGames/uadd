@@ -34,6 +34,7 @@ sys.path.insert(0, str(HERE))
 import drift  # noqa: E402
 import drift_ours  # noqa: E402
 import drift_sources  # noqa: E402
+import wip  # noqa: E402
 
 DUI = {"ZORP_ONE": "Zorp the glimmer", "ZORP_TWO": "Polish %s brass knobs", "ZORP_SIX": "Sing to the kettle"}
 FXPB = ["Wobble the purple gizmo now", "Fold the paper crane twice", "Count the %d jellybeans"]
@@ -61,7 +62,7 @@ class Drift(unittest.TestCase):
         self.versions = self.tmp / "versions.json"
         write_dui(self.addons, DUI)
         write_fxpb(self.addons, FXPB)
-        self.assertEqual(self.run_drift("--update-versions")[0], 0)
+        self.assertEqual(self.run_drift("--update-versions", "--all")[0], 0)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -139,19 +140,45 @@ class Drift(unittest.TestCase):
         # lesson 42: --update-versions over new texts our data does not name would hide them for good
         write_dui(self.addons, {**DUI, "ZORP_TEN": "Feed the %s robots"}, version="1.1")
         before = json.loads(self.versions.read_text(encoding="utf-8"))["modules"]["UADD_DialogueUI"]
-        code, text = self.run_drift("--update-versions")
+        code, text = self.run_drift("--update-versions", "--all")
         self.assertEqual(code, 1)
         self.assertIn("UADD_DialogueUI: 1 new or changed text(s) our data does not name", text)
         self.assertEqual(json.loads(self.versions.read_text(encoding="utf-8"))["modules"]["UADD_DialogueUI"], before)
         self.assertEqual(self.run_drift()[0], 1)                    # its drift still shows
         with mock.patch.object(drift, "named", lambda *a: True):    # our data names it: recorded
-            self.assertEqual(self.run_drift("--update-versions")[0], 0)
+            self.assertEqual(self.run_drift("--update-versions", "--all")[0], 0)
         self.assertEqual(self.run_drift()[0], 0)
         write_dui(self.addons, {**DUI, "ZORP_SIX": "Sing to the teapot"}, version="1.2")
         code, text = self.run_drift("--update-versions", "--module", "DialogueUI")  # named by hand: recorded
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(self.versions.read_text(encoding="utf-8"))["modules"]["UADD_DialogueUI"]["version"],
                          "1.2")
+
+    def test_update_needs_module_or_all(self):
+        before, err = self.versions.read_bytes(), io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(self.run_drift("--update-versions")[0], 2)
+        self.assertIn("--update-versions needs --module NAME[,NAME] (only those) or --all", err.getvalue())
+        self.assertEqual(self.versions.read_bytes(), before)
+
+    def test_module_writes_only_its_entry(self):
+        # parallel sessions: another session's record (and base.json entry) written since this run began stays
+        data = json.loads(self.versions.read_text(encoding="utf-8"))
+        other = {**data["modules"]["UADD_ForeverXPBar"], "version": "other-session"}
+        data["modules"]["UADD_ForeverXPBar"] = other
+        scan = drift.scan
+
+        def scan_while_another_writes(*a):     # the other session writes after this run has read both files
+            self.versions.write_text(json.dumps(data), encoding="utf-8")
+            (self.out / "base.json").write_text(json.dumps({"UADD_Elsewhere": {"x": 1}}), encoding="utf-8")
+            return scan(*a)
+        write_dui(self.addons, {**DUI, "ZORP_SIX": "Sing to the teapot"}, version="1.3")
+        with mock.patch.object(drift, "scan", scan_while_another_writes):
+            self.assertEqual(self.run_drift("--update-versions", "--module", "DialogueUI,")[0], 0)
+        mods = json.loads(self.versions.read_text(encoding="utf-8"))["modules"]
+        self.assertEqual((mods["UADD_DialogueUI"]["version"], mods["UADD_ForeverXPBar"]), ("1.3", other))
+        self.assertEqual(sorted(json.loads((self.out / "base.json").read_text(encoding="utf-8"))),
+                         ["UADD_DialogueUI", "UADD_Elsewhere"])
 
     def test_new_file(self):
         (self.addons / "DialogueUI" / "Extra.lua").write_text("local x = 1\n", encoding="utf-8")
@@ -169,7 +196,7 @@ class Drift(unittest.TestCase):
         before = self.versions.read_bytes()
         for fn, why in ((boom, "texts not read: RuntimeError: no lupa"), (lambda folder: [], "no texts found")):
             with self.with_extractor(fn):
-                code, text = self.run_drift("--update-versions")
+                code, text = self.run_drift("--update-versions", "--all")
                 self.assertEqual(code, 2)
                 self.assertIn(why, text)
                 self.assertIn("not recorded", text)
@@ -238,10 +265,11 @@ class FqpNews(unittest.TestCase):
 
 class Coverage(unittest.TestCase):
     def test_every_module(self):
-        dirs = {p.name for p in drift.REPO.glob("UADD_*") if p.is_dir()}
+        # a module another session is still writing (tools/wip.py) is left out on both sides; never under CI=true
+        dirs = set(wip.skip({p.name for p in drift.REPO.glob("UADD_*") if p.is_dir()}, "test_drift"))
         recorded = json.loads(drift.VERSIONS.read_text(encoding="utf-8"))["modules"]
-        self.assertEqual(set(drift.MODULES), dirs)
-        self.assertEqual(set(recorded), dirs)
+        self.assertEqual(set(wip.skip(drift.MODULES, "test_drift")), dirs)
+        self.assertEqual(set(wip.skip(recorded, "test_drift")), dirs)
 
     def test_hashes_only(self):
         recorded = json.loads(drift.VERSIONS.read_text(encoding="utf-8"))["modules"]

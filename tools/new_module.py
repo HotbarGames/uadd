@@ -7,6 +7,7 @@
         --like rts: windows and chat (prints, tooltips, popups). --like bs: windows only, no Chat.lua.
         licence: arr its TOC says All Rights Reserved; none no licence file; gpl, mit.
   python3 tools/new_module.py --register N [--short x --licence l] [--dry]     puts it in every list; twice = once
+        (under the landing lock, tools/land_lock.py: other sessions edit the same lists; then its --check)
   python3 tools/new_module.py --check [N]                                      the lists it is missing from
 
 What needs judgment is left as the mark (new_module_lists.MARK); tools/test_new_module.py fails while a tracked file
@@ -14,6 +15,7 @@ has it. The lists: new_module_reg.PLACES. By hand: --check's "no room" ones, add
 SHOWS in test_uall_routes.py and game_names_src.py (modules that show game names), the glossary.
 """
 import argparse
+import contextlib
 import re
 import subprocess
 import sys
@@ -21,6 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import land_lock  # noqa: E402
 import lua_literals as LL  # noqa: E402
 import new_module_reg as G  # noqa: E402
 from new_module_lists import MARK  # noqa: E402
@@ -163,13 +166,19 @@ def main(argv):
         return 1 if bad else 0
     if a.register:
         m = G.Mod(root, folder(a.register), short=a.short, licence=a.licence)
-        done, left = G.register(m, a.dry)
+        with contextlib.nullcontext() if a.dry else land_lock.held(root, f"new_module --register {m.folder}"):
+            done, left = G.register(m, a.dry)   # the shared lists, read and written whole: one session at a time
         for place, rel in done:
             print(f"{'would add' if a.dry else 'added'}: {rel} ({place})")
         for place, rel, why in left:
             print(f"LEFT: {rel} ({place}): {why}")
         print(f"{len(done)} added, {len(left)} left for you")
-        return 1 if left else 0
+        gap = [] if a.dry else G.missing(G.Mod(root, m.folder))
+        for place, rel in gap:
+            print(f"--check: {m.folder}: not in {rel} ({place})")
+        if not a.dry:
+            print(f"--check: {len(gap)} missing")
+        return 1 if left or gap else 0
     if not a.addon or not a.short:
         ap.error("give the addon's folder and --short, or --register, or --check")
     w = words(root, a.addon, a.short, a.licence or "arr", a.name, a.key, a.title)

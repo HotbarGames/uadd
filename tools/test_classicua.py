@@ -21,6 +21,8 @@ REPO = os.path.dirname(HERE)
 CUA = os.path.join(REPO, "UADD", "uall_cua.lua")
 sys.path.insert(0, os.path.join(HERE, "harness"))
 from loader import lua_runtime  # noqa: E402
+sys.path.insert(0, HERE)
+import wip  # noqa: E402 - a module another session is still writing is skipped (never under CI=true)
 
 LUA = lua_runtime()
 AFTER = ("uall.lua", "QuestVariants.lua", "Routes.lua", "Collector.lua")
@@ -104,7 +106,8 @@ def deps_problems(tocs):
 
 
 def tocs():
-    return {p: read(p) for p in glob.glob(os.path.join(REPO, "UADD*", "*.toc"))}
+    return {p: read(p) for p in glob.glob(os.path.join(REPO, "UADD*", "*.toc")) if not wip.in_wip(p, REPO)
+            or wip.say([os.path.basename(os.path.dirname(p))], "test_classicua")}
 
 
 def behaviour_problems(source):

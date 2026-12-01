@@ -19,6 +19,8 @@ REPO = os.path.dirname(TOOLS)
 sys.path.insert(0, HARNESS)
 import jobcache  # noqa: E402
 import jobgraph  # noqa: E402
+sys.path.insert(0, TOOLS)
+import wip  # noqa: E402 - a module another session is still writing is skipped (never under CI=true)
 
 DRIVER = r"""
 import collections, json, os, sys, time
@@ -236,7 +238,8 @@ class UnseenTest(unittest.TestCase):
     def test_our_lua_opens_no_file(self):
         bad = re.compile(r"\b(io\s*\.\s*\w+|loadfile|dofile|require|os\s*\.\s*(?:execute|remove|rename|tmpname))\s*\(")
         found = []
-        for top in [HARNESS] + [os.path.join(REPO, d) for d in os.listdir(REPO) if d.startswith("UADD")]:
+        for top in [HARNESS] + [os.path.join(REPO, d) for d in wip.skip(sorted(os.listdir(REPO)), "test_jobcache")
+                                if d.startswith("UADD")]:
             for folder, _, files in os.walk(top):
                 for f in files:
                     if f.endswith(".lua"):

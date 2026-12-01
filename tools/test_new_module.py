@@ -1,6 +1,7 @@
 """tools/new_module.py: no skeleton left half-written in git, each module is in every list, and the tool itself.
 
-- no tracked file (a staged one counts) has the mark of an unfinished skeleton (new_module_lists.MARK);
+- no tracked file (a staged one counts) has the mark of an unfinished skeleton (new_module_lists.MARK); locally,
+  a mark of a module another session is still writing is skipped and named (tools/wip.py; never under CI=true);
 - each tracked UADD_* module is in every list of new_module_reg.PLACES, except KNOWN (each with a reason);
 - the skeleton of a made-up addon compiles, keeps the size limits and leaves no placeholder; --register adds it
   everywhere and a second run changes nothing.
@@ -26,6 +27,7 @@ sys.path.insert(0, str(TOOLS))
 import new_module as N  # noqa: E402
 import new_module_lists as L  # noqa: E402
 import new_module_reg as G  # noqa: E402
+import wip  # noqa: E402
 
 KEYS = "real gap, found 2026-11-25: "
 KNOWN = {
@@ -44,14 +46,32 @@ def git(*args):
 def registered_untracked():
     """Untracked module folders that make_zip.py's FOLDERS lists: they ship, so they are checked like tracked ones."""
     zipped = G.section((TOOLS / "make_zip.py").read_text(encoding="utf-8"), "FOLDERS = [", "]")
-    return [f for f in set(N.listing(ROOT, others=True)[0]) - set(N.tracked(ROOT)) if f'"{f}"' in zipped]
+    new = [f for f in set(N.listing(ROOT, others=True)[0]) - set(N.tracked(ROOT)) if f'"{f}"' in zipped]
+    return wip.skip(sorted(new), "test_new_module")     # another session's half-written module: skipped (not in CI)
+
+
+def unfinished(out, read=lambda f: (ROOT / f).read_text(encoding="utf-8", errors="replace").splitlines()):
+    """The files of `git grep -n` output with a mark that is not a WIP module's (tools/wip.py): in its folder, or a
+    line that names it, or within 4 lines under one that does (a register stub: its heading, then the mark)."""
+    bad, skipped, cache = set(), set(), {}
+    for hit in out.splitlines():
+        f, n = hit.split(":", 2)[:2]
+        lines = cache.setdefault(f, read(f))
+        names = [f.split("/")[0]] if wip.in_wip(f, str(ROOT)) else wip.names_wip(
+            "\n".join(lines[max(0, int(n) - 5):int(n)]), str(ROOT))
+        if names:
+            skipped.update(names)
+        else:
+            bad.add(f)
+    wip.say(skipped, "test_new_module")
+    return sorted(bad)
 
 
 class Repo(unittest.TestCase):
     def test_no_unfinished_skeleton(self):
-        r = git("grep", "-l", "-F", L.MARK)
+        r = git("grep", "-n", "-F", L.MARK)
         self.assertLess(r.returncode, 2, f"git grep failed ({r.returncode}): {r.stderr}")
-        self.assertEqual(r.stdout.split(), [], f"tracked files with {L.MARK}: finish them before the commit")
+        self.assertEqual(unfinished(r.stdout), [], f"tracked files with {L.MARK}: finish them before the commit")
         new = registered_untracked()
         if new:
             r = git("grep", "--untracked", "-l", "-F", L.MARK, "--", *new)

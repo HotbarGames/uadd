@@ -18,10 +18,10 @@ Copy check (tools/copy_check.py): no bulk copies of an all-rights-reserved addon
 in README.md and CLAUDE.md). Reads the addons ($UADD_ADDONS_DIR, else the pin, else the game: addons_path.py);
 one that is not there is a note, and so is one newer in the game than the pin (pin_addons.py).
 
-Files read: the tracked ones and the untracked ones git does not ignore (`git ls-files --others
---exclude-standard`): those get committed next, so a new file is checked before its first commit, not first
-by the pre-push hook on a clean export (docs/LESSONS.md, lesson 10). The leak guard reads tracked files only:
-an untracked claude-config file is a normal local file. Run in the git repo in the current folder.
+Files read: the tracked ones and the untracked ones git does not ignore (`git ls-files --others --exclude-standard`):
+those get committed next, so a new file is checked before its first commit (docs/LESSONS.md, lesson 10). Locally,
+the untracked files of a module another session is still writing are left out, said on stderr (tools/wip.py; not
+under CI=true). The leak guard reads tracked files only. Run in the git repo in the current folder.
 Standard library only. Tests: python3 -m unittest discover -s tools
 """
 import fnmatch
@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copy_check  # noqa: E402
 import glossary  # noqa: E402
 import pin_addons  # noqa: E402
+import wip  # noqa: E402
 
 BUDGET = "size-budget.json"
 LIMITS = {"lines": 300, "bytes": 25000, "maxLine": 400}
@@ -77,10 +78,10 @@ def tracked(root):
 
 
 def checked(root):
-    """The tracked files, then the untracked ones git does not ignore (they get committed next)."""
+    """The tracked files, then the untracked ones git does not ignore (committed next), less WIP modules' ones."""
     paths = tracked(root)
-    seen = set(paths)
-    return paths + [p for p in copy_check.untracked(root) if p not in seen]
+    seen = set(paths)    # WIP: a module another session is still writing, in or outside its folder (tools/wip.py)
+    return paths + wip.keep_untracked([p for p in copy_check.untracked(root) if p not in seen], "check_repo", root)
 
 
 def is_leak(path):
@@ -215,8 +216,9 @@ def check(root, budget):
     problems = [f"{p}: claude-config file must never be committed (git rm --cached '{p}')" for p in leaks]
     paths = checked(root)
     problems += toc_problems(root, paths)
-    problems_c, notes = copy_check.check(root, paths, lambda p: os.path.splitext(p)[1].lower() in BINARY_EXT)
-    problems += problems_c
+    w = wip.owned(root)   # copy_check adds the untracked files itself: skip WIP modules' untracked ones there too (tools/wip.py)
+    problems_c, notes = copy_check.check(root, paths, lambda p: os.path.splitext(p)[1].lower() in BINARY_EXT or p in w)
+    problems += [p for p in problems_c if p[len(copy_check.TAG) + 1:].split(":")[0] not in w]   # "[copy] <path>: ..."
     if os.path.isfile(os.path.join(root, "UADD", "Glossary.lua")):
         g_problems, g_warnings, _ = glossary.check(root)
         problems += ["glossary: " + p for p in g_problems]
@@ -280,13 +282,10 @@ def main(argv):
         if budget is None:
             sys.exit(f"no {BUDGET} to update")
         update(root, budget)
-    if budget is None:
-        budget = {"files": {}, "ignore": []}
+    budget = budget if budget is not None else {"files": {}, "ignore": []}   # no size-budget.json: the limits only
     problems, notes = check(root, budget)
     notes += pin_addons.note()   # an addon newer in the game than the pin: a note, never a problem
-    for line in notes:
-        print(line)
-    for line in problems:
+    for line in notes + problems:
         print(line)
     if problems:
         print(HINT)

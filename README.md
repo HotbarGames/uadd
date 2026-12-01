@@ -141,7 +141,8 @@ Two tools tell you what needs work. They need no network.
   and tools read pinned copies of the addons (`local/addons-pinned/`), so an update in the game never fails a
   check; `pin_addons.py` copies the game's addons into the pin. `drift.py` says which addons changed since our
   data was built, and which of their texts are new, gone or changed. "no drift" means there is nothing to do.
-  The texts are in `local/drift/`. After you rebuild the data, run `python3 tools/drift.py --update-versions`.
+  The texts are in `local/drift/`. After you rebuild the data, run `python3 tools/drift.py --update-versions --module <Name>` (only the
+  modules you rebuilt; `--all` for every module).
 - `python3 tools/missed.py`: type `/uadd missed on` in the game, play, log out, then run it. It lists, per
   module, the texts that stayed English in the game. All of them are in `local/missed/`.
 

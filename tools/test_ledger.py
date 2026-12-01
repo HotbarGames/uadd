@@ -169,6 +169,50 @@ class FromLogs(unittest.TestCase):
     def test_no_message_text_printed(self):
         self.assertNotIn("SECRET", self.cli("--since", "2026-11-23T00:00", "--dry-run"))
 
+    def test_two_sessions_in_the_window_refuse(self):
+        # parallel sessions: without --session each would count the other's tokens into its own row
+        with open(os.path.join(self.logs, "sess2.jsonl"), "w", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "assistant", "timestamp": "2026-11-23T10:00:00.000Z", "message": {
+                "id": "z", "model": "x", "usage": {"input_tokens": 1, "output_tokens": 1}}}) + "\n")
+        with self.assertRaises(SystemExit) as e:
+            self.cli("--since", "2026-11-23T00:00", "--tokens", "1")
+        self.assertIn("2 sessions were active in the window (sess1, sess2): pass --session <id>", str(e.exception))
+        self.assertFalse(os.path.exists(self.file))
+        self.cli("--since", "2026-11-23T00:00", "--session", "sess2")
+        self.assertEqual(ledger.load(self.file)[0]["raw_tokens"], 2)
+
+
+class Parallel(unittest.TestCase):
+    """Two processes adding at once: the lock and the re-read keep every row."""
+
+    def test_parallel_adds_lose_no_row(self):
+        import multiprocessing
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "ledger.tsv")
+            ctx = multiprocessing.get_context("fork" if hasattr(os, "fork") else "spawn")
+            procs = [ctx.Process(target=_add_many, args=(p, k)) for k in range(4)]
+            for x in procs:
+                x.start()
+            for x in procs:
+                x.join(60)
+            self.assertEqual(sorted(r["note"] for r in ledger.load(p)), sorted(f"{k}-{i}" for k in range(4) for i in range(25)))
+
+    def test_bug_keeps_a_row_added_meanwhile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "ledger.tsv")
+            _add_many(p, 0, 1)
+            rows = ledger.load(p)          # a stale copy, as a slow session would hold it
+            _add_many(p, 1, 1)
+            ledger.change(p, lambda now: now[0].update(game_bugs=1))
+            self.assertEqual([(r["note"], r["game_bugs"]) for r in ledger.load(p)], [("0-0", 1), ("1-0", 0)])
+            self.assertEqual(len(rows), 1)
+
+
+def _add_many(p, k, n=25):
+    for i in range(n):
+        with contextlib.redirect_stdout(io.StringIO()):
+            ledger.main(["--file", p, "add", "--skill", "s", "--tokens", "1", "--note", f"{k}-{i}", "--date", "2026-11-23"])
+
 
 if __name__ == "__main__":
     unittest.main()

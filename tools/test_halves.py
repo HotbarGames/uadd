@@ -27,13 +27,15 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "harness"))
 import halves_cover as C  # noqa: E402
 import halves  # noqa: E402
+import wip  # noqa: E402
 
 
 class Coverage(unittest.TestCase):
     def test_every_module_listed(self):
-        mods = {p.name for p in C.REPO.iterdir() if p.is_dir() and p.name.startswith("UADD_")}
+        # a module another session is still writing (tools/wip.py) is left out on both sides; never under CI=true
+        mods = set(wip.skip([p.name for p in C.REPO.iterdir() if p.is_dir() and p.name.startswith("UADD_")], "test_halves"))
         self.assertFalse(set(C.COVERED) & set(C.NO_SLOTS), "a module is both covered and listed as no slots")
-        self.assertEqual(mods, set(C.COVERED) | set(C.NO_SLOTS),
+        self.assertEqual(mods, set(wip.skip([*C.COVERED, *C.NO_SLOTS], "test_halves")),
                          "add a new module to halves_cover.COVERED (with a halves_mods.py function) or NO_SLOTS")
         for mod, why in C.NO_SLOTS.items():
             self.assertGreater(len(why), 20, f"{mod}: say why it fills no slots")

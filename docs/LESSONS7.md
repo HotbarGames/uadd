@@ -251,3 +251,29 @@ canvas field `UpdateScrollLayout` (UADD_Questie waits for either name, so it hel
 **Check.** `python3 -m unittest tools.test_hook_targets` (each made-up drop is missing; the pin has every target;
 drift.py exits 1 on a missing one and notes "code changed, texts same"). `python3 tools/drift_hooks.py` (`--all`
 lists every target and its verdict).
+
+## 65. Several sessions, one checkout: a push carried another session's half-done work
+
+**What went wrong.** On 2026-12-01 several new modules were made at once, each in its own Claude session, all
+in this one checkout. A push sends every commit main has that origin lacks, so session A's push carried B's
+commit. A plain `git commit` takes what B staged. Two pushes at once ran two full checks and two installs into
+the same game folder. `new_module.py --register` reads and writes about 18 shared files whole, so two runs at
+once lose one's lines. A shared file (install.bat, make_zip.py, drift_sources.py) holds B's line for a module
+whose folder B has not committed: A's commit of that file breaks the install and the tests in the export.
+
+**Rule.**
+
+- Commit and push only with `python3 tools/land.py -F <message file> <paths>`: the paths are named one by
+  one (a new file, or its new folder), never a glob, `.` sweeping others' files, `git add -A`, a stash or
+  `--no-verify`.
+- One lander at a time: land.py and `--register` hold the lock `.git/uadd-land.lock` (`tools/land_lock.py`);
+  a second one waits and prints "waiting for <who>". The pre-push hook should take the same lock for plain
+  pushes (land.py sets `UADD_LAND_LOCK_HELD=1` for its own push).
+- land.py refuses: a commit on main that origin lacks (nobody leaves one unpushed); another module's untracked
+  `UADD_*/` swept in; a would-be tree (a temporary index, never the real one) where install.bat MODS,
+  drift_sources.py MODULES or make_zip.py FOLDERS names a folder it lacks, or a file holds new_module's mark.
+- A failed push undoes its commit (`git reset --soft HEAD~1`); the changes stay staged.
+- A shared file with another session's line: land that session's folder with it, or wait for it.
+
+**Check.** `python3 -m unittest tools.test_land` (a throwaway repo and bare origin: each refusal, a failed push
+leaves no commit, a second lander waits).

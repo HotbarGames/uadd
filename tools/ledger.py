@@ -10,7 +10,9 @@ with --since "<ISO time, UTC>" [--until ...] [--session ID ...] and `add` fills 
 itself from the lead plus all its subagents; a value given by hand wins. --dry-run prints and writes nothing.
   python3 tools/ledger.py add --skill translate-addon --addons Foo --since 2026-11-23T08:00 --dry-run
 Logs: $UADD_LOGS, else the newest-matching ~/.claude/projects/*hotbar-public* (also under /mnt/c/Users/*).
-Without --session, every session of the project touched in the window counts.
+Without --session, every session of the project touched in the window counts; when more than one was active in
+it (parallel sessions), `add` refuses, lists their ids and asks for --session <id>. Writes re-read the ledger
+under a lock (tools/ledger_io.py), so a parallel add loses no row.
 
 tokens: input + output + cache-creation + 1/10 of cache-read tokens (cache reads cost about a tenth); old rows
 are hand estimates. raw_tokens (blank on old rows): the plain sum. agents: subagents with a call in the window.
@@ -29,54 +31,19 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ledger_io import COLS, NUM, append, change, clean, fmt, load, save  # noqa: E402,F401 - ledger.py's names before
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _PRIVATE = os.path.join(os.path.dirname(REPO), ".claude")
 DEFAULT = (os.path.join(_PRIVATE, "ledger.tsv") if os.path.isdir(os.path.join(_PRIVATE, "skills"))
            else os.path.join(REPO, ".claude", "ledger.tsv"))
-COLS = ["date", "skill", "addons", "tokens", "agents", "wall_min", "owner_min", "caught", "game_bugs", "note", "raw_tokens"]
-NUM = {"raw_tokens": int, "tokens": int, "agents": int, "wall_min": float, "owner_min": float, "caught": int, "game_bugs": int}
 REVIEW = "translations-review"
 REVIEW_EVERY = 5
 
 
 def path(arg=None):
     return arg or os.environ.get("UADD_LEDGER") or DEFAULT
-
-
-def clean(s):
-    return " ".join(str(s).replace("\t", " ").split())
-
-
-def load(p):
-    """[{col: value}] in file order (numbers as numbers). A missing file is an empty ledger."""
-    if not os.path.exists(p):
-        return []
-    rows = []
-    with open(p, encoding="utf-8") as f:
-        for i, ln in enumerate(f):
-            parts = ln.rstrip("\n").split("\t")
-            if i == 0 and parts[0] == "date":
-                continue
-            row = dict(zip(COLS, parts + [""] * (len(COLS) - len(parts))))
-            for k, kind in NUM.items():
-                try:
-                    row[k] = kind(row[k] or 0)
-                except ValueError:
-                    row[k] = kind(0)
-            rows.append(row)
-    return rows
-
-
-def save(p, rows):
-    os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write("\t".join(COLS) + "\n")
-        for r in rows:
-            f.write("\t".join(clean(fmt(r[c])) for c in COLS) + "\n")
-
-
-def fmt(v):
-    return ("%g" % v) if isinstance(v, float) else str(v)
 
 
 def since_review(rows):
@@ -169,6 +136,9 @@ def add(p, a):
     got = None
     if a.since or a.session:
         got = from_logs(a.since or "1970-01-01", a.until, a.session or None)
+        if not a.session and len(got["sessions"]) > 1:   # parallel sessions would count into each other's row
+            raise SystemExit(f"add: {len(got['sessions'])} sessions were active in the window "
+                             f"({', '.join(got['sessions'])}): pass --session <id> (this run's own; repeatable)")
     hand = {"tokens": a.tokens, "agents": a.agents, "wall": a.wall}
     val = {k: (hand[k] if hand[k] is not None else (got[k] if got else 0)) for k in hand}
     out = []
@@ -180,12 +150,10 @@ def add(p, a):
         out += [f"  {k}: {val[k]} (by hand)" for k in hand if hand[k] is not None]
     if a.dry_run:
         return out + ["dry run: nothing written"]
-    rows = load(p)
-    rows.append({"date": a.date or datetime.date.today().isoformat(), "skill": a.skill,
-                 "addons": a.addons or "-", "tokens": val["tokens"], "agents": val["agents"],
-                 "wall_min": val["wall"], "owner_min": a.owner, "caught": a.caught, "game_bugs": 0,
-                 "note": a.note or "", "raw_tokens": got["raw_tokens"] if got and a.tokens is None else 0})
-    save(p, rows)
+    rows = append(p, {"date": a.date or datetime.date.today().isoformat(), "skill": a.skill,   # re-read, locked
+                      "addons": a.addons or "-", "tokens": val["tokens"], "agents": val["agents"],
+                      "wall_min": val["wall"], "owner_min": a.owner, "caught": a.caught, "game_bugs": 0,
+                      "note": a.note or "", "raw_tokens": got["raw_tokens"] if got and a.tokens is None else 0})
     out.append(f"run {len(rows)} added to {p}")
     if a.skill != REVIEW and due_line(rows):
         out.append(due_line(rows))
@@ -194,20 +162,24 @@ def add(p, a):
 
 def bug(p, a):
     """Adds game bugs to run --run, else to the newest run whose addons name ADDON (any case, part of a name)."""
-    rows = load(p)
-    if a.run:
-        if not 1 <= a.run <= len(rows):
-            raise SystemExit(f"no run {a.run} (the ledger has {len(rows)})")
-        i = a.run - 1
-    else:
-        hits = [i for i, r in enumerate(rows) if a.addon.lower() in r["addons"].lower()]
-        if not hits:
-            raise SystemExit(f"no run names {a.addon}: give --run N (see summary)")
-        i = hits[-1]
-    rows[i]["game_bugs"] += a.count
-    if a.note:
-        rows[i]["note"] = clean(f"{rows[i]['note']} bug: {a.note}")
-    save(p, rows)
+    picked = []
+
+    def mark(rows):     # on the ledger as it is now, under its lock (ledger_io.change)
+        if a.run:
+            if not 1 <= a.run <= len(rows):
+                raise SystemExit(f"no run {a.run} (the ledger has {len(rows)})")
+            i = a.run - 1
+        else:
+            hits = [i for i, r in enumerate(rows) if a.addon.lower() in r["addons"].lower()]
+            if not hits:
+                raise SystemExit(f"no run names {a.addon}: give --run N (see summary)")
+            i = hits[-1]
+        rows[i]["game_bugs"] += a.count
+        if a.note:
+            rows[i]["note"] = clean(f"{rows[i]['note']} bug: {a.note}")
+        picked.append(i)
+    rows = change(p, mark)
+    i = picked[0]
     return [f"run {i + 1} ({rows[i]['date']} {rows[i]['skill']} {rows[i]['addons']}): "
             f"{rows[i]['game_bugs']} game bug(s)"]
 
@@ -269,7 +241,7 @@ def main(argv=None):
     a.add_argument("--wall", type=float, default=None)
     a.add_argument("--since", default=None, help="ISO time (UTC): fill tokens/agents/wall from the logs")
     a.add_argument("--until", default=None, help="end of the log window (default: now)")
-    a.add_argument("--session", action="append", help="session id (repeatable); default: all sessions in window")
+    a.add_argument("--session", action="append", help="session id (repeatable); needed when more than one was active")
     a.add_argument("--dry-run", action="store_true", help="print what would be added, write nothing")
     a.add_argument("--owner", type=float, default=0.0)
     a.add_argument("--caught", type=int, default=0)
