@@ -19,4 +19,5 @@ ControlFont.lua
 HeaderButtons.lua
 HeaderBorn.lua
 HeaderFont.lua
+Coords.lua
 Module.lua

@@ -235,4 +235,20 @@ def wp(check, M, tps, note=""): run(check, "UADD_WaypointUI", tps, M and (lambda
 def fqp(check, M, tps, note=""): run(check, "UADD_ForeverQuestPins", tps, M and (lambda tp, t: _t(M.half(lua_str(tp.get("path", tp["id"])), lua_str(t)))), note, glue=True)  # noqa: E704,E501 each text as Forever Quest Pins builds it (M.half in flow_fqp.lua); tps: flow_fqp_steps.templates()
 def litemount(check, M, tps, note=""): run(check, "UADD_LiteMount", tps, M and (lambda tp, t: [_t(x) for x in (lambda v: v if isinstance(v, tuple) else (v,))(M.half(lua_str(tp["id"]), lua_str(t)))]), note)  # noqa: E704,E501 each text as LiteMount builds it from L (M.half in flow_litemount.lua; "Not %s" both ways); tps: flow_litemount_steps.templates()
 def ls(check, c, note=""): run(check, "UADD_LeatrixSounds", *__import__("halves_ls").parts(c, note))  # noqa: E704,E501  Leatrix Sounds: halves_ls.py; c None: not installed
+
+
+# Questie's map coordinates line (QuestieCoordinates.lua WriteCoords; Questie is GPL-3.0, so its English may be here).
+# Its four slots hold only numbers (any precision): a filler in one keeps the whole line English.
+QUESTIE_COORDS = "Cursor: %s X, %s Y  |  Player: %s X , %s Y"
+
+
+def questie(check, C, note=""):
+    """UADD_Questie's Coords.Translate on the whole line (C: ns.Coords; None: Questie not installed)."""
+    tps = [tpl("coords1", QUESTIE_COORDS, {}, {1: "58.9", 2: "34.7", 3: "32.2", 4: "27.9"}),
+           tpl("coords0", QUESTIE_COORDS, {}, {1: "59", 2: "35", 3: "32", 4: "28"})]
+
+    def tr(tp, t):
+        out = C.Translate(lua_str(t))
+        return t if out is None else _t(out)
+    run(check, "UADD_Questie", tps if C else [], C and tr, note if C else (note or SKIP))
 # RareScanner, Pawn, GatherMate2, Scrap and Road to Sixty: halves_mods2.py (imported at the top).

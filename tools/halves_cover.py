@@ -52,12 +52,11 @@ COVERED = {
     "UADD_RoadToSixty": ("flow_rts_halves.py", "rts"),
     "UADD_OneForAll": ("flow_ofa_halves.py", "ofa"),
     "UADD_LeatrixSounds": ("flow_ls.py", "ls"),
+    "UADD_Questie": ("flow_questie_coords.py", "questie"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "
                         "takes other English; the one line with an open part, the durability line, is checked in flow_lp.py",
-    "UADD_Questie": "gives Questie whole Ukrainian strings and names; no UADD code fills a template slot "
-                    "(the tracker's objective lines are left to UALL Forever, Tracker.lua)",
 }
 UNFIT = {
     "UADD_GearQuestForever": {

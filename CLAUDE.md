@@ -85,7 +85,8 @@ free-slot mark points to a real `%s` slot. Free slots are marked here, by Englis
 - Auctionator: `FREE` in `UADD_Auctionator/Words.lua`; code texts: `SLOTS` in `tools/make_auc_text.py`.
 - Attune: `KIND`, `BYKEY` and `FREE` in `UADD_Attune/Pairs.lua`.
 - OpenMap: `Lc.FREE` in `UADD_OpenMap/Locale.lua`.
-- Questie: none (UALL Forever translates its tracker; UADD_Questie is in `NO_SLOTS`).
+- Questie: none free; its one template is the map coordinates line (`UADD_Questie/Coords.lua`), whose four slots
+  hold only numbers (`halves_mods.questie`). UALL Forever translates its tracker.
 - What's Training?: none free; what each slot holds (value, game name, our text) is in `tools/wt_rules.py`.
 - TomTom: `SORTS` in `tools/tt_rules.py` (`f`: a waypoint title, a profile or page name, a sender).
 - RareScanner: `SORTS` in `tools/rs_rules.py` (`v` value, `f` free name, `n` game name, `t` our text, `u` a

@@ -40,7 +40,8 @@ UADD/Missed.lua's checks (texts noted in English, flow_missed.py) run next, on t
 UADD/Hash.lua's checks (texts by hash, flow_hash.py) run next.
 ClassicUA as the first name source (flow_classicua.py, lesson 25: its zone hook is a harness stand-in that calls
 ClassicUA's real options and glossary) runs next, then Questie's level letter (flow_qtag.py, lesson 39: also with
-another addon's Ukrainian for Questie first), then the key notice (flow_keynotice.py).
+another addon's Ukrainian for Questie first), then Questie's map coordinates (flow_questie_coords.py), then the key
+notice (flow_keynotice.py).
 The keyboard check (flow_focus.py: every stand-in and the modules that load with them; after login no text
 box has the keyboard, docs/LESSONS2.md lesson 16) runs next.
 The core's button fonts and box guard alone (flow_button.py: a button's state objects get our Cyrillic copies and
@@ -120,6 +121,7 @@ def run_all(cache=None):
     import flow_dj_module
     import flow_classicua
     import flow_qtag
+    import flow_questie_coords
     import flow_keynotice
     import flow_focus
     import chaos
@@ -142,7 +144,8 @@ def run_all(cache=None):
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
-        ("cua", flow_classicua), ("qtag", flow_qtag), ("keynotice", flow_keynotice), ("focus", flow_focus),
+        ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
+        ("focus", flow_focus),
         ("button", flow_button), ("omh", flow_openmap_hold), ("safe", flow_safe), ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's
     checks += [flow.Check(name, False, why) for name, why in halves_guard(checks, skipped)]

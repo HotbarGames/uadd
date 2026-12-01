@@ -202,6 +202,7 @@ local function Init()
         T.Install()
         N.PublishCached(cache)
         if HF then U.SafeCall(HF.Start) end
+        U.SafeCall(ns.Coords.Start)
         WhenQuestieReady()
     elseif state == "conflict" then
         Say("інший аддон уже перекладає Questie (мова " .. tostring(L.otherLocale) .. "). UADD нічого не змінює.")
@@ -260,6 +261,7 @@ local function Command(args)
         CancelApply()
         N.WithdrawAll()
         if HF then U.SafeCall(HF.Stop) end
+        U.SafeCall(ns.Coords.Stop)
         L.SwitchOff()
         L.state = "off"
         Say("вимкнено. Введіть /reload, щоб уся англійська повернулась у кожне вікно.")
