@@ -10,4 +10,4 @@ def where_of(where):
 
 
 def extract(path):
-    return [("Code", key, en, where_of(where)) for key, en, _, where, _ in lp_source.source(path)[0]]
+    return [("C", key, en, where_of(where)) for key, en, _, where, _ in lp_source.source(path)[0]]
