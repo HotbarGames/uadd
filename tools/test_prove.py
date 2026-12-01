@@ -43,6 +43,7 @@ EVIDENCE = {
     "flow_mc_reported": [PASSED],
     "flow_openmap_hold": [PROOF],
     "flow_openmap_pills": [PROOF],
+    "flow_openmap_nodes": [PROOF],
     "flow_pawn_scales": [CUTS],
     "flow_lm": [CUTS],
 }

@@ -11,6 +11,7 @@
 --   * Popup.lua does the same for OpenMap's questions in the game's StaticPopup dialogs.
 --   * Label.lua: the World Map's hover label, where OpenMap adds a zone's levels and fishing skill.
 --   * Pills.lua: the coordinates bar at the map's bottom (the player's label, the zone under the cursor).
+--   * Nodes.lua: a flight master pin's tooltip (the node's name, the "From" line): names from UALL/ClassicUA.
 -- While the hold key is held (UADD/Original.lua) the words are English again; the fonts stay, so
 -- Questie's titles still read. "/uadd openmap off" puts everything back as OpenMap had it.
 

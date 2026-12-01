@@ -162,14 +162,39 @@ def openmap(check, lua):
     own shapes. OpenMap is MIT: its English keys are in the repo."""
     Lc, Wd = lua.globals().UADD.OpenMapLocale, lua.globals().HARNESS.ns.UADD_OpenMap.Words
     free = halves_cover.openmap_free()
-    tps = [tpl(en, en, {i: NAME for i in free.get(en, [])})
+    tps = [tpl(en, en, {i: NAME for i in free.get(en, [])}, {1: NAME} if en == OM_FROM else None)
            for en in sorted(txt(k) for k in Lc.entries.keys()) if hashtext.is_template(en)]
     tps += [tpl(en, en, {}, good) for en, good in OM_SHAPES]
     tps += [tpl(en, en, {}, good, label=True) for en, good in OM_LABEL]
     P, Lb = lua.globals().HARNESS.ns.UADD_OpenMap.Parts, lua.globals().HARNESS.ns.UADD_OpenMap.Label
+    nodes = lua.execute(lua_str(OM_NODES))
     every = lambda tp, t: [Wd.Line(lua_str(t)), Wd.Whole(lua_str(t)), Wd.English(lua_str(t)),  # noqa: E731
-                           P.Built(lua_str(t)), P.English(lua_str(t)), Lb.Text(lua_str(t))]   # the time check: the tooltip's and label's paths too
-    run(check, "UADD_OpenMap", tps, lambda tp, t: _t((Lb.Text if tp.get("label") else Wd.Line)(lua_str(t))), hard=every)
+                           P.Built(lua_str(t)), P.English(lua_str(t)), Lb.Text(lua_str(t)), nodes(lua_str(t))]
+    def one(tp, t):   # the From line of a flight master's tooltip: also through Nodes.From (its slot, a node's name)
+        out = _t((Lb.Text if tp.get("label") else Wd.Line)(lua_str(t)))
+        return [out, _t(nodes(lua_str(t)))] if tp["en"] == OM_FROM else out
+    run(check, "UADD_OpenMap", tps, one, hard=every)
+
+
+OM_FROM = "From %s: about %s"
+# Nodes.From on L's Ukrainian for an English From line, with OpenMap's node table holding one node whose short
+# name is that line's slot ("<slot>, Quix") and a Zone route that knows only "Quix" («Квікс»): both put back after.
+OM_NODES = r"""
+local ns, U = HARNESS.ns.UADD_OpenMap, UADD
+return function(t)
+    local slot = t:match("^From (.*): about ")
+    local uk = slot and ns.Locale.Forward(t)
+    if not uk then return nil end
+    local had, zone = rawget(OpenMap, "MapFlights"), U.UALL.Zone
+    rawset(OpenMap, "MapFlights", { nodes = { [7] = { slot .. ", Quix" } } })
+    U.UALL.Zone = function(en) if en == "Quix" then return "Квікс" end end
+    local ok, out = pcall(ns.Nodes.From, uk)
+    U.UALL.Zone = zone
+    rawset(OpenMap, "MapFlights", had)
+    if not ok then error(out, 0) end
+    return out
+end
+"""
 
 
 def dj(check, s):

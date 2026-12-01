@@ -12,6 +12,8 @@
 -- ("Куди: Orgrimmar": Parts.lua), so it is never half English.
 -- A pin's note is the player's own text (maybe another player's): a line that is the note of the
 -- pin the tooltip is over (its data, not its shape) is never changed, only drawn in our font.
+-- A flight master pin (owner.node, Nodes.lua): line 1, the node's English name, in Ukrainian when every comma
+-- part has a game name from the sources; the "From" line's slot likewise, else that line whole English.
 
 local _, ns = ...
 local T = {}
@@ -22,6 +24,7 @@ if type(UADD) == "table" then UADD.OpenMapTooltip = T end   -- for the checks (t
 local CYR = "[\208-\210]"   -- the first byte of a Cyrillic letter in UTF-8
 local hooked = false
 local lines = {}            -- tooltip lines that carry UADD's font object now
+local named = {}            -- a node pin's lines with a game name of ours now -> { en = its English, uk = ours }
 
 -- The owner, or one of its parents, is one of OpenMap's windows.
 local function Ours(owner)
@@ -47,7 +50,7 @@ end
 -- button), so Ours() never took it and our lines drew in the game's tooltip font (і, ї boxes). Known by its source:
 -- line 1 is exactly that title, which only Launcher.lua draws (one compare, the cheapest test, lesson 12).
 local title = nil
-local launch = {}   -- the launcher tooltip's key lines now -> their English key (hold key, release, off)
+local launch = {}   -- the launcher's (or a node pin's) lines from L now -> their English key (hold key, release, off)
 local GOLD = "|cffffd100"
 
 local function Launcher(name)
@@ -79,22 +82,41 @@ local function OnShow(tip)
     local launcher = type(name) == "string" and Launcher(name)
     if not (launcher or Ours(owner)) then return end
     local note = not launcher and Note(owner)
+    local node = not launcher and ns.Nodes.Of(owner)   -- a flight master pin: its node's English name
     for i = 1, (tip.NumLines and tip:NumLines()) or 0 do
         for _, side in ipairs({ "Left", "Right" }) do
             local fs = rawget(_G, name .. "Text" .. side .. i)
             local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
-            if launcher and i > 1 and type(t) == "string" then launch[fs] = KeyOf(t) end
+            -- a node pin's lines from L too («Вивчено», a key line): English before the font goes back (lesson 45)
+            if (node or launcher and i > 1) and type(t) == "string" then launch[fs] = KeyOf(t) end
             local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
-            if type(t) == "string" and t:find(CYR) then
-                local uk = not mine and (ns.Words.Line(t)   -- "Level 25  (від 20)": English around L
+            local rec = named[fs]
+            if rec and t == rec.uk then
+                -- ours already (put back on the key's release, T.Sync)
+            elseif node and i == 1 and side == "Left" and t == node then
+                local uk = ns.WordsWanted() and ns.Nodes.Name(t)
+                if uk then
+                    fs:SetText(uk)
+                    if ns.Fonts.Shared(fs) then
+                        lines[fs], named[fs] = true, { en = t, uk = uk }
+                    else
+                        fs:SetText(t)                    -- no font for ours: the name's English, never boxes
+                    end
+                end
+            elseif type(t) == "string" and t:find(CYR) then
+                local from = not mine and node and ns.Nodes.From(t)   -- "Звідки: <node>, близько 5:00"
+                local fromEn = from and ns.Locale.English(t)          -- its English, for held, off, no font
+                if not fromEn then from = nil end
+                local uk = from or not mine and (ns.Words.Line(t)   -- "Level 25  (від 20)": English around L
                     or not ns.Words.Whole(t) and ns.Words.English(t))   -- "Куди: Nowhere": all English
                 if uk and uk ~= t then fs:SetText(uk) end
                 local now = UADD.Plain(fs:GetText())
                 if ns.Fonts.Shared(fs) then
                     lines[fs] = true
+                    if fromEn then named[fs] = { en = fromEn, uk = from } end
                 elseif not mine and type(now) == "string" then
                     -- no font for ours: the line its English whole, never boxes
-                    local en = ns.Locale.English(now) or ns.Words.English(now)
+                    local en = fromEn or ns.Locale.English(now) or ns.Words.English(now)
                     if en and en ~= now then fs:SetText(en) end
                 end
             end
@@ -107,6 +129,7 @@ end
 -- (UADD.FontsKept); a line that still has ours stays listed, so a later clear or off finds it.
 function T.Stop()
     for fs in pairs(launch) do launch[fs] = nil end
+    for fs in pairs(named) do named[fs] = nil end
     local list = {}
     for fs in pairs(lines) do list[#list + 1] = fs end
     for _, fs in ipairs(list) do
@@ -119,9 +142,24 @@ end
 -- The hold key, its release, off and on while the launcher's tooltip shows: each key line as Launcher.lua would
 -- draw it now (L's word, after Locale.Sync, through GoldKeys): English exactly while held or off; Ukrainian again
 -- in our font on release, else its English whole (OnShow). Called by Module.lua's Sync.
+-- A node pin's lines (Nodes.lua): their English while held or off; ours again on release while our font is on.
+local function SyncNamed()
+    local want = ns.WordsWanted()
+    for fs, r in pairs(named) do
+        local now = UADD.Plain(fs:GetText())
+        if not want then
+            if now == r.uk then fs:SetText(r.en) end
+        elseif now == r.en and UADD.IsCyrFont((fs:GetFont())) then
+            fs:SetText(r.uk)
+        end
+    end
+end
+
 function T.Sync()
     local tip = rawget(_G, "GameTooltip")
-    if next(launch) == nil or type(tip) ~= "table" or not tip:IsShown() then return end
+    if type(tip) ~= "table" or not tip:IsShown() then return end
+    SyncNamed()
+    if next(launch) == nil then return end
     local om = rawget(_G, "OpenMap")
     local L = type(om) == "table" and rawget(om, "L")
     if type(L) ~= "table" then return end

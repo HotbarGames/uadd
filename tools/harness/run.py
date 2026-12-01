@@ -133,6 +133,7 @@ def run_all(cache=None):
     import flow_whatstraining
     import flow_openmap_hold
     import flow_openmap_pills
+    import flow_openmap_nodes
     import jobs
     # (facts key, flow module), in run order; each also gets the tooltip font check (tipfont.py)
     checks, facts, notes, missing = jobs.run_all((
@@ -147,7 +148,8 @@ def run_all(cache=None):
         ("ls", flow_ls), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
-        ("button", flow_button), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills), ("safe", flow_safe), ("chaos", chaos)), cache)
+        ("button", flow_button), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
+        ("omn", flow_openmap_nodes), ("safe", flow_safe), ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's
     checks += [flow.Check(name, False, why) for name, why in halves_guard(checks, skipped)]
     return checks, facts, notes

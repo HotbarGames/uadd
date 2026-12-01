@@ -40,7 +40,7 @@ SHOWS = {
     "UADD_Bagnon": {"Text"},                           # bag titles (Game.lua)
     "UADD_Pawn": {"Text"},                             # Game.lua
     "UADD_Auctionator": {"Item"},                      # item rows (Rows.lua)
-    "UADD_OpenMap": {"Zone"},                          # zone labels (Label.lua)
+    "UADD_OpenMap": {"Zone"},                          # zone labels (Label.lua), flight master names (Nodes.lua)
     "UADD_LayerSwap": {"Zone"},                        # the panel's zone line (Words.lua)
     "UADD_TomTom": {"Text", "Zone", "Npc", "Item"},    # n slots, core Words
     "UADD_WhatsTraining": {"Text", "Zone", "Npc", "Item", "Spell"},   # n slots with spells, spell rows

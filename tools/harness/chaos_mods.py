@@ -168,6 +168,7 @@ def _om():
     M.wait(0.6)
     c.lua.execute("WorldMapFrame:Show() OpenMapStandIn.Pointer(true)")   # the coordinates bar (Pills.lua) shown, ticking
     M.wait(0.3)
+    c.lua.execute("OpenMapStandIn.NodeTip(901, 903)")   # a flight master's tooltip (Nodes.lua): name and From line
     return c
 
 
