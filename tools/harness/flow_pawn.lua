@@ -201,11 +201,21 @@ function M.save() S().SaveScales() end
 function M.text(name) local f = _G[name]; return f and (f.GetFontString and f:GetFontString() or f):GetText() end
 function M.isCyrFont(name) local f = _G[name]; return cyrFont(f.GetFontString and f:GetFontString() or f) end
 function M.header(tab, scale)
-    PawnUICurrentTabNumber = tab
     PawnUICurrentScale = scale or PawnLocal.NoScale
-    PawnUI_ScalesTab_Refresh()
-    PawnUIUpdateHeader()
+    PawnUI_ScalesTab_Refresh()                  -- the scale-name label (it shows the scales tab, as Pawn's does)
+    PawnUISwitchToTab(S().PAGES[tab])
     return PawnUIHeader:GetText(), PawnUIFrame_ScaleNameLabel:GetText()
+end
+
+-- Lesson 67: on the values tab with a scale and stat picked: tab/scale/stat/page shown before, held, released.
+function M.tabKept()
+    S().Open()
+    PawnUICurrentScale = "Mine"; PawnUISwitchToTab(PawnUIValuesTabPage); PawnUICurrentStatIndex = 3
+    local function State() return table.concat({ tostring(PawnUICurrentTabNumber), tostring(PawnUICurrentScale),
+        tostring(PawnUICurrentStatIndex), tostring(PawnUIValuesTabPage:IsShown()) }, "/") end
+    local before = State(); M.key(true)
+    local held, hHeld = State(), PawnUIHeader:GetText(); M.key(false)
+    return before, held, State(), hHeld, PawnUIHeader:GetText()   -- and the header held and released
 end
 
 -- One of Pawn's whole texts (no slots) that we translate, a single word when there is one: English, ours.

@@ -7,6 +7,8 @@
 local H = HARNESS
 local M = H.pawn
 local ui = PawnUIFrame
+local page = PawnUIValuesTabPage       -- the stat list's page, shown: its refresh runs on the hold key (lesson 67)
+PawnUISwitchToTab(page)
 local N = #PawnStats
 PawnUIStatsListHeight = N
 PawnUICurrentStatIndex = 0
@@ -14,12 +16,12 @@ M.ignored = {}
 M.en = { Unusable = PawnLocal.Unusable, StatNameText = PawnLocal.StatNameText }   -- Pawn's, before UADD runs
 
 for i = 1, N do
-    local b = CreateFrame("Button", "PawnUIFrame_StatsList_Item" .. i, ui)
+    local b = CreateFrame("Button", "PawnUIFrame_StatsList_Item" .. i, page)
     local fs = b:CreateFontString()
     fs:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
     b:SetFontString(fs)
 end
-local label = ui:CreateFontString("PawnUIFrame_StatNameLabel")
+local label = page:CreateFontString("PawnUIFrame_StatNameLabel")
 label:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 
 function PawnUIFrame_StatsList_UpdateStatItem(i, index)
@@ -75,3 +77,5 @@ function M.refresh() PawnUI_ValuesTab_Refresh() end
 function M.close() ui:Hide() end
 function M.english(path) return M.en[path] end
 function M.ignore(key, yes) M.ignored[key] = yes or nil end
+function M.setName(i, name) PawnStats[i][1] = name end
+function M.gloss(id) return UADD.Glossary.Text(id) end

@@ -86,9 +86,7 @@ local function Globals(on)
         if on then
             local uk = ours[path]
             if uk and cur == saved[path] then gset[name] = { en = cur, uk = uk }; _G[name] = uk end
-        elseif gset[name] and cur == gset[name].uk then
-            _G[name] = gset[name].en
-        end
+        elseif gset[name] and cur == gset[name].uk then _G[name] = gset[name].en end
     end
     if not on then wipe(gset) end
 end
@@ -118,9 +116,7 @@ local function Stats(on)
         return
     end
     local m = {}
-    for _, path in ipairs(ns.Names and ns.Names.ST or {}) do
-        if ours[path] then m[saved[path]] = ours[path] end
-    end
+    for _, path in ipairs(ns.Names and ns.Names.ST or {}) do if ours[path] then m[saved[path]] = ours[path] end end
     local seen = {}
     for _, name in ipairs({ "PawnStats", "PawnStatsUnfiltered" }) do
         local rows = rawget(_G, name)
@@ -201,9 +197,7 @@ local function One(fs, on)
             if type(c) == "string" and c ~= "" and c ~= t and Specs(c) == Specs(t) then uk, back[c] = c, t end
         end
         if uk then fs:SetText(uk); frames = frames + 1 end
-    elseif back[t] then
-        fs:SetText(back[t])
-    end
+    elseif back[t] then fs:SetText(back[t]) end
 end
 W.One = One
 
@@ -234,6 +228,12 @@ function W.Scan(on)
     end
 end
 
+-- Pawn's redraws in order, each with the page that must show for it to run (lesson 67: words only, never the
+-- window's state; the scales tab's refresh switches to that tab, and a page shown again picks no stat).
+local REDRAW = { { "PawnUIFrame_ScaleSelector_Refresh" }, { "PawnUI_ScalesTab_Refresh", "PawnUIScalesTabPage" },
+    { "PawnUI_ValuesTab_Refresh", "PawnUIValuesTabPage" }, { "PawnUI_CompareTab_Refresh", "PawnUICompareTabPage" },
+    { "PawnUIUpdateHeader" } }
+
 -- The labels Pawn formats once, then what it shows now (its own refresh code reads PawnLocal again).
 function W.Refresh()
     for _, l in ipairs(LABELS) do
@@ -242,9 +242,9 @@ function W.Refresh()
     end
     local ui = rawget(_G, "PawnUIFrame")
     if not (ui and ui.IsShown and ui:IsShown()) then return end
-    for _, fn in ipairs({ "PawnUIFrame_ScaleSelector_Refresh", "PawnUI_ScalesTab_Refresh", "PawnUI_ValuesTab_Refresh",
-        "PawnUI_CompareTab_Refresh", "PawnUIUpdateHeader" }) do
-        U.SafeCall(rawget(_G, fn))
+    for _, t in ipairs(REDRAW) do
+        local page = t[2] and rawget(_G, t[2])
+        if not t[2] or (page and page.IsVisible and page:IsVisible()) then U.SafeCall(rawget(_G, t[1])) end
     end
     -- Its refresh may make new rows (the stats list) that showed our words before any hook saw them.
     if ns.Fonts and ns.Fonts.Scan then U.SafeCall(ns.Fonts.Scan) end
@@ -289,9 +289,7 @@ function W.Install()
     local hooks = { PawnUIUpdateHeader = OnHeader, PawnUIFrame_ScaleSelector_Refresh = OnLines,
         PawnUI_ScalesTab_Refresh = OnScales, PawnUI_EnsureLoaded = OnLoaded }
     for name, fn in pairs(hooks) do
-        if type(rawget(_G, name)) == "function" then
-            hooksecurefunc(name, function() U.SafeCall(fn) end)
-        end
+        if type(rawget(_G, name)) == "function" then hooksecurefunc(name, function() U.SafeCall(fn) end) end
     end
     local ui = rawget(_G, "PawnUIFrame")
     if ui and ui.HookScript then

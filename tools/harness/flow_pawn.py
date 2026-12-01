@@ -148,6 +148,10 @@ def game_a(check, facts, data, en, E):
     check("4 a scale named like one of Pawn's texts stays as typed in the scale-name label, also after off/on",
           lab == en["UI.ValuesTab"] and lab2 == en["UI.ValuesTab"], (lab, lab2))
     scale_label(check, M, en)
+    before, held, after, h_held, h_after = M.tabKept()
+    check("4 lesson 67: the hold key keeps the values tab, its scale and its stat (held and released); "
+          "only the words change", before == held == after and before.startswith("2/Mine/3/")
+          and txt(h_held) != txt(h_after), (before, held, after))
     M.header(1, None)
 
     # 5 Tooltips.

@@ -77,6 +77,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Lure | a fishing lure, Mastercraft ("приманка", never «принада») | `prof.lure` |
 | Map Icons | marks an addon draws on the map, RareScanner's too ("Значки") | `map.map_pins` |
 | Resistance | one resistance to a spell school, AutoPotion ("Опір") | `stat.resistance` |
+| Attack Power In Forms | attack power only in druid animal forms, Pawn ("Сила атаки у формах": ClassicUA's wording) | `stat.feral_attack_power`, not `stat.attack_power` |
 | Resistances | a filter heading for all of them, Dungeon Journal ("Опори") | `game.resistances` |
 | Tip | money a buyer adds for the crafter, Mastercraft ("чайові") | `prof.tip` |
 | Tip | a hint ("порада") | not this entry |

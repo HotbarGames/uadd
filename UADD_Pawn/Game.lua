@@ -4,6 +4,8 @@
 --     Forever has it, the row holds its Ukrainian. We write no name. A name it lacks stays English.
 --   * Lines Pawn builds around a name take our words only around a Ukrainian name: "1 <name> is worth:" (the
 --     template StatNameText, slot n) and "<name> (unusable)". With an English name both stay whole English.
+--   * A stat name the route has no word for: the glossary's stat word, keyed by Pawn's stat key (row[2], never
+--     the English). Stat names are interface terms like the glossary's other `stat.*` words, not proper names.
 --   * "Not now" from UALL Forever (combat, a window on screen): asked again a little later, never cached.
 --   * Off, and while the hold key is held: the English goes back, only where a row still holds our name.
 
@@ -15,6 +17,16 @@ ns.Game = G
 local CYR = "[\208-\210]"                -- the first byte of a Cyrillic letter in UTF-8
 local set = {}                           -- { row, en, uk } for each name we put in
 local wait, retrying = false, false
+-- Pawn's stat key (row[2]) -> the glossary id used when the route gives no word.
+local STAT_WORD = { HitRating = "stat.hit", FeralAp = "stat.feral_attack_power" }
+G.STAT_WORD = STAT_WORD
+
+local function Fallback(row)
+    local id = type(row[2]) == "string" and STAT_WORD[row[2]]
+    local GL = id and U.Glossary
+    local uk = GL and GL.Text and GL.Text(id)
+    if type(uk) == "string" and uk:find(CYR) then return uk end
+end
 
 local function Rows()
     local out, seen = {}, {}
@@ -47,6 +59,7 @@ function G.Names(on)
         local en = row[1]
         if not done[row] and type(en) == "string" and en ~= "" and not en:find(CYR) then
             local uk, later = L.Text(en)
+            if not later and not (type(uk) == "string" and uk:find(CYR)) then uk = Fallback(row) end
             if later then
                 wait = true
             elseif type(uk) == "string" and uk:find(CYR) then

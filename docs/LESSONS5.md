@@ -263,3 +263,13 @@ the next frame, never in combat (UADD_OneForAll/Screen.lua `OpenPages`); a windo
 walker's depth to reach them (OneForAll: 30). Check: `python3 tools/harness/flow_ofa.py --prove`, step 16
 (`tools/harness/flow_ofa_reopen.lua`): a page 35 levels down and one built open 22 levels down, off then on with
 the page open, and off/on in combat; mutants `depth` and `onwalk`.
+
+## 67. The hold key moved Pawn's window to another tab
+
+**What went wrong.** 2026-12-01: the hold key on Pawn's values tab jumped to the scales tab, losing the stat.
+Our redraw (Swap.lua `W.Refresh`) ran every tab's refresh; the scales one calls `PawnUISwitchToTab`.
+
+**Rule.** A words-only redraw never changes tab, pick or scroll. Read in the pin what each refresh calls; run a
+tab's refresh only while its page `IsVisible()`. A stand-in's refresh changes state as the real one does.
+
+**Check.** `flow_pawn.py` "4 lesson 67"; mutant: the scales refresh always run.

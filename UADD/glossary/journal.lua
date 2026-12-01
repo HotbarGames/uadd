@@ -42,6 +42,7 @@ E{ id = "stat.stamina", en = "Stamina", uk = "Витривалість", note = 
 E{ id = "stat.intellect", en = "Intellect", uk = "Інтелект", note = "Item stat." }
 E{ id = "stat.spirit", en = "Spirit", uk = "Дух", note = "Item stat." }
 E{ id = "stat.attack_power", en = "Attack Power", uk = "Сила атаки", note = "Item stat." }
+E{ id = "stat.feral_attack_power", en = "Attack Power In Forms", uk = "Сила атаки у формах", note = "Item stat: attack power only in druid animal forms (ClassicUA's wording)." }
 E{ id = "stat.spell_damage", en = "Spell Damage", uk = "Шкода від заклять", note = "Item stat: more damage from spells." }
 E{ id = "stat.healing", en = "Healing", uk = "Зцілення", note = "Item stat: stronger heals." }
 E{ id = "stat.crit", en = "Critical Strike", uk = "Критичний удар", note = "Item stat: chance of a critical hit." }

@@ -4,6 +4,8 @@
 --   * PawnUIFrame (hidden until opened): labels made from UI globals, as XML text= does; a nested page;
 --     a hidden page shown later (a tab switch); tabs; a header; an EditBox; a scale selector built on
 --     first open (provider header lines, scale lines with ScaleName).
+--   * Three tab pages (S.PAGES): Scales, Values, Compare, switched by PawnUISwitchToTab. As in Pawn, the
+--     Scales tab's refresh ends by switching to that tab, and the Values page's OnShow picks no stat (lesson 67).
 --   * Labels set once on first open (PawnUI_EnsureLoaded): the show-scale label (player's name), the
 --     credits line (a made-up line of code, keyed by its hash), and the About version label on show.
 --   * Saved scales whose Header is Pawn's provider text, saved again at each login (S.SaveScales).
@@ -71,6 +73,12 @@ local box = CreateFrame("EditBox", "PawnUIFrame_ScaleNameBox", ui)
 box:SetAutoFocus(false)
 box:SetText(S.MINE)
 local selector = CreateFrame("Frame", "PawnUIScaleSelector", ui)
+S.PAGES = {}
+for i, name in ipairs({ "PawnUIScalesTabPage", "PawnUIValuesTabPage", "PawnUICompareTabPage" }) do
+    S.PAGES[i] = CreateFrame("Frame", name, ui)
+    if i > 1 then S.PAGES[i]:Hide() end
+end
+PawnUICurrentStatIndex = 0
 for i = 1, 7 do
     local tab = Btn(ui, "PawnUIFrameTab" .. i)
     tab:SetText(PawnUITabLabels[i])
@@ -107,10 +115,31 @@ function PawnUIFrame_ScaleSelector_Refresh()
     PawnUITotalScaleLines = n
 end
 
-function PawnUI_ScalesTab_Refresh()
+local function Label()
     local s = PawnCommon.Scales[PawnUICurrentScale]
     PawnUIFrame_ScaleNameLabel:SetText(s and s.LocalizedName or PawnLocal.NoScale)
 end
+
+-- Tabs as Pawn's: the scales tab's refresh ends by switching to that tab; the values tab's keeps the picked
+-- stat, but its page picks none each time it shows (so a tab switched away and back loses the stat).
+function PawnUISwitchToTab(page)
+    for i, p in ipairs(S.PAGES) do
+        if p == page then PawnUICurrentTabNumber = i; p:Show() else p:Hide() end
+    end
+    PawnUIUpdateHeader()
+end
+
+function PawnUI_ScalesTab_Refresh()
+    Label()
+    PawnUISwitchToTab(PawnUIScalesTabPage)
+end
+
+function PawnUI_ValuesTab_Refresh() S.valuesRefreshed = (S.valuesRefreshed or 0) + 1 end
+function PawnUI_CompareTab_Refresh() end
+PawnUIValuesTabPage:SetScript("OnShow", function()
+    PawnUI_ValuesTab_Refresh()
+    PawnUICurrentStatIndex = 0
+end)
 
 function PawnUI_EnsureLoaded()
     if PawnUIOpenedYet then return end
@@ -124,7 +153,7 @@ ui:SetScript("OnShow", function()
     PawnUI_EnsureLoaded()
     PawnUIFrame_AboutVersionLabel:SetText(format(PawnUIFrame_AboutVersionLabel_Text,
         C_AddOns.GetAddOnMetadata("Pawn", "Version")))
-    PawnUI_ScalesTab_Refresh()
+    Label()
     PawnUIUpdateHeader()
 end)
 
