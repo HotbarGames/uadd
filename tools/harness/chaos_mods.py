@@ -166,6 +166,8 @@ def _om():
     M = c.H.om
     M.open(lua_str("Second Quest"), lua_str("Second Quest"))
     M.wait(0.6)
+    c.lua.execute("WorldMapFrame:Show() OpenMapStandIn.Pointer(true)")   # the coordinates bar (Pills.lua) shown, ticking
+    M.wait(0.3)
     return c
 
 

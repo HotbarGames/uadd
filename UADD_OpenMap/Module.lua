@@ -10,6 +10,7 @@
 --   * Dungeon and boss names come from the names the other modules already saved.
 --   * Popup.lua does the same for OpenMap's questions in the game's StaticPopup dialogs.
 --   * Label.lua: the World Map's hover label, where OpenMap adds a zone's levels and fishing skill.
+--   * Pills.lua: the coordinates bar at the map's bottom (the player's label, the zone under the cursor).
 -- While the hold key is held (UADD/Original.lua) the words are English again; the fonts stay, so
 -- Questie's titles still read. "/uadd openmap off" puts everything back as OpenMap had it.
 
@@ -41,6 +42,7 @@ local function Sync()
     U.SafeCall(ns.Popup.Sync)
     U.SafeCall(ns.Label.Sync)
     U.SafeCall(ns.Tooltip.Sync)   -- the launcher's tooltip, if shown (Tooltip.lua)
+    U.SafeCall(ns.Pills.Sync)     -- the coordinates bar's two labels (Pills.lua)
 end
 
 local frame = CreateFrame("Frame")
@@ -55,6 +57,7 @@ frame:SetScript("OnEvent", function(self, event, name)
         C_Timer.After(0, function() U.SafeCall(Screen.Install) end)
         U.SafeCall(ns.Tooltip.Install)
         U.SafeCall(ns.Label.Install)
+        U.SafeCall(ns.Pills.Install)   -- at login
     end
 end)
 

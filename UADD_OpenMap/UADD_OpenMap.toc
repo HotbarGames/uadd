@@ -19,4 +19,5 @@ Born.lua
 Tooltip.lua
 Popup.lua
 Label.lua
+Pills.lua
 Module.lua
