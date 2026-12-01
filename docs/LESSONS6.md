@@ -295,3 +295,6 @@ Fix: UADD_OneForAll/Glued.lua, one reader per shape. Check: flow_ofa.py --prove 
 the saved profile list, so the "Default" button counted as the player's text and stayed English. The addon
 shows that profile through its own word (L["Default"]): not typed by the player. Screen.lua ProfileName
 skips it. Check: step 22, mutant `default`.
+
+**Lesson 32 again, a tooltip filled for a frame not its own (OpenMap launcher, 2026-12-01).** Its minimap button, compartment and broker fill GameTooltip with our «Клік: …» lines; the owner is no window of ours, so the font hook skipped it: і, ї as boxes.
+Rule: know such a tooltip by its source (line 1: the launcher title), our font object per line (18), redraw on hold, release, off. Tooltip.lua Launcher, T.Sync. Check: flow_openmap_hold.py "launcher", mutants `launcher`, `launchsync`.

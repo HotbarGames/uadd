@@ -7,3 +7,4 @@ OpenMap.lua
 Built.lua
 Label.lua
 Gold.lua
+Launcher.lua

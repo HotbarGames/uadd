@@ -23,6 +23,12 @@ is released.** Any module, any window, also when it shows only for a moment (the
   Fixed (lesson 39 again: OpenMap's GoldKeys cut «К»/«м» in half; UADD_OpenMap/Tooltip.lua guards it, all 28
   «Клік:»-style map tooltip lines); check `flow_openmap_hold.py` "gold keys on" (mutant `goldkeys`) and
   `tools.test_openmap_strings` test_gold_keys. Waits for the owner to look in the game.
+- OPEN 2026-12-01, OpenMap (found by an audit, not seen in the game yet): hover OpenMap's minimap button (off by
+  default) or its addon compartment entry. The launcher tooltip's «Клік: …» lines are ours, but that tooltip is
+  not one of the module's frames, so it never gets UADD's font: і and ї may draw as boxes.
+  Fixed (lesson 32 again: UADD_OpenMap/Tooltip.lua knows the launcher tooltip by its title line, gives its lines
+  UADD's font object and redraws them on hold, release and off); check `flow_openmap_hold.py` "launcher ..."
+  (mutants `launcher`, `launchsync`). Waits for the owner to look in the game.
 
 Closed: the six cases of 2026-11-29 (Dungeon Journal PvP and reputation levels dots, its language menu names,
 its German while the original-text key is held, OpenMap middle dot, ForeverXP Bar bullet, OneForAll middle

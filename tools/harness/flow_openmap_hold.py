@@ -65,6 +65,18 @@ function X.gold(key)
     return t, cyr, boxes, raw, OpenMapPinGoldKeys(raw)
 end
 X.Key = Key
+-- OpenMap's launcher tooltip (openmap/Launcher.lua, as the pin's Map/Launcher.lua): each line shown, "text~font"
+-- ("cyr": a font with Cyrillic, "game": not), joined with "\n", and the boxes seen.
+local function Lines()
+    local r = {}
+    for i = 1, GameTooltip:NumLines() do
+        local fs = _G["GameTooltipTextLeft" .. i]
+        r[#r + 1] = tostring(fs:GetText()) .. "~" .. (Cyr(fs) and "cyr" or "game")
+    end
+    return table.concat(r, "\n"), table.concat(H.cyrBoxes(3), " | ")
+end
+function X.launch(how) OpenMapStandIn.LauncherTip(how) return Lines() end
+X.lines = Lines
 """
 
 # The pinned OpenMap's GoldKeys, as its Map/Panel.lua has it (lesson 60: from the pin's code, not memory).
@@ -150,6 +162,45 @@ def gold_steps(c, X, src, keys, check):
         check(f"gold keys {state}: exactly OpenMap's own line of its English", not bad, bad[:3])
 
 
+def _cyr(s):
+    return any("Ѐ" <= ch <= "ӿ" for ch in s)
+
+
+def launcher_steps(c, X, check):
+    """OpenMap's launcher tooltip, each way in (its minimap button, the addon compartment, a broker display): on,
+    every key line Ukrainian in a font with Cyrillic, no boxes (its owner is no map window: docs/OPEN-BOXES.md);
+    held while shown, exactly what OpenMap draws held, released, the same as on; off while shown, exactly what
+    OpenMap draws off, every line in the game's font."""
+    def look(get):
+        lines, boxes = get()
+        return [tuple(x.rsplit("~", 1)) for x in txt(lines).split("\n")], txt(boxes)
+
+    def texts(rows):
+        return [t for t, _ in rows]
+    for how in ("button", "compartment", "broker"):
+        on, boxes = look(lambda: X.launch(how))
+        keys = on[1:]
+        check(f"launcher {how} on: key lines Ukrainian in a Cyrillic font, no boxes",
+              len(keys) >= 2 and all(_cyr(t) and f == "cyr" for t, f in keys) and not boxes, [on, boxes])
+        X.Key(True)
+        held, _ = look(X.lines)
+        fresh, _ = look(lambda: X.launch(how))
+        check(f"launcher {how} held: exactly OpenMap's English", texts(held) == texts(fresh)
+              and not any(_cyr(t) for t in texts(held)), [held, fresh])
+        X.Key(False)
+        rel, boxes = look(X.lines)
+        check(f"launcher {how} released: Ukrainian in our font again", rel == on and not boxes, [rel, on, boxes])
+        c.H.om.uadd(lua_str("openmap off"))
+        c.H.pump(40)
+        off, boxes = look(X.lines)
+        fresh, _ = look(lambda: X.launch(how))
+        check(f"launcher {how} off: exactly OpenMap's English in the game's font",
+              off == fresh and all(f == "game" and not _cyr(t) for t, f in off) and not boxes, [off, fresh, boxes])
+        c.H.om.uadd(lua_str("openmap on"))
+        c.H.pump(40)
+        c.lua.execute("GameTooltip:Hide()")
+
+
 def run_checks():
     checks = []
 
@@ -180,6 +231,7 @@ def run_checks():
     check("Tooltip.Stop while held, tooltip shown: its line keeps ours; hidden after release: its own font, none listed",
           on and held and not after and n == 0, [on, held, after, n])
     gold_steps(c, X, gold_src, gold_keys, check)
+    launcher_steps(c, X, check)
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -200,6 +252,11 @@ MUTANTS = {
                 "        lines[fs] = nil", "openmap hold: Tooltip.Stop while held"),
     # No guard over OpenMap's GoldKeys: «Клік: ...» is cut inside «К» (two boxes).
     "goldkeys": ("Tooltip.lua", '    rawset(om, "GoldKeys", guardFn)\n', "", "openmap hold: gold keys on"),
+    # The launcher's tooltip not known (only OpenMap's map windows as owners): its «Клік:» lines in the game's font.
+    "launcher": ("Tooltip.lua", "    if not (launcher or Ours(owner)) then return end",
+                 "    if not Ours(owner) then return end", "openmap hold: launcher button on"),
+    # No redraw of a shown launcher tooltip on the hold key and off: its Ukrainian stays while held.
+    "launchsync": ("Module.lua", "    U.SafeCall(ns.Tooltip.Sync)", "", "openmap hold: launcher button held"),
 }
 
 

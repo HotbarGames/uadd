@@ -40,6 +40,7 @@ local function Sync()
     U.SafeCall(Words.Sync)
     U.SafeCall(ns.Popup.Sync)
     U.SafeCall(ns.Label.Sync)
+    U.SafeCall(ns.Tooltip.Sync)   -- the launcher's tooltip, if shown (Tooltip.lua)
 end
 
 local frame = CreateFrame("Frame")

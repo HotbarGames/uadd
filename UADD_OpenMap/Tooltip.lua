@@ -1,7 +1,8 @@
 -- Tooltips over OpenMap's windows: about 75 of their lines come from L (Locale.lua), so they show
 -- our words. GameTooltip draws them with the client's standard fonts, which have no "і", "ї",
 -- "є", "ґ" on an English client, and UALLF changes only the quest fonts, not the tooltip's.
--- So while GameTooltip is owned by one of OpenMap's frames (or the World Map), each of its lines
+-- So while GameTooltip is owned by one of OpenMap's frames (or the World Map), or is OpenMap's launcher
+-- tooltip (its minimap button, the addon compartment, a broker display: Launcher() below), each of its lines
 -- that shows Cyrillic gets UADD's font object on that one FontString (Fonts.Shared: a game tooltip
 -- line never gets a font file by hand, lesson 18), and the saved object goes back exactly when the
 -- tooltip is cleared or hidden. When the object does not take, the line stays English (never boxes;
@@ -40,15 +41,49 @@ local function Note(owner)
     return type(n) == "string" and n ~= "" and n or nil
 end
 
+-- OpenMap's launcher (Map/Launcher.lua): its minimap button (off by default), the addon compartment's entry and a
+-- LibDataBroker display fill GameTooltip with one Tip(owner): a title "|cff<ACCENT>Open|rMap", then 2-3 key lines
+-- from L («Клік: …»). The owner is no window of ours (the minimap's edge, the compartment's menu, a display's
+-- button), so Ours() never took it and our lines drew in the game's tooltip font (і, ї boxes). Known by its source:
+-- line 1 is exactly that title, which only Launcher.lua draws (one compare, the cheapest test, lesson 12).
+local title = nil
+local launch = {}   -- the launcher tooltip's key lines now -> their English key (hold key, release, off)
+local GOLD = "|cffffd100"
+
+local function Launcher(name)
+    if title == nil then
+        local om = rawget(_G, "OpenMap")
+        local acc = type(om) == "table" and rawget(om, "ACCENT")
+        title = type(acc) == "string" and "|cff" .. acc .. "Open|rMap" or false
+    end
+    local fs = title and rawget(_G, name .. "TextLeft1")
+    return type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText()) == title or false
+end
+
+-- A launcher line's English key: its text without GoldKeys' gold, as L's key or our word for it.
+local function KeyOf(t)
+    if t:sub(1, #GOLD) == GOLD then
+        local e = t:find("|r", #GOLD + 1, true)
+        if e then t = t:sub(#GOLD + 1, e - 1) .. t:sub(e + 2) end
+    end
+    local Lc = ns.Locale
+    if Lc.entries[t] then return t end
+    local en = Lc.English(t)
+    return en and Lc.entries[en] and en or nil
+end
+
 local function OnShow(tip)
     if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
     local owner = tip.GetOwner and tip:GetOwner()
-    if not Ours(owner) then return end
-    local note, name = Note(owner), tip:GetName()
+    local name = tip:GetName()
+    local launcher = type(name) == "string" and Launcher(name)
+    if not (launcher or Ours(owner)) then return end
+    local note = not launcher and Note(owner)
     for i = 1, (tip.NumLines and tip:NumLines()) or 0 do
         for _, side in ipairs({ "Left", "Right" }) do
             local fs = rawget(_G, name .. "Text" .. side .. i)
             local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
+            if launcher and i > 1 and type(t) == "string" then launch[fs] = KeyOf(t) end
             local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
             if type(t) == "string" and t:find(CYR) then
                 local uk = not mine and (ns.Words.Line(t)   -- "Level 25  (від 20)": English around L
@@ -71,6 +106,7 @@ end
 -- hidden tooltip's line is the game's again, so it goes back also while the key is held
 -- (UADD.FontsKept); a line that still has ours stays listed, so a later clear or off finds it.
 function T.Stop()
+    for fs in pairs(launch) do launch[fs] = nil end
     local list = {}
     for fs in pairs(lines) do list[#list + 1] = fs end
     for _, fs in ipairs(list) do
@@ -78,6 +114,27 @@ function T.Stop()
         local ok, p = pcall(fs.GetFont, fs)
         if not (ok and UADD.IsCyrFont(p)) then lines[fs] = nil end
     end
+end
+
+-- The hold key, its release, off and on while the launcher's tooltip shows: each key line as Launcher.lua would
+-- draw it now (L's word, after Locale.Sync, through GoldKeys): English exactly while held or off; Ukrainian again
+-- in our font on release, else its English whole (OnShow). Called by Module.lua's Sync.
+function T.Sync()
+    local tip = rawget(_G, "GameTooltip")
+    if next(launch) == nil or type(tip) ~= "table" or not tip:IsShown() then return end
+    local om = rawget(_G, "OpenMap")
+    local L = type(om) == "table" and rawget(om, "L")
+    if type(L) ~= "table" then return end
+    for fs, en in pairs(launch) do
+        local t = L[en]
+        local gold = rawget(om, "GoldKeys")
+        if type(gold) == "function" then
+            local ok, g = pcall(gold, t)
+            if ok and type(g) == "string" then t = g end
+        end
+        if type(t) == "string" then fs:SetText(t) end
+    end
+    if ns.WordsWanted() then OnShow(tip) end
 end
 
 -- OpenMap's GoldKeys (Map/Panel.lua) colours a tooltip line's keys gold: the text before its colon. It finds
