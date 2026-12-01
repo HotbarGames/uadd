@@ -37,3 +37,18 @@ client. Only what the real client can show is here; the harness covers the rest.
 
 161. With ClassicUA alone (no UALL Forever), open one popup each of Auctionator (the sell question) and one
      more module: the buttons are Ukrainian; Shift shows English; a popup of another addon is not changed.
+
+### Leatrix Plus
+
+162. Log in. `/uadd` lists "Leatrix Plus". Type `/ltp`: each page in its left list is Ukrainian, with letters,
+     not boxes; checkbox labels and buttons fit. Its search box stays English (its search knows only English).
+163. Click the cog next to two or three options (sell junk, minimap, tooltip): each small window is Ukrainian and
+     fits. Point at a checkbox: its tooltip is Ukrainian; a "*" option's reload note too. A greyed option shows
+     its reason in Ukrainian, in an order that reads right.
+164. Click a button that writes to the chat or shows a message at the screen's middle (copy a link): Ukrainian.
+     With the durability option on, die once: the chat says «У вас N% міцності.», whole.
+165. Hold Shift: English; let go: Ukrainian. `/uadd lp off`: English; `/uadd lp on`: Ukrainian.
+
+Only in the real client: the font of each window and the message at the screen's middle; box widths (measured
+only as a guess); whether its language setting is read in time (a language other than Automatic or English keeps
+the module off).

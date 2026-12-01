@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Leatrix Plus: new module; its options panel, settings windows, tooltips and chat lines are in Ukrainian while its own language is Automatic or English. Names of zones, items, spells and players stay as the game gives them.
+  Leatrix Plus: новий модуль; його панель опцій, вікна налаштувань, підказки і рядки в чаті українською, поки його власна мова «Automatic» або англійська. Назви зон, предметів, заклинань і гравців лишаються такими, як їх дає гра.
+
 **Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**
 
 Свіжі версії:

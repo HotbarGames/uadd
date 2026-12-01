@@ -144,4 +144,16 @@ E{ id = "ui.auto_leave", en = "Auto leave", uk = "Автовихід", note = "O
 E{ id = "ui.addon_module", en = "Module", uk = "Модуль", note = "A part of an addon the player can turn on or off (Mastercraft's Modules tab). lead's choice 2026-11-27." }
 E{ id = "ui.dark_mode", en = "Dark Mode", uk = "Темний режим", note = "Option: dark look of a window. Dungeon Journal, 2026-12-01." }
 E{ id = "ui.records", en = "Records", uk = "Рекорди", note = "Road to Sixty: the Stats screen heading of personal bests. Not a list of log entries, 2026-12-01." }
+-- Leatrix Plus, 2026-12-01 (UALL Forever's word where it has one)
+E{ id = "ui.info_card", en = { "Info card", "Info Cards" }, uk = "Картка інформації", note = "A small card with details about a pointed-at player, item or spell (many: картки інформації). Leatrix Plus, 2026-12-01." }
+E{ id = "ui.flare", en = { "Flare", "Flares" }, uk = "Мітка", note = "A marker a player puts on the ground for a group. Not ui.markers (marks on list rows) nor map.pinpoint (a waypoint). Lead's word, Leatrix Plus, 2026-12-01." }
+E{ id = "ui.border", en = { "Border", "Borders" }, uk = "Рамка", note = "The edge line of a frame or of the screen (many: рамки). UALL Forever's word. The frame itself (a unit frame) is also «рамка» there: say «контур рамки» for the border of a unit frame. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.anchor", en = "Anchor", uk = "Прив'язка", note = "Where a tooltip or window is fastened (to the cursor or a corner). Not a key binding. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.offset", en = "Offset", uk = "Зсув", note = "A shift of a position in pixels (Зсув по X). Leatrix Plus, 2026-12-01." }
+E{ id = "ui.movie", en = { "Movie", "Movies" }, uk = "Відеоролик", note = "A game video (a cutscene). UALL Forever says «Ролик»; ours is the long form (many: відеоролики). Leatrix Plus, 2026-12-01." }
+E{ id = "ui.chat_frame", en = "Chat Frame", uk = "Вікно чату", note = "The window the chat shows in. UALL Forever's word. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.dressing_room", en = "Dressing Room", uk = "Гардеробна", note = "The window that shows a character wearing items. UALL Forever's word (the other word is banned: tools/test_banned_words.py). Leatrix Plus, 2026-12-01." }
+E{ id = "ui.sound_finder", en = { "Sound finder", "Sound Finder" }, uk = "Пошук звуків", note = "A tool that finds the file number of a playing sound. Ours. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.exceptions", en = "Exceptions", uk = "Винятки", note = "A tab or list of things that break the general rule. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.keyboard_key", en = "Key", uk = "Клавіша", note = "A key of the keyboard or the key an action is set to. Not item.key (a door key). Leatrix Plus, 2026-12-01." }
 E{ id = "ui.change", en = "change", uk = "зміна", note = "A change, or the amount a value changed (зміна наявного золота). Road to Sixty, OneForAll, 2026-12-01." }

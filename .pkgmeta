@@ -38,6 +38,7 @@ move-folders:
   UADD/UADD_RoadToSixty: UADD_RoadToSixty
   UADD/UADD_OneForAll: UADD_OneForAll
   UADD/UADD_GearQuestForever: UADD_GearQuestForever
+  UADD/UADD_LeatrixPlus: UADD_LeatrixPlus
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

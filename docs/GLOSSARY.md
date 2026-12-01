@@ -118,6 +118,11 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Pet | a hunter's or warlock's pet, OneForAll ("Вихованець": ClassicUA's word; «улюбленець» banned there) | `game.pet` |
 | Ability | a pet's ability, OneForAll ("Вміння") | `game.pet_ability` |
 | Skill | a profession's skill points, OneForAll ("Навичка") | `game.skill_points`, not `game.pet_ability` |
+| Flare | a marker put on the ground for a group, Leatrix Plus ("Мітка"), not list-row Markers nor a waypoint | `ui.flare` |
+| Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); the border of a unit frame is «контур рамки» | `ui.border` |
+| Appearance | how one piece of gear looks ("Вигляд"), not a settings group | `gear.appearance`, `ui.appearance` |
+| Release Spirit | the button after death ("Покинути тіло": UALL Forever's word; «звільнити дух» is not used) | `game.release_spirit` |
+| Key | a keyboard key ("Клавіша"), not an item key ("Ключ") | `ui.keyboard_key`, `item.key` |
 | Rank | a spell's rank ("Ранг") | `game.spell_rank`, not a profession rank (`prof.rank_*`) |
 | Lock | keep a window from moving, OneForAll ("Закріпити") | `ui.lock_frame`, not `ui.locked` ("Замкнено") |
 | Battleground | one PvP battleground ("Поле бою"); the category is "Поля бою" | `game.battleground`, `game.battlegrounds` |

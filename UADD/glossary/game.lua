@@ -131,4 +131,13 @@ E{ id = "npc.quartermaster", en = "Quartermaster", uk = "Інтендант", no
 
 -- Words first picked for one addon (Mastercraft, What's Training?, Speedy AutoLoot, OneForAll, Road to Sixty): addons.lua
 E{ id = "game.battleground", en = "Battleground", uk = "Поле бою", note = "One PvP battleground (plural: game.battlegrounds, «Поля бою»). OpenMap, Dungeon Journal, Road to Sixty, 2026-12-01." }
+-- Leatrix Plus, 2026-12-01
+E{ id = "game.release_spirit", en = { "Release Spirit", "release spirit" }, uk = "Покинути тіло", note = "The button after death (verb: покинути тіло, покиньте тіло). UALL Forever's word (UALLF/UI.lua); never «звільнити дух». Leatrix Plus, 2026-12-01." }
+E{ id = "game.gossip", en = "Gossip Options", uk = "Розмова", note = "An NPC's talk window and its options (варіант розмови, вікно розмови). UALL Forever's «Варіанти розмови»; not «діалог». Leatrix Plus, 2026-12-01." }
+E{ id = "game.dungeon_finder", en = "Dungeon Finder", uk = "Пошук підземелля", note = "The game's tool that queues for a dungeon. UALL Forever's word. Leatrix Plus, 2026-12-01." }
+E{ id = "game.toy", en = { "Toy", "Toys" }, uk = "Іграшка", note = "A collectible toy item (many: іграшки). UALL Forever's «Скриня іграшок». Leatrix Plus, 2026-12-01." }
+E{ id = "game.collected", en = { "Collected", "Not collected" }, uk = "Зібрано", note = "State of a collectible you own (Не зібрано: you do not). A status word, no gender. Leatrix Plus, 2026-12-01." }
+E{ id = "game.guild_ranks", en = { "Guild Rank", "Guild Ranks", "guild ranks" }, uk = "Ранги гільдії", note = "A member's rank in a guild. UALL Forever's «Ранги гільдії». Not prof.rank_* nor pvp.rank. Leatrix Plus, 2026-12-01." }
+E{ id = "pvp.honorable_kills", en = { "Honorable Kills", "honorable kills" }, uk = "Почесні вбивства", note = "PvP kills that give honor. UALL Forever's word. Leatrix Plus, 2026-12-01." }
+E{ id = "game.connected_realms", en = { "Connected realms", "realms connected" }, uk = "Пов'язані реалми", note = "Realms joined into one world; realm itself is game.realm («реалм»). Ours. Leatrix Plus, 2026-12-01." }
 E{ id = "game.sleeping_bag", en = { "Sleeping Bag", "sleeping bag" }, uk = "спальний мішок", note = "The game's sleeping bag (у спальному мішку). LayerSwap, Dungeon Journal, 2026-12-01." }

@@ -195,6 +195,21 @@ def _ofa():
     return c
 
 
+def _lp():
+    """Leatrix Plus: the stand-in (tools/harness/lp/) with made-up Ukrainian in ns.LP: its panels (a late one and a hidden
+    page shown), a glued tip hovered then hidden, a print of its own and one with a game name, so the module has
+    changed texts. The tooltip is hidden as the game does, because U.TipLines leaves a shown tooltip as it is."""
+    import flow_lp as F
+    if not F.module_there():
+        return None
+    c, M, _ = F.game()
+    M.inject()
+    c.lua.execute("local S = Leatrix_PlusStandIn S.Late() S.Panel() S.ShowPage() S.Hover(S.cb) GameTooltip:ClearLines() "
+                  "GameTooltip:Hide() S.Print(S.T.say) S.PrintQuest('Zorp', 1)")
+    M.wait(0.5)
+    return c
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -228,6 +243,7 @@ RECIPES = [
     ("UADD_BugSack", "BugSack", _bs),
     ("UADD_RoadToSixty", "RoadToSixty", _rts),
     ("UADD_OneForAll", "OneForAll", _ofa),
+    ("UADD_LeatrixPlus", "Leatrix_Plus", _lp),
     ("UADD_GearQuestForever", "GearQuestForever", _gq),
 ]
 

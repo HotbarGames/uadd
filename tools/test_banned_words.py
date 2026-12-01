@@ -48,6 +48,8 @@ BANNED = {
     r"\bзвеличен(?:ий|а)\b": ("Возвеличений / Возвеличена (rep.exalted)", "UALL Forever's Exalted; ClassicUA's word wins"),
     r"\bнеприязн(?:ий|а)\b": ("Недружній / Недружня (rep.unfriendly)", "UALL Forever's Unfriendly; ClassicUA's word wins"),
     r"\bзненавиджен(?:ий|а)\b": ("Ненависний / Ненависна (rep.hated)", "UALL Forever's Hated; ClassicUA's word wins"),
+    # UALL Forever's word, picked for Leatrix Plus (2026-12-01, glossary ui.dressing_room).
+    r"примірочн": ("гардеробна (ui.dressing_room)", "UALL Forever's Dressing Room"),
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {
@@ -82,6 +84,10 @@ BANNED_IN = {
         r"бафф": ("баф (glossary game.buff)", "lead's choice 2026-11-23, OneForAll"),
         r"\bBiS\b": ("БіС (glossary gear.bis)", "the owner's word for BiS, 2026-11-23"),
         r"\bPvP\b": ("ПвП (glossary game.pvp)", "the owner's word for PvP, 2026-11-23"),
+    },
+    "UADD_LeatrixPlus": {
+        r"звільн\w* (?:свій )?дух": ("покинути тіло (glossary game.release_spirit)",
+                                     "UALL Forever's Release Spirit, lead's choice 2026-12-01; elsewhere a quest may free a spirit"),
     },
 }
 RULES = [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in BANNED.items()]

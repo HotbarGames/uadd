@@ -1,0 +1,87 @@
+-- Steps 13-15 of flow_lp.py. 13: the durability line Leatrix Plus prints after a death. Its two words are real keys of
+-- ours (flow_lp.py reads their English from the installed addon at run time and gives it to M.dur(a, b); none is
+-- written here). 14: a panel made later copies our Ukrainian reload note into a new label (boxes). 15: a minimap list
+-- row with a typed name. Loaded after flow_lp.lua; the stand-in is a Leatrix Plus file for the module.
+local H = HARNESS
+local M, R = H.lp, H.lp.R
+
+local function CyrFont(fs) local p = fs and fs:GetFont() return p and UADD.IsCyrFont(p) and true or false end
+local function Uadd(cmd) SlashCmdList.UADD("lp " .. cmd) M.wait(0.3) end
+local function Res(out, name, ok, d) out[#out + 1] = { name, ok, d ~= nil and tostring(d) or "" } end
+local function Boxes() local b = H.cyrBoxes(3) return #b == 0, table.concat(b, "; ") end
+
+-- 14 the copy (lesson 45): made from our Ukrainian in a font with no Cyrillic; shown: Ukrainian in a Cyrillic font,
+-- no boxes; held: English, no boxes; off: English in its own font; on: ours again
+R[14] = function()
+    local out = {}
+    M.inject()
+    local S, UK = Leatrix_PlusStandIn, M.UK
+    local en = S.T.reload
+    Res(out, "the main reload note is ours", S.reload:GetText() == UK.reload and CyrFont(S.reload), S.reload:GetText())
+    local f, fs = S.CopyPanel()
+    Res(out, "the copy is made as our Ukrainian in a font with no Cyrillic", fs:GetText() == UK.reload and not CyrFont(fs),
+        fs:GetText())
+    f:Show()
+    M.wait(0.5)
+    Res(out, "shown: the copy is Ukrainian in a Cyrillic font", fs:GetText() == UK.reload and CyrFont(fs),
+        tostring(fs:GetText()) .. " / " .. tostring(fs:GetFont()))
+    Res(out, "shown: no boxes", Boxes())
+    M.key(true)
+    Res(out, "held: the copy is English", fs:GetText() == en, fs:GetText())
+    Res(out, "held: no boxes", Boxes())
+    M.key(false)
+    Res(out, "released: ours again", fs:GetText() == UK.reload and CyrFont(fs), fs:GetText())
+    Uadd("off")
+    Res(out, "off: the copy is English in its own font", fs:GetText() == en and not CyrFont(fs),
+        tostring(fs:GetText()) .. " / " .. tostring(fs:GetFont()))
+    Res(out, "off: no boxes", Boxes())
+    Uadd("on")
+    M.wait(0.5)
+    Res(out, "on: ours again, in a Cyrillic font", fs:GetText() == UK.reload and CyrFont(fs), fs:GetText())
+    return out
+end
+
+-- 15 lesson 13: a "not loaded" row of its minimap list shows the name the player typed; one equal to a text of ours
+-- stays as typed, also after a new walk
+R[15] = function()
+    local out = {}
+    M.inject()
+    local S = Leatrix_PlusStandIn
+    local fs = S.TokenRow(S.T.title)
+    H.ns.UADD_LeatrixPlus.Screen.Later()
+    M.wait(0.5)
+    Res(out, "the main title is ours (the walk ran)", S.title:GetText() == M.UK.title, S.title:GetText())
+    Res(out, "a typed name equal to a text of ours stays as typed", fs:GetText() == S.T.title, fs:GetText())
+    return out
+end
+
+-- 13 "<word> <n>% <word>." : ours for a bare number of 1-3 digits; letters in the number, other end word, 4 digits,
+-- no "." and the same line from another addon: whole English
+function M.dur(a, b) M.durA, M.durB = a, b end
+R[13] = function()
+    local out = {}
+    local a, b = M.durA, M.durB
+    if not a or not b then
+        out[1] = { "the durability line", nil, "SKIP: its two words are not readable" }
+        return out
+    end
+    M.inject()
+    local function one(n, tail, dot)
+        local line = a .. " " .. n .. "% " .. (tail or b) .. (dot == false and "" or ".")
+        local at = #H.chat
+        Leatrix_PlusStandIn.Print(line)
+        return H.chat[at + 1], line
+    end
+    local got = one("85")
+    out[#out + 1] = { "the durability line is ours", got == "У вас 85% міцності.", tostring(got) }
+    out[#out + 1] = { "three digits are ours", one("100") == "У вас 100% міцності.", "" }
+    local bad = { { "8x5", nil, true }, { "85", "wobbly", true }, { "1234", nil, true }, { "85", nil, false }, { "", nil, true } }
+    for i, c in ipairs(bad) do
+        local g, line = one(c[1], c[2], c[3])
+        out[#out + 1] = { "a broken shape stays whole English (" .. i .. ")", g == line, tostring(g) }
+    end
+    local n = #H.chat
+    DEFAULT_CHAT_FRAME:AddMessage(a .. " 85% " .. b .. ".", 1, .85, 0)
+    out[#out + 1] = { "the same line from another addon is left alone", H.chat[n + 1] == a .. " 85% " .. b .. ".", tostring(H.chat[n + 1]) }
+    return out
+end

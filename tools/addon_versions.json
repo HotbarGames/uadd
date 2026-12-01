@@ -1341,6 +1341,28 @@
    },
    "ids": "398864f8a4922f721a4d7cba8449af898cc668be"
   },
+  "UADD_LeatrixPlus": {
+   "addon": "Leatrix_Plus",
+   "version": "1.60.38",
+   "interface": "16001",
+   "files": [
+    "Bindings.xml",
+    "Leatrix_Plus.lua",
+    "Leatrix_Plus.xml",
+    "Leatrix_Plus_Flight_Alliance.lua",
+    "Leatrix_Plus_Flight_Horde.lua",
+    "Leatrix_Plus_Library.lua",
+    "Leatrix_Plus_Locale.lua",
+    "Leatrix_Plus_Media.lua",
+    "Leatrix_Plus_Minimap.lua",
+    "Leatrix_Plus_Mute.lua"
+   ],
+   "count": 851,
+   "tags": {
+    "Code": 851
+   },
+   "ids": "7560fedf9086d3a15d783a429701f831dc0b3a03"
+  },
   "UADD_LiteMount": {
    "addon": "LiteMount",
    "version": "12.1.5-3",
