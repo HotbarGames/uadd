@@ -144,7 +144,7 @@ OVERRIDE = {
     "30:1ce4a57f": "V", "70:1ec7fc55": "N", "91:8c91a133": "F", "28:364a701c": "F", "32:66af9f0e": "N",
     "34:84773c5e": "NNN", "37:9b7378a2": "VNNN", "36:0b9ea9a6": "VNV", "31:e1ccc21e": "FV",
     "17:a9853b59": "NN", "79:019c1357": "F", "24:0fd720f1": "NV", "97:76c52927": "F", "24:5cba3a8d": "N",
-    "37:2e927391": "N", "34:653b0691": "NN",
+    "37:2e927391": "N", "34:653b0691": "NN", "51:07c22a04": "N",
 }
 
 # Texts Mastercraft builds in its code, not in its locales (tools/mc_text_lib.py code_rows): by
