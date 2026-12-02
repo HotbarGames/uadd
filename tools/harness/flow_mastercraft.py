@@ -1,16 +1,12 @@
-"""UADD_Mastercraft on a stand-in for Mastercraft (tools/harness/mastercraft). The stand-in holds none of
-Mastercraft's English: this flow reads its texts from the installed addon (tools/mc_text_lib.py) and gives
-them to the stand-in before the game starts. The expected Ukrainian is the module's own data (ns.MC, read
-by M.want and M.fill in flow_mastercraft.lua).
-
-  * Game A (English client): Mastercraft stand-in, UADD, UADD_Mastercraft. Font strings made the way
-    Mastercraft makes them (mcSetText, mcRaw, mcUpper, mcFitTo), in MastercraftFrame (made at load) and
-    MastercraftGoals (made after login, found through the CreateFontString hook). Ours shows where we
-    have it, an unknown line stays English; a heading in Ukrainian capitals; a coloured text and one with
-    outer spaces keep them; a button label shrinks to fit; fonts read back; a tooltip line from
-    Mastercraft's code changes, the same line from other code does not; a chat line with Mastercraft's
-    name changes, an unknown one and one without the name do not; the hold key and "/uadd mastercraft
-    off" give the English back, key up and "on" give ours again; no half-translated line.
+"""UADD_Mastercraft on a stand-in for Mastercraft (tools/harness/mastercraft), which holds none of its English: this
+flow reads the texts from the installed addon (tools/mc_text_lib.py) and gives them to the stand-in before the game
+starts. The expected Ukrainian is the module's own data (ns.MC, read by M.want and M.fill in flow_mastercraft.lua).
+  * Game A (English client): stand-in, UADD, UADD_Mastercraft. Font strings made the way Mastercraft makes them
+    (mcSetText, mcRaw, mcUpper, mcFitTo), in MastercraftFrame (at load) and MastercraftGoals (after login, found
+    by the CreateFontString hook). Ours where we have it, an unknown line English; Ukrainian capitals; colour and
+    outer spaces kept; a button label shrinks to fit; fonts read back; a tooltip line from Mastercraft's code
+    changes, from other code not; chat likewise; hold key and off: English, key up and on: ours; no half lines.
+    The hold key on a shown tooltip: flow_mc_hold.py.
   * Game C (ruRU client): the module does nothing and says why.
 """
 import collections
@@ -268,14 +264,18 @@ def run(check, facts, prove=False):
     import flow_mc_readback                # its SetFont of our file read back (lesson 48)
     flow_mc_readback.run(check, sys.modules[__name__], src)
     gc.collect()
+    import flow_mc_hold, flow_mc_glue       # the hold key on a shown tooltip; 2.3.2's glued lines (2026-12-02)
+    for f in (flow_mc_hold, flow_mc_glue):
+        f.run(check, sys.modules[__name__], src)
+        gc.collect()
     game_c(check, p)
     if prove:
         gc.collect()
         import mc_prove                     # one fix cut out of Font.lua: the refill step must fail
         mc_prove.mutants(sys.modules[__name__], check, p)
         gc.collect()
-        flow_mc_readback.mutants(check, sys.modules[__name__], src)
-        flow_mc_reported.mutants(check, sys.modules[__name__], src)
+        for f in (flow_mc_readback, flow_mc_reported, flow_mc_hold, flow_mc_glue):
+            f.mutants(check, sys.modules[__name__], src)
 
 
 Check = collections.namedtuple("Check", "name ok detail")

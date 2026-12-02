@@ -1527,13 +1527,14 @@
   },
   "UADD_Mastercraft": {
    "addon": "Mastercraft",
-   "version": "2.3.1",
+   "version": "2.3.2",
    "interface": "16001",
    "files": [
     "AHPanel.lua",
     "Bindings.xml",
     "CampData.lua",
     "CheapestNow.lua",
+    "Colorblind.lua",
     "Compact.lua",
     "Core.lua",
     "Cost.lua",
@@ -1563,6 +1564,7 @@
     "Inventory.lua",
     "ItemData.lua",
     "LFGCrafters.lua",
+    "LFGFLauncher.lua",
     "Locale.lua",
     "Locales/de.lua",
     "Locales/de_data.lua",
@@ -1601,6 +1603,7 @@
     "Places.lua",
     "Prices.lua",
     "ProfData.lua",
+    "ProfOpen.lua",
     "QoL.lua",
     "RecipeCard.lua",
     "RecipeData.lua",
@@ -1626,6 +1629,7 @@
     "Tabs/ProfArt.lua",
     "Tabs/ProfExtra.lua",
     "Tabs/ProfFishing.lua",
+    "Tabs/ProfGather.lua",
     "Tabs/ProfMore.lua",
     "Tabs/ProfRoad.lua",
     "Tabs/Professions.lua",
@@ -1643,11 +1647,12 @@
     "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 2662,
+   "count": 2818,
    "tags": {
-    "X": 2662
+    "X": 2818
    },
-   "ids": "35b64bd5071e25c6f77ad8b1f673d1d12b0d6948"
+   "ids": "3ee9b5b6b0c02bfd36f5e6d03fc8345c6b2f4f3d",
+   "code": "0bbbe1ef469b22150afd708eca147c8da4524f78"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",

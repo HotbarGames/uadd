@@ -5,8 +5,12 @@
 --     only then), so a line of the game or another addon that reads the same stays as it is.
 --   * That line gets UADD's Cyrillic font at its size; the tooltip's own font object comes back when
 --     the tooltip is cleared (U.FontBack: never a pinned file, docs/LESSONS2.md lesson 18).
---   * Off or the hold key: new lines stay English (a tooltip already shown changes when shown again).
---     A line cleared or filled again is the game's: its font goes back also while held (U.FontsForced).
+--   * The hold key on a shown tooltip (TooltipHold.lua T.Sync, from Module.lua's hold listener): each line of
+--     ours goes to the English it was added with, in UADD's font (U.FontsKept: only the text changes); on release
+--     it gets our Ukrainian again, only while our font is still on it. A line of Mastercraft's added while the key
+--     was held stays English and gets ours on release (pending). Off (T.Restore): the English, then its own font.
+--     Only text and the tooltip's own Show (its size): nothing protected, so the same in combat.
+--     A line cleared or filled again is the game's (TooltipHold.lua Settle): its font goes back also while held.
 
 local _, ns = ...
 local U = UADD
@@ -18,8 +22,12 @@ ns.Tooltip = T
 local CYR = "[\208-\210]"
 -- LibDBIconTooltip: the minimap button's tooltip (LibDBIcon makes it when it loads, before us).
 local TIPS = { "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "LibDBIconTooltip" }
-local changed = {}            -- tooltip -> { [fontString] = its font before ours (U.SaveFont) }
+local changed = {}            -- tooltip -> { [fontString] = its font before ours (U.SaveFont), or NOFONT }
+local NOFONT = {}             -- a line of ours with no Cyrillic: its text only, no font work
 local said = setmetatable({}, { __mode = "k" })   -- line -> the Ukrainian we put on it
+local english = setmetatable({}, { __mode = "k" })   -- line -> the English Mastercraft added it with
+local mate = setmetatable({}, { __mode = "kv" })     -- a pickpocket row's side -> its other side (one row)
+local pending = {}            -- tooltip -> { [fontString] = { en, uk } }: ours, added while the key was held
 local hookedTip = {}
 local count = 0
 
@@ -49,23 +57,42 @@ local function Line(tip, side, i)
     return name and _G[name .. "Text" .. side .. i] or nil
 end
 
-local function Put(tip, fs, uk)
+local function Put(tip, fs, uk, en)
     if not fs or not U.Plain(uk) then return end
-    if not uk:find(CYR) then fs:SetText(uk) return end
+    mate[fs] = nil                     -- one row again only once both its sides took ours (Redo)
+    if U.originalShown then            -- held: the line stays English; ours on release (T.Sync)
+        if type(en) ~= "string" then return end
+        pending[tip] = pending[tip] or {}
+        pending[tip][fs] = { en = en, uk = uk }
+        return true
+    end
+    changed[tip] = changed[tip] or {}
+    local had = changed[tip][fs] ~= NOFONT and changed[tip][fs] or nil
+    if not uk:find(CYR) then           -- any font draws it; kept for the hold key and off all the same
+        fs:SetText(uk)
+        if type(en) == "string" and en ~= uk then
+            changed[tip][fs], said[fs], english[fs] = had or NOFONT, uk, en
+        end
+        return true
+    end
     -- A game line: UADD's Cyrillic font OBJECT, never a file by hand (it pins the line, lesson 18). Saved before
     -- ours goes on, read back (lesson 2); no Cyrillic font or no take: the line stays English (no boxes).
     -- A line that keeps a file set by hand over any object gets ours by hand (U.CyrOnOwn, lesson 44).
-    changed[tip] = changed[tip] or {}
-    local was = changed[tip][fs] or U.SaveFont(fs)
+    local was = had or U.SaveFont(fs)
     if not U.IsCyrFont((fs:GetFont())) and not U.CyrOnLocked(fs) and not U.CyrOnOwn(fs, was) then
-        if not changed[tip][fs] then pcall(U.FontBack, fs, was) end
+        if not had then pcall(U.FontBack, fs, was) end
         return
     end
     changed[tip][fs] = was
     fs:SetText(uk)
-    said[fs] = uk
+    said[fs], english[fs] = uk, en
     count = count + 1
     return true
+end
+
+-- A line's own font back by its record (U.CyrUnfix); a line we never gave our font just loses its record.
+local function Unfix(fs, list)
+    if list[fs] == NOFONT then list[fs] = nil else U.CyrUnfix(fs, list) end
 end
 
 -- One side of a row that must stay whole English: while it still shows the Ukrainian we put, its English goes
@@ -76,8 +103,8 @@ local function Back(tip, fs, uk, en)
     if not ok or t ~= uk then return end
     pcall(fs.SetText, fs, en or "")
     local list = changed[tip]
-    if list and list[fs] then U.CyrUnfix(fs, list) end
-    if not (list and list[fs]) then said[fs] = nil end
+    if list and list[fs] then Unfix(fs, list) end
+    if not (list and list[fs]) then said[fs], english[fs], mate[fs] = nil, nil, nil end
 end
 
 -- Could s be one of Mastercraft's texts? Every line of every game tooltip passes here, so this cheap test
@@ -112,6 +139,15 @@ local function Maybe(s, d)
     if #s <= 400 and s:find("  ", 1, true) and not s:find("   ", 1, true) then
         for part in (s .. "  "):gmatch("(.-)  ") do
             if part ~= "" and part ~= s and Maybe(part, d + 1) then return true end
+        end
+    end
+    -- parts glued with " / " (Glue.lua Slash: its guide modes on one line): one may be ours. At most 8, by plain find
+    if #s <= 400 and s:find(" / ", 1, true) then
+        local from = 1
+        for _ = 1, 8 do
+            local a = s:find(" / ", from, true)
+            if Maybe(s:sub(from, (a or 0) - 1), d + 1) then return true end
+            if not a then break end from = a + 3
         end
     end
     if ns.Rows.Could(s) then return true end
@@ -174,9 +210,10 @@ end
 -- The line just added: each side alone; nothing unless both checks pass. Cheapest first: could it be
 -- Mastercraft's at all, then our words, then the stack (only for a line we have Ukrainian for).
 local function Redo(tip, left, right)
-    if not ns.WordsWanted() then return end
+    -- held: looked up too, put on the key's release (Put: pending); a "wait" then is no missed text
+    if not ns.On() then return end
     left, right = U.Plain(left), U.Plain(right)     -- nil for a secret text: left as it is
-    local missed = left and U.MissedOn() and left:find("%a%a%a")
+    local missed = left and not U.originalShown and U.MissedOn() and left:find("%a%a%a")
     -- its pickpocket source row (a spell for a label): both sides, or the whole row English (Words.lua)
     local sl, sr = SpellRow(left, right)
     if sl ~= nil then
@@ -184,8 +221,12 @@ local function Redo(tip, left, right)
             -- both sides take our font, or neither: a side that did not (or a throw) gives the left its English
             local i = tip:NumLines()
             local lf, rf = Line(tip, "Left", i), Line(tip, "Right", i)
-            local ok, both = pcall(function() return Put(tip, lf, sl) and Put(tip, rf, sr) end)
+            local ok, both = pcall(function() return Put(tip, lf, sl, left) and Put(tip, rf, sr, right) end)
+            if ok and both then mate[lf], mate[rf] = rf, lf end   -- one row: switched together (also pending)
             if not (ok and both) then
+                local wait = pending[tip]
+                if wait and lf then wait[lf] = nil end
+                if wait and rf then wait[rf] = nil end
                 Back(tip, lf, sl, left)
                 Back(tip, rf, sr, right)
                 if not ok then error(both, 0) end     -- counted by U.SafeCall, as before
@@ -214,34 +255,21 @@ local function Redo(tip, left, right)
     end
     if not FromMastercraft() then return end
     local i = tip:NumLines()
-    if l then Put(tip, Line(tip, "Left", i), l) end
-    if r then Put(tip, Line(tip, "Right", i), r) end
+    if l then Put(tip, Line(tip, "Left", i), l, left) end
+    if r then Put(tip, Line(tip, "Right", i), r, right) end
 end
 
--- Its font object back (U.CyrUnfix: never a pinned file, lesson 18). The font follows the text: FontBack keeps
--- ours on a shown line that still shows Cyrillic, and then the record stays until ours is off. how:
--- "clear": the tooltip was cleared, so no line of it is drawn (the client hides them): a line that still holds
--- our words is emptied first, and its object goes back whether the line is hidden yet or not.
--- "add": a line added to the tooltip (filled again): a kept line that shows no Cyrillic now gets its own back.
--- "off": every line; one that still shows our Ukrainian keeps ours until it is cleared or shows English.
-local function Settle(tip, how)
-    local list = changed[tip]
-    if not list then return end
-    for fs in pairs(list) do
-        local ok, t = pcall(fs.GetText, fs)
-        t = ok and U.Plain(t) or nil
-        if how == "clear" and t ~= nil and t == said[fs] then pcall(fs.SetText, fs, "") t = "" end
-        if how ~= "add" or not (t and t:find(CYR)) then U.CyrUnfix(fs, list) end
-        if not list[fs] then said[fs] = nil end
-    end
-    if next(list) == nil then changed[tip] = nil end
-end
+-- For TooltipHold.lua: the records, and Settle back (a tooltip cleared, filled again or off), T.Sync, T.Restore.
+local I = { changed = changed, said = said, english = english, mate = mate, pending = pending, NOFONT = NOFONT,
+    CYR = CYR, Put = Put, Back = Back, Unfix = Unfix }
+T.inner = I
 
 -- A kept line (above) first, also with our words off: one table look for the game's other lines.
 local function Add(self, a, b)
-    if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
+    if changed[self] then U.SafeCall(U.FontsForced, I.Settle, self, "add") end
     U.SafeCall(Redo, self, a, b)
 end
+local function Cleared(self) U.SafeCall(U.FontsForced, I.Settle, self, "clear") end
 
 local function HookTip(tip)
     if type(tip) ~= "table" or hookedTip[tip] or not tip.AddLine then return end
@@ -249,15 +277,11 @@ local function HookTip(tip)
     hooksecurefunc(tip, "AddLine", function(self, text) Add(self, text) end)
     hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
     hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
-    if tip.HookScript then tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(U.FontsForced, Settle, self, "clear") end) end
+    if tip.HookScript then tip:HookScript("OnTooltipCleared", Cleared) end
 end
 
 function T.Install()
     for _, name in ipairs(TIPS) do HookTip(rawget(_G, name)) end
-end
-
-function T.Restore()
-    for tip in pairs(changed) do Settle(tip, "off") end
 end
 
 function T.Count() return count end

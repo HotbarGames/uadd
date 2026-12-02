@@ -90,6 +90,7 @@ if U.OnOriginal then
     U.OnOriginal(function()
         if not ns.On() then return end
         U.SafeCall(ns.Screen.Sync)
+        U.SafeCall(ns.Tooltip.Sync)   -- a shown step tooltip too (lesson 32 again, 2026-12-02)
     end, "Mastercraft")
 end
 

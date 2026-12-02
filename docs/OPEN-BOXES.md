@@ -13,6 +13,10 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+- OPEN 2026-12-02, Dungeon Journal (found by the harness: the push check failed once; about 1 run in 12 of the
+  DJ flow; not seen in the game yet): open the PvP rewards list. Its «Рівень NN · …» rows sometimes draw the
+  middle dot (·) as a box: the row's font is the family's Cyrillic member (FRIZQT___CYR through
+  ForeverDJ_GameFontHighlightSmall), and the · swap of lesson 54 does not always happen. Cause being looked for.
 - OPEN 2026-12-01, Pawn (found by an audit, shown in the harness): hold the original-text key with the Pawn
   window open. The "Getting started" page's • lines and the compare tab's swap button (‹ ›) draw as boxes.
   Fixed (lesson 54 again: AceFont.Set now calls U.Glue.Watch; ‹ › in Glue SWAPS); check `flow_pawn.py` step 4

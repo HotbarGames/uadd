@@ -15,7 +15,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 2*+ P Read font back from the text, not SetFont's return. Cover later windows (scan on first open), nameless option pages, `L.` copies.
 - 5+ P Button, column, shared row: no longer than English; shorten words, not font or scale. Measure.
 - 18*+ A Old font back only by U.SaveFont/U.FontBack (the object); by path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
-- 32*+ A Ours on an addon's label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). No font saved while ours on. Held: U.FontsKept; off: U.FontsForced. Ours on: by file drawn (U.FontOursOn).
+- 32*+ A Ours on a label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). No font saved while ours on. Held: U.FontsKept, shown tooltips too; off: U.FontsForced. Ours on: U.FontOursOn.
 - 33* P Game menu checkbox, dropdown: add our initializer setting button.fontString. Test what's drawn.
 - 38*+ P Game menu row (MenuUtil): SetFont/CreateFontString on it throws. U.Locked, U.CyrOnLocked, read back; else its object and English.
 - 44* P Label with a hand-set font: our font object first, else U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
@@ -48,8 +48,8 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 67 P Hold/on-off redraw: words only; refresh shown tabs.
 
 ## Finding and matching texts
-- 1*+ P List all English shown (code-built, globals, API) via scan_addon.py. Never write a global; swap only English, on the addon's frames. Popups: U.Popups.Register; Sushi's: SushiPopups.
-- 6*+ P Glued line is all ours: split, ask each name; one unknown = whole English. Each template: a flow with a real glued line. Never ship "•".
+- 1*+ P List all English shown (code, globals, API): scan_addon.py. Never write a global; swap only English on the addon's frames. Popups: U.Popups.Register; Sushi's: SushiPopups.
+- 6*+ P Glued line all ours: ask each part; one unknown = whole English. Per template a flow on a real glued line. New joiner: tooltip gate too. Never ship "•".
 - 7*+ P A free slot holds one name; never a colour code, number, clock or glue-only template. New joiner: SEPS, wider first. Whole-line module: glue=True in halves_mods.
 - 13*+ P Player's own text stays as typed, in lists, labels too; know it by source, not words.
 - 14*+ P Word the addon saves or compares stays English (STAY). Saved and shown: wrap the saving call for English.

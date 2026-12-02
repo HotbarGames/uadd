@@ -110,3 +110,7 @@ E{ id = "prof.loot_advisor", en = "Loot Advisor", uk = "Порадник зі з
 E{ id = "prof.tip", en = { "Tip", "tip" }, uk = "чайові", note = "Money a buyer adds for the crafter. Not a hint («порада»). Mastercraft, 2026-11-21." }
 E{ id = "prof.camping_object", en = "camping object", uk = "похідний предмет", note = "Mastercraft Camping: an object you set up at camp. 2026-11-21." }
 E{ id = "prof.catch_key", en = "catch key", uk = "підсікання", note = "Fishing: the key that hooks the fish. Mastercraft, 2026-11-21." }
+E{ id = "prof.catch", en = { "catch", "catches" }, uk = "улов", note = "Fishing: what one cast brought in (many: улови). Mastercraft 2.3.2, 2026-12-02." }
+E{ id = "prof.got_away", en = "got away", uk = "зірвалося", note = "Fishing: a fish that got off the hook. Mastercraft 2.3.2, 2026-12-02." }
+E{ id = "prof.guide_standard", en = "Standard", uk = "Стандартний", note = "Mastercraft: the fixed levelling guide (Стандартний посібник). Pairs with prof.guide_adaptive. 2026-12-02." }
+E{ id = "prof.guide_adaptive", en = "Adaptive", uk = "Адаптивний", note = "Mastercraft: the guide that adapts to what you own (Адаптивний посібник). 2026-12-02." }

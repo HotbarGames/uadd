@@ -50,6 +50,7 @@ Screen.lua
 Find.lua
 Raw.lua
 Tooltip.lua
+TooltipHold.lua
 Chat.lua
 LangCodes.lua
 Language.lua

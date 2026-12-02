@@ -1,7 +1,7 @@
 -- UADD - Mastercraft: shapes Mastercraft glues together in code (no key of their own). Words.lua hands in its
 -- helpers (ns.Glue(H)) and gets back Code, Late and Owner. Each part is ours or a game name (UALL Forever,
 -- ClassicUA first); a part with no Ukrainian leaves the whole line English (no half lines).
--- H: One, Name, Joined, HasLatin, Translate(s), Upper(s).
+-- H: One, Name, Joined, HasLatin, Translate(s), Upper(s), Ours(s).
 
 local _, ns = ...
 
@@ -95,9 +95,40 @@ function ns.Glue(H)
         end))
     end
 
+    -- "<text> / <text>" (2.3.2: its guide modes on one tooltip line): each part alone, by plain find; every part
+    -- a whole text of ours (or no Latin), else the whole line English. A bare name is never asked: players may be
+    -- named as NPCs (lesson 13). At most 8 parts, 400 bytes.
+    local function Slash(s)
+        if #s > 400 or not s:find(" / ", 1, true) then return nil end
+        local out, from, any = {}, 1, false
+        while true do
+            local a = s:find(" / ", from, true)
+            local part = s:sub(from, (a or 0) - 1)
+            if #out >= 8 or part == "" then return nil end
+            local t = H.Ours(part)
+            if t then any = true elseif HasLatin(part) then return nil end
+            out[#out + 1] = t or part
+            if not a then break end
+            from = a + 3
+        end
+        return any and #out > 1 and table.concat(out, " / ") or nil
+    end
+
+    -- "<text>   |cXXXXXXXX<text>|r" (2.3.2: a guide tip, three spaces, then this session's pace in grey): both ours
+    local function Gap(s)
+        if #s > 400 then return nil end
+        local a = s:find("   |c", 1, true)
+        if not a or a < 2 or s:find("   ", a + 3, true) then return nil end
+        local c, inner = s:sub(a + 3):match("^(|c%x%x%x%x%x%x%x%x)(.+)|r$")
+        if not c or inner:find("|", 1, true) then return nil end
+        local h, t = Translate(s:sub(1, a - 1)), Translate(inner)
+        if not (h and t) then return nil end
+        return h .. "   " .. c .. t .. "|r"
+    end
+
     local function Code(s)
         if SPEC[s] then return One(s, { "Spell" }) end
-        return Lead(s) or Ago(s) or About(s) or Level(s) or Suffix(s) or Counts(s) or Row(s)
+        return Lead(s) or Ago(s) or About(s) or Level(s) or Suffix(s) or Counts(s) or Row(s) or Slash(s) or Gap(s)
     end
 
     -- "<X> to <Y>, <X> to <Y>": the transmutes' names, each as the spell "Transmute: <X> to <Y>"

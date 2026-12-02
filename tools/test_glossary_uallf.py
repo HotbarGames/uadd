@@ -28,6 +28,7 @@ PAIR = re.compile(r'\[\s*("(?:[^"\\]|\\.)*")\s*\]\s*=\s*("(?:[^"\\]|\\.)*")')
 # id: why our word may differ from UALLF's for the same English
 ALLOW = {
     "prof.guide": "Mastercraft's levelling guide (a book of steps); UALLF's «Наставник» for Guide is a person",
+    "prof.guide_standard": "Mastercraft's guide mode, an adjective (Стандартний посібник); UALLF's «Стандарт» is a noun",
 }
 
 

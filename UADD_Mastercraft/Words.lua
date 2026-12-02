@@ -172,7 +172,8 @@ end
 
 -- Glue.lua: Owner (a player's name, kept) runs before the templates, Code before a bare name, Late after it.
 local Code, Late, Owner = ns.Glue({ One = One, Name = Name, Joined = Joined, HasLatin = HasLatin,
-    Translate = function(t) return Translate(t) end, Upper = function(t) return W.Upper(t) end })
+    Translate = function(t) return Translate(t) end, Upper = function(t) return W.Upper(t) end,
+    Ours = function(t) return ix:Exact(t) and Translate(t) end })   -- a whole text of ours, never a bare name
 
 local function Raw(s)
     local uk = ix:Exact(s)

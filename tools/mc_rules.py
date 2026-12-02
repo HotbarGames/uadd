@@ -145,6 +145,15 @@ OVERRIDE = {
     "34:84773c5e": "NNN", "37:9b7378a2": "VNNN", "36:0b9ea9a6": "VNV", "31:e1ccc21e": "FV",
     "17:a9853b59": "NN", "79:019c1357": "F", "24:0fd720f1": "NV", "97:76c52927": "F", "24:5cba3a8d": "N",
     "37:2e927391": "N", "34:653b0691": "NN", "51:07c22a04": "N",
+    # Mastercraft 2.3.2, read from the code that fills each slot. A cooldown recipe and its hours (Professions.lua
+    # timeAlt, GuideLocale TIME); a profession (Open, Forever's "nobody makes it"); a node, an ore or a lure
+    # (Tabs/ProfGather.lua) with its skill or count; money (GuideRoute COST_NOTE); an item (SIDE_NOTE).
+    "47:0baa61f6": "NV", "7:d19aad4f": "N", "32:bec50883": "NV", "29:3ae1b57a": "N", "10:650b77ba": "NV",
+    "14:5a2933c0": "NV", "42:abe522ef": "VN", "63:9d693f05": "VN", "27:7a020bdd": "NV",
+    "128:4cbff08b": "NVV", "70:f76b7e26": "VV", "54:828719d4": "N", "51:d79d32ad": "N",
+    # Mastercraft 2.3.2, TrainerData.lua (IN_CODE below): a trainer's spell tooltip line, the trainer (an NPC,
+    # maybe with its faction in brackets) and its zone, both game names.
+    "17:27b1f6aa": "NN",
 }
 
 # Texts Mastercraft builds in its code, not in its locales (tools/mc_text_lib.py code_rows): by
@@ -152,7 +161,8 @@ OVERRIDE = {
 # players and profession, money with "each" / "ea" after it. (A chance, "<word> 75%", is Words.lua step 7.)
 # Its Forever tab (Tabs/Forever.lua HowText, also the Codex's Recipes page): a camping object's blueprint label,
 # glued in white before a grey dash and where it drops (Glue.lua Chip; flow_mc_sources.py `blueprints`).
-IN_CODE = {"24:a3fbd071", "19:d68addfb", "7:32a7c1ce", "5:0adc2fe3", "9:c819507a"}
+# Its trainer data (TrainerData.lua, 2.3.2): the line that names who teaches a spell and where.
+IN_CODE = {"24:a3fbd071", "19:d68addfb", "7:32a7c1ce", "5:0adc2fe3", "9:c819507a", "17:27b1f6aa"}
 
 
 def context(en, n):

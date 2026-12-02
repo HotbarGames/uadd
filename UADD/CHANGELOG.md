@@ -24,6 +24,7 @@
 
 - OneForAll: сторінки рецептів і гільдійців тепер українською, а назви вкладок не залазять на сусідні.
 - Questie: пошук в опціях більше не підгальмовує.
+- Mastercraft: клавіша оригіналу тепер перемикає і вже відкриту підказку, а рядок про наставника заговорив українською.
 
 ---
 
@@ -42,6 +43,7 @@ Fixed:
 
 - OneForAll: recipe and guild member pages are in Ukrainian now, and tab names no longer run into their neighbours.
 - Questie: search in the options no longer stutters.
+- Mastercraft: the original-text key now flips an already open tooltip too, and the trainer line speaks Ukrainian.
 
 ## 1.4.0
 
