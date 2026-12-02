@@ -13,7 +13,7 @@ ns.JournalParts = P
 
 local CYR = "[\208-\210]"
 local MAXCUTS = 12
-local waited = false
+local waited, waits = false, 0
 P.CYR, P.MAXLEN = CYR, 300
 
 -- The keys of the addon's pieces (Code.<hash of its English>) that these parts read.
@@ -33,23 +33,31 @@ local function Is(s, k) return type(s) == "string" and s ~= "" and Key(s) == k e
 -- A route said "wait" since the last Unwait.
 function P.Unwait() waited = false end
 function P.Waited() return waited end
+-- How many waits so far (never reset): a caller compares it before and after, leaving Unwait's flag alone.
+function P.Waits() return waits end
 
 -- A game name through UALL Forever or ClassicUA; nil when no source has it. A wait marks the line not to be kept.
-local function Route(name, en)
+-- titled: the route takes (id, English title), as UADD.UALL.Quest does; we give no id.
+local function Route(name, en, titled)
     if type(en) ~= "string" or en == "" or #en > 80 or find(en, "[|\n]") then return nil end
     local R = U.UALL
     local f = type(R) == "table" and R[name] or nil
     if type(f) ~= "function" then return nil end
-    local ok, ua, wait = pcall(f, en)
+    local ok, ua, wait
+    if titled then ok, ua, wait = pcall(f, nil, en) else ok, ua, wait = pcall(f, en) end
     if not ok then return nil end
-    if wait then waited = true end
+    if wait then waited, waits = true, waits + 1 end
     if type(ua) ~= "string" or ua == "" or ua == en or not find(ua, CYR) then return nil end
+    -- a quest's title with Latin letters left (the English given back in part, a mixed name): no answer, so the
+    -- line stays whole English (no half lines). %a is ASCII only here (the C locale): Cyrillic bytes never match.
+    if titled and find(ua, "%a") then return nil end
     return ua
 end
 local function Zone(x) return Route("Zone", x) end
 local function Npc(x) return Route("Npc", x) end
 local function Item(x) return Route("Item", x) end
 local function Spell(x) return Route("Spell", x) end
+local function Quest(x) return Route("Quest", x, true) end
 
 -- Its durations in our units (as its "ago" rows read): days and hours, hours and minutes, minutes.
 local function Dur(x)
@@ -187,7 +195,7 @@ local function MapLine(x)
 end
 
 P.Key, P.Our, P.Is = Key, Our, Is
-P.Npc, P.Item, P.Spell = Npc, Item, Spell
+P.Zone, P.Npc, P.Item, P.Spell, P.Quest = Zone, Npc, Item, Spell, Quest
 P.Dur, P.Last, P.Name, P.Fill = Dur, Last, Name, Fill
 P.Where, P.Route2, P.Group, P.Taken = Where, Route2, Group, Taken
 P.LevelWhere, P.Played, P.MapLine = LevelWhere, Played, MapLine

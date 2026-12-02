@@ -65,3 +65,7 @@ E{ id = "gear.appearance", en = { "Appearance", "Appearances" }, uk = "Вигл�
 E{ id = "gear.transmogrification", en = { "Transmogrify", "Transmogrification" }, uk = "Трансмогрифікація", note = "Changing how gear looks. UALL Forever's word. Leatrix Plus, 2026-12-01." }
 E{ id = "gear.outfit", en = { "Outfit", "Outfits" }, uk = "Вбрання", note = "A saved look of worn gear (many: вбрання). UALL Forever's word; not «образ» (that is one appearance). Not gear.equipment_set. Leatrix Plus, 2026-12-01." }
 E{ id = "gear.equipment_set", en = { "gear set", "Gear set", "gear sets" }, uk = "набір спорядження", note = "A saved set of worn gear (many: набори спорядження). Mastercraft Angler page, 2026-12-01." }
+E{ id = "gear.bis_list", en = { "BiS list", "BiS lists" }, uk = "Список БіС", note = "A list of the best items per slot for a spec (many: Списки БіС). Built on gear.bis. OneForAll, 2026-12-02." }
+E{ id = "spec.all", en = { "all specs", "All Specs" }, uk = "усі спеціалізації", note = "Every spec of a class («Воїн (усі спеціалізації)»). UALL Forever's word. OneForAll, 2026-12-02." }
+E{ id = "spec.affliction", en = "Affliction", uk = "Гноблення", note = "The warlock's Affliction spec. UALL Forever's spec word (it also has «Лихо» for the spell school sense). OneForAll, 2026-12-02." }
+E{ id = "spec.elemental", en = "Elemental", uk = "Стихії", note = "The shaman's Elemental spec. UALL Forever's spec word (not «Елементарне», its other sense). OneForAll, 2026-12-02." }

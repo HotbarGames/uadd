@@ -16,6 +16,12 @@ STAY = {
     "Code.4de27395": "a count the addon writes in English units (run/runs)",
     "Code.c7e4ece5": "a duration the addon writes in English units",
     "Code.d702e5a7": "a duration in English units and a game slot name",
+    # a gear bar's tooltip: pieces read only inside their glued rows (rts_source.GLUED), never shown alone
+    "Code.a3b91ace": "a piece of glued rows", "Code.afb67e22": "a piece of glued rows",
+    "Code.f1ff0bd4": "a piece of glued rows", "Code.e3521fec": "a piece of glued rows",
+    "Code.8ce1ba4a": "a piece of glued rows", "Code.17f48157": "a piece of glued rows",
+    "Code.0eedb384": "a piece of glued rows", "Code.ba8efa54": "a piece of glued rows",
+    "Code.bd30d0a3": "a piece of glued rows", "Code.a3033ddb": "a piece of glued rows",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
 WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet"}
@@ -23,7 +29,10 @@ WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "you
 # History row, the map's info line), each name through a UADD.UALL route; one unknown keeps the whole line English.
 # The flight detail (Code.0c857d3c, "nnt") is no row: our form has no letters of its own (two zones, a dash, a
 # duration), so Journal.lua builds it itself.
-ROUTED = {"Code.15605f45", "Code.399f67fa", "Code.d16f1ff0"}
+ROUTED = {"Code.15605f45", "Code.399f67fa", "Code.d16f1ff0",
+          # a gear bar's tooltip, UADD_RoadToSixty/Tips.lua: the worn line (its when, t, and the next item), a drop
+          # by an NPC, bought from an NPC, a quest reward with its title
+          "Code.e2fa1c2e", "Code.766b0b86", "Code.774e93da", "Code.ec7cd32e"}
 # A letter per slot, %d too (key_text.py): v value, f the player's own name, n game name, t our text, u English duration.
 # %d, %f and |cff%s slots are v by themselves.
 SORTS = {
@@ -36,6 +45,11 @@ SORTS = {
     "Code.111e0944": "", "Code.32338925": "", "Code.43114625": "f",
     # the joined rows of rts_source.JOINED: a character's name between two pieces of the code
     "Code.1ec1348d": "f", "Code.1ac8a0ea": "f", "Code.3ea43ef7": "f",
+    # a gear bar's tooltip (UADD_RoadToSixty/Tips.lua fills them): t is its when, a level or a week at the cap
+    "Code.e2fa1c2e": "tn", "Code.7308e22f": "t", "Code.1ca21ec9": "t", "Code.08bce918": "vv",
+    # its glued source lines (rts_source.GLUED)
+    "Code.766b0b86": "n", "Code.774e93da": "n", "Code.ec7cd32e": "n", "Code.6df1560c": "f", "Code.0059d024": "f",
+    "Code.4c397a02": "f", "Code.1fffdcc0": "v",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {
@@ -78,6 +92,19 @@ NOTES = {
     "Code.9cd31208": "glued after a duration: keep the leading space",
     "Code.29eec211": "glued after a text: keep the leading comma",
     "Code.ca554e64": "Stats tile label: short, a fixed box",
+    # a gear bar's tooltip (rts_source.GLUED, Tips.lua): a name slot after a colon, so the name keeps its own case
+    "Code.766b0b86": "%s: an NPC's name (UALL Forever's or ClassicUA's); put it after a colon",
+    "Code.774e93da": "%s: an NPC's name (UALL Forever's or ClassicUA's); put it after a colon",
+    "Code.6df1560c": "%s: a player's name as it is; put it after a colon",
+    "Code.0059d024": "%s: a player's name as it is; put it after a colon",
+    "Code.4c397a02": "%s: a player's name as it is; put it after a colon; ', level N' may follow",
+    "Code.ec7cd32e": "%s: a quest's title (UALL Forever's or ClassicUA's)",
+    "Code.1fffdcc0": "%s: a quest's number",
+    "Code.0b87efaf": "a gear bar's when line with no zone: '<this>, level N'",
+    "Code.08bce918": "a when: week N at the level cap (60); nominative",
+    "Code.1ca21ec9": "%s is a when ('level N'): keep it after a colon, nominative",
+    "Code.e2fa1c2e": "%s 1: a when ('level N'), %s 2: the next item's name; both after a colon, nominative",
+    "Code.7308e22f": "%s is a when ('level N'): keep it after a colon, nominative",
 }
 # Fixed boxes: key -> the longest UA (letters of its first line); LONG overrides the default limit.
 BOX = {

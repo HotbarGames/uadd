@@ -56,6 +56,11 @@ MUTANTS = {
     "tabhold": ("Screen.lua", 'U.OnOriginal(function() if ns.On() then Queue() end end, "OneForAll tabs")', "local _ = 0", 14),
     "dressed": ("Words.lua", "P.Exact(s) or Dressed(s)", "P.Exact(s)", 14),
     "tabs": ("Screen.lua", "        if uk then TabName(fs) end\n", "", 14),
+    # 6.7.1 BiS rows in item tooltips (the 2026-12-02 missed log, step 13): its two readers, its gate, the spec set
+    "bisall": ("Bis.lua", "ROUTED[#ROUTED + 1] = All\n", "", 13),
+    "bisspec": ("Bis.lua", "ROUTED[#ROUTED + 1] = Spec\n", "", 13),
+    "bisgate": ("Bis.lua", "return (headed ~= nil and headed(s)) or Gated(s)", "return headed(s)", 13),
+    "bislisted": ("Bis.lua", "    if not Listed(spec, cls) then return nil end\n", "", 13),
     # 6.3.0 pages (step 15): the tooltip heads, and each route of Routed.lua for their glued lines
     "gatherheads": ("Routed.lua", '"Needs skill ", "Keep about ", "Apprentice (", "Journeyman (", "Expert (", "Artisan (",',
                     "", 15),

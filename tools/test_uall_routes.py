@@ -55,7 +55,8 @@ SHOWS = {
     "UADD_RareScanner": {"Npc", "Item"},               # a rare's name line in its map pin tooltips (Names.lua);
                                                        # Explorer list rows: NPC and item names (Explorer.lua)
     "UADD_GearQuestForever": {"Text"},                 # spec labels in its item tooltips (Specs.lua)
-    "UADD_RoadToSixty": {"Zone", "Npc", "Item", "Spell"},   # History, Characters, map info lines (Journal.lua)
+    "UADD_RoadToSixty": {"Zone", "Npc", "Item", "Spell", "Quest"},  # History, Characters, map info lines (Journal.lua);
+                                                       # quest reward lines (JournalParts.lua)
     "UADD_LeatrixMaps": {"Zone", "Npc"},               # pin tooltips, discovery label (PinText.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.

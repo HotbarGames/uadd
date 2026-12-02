@@ -1,10 +1,12 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.5.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.1b1bdd6d"] = "Рідкісна поява; якщо він на місці, шукайте його в тунелі, що відгалужується після першого боса."
+T["Code.87cc8b74"] = "Прикликається жаровнею із завдань комплекту тіру 0.5."
 T["Code.0b58cd15"] = "Прикликається жаровнею (завдання комплекту тіру 0.5)."
 T["Code.0f09ff01"] = "Рідкісний. З'являється не завжди."
 T["Code.2cbb17f7"] = "Нападає на вас на сходах храму після події з в'язнями."
@@ -25,7 +27,6 @@ T["Code.93bbf057"] = "На столі посеред зали."
 T["Code.215cb0d1"] = "Місце з бази даних Forever; під час бета-тесту ще не підтверджене повністю."
 T["Code.b0281c87"] = "У таборі огрів на північному сході."
 T["Code.879d4519"] = "У ратуші."
-T["Code.e6e87784"] = "Ще не підтверджено: під час давнішого тестування гравці не знайшли книгу в місці з бази даних. Один гравець (Discord, 24.11.2026) обійшов усі місця книг, не знайшов її, але все одно зібрав усі чотири набори книг."
 T["Code.37580e97"] = "У диспетчерській нафтової платформи."
 T["Code.ea52ea3d"] = "Біля входу в шахту, на помості."
 T["Code.58805697"] = "У вежі серед руїн огрів."

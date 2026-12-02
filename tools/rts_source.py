@@ -35,16 +35,36 @@ EXCLUDE = {
     "Style.lua": [(150, 180)],                  # journal kind keys
     "StatsScreen.lua": [(680, 705), (1605, 1735)],   # equipment slot names (game globals); the Life page (later)
 }
-INCLUDE = {"Journal.lua": [(758, 780)], "FriendsPanel.lua": [(15, 30)],     # /rts stats; the remove-friend popup
-           # History's group, death and gather lines (Journal.lua of the module reads them); the Gear screen's tab
+INCLUDE = {"Journal.lua": [(758, 780)],                                     # /rts stats
+           # the remove-friend popup; the auto sync button's tooltip (2026-12-02, /uadd missed)
+           "FriendsPanel.lua": [(15, 30), (242, 242)],
+           # History's group, death and gather lines (Journal.lua of the module reads them); the Gear screen's tab;
+           # a gear bar's tooltip: its when, source and worn lines (2026-12-02, /uadd missed; Tips.lua reads them)
            "Parties.lua": [(258, 302)], "Deaths.lua": [(104, 114)], "Gathering.lua": [(70, 70), (335, 353)],
-           "GearScreen.lua": [(1686, 1686)]}
+           "GearScreen.lua": [(302, 337), (378, 419), (1686, 1686)]}
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.
 JOINED = {("Code.b24711ef", "Code.9a7ab82b"): "Code.1ec1348d",     # Panel: the character row's hint
           ("Code.9551d73b", "Code.6713713c"): "Code.1ac8a0ea",     # Panel: a character not shared yet
           ("Code.7e0fad59", "Code.9a7ab82b"): "Code.3ea43ef7"}     # Map: the banner's back tooltip
+# Lines a gear bar's tooltip glues from pieces (GearScreen.lua SourceText): each a row of its own, its parts' English
+# in order, "%s" where the code puts a name, a title or a number; so the whole line is one sentence of ours and no
+# piece with an edge space needs a row (STAY in rts_rules2). key -> parts (piece keys and "%s"); the sort of each
+# slot is in rts_rules2.SORTS; UADD_RoadToSixty/Tips.lua reads the n ones.
+GLUED = {
+    "Code.766b0b86": ("Code.a3b91ace", "%s"),                    # a drop: by an NPC (n)
+    "Code.6ceebeed": ("Code.a3b91ace", "Code.0eedb384"),         # a drop: its stand-in for no name
+    "Code.774e93da": ("Code.afb67e22", "%s"),                    # bought: from an NPC (n)
+    "Code.fcb73071": ("Code.afb67e22", "Code.ba8efa54"),         # bought: its stand-in
+    "Code.6df1560c": ("Code.f1ff0bd4", "%s"),                    # traded: by a player (f)
+    "Code.fde805b2": ("Code.f1ff0bd4", "Code.bd30d0a3"),         # traded: its stand-in
+    "Code.0059d024": ("Code.e3521fec", "%s"),                    # mailed: by a player (f)
+    "Code.17cd1ee2": ("Code.e3521fec", "Code.a3033ddb"),         # mailed: its stand-in
+    "Code.4c397a02": ("Code.8ce1ba4a", "%s"),                    # enchanted: by a player (f)
+    "Code.ec7cd32e": ("Code.7382e9dc", "Code.005971df", "%s"),   # a quest reward: its title (n)
+    "Code.1fffdcc0": ("Code.7382e9dc", "Code.005971df", "Code.17f48157", "%s"),   # a quest reward: its number (v)
+}
 
 
 def addon_dir(arg=None):
@@ -67,7 +87,7 @@ def source(addon):
     addon = Path(addon)
     if not (addon / TOC).is_file():
         return [], {}
-    found, why, helps = {}, {}, set()
+    found, why, helps, seen = {}, {}, set(), {}
     for f in V1:
         if not (addon / f).is_file():
             continue
@@ -76,6 +96,7 @@ def source(addon):
             if not wanted(f, line):
                 reason = "outside v1"
             else:
+                seen.setdefault(key, (en, R.batch_of(f), [(f, line)]))
                 kept, reason = (False, left.split(" ")[0]) if left else R.keep(key, en, ctx)
                 if kept:
                     if N.is_news(f) and ctx == "Command":
@@ -89,8 +110,26 @@ def source(addon):
     rows = [r for r in found.values() if r[0] in helps or not N.news_only(r[3])]
     if len(rows) < len(found):
         why["news (What's New)"] = len(found) - len(rows)
-    rows += joined(found, why)
+    rows += joined(found, why) + glued(seen, why)
     return R.split(sorted(rows, key=lambda r: r[2])), why
+
+
+def glued(seen, why):
+    """A row per GLUED recipe whose pieces are all in v1 scope (kept or not): their English in order, at the first
+    piece's place."""
+    out = []
+    for key, parts in GLUED.items():
+        pieces = [p for p in parts if p != "%s"]
+        if any(p not in seen for p in pieces):
+            why["glued: a piece gone"] = why.get("glued: a piece gone", 0) + 1
+            continue
+        en = "".join("%s" if p == "%s" else seen[p][0] for p in parts)
+        if any("%" in seen[p][0] for p in pieces) or "Code." + H.djb2(en) != key:
+            why["glued: a piece changed"] = why.get("glued: a piece changed", 0) + 1
+            continue
+        first = seen[pieces[0]]
+        out.append([key, en, first[1], list(first[2]), "glued in code from pieces: one line of a gear bar's tooltip"])
+    return out
 
 
 def joined(found, why):

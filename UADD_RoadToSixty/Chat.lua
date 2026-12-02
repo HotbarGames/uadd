@@ -4,7 +4,8 @@
 --     text of ours; else the line is left as it is. Its level-up chat line (its own prefix and the link it sends)
 --     is never touched: only prints with the addon's print prefix are read, and a link payload is never written.
 --   * Tooltips: U.TipLines on GameTooltip. A line of the game is tried only when its whole text is a key of ours
---     (Words.Maybe, a hash: lesson 12), and only when Road to Sixty's files wrote it (the stack).
+--     or has a shape Tips.lua reads (Words.Maybe, hashes: lesson 12), and only when Road to Sixty's files wrote it
+--     (the stack).
 --   * Popups: U.Popups for its three dialogs (the text and both buttons); the dialog's fields go back to its
 --     English off and on the hold key, only where ours still shows.
 -- Any error leaves the English as it was.

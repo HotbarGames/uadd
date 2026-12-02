@@ -91,3 +91,11 @@ E{ id = "rts.inside_in", en = "Inside %s", uk = "Усередині: %s", note =
 E{ id = "rts.days_short", en = "d", uk = "дн.", note = "Road to Sixty: short unit for days in a duration («2 дн. 3 год»), 2026-12-01." }
 E{ id = "rts.hours_short", en = "h", uk = "год", note = "Road to Sixty: short unit for hours («3 год 5 хв»), 2026-12-01." }
 E{ id = "rts.minutes_short", en = "m", uk = "хв", note = "Road to Sixty: short unit for minutes, 2026-12-01." }
+E{ id = "rts.got", en = "Got", uk = "Отримано", note = "Road to Sixty: how an item reached you, at the head of its history line. 2026-12-02." }
+E{ id = "rts.worn_until", en = "Worn until", uk = "Знято", note = "Road to Sixty: the date an item was taken off (Знято: <дата>). 2026-12-02." }
+E{ id = "rts.dropped_by", en = "Dropped by", uk = "Випало з", note = "Road to Sixty: the mob an item dropped from. 2026-12-02." }
+E{ id = "rts.won_auction", en = "bought on the auction", uk = "Куплено на аукціоні", note = "Road to Sixty: an item bought on the auction (auction.house). 2026-12-02." }
+E{ id = "rts.won_roll", en = "Won in a roll", uk = "Виграно в розіграші", note = "Road to Sixty: an item won in a group loot roll (game.need_greed). 2026-12-02." }
+E{ id = "rts.enchanter", en = "Enchanted by", uk = "Зачаровувач", note = "Road to Sixty: who put the enchant on («Зачаровувач: <гравець>»). UALL Forever's word for an enchanter; ClassicUA has none. 2026-12-02." }
+E{ id = "rts.auto_sync", en = "Automatic sync", uk = "Автоматична синхронізація", note = "Road to Sixty: its setting that shares data on its own. 2026-12-02." }
+E{ id = "rts.played", en = "Played", uk = "Награно", note = "Road to Sixty: time played on a character («Награно: 3 год 5 хв»). 2026-12-02." }

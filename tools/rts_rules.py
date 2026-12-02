@@ -21,7 +21,9 @@ FILE_NOTE = {
     "MinimapButton.lua": "the minimap button tooltip and /rts minimap", "WhatsNew.lua": "the /rts help line of its news",
     "Screens.lua": "a screen tab", "Style.lua": "route legend, day heads", "StatsScreen.lua": "the Stats screen",
     "Range.lua": "the range menu", "LevelShot.lua": "the screenshot line", "Journal.lua": "/rts stats",
-    "LevelChat.lua": "the level-up chat summary", "FriendsPanel.lua": "the remove-friend popup",
+    "LevelChat.lua": "the level-up chat summary",
+    "FriendsPanel.lua": "the friends panel: the remove-friend popup, the auto sync button's tooltip",
+    "GearScreen.lua": "the Gear screen: its tab, a gear bar's tooltip",
 }
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark

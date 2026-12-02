@@ -58,6 +58,7 @@ local function Word(en)
     words[en], nwords = good, nwords + 1
     return good or nil
 end
+W.SpecWord = Word                                  -- for Bis.lua: its BiS rows name the same specs
 
 -- A name the player gave (lesson 13): one of its weight profiles, or a Pawn scale of the player's own.
 local function Typed(name)

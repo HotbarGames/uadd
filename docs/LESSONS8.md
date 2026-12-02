@@ -60,3 +60,11 @@ retry waits 3 game seconds: under the push's load fewer names were done before t
 mutant had nothing wrong left to show. Rule: as for frame counts, a flow whose result depends on how much work fits
 before a game-time wait lifts the per-frame budget first. Fix: `tools/harness/flow_dj_cua.py` `late` sets
 `UADD.Collector.BUDGET_MS` to 1e9. Check: the same mutant, now steady (552 UALL Forever titles, the real game 0).
+
+**Lesson 6 again, a tooltip gate that let every "ends in a date" line in (Road to Sixty, 2026-12-02).** The item
+tooltip's cheap gate (`Tips.lua` `T.Maybe`) passed any line whose tail looked like a when, so every such line of any
+addon went to the readers; and a quest title the route gave back with Latin left in it filled a slot as if it were
+ours. Rule: the gate makes the same cuts as the reader, hashes only: a tail key we have, our exact word before
+", ", or a known head; a route's answer with Latin letters left is no answer (whole English). Fix:
+`Tips.lua` `WornMaybe`/`LeftMaybe`, `JournalParts.lua` `Route` (titled). Check: `flow_rts.py`, step 15 and mutants
+`tipsgate`, `tipswhen`, `questlatin` (stub "Mixed Quest" and three made-up lines the gate must refuse).

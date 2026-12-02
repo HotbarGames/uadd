@@ -4,7 +4,7 @@
 -- from OneForAllDB.language ("game": the client's), and the player's profiles are OneForAllDB.profiles[name].
 -- S.T        the made-up texts by role (the flow reads them; real English is fed at run time by flow_ofa.py)
 -- S.Late()   one of its named windows made after login; S.Pin() a map pin (game names: left alone)
--- S.Tip()    GameTooltip lines from this file; S.Say(text) one chat line; S.Redraw() every text set again
+-- S.Tip()    GameTooltip lines from this file (S.Row(): T.tip and T.right as one row of two sides); S.Say(text) one chat line; S.Redraw() every text set again
 local ADDON, FLT = ...
 _G[ADDON] = FLT
 FLT.DISPLAY_NAME = "OneForAll"
@@ -101,6 +101,12 @@ end
 function S.Tip()
     GameTooltip:SetOwner(UIParent)
     GameTooltip:AddLine(S.T.tip)
+    GameTooltip:Show()
+end
+
+function S.Row()                                  -- a row of two sides, as its BiS rows (QoL.BisLines, 6.7.1)
+    GameTooltip:SetOwner(UIParent)
+    GameTooltip:AddDoubleLine(S.T.tip, S.T.right)
     GameTooltip:Show()
 end
 

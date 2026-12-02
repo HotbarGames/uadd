@@ -88,6 +88,7 @@ E{ id = "race.draenei", en = "Draenei", uk = "Дреней", note = "Race name."
 E{ id = "race.blood_elf", en = "Blood Elf", uk = "Ельф крові", note = "Race name." }
 E{ id = "race.worgen", en = "Worgen", uk = "Ворген", note = "Race name." }
 E{ id = "race.pandaren", en = "Pandaren", uk = "Пандарен", note = "Race name." }
+E{ id = "creature.elemental", en = "Elemental", uk = "Елементаль", note = "A kind of creature (an NPC's kind in Attune). Other sense: the shaman's spec, spec.elemental «Стихії». 2026-12-02." }
 
 -- Attunes, standings, roles, NPC ranks (first used by UADD_Attune)
 E{ id = "game.attunement", en = "Attunement", uk = "Допуск", note = "Access to a raid or dungeon earned by a quest chain; one chain in Attune." }

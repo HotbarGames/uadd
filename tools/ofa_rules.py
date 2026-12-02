@@ -27,6 +27,7 @@ STAY = {
     "D (dungeon quest)": "its one-letter quest mark: MapQuests keeps the letter while the text holds 'quest'",
     "Imported": "the default name of an imported profile: saved in the player's data (lesson 13, 14)",
     "OneForAll": "the addon's own name",
+    "Discord": "a product's name (its pins' and help texts' link to the Discord server)",
 }
 # A text OneForAll writes into its saved data or matches by name (never change, OneForAll.md): by English.
 STAY_PREFIX = ()
@@ -110,6 +111,8 @@ SORTS = {
     "Code.1510a021": "vvv",   # UI/FavorCalcUI.lua: Favor, total money, money per Favor
     "Code.a799ff6f": "vn",    # UI/FavorCalcUI.lua: a count, the bundle's item name (iname)
     "Code.d75bb296": "v",     # UI/FavorCalcUI.lua: the highest price, money
+    # 6.7.1
+    "Code.f0ecbcc1": "n",     # QoL.lua BisLines: the class (LOCALIZED_CLASS_NAMES_MALE; ours: the glossary's class.*)
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)

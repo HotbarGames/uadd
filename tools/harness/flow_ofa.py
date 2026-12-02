@@ -129,6 +129,25 @@ def real_keys(check, M):
     check(name, not bad, f"{n} real texts; wrong: {bad}")
 
 
+# Step 13 feeds its BiS rows in these shapes (lesson 60: from the pinned code): QoL.BisLines, 6.7.1.
+BIS_SHAPES = ('L["BiS"] .. "  " .. FLT.DOT .. "  " .. label', 'string.format(L["%s - all specs"], cname)',
+              '(L[e[2]] .. " " .. cname)', 'names[e[1]] or e[1]')
+
+
+def bis_shapes(check):
+    name = "13 its BiS rows are built as the flow feeds them (the pinned QoL.lua)"
+    try:
+        import ofa_source
+        path = os.path.join(ofa_source.addon_dir(), "QoL.lua")
+    except Exception as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
+    if not os.path.isfile(path):
+        return check(name, None, "SKIP: OneForAll is not installed (no QoL.lua)")
+    code = read_text(path)
+    missing = [s for s in BIS_SHAPES if s not in code]
+    check(name, not missing, f"not in QoL.lua any more: {missing}")
+
+
 def steps(check):
     c, M, _ = game()
     for n in range(1, LAST + 1):
@@ -140,6 +159,7 @@ def steps(check):
         for name, ok, detail in res:
             check(f"{n} {name}", ok, detail)
     real_keys(check, M)
+    bis_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
     for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22):

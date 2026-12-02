@@ -189,6 +189,45 @@ R.tips = function()
     Want("gear: a profile named like a spec, kept", FURY .. SAME, FURY .. same)
     OneForAll.GEAR_WEIGHTS, OneForAllCharDB, PawnCommon, Words.Fury, Words.Subtlety = gw, chardb, pawn, nil, nil
     ns.Words.Forget()
+    -- 6.7.1 BiS rows in item tooltips (QoL.lua QoL.BisLines, the 2026-12-02 missed log; flow_ofa.py checks the pin
+    -- still builds them so): its head "BiS <dot> <list>" (the gate let no dot line through), "<class> - all specs"
+    -- and "<spec> <class>" (a spec of its BIS_LISTS: the sources' word, lesson 52; the class: the glossary), its
+    -- rank on the right. A spec no source has, NO_WORD, one not in its lists, an unknown class: whole English.
+    local bis, cnames = rawget(OneForAll, "BIS_LISTS"), rawget(_G, "LOCALIZED_CLASS_NAMES_MALE")
+    OneForAll.BIS_LISTS = { MAGE = { Arcane = {}, Fire = {} }, WARLOCK = { Affliction = {} },
+        DRUID = { ["Feral DPS"] = {} }, HUNTER = { ["Beast Mastery"] = {} } }
+    LOCALIZED_CLASS_NAMES_MALE = { MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid", HUNTER = "Hunter" }
+    Words.Affliction, Words["Beast Mastery"] = "Лихо", "Володіння звірами"
+    ns.Words.Forget()
+    local DOT = "  \194\183  "
+    local mage, lock = UADD.Glossary.Text("class.mage"), UADD.Glossary.Text("class.warlock")
+    Want("bis: its head, two words of ours, its dot drawn as ours", "BiS" .. DOT .. "Pre Raid",
+        ns.OFA[Key("BiS")] .. "  -  " .. ns.OFA[Key("Pre Raid")])
+    Want("bis: a class, all its specs", "Mage - all specs", F("%s - all specs", mage))
+    Want("bis: a spec of its lists, the sources' word, and a class", "Affliction Warlock", lock .. " (Лихо)")
+    local function Row(l, r)
+        T.tip, T.right = l, r
+        S.Row()
+        local a, b = Tip1(), GameTooltipTextRight1:GetText()
+        GameTooltip:Hide()
+        T.right = nil
+        return tostring(a), tostring(b)
+    end
+    local l, r = Row("Mage - all specs", "2nd BiS")
+    Res(out, "bis: a row of two sides, both ours", l == F("%s - all specs", mage) and r == ns.OFA[Key("2nd BiS")],
+        l .. " | " .. r)
+    l, r = Row("Affliction Warlock", "BiS")
+    Res(out, "bis: a spec row, both sides ours", l == lock .. " (Лихо)" and r == ns.OFA[Key("BiS")], l .. " | " .. r)
+    for _, line in ipairs({ "Feral DPS Druid", "Beast Mastery Hunter", "Wobbly Warlock", "Fire Wobbly",
+        "Arcane Warlock", "Affliction Wobbly", "Wobbly - all specs", "Mage, Druid - all specs", "Mage - wobbly specs",
+        "BiS" .. DOT .. "Wobbly", "Wobbly" .. DOT .. "Pre Raid" }) do
+        Want("bis: an unknown part, whole English: " .. Plain(line), line, line)
+    end
+    Res(out, "bis: its lines from other code stay English", Other("Mage - all specs") == "Mage - all specs"
+        and Other("BiS" .. DOT .. "Pre Raid") == "BiS" .. DOT .. "Pre Raid", Other("Mage - all specs"))
+    OneForAll.BIS_LISTS, LOCALIZED_CLASS_NAMES_MALE = bis, cnames
+    Words.Affliction, Words["Beast Mastery"] = nil, nil
+    ns.Words.Forget()
     local line = "Drops from: Gizmo Plonker (Sprocket Vale)"
     Res(out, "the same lines from other code stay English", Other(line) == line and Other(ours[1]) == ours[1]
         and Other(ours[7]) == ours[7], Other(line))

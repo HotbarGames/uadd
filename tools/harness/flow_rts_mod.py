@@ -7,6 +7,7 @@ mutants(check) cuts one guard out of the module in memory (as flow_dci_mut.py) a
 import gc
 import os
 
+from flow_rts_pieces import pieces_real, put_pieces    # steps 14 and 15: the pin's pieces by role
 from loader import lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +69,22 @@ MUTANTS = {
     "jdur": ("JournalParts.lua", 'm = match(x, "^(%d+)m$")', "m = nil", 14),
     "jparts": ("Journal.lua", "for _ = 1, 8 do", "for _ = 1, 2 do", 14),         # a killer note's third part
     "jwait": ("Screen.lua", "if waited then return nil, false end", "", 14),     # a wait kept: English for good
+    # Tips.lua (2026-12-02, /uadd missed): tooltip lines built from parts; each wants step 15 to fail
+    "tipsgate": ("Words.lua", "return T ~= nil and T.Maybe(s) == true", "return false", 15),
+    "tipslook": ("Words.lua", "return Line(s) or (ns.Tips and ns.Tips.Read(s)) or nil", "return Line(s)", 15),
+    "tipswait": ("Words.lua", "(not JP or JP.Waits() == waits)", "true", 15),
+    "tipsdate": ("Tips.lua", "local d = U.DateUk(s)", "local d = s", 15),
+    "tipsweek": ("Tips.lua", "(k == WEEKAT and n == 2)", "false", 15),
+    "tipszone": ("Tips.lua", "return P.Zone(x)", "return nil", 15),
+    "tipsplayed": ("Tips.lua", "if Is(sub(rest, c, e), THISLEVEL) then", "if false then", 15),
+    "tipsquest": ("JournalParts.lua", "if titled then ok, ua, wait = pcall(f, nil, en) else",
+                  "if false then ok, ua, wait = nil else", 15),
+    # 2026-12-02 review: the gate let in any line ending in a when (or a when before ", "); a quest's title with
+    # Latin letters left made a half line
+    "tipswhen": ("Tips.lua", "    return WornMaybe(s)\nend",
+                 "    if WhenAt(s, #s) then return true end\n    local c = find(s, \", \", 1, true)\n"
+                 "    return c ~= nil and WhenAt(s, c - 1) ~= nil\nend", 15),
+    "questlatin": ("JournalParts.lua", 'if titled and find(ua, "%a") then return nil end', "", 15),
 }
 
 
@@ -133,90 +150,14 @@ def joined_real(check, c):
           f"{len(labels)} labels; English: {miss}")
 
 
-# Step 14 (flow_rts_mod3.lua): the pieces Journal.lua reads, by role -> the hash of their English (its keys). The
-# English itself is read from the pin at run time (any literal of the v1 files, rows or format pieces), never written.
-ROLES = {"grouped": "7a31a7d7", "more": "d07f9e74", "killed": "15605f45", "pet": "0b889cce", "mined": "0dabd412",
-         "gathered": "42f00b89", "hearth": "3a7e2f4a", "inside": "000eb1e1", "inn": "0b87f7bc", "to": "7c709788",
-         "party": "0dddcd95", "raid": "7c8bb125", "short": "7ea310b6", "nothing": "7ed4460f", "level": "399f67fa",
-         "mapline": "d16f1ff0", "played": "b0229344", "playing": "6148690d", "seen": "10592050", "ago": "14530d09", "flight": "0c857d3c",
-         "datefmt": "66b8a6b8", "dayfmt": "7a3a7d5b"}
-_pieces = {}
-
-
-def pieces():
-    """{"en": {role: English}, "at": {role: [(file, line)]}, "dates": [...], "days": [...]} or {"why": reason}."""
-    if _pieces:
-        return _pieces
-    try:
-        import calendar
-        import locale
-        import time
-        import hashtext as HT
-        import lua_literals as LL
-        import rts_source as RS
-        addon = RS.addon_dir()
-        en, at = {}, {}
-        want = {h: role for role, h in ROLES.items()}
-        for f in RS.V1:
-            if not (addon / f).is_file():
-                continue
-            for value, line, _, _ in LL.literals(addon / f):
-                role = want.get(HT.djb2(value))
-                if role:
-                    en[role] = value
-                    at.setdefault(role, []).append((f, line))
-        gone = sorted(set(ROLES) - set(en))
-        if gone:
-            _pieces["why"] = f"pieces gone or changed: {gone}"
-            return _pieces
-        was = locale.setlocale(locale.LC_TIME)
-        locale.setlocale(locale.LC_TIME, "C")       # the game's date() writes English names
-        try:
-            dates = [time.strftime(en["datefmt"], time.gmtime(calendar.timegm((2026, m, 5, 14, 7, 0))))
-                     for m in range(1, 13)]
-            start = calendar.timegm((2026, 11, 30, 12, 0, 0))
-            days = [time.strftime(en["dayfmt"], time.gmtime(start + i * 86400)).replace(" 0", " ") for i in range(7)]
-        finally:
-            locale.setlocale(locale.LC_TIME, was)
-        _pieces.update(en=en, at=at, dates=dates, days=days)
-    except Exception as e:  # noqa: BLE001
-        _pieces["why"] = f"addon not readable ({type(e).__name__}: {str(e)[:80]})"
-    return _pieces
-
-
-def put_pieces(c):
-    P, R, lua = pieces(), c.H.rtsmod, c.lua
-    if "why" in P:
-        R.ENwhy = P["why"]
-        return
-    R.EN = lua.table_from({k: lua_str(v) for k, v in P["en"].items() if k not in ("datefmt", "dayfmt")})
-    R.DATES = lua.table_from([lua_str(d) for d in P["dates"]])
-    R.DAYS = lua.table_from([lua_str(d) for d in P["days"]])
-
-
-def pieces_real(check):
-    """Step 14, on the pin: the move pieces are the two of one glue on one Panel.lua line, and the map's date format
-    is Map.lua's."""
-    P = pieces()
-    if "why" in P:
-        return check("14 module: the move pieces and the map's date are the addon's", None, "SKIP: " + P["why"])
-    inn, to = set(P["at"]["inn"]), set(P["at"]["to"])
-    same = sorted(a for a in inn & to if a[0] == "Panel.lua")
-    check("14 module: 'In ' and ' to ' (Code.0b87f7bc, Code.7c709788) are the pieces of one Panel.lua line",
-          len(same) == 1, f"In at {sorted(inn)}, to at {sorted(to)}")
-    check("14 module: the map's date format and the day header's are Map.lua's and Panel.lua's",
-          any(f == "Map.lua" for f, _ in P["at"]["datefmt"]) and any(f == "Panel.lua" for f, _ in P["at"]["dayfmt"]),
-          f"{P['at']['datefmt']} {P['at']['dayfmt']}")
-
-
 def load(c):
-    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua"):
+    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
 
 
-# Step 14 runs before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 13]
+# Steps 14 and 15 run before step 13: step 13 ends with the module off for errors.
+ORDER = list(range(1, 13)) + [14, 15, 13]
 
 
 def module_check(n, check, c, M):
@@ -224,6 +165,7 @@ def module_check(n, check, c, M):
         load(c)
     if n == 13:
         module_check(14, check, c, M)
+        module_check(15, check, c, M)
     try:
         res = results(c, n)
     except Exception as e:  # noqa: BLE001

@@ -28,6 +28,8 @@
 - Mastercraft: клавіша оригіналу тепер перемикає і вже відкриту підказку, а рядок про наставника заговорив українською.
 - Mastercraft: режим «Динамічний», кнопка обміну і рядки «звідки вивчити рецепт» тепер українською.
 - Dungeon Journal: крапки між рівнями в нагородах PvP більше не блимають квадратиками.
+- OneForAll: список BiS і назви спеціалізацій тепер українською.
+- Road to Sixty: підказки до речей розповідають, звідки річ і скільки ви її носили, а нагороди за квести названі по-нашому.
 
 ---
 
@@ -50,6 +52,8 @@ Fixed:
 - Mastercraft: the original-text key now flips an already open tooltip too, and the trainer line speaks Ukrainian.
 - Mastercraft: the Dynamic mode, the share button and the "where to learn this recipe" lines are in Ukrainian.
 - Dungeon Journal: the dots between levels in the PvP rewards no longer flash as boxes.
+- OneForAll: the BiS list and the spec names are in Ukrainian.
+- Road to Sixty: item tooltips tell where the item came from and how long you wore it, and quest rewards go by our names.
 
 ## 1.4.0
 

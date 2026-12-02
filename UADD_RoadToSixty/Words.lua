@@ -14,7 +14,9 @@
 --      possessive tail (an apostrophe first) takes a free name before it (a character's name): any other rest
 --      must be ours or a value, so a zone or other English never sits in a Ukrainian line. One glue step only:
 --      the cost stays bounded (lesson 22);
---   4. a text of several lines: each line as above; one line with English words left: the whole text stays English.
+--   4. a text of several lines: each line as above; one line with English words left: the whole text stays English;
+--   5. one line none of the above reads: a tooltip line the code builds from parts (Tips.lua: a date, a played
+--      time, a gear bar's when, worn and source lines, game names through their routes).
 -- Anything else: nil, the English stays (no half lines, lesson 27).
 
 local _, ns = ...
@@ -199,7 +201,7 @@ end
 
 local function Look(s)
     if find(s, "\n", 1, true) then return Whole(s) or NameSlot(s) or Lines(s) end
-    return Line(s)
+    return Line(s) or (ns.Tips and ns.Tips.Read(s)) or nil     -- 5. a tooltip line built from parts (Tips.lua)
 end
 
 -- Our Ukrainian for one whole English text, or nil.
@@ -209,6 +211,8 @@ function W.Translate(en)
     local hit = cache[s]
     if hit ~= nil then return hit or nil end
     P.asked = false
+    local JP = ns.JournalParts
+    local waits = JP and JP.Waits() or 0          -- a route of Tips.lua that said "wait" (lesson 34: never kept)
     local ok, uk = pcall(Look, s)
     if not ok then
         pcall(U.ReportError, tostring(uk))
@@ -216,18 +220,22 @@ function W.Translate(en)
         return nil
     end
     if type(uk) ~= "string" or uk == "" or uk == s then uk = nil end
-    if uk or not P.asked then                     -- a game name not known yet: asked again later, never kept
+    local fresh = not P.asked and (not JP or JP.Waits() == waits)
+    if uk or fresh then                           -- a game name not known yet: asked again later, never kept
         if ncache >= MAXCACHE then cache, ncache = {}, 0 end
         cache[s], ncache = uk or MISS, ncache + 1
     end
     return uk
 end
 
--- Cheap (lesson 12): may this tooltip line of the game be ours? A whole-text hash only: no fill, no cache growth.
+-- Cheap (lesson 12): may this tooltip line of the game be ours? A whole-text hash, or a few hashes of the shapes
+-- Tips.lua reads (its numbers, dates, heads; lessons 50, 56): no fill, no route, no cache growth.
 function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
-    return ns.RTS[Key(s)] ~= nil
+    if ns.RTS[Key(s)] ~= nil then return true end
+    local T = ns.Tips
+    return T ~= nil and T.Maybe(s) == true
 end
 
 -- A field the game formats itself (a popup's text with its %s, filled with a character's name or a number):

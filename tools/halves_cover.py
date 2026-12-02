@@ -113,7 +113,9 @@ UNFIT = {
         **{"Code." + k: "no Ukrainian for it yet: no text shipped in ns.OFA"
            for k in "ce10d379 a174ec26".split()},
         **{"Code." + k: "a real gap: new in OneForAll 6.7.1, no Ukrainian for it yet (the module is behind the addon)"
-           for k in "f4642623 27a761a9 224c7b84 4e80ae54 1261e8fd 61c6c115 3578e44e fb3b7d65 2afb578d f0ecbcc1".split()},
+           for k in "f4642623 27a761a9 224c7b84 4e80ae54 1261e8fd 61c6c115 3578e44e fb3b7d65 2afb578d".split()},
+        **{"Code.f0ecbcc1": "read by Bis.lua at the BiS list row (its class from the glossary, class.*), not by the "
+                            "whole-line reader this check feeds; flow_ofa checks it there"},
         **{"Code.9856bfbc": "stays English: its literal 1 is read as a value slot, so the one-item line never "
                             "matches its own template",
            "Code.24423d3c": "stays English: two value slots glued with no gap between, which the sample values do not fit",

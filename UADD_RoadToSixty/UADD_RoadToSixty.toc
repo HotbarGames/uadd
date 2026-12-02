@@ -16,6 +16,7 @@ data/text03.lua
 data/text04.lua
 Words.lua
 JournalParts.lua
+Tips.lua
 Journal.lua
 Screen.lua
 Chat.lua
