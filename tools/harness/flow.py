@@ -12,7 +12,7 @@ import flow_controls
 import flow_split
 import session
 from flow_dropdown import dropdown
-from flow_live import Live
+from flow_live import READY, Live, told
 from flow_header import BLIZZ_TAB, OPTIONS_TITLE, POPUP_TAB, header, late_header
 from flow_original import Original
 from flow_reverse import reverse, reverse_login
@@ -220,8 +220,8 @@ def run(spawn=None):
     c4.ev("function(n) return HARNESS.pump(n, nil, 0.05) end")(20)
     c4.slash("questie off")
     c4.F.collect(400)
-    f.check("off while collecting: no rebuild, no 'ready'", c4.F.resets == 0
-            and not any("назви готові" in x for x in c4.chat()), str(c4.F.resets))
+    f.check("off while collecting: no rebuild, no 'ready'", c4.F.resets == 0 and told(c4) == (0, 0)
+            and not any(READY in x for x in c4.chat()), f"{c4.F.resets} {told(c4)}")
     f.no_errors(c4, "on+reload")
 
     # 7. Combat pauses the collection; it goes on after combat (its own session: flow_split.combat).

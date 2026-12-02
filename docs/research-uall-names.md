@@ -235,7 +235,7 @@ A hidden tooltip of our own does **not** work, because UALLF checks the tooltip'
   the collection ends (and any fight is over), UADD asks Questie to drop its copies of the
   changed names and of every quest in the quest log, and to rebuild its quest log, map pins and
   tracker (`QuestieDB.RefreshAfterCorrectionApply`, `QuestieQuest:SmoothReset`). The chat says
-  the names are shown only after that rebuild has finished. If Questie has not started within
+  nothing when that rebuild has finished (since 2026-12-02). If Questie has not started within
   120 s, the rebuild takes more than 30 s, or something fails, the chat asks for a /reload instead.
   One thing stays English until the next login: the continent list in "My Journey", which Questie
   builds once (`QuestieJourney.lua:79-102`).

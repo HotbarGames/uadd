@@ -71,13 +71,13 @@ local function SayOff(off)
     Say("назви " .. list .. " лишаються англійською, бо в налаштуваннях UALL Forever " .. what .. " вимкнено.")
 end
 
+-- Names shown in Questie need no chat line (the owner, 2026-12-02: the player sees them); only a
+-- /reload that is needed, a route that is off or a cut collection is said.
 local function Ready(shown, partial, off)
-    local c = N.counts
-    local counts = ("завдання %d, НІП %d, предмети %d, місця %d"):format(tonumber(c.Quest) or 0,
-        tonumber(c.Npc) or 0, tonumber(c.Item) or 0, tonumber(c.zones) or 0)
-    if shown then
-        Say("назви готові й уже видно в Questie: " .. counts .. ". Перезавантажувати гру не треба.")
-    else
+    if not shown then
+        local c = N.counts
+        local counts = ("завдання %d, НІП %d, предмети %d, місця %d"):format(tonumber(c.Quest) or 0,
+            tonumber(c.Npc) or 0, tonumber(c.Item) or 0, tonumber(c.zones) or 0)
         Say("назви готові й збережені: " .. counts .. ". Questie не зміг одразу їх показати. "
             .. "Введіть /reload, і вони з'являться.")
     end
@@ -85,11 +85,18 @@ local function Ready(shown, partial, off)
     if partial then Say("назви збиралися надто довго, тож решту доберу при наступному вході.") end
 end
 
+-- How each collection ended, for the harness: names shown at once, or a /reload asked for.
+ns.Told = { shown = 0, reload = 0 }
+
 -- Tells the player how it went, once per collection, and nothing after /uadd questie off.
 local function Tell(a, shown)
     if a.told then return end
     a.told = true
-    if L.state == "on" then Ready(shown, a.partial, a.off) end
+    if L.state == "on" then
+        local k = shown and "shown" or "reload"
+        ns.Told[k] = ns.Told[k] + 1
+        Ready(shown, a.partial, a.off)
+    end
 end
 
 -- SmoothReset only starts a ticker (QuestieQuest.lua:463): the names show once it has run to the end.

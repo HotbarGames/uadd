@@ -24,6 +24,7 @@
 
 - OneForAll: сторінки рецептів і гільдійців тепер українською, а назви вкладок не залазять на сусідні.
 - Questie: пошук в опціях більше не підгальмовує.
+- Questie: більше не хвалиться в чаті, що назви готові. Їх і так видно.
 - Mastercraft: клавіша оригіналу тепер перемикає і вже відкриту підказку, а рядок про наставника заговорив українською.
 - Dungeon Journal: крапки між рівнями в нагородах PvP більше не блимають квадратиками.
 
@@ -44,6 +45,7 @@ Fixed:
 
 - OneForAll: recipe and guild member pages are in Ukrainian now, and tab names no longer run into their neighbours.
 - Questie: search in the options no longer stutters.
+- Questie: no longer brags in chat that the names are ready. You can see them anyway.
 - Mastercraft: the original-text key now flips an already open tooltip too, and the trainer line speaks Ukrainian.
 - Dungeon Journal: the dots between levels in the PvP rewards no longer flash as boxes.
 

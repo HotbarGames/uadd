@@ -5,11 +5,11 @@ collection ends as fast as with every route on, the empty kind is saved, the nex
 saved copy, and switching the route back on collects the names once more. A route switched off in
 the middle of a collection ends that kind at once too, and writes none of its names.
 """
+from flow_live import told
 from loader import txt, lua_str
 
 KIND = {"world.zones": "zones", "interface.storage": "Quest", "interface.loot": "Item", "gossip": "Npc"}
 FAST = 100             # frames, with the budget lifted (_budget): an off route takes 1; waiting for it took ~2550
-READY = "назви готові"
 OFF_LINE = "лишаються англійською, бо в налаштуваннях UALL Forever"
 SLOW = "довго не відповідав"
 # QuestieDB says "WANTED: Arnak Grimtotem"; UALLF has it as "Wanted - Arnak Grimtotem".
@@ -48,6 +48,12 @@ def _collect(f, c):
 
 def _said(c, text):
     return sum(text in x for x in c.chat())
+
+
+def _ended(c):
+    """Collections that ended and were told (shown at once, or a /reload asked): the chat says
+    nothing when the names are shown, so this reads the module's own count."""
+    return sum(told(c))
 
 
 def _setting(key, value):
@@ -93,14 +99,15 @@ def route_off(f, key, quest, counts):
     if kind == "zones":
         f.check(f"{key} off: no place name written", _zones_written(c) == 0, str(_zones_written(c)))
     f.check(f"{key} off: one calm line about it, no 'UALL did not answer'",
-            _said(c, READY) == 1 and _said(c, OFF_LINE) == 1 and not _said(c, SLOW), " | ".join(c.chat()[-3:]))
+            _ended(c) == 1 and _said(c, OFF_LINE) == 1 and not _said(c, SLOW),
+            f"ended {told(c)}: " + " | ".join(c.chat()[-3:]))
     f.no_errors(c, f"{key} off")
 
     # 2. The next login, nothing changed: the saved copy, no new collection.
     c2 = f.start(c.dump_saved())
     idle, _, frames = _collect(f, c2)
     f.check(f"{key} off, next login: saved names, no new collection",
-            idle and not _said(c2, READY) and _counts(c2) == want, f"{frames} frames, {_counts(c2)}")
+            idle and not _ended(c2) and _counts(c2) == want, f"{frames} frames, {_counts(c2)}, ended {told(c2)}")
     f.no_errors(c2, f"{key} off, next login")
 
     # 3. Switched back on in UALLF, then a login: collected once more, that kind too.
@@ -109,8 +116,8 @@ def route_off(f, key, quest, counts):
     c3 = f.start(saved)
     idle, secs, frames = _collect(f, c3)
     f.check(f"{key} on again: names collected once, {kind} too",
-            idle and _said(c3, READY) == 1 and not _said(c3, OFF_LINE) and _counts(c3) == counts,
-            f"{frames} frames, {_counts(c3)} (want {counts})")
+            idle and _ended(c3) == 1 and not _said(c3, OFF_LINE) and _counts(c3) == counts,
+            f"{frames} frames, {_counts(c3)} (want {counts}), ended {told(c3)}")
     f.no_errors(c3, f"{key} on again")
 
     # 4. Switched off midway: that kind ends at once, English, and is not saved as empty. An earlier

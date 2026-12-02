@@ -14,8 +14,8 @@ Close the game, then run `install.bat` (or copy `UADD`, `UADD_Questie` and `UADD
 2. `/uadd questie` shows the status line and the commands.
 3. Questie's options (`/questie`), the minimap button tooltip and the quest tooltips are in
    Ukrainian. Questie's language setting shows «Українська».
-4. With UALL Forever: the chat says names are being collected. Wait for the message that the names are ready
-   and shown. Do not `/reload`. The map pins vanish for a moment and come back. Now quest, NPC, item and zone
+4. With UALL Forever: the chat says names are being collected. When the names are shown, the chat says nothing
+   more (only a needed `/reload` is said). Do not `/reload`. The map pins vanish for a moment and come back. Now quest, NPC, item and zone
    names on Questie's map pins and in its tooltips are Ukrainian where UALL Forever has them. The rest stays
    English. Check a quest you already have in your quest log: its map pins and tooltip are Ukrainian too.
    Only the continent list in "My Journey" stays English until the next login.
@@ -31,7 +31,7 @@ Close the game, then run `install.bat` (or copy `UADD`, `UADD_Questie` and `UADD
 8. `/uadd questie rebuild` collects the names again in the background. `/uadd questie test` checks the link to
    UALL Forever.
 9. Fight while names are being collected: no stutter, and collection pauses until the fight ends. If the
-   collection ends during a fight, the "ready" message and the new names come only once the fight ends.
+   collection ends during a fight, the new names come only once the fight ends.
    `/uadd questie off` before that: nothing is put into Questie.
 10. No Lua errors. Log out once and back in: everything works again.
 

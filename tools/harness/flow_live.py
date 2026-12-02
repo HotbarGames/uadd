@@ -10,8 +10,14 @@ import re
 from loader import txt
 
 CYRILLIC = re.compile("[Ѐ-ӿ]")
-READY = "назви готові"
+READY = "назви готові"        # starts the /reload line; names shown in Questie get no chat line (2026-12-02)
 LOG = [97291, 867, 4921, 7, 8386, 33]     # F.logIds in flow_live.lua
+
+
+def told(c):
+    """How the module's collections ended so far (ns.Told in UADD_Questie/Module.lua): (shown, reload)."""
+    t = c.H.ns.UADD_Questie.Told
+    return int(t.shown), int(t.reload)
 
 
 class Live:
@@ -44,14 +50,15 @@ class Live:
         return got
 
     def first(self, c, chat):
-        """The first collection: one rebuild, Ukrainian at once, and a message with no /reload in it."""
+        """The first collection: one rebuild, Ukrainian at once, ended as shown, and no chat line about it
+        (the owner, 2026-12-02: the player sees the names; a "ready" line was noise)."""
         frames, done = c.F.settle()
         self.f.check("live: Questie's rebuild finishes", done, f"{frames} frames")
         self.f.check("live: Questie rebuilt exactly once", c.F.resets == 1, str(c.F.resets))
         self.names = self.shown(c, "live")
+        self.f.check("live: the collection ended as shown, no /reload asked", told(c) == (1, 0), str(told(c)))
         ready = [x for x in chat() if READY in x]
-        self.f.check("live: player told the names are shown, no /reload",
-                     len(ready) == 1 and "/reload" not in ready[0], str(ready))
+        self.f.check("live: no chat line when the names are shown", not ready, str(ready))
         self.f.facts["questie_names_live"] = self.names
 
     def same_after_reload(self, c):
@@ -92,26 +99,30 @@ class Live:
                  ("Questie never starts", lambda: c.F.notStarted(True), lambda: c.F.notStarted(False), 110, 15),
                  ("end of collection fails", c.F.failAtFinish, lambda: None, None, 5)]
         for name, setup, teardown, early, late in cases:
-            before = len(c.chat())
+            before, was = len(c.chat()), told(c)
             setup()
             c.slash("questie rebuild")
             collect()
             too_soon = []
-            if early is not None:              # nothing said while we still wait
+            if early is not None:              # nothing said (and nothing ended) while we still wait
                 pump(early)
                 too_soon = [x for x in c.chat()[before:] if READY in x]
+                if told(c) != was:
+                    too_soon.append(f"ended early {told(c)}")
             pump(late)
             teardown()
             said = [x for x in c.chat()[before:] if READY in x]
             self.f.check(f"{name}: player told to /reload once, not before giving up",
-                         not too_soon and len(said) == 1 and "/reload" in said[0], str(too_soon or said))
+                         not too_soon and len(said) == 1 and "/reload" in said[0]
+                         and told(c) == (was[0], was[1] + 1), f"{too_soon or said} {was}->{told(c)}")
 
     def fallback(self, c, run):
         """The Questie function we need is missing: the old way, saved and shown after /reload."""
-        before, resets = len(c.chat()), c.F.resets
+        before, resets, was = len(c.chat()), c.F.resets, told(c)
         c.F.breakLive(True)
         run()
         c.F.breakLive(False)
         said = [x for x in c.chat()[before:] if READY in x]
         self.f.check("live path missing: player told to /reload",
-                     len(said) == 1 and "/reload" in said[0] and c.F.resets == resets, str(said))
+                     len(said) == 1 and "/reload" in said[0] and c.F.resets == resets
+                     and told(c) == (was[0], was[1] + 1), f"{said} {was}->{told(c)}")
