@@ -74,6 +74,9 @@ ALLOW = {
         "89:a188e9e3": "177:f584fb5c",   # the event's name: ClassicUA's word (UALLF's tables lack the event)
         "48:6fd894f0": "91:f78ef03d",    # a plain verb (Select) on a slash-command help line, no game name
     },
+    "UADD_ShortestPathForever": {   # reviewed 2026-12-03
+        "Code.7effc3e2": "31:4143f767",  # a filter label for an NPC role: the glossary's map.flight_masters, no NPC's name
+    },
 }
 ALLOW["UADD_Mastercraft"].update(MC_ALLOW_2111)   # reviewed 2026-11-23 (2.1.1)
 
@@ -239,6 +242,20 @@ class Shipped(unittest.TestCase):
                 rows, own = got
                 found = check_module(rows, ALLOW.get(module, {}), uallf_names(), own)
                 self.assertEqual(found, [], "\n".join("%s: %s" % p for p in found))
+
+    def test_spf_reader_catches_a_game_name(self):
+        """A made-up SPF row whose Ukrainian names a UALLF item in our own words fails (two such names reached
+        its data in batches 02-04; lesson 9)."""
+        got = _load("UADD_ShortestPathForever")
+        if got is None:
+            self.skipTest("Shortest Path Forever is not installed")
+        rows, own = got
+        names = uallf_names()
+        if "Linen Cloth" not in names:
+            self.skipTest("UALL Forever lacks the test's item")
+        fake = rows + [("Code.00000000", "Buy Linen Cloth here", "Купіть лляне полотно тут")]
+        found = check_module(fake, ALLOW.get("UADD_ShortestPathForever", {}), names, own)
+        self.assertEqual({k for k, _ in found}, {"Code.00000000"})
 
     def test_catches_the_names_we_dropped(self):
         """Had the dropped texts kept Ukrainian of ours, the check fails on each of them. Two kinds of

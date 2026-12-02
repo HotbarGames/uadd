@@ -1,0 +1,21 @@
+## Interface: 16001, 16000
+## Title: UADD - Shortest Path Forever
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Shortest Path Forever українською. Частина UADD.
+## Author: HotbarGames
+## Version: 1.4.0
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, ShortestPathForever
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+data/text02.lua
+data/text03.lua
+Words.lua
+Screen.lua
+Chat.lua
+Menu.lua
+Pages.lua
+Module.lua

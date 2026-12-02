@@ -11,6 +11,10 @@
 
 **Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**
 
+Нові:
+
+- **Shortest Path Forever**: стрілка, панель на карті й налаштування тепер українською. Заблукати стало важче.
+
 Свіжі версії:
 
 - Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage, What's Training?.
@@ -42,10 +46,15 @@
 - Road to Sixty: підказка в друзях українською. OneForAll: речі персонажа теж.
 - Mastercraft: ціни й «Створено» в підказці предмета більше не губляться в натовпі інших аддонів.
 - Questie: відпустили Shift, і опції разом із підказками знову українською. Без пам'яті про англійське минуле.
+- Road to Sixty: картка героя більше не плутає себе з чужими рамками, а підказки не смикаються щокроку.
 
 ---
 
 **The addons updated overnight again. We woke up earlier again.**
+
+New:
+
+- **Shortest Path Forever**: the arrow, the map panel and the settings are in Ukrainian now. Getting lost got harder.
 
 Fresh versions:
 
@@ -78,6 +87,7 @@ Fixed:
 - Road to Sixty: the friends hint in Ukrainian. OneForAll: character gear too.
 - Mastercraft: prices and "Crafted" in item tooltips no longer get lost in a crowd of other addons.
 - Questie: let go of Shift and the options, tooltips included, are Ukrainian again. No memory of their English past.
+- Road to Sixty: the hero card no longer mistakes other frames for itself, and tooltips stop fidgeting.
 
 ## 1.4.0
 

@@ -12,7 +12,7 @@ A: checked in all modules; P: some or once; N: none.
 New problem kind: lesson (newest file with room), check, line here; in the fix's commit.
 
 ## Fonts and drawing
-- 2*+ P Read font back from the text, not SetFont's return. Cover later windows (scan on open), nameless pages, `L.` copies.
+- 2*+ P Read font back from text, not SetFont's return. Cover later windows (scan on open), nameless pages, `L.` copies.
 - 5+ P Button, column, shared row: no longer than English; shorten words, not font or scale. Measure.
 - 18*+ A Old font back only by U.SaveFont/U.FontBack (the object); by path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
 - 32*+ A Ours on a label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr. No save while ours on. Held: U.FontsKept (tips too); off: U.FontsForced; on: U.FontOursOn.
@@ -29,9 +29,9 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 ## Hooks and game-wide state
 - 12*+ A Hook on all chat, tips, frames: cheapest test first. Per-frame hook: keep last English, Ukrainian.
 - 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
-- 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
+- 16 A Never CreateFrame an EditBox, a variable kind, or a shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state only by core helpers. English-back hook, or after off: pcall, U.ReportError, U.Fault, ns.On().
-- 21 A New module: chaos_mods.py recipe in its commit; survives odd values, off/on x100, combat, own errors. Never call geterrorhandler().
+- 21 A New module: chaos_mods.py recipe, same commit; survives odd values, off/on x100, combat, own errors. Never call geterrorhandler().
 - 22+ A No pattern with two `.-`/`.*` over a line: find(s, mark, 1, true). A "wait" path: cheap uncached. Time limits by clock.py.
 - 23*+ P Off: English back only while text is ours. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each error; setter fails: English to its string.
@@ -69,7 +69,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 3 N Each version read UALLF's Settings.lua, *Hooks.lua: skip its parts, use its words. Grep both sources before naming; note versions.
 - 4 A Word decided against: BANNED in test_banned_words.py, right word in glossary, same commit.
 - 8 P Owner's word: same turn glossary (owner, date), GLOSSARY.md row if needed, ban the old.
-- 9*+ P Never write a game name (item, spell, NPC, zone, quest): at runtime ClassicUA's, then UALLF's, else rephrase or whole English. game_names_src.py: add yours. Other sense: NO_WORD, SENSE (55).
+- 9*+ P Never write a game name (item, spell, NPC, zone, quest): at runtime ClassicUA's, then UALLF's, else rephrase or whole English. Each SHOWS module: game_names_src.py reader. Other sense: NO_WORD, SENSE (55).
 - 17+ A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban the old.
 - 20 A Game names only through UADD.UALL routes; stubs patch UADD.UALL; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | a line break or edge spaces. Both in every TOC's OptionalDeps.
@@ -93,4 +93,4 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 
 ## New addon and release
 - Before a new addon*: that list first.
-- 24 A Module by TOC Title in README, core TOC Notes, curseforge-description.md + Thanks; no "coming next". Release: paste, stamp the page.
+- 24 A Module by TOC Title in README, core TOC Notes, curseforge-description.md + Thanks; no "coming next". Release: paste, stamp page.

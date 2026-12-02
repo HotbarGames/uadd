@@ -173,6 +173,11 @@ def _om():
     return c
 
 
+def _spf():
+    import flow_spf as F
+    return F.shown() if F.module_there() else None
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -210,6 +215,7 @@ RECIPES = [
     ("UADD_LeatrixMaps", "Leatrix_Maps", _lmaps),
     ("UADD_GearQuestForever", "GearQuestForever", _gq),
     ("UADD_LeatrixSounds", "Leatrix_Sounds", _ls),
+    ("UADD_ShortestPathForever", "ShortestPathForever", _spf),
 ]
 
 

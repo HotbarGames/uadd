@@ -37,6 +37,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - Leatrix Plus
 - Leatrix Maps
 - Leatrix Sounds
+- Shortest Path Forever
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -53,7 +54,8 @@ Each module needs its addon. UALL Forever and ClassicUA are optional.
 
 Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_DialogueUI`, `UADD_ForeverXPBar`,
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
-`UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps` and `UADD_LeatrixSounds` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
+`UADD_LeatrixSounds` and `UADD_ShortestPathForever` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -133,6 +135,8 @@ Questie builds that list only once, when it starts.
 | `/uadd ls` | Shows the Leatrix Sounds module's status and commands. |
 | `/uadd ls on` / `off` | Turns the Leatrix Sounds translation on or off, at once. Off gives Leatrix Sounds back as it is without UADD. |
 | `/uadd all off` / `on` | Turns every module off or on together. Off: each addon's windows are English again, in its own fonts. On: the modules `all off` turned off are on again; one you turned off yourself before stays off. Questie still needs `/reload`. |
+| `/uadd spf` | Shows the Shortest Path Forever module's status and commands. |
+| `/uadd spf on` / `off` | Turns the Shortest Path Forever translation on or off, at once. Off gives Shortest Path Forever back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -162,7 +166,7 @@ Do not copy another addon's text or code into this repo in bulk, unless its lice
 - **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded and BugSack (their TOCs say so), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (its TOC says all rights reserved, its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,
   ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps and Leatrix Sounds (no licence, so all rights are reserved).
-- **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll (GPL-3.0-or-later), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
+- **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
 
 So for the addons that are not allowed:
 

@@ -53,12 +53,22 @@ COVERED = {
     "UADD_OneForAll": ("flow_ofa_halves.py", "ofa"),
     "UADD_LeatrixSounds": ("flow_ls.py", "ls"),
     "UADD_Questie": ("flow_questie_coords.py", "questie"),
+    "UADD_ShortestPathForever": ("flow_spf.py", "spf"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "
                         "takes other English; the one line with an open part, the durability line, is checked in flow_lp.py",
 }
 UNFIT = {
+    "UADD_ShortestPathForever": {
+        "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
+        "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",
+        "Code.e42f5bf2": "its slot holds one of our own texts (sort t); the check's sample is none of them, so the "
+                         "line stays English, and a made-up English there must (no half line)",
+        "Code.ceba6bda": "its second slot holds one of our own texts (sort t); same as above, the sample is none of ours",
+        "Code.b8e570df": "not a template: the '0% s' in its sentence reads as a slot; the whole sentence "
+                         "translates when asked as it is",
+    },
     "UADD_GearQuestForever": {
         "L.b32b5450": "no entry in our data yet: glue alone (a number, a colour and one of its texts), no words; "
                       "built at run time with its text already ours, so only the hold key cannot turn it",

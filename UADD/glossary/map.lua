@@ -46,3 +46,27 @@ E{ id = "map.travel_head", en = { "Boat to", "Zeppelin to", "Tram to", "Portal t
 E{ id = "map.discovery_area", en = "Discovery area", uk = "Ділянка відкриття", note = "a spot that reveals part of the map when you step in; «досліджено» when done. Leatrix Maps, 2026-12-01." }
 E{ id = "map.opacity", en = "Map Opacity", uk = "Непрозорість карти", note = "slider: how solid the map is. The map is always «карта», never «мапа». Leatrix Maps, 2026-12-01." }
 E{ id = "map.maximised", en = { "Maximised", "Windowed" }, uk = "Розгорнута / У вікні", note = "the two sizes of the world map (карта, feminine). Leatrix Maps, 2026-12-01." }
+
+-- Shortest Path Forever (SPF, own picks 2026-12-03)
+E{ id = "spf.nearby_services", en = "Nearby services", uk = "Послуги поблизу", note = "SPF: the panel and filter that list services near you (bank, repair, trainers). Not npc.townsfolk («Міські служби», all town services). SPF, own pick 2026-12-03." }
+E{ id = "spf.farming_tour", en = "Farming tour", uk = "Обхід збору", note = "SPF: a walk through the recorded gathering locations. Not «обхід точок збору». SPF, own pick 2026-12-03." }
+E{ id = "spf.recorded_locations", en = "Recorded locations", uk = "Записані точки", note = "SPF: gathering spots saved by GatherMate2 that a farming tour visits. SPF, own pick 2026-12-03." }
+E{ id = "spf.journey", en = "Journey", uk = "Подорож", note = "SPF: one planned trip to a destination (подорожі, подорожжю). Not a quest and not a route line (spf.walking_route). SPF, own pick 2026-12-03." }
+E{ id = "spf.guide", en = "Guide", uk = "Посібник", note = "SPF: a travel or levelling guide addon (RestedXP, Guidelime, Dugi, Zygor). Same word as prof.guide, not gear.guide («Гід», a person). SPF, own pick 2026-12-03." }
+E{ id = "spf.stop", en = "Stop", uk = "Зупинка", note = "SPF: one place on a multi-place journey («Зупинка 2 з 5»). The verb on a button is «Зупинити». SPF, own pick 2026-12-03." }
+E{ id = "spf.leg", en = "Leg", uk = "Відрізок", note = "SPF: one piece of a journey (walk, flight, boat, portal); plural «відрізки». SPF, own pick 2026-12-03." }
+E{ id = "spf.dock", en = "Dock", uk = "Причал", note = "SPF: where a boat or zeppelin leaves. Not ui.dock («Приєднати», a window put back as a tab). SPF, own pick 2026-12-03." }
+E{ id = "spf.destination", en = "Destination", uk = "Призначення", note = "SPF: where a journey ends («місце призначення»). SPF, own pick 2026-12-03." }
+E{ id = "spf.walking_route", en = "Walking route", uk = "Піший маршрут", note = "SPF: the line of the walked part drawn on the map («шлях пішки» in short messages). SPF, own pick 2026-12-03." }
+E{ id = "spf.guidance", en = "Guidance", uk = "Навігація", note = "SPF: the settings group of arrow, compass and tracker. SPF, own pick 2026-12-03." }
+E{ id = "spf.line_dotted", en = "Dotted", uk = "Пунктирна", note = "SPF: line style, feminine (a line). SPF, own pick 2026-12-03." }
+E{ id = "spf.line_solid", en = "Solid", uk = "Суцільна", note = "SPF: line style, feminine (a line). Not the slider sense of map.opacity. SPF, own pick 2026-12-03." }
+E{ id = "spf.nameplate", en = "Nameplate", uk = "Табличка імені", note = "SPF: one NPC's name bar (many: game.nameplates, «Таблички імен»). SPF, own pick 2026-12-03." }
+E{ id = "spf.off_path_tolerance", en = "Off-path tolerance", uk = "Допуск відхилення", note = "SPF: how far you may step off the path before a new one is found. Not game.attunement («Допуск»). SPF, own pick 2026-12-03." }
+E{ id = "spf.avoided_transport", en = "Avoided transport", uk = "Оминуті рейси", note = "SPF: lifts, boats and so on the planner skips; the action is «Оминати». SPF, own pick 2026-12-03." }
+E{ id = "spf.time_saved", en = "Time saved", uk = "Виграш", note = "SPF: how much faster a choice makes the journey («швидше на ...»). SPF, own pick 2026-12-03." }
+E{ id = "spf.cast_prompt", en = "Cast prompt", uk = "Підказка чарів", note = "SPF: the hint under the arrow to cast a spell (teleport, portal). SPF, own pick 2026-12-03." }
+E{ id = "spf.lift", en = { "Lift", "Lifts" }, uk = "Підйомник", note = "SPF: a lift, generic (many: підйомники). SPF, own pick 2026-12-03." }
+E{ id = "spf.trainers", en = "Trainers", uk = "Тренери", note = "SPF: a group of nearby services (class and other trainers); same «Тренер» as npc.class_trainer. SPF, own pick 2026-12-03." }
+E{ id = "spf.colour_magenta", en = "Magenta", uk = "Пурпуровий", note = "SPF: a colour choice. SPF, own pick 2026-12-03." }
+E{ id = "spf.colour_cyan", en = "Cyan", uk = "Блакитний", note = "SPF: a colour choice. SPF, own pick 2026-12-03." }

@@ -58,6 +58,7 @@ SHOWS = {
     "UADD_RoadToSixty": {"Zone", "Npc", "Item", "Spell", "Quest"},  # History, Characters, map info lines (Journal.lua);
                                                        # quest reward lines (JournalParts.lua)
     "UADD_LeatrixMaps": {"Zone", "Npc"},               # pin tooltips, discovery label (PinText.lua)
+    "UADD_ShortestPathForever": {"Npc", "Item", "Zone"},  # service NPC names, Hearthstone pin, mage-portal capitals (Words.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

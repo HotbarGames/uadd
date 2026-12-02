@@ -1,0 +1,96 @@
+"""Reads Shortest Path Forever's texts for UADD_ShortestPathForever. Shortest Path Forever is GPL-3.0-or-later.
+
+Its texts live in a private ns.L keyed by English, used in code only as L["<English>"]; so this reads those
+tokens (tools/luatok.py), not every literal. Left out: FILES_OUT (the embedded ForeverCore library with its own
+locale, the locale files, the Data tables of dock, taxi and portal names, which are game names), EXCLUDE, the
+rules' keep (tools/spf_rules.py) and news (lesson 43, tools/news_texts.py: UI/WhatsNew.lua; a key it shares with
+another file stays). Hard-coded English outside L (developer prints, the chat prefix) stays English.
+`python3 tools/spf_source.py all` prints every L key of its files and why one is left out (for a look, never into
+a tracked file); with no argument it prints the rows.
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hashtext as H  # noqa: E402
+import lua_literals as LL  # noqa: E402
+import luatok as T  # noqa: E402
+import news_texts as N  # noqa: E402
+import spf_rules as R  # noqa: E402
+
+FOLDER, TOC = "ShortestPathForever", "ShortestPathForever.toc"
+FILES_OUT = ("Libs/", "libs/", "Locales/", "locales/", "Data/")
+EXCLUDE = {}          # file -> [(first, last)] line ranges left out
+
+
+def addon_dir(arg=None):
+    return LL.addon_dir(arg, FOLDER)
+
+
+def version(addon):
+    return LL.toc_version(addon, TOC)
+
+
+def files(addon):
+    return [f for f in LL.toc_files(addon, TOC) if not f.startswith(FILES_OUT)]
+
+
+def wanted(f, line):
+    return not any(a <= line <= b for a, b in EXCLUDE.get(f, []))
+
+
+def l_keys(path):
+    """(English, line, ctx) for each L["..."] in a file. ctx: the table field it fills, else the call it sits in."""
+    toks, calls, out = list(T.tokens(T.read(path))), [], []
+    for i, (kind, value, line) in enumerate(toks):
+        if kind == T.SYM and value == "(":
+            prev = toks[i - 1] if i else None
+            calls.append(prev[1] if prev and prev[0] == T.NAME else "")
+        elif kind == T.SYM and value == ")" and calls:
+            calls.pop()
+        elif kind == T.NAME and value == "L" and i + 3 < len(toks) and toks[i + 1][1] == "[" \
+                and toks[i + 2][0] == T.STR and toks[i + 3][1] == "]":
+            if i and toks[i - 1][1] == "." and not (i > 1 and toks[i - 2][1] == "ns"):
+                continue                                       # someone else's .L
+            ctx = toks[i - 2][1] if i > 1 and toks[i - 1][1] == "=" and toks[i - 2][0] == T.NAME else \
+                (calls[-1] if calls else "")
+            out.append((toks[i + 2][1], line, ctx))
+    return out
+
+
+def source(addon):
+    """(rows, why). rows: (key, English, batch, [(file, line)], note) in batch order; why: {reason: count}."""
+    addon = Path(addon)
+    if not (addon / TOC).is_file():
+        return [], {}
+    found, why = {}, {}
+    for f in files(addon):
+        for en, line, ctx in l_keys(addon / f):
+            key = "Code." + H.djb2(en)
+            kept, reason = (R.keep(key, en, ctx) if wanted(f, line) else (False, "line left out"))
+            if not kept:
+                why[reason] = why.get(reason, 0) + 1
+            elif key in found:
+                found[key][3].append((f, line))
+            else:
+                found[key] = [key, en, R.batch_of(f), [(f, line)], R.note(key, f, ctx)]
+    rows = N.drop(list(found.values()))
+    if len(rows) < len(found):
+        why["news"] = len(found) - len(rows)
+    return R.split(sorted(rows, key=lambda r: r[2])), why
+
+
+if __name__ == "__main__":
+    a = addon_dir(sys.argv[2] if len(sys.argv) > 2 else None)
+    if len(sys.argv) > 1 and sys.argv[1] == "all":
+        for f in files(a):
+            for en, line, ctx in l_keys(a / f):
+                kept, reason = R.keep("Code." + H.djb2(en), en, ctx)
+                print(f, line, H.djb2(en), ("KEEP" if wanted(f, line) else "outside") if kept else reason, ctx,
+                      repr(en)[:90])
+    else:
+        rs, w = source(a)
+        for r in rs:
+            print(r[2], r[0], repr(r[1])[:80], r[3][:2], r[4][:40])
+        print(w)

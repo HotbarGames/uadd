@@ -85,3 +85,20 @@ its language setting is read in time. The zone and level menus and the map title
 
 Only in the real client: the font of each button state; the widths of its language list and right-click list; the
 rows it adds to the game's menus; the help page height; that its two pop-ups are found as they are made.
+
+### Shortest Path Forever
+
+174. Log in. `/uadd` lists "Shortest Path Forever". Open the world map: its services panel (header, groups, rows)
+     is Ukrainian, with letters, not boxes. Each row's NPC line is whole Ukrainian (name and title) or whole
+     English, never a mix; the dot between name and title is a dot, not a box. Point at its tab and its map button.
+175. Open the map's filter menu: the rows Shortest Path Forever adds are Ukrainian and fit. Type `/path` and set a
+     destination: the arrow's distance and its lines are Ukrainian, also right after a `/reload` with the arrow up.
+176. Open its settings and each sub-page in the game's Options: page names in the left tree, the mage-portal
+     checkboxes (capital names) and the Hearthstone line are Ukrainian or whole English. Open Key Bindings: its
+     binding names stay English, the list is not broken. Do all of this once in combat and once after.
+177. Hold Shift: English; let go: Ukrainian. `/uadd spf off`: English; `/uadd spf on`: Ukrainian.
+
+Only in the real client: the settings sub-page names in the Options tree (renamed after combat, never in it); the
+filter menu rows and the gamepad style; that the arrow is found as it is made; the NPC, zone and item names the
+UALL Forever and ClassicUA routes give for capitals and service NPCs; the dot swap; that hold and off give back
+every text; that Key Bindings and the game's error line stay untouched.

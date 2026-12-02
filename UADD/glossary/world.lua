@@ -28,7 +28,7 @@ E{ id = "obj.alchemy_lab", en = "Alchemy Lab", uk = "Алхімічна лабо
 E{ id = "obj.moonwell", en = "Moonwell", uk = "Місячний колодязь", note = "Night elf moonwell, a station for some recipes. ClassicUA's word." }
 
 -- What a vendor sells (vendor type). Nouns, not actions: "Drink" is drinks for sale, not "to drink".
-E{ id = "vendor.ammo", en = "Ammo", uk = "Набої", note = "Vendor type: arrows and bullets." }
+E{ id = "vendor.ammo", en = { "Ammo", "Ammunition" }, uk = "Набої", note = "Vendor type: arrows and bullets. SPF's town-service label too (not gear.projectile «Боєприпаси», the item class), 2026-12-03." }
 E{ id = "vendor.bags", en = "Bags", uk = "Сумки", note = "Vendor type: bags." }
 E{ id = "vendor.drink", en = "Drink", uk = "Напої", note = "Vendor type: drinks." }
 E{ id = "vendor.food", en = "Food", uk = "Їжа", note = "Vendor type: food." }

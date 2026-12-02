@@ -206,3 +206,11 @@ library folder ("Lib", "Ace", "!") decides, never a fixed window. On the wait pa
 is asked again uncached (lesson 53); only a kept "no" is trusted. The harness's debugstack now honours start and count, as the client's. Fix: `UADD/Words.lua` W.Waited,
 `UADD/Lines.lua` Redo, `UADD/TipWait.lua` (U.TipWait, U.CalledFrom). Check: `flow_core_tipwait.py` (real uall.lua, a UALL Forever
 stand-in); `--prove` cuts W.Waited (the old Redo) and puts the 14-frame window back: each step fails.
+
+**Lesson 9 again, a new module the check never read (Shortest Path Forever, 2026-12-03).** Two game names of our
+own reached its word data in batches 02-04. Only the review caught them: `tools/test_game_names.py` read only the 7
+modules with a reader in `MODULES` (`tools/game_names_src.py`), and nobody had added one for the new module. Rule:
+every module in SHOWS (`tools/test_uall_routes.py`) gets a reader in `MODULES`, in the same change. Fix: reader
+`shortestpathforever()` (`tools/game_names_src2.py`). Check: `python3 -m unittest tools.test_game_names_cover` (a
+SHOWS module with no reader fails, unless in `OLD`, the modules from before this check, which only shrinks) and
+`tools.test_game_names` (a made-up SPF row naming a UALL Forever item in our words fails).

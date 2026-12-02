@@ -1,7 +1,7 @@
 # Third-party notices
 
 UADD translates other addons. Most of them do not allow copying (see "Rules for contributors" in `README.md`).
-Five do, under these licences. Where this repo copies from them, these notices go with the copies.
+Seven do, under these licences. Where this repo copies from them, these notices go with the copies.
 
 ## OpenMap (MIT)
 
@@ -92,3 +92,11 @@ https://www.curseforge.com/wow/addons/oneforall
 OneForAll is by Smoergi (its TOC). It is shared under the GNU General Public License, version 3 or later (its TOC says
 GPL-3.0-or-later; its `LICENSE.txt` holds the terms). UADD_OneForAll keeps its English texts only as hashes, each
 with our Ukrainian. UADD is GPL-3.0 too; the full licence text is in `LICENSE`.
+
+## Shortest Path Forever (GPL-3.0-or-later)
+
+https://www.curseforge.com/wow/addons/shortest-path-forever
+
+Shortest Path Forever is by cjber (its TOC). It is shared under the GNU General Public License, version 3 or later
+(its TOC says GPL-3.0-or-later; its `LICENSE` holds the terms). UADD_ShortestPathForever keeps its English texts
+only as hashes, each with our Ukrainian. UADD is GPL-3.0 too; the full licence text is in `LICENSE`.

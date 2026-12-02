@@ -41,6 +41,7 @@ move-folders:
   UADD/UADD_LeatrixPlus: UADD_LeatrixPlus
   UADD/UADD_LeatrixMaps: UADD_LeatrixMaps
   UADD/UADD_LeatrixSounds: UADD_LeatrixSounds
+  UADD/UADD_ShortestPathForever: UADD_ShortestPathForever
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:
