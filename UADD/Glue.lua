@@ -16,6 +16,7 @@
 --   * A plain pcall guard that reports and counts for the module (lesson 19), so it works again after "on". A
 --     secret text is left (lesson 35). The cheap test first: a text with no byte \194, \195 or \226 leaves at once.
 --   * Never on a game menu's row (U.Locked, lesson 38).
+--   * "Our file" is also a game font family's Cyrillic member on a Cyrillic text (FamilyCyr below, lesson 70).
 
 local U = UADD
 local G = {}
@@ -49,9 +50,26 @@ function G.Swap(t)
     return t
 end
 
-local function Ours(fs)
-    return U.IsCyrFont((fs:GetFont())) and true or false
+-- A game font family (GameFontHighlightSmall and the like: a font object whose GetFont names its Latin file,
+-- client_facts.py objectReportsLatin) draws a line with Cyrillic in its Cyrillic member, FRIZQT___CYR.TTF: our file,
+-- with no middle dot either (docs/LESSONS8.md lesson 70: Shortest Path Forever's «Асоран▯ Зазубрена Стріла»). So a
+-- Cyrillic text whose file is that family's Latin one, with a font object on it, is drawn in our file too. Its
+-- Latin text is drawn in the Latin member, which has the dot: no swap, and the exact text back (lesson 23).
+local FAMILY_LATIN = { ["fonts\\frizqt__.ttf"] = true }
+local function Norm(p) return type(p) == "string" and p:lower():gsub("/", "\\") or nil end
+
+local function FamilyCyr(fs, t)
+    if type(t) ~= "string" or not t:find("[\208\209\210][\128-\191]") then return false end
+    local path = Norm((fs:GetFont()))
+    if not (path and FAMILY_LATIN[path]) then return false end
+    local o = fs.GetFontObject and fs:GetFontObject()
+    return type(o) == "table" and type(o.GetFont) == "function" and Norm((o:GetFont())) == path
 end
+
+local function Ours(fs, t)
+    return U.IsCyrFont((fs:GetFont())) and true or FamilyCyr(fs, t) and true or false
+end
+G.FamilyCyr = FamilyCyr
 
 local function Set(fs, text)
     busy = true
@@ -76,7 +94,7 @@ local function Check(fs)
     if g and t ~= g.shown then glued[fs], g = nil, nil end      -- a newer text: the addon's or another hook's
     if type(t) ~= "string" or not (g or t:find("[\194\195\226]")) then return end
     HookFonts(fs)
-    if not Ours(fs) then
+    if not Ours(fs, t) then
         if g then                                               -- the addon's own text back, exactly
             glued[fs] = nil
             Set(fs, g.en)
@@ -119,6 +137,19 @@ function G.Watch(fs, key)
         end
     end
     Guard(fs)
+end
+
+-- A line filled where no SetText hook sees it (a game tooltip's AddLine, done inside the client): its glue swapped
+-- once, now, while it is drawn in our file. No hook, no record, no English back on off (lesson 23 is for texts that
+-- stay): such a line is cleared and filled again on each show, so the swap goes with it. True when it swapped.
+function G.Once(fs)
+    if type(fs) ~= "table" or U.Locked(fs) then return false end
+    local t = U.Plain(fs:GetText())
+    if type(t) ~= "string" or not t:find("[\194\195\226]") or not Ours(fs, t) then return false end
+    local s = G.Swap(t)
+    if s == t then return false end
+    Set(fs, s)
+    return true
 end
 
 -- True while the swap sets a text (a module's SetText hook then leaves it).

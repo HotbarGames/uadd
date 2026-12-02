@@ -39,6 +39,7 @@ GlyphChars.lua
 Glyphs.lua
 Guard.lua
 BoxGuard.lua
+SpfDots.lua
 Popups.lua
 SushiPopups.lua
 AceFont.lua

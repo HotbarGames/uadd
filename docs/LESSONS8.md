@@ -79,6 +79,40 @@ command that does it (exit 2), and a lookup by short name refuses or names an al
 Fix: `run.py` main (only `--fresh`), `modules.py` ALIAS. Check: `tools/test_jobcache.py`
 test_run_refuses_a_module_key; `tools/test_modules.py` (capitals two modules share must be in ALIAS).
 
+## 70. Our names in another addon's line, drawn by a game font family (Shortest Path Forever, 2026-12-03)
+
+The owner saw «Асоран▯ Зазубрена Стріла» in Shortest Path Forever's Nearby services rows on the World Map. That
+addon has no module of ours, but its rows hold Ukrainian anyway: UADD_Questie writes our NPC and item names into
+the Questie database, and the addon reads them there and joins them with " · ". Its texts are on game font
+families (GameFontHighlightSmall), which draw a Cyrillic line in their Cyrillic member, FRIZQT___CYR.TTF: the same
+file as ours, with no dot (lesson 51). U.Glue knew "our file" only by GetFont, which names the family's Latin file,
+and nothing watched that addon's texts. Rule: a name we publish into another addon's data makes that addon's lines
+ours to keep drawable, module or not: a Cyrillic text on a game family counts as drawn in our file (U.Glue's family
+rule), and a core watch scoped to that addon's own frames (by name at birth, U.OnNewFontString; one walk at install,
+UADD's or the addon's ADDON_LOADED, for older ones) puts U.Glue on them, as a box guard: always, no module key. Its
+Latin lines keep the dot exactly. Our audit then found the same join on its map pin tooltip (UI/TownServices.lua
+EntryLine): a line of the game's tooltip, a game frame filled inside the client, so no text hook sees it. There:
+one post-hook on GameTooltip's AddLine, cheapest first (a plain find of the dot, then Cyrillic), and U.Glue.Once
+swaps that line while drawn in our file; no English back, since the tooltip is filled again on each show. Fix:
+`UADD/Glue.lua` FamilyCyr and Once, `UADD/SpfDots.lua`. Check: `flow_spfdots.py --prove` (a stand-in panel and pin
+tooltip, GetFont naming the Latin file and the member: both), mutants `family`, `watch`, `walk`, `tip`.
+
+## 71. A page first built while the key was held stayed English (Questie options, 2026-12-03)
+
+The owner held Shift over Questie's options window: English, right. Let go: it stayed English. Questie builds each
+page (a tab of its own window, a page in the game's settings) once, on its first show, and never again. A tab first
+shown while the key was held was built with l10n speaking English (and quest names through our English wrap). On
+release we put back only the labels we had swapped ourselves, so the new page kept its English for the session.
+The check opened the window before the key and never switched tabs while held, so nothing failed.
+Rule: the hold key's release fixes what was built during the hold, not only what it swapped. Keep each of the
+addon's own frames shown while held (hidden later too); on release give each label that shows exactly the English
+of one key of ours (or a name we made English while held), marks kept, its Ukrainian, read the font back, and put
+the English back where no Cyrillic font took (lesson 45). After combat only (lesson 36). A check that holds the key
+must also open, build and switch pages while held. Fix: `UADD_Questie/OriginalWindows.lua` O.Shown (heldShown),
+Restore, O.UkrainianLabel, the ShowFrame hook; `Original.lua` O.EnglishName (O.MadeEnglish). Check: `flow.py` "page
+built while held" (`flow_original_held` tab_built_held: left shown, hidden before release), mutant "Restore cut"
+run in the same step; with the release walk taken out both real checks fail (62 and 69 labels English).
+
 **Lesson 60 again, an update moved every line range (Road to Sixty, Leatrix Maps, Leatrix Plus, 2026-12-02).** The
 rules files took texts by line ranges of the pinned files. Each update moved the lines, so kept texts showed as
 "gone" and debug lines came in as new. Rule: anchor a range by content (a function's first line, a key), never by

@@ -19,11 +19,23 @@ is released.** Any module, any window, also when it shows only for a moment (the
   To see it: `/questie`, open each options page, read its big title.
 - OPEN 2026-12-02, Shortest Path Forever 1.51.5 (owner's shots 17:33 local; first filed as OpenMap): World Map,
   the "Nearby services" side panel, the vendor rows show a box for the "·" between the NPC name and the items
-  (its UI/Nearby.lua Detail(), on GameFontHighlightSmall). Cause (checked 2026-12-02): a line with a Cyrillic
-  NPC name is drawn by the game family's Cyrillic member, FRIZQT___CYR.TTF, which has no "·" (lesson 51). No
-  UADD, ClassicUA or UALL Forever code changes that font object. UADD has no module for this addon; the fix is
-  one (U.Glue swaps the "·", as in DJ, OpenMap, OneForAll), which waits on the owner's word. To see it: open the
-  World Map in a city (Orgrimmar, Valley of Spirits), open the Nearby services panel, look at the vendor rows.
+  (its UI/Nearby.lua Detail(), on GameFontHighlightSmall). Cause (checked 2026-12-03): the Cyrillic NPC and item
+  names are ours: UADD_Questie writes them into the Questie database, and the addon reads them there and joins
+  them with " · ". A line with Cyrillic is drawn by the game family's Cyrillic member, FRIZQT___CYR.TTF, which has
+  no "·" (lesson 51); GetFont names the Latin file, so U.Glue did not count it as our file, and nothing watched
+  the addon's texts. No ClassicUA or UALL Forever code is involved. Fixed 2026-12-03 in core (works without a
+  module for the addon, lesson 70): U.Glue's family rule (UADD/Glue.lua FamilyCyr) and a watch of the addon's
+  named frames (UADD/SpfDots.lua) swap the dot to ", " on its Cyrillic lines; its Latin lines keep the dot.
+  Check: `flow_spfdots.py --prove` (mutants `family`, `watch`, `walk` each fail). Open until the owner sees it
+  gone in the game. Its map pin tooltip: closed below. To see it: open the World Map in a city (Orgrimmar,
+  Valley of Spirits), open the Nearby services panel, look at the vendor rows.
+
+Closed 2026-12-03, found by our audit (no in-game look, rule of 2026-12-02): Shortest Path Forever 1.51.5, a
+town-services map pin's tooltip, the line under its title showed a box for the "·" between the NPC name and its
+title (UI/TownServices.lua EntryLine). Cause: the same Cyrillic name from the Questie database, joined with " · ",
+on a line of GameTooltip (GameTooltipText, a game family whose Cyrillic member has no "·"). Fixed in core (lesson
+70): a post-hook on GameTooltip's AddLine (UADD/SpfDots.lua) and U.Glue.Once (UADD/Glue.lua); check
+`flow_spfdots.py --prove` step 6 (mutant `tip`).
 
 Closed 2026-12-02 by the owner's in-game check (OpenMap flight-master tooltips, no boxes): OpenMap's
 flight-master tooltip, last line starting with two boxes (owner's screenshot of 2026-12-01). Fixed (lesson 39

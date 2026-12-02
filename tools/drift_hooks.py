@@ -45,8 +45,6 @@ NOT_GAME = {"UALLF", "ClassicUA", "QuestieDB"}   # translators and data: they na
 
 # Missing targets that are not bugs, per module: name -> why. Identifiers only, never the addon's English.
 ALLOW = {
-    "UADD_Auctionator": {"OpenContextMenu": "game API: Menu.GetManager():OpenContextMenu (the harness has no stand-in)"},
-    "UADD_LootTriage": {"OpenContextMenu": "game API: Menu.GetManager():OpenContextMenu (the harness has no stand-in)"},
     "UADD_LeatrixPlus": {"ActionStatusText": "game frame (the action bar status line), not Leatrix Plus's"},
     "UADD_Questie": {"UpdateScrollLayout": "the canvas field before Questie 12.16: the wait accepts both names "
                                            "(HeaderFont.lua, lesson 2 again in part 7)"},
