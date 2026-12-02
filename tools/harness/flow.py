@@ -161,6 +161,7 @@ def run(spawn=None):
     O.options_hold(c, "show original")
     held = Held(f)                               # what opens while held, shared names, a fight
     held.options_shown(c, "show original")
+    held.tab_built_held(c, "show original")
     held.journey(c, "show original")
     held.fight(c, "show original")
     O.combat_key(c, "show original, combat key")

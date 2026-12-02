@@ -7,7 +7,7 @@ Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 
 **Must read.** Before writing/reviewing module Lua (`UADD*/`): all eight files in full (again
 after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
-A: checked in all modules; P: in some or once registered; N: none.
+A: checked in all modules; P: some or once; N: none.
 
 New problem kind: lesson (newest file with room), check, line here; in the fix's commit.
 
@@ -24,10 +24,10 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); an edit box's record loops.
 - 51+ A Mark our file lacks (· • ×) in our font: U.Glue swaps it where drawn, exact text back on off; we join with « — ». Check: boxes.lua.
 - 54+ P Our file drawn by anyone (family's Cyrillic member): U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
-- 70 P Another addon's frames: game family + Cyrillic = our file (U.Glue); core guards frames, tooltip (Glue.Once).
+- 70 P Another addon's frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once).
 
 ## Hooks and game-wide state
-- 12*+ A Hook on all chat, tooltips, frames: cheapest test first. Per-frame hook: keep last English, Ukrainian.
+- 12*+ A Hook on all chat, tips, frames: cheapest test first. Per-frame hook: keep last English, Ukrainian.
 - 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state only by core helpers. English-back hook, or after off: pcall, U.ReportError, U.Fault, ns.On().
@@ -47,7 +47,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 61 P List with nil holes: no `#`, keep a count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title; never a sibling's.
 - 67 P Hold/on-off redraw: words; refresh shown tabs.
-- 71 P Page built while held is English: on release fix those frames too, read font back.
+- 71 P Page built while held: on release fix its frames and items (tips) too, read font back; format keys stay.
 
 ## Finding and matching texts
 - 1*+ P List all English shown: scan_addon.py. Never write a global; swap only English on the addon's frames. Popups: U.Popups.Register, SushiPopups.
@@ -66,7 +66,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 56 P Item name alone in a row: read by row data, Item route; collect what pages draw; gate lets new shapes in.
 
 ## Words and game names
-- 3 N Each version read UALLF's Settings.lua, *Hooks.lua: leave its parts out, use its words. Grep both sources before naming; note versions.
+- 3 N Each version read UALLF's Settings.lua, *Hooks.lua: skip its parts, use its words. Grep both sources before naming; note versions.
 - 4 A Word decided against: BANNED in test_banned_words.py, right word in glossary, same commit.
 - 8 P Owner's word: same turn glossary (owner, date), GLOSSARY.md row if needed, ban the old.
 - 9*+ P Never write a game name (item, spell, NPC, zone, quest): at runtime ClassicUA's, then UALLF's, else rephrase or whole English. game_names_src.py: add yours. Other sense: NO_WORD, SENSE (55).

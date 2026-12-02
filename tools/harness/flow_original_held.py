@@ -1,8 +1,9 @@
 """Show-original key over what opens while it is held, and names two ids share (flow_original_held.lua).
 
 Review of 2026-12-02: each check here has a mutant run in the same step (cut=...), and the mutant check
-passes only when the real check fails with that part of Original.lua or OriginalWindows.lua cut out.
-flow.py calls options_shown, journey and fight after flow_original.py's options_hold.
+passes only when the real check fails with that part of Original.lua, OriginalWindows.lua or OriginalBuilt.lua
+cut out.
+flow.py calls options_shown, tab_built_held, journey and fight after flow_original.py's options_hold.
 """
 from loader import txt
 
@@ -28,6 +29,40 @@ class Held:
                 f.check(f"{step}: page shown while held check fails with Shown cut (mutant)", not ok, detail)
             else:
                 f.check(f"{step}: options page shown while held is English, Ukrainian after", ok, detail)
+        # The window itself opened while held: its search hint, only the ShowFrame hook reaches it.
+        for cut in (False, True):
+            n, english, back = c.F.windowHeld(cut)
+            ok = n >= 1 and english == n and back == n
+            detail = f"{english}/{n} hints English while held, {back}/{n} Ukrainian after"
+            if cut:
+                f.check(f"{step}: window opened while held check fails with the ShowFrame hook cut (mutant)",
+                        not ok, detail)
+            else:
+                f.check(f"{step}: window opened while held: its hint English, Ukrainian after", ok, detail)
+
+    def tab_built_held(self, c, step):
+        """A page of Questie's own window first built while the key is held (the owner, 2026-12-03): Questie
+        builds it once, in English then. On release its words are Ukrainian again, in a Cyrillic font, left
+        shown and hidden, and so are its hover tooltips, which Questie reads from the control's item (lesson
+        71). Mutants: O.Restore cut (the old release), O.UkrainianItem cut (tooltips stay English)."""
+        f = self.f
+        for hidden, cut, what in ((False, None, "left shown"), (True, None, "hidden before release"),
+                                  (False, "restore", "Restore cut (mutant)"),
+                                  (False, "items", "item write-back cut (mutant)")):
+            got = c.F.tabBuiltHeld(hidden, cut)
+            if not got or got[0] is None:
+                f.check(f"{step}: a page built while held, {what}: an unbuilt popup tab to test with", False, str(got))
+                return
+            key, held, english, boxes, uk, held_tips, tip_en, tip_uk = got
+            ok = (held >= 5 and english == 0 and boxes == 0 and uk >= 5
+                  and held_tips >= 1 and tip_en == 0 and tip_uk >= 1)
+            detail = (f"tab {txt(key)}: {held} English while held; after release {english} English with ours, "
+                      f"{boxes} Cyrillic in a font without it, {uk} Ukrainian; tooltip lines {held_tips} English "
+                      f"while held, after {tip_en} English, {tip_uk} Ukrainian")
+            if cut:
+                f.check(f"{step}: page built while held check fails, {what}", not ok, detail)
+            else:
+                f.check(f"{step}: page built while held, {what}: Ukrainian after release", ok, detail)
 
     def journey(self, c, step):
         """A Journey stand-in (QuestieJourneyFrame.frame) with our NPC and item names between Questie's marks

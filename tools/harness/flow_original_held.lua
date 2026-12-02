@@ -7,6 +7,26 @@ local F = H.flow
 local function M(name) return QuestieLoader:ImportModule(name) end
 local function Q() return H.ns.UADD_Questie end
 
+-- fn(f) on root and each shown frame under it.
+local function Each(root, fn)
+    if not root:IsVisible() then return end
+    fn(root)
+    for _, c in ipairs({ root:GetChildren() }) do Each(c, fn) end
+end
+
+-- { fs, text } of each shown FontString under root with a text keep(text) passes.
+local function Texts(root, keep)
+    local out = {}
+    Each(root, function(f)
+        for _, r in ipairs({ f:GetRegions() }) do
+            local t = r:GetObjectType() == "FontString" and r:IsVisible() and r:GetText()
+            if type(t) == "string" and t ~= "" and keep(t) then out[#out + 1] = { r, t } end
+        end
+    end)
+    return out
+end
+local function Cyr(t) return t:find("[\208-\210]") ~= nil end
+
 -- Questie's options page (its own window) shown for the first time since the key went down: the
 -- canvas's OnShow (HeaderFont.lua) swaps its words. cut: O.Shown a no-op. Returns as F.optionsHold.
 function F.optionsShown(cut)
@@ -21,20 +41,9 @@ function F.optionsShown(cut)
     if not canvas then E:HideFrame(); return -1, 0, 0, 0, 0, 0 end
     canvas:Show()
     H.pump(20, nil, 0.05)
-    local labels = {}
-    local function Walk(f)
-        if not f:IsVisible() then return end
-        for _, r in ipairs({ f:GetRegions() }) do
-            local t = r:GetObjectType() == "FontString" and r:IsVisible() and r:GetText()
-            if type(t) == "string" and t:find("[\208-\210]") then labels[#labels + 1] = { r, t } end
-        end
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c) end
-    end
-    Walk(canvas)
-    E:HideFrame()
-    H.pump(20, nil, 0.05)
-    F.key("SHIFT", true)
-    F.wait(0.3)
+    local labels = Texts(canvas, Cyr)
+    E:HideFrame(); H.pump(20, nil, 0.05)
+    F.key("SHIFT", true); F.wait(0.3)
     local real = O.Shown
     if cut then O.Shown = function() end end
     E:ShowFrame()
@@ -52,15 +61,113 @@ function F.optionsShown(cut)
         if now ~= l[2] and type(now) == "string" and now:find("[\208-\210]") then half = half + 1 end
         if now ~= l[2] and not UADD.IsCyrFont((l[1]:GetFont())) then font = font + 1 end
     end
-    F.key("SHIFT", false)
-    F.wait(0.3)
+    F.key("SHIFT", false); F.wait(0.3)
     local back = 0
-    for _, l in ipairs(labels) do
-        if l[1]:GetText() == l[2] and UADD.IsCyrFont((l[1]:GetFont())) then back = back + 1 end
-    end
-    E:HideFrame()
-    H.pump(20, nil, 0.05)
+    for _, l in ipairs(labels) do back = back + ((l[1]:GetText() == l[2] and UADD.IsCyrFont((l[1]:GetFont()))) and 1 or 0) end
+    E:HideFrame(); H.pump(20, nil, 0.05)
     return keyed, english, half, font, back, #labels
+end
+
+-- Questie's window opened while held: the search box's hint belongs to the window, not to a page, so
+-- only the ShowFrame hook (OriginalWindows.lua) turns it English. cut: that hook's O.Shown call
+-- dropped (the mutant). Returns: Cyrillic hints, hints English while held, hints Ukrainian after.
+function F.windowHeld(cut)
+    local E, O = M("QuestieOptionsEngine"), Q().Original
+    E:ShowFrame(); H.pump(5, nil, 0.05)
+    local hints = {}
+    Each(E.popup, function(f)
+        local h = f:GetObjectType() == "EditBox" and rawget(f, "Instructions")
+        local t = h and h:GetText()
+        if type(t) == "string" and Cyr(t) then hints[#hints + 1] = { h, t } end
+    end)
+    E:HideFrame(); H.pump(20, nil, 0.05)
+    F.key("SHIFT", true); F.wait(0.3)
+    local real = O.Shown
+    if cut then O.Shown = function(f) if f ~= rawget(E, "popup") then real(f) end end end
+    E:ShowFrame()
+    H.pump(20, nil, 0.05)
+    O.Shown = real
+    local english, back = 0, 0
+    for _, h in ipairs(hints) do
+        local t = h[1]:GetText(); if type(t) == "string" and t ~= "" and not Cyr(t) then english = english + 1 end
+    end
+    F.key("SHIFT", false); F.wait(0.3)
+    for _, h in ipairs(hints) do back = back + ((h[1]:GetText() == h[2] and UADD.IsCyrFont((h[1]:GetFont()))) and 1 or 0) end
+    E:HideFrame(); H.pump(20, nil, 0.05)
+    return #hints, english, back
+end
+
+-- Hover over each shown frame under root (its OnEnter, as _ApplyTooltip hooks it): the tooltip lines
+-- English of ours (en[text]) and Cyrillic, counted.
+local function Tips(root, en)
+    local english, uk, gt = 0, 0, GameTooltip
+    local realSet, realAdd, realMenu = rawget(gt, "SetText"), rawget(gt, "AddLine"), rawget(_G, "Menu")
+    local function Read(_, text)
+        if type(text) ~= "string" then return end
+        if en[text] then english = english + 1 elseif Cyr(text) then uk = uk + 1 end
+    end
+    gt.SetText, gt.AddLine = Read, Read
+    Menu = { GetManager = function() return { GetOpenMenu = function() return nil end } end }
+    Each(root, function(f) local on = f:GetScript("OnEnter"); if on then pcall(on, f) end end)
+    gt.SetText, gt.AddLine, Menu = realSet, realAdd, realMenu
+    gt:Hide()
+    return english, uk
+end
+
+-- A page of Questie's own window first built while the key is held (the owner, 2026-12-03: "release
+-- Shift, it stays English"): Questie builds it once, in English then, and never again (lesson 71).
+-- One popup tab not built yet: held, it is shown and built; hidden (true) or left shown, the key let
+-- go; then it is shown and hovered. cut (mutants, must fail): "restore" O.Restore a no-op, "items"
+-- O.UkrainianItem a no-op. Returns: the tab, its keyed labels English while held, labels left showing
+-- an English key of ours, Cyrillic labels in a font without Cyrillic, Cyrillic labels, tooltip lines
+-- English of ours while held, after release English of ours, Cyrillic; or nil when no tab is left.
+local tabBuilt = {}
+function F.tabBuiltHeld(hidden, cut)
+    local E, O = M("QuestieOptionsEngine"), Q().Original
+    local ukOf = {}
+    for key, uk in pairs(Q().Locale.override.translations) do
+        if not key:find("%", 1, true) then ukOf[key] = uk end
+    end
+    E:ShowFrame(); H.pump(5, nil, 0.05)
+    local key, canvas
+    for _, k in ipairs({ "tracker", "icons", "nameplate", "advanced", "auto", "map", "dbm", "profiles" }) do
+        local c = rawget(_G, "QuestieOptionsTab_Popup_" .. k)
+        if c and not tabBuilt[k] and not rawget(c, "UpdateLayout") and not rawget(c, "isBuildStarted") then
+            key, canvas = k, c
+            break
+        end
+    end
+    if not canvas then E:HideFrame(); return nil end
+    tabBuilt[key] = true
+    local function Labels() return Texts(canvas, function() return true end) end
+    for k in pairs(E.tabs) do local c = rawget(_G, "QuestieOptionsTab_Popup_" .. k); if c ~= canvas and c then c:Hide() end end
+    F.key("SHIFT", true); F.wait(0.3)
+    canvas:Show()                                   -- built now, while held
+    H.pump(400, function() return rawget(canvas, "UpdateLayout") end, 0.05)
+    H.pump(20, nil, 0.05)
+    local heldEnglish = 0
+    for _, l in ipairs(Labels()) do heldEnglish = heldEnglish + (ukOf[l[2]] and 1 or 0) end
+    local heldTips = Tips(canvas, ukOf)
+    if hidden then canvas:Hide() end
+    local real, realItem = O.Restore, O.UkrainianItem
+    if cut == "restore" then O.Restore = function() end end
+    if cut == "items" then O.UkrainianItem = function() return 0 end end
+    F.key("SHIFT", false); F.wait(0.3)
+    O.Restore, O.UkrainianItem = real, realItem
+    canvas:Show()
+    H.pump(20, nil, 0.05)
+    local tipEnglish, tipUk = Tips(canvas, ukOf)
+    local english, boxes, uk = 0, 0, 0
+    for _, l in ipairs(Labels()) do
+        if ukOf[l[2]] then english = english + 1 end
+        if l[2]:find("[\208-\210]") then
+            uk = uk + 1
+            if not UADD.IsCyrFont((l[1]:GetFont())) then boxes = boxes + 1 end
+        end
+    end
+    canvas:Hide()
+    E:HideFrame(); H.pump(20, nil, 0.05)
+    return key, heldEnglish, english, boxes, uk, heldTips, tipEnglish, tipUk
 end
 
 -- F.pinNames with Original.lua's TooltipLayout.Render wrapper taken out (the mutant): the real
@@ -156,14 +263,12 @@ function F.journeyHold(mode, cut)
     local held, after, up
     if mode == "open" then
         frame:Show()
-        F.key("SHIFT", true)
-        F.wait(0.3)
+        F.key("SHIFT", true); F.wait(0.3)
         held = Read()
         after = held
     else
         frame:Hide()
-        F.key("SHIFT", true)
-        F.wait(0.3)
+        F.key("SHIFT", true); F.wait(0.3)
         if mode == "toggle" then
             Toggle()
             held = Read()
@@ -181,8 +286,7 @@ function F.journeyHold(mode, cut)
             after = Read()
         end
     end
-    F.key("SHIFT", false)
-    F.wait(0.3)
+    F.key("SHIFT", false); F.wait(0.3)
     up = Read()
 
     frame:Hide()

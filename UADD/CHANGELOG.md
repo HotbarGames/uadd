@@ -41,6 +41,7 @@
 - Назви зон і нагород у підказках, що спізнилися на мить, тепер дочекаються перекладу, а не лишаться англійською.
 - Road to Sixty: підказка в друзях українською. OneForAll: речі персонажа теж.
 - Mastercraft: ціни й «Створено» в підказці предмета більше не губляться в натовпі інших аддонів.
+- Questie: відпустили Shift, і опції разом із підказками знову українською. Без пам'яті про англійське минуле.
 
 ---
 
@@ -76,6 +77,7 @@ Fixed:
 - Zone and reward names in tooltips that ran a moment late now wait for their translation instead of staying English.
 - Road to Sixty: the friends hint in Ukrainian. OneForAll: character gear too.
 - Mastercraft: prices and "Crafted" in item tooltips no longer get lost in a crowd of other addons.
+- Questie: let go of Shift and the options, tooltips included, are Ukrainian again. No memory of their English past.
 
 ## 1.4.0
 

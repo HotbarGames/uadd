@@ -52,7 +52,9 @@ function O.EnglishName(text, questId)
     local en = type(fixed) == "string" and fixed ~= "" and fixed or raw
     if type(uk) ~= "string" or uk == "" or type(en) ~= "string" or en == "" then return text end
     local at = text:find(uk, 1, true)
-    return at and (text:sub(1, at - 1) .. en .. text:sub(at + #uk)) or text
+    if not at then return text end
+    if O.held and O.MadeEnglish then O.MadeEnglish(en, uk) end   -- a page built now: Ukrainian again on release
+    return text:sub(1, at - 1) .. en .. text:sub(at + #uk)
 end
 
 local nameDone

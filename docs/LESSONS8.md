@@ -107,11 +107,18 @@ The check opened the window before the key and never switched tabs while held, s
 Rule: the hold key's release fixes what was built during the hold, not only what it swapped. Keep each of the
 addon's own frames shown while held (hidden later too); on release give each label that shows exactly the English
 of one key of ours (or a name we made English while held), marks kept, its Ukrainian, read the font back, and put
-the English back where no Cyrillic font took (lesson 45). After combat only (lesson 36). A check that holds the key
-must also open, build and switch pages while held. Fix: `UADD_Questie/OriginalWindows.lua` O.Shown (heldShown),
-Restore, O.UkrainianLabel, the ShowFrame hook; `Original.lua` O.EnglishName (O.MadeEnglish). Check: `flow.py` "page
-built while held" (`flow_original_held` tab_built_held: left shown, hidden before release), mutant "Restore cut"
-run in the same step; with the release walk taken out both real checks fail (62 and 69 labels English).
+the English back where no Cyrillic font took (lesson 45). Texts the page keeps in its data, not on a label (Questie:
+each control's item, `control.itemData`, read again by its hover tooltip and a refresh), the same way, exact keys
+only. After combat only (lesson 36), and only while the module is still on. A check that holds the key must also
+open, build and switch pages while held, and hover them after release.
+Not turned back: a format key (Questie's table value, the Journey's title) gave a filled text with no key, so it
+stays English, whole. Dropdown entries are not built with the page (the tab's lists, or a function at menu open), so
+they need nothing. Each window root gets its own walk limit (4000 frames), so a big page never starves the next.
+Fix: `UADD_Questie/OriginalBuilt.lua` O.HeldShown, Restore, O.UkrainianLabel, O.UkrainianItem;
+`OriginalWindows.lua` O.Shown, O.Walk, the ShowFrame hook; `Original.lua` O.EnglishName (O.MadeEnglish). Check:
+`flow.py` "page built while held" (`flow_original_held` tab_built_held: left shown, hidden before release; labels
+and hover tooltips), "window opened while held" (windowHeld: the search hint); mutants "Restore cut", "item
+write-back cut", "ShowFrame hook cut" run in the same step and fail as wanted.
 
 **Lesson 60 again, an update moved every line range (Road to Sixty, Leatrix Maps, Leatrix Plus, 2026-12-02).** The
 rules files took texts by line ranges of the pinned files. Each update moved the lines, so kept texts showed as

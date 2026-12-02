@@ -9,7 +9,8 @@
 -- each such label gets its Ukrainian back, only if it still shows our English and has a Cyrillic
 -- font; any other label keeps its English, which is whole and safe. The font is never touched:
 -- held, UADD's font stays (U.FontsKept, lessons 32 and 45). A typed text is never read: only a
--- text box's hint (lesson 13). Pages built while held are built English by Questie and stay so.
+-- text box's hint (lesson 13). A page first built while held is built English by Questie: on
+-- release OriginalBuilt.lua gives it our words (lesson 71).
 
 local _, ns = ...
 local U = UADD
@@ -62,17 +63,16 @@ local function Word(body, map, names)
     return en, not en
 end
 
--- text with its one word or name of ours swapped for English, else nil. names: a function giving
--- the name table, built only when a word is not one of Questie's keys.
-function O.EnglishLabel(text, map, names)
-    if type(text) ~= "string" or not text:find("[\208-\210]") then return nil end
+-- text with the one word look(body) gives swapped in, Questie's marks around it kept, else nil.
+-- look returns the word, or nil and true to stop (the label stays as it is).
+function O.Relabel(text, look)
     local s = 1
     for _ = 1, 8 do
         local body = text:sub(s)
         for _ = 1, 6 do
-            local en, stop = Word(body, map, names)
+            local word, stop = look(body)
             if stop then return nil end
-            if en then return text:sub(1, s - 1) .. en .. text:sub(s + #body) end
+            if word then return text:sub(1, s - 1) .. word .. text:sub(s + #body) end
             local cut
             for _, p in ipairs(CLOSE) do
                 cut = body:find(p)
@@ -89,6 +89,13 @@ function O.EnglishLabel(text, map, names)
         if not moved then return nil end
     end
     return nil
+end
+
+-- text with its one word or name of ours swapped for English, else nil. names: a function giving
+-- the name table, built only when a word is not one of Questie's keys.
+function O.EnglishLabel(text, map, names)
+    if type(text) ~= "string" or not text:find("[\208-\210]") then return nil end
+    return O.Relabel(text, function(body) return Word(body, map, names) end)
 end
 
 local function Roots()
@@ -125,35 +132,51 @@ local function Swap(fs, map, names)
     end
 end
 
--- Shown labels of root (or of every open window) to English. Visible frames only, through the
--- core's frame lists, at most MAX_FRAMES frames.
-function O.ToEnglish(root)
-    local stack, seen, count = {}, {}, 0
-    for _, f in ipairs(root and { root } or Roots()) do
-        if Visible(f) then stack[#stack + 1] = { f, 0 } end
-    end
-    if #stack == 0 then return 0 end                -- nothing open: no reverse tables built
-    local map, back = Rev(), nil
-    local function names() back = back or O.Back(); return back end
-    while #stack > 0 and count < MAX_FRAMES do
-        local top = table.remove(stack)
-        local f, depth = top[1], top[2]
-        if not seen[f] and Visible(f) then
-            seen[f], count = true, count + 1
-            local box = f.GetObjectType and f:GetObjectType() == "EditBox"
-            if box then
-                local hint = rawget(f, "Instructions")         -- the hint, never the typed text
-                if type(hint) == "table" and hint.GetText and hint:IsVisible() then Swap(hint, map, names) end
-            end
-            for _, r in ipairs(U.Regions(f)) do
-                if r.GetObjectType and r:GetObjectType() == "FontString" and r:IsVisible() then Swap(r, map, names) end
-            end
-            if depth < MAX_DEPTH then
-                for _, c in ipairs(U.Children(f)) do stack[#stack + 1] = { c, depth + 1 } end
+-- Walks the frames of roots that usable(f) passes, through the core's frame lists, at most
+-- MAX_FRAMES frames per root (one big page never starves the next): each(fs) on each FontString
+-- shown(fs) passes and on a text box's hint (never its typed text); onFrame(f), if given, on each
+-- frame walked.
+function O.Walk(roots, usable, shown, each, onFrame)
+    local seen, total = {}, 0
+    for _, root in ipairs(roots) do
+        local stack, count = {}, 0
+        if usable(root) then stack[1] = { root, 0 } end
+        while #stack > 0 and count < MAX_FRAMES do
+            local top = table.remove(stack)
+            local f, depth = top[1], top[2]
+            if not seen[f] and usable(f) then
+                seen[f], count = true, count + 1
+                if onFrame then onFrame(f) end
+                local box = f.GetObjectType and f:GetObjectType() == "EditBox"
+                if box then
+                    local hint = rawget(f, "Instructions")         -- the hint, never the typed text
+                    if type(hint) == "table" and hint.GetText and shown(hint) then each(hint) end
+                end
+                for _, r in ipairs(U.Regions(f)) do
+                    if r.GetObjectType and r:GetObjectType() == "FontString" and shown(r) then each(r) end
+                end
+                if depth < MAX_DEPTH then
+                    for _, c in ipairs(U.Children(f)) do stack[#stack + 1] = { c, depth + 1 } end
+                end
             end
         end
+        total = total + count
     end
-    return count
+    return total
+end
+
+local function IsShownText(fs) return fs:IsVisible() end
+
+-- Shown labels of root (or of every open window) to English. Visible frames only.
+function O.ToEnglish(root)
+    local roots = {}
+    for _, f in ipairs(root and { root } or Roots()) do
+        if Visible(f) then roots[#roots + 1] = f end
+    end
+    if #roots == 0 then return 0 end                -- nothing open: no reverse tables built
+    local map, back = Rev(), nil
+    local function names() back = back or O.Back(); return back end
+    return O.Walk(roots, Visible, IsShownText, function(fs) Swap(fs, map, names) end)
 end
 
 function O.ToUkrainian()
@@ -163,18 +186,20 @@ function O.ToUkrainian()
         if font and U.IsCyrFont(font) then fs:SetText(pair[1]) end
         swapped[fs] = nil
     end
+    if O.Restore then O.Restore() end               -- pages built while held (OriginalBuilt.lua)
 end
 
 -- "/uadd questie off" while held put the English back: keep it, drop the records.
 function O.Forget()
     for fs in pairs(swapped) do swapped[fs] = nil end
+    if O.ForgetBuilt then O.ForgetBuilt() end
 end
 
 -- The words of the open windows, after the key changed. An error: what is drawn stays (whole
 -- English or whole Ukrainian), Questie's part of UADD is reported.
--- A page shown while the key is held (HeaderFont's OnShow hook, the Journey's toggle): its words
--- too. In combat no walk (lesson 36): the frames wait, one timer for all, and are walked after
--- combat only if the key is still held then.
+-- A page shown while the key is held (HeaderFont's OnShow hook, the Journey's toggle, Questie's
+-- window opened): its words too. In combat no walk (lesson 36): the frames wait, one timer for
+-- all, and are walked after combat only if the key is still held then.
 local waiting, timer = setmetatable({}, { __mode = "k" }), false
 
 local function Later()
@@ -186,6 +211,7 @@ end
 
 function O.Shown(frame)
     if not O.held or type(frame) ~= "table" then return end
+    if O.HeldShown then O.HeldShown(frame) end      -- maybe built now, in English: release looks again
     if InCombatLockdown() then
         waiting[frame] = true
         if not timer then timer = U.AfterCombat(Later) end
@@ -197,22 +223,34 @@ end
 
 -- The Journey (QuestieJourney.lua ToggleJourneyWindow) shown while held: its words too. Its frame
 -- is AceGUI's, lent from a pool, so the module's call is hooked, never the frame (lesson 49).
-local journeyDone
-local function HookJourney()
+-- Questie's own options window opened while held (QuestieOptionsEngine.ShowFrame): it may build its
+-- side tabs now, in English.
+local journeyDone, windowDone
+local function HookShows()
     local J = Module("QuestieJourney")
-    if journeyDone or not (J and type(J.ToggleJourneyWindow) == "function") then return end
-    journeyDone = true
-    hooksecurefunc(J, "ToggleJourneyWindow", function()
-        U.SafeCall(function()
-            local jf = rawget(_G, "QuestieJourneyFrame")
-            if O.held and type(jf) == "table" then O.Shown(rawget(jf, "frame")) end
+    if not journeyDone and J and type(J.ToggleJourneyWindow) == "function" then
+        journeyDone = true
+        hooksecurefunc(J, "ToggleJourneyWindow", function()
+            U.SafeCall(function()
+                local jf = rawget(_G, "QuestieJourneyFrame")
+                if O.held and type(jf) == "table" then O.Shown(rawget(jf, "frame")) end
+            end)
         end)
-    end)
+    end
+    local E = Module("QuestieOptionsEngine")
+    if not windowDone and E and type(E.ShowFrame) == "function" then
+        windowDone = true
+        hooksecurefunc(E, "ShowFrame", function()
+            U.SafeCall(function()
+                if O.held then O.Shown(rawget(E, "popup")) end
+            end)
+        end)
+    end
 end
 
 function O.Redraw()
     local ok, err = pcall(function()
-        if O.held then HookJourney(); O.ToEnglish() else O.ToUkrainian() end
+        if O.held then HookShows(); O.ToEnglish() else O.ToUkrainian() end
     end)
     if not ok then U.ReportError(err); U.Fault("questie", err) end
 end
