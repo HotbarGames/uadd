@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,7 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "36:d93097a4", len = { 9, 22, 1 }, hash = { "6f901a49", "777f2e42", "0002b5d3" }, kinds = { "s", "s" }, uk = { "Вимкнути модуль «", 1, "»? Це також вимкне: ", 2, "." }, sort = { "t", "t" } }
 T[#T + 1] = { id = "36:fe77a318", len = { 5, 29 }, hash = { "0f752d19", "e267be7b" }, kinds = { "d" }, uk = { "від ", 1, " - у місті: Інструктор Гірничої Справи" }, sort = { "v" } }
 T[#T + 1] = { id = "37:1275d045", len = { 8, 16, 9 }, hash = { "5a781d25", "828ddef7", "ceb3f572" }, kinds = { "s", "d" }, uk = { "Збережено - ", 1, ". Ваше місце в черзі: ", 2, "." }, sort = { "t", "v" } }
 T[#T + 1] = { id = "37:2e927391", len = { 34, 1 }, hash = { "290c1f0b", "0002b5d3" }, kinds = { "s" }, uk = { "Для цього рецепта потрібна репутація: ", 1, "." }, sort = { "n" } }
@@ -101,4 +102,3 @@ T[#T + 1] = { id = "49:bd78d79b", len = { 6, 6, 33 }, hash = { "c3974c80", "5ae6
 T[#T + 1] = { id = "49:ecf369f4", len = { 10, 8, 22, 2 }, hash = { "de9822b4", "54e0e19b", "3f424281", "00596f33" }, kinds = { "d", "d", "d" }, uk = { "Зібрано ", 1, " із ", 2, ", які показала ваша гра (", 3, "%)" }, sort = { "v", "v", "v" } }
 T[#T + 1] = { id = "50:09657dc1", len = { 27, 19, 0 }, hash = { "c7cf1729", "75e6922b", "00001505" }, kinds = { "d", "d" }, uk = { "Ваш крок зараз: виготовте ще приблизно ", 1, ", до вміння ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "50:15ff814f", len = { 13, 12, 21 }, hash = { "a39c8c9a", "f1618981", "5c908aae" }, kinds = { "s", "s" }, uk = { "Прохання збережено: ", 1, ". ", 2, " відповість трохи згодом." }, sort = { "n", "f" } }
-T[#T + 1] = { id = "50:9b1962da", len = { 0, 48 }, hash = { "00001505", "9adef271" }, kinds = { "d" }, uk = { "У вашому банку ", 1, " {стос|стоси|стосів} з тим, що ви відстежуєте." }, sort = { "v" } }

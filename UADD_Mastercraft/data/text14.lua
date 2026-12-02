@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,7 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "50:9b1962da", len = { 0, 48 }, hash = { "00001505", "9adef271" }, kinds = { "d" }, uk = { "У вашому банку ", 1, " {стос|стоси|стосів} з тим, що ви відстежуєте." }, sort = { "v" } }
 T[#T + 1] = { id = "51:07c22a04", len = { 0, 49 }, hash = { "00001505", "01a1b08c" }, kinds = { "s" }, uk = { "Предмет ", 1, " у вашому списку «Не слати» (Налаштування > Підказки)." }, sort = { "n" } }
 T[#T + 1] = { id = "51:40fd9b5e", len = { 34, 15 }, hash = { "5cf8bc8d", "d58c175e" }, kinds = { "s" }, uk = { "Сірі предмети у ваших сумках коштують ", 1, " у будь-якого торговця." }, sort = { "v" } }
 T[#T + 1] = { id = "51:677747fb", len = { 0, 19, 28 }, hash = { "00001505", "0544384e", "9e743b91" }, kinds = { "s", "d" }, uk = { 1, " можна вивчити на вмінні ", 2, " (лінія на смузі)" }, sort = { "f", "v" } }
@@ -97,4 +98,3 @@ T[#T + 1] = { id = "73:196b5780", len = { 18, 2, 49 }, hash = { "c1eab7e5", "005
 T[#T + 1] = { id = "73:494c7a5c", len = { 35, 36 }, hash = { "448f8ffd", "d3db0eec" }, kinds = { "s" }, uk = { "Ваші ціни на аукціоні від ", 1, " - натисніть «Сканувати ціни», щоб оновити." }, sort = { "v" } }
 T[#T + 1] = { id = "73:efe49f90", len = { 30, 41 }, hash = { "a6b41969", "0ba00d23" }, kinds = { "d" }, uk = { "Ціни аукціону застаріли на ", 1, " {день|дні|днів}. Спершу скануйте для найкращого маршруту." }, sort = { "v" } }
 T[#T + 1] = { id = "74:0cc706ca", len = { 36, 35 }, hash = { "4df5d7ea", "7bdd3ca8" }, kinds = { "s" }, uk = { "Ціни зі сканування аукціону ", 1, ". Ціни продажу вказано після комісії 5%." }, sort = { "v" } }
-T[#T + 1] = { id = "74:45347690", len = { 30, 42 }, hash = { "a6b41969", "d85d9683" }, kinds = { "d" }, uk = { "Ціни аукціону застаріли на ", 1, " {годину|години|годин}. Спершу скануйте для найкращого маршруту." }, sort = { "v" } }

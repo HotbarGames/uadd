@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,9 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+E["44:e44f8826"] = "Закривати міні-посібник разом з вікнами професій"
+E["44:f7841d2e"] = "Допоможіть MastercraftDB: увімкніть «Ділитися ігровими фактами»"
+E["44:fe44bb9d"] = "Прив'язаний до душі: його не можна виставити на аукціон."
 E["45:014eaeff"] = "Наведіть на дорогу, щоб побачити будь-який крок, клацніть, щоб відкрити його"
 E["45:1c2f5dce"] = "Зберігає вашу репутацію у фракціях для вебсайту."
 E["45:2372ba04"] = "Клік: позначка на карті та стрілка до неї."
@@ -244,9 +247,3 @@ E["59:23457da8"] = "Лише рецепти, для яких вміння цьо
 E["59:28272750"] = "Прибрано зі списків - його золото, предмети й рецепти все одно враховуються."
 E["59:2bf6da1a"] = "Наведіть на рецепт, щоб побачити, хто з ваших персонажів може його вивчити"
 E["59:66014144"] = "Готово: ховається під час закидання, щойно це вікно закрито."
-E["59:86f84061"] = "Натисніть «Почати збір», щоб рахувати зібране та його вартість."
-E["59:c4364b89"] = "Підвищуйте рівень кожної збиральної та ремісничої професії крок за кроком"
-E["5:0b88f354"] = "1 день"
-E["5:0cd7afd0"] = "Стрілка"
-E["5:0cd81d0d"] = "Запитано"
-E["5:0ce66fb0"] = "Заблокувати"

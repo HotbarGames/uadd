@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,7 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "28:9171892b", len = { 5, 21 }, hash = { "0dd2bcc7", "f98675a0" }, kinds = { "d" }, uk = { "У сагайдаку лишилося лише ", 1, "." }, sort = { "v" } }
 T[#T + 1] = { id = "28:9f336705", len = { 0, 23, 1 }, hash = { "00001505", "822cd387", "0002b5d3" }, kinds = { "s", "s" }, uk = { "Гравець ", 1, " скасував запит на ", 2, "." }, sort = { "f", "n" } }
 T[#T + 1] = { id = "28:aba7a91b", len = { 6, 8, 7, 1 }, hash = { "c081e377", "0e5aa385", "a9ee9962", "0002b5d3" }, kinds = { "s", "d", "s" }, uk = { "Вивчіть ", 1, " (рівень ", 2, "), навчає: ", 3, "." }, sort = { "n", "v", "n" } }
 T[#T + 1] = { id = "28:b36c6446", len = { 13, 4, 7 }, hash = { "778ecf64", "7c70811a", "b73460c0" }, kinds = { "d", "d" }, uk = { "Рецепти від ", 1, " з ", 2, " поки що" }, sort = { "v", "v" } }
@@ -112,4 +113,3 @@ T[#T + 1] = { id = "36:73f93aa2", len = { 13, 21 }, hash = { "78d66522", "a96a3d
 T[#T + 1] = { id = "36:79971f78", len = { 34, 0 }, hash = { "288b8a40", "00001505" }, kinds = { "s" }, uk = { "Плавлення дає тут очки вміння: ", 1 }, sort = { "n" } }
 T[#T + 1] = { id = "36:93e2eae3", len = { 0, 34 }, hash = { "00001505", "d445326b" }, kinds = { "s" }, uk = { "Гравець ", 1, " уже прийняв запит - усе одно скасувати?" }, sort = { "f" } }
 T[#T + 1] = { id = "36:98cfa6fb", len = { 6, 26, 0 }, hash = { "a6aa95e0", "48bbaa4e", "00001505" }, kinds = { "d", "d" }, uk = { "Ще приблизно ", 1, " виготовлень, до вміння ", 2 }, sort = { "v", "v" } }
-T[#T + 1] = { id = "36:d93097a4", len = { 9, 22, 1 }, hash = { "6f901a49", "777f2e42", "0002b5d3" }, kinds = { "s", "s" }, uk = { "Вимкнути модуль «", 1, "»? Це також вимкне: ", 2, "." }, sort = { "t", "t" } }

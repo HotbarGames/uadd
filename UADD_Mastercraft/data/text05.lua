@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,11 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+E["32:af722142"] = "Стрілки TomTom, якщо встановлено"
+E["32:b3c11f0b"] = "Розчаклувати (деяких цін бракує)"
+E["32:b726e0e3"] = "Ваші персонажі, які можуть його вивчити"
+E["32:c2a7636b"] = "Сканування цін уже триває."
+E["32:c8361b46"] = "Пошук предметів цього персонажа..."
 E["32:dfb85644"] = "Або двічі клацніть правою кнопкою по воді."
 E["32:e871979b"] = "Точки збору на карті світу"
 E["33:0ab9d575"] = "Скільки їх на аукціоні"
@@ -259,6 +264,3 @@ E["44:c0c70da3"] = "Отримайте Mastercraft Sync (безкоштовно)
 E["44:c3e32599"] = "На цьому сервері ще немає альтів із професіями."
 E["44:d0da59eb"] = "Ще нічого не виловлено - кожен улов показується тут."
 E["44:d19b4e7c"] = "Не знайдено на аукціоні - скануйте ціни."
-E["44:e44f8826"] = "Закривати міні-посібник разом з вікнами професій"
-E["44:f7841d2e"] = "Допоможіть MastercraftDB: увімкніть «Ділитися ігровими фактами»"
-E["44:fe44bb9d"] = "Прив'язаний до душі: його не можна виставити на аукціон."

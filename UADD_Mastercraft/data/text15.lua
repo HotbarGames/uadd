@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,7 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "74:45347690", len = { 30, 42 }, hash = { "a6b41969", "d85d9683" }, kinds = { "d" }, uk = { "Ціни аукціону застаріли на ", 1, " {годину|години|годин}. Спершу скануйте для найкращого маршруту." }, sort = { "v" } }
 T[#T + 1] = { id = "74:86090e4e", len = { 41, 4, 25 }, hash = { "34cdacfd", "7c70811a", "eda5908f" }, kinds = { "d", "d" }, uk = { "Розчаклувань цього виду ще замало (", 1, " з ", 2, ") - враховується найбільше золота." }, sort = { "v", "v" } }
 T[#T + 1] = { id = "74:e9b70345", len = { 0, 72 }, hash = { "00001505", "e13287dc" }, kinds = { "d" }, uk = { 1, " з них у вашому банку, пошті або на альтах - спершу заберіть їх." }, sort = { "v" } }
 T[#T + 1] = { id = "76:642a8962", len = { 29, 44 }, hash = { "0d1a33fa", "126cf1bf" }, kinds = { "d" }, uk = { "Ваш найпошкодженіший предмет - ", 1, "%. Зламане спорядження не дає характеристик - відремонтуйте його скоро." }, sort = { "v" } }

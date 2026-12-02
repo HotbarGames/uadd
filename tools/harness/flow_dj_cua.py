@@ -151,6 +151,10 @@ def late(check, game, mutant=False):
     """Game 3: a fresh start, ClassicUA's hook on only after UADD's first try to find it."""
     s = CuaSession(hook=False)
     cua = s.lua.globals().UADD.UALL.cua
+    # The collector does BUDGET_MS of real-clock work per frame, but ClassicUA's retry waits game seconds: on a
+    # busy PC (the push runs checks in parallel) fewer names got done before the retry, and the mutant saw 0
+    # UALL Forever titles (lesson 22 again; flow_routes._budget). A huge budget makes a frame do all its work.
+    s.lua.execute("UADD.Collector.BUDGET_MS = 1e9")
     if mutant:
         s.lua.execute("UADD.UALL.cua.Settled = function() return true end")
     s.H.pump(200, lambda: bool(cua.State()[0]), 0.05)                      # ready

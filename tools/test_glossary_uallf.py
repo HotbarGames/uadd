@@ -29,6 +29,7 @@ PAIR = re.compile(r'\[\s*("(?:[^"\\]|\\.)*")\s*\]\s*=\s*("(?:[^"\\]|\\.)*")')
 ALLOW = {
     "prof.guide": "Mastercraft's levelling guide (a book of steps); UALLF's «Наставник» for Guide is a person",
     "prof.guide_standard": "Mastercraft's guide mode, an adjective (Стандартний посібник); UALLF's «Стандарт» is a noun",
+    "prof.share": "Mastercraft's sharing toggle shown as a state («Обмін: увімк.»), a noun; UALLF's «Поділитися» is a verb on a button",
 }
 
 

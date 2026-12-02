@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,12 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+E["9:e1467767"] = "Матеріали"
+E["9:e8497be3"] = "Макс. рівень"
+E["9:ed34d1cf"] = "Обмін: увімк."
+E["9:f5755500"] = "Скасовано"
+E["9:f5b659ef"] = "ПРОДАЄТЬСЯ ЗА"
+E["9:fcfa7e6f"] = "Усі дати"
 E["9:fe141acd"] = "Усі кроки"
 E["9:fe291e93"] = "Усі типи"
 T[#T + 1] = { id = "101:6d21ef56", len = { 16, 12, 69 }, hash = { "bae3555b", "e299981a", "c77237f9" }, kinds = { "d", "d" }, uk = { "Ваші власні точки: ", 1, " руди та ", 2, " трав - кожну зібрану точку запам'ятовано для всіх ваших персонажів." }, sort = { "v", "v" } }
@@ -137,4 +143,3 @@ T[#T + 1] = { id = "13:edf202fb", len = { 11, 0 }, hash = { "36c1b103", "0000150
 T[#T + 1] = { id = "13:f64a0dfd", len = { 11, 0 }, hash = { "0c371385", "00001505" }, kinds = { "s" }, uk = { "Матеріали на 1: ", 1 }, sort = { "n" } }
 T[#T + 1] = { id = "13:f85b54d2", len = { 11, 0 }, hash = { "42c15169", "00001505" }, kinds = { "d" }, uk = { "Читання... ", 1 }, sort = { "v" } }
 T[#T + 1] = { id = "14:1a2fff1e", len = { 7, 5 }, hash = { "477b4de2", "0a7fbcd8" }, kinds = { "d" }, uk = { "...і ще ", 1 }, sort = { "v" } }
-T[#T + 1] = { id = "14:228e73ce", len = { 0, 10, 0 }, hash = { "00001505", "370f009e", "00001505" }, kinds = { "s", "s" }, uk = { 1, " просить ", 2 }, sort = { "f", "n" } }

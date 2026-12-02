@@ -14,12 +14,13 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-01, OpenMap (owner's screenshot): world map, hover a flight master's icon. The tooltip's last
-  line (Flights.lua, the "pick it, then click another flight master" hint) starts with two boxes in place of
-  its first letter(s), the rest Cyrillic.
-  Fixed (lesson 39 again: OpenMap's GoldKeys cut «К»/«м» in half; UADD_OpenMap/Tooltip.lua guards it, all 28
-  «Клік:»-style map tooltip lines); check `flow_openmap_hold.py` "gold keys on" (mutant `goldkeys`) and
-  `tools.test_openmap_strings` test_gold_keys. Waits for the owner to look in the game.
+No open case.
+
+Closed 2026-12-02 by the owner's in-game check (OpenMap flight-master tooltips, no boxes): OpenMap's
+flight-master tooltip, last line starting with two boxes (owner's screenshot of 2026-12-01). Fixed (lesson 39
+again: OpenMap's GoldKeys cut «К»/«м» in half; UADD_OpenMap/Tooltip.lua guards all 28 «Клік:»-style map
+tooltip lines); check `flow_openmap_hold.py` "gold keys on" (mutant `goldkeys`) and
+`tools.test_openmap_strings` test_gold_keys.
 
 Closed: three cases found by our checks closed 2026-12-02 by the new rule (no in-game look): Dungeon Journal
 PvP level rows dot (PvP.lua, Screen.lua S.Now; `flow_dj_pvp_member.py --prove` mutants `opened`, `sized`), Pawn

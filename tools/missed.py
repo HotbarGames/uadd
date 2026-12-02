@@ -275,11 +275,7 @@ def main(argv):
         print(p)
     if len(problems) == len(files):
         return 2
-    import copy_scan
-    addons = copy_scan.addons_dir()
-    parsed = list(_parsed(files))
-    repairs = health_report.report(*health_report.collect(parsed), current=health_report.installed_version(addons),
-                                   dated=health_report.installed_dates(addons)) + health_report.selftest(parsed)
+    repairs = health_report.game_health(list(_parsed(files)))
     if report(mods, stay_sets(), OUT) == 0:
         print("nothing missed.")
         return 1 if repairs else 0

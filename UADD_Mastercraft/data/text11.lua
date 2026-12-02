@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,7 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "20:3a33451b", len = { 17, 1 }, hash = { "5c14bb24", "0002b5e4" }, kinds = { "s" }, uk = { "Привіт! Чи можете виготовити: ", 1, "?" }, sort = { "n" } }
 T[#T + 1] = { id = "20:4168b6cd", len = { 5, 10, 1 }, hash = { "0d854c6a", "2b96d388", "0002b5d3" }, kinds = { "d", "d" }, uk = { "Залиште ", 1, " для кроку ", 2, "." }, sort = { "v", "v" } }
 T[#T + 1] = { id = "20:493168f2", len = { 0, 4, 12 }, hash = { "00001505", "7c70811a", "1e4cf18b" }, kinds = { "d", "d" }, uk = { "Упіймано риб: ", 1, " з ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "20:519d5e4c", len = { 18, 0 }, hash = { "7e8c0414", "00001505" }, kinds = { "s" }, uk = { "Рецепт для вашої професії: ", 1 }, sort = { "n" } }
@@ -122,4 +123,3 @@ T[#T + 1] = { id = "28:29f32d3b", len = { 26, 0 }, hash = { "f085fb92", "0000150
 T[#T + 1] = { id = "28:364a701c", len = { 14, 12 }, hash = { "e96e3603", "8a089c26" }, kinds = { "s" }, uk = { "Розчаклування (", 1, "): вигідніше" }, sort = { "f" } }
 T[#T + 1] = { id = "28:6aaeb440", len = { 10, 16 }, hash = { "1e6166f0", "340c392c" }, kinds = { "d" }, uk = { "Сірий від ", 1, ": очок більше немає" }, sort = { "v" } }
 T[#T + 1] = { id = "28:6b44ff41", len = { 26, 0 }, hash = { "587ce3c9", "00001505" }, kinds = { "s" }, uk = { "За сьогоднішніми цінами: прибуток ", 1 }, sort = { "v" } }
-T[#T + 1] = { id = "28:9171892b", len = { 5, 21 }, hash = { "0dd2bcc7", "f98675a0" }, kinds = { "d" }, uk = { "У сагайдаку лишилося лише ", 1, "." }, sort = { "v" } }

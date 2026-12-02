@@ -44,3 +44,19 @@ that opens it and the redraw's own last step (here the scroll child's SetHeight)
 Fix: UADD_DungeonJournal/PvP.lua Drawn (hooks FDJ.OpenPvPRewards and the page's content SetHeight); Screen.lua
 S.Now. Check: `flow_dj_pvp_member.py --prove` steps 7-8, a fresh page drawn while the look waits; mutants
 `opened`, `sized`.
+
+## 68. The game-health report read the pinned copy for UADD's own install (tools/missed.py, 2026-12-02)
+
+The report asked `addons_dir()` which UADD was installed and whether it dates repairs. That gives the pin, which holds
+the translated addons and no UADD, so an old count (209 repairs) was shouted as if live. Rule: facts about the
+installed UADD (version, guardLast) come from the live game folder (`$UADD_ADDONS_DIR`, else
+`addons_path.live_dir()`); the pin is only for the translated addons. Fix: `health_report.game_health`, called by missed.py. Check:
+`tools/test_health_report.py` GameHealthDir (pin without UADD, live with it).
+
+**Lesson 22 again, a mutant that measured the PC (2026-12-02).** The Dungeon Journal check "mutant settle" (the
+collection without its wait for a late ClassicUA must keep UALL Forever titles) passed alone (552 such titles) and
+failed in the pre-push run (0). The collector does `BUDGET_MS` of real-clock work per frame, while ClassicUA's
+retry waits 3 game seconds: under the push's load fewer names were done before the retry found ClassicUA, so the
+mutant had nothing wrong left to show. Rule: as for frame counts, a flow whose result depends on how much work fits
+before a game-time wait lifts the per-frame budget first. Fix: `tools/harness/flow_dj_cua.py` `late` sets
+`UADD.Collector.BUDGET_MS` to 1e9. Check: the same mutant, now steady (552 UALL Forever titles, the real game 0).

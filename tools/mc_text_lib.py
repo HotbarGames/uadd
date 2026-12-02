@@ -170,6 +170,12 @@ def source(addon):
                     rows.append((en, kind_of(en), "Guides", rel, rel))
         rows += [r for r in code_rows(addon, R.IN_CODE) if r[0] not in seen]
         rows += [r for r in named_rows(rows) if r[0] not in seen]
+        have = {r[0] for r in rows}
+        for en, kind, sec, sub, f in list(rows):
+            tail = R.DERIVED.get(H.key(en))
+            if tail and en + tail not in have:
+                have.add(en + tail)
+                rows.append((en + tail, kind_of(en + tail), sec, sub, f))
     return rows
 
 

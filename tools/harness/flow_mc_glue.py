@@ -20,9 +20,9 @@ import hashtext  # noqa: E402
 import session  # noqa: E402
 from loader import Client, lua_str, read_text, txt  # noqa: E402
 
-KEYS = {"std": "8:e0b24476", "adapt": "25:502ba023", "tip": "129:f814b4c4", "pace": "34:f452407c",
+KEYS = {"std": "8:e0b24476", "adapt": "24:8cca295a", "tip": "129:f814b4c4", "pace": "34:f452407c",
         "taught": "17:27b1f6aa"}
-UK = {"std": "Стандартний", "adapt": "Адаптивний (ціни аукціону)", "tip": "Власний посібник Mastercraft."}
+UK = {"std": "Стандартний", "adapt": "Динамічний (ціни аукціону наживо)", "tip": "Власний посібник Mastercraft."}
 GREY = "|cff8a93a6"
 NPC, NPC_UK, ZONE, ZONE_UK = "Quaxxa Snapjaw", "Кваксса Клацощелепа", "Blorpwood Reach", "Блорпвудський Плес"
 

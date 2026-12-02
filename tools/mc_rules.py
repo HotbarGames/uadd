@@ -154,7 +154,15 @@ OVERRIDE = {
     # Mastercraft 2.3.2, TrainerData.lua (IN_CODE below): a trainer's spell tooltip line, the trainer (an NPC,
     # maybe with its faction in brackets) and its zone, both game names.
     "17:27b1f6aa": "NN",
+    # Mastercraft 2.3.3 (the owner's /uadd missed on): the learn-source line holds the recipe-item line (a text
+    # of ours with an item inside) or a bare NPC; the learn-first line (DERIVED below) holds a bare NPC.
+    # Both T: Words.lua puts a text through our texts, then a bare game name through UALL Forever's routes.
+    "14:a3f8b21d": "T", "18:645a7b0e": "T",
 }
+
+# Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the
+# "<bytes>:<hash>" of that text, what is put after it (tools/mc_text_lib.py source). No English here.
+DERIVED = {"15:8afbd976": " %s"}
 
 # Texts Mastercraft builds in its code, not in its locales (tools/mc_text_lib.py code_rows): by
 # "<bytes>:<hash>" of the shape Words.lua sees. Its item tooltip: a disenchant material row, "Crafted by"

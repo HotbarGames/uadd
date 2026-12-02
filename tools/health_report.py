@@ -93,6 +93,13 @@ def installed_dates(addons_dir):
         return False
 
 
+def game_health(parsed):
+    """Print the full report (guard, selftest) for parsed saved files; return the problem count."""
+    import addons_path      # UADD's own install, not a translated addon (lesson 68): never the pin (no UADD)
+    a = os.environ.get("UADD_ADDONS_DIR") or addons_path.live_dir()
+    return report(*collect(parsed), current=installed_version(a), dated=installed_dates(a)) + selftest(parsed)
+
+
 def _when(rec):
     bits = []
     if rec.get("at"):

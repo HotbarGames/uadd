@@ -112,5 +112,6 @@ E{ id = "prof.camping_object", en = "camping object", uk = "похідний п�
 E{ id = "prof.catch_key", en = "catch key", uk = "підсікання", note = "Fishing: the key that hooks the fish. Mastercraft, 2026-11-21." }
 E{ id = "prof.catch", en = { "catch", "catches" }, uk = "улов", note = "Fishing: what one cast brought in (many: улови). Mastercraft 2.3.2, 2026-12-02." }
 E{ id = "prof.got_away", en = "got away", uk = "зірвалося", note = "Fishing: a fish that got off the hook. Mastercraft 2.3.2, 2026-12-02." }
-E{ id = "prof.guide_standard", en = "Standard", uk = "Стандартний", note = "Mastercraft: the fixed levelling guide (Стандартний посібник). Pairs with prof.guide_adaptive. 2026-12-02." }
-E{ id = "prof.guide_adaptive", en = "Adaptive", uk = "Адаптивний", note = "Mastercraft: the guide that adapts to what you own (Адаптивний посібник). 2026-12-02." }
+E{ id = "prof.guide_standard", en = "Standard", uk = "Стандартний", note = "Mastercraft: the fixed levelling guide (Стандартний посібник). Pairs with prof.guide_dynamic. 2026-12-02." }
+E{ id = "prof.guide_dynamic", en = "Dynamic", uk = "Динамічний", note = "Mastercraft: the guide mode with live auction prices; it replaced Adaptive («Адаптивний») in 2.3.3. Pairs with prof.guide_standard. 2026-12-02." }
+E{ id = "prof.share", en = "Share", uk = "Обмін", note = "Mastercraft: the button that shares your recipes («Обмін: увімк.» / «Обмін: вимк.»). 2026-12-02." }

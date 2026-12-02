@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -72,6 +72,7 @@ E["10:7e64cf6d"] = "Завантаження..."
 E["10:8a583e23"] = "Рідкісні знахідки"
 E["10:902c6595"] = "Зона: надіслано"
 E["10:939a6f46"] = "РОЗЧАКЛУВАННЯ"
+E["10:93cf0b0d"] = "Обмін: вимк."
 E["10:97a50066"] = "Розчаклувати"
 E["10:995dc896"] = "Лише з максимумом"
 E["10:9d0127c0"] = "Міні-посібник"
@@ -163,6 +164,7 @@ E["11:a46026e9"] = "ПРИВ'ЯЗКА КЛАВІШІ"
 E["11:ac9bf651"] = "Вдалих тут"
 E["11:b60ac6d8"] = "Розмір вікна"
 E["11:b6b8be11"] = "не вивчено"
+E["11:b9724963"] = "Показані зони"
 E["11:c33df9a3"] = "Наш Discord"
 E["11:c864b8d0"] = "Повне вікно"
 E["11:c9f5bdb7"] = "Картка рецепта"
@@ -233,5 +235,3 @@ E["12:7ec8c8ac"] = "Спорядження для риболовлі"
 E["12:7ecda7ca"] = "Сторінка Риболовля"
 E["12:7ecde3fd"] = G"prof.fishing_pole"
 E["12:85b1cae3"] = "Без риби"
-E["12:863b3480"] = "облік предметів"
-E["12:a3022201"] = "Цей сеанс"

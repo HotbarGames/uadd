@@ -124,6 +124,31 @@ class HealthReport(unittest.TestCase):
         self.assertNotIn("at=", text)
 
 
+class GameHealthDir(unittest.TestCase):
+    """Lesson 68: health_report.game_health reads UADD's install from the live folder, not the pin."""
+
+    def test_live_dir_not_pin(self):
+        import tempfile
+        from unittest import mock
+        import addons_path
+        with tempfile.TemporaryDirectory() as pin, tempfile.TemporaryDirectory() as live:
+            os.makedirs(os.path.join(live, "UADD"))
+            with open(os.path.join(live, "UADD", "Guard.lua"), "w", encoding="utf-8") as f:
+                f.write("h.guardLast = {}\n")
+            with open(os.path.join(live, "UADD", "UADD.toc"), "w", encoding="utf-8") as f:
+                f.write("## Version: 1.3.0\n")
+            saved = db({"guard": {"tip": 209}})
+            env = {k: v for k, v in os.environ.items() if k != "UADD_ADDONS_DIR"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(addons_path, "addons_dir", lambda: pin), \
+                    mock.patch.object(addons_path, "live_dir", lambda: live), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                n = health_report.game_health([saved])
+            self.assertEqual(n, 0)                               # undated count of an older UADD: quiet
+            self.assertIn("older UADD", out.getvalue())
+            self.assertIn("installed: 1.3.0", out.getvalue())
+
+
 def selftest_out(*saved):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

@@ -144,7 +144,7 @@ MC_UI_WORDS = {
     "6:c5eb6dfe", "4:7c8903d0", "6:c38d6fca", "7:2c46f767", "6:d9e968e8", "8:8d26dd54",   # buttons, styles
     "7:1219c7c0", "6:b1589555",                                                         # placeholder, region
     "6:b2d2363d", "6:b9adaf89", "4:7c84f21f", "5:0cf62e3c", "4:7c8877b0", "8:cfe37487",   # the game's UI
-    "12:69b0bb6d", "11:07a0d6d6", "8:e0b24476", "8:749a9a33", "10:e3c3802d",  # item types, a key, modes, a colour
+    "12:69b0bb6d", "11:07a0d6d6", "8:e0b24476", "8:749a9a33", "7:98758a8a", "10:e3c3802d",  # item types, a key, modes, a colour
 }
 
 # Capitalised English words that are never game names: months and days (also short), and languages.

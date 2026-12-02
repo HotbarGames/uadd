@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.2. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.3. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,12 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+E["59:86f84061"] = "Натисніть «Почати збір», щоб рахувати зібране та його вартість."
+E["59:c4364b89"] = "Підвищуйте рівень кожної збиральної та ремісничої професії крок за кроком"
+E["5:0b88f354"] = "1 день"
+E["5:0cd7afd0"] = "Стрілка"
+E["5:0cd81d0d"] = "Запитано"
+E["5:0ce66fb0"] = "Заблокувати"
 E["5:0ce9a1d7"] = "Принесіть"
 E["5:0ceb89ec"] = "Покупець"
 E["5:0cf29343"] = "Закидання"
@@ -253,8 +259,3 @@ E["78:e31dfe1e"] = "|cffe65454Немає у вашій грі|r  |cff5c6373- о�
 E["79:5116986a"] = "Усе це можна змінити в налаштуваннях або запустити цей посібник знову командою /mc setup."
 E["79:7f63eaf9"] = "Грецький, російський і польський шрифт: Noto Sans від Google (SIL Open Font License 1.1)"
 E["79:8ea804c9"] = "Для цих предметів немає порад у підказках, у Золото > Порадник зі здобичі та в помічнику пошти."
-E["79:db4e0685"] = "Спеціалізації професій, які вивчили ваші персонажі, зчитані з гри"
-E["79:e33811f4"] = "Улову ще немає - кожна зона, де ви ловите рибу, з'явиться тут із тим, що ви там впіймали."
-E["7:03c51d43"] = G"ui.general"
-E["7:058acbca"] = "Очікує"
-E["7:0d17d7a3"] = "Знайдіть"
