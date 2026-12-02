@@ -25,16 +25,30 @@ import luatok  # noqa: E402
 from test_ukrainian_letters import shipped_lua, tocs  # noqa: E402
 
 # The one list (tools/font_chars.py): the box check at run time uses it too.
-from font_chars import ALLOWED, PUNCTUATION  # noqa: E402,F401
+import font_chars  # noqa: E402
+from font_chars import HAND_ALLOWED, PUNCTUATION  # noqa: E402,F401
+
+
+def __getattr__(name):
+    # ALLOWED: font_chars' rule, read on use (not at import), so a job cache sees the glyph table as an input.
+    if name == "ALLOWED":
+        return font_chars.ALLOWED
+    raise AttributeError(name)
+
+
+
 # \ddd byte escapes (after an even number of backslashes): dropped before reading the strings.
 BYTE_ESCAPE = re.compile(r"(?<!\\)((?:\\\\)*)\\\d{1,3}")
 # A TOC line the game shows: "## Title: ...", "## Notes-ukUA: ...".
 TOC_SHOWN = re.compile(r"##\s*(Title|Notes)(-\w+)?\s*:(.*)", re.IGNORECASE)
+# Characters no rule may allow (some draw as boxes in one of the game's fonts; tools/test_client_glyphs.py uses them).
+BAD = ("�", "☐", "D\u0080", "ʼ", "中", "Ü", "–", "“", "•", "Ѡ", "Ӏ", "\xa0", "×", "·")
 
 
 def bad_strings():
     """[(path, line, text)] for every string literal or TOC Title/Notes with a character outside ALLOWED."""
     found = []
+    ALLOWED = font_chars.ALLOWED
     for toc in tocs():
         with open(os.path.join(REPO, toc), encoding="utf-8-sig", errors="replace") as f:
             for n, line in enumerate(f, 1):
@@ -55,6 +69,7 @@ def bad_strings():
 def bad_chars(found):
     """{character: count} of the characters outside ALLOWED in found."""
     out = {}
+    ALLOWED = font_chars.ALLOWED
     for _, _, value in found:
         for ch in value:
             if not ALLOWED.fullmatch(ch):
@@ -70,10 +85,13 @@ class FontChars(unittest.TestCase):
         self.assertEqual(bad, [], f"{len(bad)} strings the font may not draw ({chars}): {detail}")
 
     def test_the_rule(self):
+        # The hand list (font_chars.HAND_ALLOWED). A client glyph table may only tighten it (font_chars.ALLOWED, the
+        # rule in use): so no bad character may pass either; tools/test_client_glyphs.py checks the table's side.
         for ok in ("Підземелля", "«Ґ» — так…", "|cff00ff00[34D]|r", "Ї’жак №3", "Ѐџ ґ"):
-            self.assertTrue(ALLOWED.fullmatch(ok), ok)
-        for bad in ("�", "☐", "D\u0080", "ʼ", "中", "Ü", "–", "“", "•", "Ѡ", "Ӏ", "\xa0"):
-            self.assertFalse(ALLOWED.fullmatch(bad), repr(bad))
+            self.assertTrue(HAND_ALLOWED.fullmatch(ok), ok)
+        for bad in BAD:
+            self.assertFalse(HAND_ALLOWED.fullmatch(bad), repr(bad))
+            self.assertFalse(font_chars.ALLOWED.fullmatch(bad), "the rule in use allows " + repr(bad))
         self.assertEqual(BYTE_ESCAPE.sub(r"\1", r'"\226\128\148" "\\123"'), r'"" "\\123"')
 
     def test_every_toc_is_read(self):

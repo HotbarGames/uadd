@@ -68,6 +68,17 @@ def drawable():
     return " ".join(f"{a}-{b}" for a, b in RANGES)
 
 
+def glyph_widths():
+    """The client's per-character widths for wow_widgets.lua (tools/glyph_table.py `harness_widths`), or "" when
+    no table was recorded: then the harness keeps its old 6 per byte."""
+    import sys
+    tools = os.path.dirname(HERE)
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import glyph_table
+    return glyph_table.harness_widths(glyph_table.load())
+
+
 def report(name, path, sample):
     hit = f"{_text(name)} {_text(path)}: {_text(sample)}"
     if hit not in STATE["hits"] and len(STATE["hits"]) < MAX:

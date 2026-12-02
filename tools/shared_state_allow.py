@@ -9,8 +9,10 @@ TODO = "TODO: move to helper (U.SaveFont / U.FontBack in UADD/Font.lua)"; CYRON 
 OWN_FONT = "our own named font object (UADD_...), a copy with the Cyrillic file"
 SWAP = "the addon's global strings (key binding names), swapped both ways on on/off"
 PROBE = "the font probe (lesson 44): only FontStrings of its own hidden frame and its own UADD_ProbeFont"
+GLYPHS = "the glyph probe (UADD/Glyphs.lua): only the one FontString of its own hidden frame, read back"
 ALLOW = {
     ("UADD/Probe.lua", "set font"): (2, PROBE), ("UADD/Probe.lua", "new font"): (1, PROBE),
+    ("UADD/Glyphs.lua", "set font"): (1, GLYPHS),
     ("UADD/Core.lua", "global write"): (1, "SLASH_UADD1: the /uadd command"),
     ("UADD/Core.lua", "game field"): (1, "SlashCmdList.UADD: the /uadd command"),
     ("UADD_Auctionator/Fonts.lua", "set font"): (3, FONT_FIX),
