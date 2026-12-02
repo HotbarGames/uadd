@@ -8,6 +8,7 @@ the game, and the font facts the in-client probe recorded (UADD_DB.health.probe,
   * The counts never go back to 0. A UADD that keeps guardLast (UADD/Guard.lua since 2026-11-26) writes a record
     with each repair, so when the installed one does, a count with no record was made by an older UADD: it is
     quiet too (2026-11-27: 209 tooltip repairs from 2026-11-20..23, lesson 18 again, shouted after the fix).
+  * UADD_DB.health.selftest: the newest /uadd selftest run (UADD/SelfTest.lua), per module (selftest()).
 Standard library only."""
 import math
 import os
@@ -134,3 +135,71 @@ def report(guard, probes, last=None, current=None, dated=False):
         facts = ", ".join("%s=%s" % (k, p[k]) for k in sorted(p) if k not in ("build", "at"))
         print("font probe (build %s): %s" % (p.get("build", "?"), facts or "no facts"))
     return total
+
+
+# ── /uadd selftest (UADD/SelfTest.lua): UADD_DB.health.selftest, the newest run of all files ──────────────────────
+ST_KINDS = (("boxes", "BOXES"), ("cut", "cut"), ("english", "English"))
+ST_CHECKS = (("hold", "key"), ("offon", "off/on"))
+ST_CAP = 10
+
+
+def _list(v):
+    """A saved Lua list: a Python list, or a dict keyed 1..n (how a parser may give it back)."""
+    if isinstance(v, list):
+        return v
+    if isinstance(v, dict):
+        return [v[k] for k in sorted(k for k in v if isinstance(k, int))]
+    return []
+
+
+def _dict(v):
+    return v if isinstance(v, dict) else {}
+
+
+def selftest(saved_dbs):
+    """Prints the newest /uadd selftest run: per module its counts and samples, loudly when it found problems.
+    Returns the number of problems (boxes, cut, English, a failed key or off/on check, an error; one more for a run
+    that stopped or did not finish, and one for the run's own error)."""
+    recs = [h["selftest"] for h in (_dict(_dict(s).get("UADD_DB")).get("health") for s in saved_dbs)
+            if isinstance(h, dict) and isinstance(h.get("selftest"), dict)]
+    if not recs:
+        return 0
+    rec = max(recs, key=lambda r: _num(r.get("at")))
+    mods, problems, out, skipped = _dict(rec.get("modules")), 0, [], {}
+    for key in sorted(mods, key=str):
+        m = _dict(mods[key])
+        if m.get("skip"):
+            skipped.setdefault(_text(m.get("skip"), 30) or "?", []).append(str(key))
+            continue
+        counts = _dict(m.get("counts"))
+        n = {k: _num(counts.get(k)) for k in ("boxes", "cut", "english", "errors")}
+        res = {k: _text(_dict(m.get(k)).get("result"), 10) or "-" for k, _ in ST_CHECKS}
+        err = _text(m.get("err"), 300)
+        bad = sum(n.values()) + sum(r == "fail" for r in res.values()) + (1 if err else 0)
+        problems += bad
+        out.append("  %s%s: %d texts, %d pages; boxes %d, cut %d, English %d, errors %d, key %s, off/on %s"
+                   % ("!!! " if bad else "", key, _num(m.get("checked")), _num(m.get("pages")), n["boxes"], n["cut"],
+                      n["english"], n["errors"], res["hold"], res["offon"]))
+        for kind, word in ST_KINDS:
+            out += ["    %s: %s" % (word, s) for s in map(lambda v: _text(v, SAMPLE), _list(m.get(kind))[:ST_CAP]) if s]
+        for kind, word in ST_CHECKS:
+            lines = _list(_dict(m.get(kind)).get("lines"))[:ST_CAP]
+            out += ["    %s: %s" % (word, s) for s in map(lambda v: _text(v, SAMPLE), lines) if s]
+        if err:
+            out.append("    error: " + err)
+    state = "done" if rec.get("done") is True else "stopped: " + (_text(rec.get("stopped"), 30) or "not finished")
+    if rec.get("done") is not True:                     # a run that stopped (a fight) or never finished checked less
+        problems += 1
+    if _text(rec.get("err"), 300):
+        state += "; error: " + _text(rec.get("err"), 300)
+        problems += 1
+    when = _when({"at": _num(rec.get("at")) or None, "version": _text(rec.get("version"), 30)})
+    print("%sselftest (%s, client %s): %s, %d problems"
+          % ("!!! " if problems else "", when or "no date", _text(rec.get("client"), 30) or "?", state, problems))
+    for line in out:
+        print(line)
+    for why, keys in sorted(skipped.items()):
+        print("  %s: %s" % (why, ", ".join(keys)))
+    if any(_num(_dict(_dict(m).get("counts")).get("boxes")) for m in mods.values()):
+        print("  BOXES stop the release: each case goes into docs/OPEN-BOXES.md now.")
+    return problems

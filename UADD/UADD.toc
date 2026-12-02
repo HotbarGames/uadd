@@ -12,6 +12,7 @@
 
 Core.lua
 Safe.lua
+AllModules.lua
 Widgets.lua
 Hash.lua
 Plural.lua
@@ -57,3 +58,6 @@ QuestVariants.lua
 Routes.lua
 Collector.lua
 uall_cua.lua
+SelfTestWalk.lua
+SelfTestKey.lua
+SelfTest.lua

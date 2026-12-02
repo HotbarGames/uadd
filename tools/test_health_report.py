@@ -124,5 +124,71 @@ class HealthReport(unittest.TestCase):
         self.assertNotIn("at=", text)
 
 
+def selftest_out(*saved):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        n = health_report.selftest(saved)
+    return n, out.getvalue()
+
+
+class SelfTest(unittest.TestCase):
+    """The /uadd selftest record (UADD/SelfTest.lua) reaches the report: counts, samples, failed checks, skips."""
+    REC = {"version": "1.4.0", "client": "69913", "at": 1764144000, "done": True, "modules": {
+        "oneforall": {"checked": 40, "pages": 2, "counts": {"boxes": 1, "cut": 1},
+                      "boxes": ["MainFrame: Звичайний [U+00B7]"], "cut": {1: "Tab: Довга назва"}, "english": [],
+                      "hold": {"result": "fail", "texts": 3, "bad": 1, "lines": ["held, still ours: Row: Рядок"]},
+                      "offon": {"result": "ok", "texts": 3, "bad": 0, "lines": []}},
+        "questie": {"skip": "no recipe"}, "wtw": {"skip": "off"}}}
+
+    def test_problems_counted_and_shown(self):
+        n, text = selftest_out(db({"selftest": self.REC}))
+        self.assertEqual(n, 3)
+        self.assertIn("!!! selftest (2025-11-26 08:00 UTC, UADD 1.4.0, client 69913): done, 3 problems", text)
+        self.assertIn("!!! oneforall: 40 texts, 2 pages; boxes 1, cut 1, English 0, errors 0, key fail, off/on ok",
+                      text)
+        for line in ("BOXES: MainFrame: Звичайний [U+00B7]", "cut: Tab: Довга назва", "key: held, still ours",
+                     "no recipe: questie", "off: wtw", "docs/OPEN-BOXES.md"):
+            self.assertIn(line, text)
+
+    CLEAN = {"at": 1764200000, "done": True, "modules": {
+        "oneforall": {"checked": 5, "counts": {}, "hold": {"result": "ok"}, "offon": {"result": "none"}}}}
+
+    def test_clean_run_quiet_and_newest_kept(self):
+        n, text = selftest_out(db({"selftest": self.REC}), db({"selftest": self.CLEAN}))
+        self.assertEqual(n, 0)
+        self.assertIn("done, 0 problems", text)
+        self.assertNotIn("!!!", text)
+        self.assertNotIn("BOXES", text)
+
+    def test_stopped_unfinished_and_error_count(self):
+        # A run that checked less than it should is a problem, though each module it reached was clean (review item 7).
+        cases = (({"done": False, "stopped": "combat"}, 1, "stopped: combat, 1 problems"),
+                 ({"done": False}, 1, "stopped: not finished, 1 problems"),
+                 ({"err": "Tick: boom"}, 1, "done; error: Tick: boom, 1 problems"),
+                 ({"done": False, "stopped": "combat", "err": "x"}, 2, "stopped: combat; error: x, 2 problems"))
+        for change, want, line in cases:
+            n, text = selftest_out(db({"selftest": dict(self.CLEAN, **change)}))
+            self.assertEqual(n, want, change)
+            self.assertIn("!!! selftest (", text)
+            self.assertIn(line, text)
+
+    def test_odd_data_safe(self):
+        odd = {"at": "x", "err": 5, "modules": {"a": "x", 1: {"counts": "x", "hold": 3, "boxes": "x"},
+                                                 "b": {"counts": {"boxes": -2, "cut": True}, "err": "boom"}}}
+        n, text = selftest_out(db({"selftest": odd}), db({"selftest": "x"}), {"UADD_DB": 5}, {})
+        self.assertEqual(n, 2)                                   # "boom", and a run with no done: true
+        self.assertIn("error: boom", text)
+        self.assertEqual(selftest_out(db({}), {}), (0, ""))
+
+    def test_saved_file_parsed(self):
+        import missed
+        src = ('UADD_DB = {\n["health"] = {\n["selftest"] = {\n["at"] = 1764144000,\n["done"] = true,\n'
+               '["modules"] = {\n["oneforall"] = {\n["checked"] = 2,\n["counts"] = {\n["english"] = 1,\n},\n'
+               '["english"] = {\n"Row: Plain words", -- [1]\n},\n},\n},\n},\n},\n}\n')
+        n, text = selftest_out(missed.parse(src.encode("utf-8")))
+        self.assertEqual(n, 1)
+        self.assertIn("English: Row: Plain words", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,8 +26,8 @@ Close the game, then run `install.bat` (or copy `UADD`, `UADD_Questie` and `UADD
 5. Without UALL Forever: the menus are still Ukrainian, the names stay English, and there are no errors.
 6. If an older UADD switched the tracker fonts to "UADD Cyrillic", the first login with this version puts back
    the fonts it switched (Friz Quadrata TT by default). A font you picked yourself stays.
-7. `/uadd questie off`, then `/reload`: Questie is fully English. `/uadd questie on`, then `/reload`: Ukrainian
-   again. A second login uses the saved names and does not collect them again.
+7. `/uadd questie off`, then `/reload`: Questie is fully English. `/uadd questie on`, then `/reload`: Ukrainian again.
+   A second login uses the saved names and does not collect them again. `/uadd all off`: all English, own fonts; `/uadd all on`: Ukrainian, one off before stays off.
 8. `/uadd questie rebuild` collects the names again in the background. `/uadd questie test` checks the link to
    UALL Forever.
 9. Fight while names are being collected: no stutter, and collection pauses until the fight ends. If the

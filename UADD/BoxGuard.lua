@@ -101,6 +101,15 @@ local function Drawn(fs)
     return t, fs:GetUnboundedStringWidth()
 end
 
+-- /uadd selftest (SelfTest.lua): true when `fs` shows its Cyrillic text as boxes now. Reads only; repairs nothing.
+function U.BoxesNow(fs)
+    local ok, yes = pcall(function()
+        local t, w = Drawn(fs)
+        return t and Boxes(fs, t, w) or false
+    end)
+    return ok and yes == true
+end
+
 -- Who and what, for the record: the nearest frame name and the start of the text, cut between letters.
 function U.BoxSample(fs)
     local ok, s = pcall(function()
@@ -111,7 +120,9 @@ function U.BoxSample(fs)
             p = p.GetParent and p:GetParent()
         end
         local t = U.Plain(fs:GetText()) or ""
-        t = t:sub(1, 60):gsub("[\192-\255][\128-\191]*$", "")
+        local b = t:byte(61)                          -- the cut splits a letter only when byte 61 continues one
+        t = t:sub(1, 60)
+        if b and b >= 128 and b < 192 then t = t:gsub("[\192-\255][\128-\191]*$", "") end
         return tostring(name or "?") .. ": " .. t
     end)
     return ok and s or "?"

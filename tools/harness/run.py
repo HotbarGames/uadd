@@ -47,7 +47,9 @@ box has the keyboard, docs/LESSONS2.md lesson 16) runs next.
 The core's button fonts and box guard alone (flow_button.py: a button's state objects get our Cyrillic copies and
 back, the box guard finds and repairs boxes by width, lesson 46; `--prove` cuts each fix) run next.
 The safeguards (flow_safe.py: a failing module falls back to English, the guard puts game-wide breakage
-right, lesson 19) run last; `python3 tools/harness/flow_safe.py --prove` shows each step fail without its fix.
+right, lesson 19) run next; `python3 tools/harness/flow_safe.py --prove` shows each step fail without its fix.
+Then /uadd all off and /uadd all on (flow_all.py: every module off and on at once, each font back, a module the
+player turned off stays off; `--prove` cuts each fix), then /uadd selftest (flow_selftest.py, on OneForAll).
 After each of these, "tooltip font object back after clear: <key>" (tipfont.py, wow_fontfam.lua, lesson 18):
 no tooltip line that UADD pinned to a font file stays pinned once the tooltip is cleared.
 Each module's flow also runs the half-translation check (halves.py, halves_mods.py); a module in
@@ -130,6 +132,8 @@ def run_all(cache=None):
     import flow_lsw
     import flow_missed
     import flow_safe
+    import flow_all
+    import flow_selftest
     import flow_whatstraining
     import flow_openmap_hold
     import flow_openmap_pills
@@ -149,7 +153,8 @@ def run_all(cache=None):
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
         ("button", flow_button), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
-        ("omn", flow_openmap_nodes), ("safe", flow_safe), ("chaos", chaos)), cache)
+        ("omn", flow_openmap_nodes), ("safe", flow_safe), ("all", flow_all), ("selftest", flow_selftest),
+        ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's
     checks += [flow.Check(name, False, why) for name, why in halves_guard(checks, skipped)]
     return checks, facts, notes

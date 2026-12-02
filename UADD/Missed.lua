@@ -231,6 +231,9 @@ function U.MissedModule(key, spec)
     if on then Prune(key, spec) end
 end
 
+-- /uadd selftest (SelfTest.lua): the module's spec above (its test and keep), or nil. Read only.
+function U.MissedSpec(key) return mods[key] end
+
 -- /uadd missed [on|off|clear [module]]
 function U.MissedCommand(arg)
     local word, which = (arg or ""):lower():match("^(%S*)%s*(%S*)")

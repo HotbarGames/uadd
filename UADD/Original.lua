@@ -221,6 +221,13 @@ local function Engage(on)
     Tell(engaged ~= U.OriginalReverse())    -- tells only a change; in combat it waits (Tell)
 end
 
+-- /uadd selftest (SelfTest.lua): the listeners told the English (true) or ours (false), as the key does; nil: what
+-- the key and the reverse setting say now (the walk's end puts this back).
+function U.OriginalSet(show)
+    if show == nil then show = engaged ~= U.OriginalReverse() end
+    Tell(show and true or false)
+end
+
 -- true unless the player turned it off (/uadd combat off saves UADD_DB.keyInCombat = true).
 function U.IgnoreKeyInCombat()
     return not (type(UADD_DB) == "table" and UADD_DB.keyInCombat == true)

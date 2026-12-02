@@ -35,6 +35,8 @@ EVIDENCE = {
     "flow_button": [PROOF, CUTS, PASSED],
     "flow_att": [PROOF, CUTS, PASSED],
     "flow_safe": [PROOF],
+    "flow_all": [PROOF],
+    "flow_selftest": [PROOF, CUTS, PASSED],
     "flow_tomtom_arrow": [PROOF],
     "flow_wql": [CUTS],
     "flow_whatstraining": [CUTS],

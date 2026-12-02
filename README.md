@@ -132,6 +132,7 @@ Questie builds that list only once, when it starts.
 | `/uadd lm on` / `off` | Turns the Leatrix Maps translation on or off, at once. Off gives Leatrix Maps back as it is without UADD. |
 | `/uadd ls` | Shows the Leatrix Sounds module's status and commands. |
 | `/uadd ls on` / `off` | Turns the Leatrix Sounds translation on or off, at once. Off gives Leatrix Sounds back as it is without UADD. |
+| `/uadd all off` / `on` | Turns every module off or on together. Off: each addon's windows are English again, in its own fonts. On: the modules `all off` turned off are on again; one you turned off yourself before stays off. Questie still needs `/reload`. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |

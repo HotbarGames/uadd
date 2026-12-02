@@ -19,7 +19,10 @@ U.version = Meta(ADDON, "Version") or "?"
 -- ── Chat output ───────────────────────────────────────────────────────────────────────────────
 
 function U.Print(msg)
-    if U.quiet then return end           -- UADD/Safe.lua turns a module off without its chat lines
+    if U.quiet then                      -- UADD/Safe.lua turns a module off without its chat lines
+        if type(U.quietSink) == "function" then pcall(U.quietSink, msg) end   -- AllModules.lua reads them
+        return
+    end
     local frame = DEFAULT_CHAT_FRAME
     local text = "|cff4fc3f7UADD|r " .. tostring(msg)
     if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
@@ -146,9 +149,11 @@ local function ListModules()
         U.Print(("  |cffffd200%s|r (%s): %s"):format(key, spec.title or key, StatusOf(spec)))
     end
     U.Print("Більше: /uadd <модуль>, наприклад /uadd " .. U.order[1])
+    if U.AllHelp then U.Print("  " .. U.AllHelp) end
     U.Print("  /uadd perf — скільки мс забрав останній показ оригіналу (клавіша вниз / вгору)")
     U.Print("  /uadd combat on|off — чи діє клавіша оригіналу в бою (типово ні)")
     U.Print("  /uadd missed — скільки написів лишилося англійською (on|off|clear)")
+    U.Print("  /uadd selftest — UADD сам відкриває вікна модулів і шукає квадратики та англійську")
     KeyLines()
     if U.HealthLines then for _, line in ipairs(U.HealthLines()) do U.Print(line) end end
 end
@@ -192,6 +197,10 @@ SlashCmdList.UADD = function(msg)
         CombatKey(rest)
     elseif first == "missed" and not spec and U.MissedCommand then
         U.MissedCommand(rest)
+    elseif first == "selftest" and not spec and U.SelfTestCommand then
+        U.SafeCall(U.SelfTestCommand, rest)
+    elseif first == "all" and not spec and U.AllCommand then
+        U.SafeCall(U.AllCommand, rest)              -- every module off or on (AllModules.lua)
     elseif spec and type(spec.Command) == "function" then
         -- "/uadd <key> on" installs the module: an error in it turns the module off at once (Safe.lua).
         U.installing = (rest or ""):lower():match("^on") and first or nil

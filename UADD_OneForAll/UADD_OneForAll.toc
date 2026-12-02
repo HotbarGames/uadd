@@ -44,3 +44,4 @@ Caps.lua
 Screen.lua
 Chat.lua
 Module.lua
+SelfTest.lua
