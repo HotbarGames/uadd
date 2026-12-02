@@ -14,9 +14,11 @@
 --      possessive tail (an apostrophe first) takes a free name before it (a character's name): any other rest
 --      must be ours or a value, so a zone or other English never sits in a Ukrainian line. One glue step only:
 --      the cost stays bounded (lesson 22);
---   4. a text of several lines: each line as above; one line with English words left: the whole text stays English;
+--   4. a text of several lines: each line as above (5 and 6 too), or a bare place through the Zone route; one line
+--      with English words left: the whole text stays English;
 --   5. one line none of the above reads: a tooltip line the code builds from parts (Tips.lua: a date, a played
---      time, a gear bar's when, worn and source lines, game names through their routes).
+--      time, a gear bar's when, worn and source lines, game names through their routes);
+--   6. (asked before 5) one line whose plural is an English "s" the code glues in a slot (Life.lua's L.Plural).
 -- Anything else: nil, the English stays (no half lines, lesson 27).
 
 local _, ns = ...
@@ -31,6 +33,8 @@ ns.Words = W
 
 local CYR = "[\208-\210]"
 local MAXLEN, MAXLINES, MAXCUTS, MAXCACHE = 400, 12, 16, 400
+local PLACE = "^%u[%a' :%-]*$"                   -- a bare place: a capital first, only letters, spaces, ' - :
+W.CYR, W.MAXLEN, W.MAXLINES, W.PLACE = CYR, MAXLEN, MAXLINES, PLACE     -- the tooltip gate's too (Gate.lua)
 local P
 
 -- The first letter of our word in small letters (Cyrillic: А-Я, Є, І, Ї, Ґ; Latin through string.lower).
@@ -180,7 +184,16 @@ end
 
 local function Line(s) return Whole(s) or NameSlot(s) or Glued(s) end
 
--- 4. Several lines: each one ours, or one with no words at all.
+-- One line by every reader (1-3, then 6, then 5); false: Tips.Read says this line must stay English.
+local function One(s)
+    local uk = Line(s) or (ns.Life and ns.Life.Plural(s))      -- 6. a plural-s line (Life.lua: by its hash)
+    if uk then return uk end
+    return ns.Tips and ns.Tips.Read(s)                         -- 5. a tooltip line built from parts (Tips.lua)
+end
+
+-- 4. Several lines: each one ours, or one with no words at all. The map's details glue a bare place (a zone, inside
+-- an instance) and a date under its words: only a line shaped like a place goes through the Zone route
+-- (JournalParts.Where). A line that must stay English, or comes back as it went in: the whole text English.
 local function Lines(s)
     local out, n, any, pos = {}, 0, false, 1
     while pos <= #s + 1 do
@@ -191,8 +204,9 @@ local function Lines(s)
         if not find(one, "%a") then
             out[n] = one
         else
-            local uk = Line(one)
-            if not uk then return nil end
+            local JP, uk = ns.JournalParts, One(one)
+            if uk == nil and JP and #one <= 80 and find(one, PLACE) then uk = JP.Where(one) end
+            if not uk or uk == one then return nil end
             out[n], any = uk, true
         end
         pos = e + 1
@@ -202,11 +216,15 @@ end
 
 local function Look(s)
     if find(s, "\n", 1, true) then return Whole(s) or NameSlot(s) or Lines(s) end
-    return Line(s) or (ns.Tips and ns.Tips.Read(s)) or nil     -- 5. a tooltip line built from parts (Tips.lua)
+    return One(s)
 end
 
--- Our Ukrainian for one whole English text, or nil.
+-- Our Ukrainian for one whole English text, or nil. W.Waited(): the last nil came from a route that said "wait"
+-- (a game name not ready yet): no miss, and the caller keeps no answer (lessons 22 again, 34).
+local waited = false
+function W.Waited() return waited end
 function W.Translate(en)
+    waited = false
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) or not find(s, "%a") then return nil end
     local hit = cache[s]
@@ -221,22 +239,13 @@ function W.Translate(en)
         return nil
     end
     if type(uk) ~= "string" or uk == "" or uk == s then uk = nil end
+    waited = uk == nil and JP ~= nil and JP.Waits() ~= waits
     local fresh = not P.asked and (not JP or JP.Waits() == waits)
     if uk or fresh then                           -- a game name not known yet: asked again later, never kept
         if ncache >= MAXCACHE then cache, ncache = {}, 0 end
         cache[s], ncache = uk or MISS, ncache + 1
     end
     return uk
-end
-
--- Cheap (lesson 12): may this tooltip line of the game be ours? A whole-text hash, or a few hashes of the shapes
--- Tips.lua reads (its numbers, dates, heads; lessons 50, 56): no fill, no route, no cache growth.
-function W.Maybe(en)
-    local s = U.Plain(en)
-    if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
-    if ns.RTS[Key(s)] ~= nil then return true end
-    local T = ns.Tips
-    return T ~= nil and T.Maybe(s) == true
 end
 
 -- A field the game formats itself (a popup's text with its %s, filled with a character's name or a number):

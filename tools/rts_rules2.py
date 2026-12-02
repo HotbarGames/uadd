@@ -29,6 +29,12 @@ STAY = {
     "Code.ecaea3c8": "a piece of glued rows", "Code.f2d07eff": "a piece of glued rows",
     "Code.7c86588a": "a piece of glued rows",
     "Code.bf396903": "English plural suffix slot: no Ukrainian form fits it",
+    # the Life page (StatsScreen): a name in a colour built from %02x numbers; English plural-s slots that
+    # UADD_RoadToSixty/Life.lua reads itself (its own Ukrainian, by hash)
+    "Code.38342eb2": "a colour built from numbers around a player's name",
+    "Code.4076ae12": "a colour built from numbers around a player's name",
+    "Code.525d2448": "English plural suffix slot: Life.lua reads it",
+    "Code.e05483e2": "English plural suffix slot: Life.lua reads it",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
 WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet"}
@@ -61,6 +67,8 @@ SORTS = {
     "Code.1b1ee25a": "f", "Code.226521fd": "v",
     # the Gear screen's glued heads (rts_source.GLUED): at a level, at a week at the cap; a chart mark's number
     "Code.516ba2db": "v", "Code.d770a0ad": "vv", "Code.0d9f887f": "v", "Code.b77ea842": "v",
+    # the Life page: world PvP honor, a number with commas
+    "Code.97291952": "v",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {

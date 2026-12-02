@@ -76,9 +76,13 @@ local function End()
 end
 ns.Begin, ns.End = Begin, End
 
--- Texts it keeps English on purpose, for U.Missed: a line with no small letters.
+-- Texts it keeps English on purpose, for U.Missed: a line with no small letters, or a line with a player's text
+-- glued in (U.Missed filters only a whole name, never one inside a longer line; lesson 13).
 local function Keep(_, plain)
-    return type(plain) ~= "string" or not plain:find("%l")
+    -- no small letter and no word of 4+ capitals (a header such as its Life page's is noted): kept out
+    return type(plain) ~= "string" or not (plain:find("%l") or plain:find("%u%u%u%u"))
+        or plain:find("%u[%l']+%-%u%a") ~= nil      -- a character with its realm (Name-Realm)
+        or plain:find("%u%l+%d") ~= nil             -- a name glued to a number (an alt's, a group's)
 end
 
 local function Ready()
@@ -86,6 +90,7 @@ local function Ready()
     ready = true
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
         test = function(t) return W.Translate(t) ~= nil end })
+    U.SafeCall(Screen.Watch)                      -- its gear card is known from now, on or off (Screen.lua)
     Begin()
 end
 

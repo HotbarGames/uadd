@@ -259,7 +259,7 @@ function Widget:SetTexture(t) self.__tex = t return true end
 function Widget:GetTexture() return self.__tex end
 function Widget:SetAtlas(a) self.__atlas = a return true end
 function Widget:SetTexCoord() end
-function Widget:SetJustifyH() end
+function Widget:SetJustifyH(j) self.__justifyH = j end
 function Widget:SetJustifyV() end
 function Widget:SetWordWrap() end
 function Widget:SetNonSpaceWrap() end

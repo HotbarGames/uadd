@@ -15,9 +15,11 @@ data/text02.lua
 data/text03.lua
 data/text04.lua
 Words.lua
+Gate.lua
 JournalParts.lua
 Tips.lua
 Journal.lua
+Life.lua
 Screen.lua
 Chat.lua
 Menu.lua

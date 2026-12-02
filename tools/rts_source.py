@@ -35,7 +35,7 @@ EXCLUDE = {
     "Panel.lua": [(524, 530), (532, 565), (569, 571), (573, 575), (577, 690)],
     "Options.lua": [(176, 192)],                # diagnostics line
     "Style.lua": [(150, 180)],                  # journal kind keys
-    "StatsScreen.lua": [(680, 705), (1605, 1745)],   # equipment slot names (game globals); the Life page (later)
+    "StatsScreen.lua": [(680, 705)],            # equipment slot names (game globals)
 }
 INCLUDE = {"Journal.lua": [(761, 783)],                                     # /rts stats
            # the remove-friend popup and the panel's help; the friend rows, the add box, the auto sync label and
@@ -52,7 +52,9 @@ INCLUDE = {"Journal.lua": [(761, 783)],                                     # /r
            "GearScreen.lua": [(68, 73), (302, 337), (378, 419), (505, 600), (890, 940), (1230, 1255),
                               (1445, 1530), (1575, 1580), (1686, 1686)]}
 # Literals lua_literals.py takes for keys, but the addon shows them (by hash): kept anyway.
-SHOWN = {"Code.678b1b88"}                       # FriendsPanel: the auto sync label
+SHOWN = {"Code.678b1b88",                       # FriendsPanel: the auto sync label
+         # StatsScreen's Life page headers (2026-12-03, the owner's shots): professions, reputation, guild, duels
+         "Code.f741ddc0", "Code.12fc61f0", "Code.0d33a8ba", "Code.0cfd4e42"}
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.

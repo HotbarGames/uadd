@@ -61,7 +61,7 @@ function Widget:GetButtonState() return "NORMAL" end
 function Widget:GetAnimationGroups() return end
 function Widget:GetTextWidth() return self:GetStringWidth() end
 function Widget:GetPadding() return 0 end
-function Widget:GetJustifyH() return "CENTER" end
+function Widget:GetJustifyH() return self.__justifyH or "CENTER" end
 function Widget:GetJustifyV() return "MIDDLE" end
 function Widget:GetSpacing() return 0 end
 function Widget:GetShadowColor() return 0, 0, 0, 1 end

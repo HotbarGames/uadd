@@ -8,6 +8,8 @@ import gc
 import os
 
 from flow_rts_pieces import pieces_real, put_pieces    # steps 14 and 15: the pin's pieces by role
+from flow_rts_mod8 import MUTANTS as MUTANTS8
+from flow_rts_mod9 import MUTANTS as MUTANTS9, put_popup     # step 21: the map markers' popups
 from loader import lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,8 +74,8 @@ MUTANTS = {
     "jparts": ("Journal.lua", "for _ = 1, 8 do", "for _ = 1, 2 do", 14),         # a killer note's third part
     "jwait": ("Screen.lua", "if waited then return nil, false end", "", 14),     # a wait kept: English for good
     # Tips.lua (2026-12-02, /uadd missed): tooltip lines built from parts; each wants step 15 to fail
-    "tipsgate": ("Words.lua", "return T ~= nil and T.Maybe(s) == true", "return false", 15),
-    "tipslook": ("Words.lua", "return Line(s) or (ns.Tips and ns.Tips.Read(s)) or nil", "return Line(s)", 15),
+    "tipsgate": ("Gate.lua", "return T ~= nil and T.Maybe(s) == true", "return false", 15),
+    "tipslook": ("Words.lua", "    return ns.Tips and ns.Tips.Read(s)", "    return nil", 15),
     "tipswait": ("Words.lua", "(not JP or JP.Waits() == waits)", "true", 15),
     "tipsdate": ("Tips.lua", "local d = U.DateUk(s)", "local d = s", 15),
     "tipsweek": ("Tips.lua", "(k == WEEKAT and n == 2)", "false", 15),
@@ -97,7 +99,12 @@ MUTANTS = {
                  "        U.SafeCall(Chat.Sync)\n", 17),
     # 2026-12-02: the Friends box's hint stayed English (the walker skipped the text box: no hints)
     "hint": ("Screen.lua", "    hints = true,", "", 18),
+    # 2026-12-03: "/uadd missed on" noted none of its windows' English (the walker's Lookup never noted a miss);
+    # its capital headers were kept out
+    "missed": ("Screen.lua", '            U.Missed("rts", en, fs)', "", 19),
+    "misskeep": ("Module.lua", ' or plain:find("%u%u%u%u")', "", 19),
 }
+MUTANTS.update(MUTANTS8, **MUTANTS9)    # steps 20 and 21 (flow_rts_mod8.py, flow_rts_mod9.py)
 
 
 def results(c, n):
@@ -195,22 +202,23 @@ def put_extra(c):
 def load(c):
     from flow_rts_hints import put_hints   # step 18's input
     for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua",
-              "flow_rts_mod6.lua"):
+              "flow_rts_mod6.lua", "flow_rts_mod7.lua", "flow_rts_mod8.lua", "flow_rts_mod9.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
     put_extra(c)
     put_hints(c)
+    put_popup(c)
 
 
-# Steps 14 to 18 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 13]
+# Steps 14 to 19 run before step 13: step 13 ends with the module off for errors.
+ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 19, 20, 21, 13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        for k in (14, 15, 16, 17, 18):
+        for k in (14, 15, 16, 17, 18, 19, 20, 21):
             module_check(k, check, c, M)
     try:
         res = results(c, n)

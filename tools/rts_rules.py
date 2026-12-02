@@ -83,7 +83,8 @@ def sorts(key, en):
 
 def check(key, en, ua):
     """What makes `ua` unfit as the Ukrainian of `en`."""
-    plain, problems = PLURAL.sub("", ua), []
+    # each plural mark checked as its "many" form: a line that is only "%d {a|b|c}" still has its letters
+    plain, problems = PLURAL.sub(lambda m: m.group(3), ua), []
     for m in PLURAL.finditer(ua):
         if not NUMBER_BEFORE.search(ua[:m.start()]):
             problems.append("a plural {a|b|c} only after a number slot (%d)")
