@@ -227,6 +227,23 @@ function S.Scan()
     end
 end
 
+-- One shown window looked over now, in the frame the journal drew it (PvP.lua: the rewards page, whose new rows
+-- would wait up to MIN_GAP for the timed look; docs/LESSONS8.md lesson 54 again). Only while our language shows:
+-- the old fonts go back by the timed look. An error in the walk stops only this look; the timed one still comes.
+local now = false
+function S.Now(root)
+    if now or not Shown(root) or not (ns.Lang and ns.Lang.Wants()) then return end
+    now = true
+    wipe(seen)
+    failed = nil
+    local ok, err = pcall(Walk, root)
+    wipe(seen)
+    now = false
+    err = not ok and err or failed
+    failed = nil
+    if err then error(err, 0) end
+end
+
 local function Run() UADD.SafeCall(S.Scan) end
 
 -- Is a look already on its way? (Content.lua asks on every name the journal reads.)

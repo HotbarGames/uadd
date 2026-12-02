@@ -23,7 +23,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 46*+ A Button state fonts (hover, press, grey): Cyrillic in every state (U.ButtonCyr/ButtonBack), whole or none; protected ones English. BoxGuard: U.BoxGiveUp.
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); an edit box's record loops.
 - 51+ A Mark our file lacks (· • ×) on a line in our font: U.Glue swaps it where drawn, exact text back on off; ours joins with « — ». boxes.lua checks font_chars.py.
-- 54+ P Our file drawn by anyone (a family's Cyrillic member): still U.Glue.Watch; "already Cyrillic" is no exit.
+- 54+ P Our file drawn by anyone (family's Cyrillic member): U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
 
 ## Hooks and game-wide state
 - 12*+ A Hook on all chat, tooltips, frames: cheapest test first. Each-frame hook: keep last English, Ukrainian.
@@ -43,9 +43,9 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 49+ P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
 - 57 P Secure child protects its window (2nd return false): walk it; skip by U.WalkFrames.Protected.
 - 59 P ScrollBox row method in a closure: hook before first show; missed rows: GetElementData; swap in pcall.
-- 61 P List with nil holes (eaten from front): never `#`, keep a count.
+- 61 P List with nil holes (eaten from front): no `#`, keep a count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame, hooked at load) or by its title; never a sibling's.
-- 67 P Hold/on-off redraw: words only; refresh shown tabs.
+- 67 P Hold/on-off redraw: words; refresh shown tabs.
 
 ## Finding and matching texts
 - 1*+ P List all English shown (code, globals, API): scan_addon.py. Never write a global; swap only English on the addon's frames. Popups: U.Popups.Register; Sushi's: SushiPopups.
@@ -72,7 +72,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 20 A Game names only through UADD.UALL routes; stubs patch UADD.UALL; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | a line break or edge spaces. Both in every TOC's OptionalDeps.
 - 40*+ A Saved name cache: sign by ProviderSig(), mark each kind's sources; never save partial or unsaved; ask nothing till ClassicUA settles. Objectives: UADD.UALL.Item, else as is.
-- 62 A Glued words: regex in BANNED.
+- 62 A Glued words: BANNED regex.
 - 43* P No What's New/News/changelog windows: no hook, skip in extractors. Ours: its open button, a one-line notice (KEEP in news_texts.py).
 
 ## Generator, checks, records

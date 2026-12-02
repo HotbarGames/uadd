@@ -205,9 +205,34 @@ function P.Cards()
     end
 end
 
+-- The rewards page draws its rows' Ukrainian the moment it makes them (pooled rows, made by the first draw that
+-- needs them). The journal's family draws that in its Cyrillic member, which has no middle dot, and the timed
+-- look (Screen.lua) comes up to MIN_GAP later: boxes on a row's first draw until then (lesson 54 again). So the
+-- page is looked over in the frame it is drawn: after FDJ.OpenPvPRewards, and after each of its own redraws,
+-- which end by sizing the scroll child (a hook on that frame's SetHeight). The look puts fonts and glue only,
+-- and only while ours shows (Screen.Now); an error is counted (Guard) and the timed look still comes.
+local opened, sized = false, setmetatable({}, { __mode = "k" })
+local GuardDrawn
+local function Drawn()
+    local page = rawget(_G, "ForeverDungeonJournalPvPRewardsPage")
+    if type(page) ~= "table" or type(page.IsVisible) ~= "function" or not page:IsVisible() then return end
+    local content = rawget(page, "content")
+    if type(content) == "table" and not sized[content] and type(content.SetHeight) == "function" then
+        sized[content] = true
+        hooksecurefunc(content, "SetHeight", GuardDrawn)
+    end
+    ns.Screen.Now(page)
+end
+GuardDrawn = Guard(Drawn)
+
 -- FDJ's own function is kept from the first Install on (lesson 37): when another addon's wrapper sat on ours
 -- at an off, the next on puts ours on top again and calls FDJ's own, never that wrapper (it calls ours: a loop).
+-- The page's draw hook stays for the session (hooksecurefunc); with ours off it does nothing (Screen.Now).
 function P.Install(fdj)
+    if not opened and type(fdj.OpenPvPRewards) == "function" then
+        opened = true
+        hooksecurefunc(fdj, "OpenPvPRewards", GuardDrawn)
+    end
     if type(fdj.PvPBattlegroundName) == "function" and fdj.PvPBattlegroundName ~= BattlegroundName then
         origName = origName or fdj.PvPBattlegroundName
         fdj.PvPBattlegroundName = BattlegroundName

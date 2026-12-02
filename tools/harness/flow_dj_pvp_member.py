@@ -13,6 +13,11 @@ nothing, and that file has no middle dot. flow_dj_pvp_member.lua models that mem
     file; flow_dj_pvp_dots.py step 4 checks the records)
   5 on again: Ukrainian, swapped
   6 no Lua errors
+Then a row's first draw while our timed look waits (docs/LESSONS8.md lesson 54 again: in about 1 game of 12 the box
+check saw «Рівень 20 ▯ 40» on rows the journal had just made, for the up to MIN_GAP until Screen.lua's next look),
+each in its own fresh game, so every row is new (flow_dj_pvp_member.lua M.first), one frame after the draw:
+  7 opened by FDJ.OpenPvPRewards: new level lines drawn, the look still waits, no glyph hit
+  8 the page's own redraw (Compact to Detailed): the same
 --prove cuts the fix (MUTANTS) and wants its step to fail, in its own process under CAP seconds.
 Alone: python3 tools/harness/flow_dj_pvp_member.py [--prove]; flow_dj_module.py runs it.
 """
@@ -40,7 +45,28 @@ CAP = flow_dj_pvp_review.CAP
 MUTANTS = {
     # no glue watch on a text the journal's family draws in its Cyrillic member: the owner's boxes
     "member": ("Fonts.lua", "        if ns.Glue then ns.Glue.Watch(fs) end     -- that file lacks the dot too", "--", 1),
+    # no look in the frame FDJ.OpenPvPRewards drew the page: new rows wait for the timed look (lesson 54 again)
+    "opened": ("PvP.lua", '        hooksecurefunc(fdj, "OpenPvPRewards", GuardDrawn)', "--", 7),
+    # none after the page's own redraw either
+    "sized": ("PvP.lua", '        hooksecurefunc(content, "SetHeight", GuardDrawn)', "--", 8),
 }
+FIRST = {7: ("open", "opened by FDJ.OpenPvPRewards"), 8: ("detail", "the page's own redraw (Compact to Detailed)")}
+
+
+def first(step, cut=None):
+    """(step, name, ok, detail) of a first-draw step (FIRST), in its own fresh game; and the cut was made."""
+    how, what = FIRST[step]
+    s, box = game(cut)
+    s.M.wait(4)
+    s.pump(10)
+    new, waits, drawn, hits, sample = s.lua.eval(f'HARNESS.djmember.first("{how}", "AB", "Horde")')
+    errs = s.new_errors()
+    got = {"new": new, "waits": waits, "drawn": drawn, "hits": hits, "sample": sample, "errors": errs}
+    ok = new > 0 and waits and drawn > 0 and hits == 0 and not errs
+    was = bool(box.wasCut)
+    del s, box
+    gc.collect()
+    return (step, f"first draw, {what}: new level lines, the look still waits, no glyph hit", ok, got), was
 
 
 def mixed(pages, tot):
@@ -90,6 +116,9 @@ def game(cut=None):
 
 def reach(step, cut=None):
     """(the step passed, the cut was made, the failing steps up to it)."""
+    if step in FIRST:
+        (n, name, ok, detail), was = first(step, cut)
+        return ok, was, [] if ok else [f"{n} {name}: {detail}"]
     s, box = game(cut)
     bad, ok_step = [], False
     for n, name, ok, detail in steps(s):
@@ -125,6 +154,9 @@ def run(check, facts=None):
         check(f"pvp member {n} {name}", ok, "" if ok else detail)
     del s
     gc.collect()
+    for step in FIRST:
+        (n, name, ok, detail), _ = first(step)
+        check(f"pvp member {n} {name}", ok, "" if ok else detail)
 
 
 def run_checks(prove=False):

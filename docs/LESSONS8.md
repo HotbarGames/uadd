@@ -33,3 +33,14 @@ part of a bare list is asked only as a whole text of ours, never as a name (play
 13). A text built in code goes into IN_CODE with its slots. Fix: UADD_Mastercraft/Glue.lua Slash, Gap; Words.lua
 Ours; Tooltip.lua Maybe; tools/mc_rules.py IN_CODE. Check: `flow_mc_glue.py --prove`; mutants `slash`,
 `slashhalf`, `slashname`, `gap`, `slashtip`.
+
+**Lesson 54 again, a new row waited for the timed look (Dungeon Journal, 2026-12-02).** The DJ flow failed in
+about 1 run of 12: «Рівень 20 ▯ 40» on the PvP rewards page. The journal makes a row the first time a draw needs
+it and writes its level line at once; its font family draws that in its Cyrillic member, which has no middle dot.
+Only Screen.lua's timed look watched the row's glue, and it comes up to MIN_GAP (0.1 s) after the last look: a
+page opened in that window showed boxes for a frame or more (in the game, at least one frame on every new row).
+Rule: a page that makes rows while it draws is looked over in the frame it draws, not by a timer: hook the call
+that opens it and the redraw's own last step (here the scroll child's SetHeight), and put fonts and glue there.
+Fix: UADD_DungeonJournal/PvP.lua Drawn (hooks FDJ.OpenPvPRewards and the page's content SetHeight); Screen.lua
+S.Now. Check: `flow_dj_pvp_member.py --prove` steps 7-8, a fresh page drawn while the look waits; mutants
+`opened`, `sized`.

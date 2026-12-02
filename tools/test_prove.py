@@ -64,7 +64,7 @@ LEFT_OUT = {
     "flow_mc_lang": "over 25 s under load, not timed alone",
     "flow_mastercraft": "over 25 s under load, not timed alone",
     "flow_dj_pvp_dots": "over 30 s under load",
-    "flow_dj_pvp_member": "17.7 s under load; its proof line is '7/7 ok'",
+    "flow_dj_pvp_member": "44 s under load; its proof line is '11/11 ok'",
     "flow_dj_readback": "over 25 s under load",
     "flow_dj_stale": "over 25 s under load (stuck over 3 min once)",
     "flow_openmap_dots": "over 25 s under load",
