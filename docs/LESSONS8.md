@@ -68,3 +68,67 @@ ours. Rule: the gate makes the same cuts as the reader, hashes only: a tail key 
 ", ", or a known head; a route's answer with Latin letters left is no answer (whole English). Fix:
 `Tips.lua` `WornMaybe`/`LeftMaybe`, `JournalParts.lua` `Route` (titled). Check: `flow_rts.py`, step 15 and mutants
 `tipsgate`, `tipswhen`, `questlatin` (stub "Mixed Quest" and three made-up lines the gate must refuse).
+
+## 69. A tool did something other than asked, and said nothing (tools/harness/run.py, tools/modules.py, 2026-12-02)
+
+`run.py UADD_Pawn` ignored the module name and ran the whole harness (about 15 minutes); three agents did that
+in one day and read a failure of another module as theirs. `tools/modules.py` matched the short key "lm" to
+LiteMount (and "ls" to LayerSwap), so Leatrix Maps's and Leatrix Sounds's generator and tests were listed under
+the wrong module, and an agent ran the wrong tests. Rule: a tool refuses an argument it does not use, with the
+command that does it (exit 2), and a lookup by short name refuses or names an alias when two things match.
+Fix: `run.py` main (only `--fresh`), `modules.py` ALIAS. Check: `tools/test_jobcache.py`
+test_run_refuses_a_module_key; `tools/test_modules.py` (capitals two modules share must be in ALIAS).
+
+**Lesson 60 again, an update moved every line range (Road to Sixty, Leatrix Maps, Leatrix Plus, 2026-12-02).** The
+rules files took texts by line ranges of the pinned files. Each update moved the lines, so kept texts showed as
+"gone" and debug lines came in as new. Rule: anchor a range by content (a function's first line, a key), never by
+a line number alone; a rules file names the version it was anchored on (PIN). Fix: `rts_source.py`,
+`lm_rules.py`, `lp_rules.py` re-anchored. Check: drift after `--update-versions` shows 0 new and only real "gone".
+
+**Lesson 2 again, a title found only by its font object (Questie options, 2026-12-02).** The owner saw a box for
+«і» in the options page titles: HeaderFont.lua found a title only by its font object and never read the font
+back, so a title drawn in another object kept a Latin-only font. Rule: find the label by its place too, read the
+font back after the swap; not ours: U.CyrOnOwn; no take: English. Fix: `UADD_Questie/HeaderFont.lua`
+IsHeaderText, Fix, Apply. Check: `flow.py` late_header, mutants `noobject`, `handset`.
+
+**Lesson 2 again, a label outside every walk root (Leatrix Maps, 2026-12-02).** The zone button sits on a nameless
+title bar of nameless buttons on the World Map, so no walk reached it. Rule: hook the label at birth
+(U.OnNewFontString), cheap shape tests first, then U.CalledFrom; after our hold and off, redo the addon's own fit.
+Fix: `UADD_LeatrixMaps/Menu.lua`. Check: `flow_lm.py` step 19, mutants `menu-*`.
+
+**Lesson 15 again, headings set once and a template with a spec slot (GearQuest Forever, 2026-12-02).** The
+simulator's headings are drawn once at build, and its context line glues a spec name in. Rule: hook the builder and
+the filler; the line is all ours or all English; redo on switch, hold and off. Fix:
+`UADD_GearQuestForever/Window.lua`. Check: `flow_gq_window.py --prove`, mutants `simhook`, `headsync`, `ctxhook`,
+`promote`.
+
+**Lesson 50 again, one name set in two places (Pawn, 2026-12-02).** Pawn's own scale names show in the tooltip and
+in the scale selector; only the tooltip had a reader. Rule: each place that draws the set gets its own reader; a
+player's scale or a renamed one stays as written. Fix: `UADD_Pawn/Scales.lua`, `Swap.lua`. Check:
+`flow_pawn_scales.py --prove`, mutants `selector`, `selprovider`, `selfit`, `selback`, `selretry`.
+
+**Lesson 19 again, a text hook under U.Safe (Dungeon Journal Tier.lua, 2026-12-02).** A new text hook used U.Safe,
+which turns the whole module off after 5 errors and gives no English back. Rule: a hook that gives text back runs
+under pcall, U.ReportError, U.Fault. Fix: `UADD_DungeonJournal/Tier.lua` Guard. Check: `tools/test_hook_guards.py`
+(failed before), `flow_dj_tier.py --prove`.
+
+**Lesson 53 again, a pin tooltip the addon fills itself (Waypoint UI, 2026-12-02).** The map pin fills GameTooltip
+on its own OnEnter. Rule: a GameTooltip:Show post-hook gated first by the owner frame's name, each line kept as
+English and Ukrainian for hold and off. Fix: `UADD_WaypointUI/Tooltip.lua`. Check: `flow_wp.py` step 17, mutants
+`pintip`, `pinhold`, `pinoff`. The same day TomTom's arrow fed `/uadd missed` its translated distance line: only a
+line with no Ukrainian is a miss (`UADD_TomTom/Fonts.lua` Known). Check: `flow_tomtom_arrow.py` step E.
+
+**Lesson 38 again, a context menu with no tag (Road to Sixty, 2026-12-02).** The replay button opens a MenuUtil
+menu with no tag to hook by. Rule: post-hook `Menu.PopulateDescription`, know the menu by the hashes of all its
+rows, add one initializer per row (U.CyrOnLocked, read back, SetTextToFit) before the menu measures its width.
+Fix: `UADD_RoadToSixty/Menu.lua`. Check: `flow_rts.py` step 17, mutants `menuhook`, `menufont`, `menuhold`.
+
+**Lesson 13 again, a realm glued next to our words (OneForAll Characters page, 2026-12-02).** The card glues the
+realm after the race and class. Rule: know the realm by its place (last, or before Alliance/Horde), never by its
+words; only the addon's own "Server %s" is ours; a race or class word in that place: the whole line English. A flow
+case for one reader uses a word no other reader takes. Fix: `UADD_OneForAll/Chars.lua` RealmAt. Check:
+`flow_ofa.py` step 23, mutants `realm`, `realmplace`, `charcat`.
+
+**Lesson 46 again, a window walk redoes a text a hook kept English (GearQuest Forever, 2026-12-02).** Rule: run
+the hook's own sync after the walk when switching on, and before it when switching off. Fix:
+`UADD_GearQuestForever/Module.lua` step order. Check: `flow_gq_window.py` mutants `after`, `adopt`.

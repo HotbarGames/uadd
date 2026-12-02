@@ -1,4 +1,4 @@
--- Made by tools/make_tt_text.py build from TomTom v4.4.1-release. Do not edit: change the review files
+-- Made by tools/make_tt_text.py build from TomTom v4.5.0-release. Do not edit: change the review files
 -- (local/tomtom/NN.txt) and build again. Only hashes of the English (UADD/Hash.lua) and our
 -- Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, w spaces, or a
 -- recipe "a SEP b" for slots that touch (tools/tt_rules.py GROUPS).
@@ -9,6 +9,10 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.TT or { exact = {}, templates = {}, swap = {}, keep = {} }
 ns.TT = M
 local E, T, S, K = M.exact, M.templates, M.swap, M.keep
+E["63:c1562bfb"] = "  /ttpaste list - Показати назви збережених сторінок"
+E["63:e50b9fe7"] = "Визначає частоту оновлення стрічки даних стрілки."
+E["65:1e3caa82"] = "Визначає, в яких одиницях показувати відстані (ярди, метри, авто)"
+E["65:44ea4a67"] = "Позиції цілей завдань недоступні у цій версії гри."
 E["66:89d9c838"] = "Додайте сюди кілька команд /way і натисніть «Вставити» або Ctrl+Enter"
 E["67:01706efa"] = "|cffffff78TomTom:|r Не вдалося знайти найближчу точку маршруту в цій зоні."
 E["68:47ced39d"] = "|cffffff78/way reset not <зона>|r - Скидає всі точки маршруту поза зоною"

@@ -155,7 +155,6 @@ return {
   ["bab6b202"] = "Вирушайте до підземелля «{zone:Maraudon}» і здобудьте предмет «{item:Vial of Earth Song Water}», потім загасіть ним полум’я НІП «{npc:Woodwyrd}» у місцевості «{zone:Forlorn Gardens}».",
   ["497f9297"] = "Повернувшись у місцевість «{zone:Forlorn Gardens}», використайте флакон на палаючому дереві поруч із НІП «{npc:Woodwyrd}», а не на НІП «{npc:Woodwyrd}». Потім НІП «{npc:Woodwyrd}» відправляє вас до місцевості «{zone:Bristleback Retreat}» (наступне завдання), а звідти ланцюжок веде далі.",
   ["c31190bb"] = "Здобудьте кристал «{item:An'she's Radiance}» у підземеллі «{zone:Maraudon}» і віднесіть його до НІП «{npc:Olana Brighthoof}» у локації «{zone:Mulgore}».",
-  ["8a706267"] = "За водоспадом «{zone:Earth Song Falls}» знайдіть залу з яскраво-білими кристалами, яку охороняють велетні. Візьміть «{item:An'she's Radiance}» з кристала біля найвищої частини зали. Нагорода: 300 репутації із Земляним Кільцем і 200 репутації з містом «{zone:Thunder Bluff}».",
   ["46cd35fa"] = "Знайдіть НІП «Ремулос» у локації «{zone:Moonglade}» і віддайте йому предмет «{item:Seed of Life}».",
   ["4d22b897"] = "НІП «{npc:Zaetar's Spirit}» з’являється після смерті боса «{npc:Princess Theradras}».",
   ["3f1d087a"] = "Знайдіть предмет «{item:Talisman of Kazdor}» у підземеллі «{zone:Zul'Farrak}». Потім віднесіть його до НІП «{npc:Fahrad}» у місцевості «{zone:Ravenholdt Manor}». Виконати завдання потрібно самостійно.",

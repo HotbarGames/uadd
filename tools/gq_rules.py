@@ -44,6 +44,9 @@ SORTS = {
     "L.85e0cd32": "v",    # Log.lua: money (Orders:CoinText)
     "L.b1aa4f22": "v",    # Log.lua: money (coins)
     "L.e8c7bbc3": "v",   # Orders.lua: a date and time, numbers only
+    "L.1c2b90df": "p",    # Log.lua: the window's header, the selected spec's label (GetSelectedSpecLabel)
+    "L.2ff7c66e": "vv",  # Log.lua: the lookup tooltip, a rank (a number or "?") at a level
+    "L.3e6591c6": "vvv",  # Log.lua: the same for a range of levels
 }
 
 # Keys never written: a text it saves into the player's data or compares with its own English (lesson 14).

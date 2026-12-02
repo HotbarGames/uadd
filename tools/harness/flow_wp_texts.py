@@ -53,6 +53,8 @@ def picks(src, exact, temps):
     p["tab2"] = one[SETTINGS + 6] if len(one) > SETTINGS + 6 else p["tab"]
     p["prompts"] = [(key(en), en) for en, k in src if k.endswith("_REPLACEPROMPT") and key(en) in temps]
     p["capital"] = next((en for en in one if not re.search(r"\b[a-z]", en)), one[0])
+    # the map pin tooltip's remove hint (its own locale key), else any shipped text
+    p["hint"] = next((en for en, k in src if k == "MAP_PIN_REMOVE_WITH_RIGHT_CLICK" and exact.get(key(en))), p["tab"])
     return p
 
 

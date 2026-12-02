@@ -115,8 +115,9 @@ def game_a(check, facts, data, en, E):
         "F:PawnUIFrame_ScaleNameLabel": txt(M.shown("NoScale")),
         "F:PawnUIScaleLine1": txt(M.shown("UI.StarterProvider")),
         "F:PawnUIScaleLine3": txt(M.shown("UI.AskMrRobotProvider")),
-        "F:PawnUIScaleLine2": "Quixwood Tank", "F:PawnUIScaleLine4": "Quixwood Healer",
-        "F:PawnUIScaleLine5": en["UI.ValuesTab"], "F:PawnUIFrame_ScaleNameBox": en["UI.ValuesTab"],
+        # Scale lines as PawnUI.lua's AddScaleLine draws them: " " .. the scale's name.
+        "F:PawnUIScaleLine2": " Quixwood Tank", "F:PawnUIScaleLine4": " Quixwood Healer",
+        "F:PawnUIScaleLine5": " " + en["UI.ValuesTab"], "F:PawnUIFrame_ScaleNameBox": en["UI.ValuesTab"],
     }
     bad = {k: (O.get(k), v) for k, v in want.items() if O.get(k) != v}
     hdr = O.get("F:PawnUIHeader")

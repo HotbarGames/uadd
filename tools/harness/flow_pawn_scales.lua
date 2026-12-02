@@ -111,3 +111,21 @@ function M.foreign(on)
     end
 end
 function M.lastError() return UADD.lastError end
+
+-- The selector's scale lines now (PawnUIScaleLine1.. to the first missing): one "key\ttext\tcyrfont" per line;
+-- cyrfont "1" when the label's font file is a Cyrillic one.
+function M.selector()
+    local out = {}
+    for i = 1, 500 do
+        local line = rawget(_G, "PawnUIScaleLine" .. i)
+        if type(line) ~= "table" then break end
+        if line.ScaleName then
+            local fs = line:GetFontString()
+            out[#out + 1] = line.ScaleName .. "\t" .. tostring(fs:GetText()) .. "\t"
+                .. (UADD.IsCyrFont((fs:GetFont())) and "1" or "0")
+        end
+    end
+    return table.concat(out, "\n")
+end
+-- The name Pawn keeps for a scale (never ours: lesson 14).
+function M.stored(key) local s = PawnCommon.Scales[key]; return s and s.LocalizedName end

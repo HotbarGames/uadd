@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.4. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.5. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -6,6 +6,8 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["L.b370734c"] = "Мову збережено. Перезавантажити інтерфейс, щоб застосувати?"
+T["L.d230a5a9"] = "Мова"
 T["L.eef726ed"] = "Оцінка GearQuest у підказках"
 T["L.1d9e831e"] = "Показує ранг, оцінку та порівняння з вдягненим спорядженням у підказках до спорядження."
 T["L.28e76b7a"] = "Ранги для інших спеціалізацій"
@@ -163,16 +165,13 @@ T["L.85e0cd32"] = "Вартість матеріалів: %s"
 S["L.85e0cd32"] = "v"
 T["L.de674545"] = "Кулачна зброя"
 T["L.fe11e79c"] = "Усі спеціалізації"
-T["L.a0d33c75"] = "рівень %s"
-S["L.a0d33c75"] = "v"
-T["L.fc8ab34d"] = "рівні %s-%s"
-S["L.fc8ab34d"] = "vv"
-T["L.8942d303"] = "Альянс і Орда"
-T["L.f58c3b3e"] = "Альянс"
 T["L.0d54b4b7"] = "Орда"
-T["L.3574d1a9"] = "ранг %s"
-S["L.3574d1a9"] = "v"
-T["L.18e48b9a"] = "має ранг"
+T["L.f58c3b3e"] = "Альянс"
+T["L.8942d303"] = "Альянс і Орда"
+T["L.2ff7c66e"] = "ранг %s на рівні %s"
+S["L.2ff7c66e"] = "vv"
+T["L.3e6591c6"] = "ранг %s на рівнях %s-%s"
+S["L.3e6591c6"] = "vvv"
 T["L.7c871214"] = "Предмет"
 T["L.e9f468b3"] = "Немає рангу в базі цього класу."
 T["L.d0d5febb"] = "Пошук"
@@ -277,3 +276,4 @@ T["L.0e1e3819"] = "Посох"
 T["L.0b87da6d"] = "Лук"
 T["L.0b87f06f"] = "Рушниця"
 T["L.a3ab6dd7"] = "Арбалет"
+T["L.d1a2e1c2"] = "Трекер GearQuest"

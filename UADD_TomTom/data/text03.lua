@@ -1,4 +1,4 @@
--- Made by tools/make_tt_text.py build from TomTom v4.4.1-release. Do not edit: change the review files
+-- Made by tools/make_tt_text.py build from TomTom v4.5.0-release. Do not edit: change the review files
 -- (local/tomtom/NN.txt) and build again. Only hashes of the English (UADD/Hash.lua) and our
 -- Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, w spaces, or a
 -- recipe "a SEP b" for slots that touch (tools/tt_rules.py GROUPS).

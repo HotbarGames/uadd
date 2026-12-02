@@ -23,25 +23,36 @@ FOLDER, TOC = "RoadToSixty", "RoadToSixty.toc"
 # The v1 files in TOC order. Journal and FriendsPanel only inside INCLUDE.
 V1 = ["Core.lua", "Map.lua", "Panel.lua", "Options.lua", "MinimapButton.lua", "WhatsNew.lua", "Screens.lua",
       "Style.lua", "StatsScreen.lua", "Range.lua", "LevelShot.lua", "Journal.lua", "LevelChat.lua",
-      "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua"]
-# Line ranges (first, last) left out: later parts, diagnostics, game globals, the sync lines.
+      "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua",
+      "Friends.lua", "Health.lua", "Recorder.lua"]
+# Line ranges (first, last) left out: later parts, diagnostics, game globals, the sync lines. Line numbers of
+# Road to Sixty 1.21.0 (2026-12-02).
 EXCLUDE = {
     "Core.lua": [(160, 192), (393, 414)],       # error prints (diagnostics); the moved-journey login print
-    "Map.lua": [(1058, 1072), (2712, 2732)],    # sync marks; performance diagnostics
-    # per-kind lines (later), but the travel, level, death, group, gather and flight ones (2026-12-01, the owner's
-    # shots: UADD_RoadToSixty/Journal.lua reads them); the History filter labels are ours
-    "Panel.lua": [(510, 516), (518, 566), (571, 671), (673, 680)],
+    "Map.lua": [(1074, 1080), (2728, 2745)],    # the line merge's diagnostics; performance diagnostics
+    # per-kind lines (later), but the travel, level and death ones (2026-12-01, the owner's shots:
+    # UADD_RoadToSixty/Journal.lua reads them) and the flight's title; the History filter labels are ours
+    "Panel.lua": [(524, 530), (532, 565), (569, 571), (573, 575), (577, 690)],
     "Options.lua": [(176, 192)],                # diagnostics line
     "Style.lua": [(150, 180)],                  # journal kind keys
-    "StatsScreen.lua": [(680, 705), (1605, 1735)],   # equipment slot names (game globals); the Life page (later)
+    "StatsScreen.lua": [(680, 705), (1605, 1745)],   # equipment slot names (game globals); the Life page (later)
 }
-INCLUDE = {"Journal.lua": [(758, 780)],                                     # /rts stats
-           # the remove-friend popup; the auto sync button's tooltip (2026-12-02, /uadd missed)
-           "FriendsPanel.lua": [(15, 30), (242, 242)],
+INCLUDE = {"Journal.lua": [(761, 783)],                                     # /rts stats
+           # the remove-friend popup and the panel's help; the friend rows, the add box, the auto sync label and
+           # its button's tooltip (2026-12-02, the owner's shots and /uadd missed)
+           "FriendsPanel.lua": [(15, 30), (46, 200), (242, 252)],
            # History's group, death and gather lines (Journal.lua of the module reads them); the Gear screen's tab;
-           # a gear bar's tooltip: its when, source and worn lines (2026-12-02, /uadd missed; Tips.lua reads them)
-           "Parties.lua": [(258, 302)], "Deaths.lua": [(104, 114)], "Gathering.lua": [(70, 70), (335, 353)],
-           "GearScreen.lua": [(302, 337), (378, 419), (1686, 1686)]}
+           # a gear bar's tooltip: its when, source and worn lines (2026-12-02, /uadd missed; Tips.lua reads them);
+           # the Gear screen itself: slot names, stats, chart marks, buttons (2026-12-02, the owner's shots)
+           "Parties.lua": [(258, 302)], "Deaths.lua": [(150, 165)], "Gathering.lua": [(70, 70), (335, 353)],
+           # only the /rts help line (an ns.Command description) of friend, sync, autosync; check; where
+           # (2026-12-02: the help lines whose files were out of scope)
+           "Friends.lua": [(1385, 1385), (1389, 1389), (1394, 1394)], "Health.lua": [(16, 16)],
+           "Recorder.lua": [(567, 567)],
+           "GearScreen.lua": [(68, 73), (302, 337), (378, 419), (505, 600), (890, 940), (1230, 1255),
+                              (1445, 1530), (1575, 1580), (1686, 1686)]}
+# Literals lua_literals.py takes for keys, but the addon shows them (by hash): kept anyway.
+SHOWN = {"Code.678b1b88"}                       # FriendsPanel: the auto sync label
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.
@@ -64,7 +75,18 @@ GLUED = {
     "Code.4c397a02": ("Code.8ce1ba4a", "%s"),                    # enchanted: by a player (f)
     "Code.ec7cd32e": ("Code.7382e9dc", "Code.005971df", "%s"),   # a quest reward: its title (n)
     "Code.1fffdcc0": ("Code.7382e9dc", "Code.005971df", "Code.17f48157", "%s"),   # a quest reward: its number (v)
+    # 1.21.0, 2026-12-02: the friends panel's help (two literals, one text); a friend row's sync tooltip head with
+    # the friend's name (f); the Gear screen's stat labels, each with a colon glued on
+    "Code.a4aeecac": ("Code.004f1c89", "Code.90343c28"),
+    "Code.1b1ee25a": ("Code.0e212ca2", "%s"),
+    "Code.c93e01b9": ("Code.72b44d9f", "Code.0002b5df"), "Code.82831d02": ("Code.ecaea3c8", "Code.0002b5df"),
+    "Code.e769d029": ("Code.9a680e0f", "Code.0002b5df"), "Code.4ce05f19": ("Code.f2d07eff", "Code.0002b5df"),
+    # the Gear screen's paperdoll head before its when (a level, a week at the cap); the chart's marks before a number
+    "Code.516ba2db": ("Code.0b87d67a", "Code.a0d33c66"), "Code.d770a0ad": ("Code.0b87d67a", "Code.08bce918"),
+    "Code.0d9f887f": ("Code.0b880587", "%s"), "Code.b77ea842": ("Code.7c86588a", "%s"),
 }
+# GLUED rows whose pieces are templates themselves (their own %d slots go into the row).
+GLUED_FORMATS = {"Code.516ba2db", "Code.d770a0ad"}
 
 
 def addon_dir(arg=None):
@@ -97,7 +119,8 @@ def source(addon):
                 reason = "outside v1"
             else:
                 seen.setdefault(key, (en, R.batch_of(f), [(f, line)]))
-                kept, reason = (False, left.split(" ")[0]) if left else R.keep(key, en, ctx)
+                kept, reason = ((True, "") if key in SHOWN and key not in R.STAY else
+                                (False, left.split(" ")[0]) if left else R.keep(key, en, ctx))
                 if kept:
                     if N.is_news(f) and ctx == "Command":
                         helps.add(key)           # a /rts help line that opens the news: ours, like the others
@@ -124,11 +147,11 @@ def glued(seen, why):
             why["glued: a piece gone"] = why.get("glued: a piece gone", 0) + 1
             continue
         en = "".join("%s" if p == "%s" else seen[p][0] for p in parts)
-        if any("%" in seen[p][0] for p in pieces) or "Code." + H.djb2(en) != key:
+        if (key not in GLUED_FORMATS and any("%" in seen[p][0] for p in pieces)) or "Code." + H.djb2(en) != key:
             why["glued: a piece changed"] = why.get("glued: a piece changed", 0) + 1
             continue
         first = seen[pieces[0]]
-        out.append([key, en, first[1], list(first[2]), "glued in code from pieces: one line of a gear bar's tooltip"])
+        out.append([key, en, first[1], list(first[2]), "glued in code from pieces: one line"])
     return out
 
 

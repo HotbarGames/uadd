@@ -12,7 +12,8 @@ UADD.UALL.Text is a stand-in with made-up Ukrainian for the spec names (read fro
   English (NO_WORD), or ours with the glossary's spec word (SENSE: Frost); 7 the unenchanted word Pawn baked, either way: ours in ours, English in English;
   8 a line of the scale alone: ours on, English held; 9 held: whole English; 10 off gives the function under
   ours back, a later wrapper stays, let go and on and off: the same function back; 11 our part throws: Pawn's
-  English line, the error reported; 12 the spec icon kept.
+  English line, the error reported; 12 the spec icon kept; 13 the scale selector's lines (W.Selector): Pawn's
+  own "Class: Spec" ours in a Cyrillic font, the rest English, held/off English, "not now" asked again.
   --prove: each mutant cuts one fix out of Scales.lua; its step must fail.
 Called from flow_pawn.run.
 """
@@ -21,6 +22,7 @@ import sys
 
 import session
 from flow_pawn_game import HERE, MODULE, TARGET, PawnClient, cyr, installed, module_there
+from flow_pawn_sel import s13                 # step 13 (the selector), split out for the size budget
 from loader import Addon, lua_str, read_text, txt
 
 UK = {(8, 1): "Таємна тест", (8, 2): "Вогняна тест", (8, 3): "Морозна тест", (4, 3): "Тінь тест"}
@@ -207,8 +209,9 @@ def s12(check, g):
     return ok
 
 
-STEPS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12]
+STEPS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
 F = "Scales.lua"
+SEL_F = "ScaleSelector.lua"
 CUTS = {
     "fix": (F, "if type(text) ~= \"string\" or #text > MAX or not text:find(CYR) then return text end",
             "do return text end", s1),
@@ -224,6 +227,12 @@ CUTS = {
     "alone": (F, "    if uk and ns.WordsWanted() then return uk end\n", "", s8),
     "icon": (F, 'local icon, after = body:match("^(|T[^|]*|t )(.*)$")', "local icon, after", s12),
     "plugin": (F, "    return wa and wb and wa .. \": \" .. wb or nil", "    return nil", s5),
+    "selector": (SEL_F, "    local uk = pre and Name(name)\n", "    local uk = nil\n", s13),
+    "selprovider": (SEL_F, "if type(sc) ~= \"table\" or not sc.Provider then return nil end",
+                    "if type(sc) ~= \"table\" then return nil end", s13),
+    "selfit": (SEL_F, "or Width(fs) > math.max(room, enW) + 0.5 then", "then", s13),
+    "selback": (SEL_F, "        if rec then fs:SetText(rec.en); drawn[line] = nil end\n", "", s13),
+    "selretry": (SEL_F, "    if on and waited and tries < 10 and C_Timer then\n", "    if false then\n", s13),
 }
 
 

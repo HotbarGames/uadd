@@ -9,7 +9,7 @@
 -- S.T the made-up texts by role (the flow reads them; real English is fed at run time by flow_lp.py)
 -- S.Late() a panel made after login; S.Hover(frame) the tooltip a frame shows; S.Print(text), S.PrintQuest(title, id)
 -- S.Redraw() every text set again; S.ShowPage(n) the hidden page; S.CopyPanel() a panel whose label copies the main
--- reload note (S.reload); S.TokenRow(token) a minimap list row with a typed name
+-- reload note (S.reload); S.TokenRow(token) a minimap list row with a typed name; S.SearchBox() its search box
 local ADDON, LP = ...
 UISpecialFrames = UISpecialFrames or {}
 LeaPlusDB = LeaPlusDB or {}
@@ -222,6 +222,22 @@ function S.TokenRow(token)
     row.text:SetText(token)
     row:Show()
     return row.text
+end
+
+-- Its options search box (an InputBoxTemplate text box on the main page) with a hint label in it (.ph, its own
+-- FontString), set from L once; the typed text is the box's own.
+function S.SearchBox()
+    if not S.eb then
+        local eb = CreateFrame("EditBox", nil, S.main, "InputBoxTemplate")
+        eb:SetSize(150, 24)
+        eb:SetPoint("TOPRIGHT", S.main, "TOPRIGHT", -16, -16)
+        eb:SetAutoFocus(false)
+        eb.ph = eb:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+        eb.ph:SetPoint("LEFT", 4, 0)
+        eb.ph:SetText(L[T.title])
+        S.eb = eb
+    end
+    return S.eb
 end
 
 function S.ShowPage()

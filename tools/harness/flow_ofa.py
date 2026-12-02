@@ -24,7 +24,10 @@ item rows' names (lesson 56: by the row's entry, through the Item route; an unkn
 English).  21 (flow_ofa_secure.lua, lesson 57) a secure button inside its window: pages opened after it ours, the
 secure button's own label English, the box guard still wakes texts on such a frame.  22 (flow_ofa_recipes.lua, lessons
 6, 13 again) its recipe page's glued lines (title, meta, a coloured template, a guild member) and the "Default" button beside
-its own "Default" profile: whole Ukrainian or whole English, held, off, on again.
+its own "Default" profile: whole Ukrainian or whole English, held, off, on again.  23 (flow_ofa_chars.lua, lessons 6,
+13, 31) its Characters page (the card, a row's two lines, rested XP, the bank line) and recipe page ("+ N offline", a
+category and who knows it), built as the pinned code builds them: all ours whole Ukrainian, one unknown part whole
+English; the card's realm kept as it is by its place, also one named like a text of ours; held, off, on again.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -87,6 +90,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_labels.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_secure.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_recipes.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_chars.lua")))
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -99,7 +103,8 @@ def results(M, n):
         else M.R.pages if n == 14 else M.R.gather if n == 15 \
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
         else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
-        else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 else M.R[n]
+        else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
+        else M.R.chars if n == 23 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -162,7 +167,7 @@ def steps(check):
     bis_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

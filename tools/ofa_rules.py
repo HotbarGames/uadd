@@ -113,6 +113,15 @@ SORTS = {
     "Code.d75bb296": "v",     # UI/FavorCalcUI.lua: the highest price, money
     # 6.7.1
     "Code.f0ecbcc1": "n",     # QoL.lua BisLines: the class (LOCALIZED_CLASS_NAMES_MALE; ours: the glossary's class.*)
+    "Code.f4642623": "f",     # UI/Characters.lua: "Forget %s?", the character's name
+    "Code.27a761a9": "t",     # UI/Characters.lua: the bank's age, its own "%d h ago" (ago())
+    "Code.224c7b84": "v",     # UI/Characters.lua: "Rested %s", "~" and a percent
+    "Code.4e80ae54": "v",     # UI/Characters.lua: "Server %s", the realm's number from the player key
+    "Code.1261e8fd": "v",     # UI/AHTab.lua: the buyout, money (QoL.Money)
+    "Code.61c6c115": "n",     # UI/AHTab.lua: the item's name
+    "Code.3578e44e": "n",     # UI/AHTab.lua: the item's name
+    "Code.fb3b7d65": "v",     # UI/AHTab.lua: the highest price, money
+    "Code.2afb578d": "t",     # UI/Armory.lua: L[pvp], a set kind of its own
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)
@@ -127,6 +136,9 @@ BOX = {
     "Always show the current loot roll": 34, "Hide loot-roll button": 34, "Hide green items in loot rolls": 34,
     "Add loot value to gold": 34, "Use auction prices (Auctionator)": 34, "Visible bosses": 30,
     "Auto-hide loot rolls after": 30, "%d sec": 8, "New run": 20,
+    # 6.7.1: the auction house tab's column heads (UI/AHTab.lua COLS, BCOLS: 96, 74, 118, 110 px, GameFontHighlightSmall),
+    # its 80 px Refresh button, the Characters page's 90 px Forget button.
+    "Slot": 15, "Upgrade": 12, "Price": 18, "Item Level": 18, "Refresh": 12, "Forget": 14,
 }
 LONG = {}
 # Data pools and their fixed widths (HunterPets columns, TrainerSpells, LowRank): a note per pool.

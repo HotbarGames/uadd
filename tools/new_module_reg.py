@@ -202,8 +202,9 @@ PLACES = [
     ("halves function", H + "halves_mods.py", halves_there, halves_fn, ALL),
     ("chaos recipe", H + "chaos_mods.py", lambda t, m: f'"{m.folder}"' in t.replace(
         f'{{"{m.folder}"', f'"{m.folder}"'), chaos_import, ALL),
-    ("chaos builder", H + "chaos_mods2.py", lambda t, m: not m.short or f"def _{m.short}(" in t + (
-        m.root / H / "chaos_mods.py").read_text(encoding="utf-8"), lambda t, m: t.rstrip("\n") + chaos_def(m), ALL),
+    ("chaos builder", H + "chaos_mods2.py", lambda t, m: not m.short or f"def _{m.short}(" in t + "".join(
+        p.read_text(encoding="utf-8") for p in sorted((m.root / H).glob("chaos_mods*.py"))),
+     lambda t, m: t.rstrip("\n") + chaos_def(m), ALL),
     ("harness segment", H + "run.py", in_runner, runner, ALL),
     ("TESTING", "docs/TESTING-ADDONS2.md", testing, lambda t, m: t.rstrip("\n") + f"\n\n### {m.title}\n\n{MARK} steps"
      f"\n\nOnly in the real client: {MARK}\n", ALL),

@@ -234,6 +234,7 @@ function L.Redraw()
     UADD.SafeCall(L.PvPMenu)           -- the PvP icon's menu, set on show (Redraw.lua)
     UADD.SafeCall(ns.PvP.Redraw)       -- the PvP pages' names, set when they draw (PvP.lua)
     UADD.SafeCall(ns.Map.Labels)       -- the dungeon map's two boxes, set when it draws (Map.lua)
+    UADD.SafeCall(ns.Tier.Redraw)      -- the Tier sets page, set when it draws (Tier.lua)
     ns.Screen.Schedule()
     if not ok then error(err, 0) end
 end

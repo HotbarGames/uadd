@@ -45,6 +45,7 @@ import flow_dj_shift  # noqa: E402
 import flow_dj_stale  # noqa: E402
 import flow_dj_chain  # noqa: E402
 import flow_dj_summon  # noqa: E402
+import flow_dj_tier  # noqa: E402
 import flow_dj_words  # noqa: E402
 import flow_openmap  # noqa: E402
 import flow_openmap_dots  # noqa: E402
@@ -107,10 +108,11 @@ def run():
     # with ClassicUA: no frozen cache, objective lines; the journal's SetFont of our file (lesson 48);
     # its first-run mode chooser (lesson 15); its PvP pages and menu (lessons 15, 27); its RPG Mode note;
     # a name cache saved before its sources grew (lesson 40); the PvP levels' middle dot (lesson 51), also on the
-    # journal's font family drawing its Cyrillic member; quest chain steps, breadcrumbs and the map's two boxes
+    # journal's font family drawing its Cyrillic member; quest chain steps, breadcrumbs and the map's two boxes;
+    # the Tier sets page's class names
     for extra in (flow_dj_cua.run, flow_dj_readback.run, flow_dj_chooser.run, flow_dj_pvp.run,
                   flow_dj_pvp_dots.run, flow_dj_pvp_member.run, flow_dj_intro.run, flow_dj_stale.run,
-                  flow_dj_chain.run):
+                  flow_dj_chain.run, flow_dj_tier.run):
         extra(check, facts)
         gc.collect()
     flow_openmap_dots.run(om_check, facts)     # OpenMap's middle dot in our file (lesson 51)

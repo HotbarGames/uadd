@@ -24,7 +24,7 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.38"
+PIN = "1.60.39"
 SORTS = {}          # key -> one letter per %s slot (no shown template has a %s slot: the three "%d places" are v)
 STAY = {            # key -> why it stays English (lesson 14 and lead decision 6)
     "Code.b127e98f": "the addon's own name (TOC Title, minimap button, panel title, help header)",
@@ -79,13 +79,12 @@ NOTES = {           # key -> where it shows (the glue is in the docstring)
     "Code.fff0be98": "map pin: '<to> <place>, <zone> this <place>, <zone>'",
     "Code.8f241115": "map pin and POI tooltip footer under a dungeon name",
     "Code.7c8bb125": "map pin and POI tooltip footer under a raid name",
-    "Code.0d3ad9d2": "map theme dropdown: the opt-in games theme (its own screens stay English, lead 6)",
+    "Code.0d3ad9d1": "map theme dropdown: the opt-in games theme (its own screens stay English, lead 6)",
 }
 CAP = {}            # key -> (width cap in px or None, what holds it): filled by tools/lm_source.py through cap_of
 CAPS = {            # fixed caps by key (lesson 5, lead decision 8)
     "Code.0e9a5cf4": (200, "zone menu button in the map title bar"),
     "Code.73a63428": (200, "zone menu entry, also shown on its 200 px button"),
-    "Code.4dbc3742": (380, "points of interest panel footer"),
     "Code.174880f7": (130, "keybinding row label"),
     "Code.61bf4bdc": (120, "keybinding key button"),
     "Code.7c89bbd5": (120, "keybinding key button"),
@@ -96,26 +95,26 @@ CAPS = {            # fixed caps by key (lesson 5, lead decision 8)
 PX = 6.5            # px per letter of UADD's Cyrillic font at the panels' size (a guess on the safe side; measure in game)
 MAX_BATCH = 150
 ICONS = "Leatrix_Maps_Icons.lua"
-EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua left out (lead decision 6)
-    (20, 31, "wrong-version check: its chat line stays English"),
-    (1614, 4322, "the opt-in games theme: console, boot screen, puzzle game, help; hand-set fonts, fixed sizes"),
-    (4863, 4900, "dungeon map level names: game names (lesson 9)"),
-    (4908, 5466, "dungeon pins: entrance, level and boss names: game names"),
-    (6279, 6315, "/ltm dun preview list: developer command"),
-    (6343, 6368, "/ltm duncheck: developer debug prints"),
-    (6371, 6406, "dungeon names the code compares with pin data (lesson 14)"),
-    (6462, 6498, "/ltm dun preview prints: developer command"),
-    (10000, 10046, "memory usage readout: dead code"),
-    (10052, 10099, "the game Settings canvas: brand, author, web address"),
-    (10982, 11590, "/ltm developer and admin commands, with the arrow tool"),
+EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.39) left out (lead decision 6)
+    (21, 34, "wrong-version check: its chat line stays English"),
+    (1671, 4411, "the opt-in games theme: console, boot screen, puzzle game, help; hand-set fonts, fixed sizes"),
+    (5662, 5699, "dungeon map level names: game names (lesson 9)"),
+    (5706, 6305, "dungeon pins: entrance, level and boss names: game names"),
+    (7118, 7154, "/ltm dun preview list: developer command"),
+    (7182, 7207, "/ltm duncheck: developer debug prints"),
+    (7210, 7245, "dungeon names the code compares with pin data (lesson 14)"),
+    (7301, 7337, "/ltm dun preview prints: developer command"),
+    (11765, 11811, "memory usage readout: dead code"),
+    (11817, 11863, "the game Settings canvas: brand, author, web address"),
+    (13313, 13917, "/ltm developer and admin commands, with the arrow tool"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Maps.lua; the Icons file goes to batch 2
-    (1, 8650, 1, "world map features and their panels"),
-    (8651, 99999, 2, "discovery, main panel, chat, map pins"),
+    (1, 10336, 1, "world map features and their panels"),
+    (10337, 99999, 2, "discovery, main panel, chat, map pins"),
 ]
 BATCHES = [         # batch number -> what it covers (split() cuts an area over MAX_BATCH into equal parts)
-    (1, "world map features and their settings panels (Leatrix_Maps.lua 1-8650)"),
-    (2, "discovery, main panel, chat lines (8651-) and the map pin words"),
+    (1, "world map features and their settings panels (Leatrix_Maps.lua 1-10336)"),
+    (2, "discovery, main panel, chat lines (10337-) and the map pin words"),
 ]
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark
@@ -141,8 +140,8 @@ def split(rows):
         for i in range(0, len(g), size):
             n += 1
             out += [[*r[:2], n, *r[3:]] for r in g[i:i + size]]
-    if n > len(BATCHES):
-        raise SystemExit(f"{n} batches, but BATCHES has {len(BATCHES)}: add some")
+    while n > len(BATCHES):     # an update with more texts: extra batches get a plain label (answers are kept by key)
+        BATCHES.append((len(BATCHES) + 1, "more texts (an update split an area into more batches; see the file headings)"))
     return out
 
 

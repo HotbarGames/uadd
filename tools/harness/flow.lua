@@ -230,6 +230,11 @@ function F.lateCanvas(key, how)
     canvas:Hide()
     canvas.content = CreateFrame("Frame", nil, canvas)
     local sub = canvas.content:CreateFontString(nil, "OVERLAY", "Game13Font")
+    -- The game's boxes of 2026-12-02 («Загальн□ налаштування»), two ways the client may differ from the stand-in:
+    -- "noobject": GetFontObject gives no template object back; "handset": a file set by hand stays over our object
+    -- (lesson 44). Either way the tab name must draw a Cyrillic file (our object, else our file by hand).
+    if how == "noobject" then sub.__fontObject = nil end
+    if how == "handset" then sub:SetFont("Fonts\\FRIZQT__.TTF", 13, "") end
     sub:SetPoint("TOPLEFT", canvas, "TOPLEFT", 8, -10)
     sub:SetTextColor(0.9, 0.9, 0.9, 1)
     sub:SetText(QuestieLoader:ImportModule("l10n")("General Options"))

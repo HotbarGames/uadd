@@ -157,6 +157,8 @@ E{ id = "ui.sound_finder", en = { "Sound finder", "Sound Finder" }, uk = "Пош
 E{ id = "ui.exceptions", en = "Exceptions", uk = "Винятки", note = "A tab or list of things that break the general rule. Leatrix Plus, 2026-12-01." }
 E{ id = "ui.keyboard_key", en = "Key", uk = "Клавіша", note = "A key of the keyboard or the key an action is set to. Not item.key (a door key). Leatrix Plus, 2026-12-01." }
 E{ id = "ui.sound_kit", en = { "Sound kit", "sound kit" }, uk = "набір звуків", note = "The game's group of sounds played together for one event (a spell, a creature's voice). Leatrix Sounds, 2026-12-01." }
+E{ id = "ui.summon", en = { "Summon", "Summons" }, uk = "Виклик", note = "A request from a player to bring you to them (many: виклики). Not game.mount_summon. Leatrix Plus, 2026-12-02." }
+E{ id = "ui.community", en = { "Community", "Communities" }, uk = "Спільнота", note = "A Blizzard chat community (many: спільноти; членів спільнот). Leatrix Plus, 2026-12-02." }
 E{ id = "ui.mute", en = "Mute sound", uk = "Заглушити звук", note = "Stop a sound from playing in the game (Leatrix Plus says «Заглушити»). Undone by ui.unmute. Leatrix Sounds, 2026-12-01." }
 E{ id = "ui.muted_sounds", en = "Muted", uk = "Заглушені", note = "Sounds the player muted (a list filter). Not chat.muted (a conversation without sound). Leatrix Sounds, 2026-12-01." }
 E{ id = "ui.unmute", en = "Unmute sound", uk = "Зняти заглушення", note = "Undo ui.mute; «Увімкнути звук» is banned in this module (test_banned_words.py). Leatrix Sounds, 2026-12-01." }

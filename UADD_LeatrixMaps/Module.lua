@@ -9,7 +9,7 @@
 --   * its options windows (the main panel, the option panels, the language list): Screen.lua (U.Walk);
 --   * its chat lines and its option tooltips: Chat.lua (U.ChatLines, U.TipLines). It has no popups of its own;
 --   * its world map parts (its own tooltips, pins, zone menus): Pins.lua (ns.Pins.On and ns.Pins.Off, called here on
---     on, off and the hold key).
+--     on, off and the hold key); the two menu buttons on the map's title bar: Menu.lua (ns.Menu, the same calls).
 -- Off, and while the hold key is held: its English everywhere it went in. Its saved data and the game's globals are
 -- never written. On a client that is not English the module does nothing. No English of Leatrix Maps is stored here.
 
@@ -63,11 +63,11 @@ local Screen, W = ns.Screen, ns.Words
 U.SafeCall(Screen.Watch)          -- its windows' names, noted from our load, on or off (lesson 66)
 local Chat = ns.Chat
 
--- Pins.lua's On and Off (it may be missing, or not loaded yet): each under the core's safe call.
+-- Pins.lua's and Menu.lua's On and Off (each may be missing, or not loaded yet): each under the core's safe call.
 local function Pins(what)
-    local p = ns.Pins
-    if type(p) ~= "table" or type(p[what]) ~= "function" then return end
-    U.SafeCall(p[what])
+    for _, p in ipairs({ ns.Pins, ns.Menu }) do
+        if type(p) == "table" and type(p[what]) == "function" then U.SafeCall(p[what]) end
+    end
 end
 
 local function Sync()

@@ -35,6 +35,12 @@ local S = {
     MAP_ENTRANCE_ORANGE = "Помаранчевий вхід",
     MAP_ENTRANCE_PURPLE = "Фіолетовий вхід",
     MAP_FLOOR = "Рівень %d",
+    -- 3.0.0 (MAP_RAS_FROSTWHISPER, MAP_JANDICE: NPC names, PvP.lua GAME_NPC; MAP_GATE_KROLDOK_KEY: an item
+    -- name no source has, stays English: test_dj_strings ENGLISH)
+    MAP_ELEVATOR_LEVEL = "Їдьте ліфтом на рівень %d",
+    MAP_LIVE_POS_TBD = "Ваше місце на мапі цього підземелля ще не показується",
+    CAN_ALSO_SPAWN_AT = "Може з'явитися також у точці %s",
+    MAP_GATE = "Брама",
 
     -- Home page and dungeon page
     DUNGEON_JOURNAL = G"game.dungeon_journal",
@@ -389,6 +395,9 @@ local S = {
     TRACK_CLICK = "Клацніть, щоб відкрити в журналі",
     TURN_IN_HERE = "Здати тут",
     TRACK_ACCEPT = "Клацніть, щоб прийняти завдання",
+    TRACK_UNTRACKED = "Завдання, за якими ви не стежите",
+    TRACK_BOX_ON = "Зніміть позначку, щоб не стежити за цим завданням",
+    TRACK_BOX_OFF = "Поставте позначку, щоб знову стежити за цим завданням",
 }
 if ns then ns.uiStrings = S end
 return S

@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.4. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.5. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -6,7 +6,6 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
-T["L.d1a2e1c2"] = "Трекер GearQuest"
 T["L.ffd267ed"] = "Ваші найкращі предмети від цього моба:"
 T["L.ffd2f8b0"] = "Ваші найкращі предмети від цього персонажа:"
 T["X.f3d9d81d"] = "Вітаю, шукачу пригод!\n\nУсе життя я мандрую світом і знайшов чимало чудового спорядження! кхм.. Я готовий поділитися з тобою одним-двома полюваннями.. а, байдуже.. поділюся всіма!\n\nТож ти готовий вирушити в похід по спорядження? стривай.. щось не так прозвучало, спробуймо ще раз.\n\n|cff000000ЧИ ГОТОВИЙ ТИ ВИРУШИТИ В GEAR QUEST?|r"
@@ -34,3 +33,7 @@ T["X.4d1d426a"] = "Я вже кілька разів про нього згад�
 T["X.61f6438c"] = "Гаразд, остання річ. Хочу згадати |cff000000Налаштування|r, бо дехто з шукачів пригод не любить ту |cff000000кнопку на мінікарті|r, інші хочуть бачити |cff000000найкращі зачарування|r у підказці до речі, і ще багато чого.\n\nТож переглянь різні налаштування, щоб подорож була приємнішою.\n\nІ ще, привіт " ..
 	"чудовій спільноті GearQuest у Discord? Не знаю, що означає цей рядок, мене просто попросили його прочитати."
 T["X.08a6d2f2"] = "Тож.. Чого ж ти чекаєш?\n\nВперед, у |cff000000GearQuest... Forever!|r"
+T["X.084a0065"] = "СИМУЛЯТОР"
+T["X.acb745a9"] = "ФРАКЦІЯ"
+T["X.d101a824"] = "СПЕЦІАЛІЗАЦІЯ"
+T["X.0d85939d"] = "РІВЕНЬ"

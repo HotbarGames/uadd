@@ -16,6 +16,8 @@ pinned to a file with Cyrillic letters (UADD.IsCyrFont).
     (GameFontNormal's file), no record. Off while held: the same; then on again: Ukrainian in ours.
   * arrow D: off while held with a row still Ukrainian (ours and its record stay: the font follows the text),
     then TomTom draws that row English while still held: after the release its own font, no record.
+  * arrow E: missed texts on; a translatable line on the arrow, the hold key released: not recorded in
+    UADD_DB.missed.mods.tomtom.texts (Fonts.lua's Known); a junk line is.
 
 `python3 tools/harness/flow_tomtom_arrow.py --prove`: A fails with AceFont's restore cut, in memory, back to the
 old by-path SetFont; B fails with Guard.lua emptied; C fails with UADD_TomTom/Fonts.lua's give-back forced
@@ -104,6 +106,44 @@ def _run(check, p):
     check("arrow B: a title pinned to its object's Latin file gets its object back (guard), said once",
           pinned and ok and ok2 and said == 1, f"pinned {txt(pinned)}, then {txt(got)}, said {said}")
     _hold(check, M, p)
+    _missed(check, c, M, p)
+
+
+JUNK = "Zorp blatter quix"
+RECORDED = '''
+function ARROW.recorded(needle)
+    local m = type(UADD_DB.missed) == "table" and UADD_DB.missed.mods and UADD_DB.missed.mods.tomtom
+    local n = 0
+    for _, v in pairs(m and m.texts or {}) do
+        if type(v) == "table" and tostring(v.t):find(needle, 1, true) then n = n + 1 end
+    end
+    return n
+end
+function ARROW.draw(text) TomTomCrazyArrow.status:SetText(text) end
+'''
+
+
+def _missed(check, c, M, p):
+    """Arrow E: with missed texts on, a line Words.Translate has Ukrainian for is not recorded when the hold key is
+    released; a junk line is."""
+    c.lua.execute(RECORDED.encode("utf-8"))
+    A = c.lua.globals().ARROW
+    M.uadd("tomtom on"); M.wait(0.2)
+    M.uadd("missed on")
+    en = p["dist"].replace("%d", "7").replace("%s", "7")      # a distance line, as the arrow shows it
+    uk = M.uk(en)
+    sane = int(isinstance(uk, (str, bytes)) and txt(uk) != en)
+    A.draw(en)
+    M.key(True)
+    A.draw(en)            # drawn English while held
+    M.key(False); M.wait(0.2)
+    known = int(A.recorded(en))
+    A.draw(JUNK); M.wait(0.2)
+    junk = int(A.recorded(JUNK))
+    M.uadd("missed off")
+    check("arrow E: a translatable line is not recorded as missed on release; a junk line is",
+          sane == 1 and known == 0 and junk >= 1,
+          f"{en!r} has Ukrainian {sane}; translatable recorded {known}, junk recorded {junk}")
 
 
 def _hold(check, M, p):
@@ -216,7 +256,10 @@ def proofs():
                 "UADD_TomTom/Fonts.lua", "UADD.AceFont.Back(fs)", "UADD.FontsForced(UADD.AceFont.Back, fs)")}),
             # heldoff: a redraw with the module off gives the font back only when not held (the old behaviour)
             ("tt: arrow D", {"UADD_TomTom/Fonts.lua": _mod_replace(
-                "UADD_TomTom/Fonts.lua", "U.FontsForced(UADD.AceFont.Back, fs)", "UADD.AceFont.Back(fs)")})]
+                "UADD_TomTom/Fonts.lua", "U.FontsForced(UADD.AceFont.Back, fs)", "UADD.AceFont.Back(fs)")}),
+            # noknown: Decide records every English line, also one we have Ukrainian for
+            ("tt: arrow E", {"UADD_TomTom/Fonts.lua": _mod_replace(
+                "UADD_TomTom/Fonts.lua", " and not Known(t) then", " then")})]
 
 
 if __name__ == "__main__":

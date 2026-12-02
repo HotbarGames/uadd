@@ -55,7 +55,9 @@ CODE_KEYS = {"18:61e92f0c", "31:ac9f1aa4", "10:24e3843b", "10:709c04e0", "11:27d
              # 1.14.59, log words only: a party unit id, the group log's fight and phase words, the invite
              # window's state, the hour's reason in the limit log, the zone word of the same-layer log
              "7:9bcf242d", "11:39029c8d", "10:f09dc4cf", "8:b29349b4", "7:3aee27b5", "13:54b9829c",
-             "19:eee0f0bd", "23:216aa1ae", "33:1b61178b", "14:8df3e1cd", "9:56aa4319"}
+             "19:eee0f0bd", "23:216aa1ae", "33:1b61178b", "14:8df3e1cd", "9:56aa4319",
+             # 1.14.67: a unit token ("nameplate" .. i) and the invite log's state word, never shown
+             "11:40ba1194", "10:be872956"}
 TEXT_CALLS = F.TEXT_CALLS | {"say", "setNotice", "setButtonText", "addText", "makeButton", "addCheckbox", "check"}
 TEXT_FIELDS = F.TEXT_FIELDS
 # Whole texts glued at run time from pieces (see tools/fxpb_rules.py JOINED): "<bytes>:<hash>" keys of

@@ -36,6 +36,11 @@ local CUTS = {
                    file = "Fonts.lua" } },
     holdrecord = { { "    if not (ok and U.IsCyrFont(p)) then F.saved[o] = nil end", "nil end", "    F.saved[o] = nil",
                      file = "Fonts.lua" } },
+    -- pintip: no route on the map pin's tooltip (Tooltip.lua's Show hook); pinhold: the shown tooltip does not follow
+    -- the hold key (Module.lua's hold listener without Tooltip.Sync); pinoff: "off" leaves ours on a shown tooltip.
+    pintip = { { '    hooksecurefunc(GameTooltip, "Show"', "\n", "", file = "Tooltip.lua" } },
+    pinhold = { { "        U.SafeCall(ns.Tooltip.Sync)\n", "\n", "", file = "Module.lua" } },
+    pinoff = { { "    U.SafeCall(ns.Tooltip.Restore)\n", "\n", "", file = "Module.lua" } },
 }
 M.cut, M.wasCut = nil, false
 local hits = 0
@@ -178,6 +183,30 @@ function M.after()                                  -- after login: count U.Font
         return back(o, was)
     end
 end
+
+-- The map pin's tooltip (Tooltip.lua). M.pinTip(other): the mouse over its pin, or over a frame not of its pins
+-- that fills GameTooltip the same way; returns how many whole-text look-ups (ns.Text) that cost.
+function M.pinTip(other)
+    local ns, calls = NS(), 0
+    local text = ns.Text
+    ns.Text = function(...) calls = calls + 1 return text(...) end
+    local ok, err = pcall(function()
+        if other then
+            M.other = M.other or CreateFrame("Frame", "ZorpOtherFrame", UIParent)
+            M.other.ShowTooltip = S().ShowTooltip
+            M.other:ShowTooltip()
+        else
+            S().mapPin:ShowTooltip()
+        end
+    end)
+    ns.Text = text
+    if not ok then error(err) end
+    return calls
+end
+function M.tipText(i) return GameTooltip:IsShown() and _G["GameTooltipTextLeft" .. i]:GetText() or nil end
+function M.tipCyr(i) return UADD.IsCyrFont((_G["GameTooltipTextLeft" .. i]:GetFont())) and true or false end
+function M.tipRec(i) return NS().Tooltip.Has(_G["GameTooltipTextLeft" .. i]) end
+function M.tipHide() GameTooltip:Hide() end
 
 function M.open() S().OpenSettings() end
 function M.close() S().CloseSettings() end

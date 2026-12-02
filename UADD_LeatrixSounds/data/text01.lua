@@ -1,4 +1,4 @@
--- Made by tools/make_ls_text.py build from Leatrix Sounds 1.60.38. Do not edit: change the review files
+-- Made by tools/make_ls_text.py build from Leatrix Sounds 1.60.39. Do not edit: change the review files
 -- (local/ls/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one locale key, the English shown). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -31,6 +31,7 @@ T["Code.1b67f8c6"] = "Результатів не знайдено"
 T["Code.1f358bb2"] = "Схоже, тут нічого дивитися."
 T["Code.0dd35967"] = "Ой!"
 T["Code.4b51aa46"] = "Виберіть принаймні одну категорію звуків."
+T["Code.88264057"] = "Пошук звуків"
 T["Code.87dd6b5d"] = "Немає заглушених звуків"
 T["Code.c81213ad"] = "Щоб заглушити звук, клацніть його правою кнопкою й виберіть \"Заглушити звук\"."
 T["Code.f5cc10c2"] = "Немає звуків для показу"

@@ -27,7 +27,14 @@ def rank(x, folder, loose):
     return None
 
 
+# short keys two modules share as capitals (lesson 69; tools/test_modules.py): LiteMount's files are
+# test_litemount_*, LayerSwap's are *_lsw_*
+ALIAS = {"lm": "UADD_LeatrixMaps", "ls": "UADD_LeatrixSounds"}
+
+
 def owner(x, folders, loose):
+    if x in ALIAS and ALIAS[x] in folders:
+        return ALIAS[x]
     best = [(r, f) for f in folders for r in [rank(x, f, loose)] if r]
     return min(best)[1] if best else None
 

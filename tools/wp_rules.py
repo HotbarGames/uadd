@@ -14,7 +14,13 @@ import re
 STAY = {
     "FARSTRIDERLIB", "MAPZEROTH",                       # path providers: addon or library names
     "CONFIG_ABOUT_DEVELOPER_ADAPTIVEX",                 # the developer's name
+    "LIBRARIES_HEREBEDRAGONS", "LIBRARIES_HEREBEDRAGONS_DESCRIPTION",   # a library's name, its author and link
+    "GUIDE_PIN_DEFAULT_NAME", "DUGI_WAYPOINT_DEFAULT_NAME",  # default pin names: saved with the pin (lesson 14)
+    "WAY_NAME_PLACEHOLDER",                             # /way help: a slot name glued to English command syntax
 }
+# Distance units: UADD_WaypointUI/Words.lua reads the drawn line by pattern (a plural needs the number).
+UNITS = {"WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS", "WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS",
+         "WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"}
 STAY_RE = [
     re.compile(r"^CONTRIBUTORS_[A-Z0-9]+$"),            # a contributor's name (their role has its own key)
     re.compile(r"^CONFIG_EXTENSIONS_[A-Z]+SUPPORT$"),   # the title of an addon's support section: its name
@@ -22,7 +28,7 @@ STAY_RE = [
 
 # A letter per %s, by locale key. The six replace prompts hold the name of the waypoint, pin or guide step
 # that would be replaced: the player's text or another addon's (lesson 13), kept as it is.
-FREE_PROMPTS = ("GUIDE_PIN_ASSISTANT", "TOMTOM", "MAPZEROTH", "RESTEDXP", "DUGISGUIDEVIEWERZ", "APR")
+FREE_PROMPTS = ("GUIDE_PIN_ASSISTANT", "TOMTOM", "MAPZEROTH", "RESTEDXP", "DUGISGUIDEVIEWERZ", "APR", "ZYGOR")
 SORTS = {f"{p}_REPLACEPROMPT": "f" for p in FREE_PROMPTS}
 SORTS["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "vv"        # coordinates: values only
 FREE = sorted(k for k, v in SORTS.items() if "f" in v)  # the free-slot marks (CLAUDE.md "No half translations")
@@ -63,6 +69,8 @@ def keep(key, en):
         return False, "empty"
     if stays(key):
         return False, "a name (STAY)"
+    if key in UNITS:
+        return False, "a unit (Words.lua)"
     if not re.search(r"[A-Za-z]{2,}", SLOT.sub("", en)):
         return False, "no words"
     return True, ""

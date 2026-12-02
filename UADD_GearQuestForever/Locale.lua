@@ -91,6 +91,7 @@ end
 
 function Lc.Back() return back end
 function Lc.Templates() return templates end
+function Lc.SpecKeys() return pkeys end          -- its templates with a spec label slot it asked for (Window.lua)
 function Lc.InForce() return inForce end
 function Lc.Count() return nlearned end
 function Lc.Asked() return nasked end

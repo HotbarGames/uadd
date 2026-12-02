@@ -54,6 +54,8 @@ BANNED = {
     r"їздов\w* (?:тварин|звір|створін)": ("маунт (маунта, маунти, маунтів; glossary game.mount)",
                                          "the owner's word for a mount, 2026-11-20"),
     r"\bпункт\w* польот": ("точки польотів (map.flight_points)", "UALL Forever's word for flight points"),
+    # Not a Ukrainian verb form (Leatrix Plus, 2026-12-02): «приймати» gives «прийматиметься».
+    r"приймавати": ("прийматиметься / прийматимуться", "no such verb as «приймавати»"),
     # Glued words (lesson 62): a lost space after «незібрані» ("незібранііграшки").
     r"незібран(?:і(?!й)|их)[а-яіїєґ]": ("a space after «незібрані» / «незібраних»", "two words glued, a lost space"),
 }

@@ -63,7 +63,11 @@ ns.Waiting = function() return waiting end      -- for the checks
 -- Ours in (true) or its words back (false): the lookup, the load-time words, the open windows, the faces.
 local function Steps(on)
     U.SafeCall(ns.Loc.Set, on)
+    -- Off: its English first, then the fonts (Screen.Sync), lesson 45. On: after the walk, so a button the walk made
+    -- ours gets its face, its states and its fit check (Window.lua; lessons 5, 46).
+    if not on then U.SafeCall(ns.Window.Sync, on) end
     U.SafeCall(ns.Screen.Sync, on)
+    if on then U.SafeCall(ns.Window.Sync, on) end
     U.SafeCall(ns.Glued.Sync, on)
     U.SafeCall(ns.Menu.Sync, on)
     U.SafeCall(ns.Specs.Sync)                   -- its cached spec lines were made in the other language
@@ -98,6 +102,7 @@ local function Begin()
     U.SafeCall(ns.Glued.Install)
     U.SafeCall(ns.Menu.Install)
     U.SafeCall(ns.Specs.Install)
+    U.SafeCall(ns.Window.Install)
     Sync(true)
 end
 

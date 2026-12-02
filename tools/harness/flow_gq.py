@@ -42,7 +42,10 @@ COLS = {"item": "L.7c871214", "recipe": "L.ce81ca3d", "skill": "L.ae052ca5", "co
 PLAIN = ["L.b1dc5722", "L.c392d9dd", "L.64bd2450", "L.0de35f31", "L.7382e9dc", "L.9b979727", "L.689ff4ed",
          "L.f610e09c", "L.086cad68", "L.be85b2d7", "L.a3198921", "L.f21b2ab1", "L.adde7058", "L.0cf88a3b",
          "L.8d84e022", "L.0cf84ebb", "L.7c898026"]
-OFF = {"UADD": "UADD_DB = { modules = { gq = { enabled = false } } }"}
+HEADS = ["X.084a0065", "X.acb745a9", "X.d101a824", "X.0d85939d"]   # its simulator page's headings (flow_gq_window)
+CONTEXT = "L.1c2b90df"                                              # its context line, a spec label slot
+FACTIONS = ["L.f58c3b3e", "L.0d54b4b7"]                             # its simulator's faction buttons (literal)
+OFF = {"UADD":"UADD_DB = { modules = { gq = { enabled = false } } }"}
 UKUA = 'GearQuestForeverDB = { settings = { locale = "ukUA" } }'
 ITEMS = ("Zorp Helm", "Шолом Зорпа", "Slow Boots", "Повільні чоботи")
 
@@ -93,10 +96,12 @@ def feed(langs=None):
     mn = flow_gq_menu.feed(en)
     roles = ",".join("%s=%s" % (r, _q(v)) for r, v in e.items())
     cols = ",".join("%s=%s" % (r, _q(en[k])) for r, k in COLS.items())
+    xs = {r[0]: r[1] for r in G.x_rows(G.addon_dir())[0]}
     return ("GearQuestStandInFeed = { win = %s, opts = %s, tabs = %s, late = %s, pages = %s, menu = %s, copy = %s, "
-            "cols = {%s}, %s%s }"
+            "cols = {%s}, heads = %s, ctx = %s, factions = %s, %s%s }"
             % (_list(p[:5]), _list(p[5:9]), _list(p[9:13]), _list(p[13:17]), _list(pages), _list(mn["menu"]),
-               _q(mn["copy"]), cols, roles,
+               _q(mn["copy"]), cols, _list([xs[k] for k in HEADS]), _q(en[CONTEXT]),
+               _list([en[k] for k in FACTIONS]), roles,
                ", langs = %s" % _q(langs) if langs else ""))
 
 
@@ -179,6 +184,8 @@ def run(check, facts):
     errors(c, check, "game A")
     import flow_gq_specs
     flow_gq_specs.run(check)                    # its spec lines: whole Ukrainian or whole English (Specs.lua)
+    import flow_gq_window
+    flow_gq_window.run(check)                   # its simulator headings and context line (Window.lua)
     for langs in (None, "on", "off"):
         c, M = game(saved=UKUA, langs=langs)
         S.language(check, Run(c, M, E, ref), langs)

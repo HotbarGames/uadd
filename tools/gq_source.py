@@ -172,9 +172,26 @@ def guide_pages(addon):
     return out, bad
 
 
+CAPS_LABEL = re.compile(r"^[A-Z][A-Z ]{3,}$")
+
+
+def caps_labels(addon):
+    """[(label, (file, line))]: `:SetText("SIMULATOR")`-style calls, a heading written in capitals straight into the
+    call (no locale table), found in every code file of the addon."""
+    out = []
+    for p in code_files(addon):
+        t = list(luatok.tokens(luatok.read(p)))
+        rel = Path(p).relative_to(addon).as_posix()
+        for i in range(len(t) - 3):
+            if (t[i][:2] == (N, "SetText") and t[i + 1][:2] == (Y, "(") and t[i + 2][0] == S
+                    and t[i + 3][:2] == (Y, ")") and CAPS_LABEL.match(t[i + 2][1])):
+                out.append((t[i + 2][1], (rel, t[i + 2][2])))
+    return out
+
+
 def x_rows(addon):
-    """Rows of the whole texts drawn without its locale table (keyed X.<hash>), batch "3b": its guide's pages.
-    (rows, {reason: count})."""
+    """Rows of the whole texts drawn without its locale table (keyed X.<hash>), batch "3b": its guide's pages and the
+    headings it writes in capitals into SetText. (rows, {reason: count})."""
     pages, bad = guide_pages(addon)
     rows, seen = [], set()
     for en, where in pages:
@@ -182,6 +199,11 @@ def x_rows(addon):
         if key not in seen:
             seen.add(key)
             rows.append((key, en, "3b", [where], "guide page"))
+    for en, where in caps_labels(addon):
+        key = "X." + H.djb2(en)
+        if key not in seen:
+            seen.add(key)
+            rows.append((key, en, "3b", [where], "heading in capitals"))
     return rows, ({"guide page not read": bad} if bad else {})
 
 

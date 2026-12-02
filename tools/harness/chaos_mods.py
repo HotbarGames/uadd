@@ -4,13 +4,14 @@ own builder (the stand-in, UADD, the module) and show the addon's windows, so th
 RECIPES: [(module folder, the addon its code is, build)]; build() -> Client, or None when the flow cannot run
 here (the addon is not installed). Questie and the Dungeon Journal need the real addons and UALL Forever
 (flow.py, flow_dj_module.py): they are left to those flows and named in SKIPPED.
-The builders from RareScanner on are in chaos_mods2.py.
+The builders from RareScanner on are in chaos_mods2.py; OneForAll and the Leatrix ones in chaos_mods3.py.
 """
 import os
 
 import session
 from chaos_mods2 import _att, _bs, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
-from chaos_rs import _rs        # with a shake of its wanted-rare wrap first (Wanted.lua)
+from chaos_mods3 import _lmaps, _lp, _ofa     # OneForAll, Leatrix Plus, Leatrix Maps
+from chaos_rs import _rs       # with a shake of its wanted-rare wrap first (Wanted.lua)
 
 SKIPPED = {"UADD_Questie": "needs the real Questie and UALL Forever (flow.py)",
            "UADD_DungeonJournal": "needs the real ForeverDungeonJournal and UALL Forever (flow_dj_module.py)"}
@@ -169,63 +170,6 @@ def _om():
     c.lua.execute("WorldMapFrame:Show() OpenMapStandIn.Pointer(true)")   # the coordinates bar (Pills.lua) shown, ticking
     M.wait(0.3)
     c.lua.execute("OpenMapStandIn.NodeTip(901, 903)")   # a flight master's tooltip (Nodes.lua): name and From line
-    return c
-
-
-def _ofa():
-    """OneForAll: the stand-in (tools/harness/ofa/) with made-up Ukrainian in ns.OFA, its late window and a chat
-    line shown, so the module has changed texts. Its tooltip line is filled, then cleared and hidden, as the game does on hide: U.TipLines leaves a
-    tooltip already shown as it is until it is shown again (UADD/Lines.lua), which off cannot see.
-    First a shake of its small-caps wrap (UADD_OneForAll/Caps.lua) in a game of its own: 300 random acts (odd texts
-    through OneForAll.UI.SmallCaps: nil, "", 10 KB, Cyrillic, `|` codes, a number; off, on, the hold key, another
-    addon's wrapper set and let go; flow_ofa_pets.lua `capsShake`). A problem (an error such as a stack overflow,
-    two twins in one title, its own function not back on off) raises, so chaos.py shows it with the seed."""
-    import flow_ofa as F
-    from chaos_steps import SEED
-    if not F.module_there():
-        return None
-    c, M, _ = F.game()
-    M.inject()
-    bad = M.capsShake(SEED)
-    if bad:
-        raise AssertionError(f"OneForAll small-caps shake (seed {SEED}): {bad[:600]}")
-    del c
-    c, M, _ = F.game()
-    M.inject()
-    c.lua.execute("OneForAllStandIn.Late() OneForAllStandIn.Tip() GameTooltip:ClearLines() GameTooltip:Hide() "
-                 "OneForAllStandIn.Say(OneForAllStandIn.T.say)")
-    M.wait(0.5)
-    return c
-
-
-def _lp():
-    """Leatrix Plus: the stand-in (tools/harness/lp/) with made-up Ukrainian in ns.LP: its panels (a late one and a hidden
-    page shown), a glued tip hovered then hidden, a print of its own and one with a game name, so the module has
-    changed texts. The tooltip is hidden as the game does, because U.TipLines leaves a shown tooltip as it is."""
-    import flow_lp as F
-    if not F.module_there():
-        return None
-    c, M, _ = F.game()
-    M.inject()
-    c.lua.execute("local S = Leatrix_PlusStandIn S.Late() S.Panel() S.ShowPage() S.Hover(S.cb) GameTooltip:ClearLines() "
-                  "GameTooltip:Hide() S.Print(S.T.say) S.PrintQuest('Zorp', 1)")
-    M.wait(0.5)
-    return c
-
-
-def _lmaps():
-    """Leatrix Maps: the stand-in (tools/harness/lm/) with made-up Ukrainian in ns.LM: a late panel, the pins' three tooltips
-    filled (glued names, a level tail, a discovery body), the hover label and a print, so the module has changed texts."""
-    import flow_lm as F
-    if not F.module_there():
-        return None
-    c, M, _ = F.game()
-    M.inject()
-    c.lua.execute("local S = Leatrix_MapsStandIn S.Late() S.Panel() S.ShowPage() S.Hover(S.cb) GameTooltip:ClearLines() "
-                  "GameTooltip:Hide() S.Print(S.T.say) "
-                  "S.TipDungeon('Zorpwood Hollow', 12, 14) S.TipBoat('Zorpwood Hollow', 'Fizzle Marsh') S.TipLevel('Zorp Gardens') "
-                  "S.TipDiscovery('Fizzle Marsh', 'Zorp Gardens') S.HoverLabel('Fizzle Marsh', true) S.ZoneLabel('Fizzle Marsh', 1, 10)")
-    M.wait(0.5)
     return c
 
 

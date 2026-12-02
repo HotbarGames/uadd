@@ -1,6 +1,7 @@
 -- UADD_WaypointUI: Waypoint UI's own words in Ukrainian (its settings, prompts, the waypoint's distance and
 -- arrival time, the pinpoint's grey line). Words.lua: the look-up and the units; Screen.lua: the route (each
--- ui-kit Text frame's own OnTextChanged event); Fonts.lua: a Cyrillic file on its own font objects.
+-- ui-kit Text frame's own OnTextChanged event); Fonts.lua: a Cyrillic file on its own font objects; Tooltip.lua:
+-- the map pin's tooltip (GameTooltip, only when a pin owns it).
 -- Waypoint UI has no licence file (all rights reserved): data/text01.lua keeps only hashes of its English.
 -- The player's names are never changed (lesson 13); its default pin names stay English in its data, because
 -- they are saved with the pin (lesson 14, tools/wp_rules.py). A pin named after its map shows the map's name
@@ -33,9 +34,11 @@ local function Begin()
     U.SafeCall(ns.Fonts.On)
     U.SafeCall(ns.Screen.Watch)
     U.SafeCall(ns.Screen.Apply)
+    U.SafeCall(ns.Tooltip.Install)
 end
 
 local function End()
+    U.SafeCall(ns.Tooltip.Restore)
     U.SafeCall(ns.Screen.Restore)
     U.SafeCall(ns.Fonts.Off)
 end
@@ -76,6 +79,7 @@ if U.OnOriginal then
     U.OnOriginal(function()
         if not ns.On() then return end
         if U.originalShown then U.SafeCall(ns.Screen.Restore) else U.SafeCall(ns.Screen.Apply) end
+        U.SafeCall(ns.Tooltip.Sync)
     end, "Waypoint UI")
 end
 

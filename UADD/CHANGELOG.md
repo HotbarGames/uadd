@@ -13,7 +13,8 @@
 
 Свіжі версії:
 
-- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage.
+- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage, What's Training?.
+- GearQuest Forever: симулятор заговорив українською: Альянс і Орда, кнопки спеціалізацій, фільтри професій.
 - Forever Quest Pins: нове вікно пошуку квестів українською. Шукати стало легше, ніж знайти.
 - RareScanner: провідник рідкісних НІПів українською.
 - Road to Sixty: історія і сторінка персонажів. Шлях до 60 тепер з мемуарами.
@@ -30,6 +31,12 @@
 - Dungeon Journal: крапки між рівнями в нагородах PvP більше не блимають квадратиками.
 - OneForAll: список BiS і назви спеціалізацій тепер українською.
 - Road to Sixty: підказки до речей розповідають, звідки річ і скільки ви її носили, а нагороди за квести названі по-нашому.
+- Road to Sixty: довідка, меню повтору, друзі й панель спорядження тепер українською.
+- Questie: заголовки більше не показують квадратики замість «і».
+- OneForAll: картка персонажа і категорії рецептів українською.
+- Pawn: назви шкал у виборі. Waypoint UI: підказка мітки. Dungeon Journal: рядок рівня (Tier).
+- What's Training?: ранги заклинань українською.
+- Leatrix Plus і Leatrix Maps: пошук налаштувань, теми і кнопка зон на карті вміщуються.
 
 ---
 
@@ -37,7 +44,8 @@
 
 Fresh versions:
 
-- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage.
+- Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage, What's Training?.
+- GearQuest Forever: the simulator speaks Ukrainian: Alliance and Horde, spec buttons, profession filters.
 - Forever Quest Pins: the new quest finder window in Ukrainian. Searching got easier than finding.
 - RareScanner: the rare NPC explorer in Ukrainian.
 - Road to Sixty: the history and characters pages. The road to 60 comes with memoirs now.
@@ -54,6 +62,12 @@ Fixed:
 - Dungeon Journal: the dots between levels in the PvP rewards no longer flash as boxes.
 - OneForAll: the BiS list and the spec names are in Ukrainian.
 - Road to Sixty: item tooltips tell where the item came from and how long you wore it, and quest rewards go by our names.
+- Road to Sixty: the help, the replay menu, friends and the gear bar are in Ukrainian.
+- Questie: titles no longer show boxes instead of «і».
+- OneForAll: the character card and recipe categories are in Ukrainian.
+- Pawn: scale names in the picker. Waypoint UI: the pin tooltip. Dungeon Journal: the Tier line.
+- What's Training?: spell ranks are in Ukrainian.
+- Leatrix Plus and Leatrix Maps: the settings search, themes and the map's zone button fit.
 
 ## 1.4.0
 

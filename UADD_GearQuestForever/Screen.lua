@@ -110,7 +110,12 @@ local function Slot(sort, v, toEnglish)
         if toEnglish then return ns.Loc.Back()[v] end
         return ns.Loc.Ours(v)
     elseif sort == "p" then                                           -- one of its spec labels (Specs.lua)
-        return ns.Specs.Label(v, toEnglish)
+        local o = ns.Specs.Label(v, toEnglish)
+        if o == nil then                                  -- its word for "no spec" from its L: ours already
+            local en = ns.Loc.Back()[v]
+            if en then o = toEnglish and en or v end
+        end
+        return o
     end
     return v
 end

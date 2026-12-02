@@ -1,7 +1,7 @@
 # Lessons index
 
 Full lessons: 1-11, "Before a new addon":
-`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, 68 and +: `LESSONS2.md` to `LESSONS8.md`.
+`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, 68-69 and +: `LESSONS2.md` to `LESSONS8.md`.
 Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
@@ -12,10 +12,10 @@ A: checked in all modules; P: in some or once registered; N: none.
 New problem kind: lesson (newest file with room), check, line here; in the fix's commit.
 
 ## Fonts and drawing
-- 2*+ P Read font back from the text, not SetFont's return. Cover later windows (scan on first open), nameless pages, `L.` copies.
+- 2*+ P Read font back from the text, not SetFont's return. Cover later windows (scan on open), nameless pages, `L.` copies.
 - 5+ P Button, column, shared row: no longer than English; shorten words, not font or scale. Measure.
 - 18*+ A Old font back only by U.SaveFont/U.FontBack (the object); by path only for a label U.CyrOnOwn set by hand, never a game tooltip line.
-- 32*+ A Ours on a label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). No font saved while ours on. Held: U.FontsKept, shown tooltips too; off: U.FontsForced. Ours on: U.FontOursOn.
+- 32*+ A Ours on a label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr (46). No font saved while ours on. Held: U.FontsKept (tooltips too); off: U.FontsForced; on: U.FontOursOn.
 - 33* P Game menu checkbox, dropdown: add our initializer setting button.fontString. Test what's drawn.
 - 38*+ P Game menu row (MenuUtil): SetFont/CreateFontString on it throws. U.Locked, U.CyrOnLocked, read back; else its object, English.
 - 44* P Label with a hand-set font: our font object first, else U.CyrOnOwn (its own size), read back. Text box: its hint only, never typed text. Line "- Name": keep.
@@ -26,7 +26,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 54+ P Our file drawn by anyone (family's Cyrillic member): U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
 
 ## Hooks and game-wide state
-- 12*+ A Hook on all chat, tooltips, frames: cheapest test first. Each-frame hook: keep last English, Ukrainian.
+- 12*+ A Hook on all chat, tooltips, frames: cheapest test first. Per-frame hook: keep last English, Ukrainian.
 - 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, a kind from a variable, or a shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state only by core helpers. Hook giving English back or after off-for-errors: pcall, U.ReportError, U.Fault, ns.On().
@@ -35,7 +35,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 23*+ P Off: English back only while text is ours. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each error; setter fails: English to its string.
 - 28* P Another UA addon hooks the text: held, the addon's last English, whole, in their call. UADD off: leave their line.
-- 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain before string ops; U.GameMade: leave. No combat scan. Gate by line hash. Wraps off in instances.
+- 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain first; U.GameMade: leave. No combat scan. Gate by hash. Off in instances.
 - 36 P Redraw, walk, popups: never in combat; core Tell or U.AfterCombat, once, last state.
 - 37+ P Install/undo: install only if ns.On(). Test: off restores the addon's function.
 - 39+ P Box/dead-key guards: always, on or off; an error: the addon's output. Beware code taking a Cyrillic first byte.
@@ -43,7 +43,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 49+ P Frame a library lends (LibQTip): never HookScript; hook the library call, look next frame. Post-hooks in U.SafeCall.
 - 57 P Secure child protects its window (2nd return false): walk it; skip by U.WalkFrames.Protected.
 - 59 P ScrollBox row method in a closure: hook before first show; missed rows: GetElementData; swap in pcall.
-- 61 P List with nil holes (eaten from front): no `#`, keep a count.
+- 61 P List with nil holes: no `#`, keep a count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title; never a sibling's.
 - 67 P Hold/on-off redraw: words; refresh shown tabs.
 
@@ -58,7 +58,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 30 P Settings sub-pages: by subcategories/parentCategory links, not name; rename only while ours or its English.
 - 31* P Cell of our word + player name, note, money, age: a reader per cell kind swaps only ours; one missing = whole English.
 - 34*+ P Map/quest API English is a game name: U.Place/UADD.UALL.Quest, only for the waypoint/map chain or tracked quest. Never keep "wait".
-- 50 P One data in forms: a reader, a flow per form. Game name in a sentence: n slot, in the sources' case too. Wrapping box: measure all.
+- 50+ P One data in forms: a reader, a flow each. Game name in a sentence: n slot, sources' case. Wrapping box: measure all.
 - 52 P Slot with a name of the addon's own set (spec, scale): not free; sources' word, else whole English.
 - 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or English.
 - 56 P Item name alone in a row: read by row data, Item route; collect what pages draw; gate lets new shapes in.
@@ -67,7 +67,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 3 N Each version read UALLF's Settings.lua, *Hooks.lua: leave its parts out, use its words. Grep UALLF, ClassicUA before naming; note versions.
 - 4 A Word decided against: BANNED in test_banned_words.py, right word in glossary, same commit.
 - 8 P Owner's word: same turn glossary (owner, date), GLOSSARY.md row if needed, ban the old.
-- 9*+ P Never write a game name (item, spell, NPC, zone, quest, event) or leave it Latin: ClassicUA's, then UALLF's, else say it without or whole English. game_names_src.py: add yours or read each capital. Other sense: NO_WORD, SENSE (55).
+- 9*+ P Never write a game name (item, spell, NPC, zone, quest) or leave it Latin: ClassicUA's, then UALLF's, else rephrase or whole English. game_names_src.py: add yours. Other sense: NO_WORD, SENSE (55).
 - 17+ A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban the old.
 - 20 A Game names only through UADD.UALL routes; stubs patch UADD.UALL; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | a line break or edge spaces. Both in every TOC's OptionalDeps.
@@ -87,6 +87,7 @@ New problem kind: lesson (newest file with room), check, line here; in the fix's
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why.
 - 65 A Land only by tools/land.py.
 - 68 A Installed UADD's facts (version, guardLast): live folder, not the pin.
+- 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (modules.py ALIAS).
 
 ## New addon and release
 - Before a new addon*: that list first.

@@ -265,7 +265,7 @@ CUTS = {
               '        if type(cur) == "function" and not under[cur] and not (Sp.made or {})[p[2]] then\n'
               '            local mine = Make(p[3])\n            under[mine] = cur\n            t[p[2]] = mine\n'
               '            Sp.made = Sp.made or {}; Sp.made[p[2]] = true\n', "sp9"),
-    "screen": ("Screen.lua", "        return ns.Specs.Label(v, toEnglish)\n", "        return v\n", "halves"),
+    "screen": ("Screen.lua", "        local o = ns.Specs.Label(v, toEnglish)\n", "        local o = v\n", "halves"),
 }
 
 

@@ -22,6 +22,13 @@ STAY = {
     "Code.8ce1ba4a": "a piece of glued rows", "Code.17f48157": "a piece of glued rows",
     "Code.0eedb384": "a piece of glued rows", "Code.ba8efa54": "a piece of glued rows",
     "Code.bd30d0a3": "a piece of glued rows", "Code.a3033ddb": "a piece of glued rows",
+    # 1.21.0 (2026-12-02): pieces read only inside their glued rows (rts_source.GLUED): the friends panel's help,
+    # a friend row's sync head, the Gear screen's stat names (shown only with a colon)
+    "Code.004f1c89": "a piece of glued rows", "Code.90343c28": "a piece of glued rows",
+    "Code.0e212ca2": "a piece of glued rows", "Code.72b44d9f": "a piece of glued rows",
+    "Code.ecaea3c8": "a piece of glued rows", "Code.f2d07eff": "a piece of glued rows",
+    "Code.7c86588a": "a piece of glued rows",
+    "Code.bf396903": "English plural suffix slot: no Ukrainian form fits it",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
 WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet"}
@@ -50,6 +57,10 @@ SORTS = {
     # its glued source lines (rts_source.GLUED)
     "Code.766b0b86": "n", "Code.774e93da": "n", "Code.ec7cd32e": "n", "Code.6df1560c": "f", "Code.0059d024": "f",
     "Code.4c397a02": "f", "Code.1fffdcc0": "v",
+    # 1.21.0: a friend row's sync tooltip head with the friend's name (rts_source.GLUED); the auto sync choice
+    "Code.1b1ee25a": "f", "Code.226521fd": "v",
+    # the Gear screen's glued heads (rts_source.GLUED): at a level, at a week at the cap; a chart mark's number
+    "Code.516ba2db": "v", "Code.d770a0ad": "vv", "Code.0d9f887f": "v", "Code.b77ea842": "v",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {

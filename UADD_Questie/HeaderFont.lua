@@ -12,7 +12,11 @@
 -- tab the first time it is shown, a little later (a coroutine), so we look again for a few
 -- seconds after each show (12.16 draws the name at once: HeaderBorn.lua). "/uadd questie off"
 -- puts Game13Font and the colour back at once.
--- Below: the same for the dropdown lists of the older window. The buttons: HeaderButtons.lua.
+-- The owner's game (2026-12-02) still drew «Загальн□ налаштування»: the tab name was found only by its font object,
+-- and ours was never read back. Now the tab name is found by its place too (canvas.content), what it draws is read
+-- back (our object, else our file by hand, U.CyrOnOwn), and no take means the tab's English (Fix).
+-- Below: the same for the dropdown lists of the older window. The buttons: HeaderButtons.lua. When we look (after
+-- a show, a search, the settings window): HeaderWait.lua (it loads next).
 
 local _, ns = ...
 local H = {}
@@ -22,18 +26,19 @@ local FONT_OBJECT = "UADD_QuestieHeaderFont"
 local MODES = { "Popup", "Blizz" }          -- QuestieOptionsEngine.lua:154
 local BULLET = "\226\128\162"               -- "•", the FontString just before the tab name (before 12.13)
 local TRIES, STEP = 50, 0.1                 -- look for a new header for up to 5 seconds
+H.TRIES, H.STEP = TRIES, STEP
 
 local active = false
 local hooked = {}       -- canvas -> true once we hooked its OnShow
 local changed = {}      -- FontString -> { font object, r, g, b, a } from before our change
 local ours
--- Our font on the Ukrainian buttons of a canvas: HeaderButtons.lua (it loads first).
-local function Buttons(canvas) return ns.HeaderButtons(canvas) end
+function H.Active() return active end
 
 local function Engine()
     local ok, mod = pcall(function() return QuestieLoader:ImportModule("QuestieOptionsEngine") end)
     return ok and type(mod) == "table" and mod or nil
 end
+H.Engine = Engine
 
 local function Shared()
     return rawget(_G, "Game13Font")
@@ -56,11 +61,15 @@ local function Ours()
     return ours
 end
 
-local function IsHeaderText(r, base)
+-- content: canvas.content (Questie 12.8+). Its one FontString is the tab name (QuestieOptionsEngine.lua:188; the
+-- controls are on the scroll child). Known by that place, never by its font object alone: when the client does not
+-- give back the template's object (GetFontObject), the tab name was never found and kept Game13Font: boxes.
+local function IsHeaderText(r, base, content)
     if not (r.GetObjectType and r:GetObjectType() == "FontString") then return false end
     local text = UADD.Plain(r:GetText())
     if type(text) ~= "string" or text == "" or text == BULLET then return false end
     if r:GetFontObject() == base then return true end
+    if content ~= nil and r:GetParent() == content then return true end
     -- If the client hides the inherited font object, the tab name is still the one after the bullet.
     local _, rel = r:GetPoint(1)
     return type(rel) == "table" and rel.GetText ~= nil and UADD.Plain(rel:GetText()) == BULLET
@@ -79,42 +88,75 @@ end
 
 local CYR = "[\208-\210]"   -- the first byte of a Cyrillic letter in UTF-8 (А-я, і, ї, є, ґ)
 
+local function ShowsCyr(fs)
+    local ok, t = pcall(function() return UADD.Plain(fs:GetText()) end)
+    return ok and type(t) == "string" and t:find(CYR) ~= nil
+end
+
 -- With us off: Game13Font and the old colour back on a header we changed, unless it still shows
 -- Cyrillic (the font follows the text). An error reading the text counts as English.
 local function GiveBack(fs)
     local old = changed[fs]
     if active or not old then return end
-    local ok, t = pcall(function() return UADD.Plain(fs:GetText()) end)
-    if ok and type(t) == "string" and t:find(CYR) then return end
+    if ShowsCyr(fs) then return end
     changed[fs] = nil
-    pcall(UADD.SetFontObject, fs, old[1])         -- lesson 47: only an object that may go back
-    pcall(fs.SetTextColor, fs, old[2], old[3], old[4], old[5])
+    pcall(UADD.FontBack, fs, old.was)             -- its object again (lesson 47); a file set by hand: that file
+    pcall(fs.SetTextColor, fs, unpack(old.color))
 end
 
 local hookedHeader = {}     -- header FontString -> true once its SetText is hooked
+local failed = setmetatable({}, { __mode = "k" })   -- headers no Cyrillic font took on: English, not tried again
+
+-- Our font on one header, read back from what it draws (lesson 2): our object first; when the client keeps another
+-- file over it (set by hand, lesson 44) our file by hand at the header's own size (U.CyrOnOwn). Neither took: the
+-- tab's English (Questie's own key) and its old font, never Ukrainian in Game13Font (boxes).
+local function Fix(canvas, r, font)
+    local old = changed[r]
+    pcall(r.SetFontObject, r, font)
+    pcall(r.SetTextColor, r, unpack(old.color))   -- SetFontObject may reset the colour
+    if UADD.IsCyrFont((r:GetFont())) then return true end
+    local ok, took = pcall(UADD.CyrOnOwn, r, old.was, true)
+    pcall(r.SetTextColor, r, unpack(old.color))
+    if ok and took and UADD.IsCyrFont((r:GetFont())) then return true end
+    failed[r] = true
+    local tab = rawget(canvas, "tab")
+    local data = type(tab) == "table" and rawget(tab, "data")
+    local english = type(data) == "table" and (rawget(data, "subtitle") or rawget(data, "title"))
+    if type(english) == "string" then pcall(r.SetText, r, english) end
+    changed[r] = nil
+    pcall(UADD.FontsForced, UADD.FontBack, r, old.was)
+    pcall(r.SetTextColor, r, unpack(old.color))
+    return false
+end
 
 -- Puts our font on the header FontStrings of one canvas. Returns true once its header exists.
+-- A header we changed is looked at again: shown Ukrainian not in a Cyrillic file (its font set again) gets ours back.
 local function Apply(canvas)
     local base, font = Shared(), Ours()
     if not (active and base and font) then return true end
     local found = false
+    local content = rawget(canvas, "content")
     for _, r in ipairs(HeaderRegions(canvas)) do
-        if changed[r] then
+        if failed[r] then
             found = true
-        elseif IsHeaderText(r, base) then
-            local red, green, blue, alpha = r:GetTextColor()
-            changed[r] = { UADD.SafeFontObject(r) or base, red, green, blue, alpha }
+        elseif changed[r] then
+            found = true
+            if ShowsCyr(r) and not UADD.IsCyrFont((r:GetFont())) then Fix(canvas, r, font) end
+        elseif IsHeaderText(r, base, content) then
+            local was = UADD.SaveFont(r)
+            was.object = was.object or base              -- the client gave no object back: Questie's template
+            changed[r] = { was = was, color = { r:GetTextColor() } }
             if not hookedHeader[r] then
                 hookedHeader[r] = true
                 hooksecurefunc(r, "SetText", function(self) pcall(GiveBack, self) end)
             end
-            r:SetFontObject(font)
-            r:SetTextColor(red, green, blue, alpha)   -- SetFontObject may reset the colour
+            Fix(canvas, r, font)
             found = true
         end
     end
     return found
 end
+H.Apply = Apply
 
 -- Questie 12.8 builds a tab over several frames: the header first, the buttons later. The build is
 -- done once Questie sets its layout function on the canvas: canvas.UpdateLayout since 12.16
@@ -125,51 +167,7 @@ local function Building(canvas)
     return rawget(canvas, "content") ~= nil and rawget(canvas, "UpdateLayout") == nil
         and rawget(canvas, "UpdateScrollLayout") == nil
 end
-
-local function Look(canvas, left)
-    if not active then return end
-    local ok, done = pcall(Apply, canvas)
-    if ok and done then
-        pcall(Buttons, canvas)
-        if ns.ControlFont then UADD.SafeCall(ns.ControlFont.Canvas, canvas) end   -- 12.8's labels
-    end
-    -- A long tab can take more than TRIES steps to build: while it is still building and shown we
-    -- keep looking without counting down (a failed build clears canvas.content, so this ends).
-    local building = ok and done and Building(canvas) and canvas:IsShown()
-    if building then
-        C_Timer.After(STEP, function() Look(canvas, left) end)
-    elseif ok and not done and left > 0 then
-        C_Timer.After(STEP, function() Look(canvas, left - 1) end)
-    end
-end
-
--- Questie 12.13's search (SetSearchText) builds each shown popup tab again while the old content stays
--- shown, then swaps the new content and controls in (QuestieOptionsEngine.lua:532-574): no OnShow, and
--- canvas.UpdateScrollLayout stays set. So we look at such a tab every step until its new content is in,
--- and a few steps more for the controls it gets later (a failed build: TRIES steps at most).
--- Questie 12.16's search builds nothing: it shows and hides the built controls and calls
--- canvas.UpdateLayout on each visible tab (QuestieOptionsEngine.lua:475-510). Nothing new to wait
--- for, so one look now (a search runs on every key typed: no loop per key).
-local function Rebuilt(canvas, old, left, after)
-    if not active or not canvas:IsShown() then return end
-    local swapped = rawget(canvas, "content") ~= old
-    pcall(Apply, canvas)
-    pcall(Buttons, canvas)
-    if ns.ControlFont then UADD.SafeCall(ns.ControlFont.Canvas, canvas) end
-    if swapped then after = after - 1 else left = left - 1 end
-    if left > 0 and after > 0 then C_Timer.After(STEP, function() Rebuilt(canvas, old, left, after) end) end
-end
-
-local function Searched()
-    if not active then return end
-    for key in pairs((Engine() or {}).tabs or {}) do
-        local canvas = rawget(_G, "QuestieOptionsTab_Popup_" .. tostring(key))
-        if type(canvas) == "table" and canvas.IsShown and canvas:IsShown() then
-            local once = rawget(canvas, "UpdateLayout") ~= nil      -- 12.16: nothing is built again
-            Rebuilt(canvas, rawget(canvas, "content"), once and 1 or TRIES, 5)
-        end
-    end
-end
+H.Building = Building                       -- HeaderWait.lua's Look keeps looking while this is true
 
 -- ── The rest of Questie's older options window: dropdowns, check boxes, headings ──────────────
 -- That window is built by AceConfigDialog (Modules/Options/QuestieOptions.lua:59-67). Its widgets
@@ -186,11 +184,11 @@ function H.ItemCount() return AF.Count("Questie", "^Dropdown%-Item") end
 
 -- Finds Questie's canvases (Blizzard's settings panel and Questie's own window) and hooks them.
 -- onlyNew: look at once only at a shown canvas we hook now (an old one's OnShow already looked).
-local HookPanel
+-- H.Look and H.HookPanel: HeaderWait.lua.
 function H.Scan(onlyNew)
     if not active then return end
     AF.Hook()
-    HookPanel()
+    H.HookPanel()
     local E = Engine()
     if not (E and type(E.tabs) == "table") then return end
     -- The search word of its own window («Пошук»): 12.13-12.15 a label (popup.searchLabel,
@@ -209,25 +207,12 @@ function H.Scan(onlyNew)
                 local new = not hooked[canvas]
                 if new then
                     hooked[canvas] = true
-                    canvas:HookScript("OnShow", function(self) Look(self, TRIES) end)
+                    canvas:HookScript("OnShow", function(self) H.Look(self, TRIES) end)
                 end
-                if (new or not onlyNew) and canvas:IsShown() then Look(canvas, TRIES) end
+                if (new or not onlyNew) and canvas:IsShown() then H.Look(canvas, TRIES) end
             end
         end
     end
-end
-
--- Questie may make a settings canvas after its OnReady, when we scanned. So we scan again each
--- time the game's settings window opens or a category in it is picked: a few name lookups, no
--- ticker. A canvas shown by that pick gets its look right there.
-local panelHooked = false
-HookPanel = function()
-    local panel = rawget(_G, "SettingsPanel")
-    if panelHooked or type(panel) ~= "table" or not panel.HookScript then return end
-    panelHooked = true
-    local function Rescan() if active then UADD.SafeCall(H.Scan, true) end end
-    panel:HookScript("OnShow", Rescan)
-    if type(panel.SelectCategory) == "function" then hooksecurefunc(panel, "SelectCategory", Rescan) end
 end
 
 local engineHooked = false
@@ -246,7 +231,7 @@ function H.Start()
         -- 12.13's window has a search label, 12.16's a search box hint (H.Scan reaches both).
         hooksecurefunc(E, "ShowFrame", function() if active then H.Scan() end end)
         if type(E.SetSearchText) == "function" then
-            hooksecurefunc(E, "SetSearchText", function() UADD.SafeCall(Searched) end)
+            hooksecurefunc(E, "SetSearchText", function() UADD.SafeCall(H.Searched) end)
         end
     end
     H.Scan()
@@ -265,11 +250,11 @@ function H.Stop()
     for _, fs in ipairs(list) do GiveBack(fs) end
 end
 
--- For the checks: how many header FontStrings have our font now.
+-- For the checks: how many header FontStrings draw our Cyrillic file now (our object, or our file by hand).
 function H.Count()
     local n = 0
     for fs in pairs(changed) do
-        if fs:GetFontObject() == ours then n = n + 1 end
+        if UADD.IsCyrFont((fs:GetFont())) then n = n + 1 end
     end
     return n
 end

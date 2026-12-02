@@ -99,3 +99,6 @@ E{ id = "rts.won_roll", en = "Won in a roll", uk = "Виграно в розіг
 E{ id = "rts.enchanter", en = "Enchanted by", uk = "Зачаровувач", note = "Road to Sixty: who put the enchant on («Зачаровувач: <гравець>»). UALL Forever's word for an enchanter; ClassicUA has none. 2026-12-02." }
 E{ id = "rts.auto_sync", en = "Automatic sync", uk = "Автоматична синхронізація", note = "Road to Sixty: its setting that shares data on its own. 2026-12-02." }
 E{ id = "rts.played", en = "Played", uk = "Награно", note = "Road to Sixty: time played on a character («Награно: 3 год 5 хв»). 2026-12-02." }
+E{ id = "rts.every_swap", en = "Every swap", uk = "Усі заміни", note = "Road to Sixty: the gear bar view that shows each item change. 2026-12-02." }
+E{ id = "rts.kept_gear", en = "Kept gear", uk = "Сталі речі", note = "Road to Sixty: the gear bar view of items worn for long. 2026-12-02." }
+E{ id = "rts.lv", en = "Lv", uk = "Рів.", note = "Road to Sixty: short level before a number («Рів. 20»). 2026-12-02." }

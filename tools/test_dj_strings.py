@@ -44,6 +44,16 @@ ALLOWED = re.compile("[\n\x20-\x7e" + "А-ЩЬЮЯа-щьюяІіЇїЄєҐґ" +
 RUSSIAN_ONLY = re.compile("[ЫыЭэЪъЁё]")
 CYRILLIC = re.compile("[А-Яа-яІіЇїЄєҐґ]")
 KEEP_AS_IS = {"OPT_DISCORD", "LF_STAT_MP5", "LF_STAT_HP5"}
+# Main enUS keys we never put in ui/strings, each with why:
+# - PvP.lua's GAME_NPC: only an NPC's name, asked of UADD.UALL as an NPC (Content.lua's K.Strings);
+# - ENGLISH: a game name no source has (lesson 9), so the line stays English.
+PVP_LUA = REPO / "UADD_DungeonJournal" / "PvP.lua"
+ENGLISH = {"MAP_GATE_KROLDOK_KEY": "the key's item name is in neither ClassicUA nor UALL Forever"}
+
+
+def game_npc_keys():
+    m = re.search(r"local GAME_NPC = \{([^}]*)\}", PVP_LUA.read_text(encoding="utf-8"))
+    return set(re.findall(r"([A-Z][A-Z0-9_]*)\s*=\s*true", m.group(1))) if m else set()
 
 
 def read_table(toks):
@@ -196,7 +206,15 @@ class AgainstFdj(unittest.TestCase):
         self.assertEqual(sorted(set(self.uk) - set(self.all)), [], "keys FDJ's enUS tables do not have")
 
     def test_every_fdj_key_translated(self):
-        self.assertEqual(sorted(set(self.en) - set(self.uk)), [], "enUS keys with no Ukrainian")
+        skip = game_npc_keys() | set(ENGLISH)
+        self.assertEqual(sorted(set(self.en) - set(self.uk) - skip), [], "enUS keys with no Ukrainian")
+
+    def test_skipped_keys_real(self):
+        """Each key let off above is a main enUS key, not one of ours too (a stale or wrong entry fails)."""
+        skip = game_npc_keys() | set(ENGLISH)
+        self.assertTrue(game_npc_keys(), "PvP.lua's GAME_NPC not found")
+        self.assertEqual(sorted(skip - set(self.en)), [], "not FDJ main keys")
+        self.assertEqual(sorted(skip & set(self.uk)), [], "in ui/strings too")
 
     def test_same_shape(self):
         bad = []

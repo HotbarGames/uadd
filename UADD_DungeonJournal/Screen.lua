@@ -159,6 +159,7 @@ Walk = function(f)
     if IsFontString(f.counts) then Try(HookCount, f.counts) end          -- home page cards
     if IsFontString(f.lootTitle) then Try(HookCount, f.lootTitle) end    -- "12 предметів"
     Try(ns.Buttons.Look, f)                                              -- YES, NO, OKAY (Buttons.lua)
+    Try(ns.Tier.Look, f)                                                 -- Tier sets' class names (Tier.lua)
     Try(Fonts.Button, f)                                                 -- a button's states (Fonts.lua)
     if f.GetRegions then Regions(f:GetRegions()) end
     if f.GetChildren then Children(f:GetChildren()) end

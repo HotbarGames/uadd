@@ -169,7 +169,8 @@ local function Glued(s)
             local tail = P.Exact(sub(s, j))
             if tail then
                 local before = sub(s, 1, j - 1)
-                local lead = Rest(before) or (c == 39 and FreeName(before)) or nil
+                -- (a possessive's name may have two words, "First Last": Forever's full names, the window title)
+                local lead = Rest(before) or (c == 39 and FreeName(before, true)) or nil
                 if lead then return U.Plural(lead .. tail, true) end
             end
         end

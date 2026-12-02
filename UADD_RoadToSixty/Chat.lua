@@ -1,7 +1,7 @@
 -- UADD - Road to Sixty: its prints, its tooltip lines and its three popups, each through a core helper.
 --   * Prints: the shared print handler (U.PrintHook, UADD/Print.lua; off in an instance, lesson 35). A print of one
 --     text that starts with Road to Sixty's coloured prefix: the prefix stays, the rest is ours when it is a whole
---     text of ours; else the line is left as it is. Its level-up chat line (its own prefix and the link it sends)
+--     text of ours (a /rts help line: its command kept, what it does ours); else the line is left as it is. Its level-up chat line (its own prefix and the link it sends)
 --     is never touched: only prints with the addon's print prefix are read, and a link payload is never written.
 --   * Tooltips: U.TipLines on GameTooltip. A line of the game is tried only when its whole text is a key of ours
 --     or has a shape Tips.lua reads (Words.Maybe, hashes: lesson 12), and only when Road to Sixty's files wrote it
@@ -12,7 +12,7 @@
 
 local _, ns = ...
 local U = UADD
-local sub = string.sub
+local sub, find = string.sub, string.find
 
 local C = {}
 ns.Chat = C
@@ -31,13 +31,28 @@ local W = ns.Words
 -- kept byte for byte: a link whose text has no Ukrainian keeps the whole line English (no half lines).
 local SPACED = "|cff33ff99Road to Sixty|r: "
 local PREFIXES = { PREFIX, SPACED }
+
+-- Its /rts help lines: "  /rts <command> - <what it does>", one format for all. The command stays as typed; the
+-- line is ours only when what it does is a whole text of ours, else it stays English whole (lessons 6, 7).
+local HELP = "  /rts "
+local function Help(rest)
+    if sub(rest, 1, #HELP) ~= HELP then return nil end
+    local dash = find(rest, " - ", #HELP + 1, true)
+    if not dash then return nil end
+    local name = sub(rest, #HELP + 1, dash - 1)
+    if name == "" or #name > 24 or find(name, "[^%w_]") then return nil end
+    local uk = W.Translate(sub(rest, dash + 3))
+    return uk and (HELP .. name .. " - " .. uk) or nil
+end
+
 local function Line(text)
     local s = U.Plain(text)                      -- first, before any string op (lesson 35)
     if not s or not ns.WordsWanted() then return nil end
     for i = 1, #PREFIXES do
         local p = PREFIXES[i]
         if #s > #p and sub(s, 1, #p) == p then
-            local uk = W.Translate(sub(s, #p + 1))
+            local rest = sub(s, #p + 1)
+            local uk = Help(rest) or W.Translate(rest)
             return uk and (p .. uk) or nil
         end
     end

@@ -4,6 +4,7 @@ that must run again; each run is a process of its own, as run.py's are.
 
 python3 -m unittest tools.test_jobcache
 """
+import io
 import json
 import os
 import re
@@ -230,6 +231,14 @@ class OffTest(unittest.TestCase):
             self.assertEqual(run.kept_results([]), (None, "CI is set"))
         self.assertIsNone(run.kept_results([])[0])
         self.assertEqual(run.run_all.__defaults__, (None,))            # test_harness.py calls run_all()
+
+    def test_run_refuses_a_module_key(self):
+        """run.py UADD_Pawn ran the whole harness three times in one day (lesson 69): it must refuse at once."""
+        import run
+        with mock.patch.object(run, "run_all", side_effect=AssertionError("ran the harness")), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(run.main(["UADD_Pawn"]), 2)
+        self.assertIn("flow_<x>.py", out.getvalue())
 
 
 class UnseenTest(unittest.TestCase):

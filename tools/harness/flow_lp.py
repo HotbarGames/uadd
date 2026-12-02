@@ -13,7 +13,8 @@ when shown, the settings canvas  12 its language Automatic (1): on  13 its durab
 read from the addon at run time): ours for 1-3 digits, a broken shape whole English  14 a panel made later copies
 our Ukrainian reload note into a new label: shown in a Cyrillic font, no boxes; held and off English  15 a typed
 minimap list name equal to a text of ours stays as typed  16 a sibling addon's window in its name shape (made by that
-addon's file, in UISpecialFrames) stays English (13-16 each in a game of its own). No half-translation run: its
+addon's file, in UISpecialFrames) stays English  17 its search box: the hint ours, the typed text as typed (13-17 each
+in a game of its own). No half-translation run: its
 templates hold only free names and numbers (NO_SLOTS in halves_cover.py).
 Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -75,6 +76,7 @@ MUTANTS = {
     "copy": ("Screen.lua", "local ok, err = pcall(Copies, f)", "local ok, err = true, nil", 14),
     "token": ("Screen.lua", 'or (rawget(row, "entryName") == nil and rawget(row, "entryToken") == nil) then',
               'or rawget(row, "entryName") == nil then', 15),
+    "hints": ("Screen.lua", "    hints = true,", "    hints = false,", 17),
 }
 
 
@@ -178,7 +180,7 @@ def steps(check):
         except Exception as e:  # noqa: BLE001
             check(f"{n} the step ran", False, str(e)[:300])
         del c
-    for n in (13, 14, 15, 16):
+    for n in (13, 14, 15, 16, 17):
         c, M, _ = game()
         try:
             for name, ok, detail in results(M, n):

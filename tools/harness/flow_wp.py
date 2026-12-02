@@ -9,11 +9,12 @@ module's own data (ns.WP, read by M.want and M.fill in flow_wp.lua). Steps: flow
     14 a quest's pin: the tracked quest's title from UADD.UALL.Quest (made-up quests).
     7 off/on and the hold key (lessons 15, 23). 8 fonts (lessons 2, 18). 16 the hold key and its fonts
     (lesson 32: held, English in our font, record kept; off, also while held, its own font; flow_wp_hold.py).
+    17 the map pin's tooltip (GameTooltip, only when its pin owns it; hold key and off; flow_wp_tip.py).
     9 settings built late, the 1 s walk stops. 10 keyboard free (lesson 16). 11 10 KB speed (lesson 22).
     No half-translated line (halves_mods.wp).
   * Game B: roots missing. Game E: errors in its SetText (lesson 26). Game C: ruRU client. Game F: 15 five errors
     in its own hooks, then on again: they work (lesson 19, flow_wp_errors.py).
-  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 16 must fail, so they have teeth.
+  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 17 must fail, so they have teeth.
 """
 import collections
 import gc
@@ -23,6 +24,7 @@ import sys
 import flow_wp_errors as E
 import flow_wp_hold as H
 import flow_wp_steps as S
+import flow_wp_tip as T
 import halves_mods
 import session
 from flow_wp_texts import MODULE, module_there, picks, rows, shipped, templates
@@ -71,6 +73,7 @@ def game_a(check, p, src, temps):
     S.offon(check, M, p)
     S.fonts(check, M, p)
     H.hold(check, M, p)
+    T.tip(check, M, p)
     S.settings(check, M, p)
     S.speed(check, M)
     M.uadd(lua_str("waypointui"))
@@ -108,7 +111,10 @@ def mutants(check, p):
                            ("guardshow", "15", lambda M: E.guard(quiet, M, p)),
                            ("guardfont", "15", lambda M: E.guard(quiet, M, p)),
                            ("holdback", "16", lambda M: H.hold(quiet, M, p)),
-                           ("holdrecord", "16", lambda M: H.hold(quiet, M, p))):
+                           ("holdrecord", "16", lambda M: H.hold(quiet, M, p)),
+                           ("pintip", "17", lambda M: T.tip(quiet, M, p)),
+                           ("pinhold", "17", lambda M: T.tip(quiet, M, p)),
+                           ("pinoff", "17", lambda M: T.tip(quiet, M, p))):
         out = []
         c, M = _game(p, cut=cut)
         ok = run(M)

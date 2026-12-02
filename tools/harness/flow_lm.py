@@ -9,7 +9,8 @@ held and off (also off while held over ours)  11 the zone menu rows (English in 
 English  12 combat  13 5 errors turn the module off, a pin line of ours English; on again, the pin tooltip and hover
 label ours; then its real texts (read at run time from the pin, never written down) and, each in a game of its own: 14 a
 hidden page, 15 its language another one (module off, says so), 16 its language automatic, 17 a copy of our Ukrainian
-(boxes), 18 off at login, on later; and its half-translation check (halves_lm.py). Boxes: boxes.py watches every step.
+(boxes), 18 off at login, on later, 19 the two menu buttons on the map's title bar (flow_lm3.lua: its words ours in a
+Cyrillic font, sized by its fit; held, off, on; game names and a look-alike of other code left); and its half-translation check (halves_lm.py). Boxes: boxes.py watches every step.
 The pins' short real labels (a few words) are read from the pin into LeaMapsFeed before the game starts; the stand-in
 and the flow use them by role, so the module's real rows are tried. mutants(check) cuts one fix out of the module in
 memory and wants its step to fail; they run with --prove.
@@ -39,7 +40,7 @@ FEED = {
     "boat": "Boat to", "dungeon": "Dungeon", "raid": "Raid", "view": "Click to view this map.",
     "level": "Click to show this level.", "rare": "Rare", "boss": "Boss", "spirit": "Spirit Healer",
     "disc1": "Click to show discovery areas.", "disc2": "Enter each area to fully explore a zone.",
-    "explored": "explored", "discTitle": "Discovery areas",
+    "explored": "explored", "discTitle": "Discovery areas", "zones": "Zones", "dungeons": "Dungeons",
 }
 
 CUT_LUA = r"""
@@ -69,7 +70,14 @@ MUTANTS = {
     "safe-tip": ("Pins.lua", 'hooksecurefunc(tip, "Show", Guard(Swap))', 'hooksecurefunc(tip, "Show", U.Safe(KEY, Swap))', 13),
     "safe-label": ("Pins.lua", 'hooksecurefunc(fs, "SetText", Guard(OnLabelSet))',
                    'hooksecurefunc(fs, "SetText", U.Safe(KEY, OnLabelSet))', 13),
+    "menu-born": ("Menu.lua", "U.OnNewFontString(OnNewText)\n", "", 19),
+    "menu-font": ("Menu.lua", "    if not U.CyrFix(fs, kept) then return false end\n", "", 19),
+    "menu-from": ("Menu.lua", "return U.CalledFrom(FROM) == true", "return true", 19),
+    "menu-fit": ("Menu.lua", "    if fit ~= \"fit\" then return end\n", "    do return end\n", 19),
+    "menu-name": ("Menu.lua", "        st[fs] = nil\n        pcall(U.FontsForced, U.CyrUnfix, fs, kept)\n", "", 19),
+    "menu-off": ("Module.lua", "{ ns.Pins, ns.Menu }", "{ ns.Pins }", 19),
 }
+OWN = {14: "pages", 15: "lang", 16: "auto", 17: "copy", 18: "later", 19: "menu"}   # steps with a game of their own
 
 
 def module_there():
@@ -107,6 +115,7 @@ def game(saved=None, cut=None):
         c.lua.globals().LeaMapsFeed = c.lua.table_from({k: lua_str(v) for k, v in f.items()})
     c.lua.execute(read_text(os.path.join(HERE, "flow_lm.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_lm2.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_lm3.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.lm, box
@@ -122,7 +131,7 @@ def shown():
 
 
 def results(M, n):
-    f = {14: M.R.pages, 15: M.R.lang, 16: M.R.auto, 17: M.R.copy, 18: M.R.later}.get(n) or M.R[n]
+    f = M.R[OWN[n]] if n in OWN else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -166,7 +175,7 @@ def steps(check):
     c, M, _ = game()             # step 13 left the module off: the real texts get a game of their own
     real_keys(check, M)
     del c
-    for n, saved in ((14, None), (15, OTHER), (16, AUTO), (17, None), (18, OFF)):
+    for n, saved in ((14, None), (15, OTHER), (16, AUTO), (17, None), (18, OFF), (19, None)):
         c, M, _ = game(saved)
         try:
             for name, ok, detail in results(M, n):
@@ -180,11 +189,12 @@ def steps(check):
 
 
 def reach(step, cut=None):
-    """Steps 1..step on a fresh game; returns (all passed, cut applied, failing names)."""
+    """Steps 1..step on a fresh game (a step with a game of its own: only it); returns (all passed, cut applied,
+    failing names)."""
     c, M, box = game(None, cut)
     bad = []
     try:
-        for n in range(1, step + 1):
+        for n in ([step] if step in OWN else range(1, step + 1)):
             bad += [f"{n} {name}" for name, ok, _ in results(M, n) if ok is False]
     except Exception as e:  # noqa: BLE001
         bad.append(str(e)[:120])

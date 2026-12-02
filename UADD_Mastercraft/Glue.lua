@@ -126,9 +126,20 @@ function ns.Glue(H)
         return h .. "   " .. c .. t .. "|r"
     end
 
+    -- the mini guide's numbered step (2.3.3 MiniGuide.lua: "1. " or "2. " before a text of ours): the number kept,
+    -- the text ours whole; a bare game name after it is no step of ours (players are named as NPCs, lesson 13)
+    local NAMES = { "Zone", "Npc", "Item", "Spell" }
+    local function Step(s)
+        local head, rest = s:match("^(%d%d?%. )(%S.*)$")
+        if not head or #rest > 300 or rest:find("^%d") or One(rest, NAMES) then return nil end   -- one level
+        local t = Translate(rest)
+        return t and head .. t or nil
+    end
+
     local function Code(s)
         if SPEC[s] then return One(s, { "Spell" }) end
         return Lead(s) or Ago(s) or About(s) or Level(s) or Suffix(s) or Counts(s) or Row(s) or Slash(s) or Gap(s)
+            or Step(s)
     end
 
     -- "<X> to <Y>, <X> to <Y>": the transmutes' names, each as the spell "Transmute: <X> to <Y>"
@@ -209,5 +220,34 @@ function ns.Glue(H)
         return rest == "" and #out > 1 and table.concat(out, " — ") or nil
     end
 
-    return Code, Late, function(s) return NetTip(s) or Owner(s) end
+    -- a recipe line built in code (2.3.3: Tooltip.lua's unknown recipes and its recipe item's row, the Codex):
+    -- "<recipe> |cff8a93a6(<profession>[ <skill>])|r", maybe "  |cff5c6373<where>|r" after it. The recipe a game
+    -- name (UALL Forever's item or spell, lesson 9), the profession the glossary's word (lesson 17), the skill
+    -- kept, the where a text of ours; all or none (lesson 6), an answer with Latin left is none (lesson 68).
+    -- No skill: the name needs a space and no ", " (the crafters' row holds players' names, lesson 13).
+    local GREY, WHERE, SPELLS = " |cff8a93a6(", "  |cff5c6373", { "Item", "Spell" }
+    local function Recipe(s)
+        if #s > 300 then return nil end
+        local a = s:find(GREY, 1, true)
+        local b = a and a > 1 and s:find(")|r", a + #GREY, true)
+        if not b then return nil end
+        local name, inner, rest = s:sub(1, a - 1), s:sub(a + #GREY, b - 1), s:sub(b + 3)
+        local prof, skill = inner:match("^(%a[%a ]*%a) (%d+)$")
+        local uk = Prof(prof or inner)
+        if not uk then return nil end
+        if not skill and (not name:find(" ", 1, true) or name:find(", ", 1, true)) then return nil end
+        local tail = ""
+        if rest ~= "" then
+            if #rest <= #WHERE + 2 or rest:sub(1, #WHERE) ~= WHERE or rest:sub(-2) ~= "|r"
+                or rest:find(GREY, 1, true) then return nil end                    -- one level, no recipe inside
+            local t = Translate(rest:sub(#WHERE + 1, -3))
+            if not t or HasLatin(t) then return nil end
+            tail = WHERE .. t .. "|r"
+        end
+        local rn = Name(name, SPELLS, true)
+        if not rn or HasLatin(rn) then return nil end
+        return rn .. GREY .. uk .. (skill and " " .. skill or "") .. ")|r" .. tail
+    end
+
+    return Code, Late, function(s) return NetTip(s) or Recipe(s) or Owner(s) end
 end

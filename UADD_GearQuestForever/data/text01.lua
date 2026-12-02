@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.4. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.5. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -203,6 +203,8 @@ T["L.219343a0"] = "Не вдалося змінити спеціалізацію
 T["L.8d832e8a"] = "Змінити спеціалізацію"
 T["L.8aca3ff6"] = "Налаштування"
 T["L.ac47271f"] = "ваша спеціалізація"
+T["L.1c2b90df"] = "Показано покращення для вашого поточного рівня, класу та фракції — %s."
+S["L.1c2b90df"] = "p"
 T["L.2ab9bfb9"] = "Нижче середнього"
 T["L.c084f6b4"] = "Легендарно"
 T["L.0d4409b8"] = "Чудово"
@@ -275,5 +277,3 @@ T["L.78e5d63b"] = "На цьому рівні немає полювань на �
 T["L.2c46f6f3"] = "Класи"
 T["L.4f72f65b"] = "Оберіть клас ліворуч, потім укажіть фракцію, спеціалізацію та рівень. Симулюйте, щоб переглянути покращення цього персонажа в журналі."
 T["L.e2d796ec"] = "Ви вже бачите свого персонажа без симуляції."
-T["L.b370734c"] = "Мову збережено. Перезавантажити інтерфейс, щоб застосувати?"
-T["L.d230a5a9"] = "Мова"

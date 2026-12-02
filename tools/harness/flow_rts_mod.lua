@@ -165,6 +165,11 @@ R[7] = function()
     Put("'s gizmo log", " — журнал гаджета") W.Forget()
     local g = W.Translate("Quix's gizmo log")
     Res(out, "a name glued before our \"'s\" text: the name kept, the rest ours", g == "Quix — журнал гаджета", tostring(g))
+    -- A full name of two words before it (Forever's "First Last", the window title, 2026-12-02); never a phrase.
+    g = W.Translate("Quix Zarn's gizmo log")
+    Res(out, "a two-word name before our \"'s\" text: kept, the rest ours", g == "Quix Zarn — журнал гаджета", tostring(g))
+    g = W.Translate("Quix wobbly gizmo's gizmo log")
+    Res(out, "three words before our \"'s\" text: whole English", g == nil, tostring(g))
     -- Lesson 13: a character named exactly like a one-word text of ours keeps its name. Shaped as the addon's
     -- name labels: a map marker's label (a frame with .entry and .label), a compare row's coloured name under the
     -- stats chart (one line, its top left on the pane's bottom left; the row is a plain table, the text sits on the

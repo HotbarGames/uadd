@@ -106,6 +106,26 @@ ev:SetScript("OnEvent", function()
     mini:SetScript("OnEnter", function() S.Tip() end)
 end)
 
+-- S.Together(labels)  the map's replay button; a click opens the game's menu (MenuUtil.CreateContextMenu) with one
+--                     radio per label, as the addon does. The labels come from the flow (the pin's, read at run time).
+function S.Together(labels)
+    local b = S.together
+    if not b then
+        b = CreateFrame("Button", nil, UIParent, "UIPanelButtonTemplate")
+        b:SetSize(120, 22)
+        S.together = b
+    end
+    b:SetText(labels[1])
+    b:SetScript("OnClick", function(self)
+        if MenuUtil and MenuUtil.CreateContextMenu then
+            MenuUtil.CreateContextMenu(self, function(_, root)
+                for i = 1, #labels do root:CreateRadio(labels[i], function() return i == 1 end, function() end) end
+            end)
+        end
+    end)
+    return b
+end
+
 function S.OpenOptions()
     S.panel:Show()
     return S.panel

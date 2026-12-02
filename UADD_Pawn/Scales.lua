@@ -26,61 +26,11 @@ local NO_WORD = { Subtlety = true, ["Beast Mastery"] = true,   -- a source's wor
                   Elemental = true, Discipline = true }
 local SENSE = { Frost = "spec.frost" }            -- the route gives the spell «Іній»: the spec's word (glossary)
 local words, nwords = {}, 0                       -- English -> ours, or false (a real miss); never "not now"
-local patterns = {}                               -- template -> { Lua pattern, kinds }
 local cpaths                                      -- the paths whose first slot is a scale name (sort "c")
 
--- ── Templates ─────────────────────────────────────────────────────────────────────────────────
-
-local MAGIC = "[%^%$%(%)%%%.%[%]%*%+%-%?]"
-local CAPTURE = { s = "(.-)", d = "(%-?%d+)", i = "(%-?%d+)", f = "(%-?[%d%.]+)", x = "(%x+)" }
-
--- A pattern that reads a text `t` made (anchored), and the sort of each capture ("s", "d", ...).
-local function Pattern(t)
-    local p = patterns[t]
-    if p then return p[1], p[2] end
-    local out, kinds, i = { "^" }, {}, 1
-    while i <= #t do
-        local a, b, conv = t:find("^%%[-+#0]*%d*%.?%d*([sdifx%%])", i)
-        if a then
-            if conv == "%" then out[#out + 1] = "%%" else
-                out[#out + 1] = CAPTURE[conv]
-                kinds[#kinds + 1] = conv
-            end
-            i = b + 1
-        else
-            local c = t:sub(i, i)
-            out[#out + 1] = c:find(MAGIC) and "%" .. c or c
-            i = i + 1
-        end
-    end
-    out[#out + 1] = "$"
-    p = { table.concat(out), kinds }
-    patterns[t] = p
-    return p[1], p[2]
-end
-W.Pattern = Pattern
-
-local function Fill(t, vals, n)
-    local ok, s = pcall(format, t, unpack(vals, 1, n))
-    return ok and s or nil
-end
-
--- The values of `text` made from template `t` (only when the template gives the same text back), and how many.
-local function Read(t, text)
-    local lit = t:match("^%%s(  [^%%]+)")                             -- the words right after the name: cheap test
-    if lit and not text:find(lit, 1, true) then return nil end
-    local pat, kinds = Pattern(t)
-    local got = { text:match(pat) }
-    if #got ~= #kinds or #kinds == 0 then return nil end
-    for k, conv in ipairs(kinds) do
-        if conv ~= "s" then
-            got[k] = tonumber(got[k], conv == "x" and 16 or 10)
-            if got[k] == nil then return nil end
-        end
-    end
-    if Fill(t, got, #kinds) ~= text then return nil end
-    return got, #kinds
-end
+-- The templates (Pattern, Fill, Read): ScaleText.lua (it loads first). The scale selector: ScaleSelector.lua.
+local Fill, Read = ns.ScaleText.Fill, ns.ScaleText.Read
+W.Pattern = ns.ScaleText.Pattern
 
 -- ── Names ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -99,6 +49,7 @@ local function Word(en)
     local R = UADD.UALL
     if not (R and type(R.Text) == "function") then return nil end
     local ok, uk, later = pcall(R.Text, en)
+    if ok and later then W.Waited() end                               -- the selector asks again a little later
     if not ok or later then return nil end                            -- "not now": ask again next line
     local good = type(uk) == "string" and uk:find(CYR) and not uk:find("%a") and not uk:find("[|\n]") and uk or false
     if nwords >= 200 then wipe(words); nwords = 0 end
@@ -114,6 +65,7 @@ local function Name(en)
     local wa, wb = a and Word(a), b and Word(b)
     return wa and wb and wa .. ": " .. wb or nil
 end
+W.Name = Name
 
 -- The name Pawn shows for a scale (PawnAddValuesToTooltip), and whether Pawn made it.
 local function Shown(key, sc, class)

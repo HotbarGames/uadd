@@ -93,6 +93,7 @@ function L.Light()
     UADD.SafeCall(L.PvPMenu)
     UADD.SafeCall(ns.Head.Texts)
     UADD.SafeCall(ns.Map.Labels)            -- the dungeon map's two boxes (Map.lua)
+    UADD.SafeCall(ns.Tier.Redraw)           -- the Tier sets page, set when it draws (Tier.lua)
     ns.Screen.Schedule()
 end
 

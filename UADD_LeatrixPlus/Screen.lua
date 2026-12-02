@@ -14,10 +14,10 @@
 --     lesson 49); its show walks only that frame, on the next frame, never in combat (lesson 36).
 --   * Left out: its info card (LeaPlusGlobalInfoCard: game names and values) and its secure flare buttons. The Media
 --     page's sound names stay English through the data (tools/lp_rules.py). Its Settings canvas holds only names
---     and a web address: not walked. Its search box is a text box: never touched.
+--     and a web address: not walked. Its search box: only its hint label (lesson 44), never the typed text.
 --   * The player's own texts stay as typed (lesson 13): the rows of its minimap button list show other addons'
 --     titles (a row with `entryName`) or names the player typed (`entryToken`), never ours, told by where they are;
---     a text box is never walked.
+--     a text box's typed text is never touched (only a hint label in it whose text differs from the typed one).
 --   * A label it copies from a text of ours (lesson 45) gets the English back before the walk makes it ours (Copies).
 -- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
@@ -212,7 +212,7 @@ local W = U.Walk({
     end,
     prefix = PREFIX,
     font = true,
-    hints = false,                                 -- its search box: never touched (its search lowers English only)
+    hints = true,                                  -- a text box: its hint label only, never the typed text (lesson 44)
     depth = 30,
 })
 S.W = W

@@ -36,7 +36,9 @@ MUTANTS = {
     "font": ("Screen.lua", "font = true,", "font = false,", 5),
     "remove": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 4),
     "fault": ("Words.lua", "local ok, uk = pcall(Look, s)", "local ok, uk = true, Look(s)", 13),
-    "glue": ("Words.lua", "(c == 39 and FreeName(before))", "nil", 7),
+    "glue": ("Words.lua", "(c == 39 and FreeName(before, true))", "nil", 7),
+    # 2026-12-02: a two-word full name before "'s" (the window title, the owner's shot)
+    "possessive2": ("Words.lua", "(c == 39 and FreeName(before, true))", "(c == 39 and FreeName(before))", 7),
     # 2026-11-27: a character's name of two words inside a text (a joined row)
     "twoname": ("Words.lua", "out = Named(s, a, e2, true)", "out = nil", 7),
     # fixes of 2026-11-22 (A-F)
@@ -85,6 +87,14 @@ MUTANTS = {
                  "    if WhenAt(s, #s) then return true end\n    local c = find(s, \", \", 1, true)\n"
                  "    return c ~= nil and WhenAt(s, c - 1) ~= nil\nend", 15),
     "questlatin": ("JournalParts.lua", 'if titled and find(ua, "%a") then return nil end', "", 15),
+    # 2026-12-02, 1.21.0: the /rts help lines (command kept, what it does ours); the replay menu's rows (the game's
+    # menu: the post-hook, and our font read back before our word: without it, our word in the row's own font)
+    "help": ("Chat.lua", "local uk = Help(rest) or W.Translate(rest)", "local uk = W.Translate(rest)", 16),
+    "menuhook": ("Menu.lua", 'hooksecurefunc(Menu, "PopulateDescription", ns.Guard(OnMenu))', "", 17),
+    "menufont": ("Menu.lua", "    local ok, took = pcall(U.CyrOnLocked, fs)\n"
+                 "    if not (ok and took and CyrFont(fs)) then return end", "", 17),
+    "menuhold": ("Module.lua", "        U.SafeCall(Chat.Sync)\n        U.SafeCall(Mn.Sync)\n",
+                 "        U.SafeCall(Chat.Sync)\n", 17),
 }
 
 
@@ -150,22 +160,53 @@ def joined_real(check, c):
           f"{len(labels)} labels; English: {miss}")
 
 
+MODES = ("Code.7c8c7982", "Code.a122cfd8", "Code.4c49d02a")     # the map's replay menu: alone, real, played time
+
+
+def put_extra(c):
+    """Steps 16 and 17, from the pin at run time: R.HELPS, every /rts command's name and help ({name, help}, the
+    addon's ns.Command literals); R.MODES, the replay menu's three labels in its order. Unreadable: R.EXwhy."""
+    import re
+    R = c.H.rtsmod
+    try:
+        import hashtext as HT
+        import lua_literals as LL
+        import rts_source as RS
+        d = RS.addon_dir()
+        helps = []
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".lua"):
+                for m in re.finditer(r'ns\.Command\("(\w+)",\s*"((?:[^"\\\n]|\\.)*)"', read_text(os.path.join(d, f))):
+                    helps.append([lua_str(m.group(1)), lua_str(m.group(2))])
+        by = {"Code." + HT.djb2(en): en for en, *_ in LL.literals(os.path.join(d, "Map.lua"))}
+        modes = [by.get(k) for k in MODES]
+    except Exception as e:  # noqa: BLE001
+        R.EXwhy = f"addon not readable ({type(e).__name__})"
+        return
+    if len(helps) < 5 or None in modes:
+        R.EXwhy = f"{len(helps)} help lines, replay labels found: {[m is not None for m in modes]}"
+        return
+    R.HELPS = c.lua.table_from([c.lua.table_from(h) for h in helps])
+    R.MODES = c.lua.table_from([lua_str(m) for m in modes])
+
+
 def load(c):
-    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua"):
+    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
+    put_extra(c)
 
 
-# Steps 14 and 15 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 15, 13]
+# Steps 14 to 17 run before step 13: step 13 ends with the module off for errors.
+ORDER = list(range(1, 13)) + [14, 15, 16, 17, 13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        module_check(14, check, c, M)
-        module_check(15, check, c, M)
+        for k in (14, 15, 16, 17):
+            module_check(k, check, c, M)
     try:
         res = results(c, n)
     except Exception as e:  # noqa: BLE001

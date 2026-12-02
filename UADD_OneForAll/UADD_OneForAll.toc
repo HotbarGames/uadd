@@ -34,6 +34,7 @@ Words.lua
 Joined.lua
 Routed.lua
 Glued.lua
+Chars.lua
 Tames.lua
 Pets.lua
 Rares.lua

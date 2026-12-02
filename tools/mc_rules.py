@@ -158,6 +158,11 @@ OVERRIDE = {
     # of ours with an item inside) or a bare NPC; the learn-first line (DERIVED below) holds a bare NPC.
     # Both T: Words.lua puts a text through our texts, then a bare game name through UALL Forever's routes.
     "14:a3f8b21d": "T", "18:645a7b0e": "T",
+    # Mastercraft 2.3.3 drift, read from the code that fills each slot: the mini guide's learn step holds the
+    # same learn-source as above (T); a vendor and its zone (Tabs/ProfExtra.lua); a lure (an item) and skills
+    # (Fishing.lua LureWhy); a lure, its bonus and the lure you chose; a count (Num); an item and a count.
+    "20:1c82e162": "T", "15:d2c5d02f": "NN", "34:8e970106": "NVV", "80:8c7ddf62": "NVN",
+    "46:2c99415e": "V", "27:235b1857": "NV",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the

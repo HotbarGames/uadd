@@ -21,7 +21,10 @@ data/text07.lua
 data/text08.lua
 data/names.lua
 Swap.lua
+SwapHooks.lua
 Game.lua
 Fonts.lua
+ScaleText.lua
 Scales.lua
+ScaleSelector.lua
 Module.lua

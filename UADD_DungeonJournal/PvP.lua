@@ -17,6 +17,10 @@ ns.PvP = P
 local GAME = { WSG = true, AB = true, AV = true, DI = true, PVP_ZONE_1416 = true, PVP_ZONE_1459 = true,
     PVP_ZONE_1453 = true, PVP_ARENA = true, PVP_HALL_A = true, PVP_HALL_H = true, MAP_RING_OF_LAW = true }
 P.GAME = GAME
+-- FDJ.L keys whose text is only an NPC's name (3.0.0: Scholomance's floor links). Asked as NPCs (Names.lua's
+-- N.Sources through P.Npcs); one no source has (a short name) keeps its English.
+local GAME_NPC = { MAP_RAS_FROSTWHISPER = true, MAP_JANDICE = true }
+P.GAME_NPC = GAME_NPC
 
 local function FDJ() return rawget(_G, "ForeverDungeonJournal_NS") end
 
@@ -58,12 +62,21 @@ function P.Names()
 end
 
 -- The quartermasters and honor vendors (Names.lua's N.Sources asks them as NPCs).
-function P.Npcs() return ns.PvPData and ns.PvPData.Npcs() or {} end
+function P.Npcs()
+    local out = ns.PvPData and ns.PvPData.Npcs() or {}
+    for key in pairs(GAME_NPC) do out[#out + 1] = EnglishOf(key) end
+    return out
+end
 -- The reward items its rows show by name (Names.lua's N.Sources asks them as items).
 function P.Items() return ns.PvPData and ns.PvPData.Items() or {} end
 
 -- For K.Strings: nil when the key is not a game name; else our name, or false (FDJ.L shows its English).
 function P.Game(key)
+    if GAME_NPC[key] then
+        local uk = ns.Names.Boss(EnglishOf(key))
+        if type(uk) ~= "string" or uk == "" or uk:find("[%a|{}]") or not uk:find("[\208-\210]") then return false end
+        return uk
+    end
     if not GAME[key] then return nil end
     return Uk(EnglishOf(key)) or false
 end

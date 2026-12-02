@@ -9,7 +9,8 @@ CAMP, CAMP_UK, NO_CAMP = "Wobbly Hearth Kit", "Хиткий набір вогн�
 MUTANTS = {
     "camp spell": ("Words.lua", '{ "Zone", "Npc", "Item", "Spell" }, { "Item", "Spell" }',
                    '{ "Zone", "Npc", "Item" }, { "Item", "Spell" }', "a camping object's name"),
-    "player line": ("Glue.lua", "function(s) return NetTip(s) or Owner(s) end", "Owner", "tooltip: its player line"),
+    "player line": ("Glue.lua", "function(s) return NetTip(s) or Recipe(s) or Owner(s) end",
+                    "function(s) return Recipe(s) or Owner(s) end", "tooltip: its player line"),
     "player line gate": ("Tooltip.lua", "if d == 0 and s:sub(1, #NET) == NET then return true end", "",
                          "tooltip: its player line"),
 }

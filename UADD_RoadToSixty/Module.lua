@@ -4,7 +4,8 @@
 -- the hash of each English literal. Where they show:
 --   * its windows (the map window, panel, stats view and compare window, minimap button, What's New frame) and
 --     its canvas in the game's Settings window: Screen.lua (the core walker, U.Walk);
---   * its prints, its tooltip lines and its three popups: Chat.lua (U.PrintHook, U.TipLines, U.Popups).
+--   * its prints, its tooltip lines and its three popups: Chat.lua (U.PrintHook, U.TipLines, U.Popups);
+--   * its map's replay menu (the game's own menu): Menu.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its saved data, the game's globals, its
 -- friends channel and the link its level-up line sends are never written. On a client that is not English the
 -- module does nothing. No English of Road to Sixty is stored here.
@@ -44,11 +45,12 @@ function ns.Guard(fn)
     end
 end
 
-local Screen, Chat, W = ns.Screen, ns.Chat, ns.Words
+local Screen, Chat, Mn, W = ns.Screen, ns.Chat, ns.Menu, ns.Words
 
 local function Sync()
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
+    U.SafeCall(Mn.Sync)
 end
 ns.Sync = Sync
 
@@ -60,6 +62,7 @@ local function Begin()
     if not ns.On() then return end
     if type(InCombatLockdown) == "function" and InCombatLockdown() then waited = true end
     U.SafeCall(Chat.Install)
+    U.SafeCall(Mn.Install)
     U.SafeCall(Screen.Install)
     Sync()
 end
@@ -67,6 +70,7 @@ end
 -- Off (db.enabled is false by now): everything of ours out.
 local function End()
     U.SafeCall(Chat.Remove)
+    U.SafeCall(Mn.Remove)
     U.SafeCall(Screen.Remove)
     W.Forget()
 end
@@ -116,6 +120,7 @@ if U.OnOriginal then
     U.OnOriginal(function()
         if not ns.On() then return end
         U.SafeCall(Chat.Sync)
+        U.SafeCall(Mn.Sync)
     end, TITLE)
 end
 

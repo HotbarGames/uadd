@@ -1,4 +1,4 @@
--- Made by tools/make_wt_text.py build from What's Training? 11.4.9. Do not edit: change the review files
+-- Made by tools/make_wt_text.py build from What's Training? 11.4.11. Do not edit: change the review files
 -- (local/whatstraining/NN.txt) and build again. Only hashes of the English (UADD/Hash.lua) and our
 -- Ukrainian. sort: what each slot holds, v value, n game name, t our text.
 local _, ns = ...
@@ -176,6 +176,7 @@ T[#T + 1] = { id = "8:1898a055", len = { 6, 0 }, hash = { "c08d2fdd", "00001505"
 T[#T + 1] = { id = "8:3e6e7a5c", len = { 6, 0 }, hash = { "d146dc24", "00001505" }, kinds = { "s" }, uk = { "Навичка: ", 1 }, sort = { "v" } }
 T[#T + 1] = { id = "8:b5fd078e", len = { 6, 0 }, hash = { "d19f2525", "00001505" }, kinds = { "d" }, uk = { "Закляття ", 1 }, sort = { "v" } }
 T[#T + 1] = { id = "8:c6030eb0", len = { 6, 0 }, hash = { "ac424b78", "00001505" }, kinds = { "s" }, uk = { "Вартість: ", 1 }, sort = { "v" } }
+T[#T + 1] = { id = "9:05af51ab", len = { 6, 1 }, hash = { "6b3049d9", "0002b5ce" }, kinds = { "d" }, uk = { "(Ранг ", 1, ")" }, sort = { "v" } }
 T[#T + 1] = { id = "9:a1869a4a", len = { 0, 5, 0 }, hash = { "00001505", "0ac03369", "00001505" }, kinds = { "s", "d" }, uk = { 1, " — ", 2 }, sort = { "t", "v" } }
 T[#T + 1] = { id = "9:a1869a59", len = { 0, 5, 0 }, hash = { "00001505", "0ac03369", "00001505" }, kinds = { "s", "s" }, uk = { 1, " — ", 2 }, sort = { "t", "v" } }
 T[#T + 1] = { id = "9:c25f7966", len = { 0, 7 }, hash = { "00001505", "b44f0f1d" }, kinds = { "d" }, uk = { 1, " {рецепт|рецепти|рецептів}" }, sort = { "v" } }

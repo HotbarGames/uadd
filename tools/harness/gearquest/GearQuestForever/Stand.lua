@@ -244,35 +244,7 @@ function S.NoHunts(slot, preview)
     GQ:Chat("|cff66ccffGearQuest|r: " .. string.format(L[F.none or "%s"], SLOTS[slot] or slot) .. hint)
 end
 
--- ── Its right-click menu, copy box and notices (as its Log and Orders, 1.3.4) ────────────────────
-function GQ.Log:ShowHuntRowMenu(entry)
-    local menu = GQ.Log.huntRowMenu or CreateFrame("Frame", "GearQuestHuntRowMenu", UIParent)
-    GQ.Log.huntRowMenu = menu
-    UIDropDownMenu_Initialize(menu, function()
-        for i, key in ipairs(F.menu or {}) do
-            local info = UIDropDownMenu_CreateInfo()
-            info.text, info.notCheckable = L[key], true
-            if i == 2 then info.func = function() GQ.Log:CopyHuntName(entry) end end
-            UIDropDownMenu_AddButton(info)
-        end
-    end, "MENU")
-    C_Timer.After(0, function() ToggleDropDownMenu(1, nil, GQ.Log.huntRowMenu, "cursor", 0, 0) end)
-end
-function GQ.Log:CopyHuntName(entry)
-    local box = self.copyNameBox
-    if not box then
-        box = CreateFrame("Frame", "GearQuestCopyName", UIParent)
-        box:SetPoint("CENTER")
-        box.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        box.title:SetPoint("TOP")
-        box.title:SetText(L[F.copy or "?"])
-        box.edit = CreateFrame("EditBox", nil, box)
-        box.edit:SetAutoFocus(false)
-        self.copyNameBox = box
-    end
-    box.edit:SetText(entry.name)
-    box:Show()
-end
+-- Its right-click menu, copy box, simulator page and profession branch: Stand2.lua (loaded after this file).
 function Orders:ShowNotice(text)
     local n = self.notice
     if not n then

@@ -14,7 +14,16 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-No open case.
+- OPEN 2026-12-02, Questie (owner's shots 14:3x local): the options window's page titles show a box for «і»
+  (U+0456) in the header font, e.g. the General, Icons and Automation pages; a title with no «і» is fine.
+  To see it: `/questie`, open each options page, read its big title.
+- OPEN 2026-12-02, Shortest Path Forever 1.51.5 (owner's shots 17:33 local; first filed as OpenMap): World Map,
+  the "Nearby services" side panel, the vendor rows show a box for the "·" between the NPC name and the items
+  (its UI/Nearby.lua Detail(), on GameFontHighlightSmall). Cause (checked 2026-12-02): a line with a Cyrillic
+  NPC name is drawn by the game family's Cyrillic member, FRIZQT___CYR.TTF, which has no "·" (lesson 51). No
+  UADD, ClassicUA or UALL Forever code changes that font object. UADD has no module for this addon; the fix is
+  one (U.Glue swaps the "·", as in DJ, OpenMap, OneForAll), which waits on the owner's word. To see it: open the
+  World Map in a city (Orgrimmar, Valley of Spirits), open the Nearby services panel, look at the vendor rows.
 
 Closed 2026-12-02 by the owner's in-game check (OpenMap flight-master tooltips, no boxes): OpenMap's
 flight-master tooltip, last line starting with two boxes (owner's screenshot of 2026-12-01). Fixed (lesson 39

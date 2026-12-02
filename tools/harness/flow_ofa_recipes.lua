@@ -55,8 +55,10 @@ R.recipes = function()
         .. lvl .. " " .. priest .. "|r" .. DASH .. "|cffd0c8b0" .. ZONE_UK .. "|r  |cffff9933(" .. Tr("in a dungeon") .. ")|r")
     Want("guild member: offline, no class", GREY .. "Zorp|r" .. GREY .. ", lvl 60|r" .. DASH .. "|cff7f7f7foffline|r",
         GREY .. "Zorp|r" .. GREY .. ", " .. F("lvl %s", "60") .. "|r" .. DASH .. "|cff7f7f7f" .. Tr("offline") .. "|r")
+    Want("guild member: a name with a surname (the owner's shot)", (member:gsub("Zorp", "Zorp Plonk")),
+        "|cff40c040Zorp Plonk|r" .. GREY .. ", " .. lvl .. " " .. priest .. "|r" .. DASH .. "|cffd0c8b0" .. ZONE_UK .. "|r")
     for _, en in ipairs({ (member:gsub("Priest", "Wobbler")), (member:gsub(ZONE, "Wobbly Gizmo")),
-        (member:gsub("lvl 23", "rank 23")), member .. "  |cffff9933(in a wobble)|r", (member:gsub("Zorp", "Zorp Plonk")),
+        (member:gsub("lvl 23", "rank 23")), member .. "  |cffff9933(in a wobble)|r", (member:gsub("Zorp", "Zorp plonk")),
         (member:gsub("Zorp", "wobbly gizmo")) }) do
         English("guild member: a part unknown, whole English: " .. Plain(en), en)
     end

@@ -175,5 +175,17 @@ MUTANTS = {
     "dressed": ("Glued.lua", ' or (find(s, "^|c") and Part(s)) or nil', " or nil", 22),
     "whozone": ("Glued.lua", "else uk = J.Zone(core) end", "else uk = core end", 22),
     "default": ("Screen.lua", 'if s == "Default" or type(db)', "if type(db)", 22),
+    "membername": ("Glued.lua", "if words > 3 or", "if words > 1 or", 22),
+    # OneForAll 6.7.1's Characters page and recipe list (Chars.lua, step 23): one reader per line kind, the realm by place
+    "chardotted": ("Chars.lua", " or Dotted(s)", "", 23),
+    "charrace": ("Chars.lua", "or Rested(p) or Race(p) or", "or Rested(p) or", 23),
+    "charrested": ("Chars.lua", "Atom(p) or Rested(p)", "Atom(p)", 23),
+    "charrv": ("Chars.lua", " or RestedValue(s)", "", 23),
+    "charbank": ("Chars.lua", " or Bank(s)", "", 23),
+    "charplus": ("Chars.lua", " or Plus(s)", "", 23),
+    "charcat": ("Chars.lua", " or Category(s)", "", 23),
+    # lesson 13: the realm kept by its place, never by its words (a realm named like a text of ours stays as typed)
+    "realm": ("Chars.lua", 'uk = find(p, "^Server %d+$") and Atom(p) or Realm(p)', "uk = Bit(p) or Realm(p)", 23),
+    "realmplace": ("Chars.lua", "    if Race(p) or J.Class(p) then return nil end", "", 23),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

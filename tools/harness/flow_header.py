@@ -60,3 +60,9 @@ def late_header(f, c, step):
         got = [txt(x) for x in c.F.lateCanvas(lua_str("uaddlate" + how), lua_str(how))]
         ok = len(got) == 2 and got[0] == HEADER_FONT and got[1].upper().endswith("FRIZQT___CYR.TTF")
         f.check(f"{step}: header of a canvas made after OnReady ({how}) in {HEADER_FONT}", ok, str(got))
+    # The boxes the owner saw (2026-12-02): the tab name not drawn in our file. "noobject": the client gives no
+    # template object back (the header was never found); "handset": a hand-set file kept over our object (lesson 44).
+    for how in ("noobject", "handset"):
+        got = [txt(x) for x in c.F.lateCanvas(lua_str("uaddlate" + how), lua_str(how))]
+        ok = len(got) == 2 and got[1].upper().endswith("FRIZQT___CYR.TTF")
+        f.check(f"{step}: header ({how}) draws {OPTIONS_TITLE} in the Cyrillic file", ok, str(got))

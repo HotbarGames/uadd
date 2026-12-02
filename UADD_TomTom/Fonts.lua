@@ -6,7 +6,8 @@
 --   * Where: TomTom's frames (arrow, coordinate block, the paste window made late), its settings pages, the game's
 --     settings category list, its pop-ups and menus, and the tooltip lines that hold Ukrainian (TomTomTooltip,
 --     GameTooltip from TomTom's code or over ours, SettingsTooltip): UADD's font object on, its own when it clears.
---   * Read back: F.Count counts only the FontStrings whose font file really is ours now (lesson 2).
+--   * The tooltip lines, F.Has and F.Count are in FontTips.lua. Read back: F.Count counts only the FontStrings
+--     whose font file really is ours now (lesson 2).
 --   * "/uadd tomtom off" puts back exactly what TomTom had. While the hold key is held (U.FontsKept) the English
 --     stays in our font and every record stays, for a later off (docs/LESSONS5.md, "the hold key keeps our font").
 
@@ -16,15 +17,12 @@ local F = {}
 ns.Fonts = F
 
 local APP = "TomTom"
-local tipFonts = {}                            -- tooltip line FontString -> its own font (U.SaveFont)
 local CYR = "[\208-\210]"                      -- the first byte of a Cyrillic letter in UTF-8
 local ROOTS = { "TomTomCrazyArrow", "TomTomBlock", "TomTomPaste" }
 local LATE = { TomTomPaste = true }             -- made when first opened
 local hooked, own, hookedRoot, roots, seen = {}, {}, {}, {}, {}
-local tipBusy, tipHooked, menuHooked, popupHooked, frameHooked, panelHooked = false, false, false, false, false, false
+local tipHooked, menuHooked, popupHooked, frameHooked, panelHooked = false, false, false, false, false
 local lateLeft = 1
-
-local function Cyr(s) s = U.Plain(s) return s ~= nil and s:find(CYR) ~= nil end
 
 -- Was this called from TomTom's code? (Our hooks run right after it.)
 local function FromTomTom()
@@ -32,6 +30,18 @@ local function FromTomTom()
     return ok and type(st) == "string" and st:find(ns.FROM) ~= nil
 end
 F.FromTomTom = FromTomTom
+
+-- A text we have Ukrainian for, seen English only for a moment (the arrow's distance drawn before our hook, or
+-- again on the hold key's release before TomTom's next draw): not a missed text. Asked only while missed texts
+-- are collected; the last answer is kept (the arrow redraws often).
+local knownEn, knownYes
+local function Known(t)
+    if t == knownEn then return knownYes end
+    local ok, uk = pcall(ns.Words.Translate, t)
+    knownEn, knownYes = t, ok and type(uk) == "string" and uk ~= t
+    return knownYes
+end
+F.Known = Known
 
 local Decide
 Decide = function(fs)
@@ -41,7 +51,9 @@ Decide = function(fs)
         UADD.AceFont.Set(fs, APP, Decide)
     elseif ns.On() then
         UADD.AceFont.Back(fs)                  -- held: our font and its record stay (U.FontsKept)
-        if own[fs] and t and ns.WordsWanted() and t:find("%a%a%a") then U.Missed("tomtom", t, fs) end
+        if own[fs] and t and ns.WordsWanted() and t:find("%a%a%a") and U.MissedOn() and not Known(t) then
+            U.Missed("tomtom", t, fs)
+        end
     else
         -- Off: a row that still showed ours at the off kept our font (the font follows the text); TomTom drawing
         -- it English now, also while held, is the rest of that off: its own font back (by its record's object).
@@ -140,76 +152,7 @@ local function Ours(f)
 end
 F.Ours = Ours
 
--- ── Tooltips, pop-ups, menus, the settings category list ──────────────────────────────────────
-
-local SIDES = { "Left", "Right" }
-
--- The lines of a tooltip that show Ukrainian in a font without our letters (nil: none). Cheap, so it
--- comes first: most of the game's tooltips have none (English, or UALL Forever's in its own font).
-local function Needs(tip)
-    local name, list = tip.GetName and tip:GetName(), nil
-    if not name then return nil end
-    for i = 1, tip:NumLines() do
-        for _, side in ipairs(SIDES) do
-            local fs = _G[name .. "Text" .. side .. i]
-            if fs and fs:IsShown() and Cyr(fs:GetText()) and not U.IsCyrFont((fs:GetFont())) and not tipFonts[fs] then
-                list = list or {}
-                list[#list + 1] = fs
-            end
-        end
-    end
-    return list
-end
-
--- A game tooltip line gets UADD's font object, never a file by hand (lessons 18, 44); U.FontBack gives its own
--- back (TipBack). One that keeps a file set by hand before us over our object (lesson 44; the core takes our
--- object off again then) gets ours by hand: U.CyrOnOwn proves it (our object on, its file stayed) first.
-local function FixTip(tip, list)
-    for _, fs in ipairs(list) do
-        local was = U.SaveFont(fs)                        -- saved before ours goes on (lesson 32)
-        tipFonts[fs] = was
-        if not (U.CyrOnLocked(fs) or U.CyrOnOwn(fs, was)) then   -- ours did not take: its own font
-            pcall(U.FontsForced, U.FontBack, fs, was)   -- no font took: its own font, also while held
-            tipFonts[fs] = nil
-        end
-    end
-    tipBusy = true
-    pcall(tip.Show, tip)                                  -- laid out again in the new font
-    tipBusy = false
-end
-
--- Each GameTooltip:Show comes here: the cheap tests first, debugstack last, only with a line to fix (lesson 12).
-local function OnTip(tip, always)
-    if tipBusy or not ns.On() or type(tip) ~= "table" or not tip.NumLines then return end
-    if not always and tip.GetItem and tip:GetItem() then return end   -- an item's tooltip: never ours
-    local list = Needs(tip)
-    if not list then return end
-    if not always and not Ours(tip.GetOwner and tip:GetOwner()) and not FromTomTom() then return end
-    FixTip(tip, list)
-end
-F.OnTip = OnTip
-
--- A cleared or hidden tooltip's lines are the game's again (U.FontsKept is false there, also while held). A line
--- that keeps ours (still Cyrillic, or held on a shown tooltip) keeps its record until ours is off the line.
-local function TipBack()
-    if next(tipFonts) == nil then return end
-    local list = {}
-    for fs in pairs(tipFonts) do list[#list + 1] = fs end
-    for _, fs in ipairs(list) do
-        local was = tipFonts[fs]
-        pcall(U.FontBack, fs, was)
-        local ok, p = pcall(fs.GetFont, fs)
-        if not (ok and U.IsCyrFont(p) and not U.IsCyrFont(was.path)) then tipFonts[fs] = nil end
-    end
-end
-
-local function HookTip(tip, always)
-    if type(tip) ~= "table" or hooked[tip] then return end
-    hooked[tip] = true
-    hooksecurefunc(tip, "Show", function(t) U.SafeCall(OnTip, t, always) end)
-    tip:HookScript("OnTooltipCleared", function(t) U.SafeCall(TipBack, t) end)
-    tip:HookScript("OnHide", function(t) U.SafeCall(TipBack, t) end)
-end
+-- ── Pop-ups, menus, the settings category list (tooltips: FontTips.lua) ───────────────────────
 
 local function OnMenu(owner)
     if not ns.On() or not (Ours(owner) or FromTomTom()) then return end
@@ -238,10 +181,10 @@ function F.Install()
     if not tipHooked then
         tipHooked = true
         local tt = rawget(_G, "TomTomTooltip")
-        if tt then HookTip(tt, true) end
-        if GameTooltip then HookTip(GameTooltip, false) end
+        if tt then F.HookTip(tt, true) end
+        if GameTooltip then F.HookTip(GameTooltip, false) end
         local st = rawget(_G, "SettingsTooltip")
-        if st then HookTip(st, false) end
+        if st then F.HookTip(st, false) end
     end
     if not menuHooked and MenuUtil and type(MenuUtil.CreateContextMenu) == "function" then
         menuHooked = true
@@ -286,14 +229,5 @@ end
 
 function F.Restore()                           -- every font back as TomTom had it
     UADD.AceFont.Stop(APP)
-    TipBack()
-end
-
--- For the checks: does fs still have a record of its own font (ours on it, its own kept for later)?
-function F.Has(fs) return tipFonts[fs] ~= nil or UADD.AceFont.Original(fs) ~= nil end
-
-function F.Count()                             -- FontStrings in our font now, read back from the game
-    local n = UADD.AceFont.Count(APP)
-    for fs in pairs(tipFonts) do if U.IsCyrFont((fs:GetFont())) then n = n + 1 end end
-    return n
+    F.TipBack()                                -- FontTips.lua
 end

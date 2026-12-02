@@ -1,7 +1,7 @@
--- Steps 13-16 of flow_lp.py. 13: the durability line Leatrix Plus prints after a death. Its two words are real keys of
+-- Steps 13-17 of flow_lp.py. 13: the durability line Leatrix Plus prints after a death. Its two words are real keys of
 -- ours (flow_lp.py reads their English from the installed addon at run time and gives it to M.dur(a, b); none is
 -- written here). 14: a panel made later copies our Ukrainian reload note into a new label (boxes). 15: a minimap list
--- row with a typed name. Loaded after flow_lp.lua; the stand-in is a Leatrix Plus file for the module.
+-- row with a typed name. 17: its search box's hint (lesson 44). Loaded after flow_lp.lua; the stand-in is a Leatrix Plus file for the module.
 local H = HARNESS
 local M, R = H.lp, H.lp.R
 
@@ -86,6 +86,34 @@ R[16] = function()
     Res(out, "a sibling addon's window in its name shape stays English", f.h:GetText() == S.T.title and not CyrFont(f.h),
         tostring(f.h:GetText()) .. " / " .. tostring(f.h:GetFont()))
     Res(out, "the sibling is not taken as its window", H.ns.UADD_LeatrixPlus.Screen.Its(f, name) == false, "")
+    return out
+end
+
+-- 17 lesson 44: its search box's hint label is ours in a Cyrillic font; the typed text (even one equal to a text of
+-- ours) stays as typed; held and off: the hint's English (off: in its own font); on: ours again
+R[17] = function()
+    local out = {}
+    M.inject()
+    local S, UK = Leatrix_PlusStandIn, M.UK
+    local eb = S.SearchBox()
+    eb:SetText(S.T.button)
+    H.ns.UADD_LeatrixPlus.Screen.Later()
+    M.wait(0.5)
+    local ph = eb.ph
+    local function Say() return tostring(ph:GetText()) .. " / " .. tostring(ph:GetFont()) .. " | typed " .. tostring(eb:GetText()) end
+    Res(out, "the search box's hint is ours, in a Cyrillic font", ph:GetText() == UK.title and CyrFont(ph), Say())
+    Res(out, "the typed text stays as typed", eb:GetText() == S.T.button, Say())
+    Res(out, "shown: no boxes", Boxes())
+    M.key(true)
+    local held = ph:GetText() == S.T.title
+    M.key(false)
+    Res(out, "held: the hint's English; released: ours", held and ph:GetText() == UK.title and CyrFont(ph), Say())
+    Uadd("off")
+    Res(out, "off: the hint's English in its own font, the typed text as typed",
+        ph:GetText() == S.T.title and not CyrFont(ph) and eb:GetText() == S.T.button, Say())
+    Uadd("on")
+    M.wait(0.5)
+    Res(out, "on: ours again, the typed text as typed", ph:GetText() == UK.title and CyrFont(ph) and eb:GetText() == S.T.button, Say())
     return out
 end
 

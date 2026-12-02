@@ -108,6 +108,7 @@ local PawnUITotalScaleLines = 0
 local function NewLine(text)
     PawnUITotalScaleLines = PawnUITotalScaleLines + 1
     local b = CreateFrame("Button", "PawnUIScaleLine" .. PawnUITotalScaleLines, content)
+    b:SetSize(150, 16)                                       -- PawnUI.xml's ItemTemplate
     b:SetFontString(b:CreateFontString())
     b:SetNormalFontObject(GameFontHighlight)
     b:SetHighlightFontObject(GameFontHighlight)
@@ -123,11 +124,20 @@ function PawnUIFrame_ScaleSelector_Refresh()
         _G["PawnUIScaleLine" .. i] = nil
     end
     PawnUITotalScaleLines = 0
-    local seen = {}
+    -- S.order's scales first, then any other scale a flow put in (sorted): each as PawnUI.lua's AddScaleLine,
+    -- " " .. (LocalizedName or its key), and the line's ScaleName set after its text.
+    local seen, keys, done = {}, {}, {}
     for _, key in ipairs(S.order) do
+        if PawnCommon.Scales[key] then keys[#keys + 1] = key; done[key] = true end
+    end
+    local rest = {}
+    for key in pairs(PawnCommon.Scales) do if not done[key] then rest[#rest + 1] = key end end
+    table.sort(rest)
+    for _, key in ipairs(rest) do keys[#keys + 1] = key end
+    for _, key in ipairs(keys) do
         local s = PawnCommon.Scales[key]
         if s.Header and not seen[s.Header] then seen[s.Header] = true; NewLine(s.Header):Disable() end
-        NewLine(s.LocalizedName).ScaleName = key
+        NewLine(" " .. (s.LocalizedName or key)).ScaleName = key
     end
 end
 

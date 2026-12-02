@@ -20,4 +20,5 @@ Tips.lua
 Journal.lua
 Screen.lua
 Chat.lua
+Menu.lua
 Module.lua

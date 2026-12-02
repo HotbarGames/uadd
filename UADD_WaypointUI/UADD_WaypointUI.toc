@@ -15,4 +15,5 @@ data/text02.lua
 Words.lua
 Fonts.lua
 Screen.lua
+Tooltip.lua
 Module.lua

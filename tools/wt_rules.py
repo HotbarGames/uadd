@@ -57,6 +57,7 @@ CODE = [
     ("%s • %d", "Forever/Views.lua: a section title of ours, then its count"),
     ("• %s", "Forever/Views.lua: the levels view's count (\" • \" and a count of ours; outer spaces kept)"),
     ("%s • %s", "SECTION_COUNT in RecipeList.lua, SkillsRecipeList.lua, Forever/Ignored.lua: title, count"),
+    ("(Rank %d)", "Cache.lua: a spell's rank under its name, the game's subtext in brackets (WhatsTrainingUI.lua subLabel)"),
 ] + [(row + tail, "Utils.lua: a price row with its marks") for row in ROWS for tail in TAILS]
 
 

@@ -179,9 +179,9 @@ class Pin(unittest.TestCase):
         self.assertFalse(self.keys & (set(R.STAY) | R.GAME))
 
     def test_known_rows(self):
-        # the typo'd tip about towers (matched exactly as the addon has it), the lock reason and its last word,
-        # the hover word, the reload piece, the map pin words
-        for h in ("fb66a668", "82e06e01", "0e32c72b", "d41bae88", "d5292878", "e64b614e", "fff0be98", "0d3ad9d2"):
+        # the tip about towers (matched exactly as the addon has it; 1.60.39 fixed its typo), the lock reason and
+        # its last word, the hover word, the reload piece, the map pin words
+        for h in ("9c313ecd", "82e06e01", "0e32c72b", "d41bae88", "d5292878", "e64b614e", "fff0be98", "0d3ad9d1"):
             self.assertIn("Code." + h, self.keys)
         self.assertLessEqual(len({r[2] for r in self.rows}), len(R.BATCHES))
         for r in self.rows:

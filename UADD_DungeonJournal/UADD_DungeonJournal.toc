@@ -24,6 +24,7 @@ Built.lua
 Content.lua
 Fonts.lua
 Screen.lua
+Tier.lua
 Map.lua
 Head.lua
 Whole.lua

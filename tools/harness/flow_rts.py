@@ -34,6 +34,8 @@ def game(module=False):
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD",) + ((MODULE,) if module else ())]
     c = Client(addons, None, "enUS")
     c.lua.execute(read_text(os.path.join(HERE, "flow_rts.lua")))
+    for name in ("menu_compositor.lua", "flow_rts_menu.lua"):    # the game's menu (its replay menu, step 17)
+        c.lua.execute(read_text(os.path.join(HERE, name)))
     c.start()
     c.H.pump(20)
     return c, c.H.rts

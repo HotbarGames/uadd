@@ -15,4 +15,5 @@ data/text03.lua
 Title.lua
 Module.lua
 Fonts.lua
+FontTips.lua
 Settings.lua

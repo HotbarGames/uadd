@@ -5,7 +5,7 @@
 --     SetFormattedText fires "OnFormattedTextChanged". HookEvent adds a handler once.
 --   * the roots: WUIWaypointFrame (its Footer: InfoText, DistanceText, ArrivalTimeText), WUIPinpointFrame,
 --     WUINavigatorFrame, WUISharedPrompt, WUISharedInputPrompt, WUISettingFrame (built on its first show; a
---     tab adds Text frames later).
+--     tab adds Text frames later), and its map pin WUIMapPinFrame (ShowTooltip fills GameTooltip).
 --   * its font objects: WUIFooterFont, WUIPinpointFont and the ui-font ones (WaypointUIFont_<n>, not global),
 --     with SetFontFile / SetFontFlags that call SetFont, and FontHandler.UpdateFonts.
 -- It holds no English of Waypoint UI's: the flow gives the texts (WaypointUIStandInFeed), read from the installed
@@ -160,6 +160,28 @@ if settings then
         NewText(self.Content, S.fonts.ui[3], feed.setUnits or "250 m", "setUnits")
     end)
 end
+-- Its map pin (MapPinFrame, named WUIMapPinFrame): the mouse over it fills GameTooltip, as its ShowTooltip does:
+-- name and coordinates on one line, then two hint lines (feed.pinShare, feed.pinHint), then Show.
+local function TipLine(i, left, right)
+    _G["GameTooltipTextLeft" .. i]:SetText(left)
+    _G["GameTooltipTextRight" .. i]:SetText(right)
+end
+local function ShowTooltip(self)
+    local tip = GameTooltip
+    tip:SetOwner(self, "ANCHOR_RIGHT")
+    for i = 1, 8 do TipLine(i, nil, nil) end
+    local lines = { { feed.pinName or "Quix", "41.2, 63.0" }, { feed.pinShare or "Zorp blatter quix" },
+        { feed.pinHint or "Blatter zorp quix" } }
+    for i, l in ipairs(lines) do TipLine(i, l[1], l[2]) end
+    tip.__lines = #lines
+    tip:Show()
+end
+S.ShowTooltip = ShowTooltip
+local mapPin = CreateFrame("Frame", "WUIMapPinFrame", UIParent)
+mapPin.ShowTooltip = ShowTooltip
+function mapPin:HideTooltip() if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end
+S.mapPin = mapPin
+
 function S.Tab(en, key)
     local page = CreateFrame("Frame", nil, settings.Content)
     return NewText(CreateFrame("Frame", nil, page), S.fonts.ui[1], en, key)

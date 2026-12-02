@@ -16,5 +16,6 @@ Words.lua
 Screen.lua
 PinText.lua
 Pins.lua
+Menu.lua
 Chat.lua
 Module.lua

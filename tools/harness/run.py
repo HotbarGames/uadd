@@ -174,6 +174,11 @@ def kept_results(argv):
 
 
 def main(argv=()):
+    unknown = [a for a in argv if a != "--fresh"]
+    if unknown:                             # it runs every flow; a module key used to be ignored silently
+        print("run.py takes only --fresh and runs the full harness; unknown: " + " ".join(unknown))
+        print("for one module run its own flow: python3 tools/harness/flow_<x>.py (tools/modules.py lists them)")
+        return 2
     if loader.lua_runtime() is None:
         print("cannot run: lupa is not installed (pip install lupa)")
         return 2

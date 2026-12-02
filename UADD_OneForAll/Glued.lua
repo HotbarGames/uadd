@@ -103,7 +103,13 @@ end
 local function Member(s)
     if #s > 240 then return nil end
     local c, name, rest = s:match("^(|c%x%x%x%x%x%x%x%x)([^|]+)|r(.*)$")
-    if not c or find(name, "[%s%(%)%[%]:;,%d%+]") or not P.OneName(name) then return nil end
+    if not c or #name > 40 or find(name, "[%(%)%[%]:;,%d%+]") or find(name, "  ", 1, true) then return nil end
+    local words = 0                                   -- a name with a surname ("Name Surname"): each word a name
+    for w in string.gmatch(name, "%S+") do
+        words = words + 1
+        if words > 3 or not P.OneName(w) or (find(name, " ", 1, true) and not find(w, "^%u")) then return nil end
+    end
+    if words == 0 or find(name, "^%s") or find(name, "%s$") then return nil end
     local who = ""
     if sub(rest, 1, #GREY + 2) == GREY .. ", " then
         local e = find(rest, "|r", #GREY + 3, true)
