@@ -56,8 +56,8 @@ Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_Di
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps` and `UADD_LeatrixSounds` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
-The first time, UADD collects the names from UALL Forever or ClassicUA in the background. When the chat says the names
-are ready, Questie shows them right away. You do not need `/reload`. UADD waits for a fight to end first.
+The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
+as they are ready, with no `/reload`. UADD waits for a fight to end first.
 While Questie puts the names in, its map pins vanish for a moment and come back.
 
 One thing stays English until your next login: the list of continents in Questie's "My Journey" window.
