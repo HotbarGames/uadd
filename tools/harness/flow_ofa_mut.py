@@ -187,5 +187,10 @@ MUTANTS = {
     # lesson 13: the realm kept by its place, never by its words (a realm named like a text of ours stays as typed)
     "realm": ("Chars.lua", 'uk = find(p, "^Server %d+$") and Atom(p) or Realm(p)', "uk = Bit(p) or Realm(p)", 23),
     "realmplace": ("Chars.lua", "    if Race(p) or J.Class(p) then return nil end", "", 23),
+    # its Characters gear rows (the owner's check of 2026-12-01, lesson 56): the item name by the row's link
+    "chargear": ("Screen.lua", "        if item == nil then item = ns.Words.CharGear(fs, s) end", "", 23),
+    "gearsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "link")', 'rawget(r, "link") or "|Hitem:1|h[" .. s .. "]|h"', 23),
+    "gearmatch": ("Readers.lua", 'if type(name) ~= "string" or name ~= s then return nil end', "name = s", 23),
+    "gearlink": ("Readers.lua", "    return e and sub(link, b + 3, e - 1) or nil\n", "    return nil\n", 23),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

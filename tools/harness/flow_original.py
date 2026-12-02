@@ -5,7 +5,7 @@ in English: quest names, Questie's own strings and the title of a map pin toolti
 gives the Ukrainian back at once. A quick tap or a key held while typing switches nothing. The
 tracker is UALL Forever's: it is drawn in Questie's English with the key held or not.
 
-flow.py calls dungeon, font_safe, hold, pin, combat_key, other_key and perf; hold also runs
+flow.py calls dungeon, font_safe, hold, pin, pin_names, options_hold, combat_key, other_key and perf; hold also runs
 timing. UALLF's reverse mode: flow_reverse.py.
 
 The letter after a quest's level must be one the font can draw: A Vengeful Fate (1102) gets
@@ -147,6 +147,43 @@ class Original:
         down, up = txt(c.F.pinTooltip(True)), txt(c.F.pinTooltip(False))
         self.f.check(f"{step}: map pin tooltip rebuilt in English, then Ukrainian",
                      down == "General" and up not in ("General", "None"), f"{down!r} {up!r}")
+
+    def pin_names(self, c, step):
+        """Our NPC and item names in a pin tooltip (QuestieDB's names, Ukrainian from Names.lua) are English
+        while the key is held, with Questie's marks around them kept, and ours again once it is let go
+        (the owner, 2026-12-02: "shift pressed: questie still ua"). Rows go through the real TooltipLayout.
+        The mutant (Original.lua's Render wrapper cut) must fail it."""
+        f = self.f
+        for cut in (False, True):
+            got = c.F.pinNamesCut(True) if cut else c.F.pinNames(True)
+            if not got or got[0] is None:
+                f.check(f"{step}: pin names, a published NPC and item name to test with", False, str(got))
+                return
+            down, npc_uk, npc_en, item_uk, item_en = (txt(x) for x in got)
+            up = txt(c.F.pinNames(False)[0])
+            want = up.replace(npc_uk, npc_en).replace(item_uk, item_en)
+            ok = npc_uk in up and item_uk in up and down == want and up.count(npc_uk) == 3
+            if cut:
+                f.check(f"{step}: pin names check fails with the Render wrapper cut (mutant)", not ok, down)
+            else:
+                f.check(f"{step}: pin tooltip NPC and item names English while held, marks kept", ok,
+                        f"held {down!r} / let go {up!r}")
+
+    def options_hold(self, c, step):
+        """The options window open before the key is held (the owner, 2026-12-02: "questie still ua"):
+        Questie set its words once, so only Original.lua's words-only redraw turns them English, and
+        back to the same Ukrainian on release, in our font both ways, never half (lessons 15, 32, 67).
+        The mutant (Redraw cut) must fail this check, or it proves nothing."""
+        f = self.f
+        for cut in (False, True):
+            keyed, english, half, font, back, n = c.F.optionsHold(cut)
+            ok = keyed >= 5 and english == keyed and half == 0 and font == 0 and back == n
+            detail = (f"{english}/{keyed} keyed labels English while held, {half} half, {font} not in a "
+                      f"Cyrillic font, {back}/{n} Ukrainian again after")
+            if cut:
+                f.check(f"{step}: options window hold check fails with the redraw cut (mutant)", not ok, detail)
+            else:
+                f.check(f"{step}: open options window English while held, Ukrainian again after", ok, detail)
 
     def combat_key(self, c, step):
         """In a fight the key does nothing (the default): a fight that starts with the English shown gives

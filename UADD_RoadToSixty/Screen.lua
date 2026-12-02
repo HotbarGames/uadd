@@ -118,6 +118,7 @@ local W = U.Walk({
     end,
     prefix = "RoadToSixty",
     font = true,
+    hints = true,                                -- a text box's hint (the Friends box), never its typed text (lesson 44)
 })
 S.W = W
 

@@ -207,7 +207,10 @@ function H.Scan(onlyNew)
                 local new = not hooked[canvas]
                 if new then
                     hooked[canvas] = true
-                    canvas:HookScript("OnShow", function(self) H.Look(self, TRIES) end)
+                    canvas:HookScript("OnShow", function(self)
+                        H.Look(self, TRIES)
+                        if ns.Original and ns.Original.held then ns.Original.Shown(self) end  -- held: its words too
+                    end)
                 end
                 if (new or not onlyNew) and canvas:IsShown() then H.Look(canvas, TRIES) end
             end

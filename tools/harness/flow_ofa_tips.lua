@@ -71,6 +71,25 @@ R.tips = function()
     local nextLine = Mine("Target: Old Wobbler")
     Res(out, "target: an NPC that must wait: whole English, ours on the next fill",
         waitLine == "Target: Old Wobbler" and nextLine == target .. " Старий хитун", waitLine .. " / " .. nextLine)
+    -- 2026-12-02 missed log ("Drops from: <boss> (<dungeon>)", hovered in a dungeon): the boss or the place may
+    -- wait (combat, ClassicUA not ready); whole English then, never kept: the next fill is ours. A boss name with an
+    -- apostrophe, as real ones have, is asked whole.
+    local zoneNow, ZW = A.Zone, "Drops from: Gizmo Plonker (Sprocket Vale)"
+    A.Npc = function(n) if n == "Gizmo Plonker" then return nil, true end return npcNow(n) end
+    ns.Words.Forget()
+    local bossWait = Mine(ZW)
+    A.Npc = npcNow
+    A.Zone = function(n) if n == "Sprocket Vale" then return nil, true end return zoneNow(n) end
+    local placeWait = Mine(ZW)
+    A.Zone = zoneNow
+    local after = Mine(ZW)
+    Res(out, "drops: a boss or a place that must wait: whole English, ours on the next fill",
+        bossWait == ZW and placeWait == ZW and after == head .. " Плонкач гаджетів (Долина зубчиків)",
+        bossWait .. " / " .. placeWait .. " / " .. after)
+    A.Npc = function(n) if n == "Gizmo Plonk'ar" then return "Плонкач гаджетів" end return npcNow(n) end
+    Want("drops: a boss with an apostrophe", "Drops from: Gizmo Plonk'ar (Sprocket Vale)",
+        head .. " Плонкач гаджетів (Долина зубчиків)")
+    A.Npc = npcNow
     -- 6.2.17 missed lines: a spell (the Spell route, not Item), an item mid-line, a vendor or its quartermaster word,
     -- a class from the glossary, a recipe item whole, players' names kept (a class after a twink's name ours).
     local function F(en, ...) return string.format(ns.OFA[Key(en)], ...) end

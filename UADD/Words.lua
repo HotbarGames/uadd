@@ -169,12 +169,11 @@ function U.NewWords(data, opts)
     end
 
     Translate = function(s)
+        if depth == 0 then waited = false end      -- W.Waited(): this call's own answer, a cache hit too
         if type(s) ~= "string" or s == "" or not s:find("%a") then return nil end
         local hit = cache[s]
         if hit ~= nil then return hit or nil end
         if depth >= DEPTH then return nil end
-        local top = depth == 0
-        if top then waited = false end
         depth = depth + 1
         local ok, uk = pcall(Raw, s)
         depth = depth - 1
@@ -188,6 +187,9 @@ function U.NewWords(data, opts)
         return uk
     end
     W.Translate = Translate
+    -- Did the last top-level Translate give nil only because a game name's source said "not now" (combat, the
+    -- original key held, not logged in)? Then it is no miss: ask again later (UADD/Lines.lua). Never cached.
+    function W.Waited() return waited end
 
     -- Could s be one of our texts? A cheap first test for hooks on game-wide paths (lesson 12): no
     -- slot is filled, nothing is cached. False means Translate(s) would surely give nothing.

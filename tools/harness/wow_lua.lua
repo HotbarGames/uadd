@@ -58,7 +58,28 @@ function issecure() return false end
 function issecurevariable() return true, nil end
 function forceinsecure() end
 function scrub(...) return ... end
-function debugstack() return debug.traceback("", 2) end
+-- As the client: debugstack([thread,] start, countTop, countBottom); level 1 is its caller, one line per frame
+-- (a file's code by its path), at most countTop from the top and countBottom from the bottom, "..." between.
+function debugstack(a, b, c, d)
+    if type(a) == "thread" then a, b, c = b, c, d end
+    local start, top, bottom = tonumber(a) or 1, tonumber(b) or 12, tonumber(c) or 10
+    local all = {}
+    for level = start + 1, start + 400 do
+        local info = debug.getinfo(level, "Sl")
+        if not info then break end
+        local src = info.source or ""
+        if src:sub(1, 1) == "@" then src = src:sub(2) elseif info.what == "C" then src = "[C]" else src = info.short_src end
+        all[#all + 1] = src .. ":" .. tostring(info.currentline or 0) .. ": in function"
+    end
+    if #all > top + bottom then
+        local cut = {}
+        for i = 1, top do cut[#cut + 1] = all[i] end
+        cut[#cut + 1] = "..."
+        for i = #all - bottom + 1, #all do cut[#cut + 1] = all[i] end
+        all = cut
+    end
+    return #all > 0 and (table.concat(all, "\n") .. "\n") or ""
+end
 function debuglocals() return "" end
 function GetTime() return H.time end
 function GetTimePreciseSec() return H.time end

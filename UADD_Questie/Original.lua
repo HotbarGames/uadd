@@ -10,8 +10,10 @@
 --                are built when it is shown, so redrawing it (_Rebuild) would keep them Ukrainian;
 --   quest names from QuestieLib:GetColoredQuestName (pin tooltips, Journey, quest lists):
 --                the Ukrainian name is swapped for QuestieDB's English one.
--- Not switched: NPC, item and object names inside Questie's data (QuestieDB keeps its own
--- copies; changing its language is too heavy for a key press), and windows drawn earlier.
+--   our NPC and item names in a pin tooltip's rows (TooltipLayout:Render): swapped for English.
+--   the open options window and Journey: their shown words swapped (OriginalWindows.lua).
+-- Not switched: those names elsewhere in Questie's data (QuestieDB keeps its own copies;
+-- changing its language is too heavy for a key press).
 -- The tracker is always drawn in English (Tracker.lua), so the key never redraws it.
 -- No item or unit tooltip is touched, so Shift still compares items.
 --
@@ -64,6 +66,125 @@ local function WrapQuestName()
         if not O.held or type(text) ~= "string" then return text end
         local ok, en = pcall(O.EnglishName, text, questId)
         return ok and en or text
+    end
+end
+
+-- ── NPC and item names in a pin tooltip ───────────────────────────────────────────────────────
+-- The pin tooltip's NPC and item names (MapIconTooltip.lua: the giver line, the creature list
+-- Shift shows, an item objective) come from QuestieDB, where Names.lua put our Ukrainian. Questie
+-- keeps them in its icons, so the l10n switch never reaches them, and UALLF's map hook skips any
+-- Cyrillic line. While the key is held, each row that TooltipLayout:Render gets has a name of ours
+-- (whole, or between Questie's own marks: an indent, colour codes or "0/8 " before it, a level
+-- "(12-14+)", a rank icon or "|r" after it) swapped for QuestieDB's English, before the rows are
+-- measured and drawn. Hash look-ups only, and only while held.
+
+-- back[uk] = { kind, id, kind2, id2, ... }: every id of every kind with that Ukrainian (lesson 23:
+-- two NPCs may share one). backFrom[kind]: the N.maps table read. A name of several ids is
+-- English only when all give the same English (O.English, once, kept in the entry).
+local back, backFrom = {}, {}
+local ORDER = { "Npc", "Item", "Quest" }
+
+local function Back()
+    local stale = false
+    for _, kind in ipairs(ORDER) do
+        if backFrom[kind] ~= N.maps[kind] then stale = true end
+    end
+    if not stale then return back end
+    back = {}
+    for _, kind in ipairs(ORDER) do
+        local map = N.maps[kind]
+        backFrom[kind] = map
+        if type(map) == "table" then
+            for id, uk in pairs(map) do
+                if type(uk) == "string" and uk ~= "" then
+                    local e = back[uk]
+                    if e then e[#e + 1] = kind; e[#e + 1] = id else back[uk] = { kind, id } end
+                end
+            end
+        end
+    end
+    return back
+end
+O.Back = Back
+
+local HEAD = { "^|T[^|]*|t", "^|c%x%x%x%x%x%x%x%x", "^|r", "^ +", "^%d+/%d+ " }
+local TAIL = { "|r$", " |T[^|]*|t$", " %([^()]*%)$", " +$" }
+
+local function One(kind, id)
+    local fixed, raw = N.EnglishNames(kind, id)
+    if type(fixed) == "string" and fixed ~= "" then return fixed end
+    return type(raw) == "string" and raw ~= "" and raw or nil
+end
+
+-- The English of a back entry, or nil: no English, or ids whose English differ (wrong English is
+-- worse than our Ukrainian, so the text stays as it is).
+local function English(found)
+    if #found <= 2 then return One(found[1], found[2]) end
+    if found.en ~= nil then return found.en or nil end
+    local en = One(found[1], found[2])
+    for i = 3, #found - 1, 2 do
+        local other = en and One(found[i], found[i + 1])
+        if not other or other:lower() ~= en:lower() then en = nil; break end
+    end
+    found.en = en or false
+    return en
+end
+O.English = English
+
+-- text with the one name of ours in it swapped for its English, else text as it was.
+function O.EnglishText(text, map)
+    if type(text) ~= "string" or not text:find("[\208-\210]") then return text end
+    local s, n = 1, #text
+    for _ = 1, 8 do                                  -- Questie's marks before the name
+        local moved = false
+        for _, p in ipairs(HEAD) do
+            local _, stop = text:find(p, s)
+            if stop then s, moved = stop + 1, true; break end
+        end
+        if not moved then break end
+    end
+    local body = text:sub(s, n)
+    for _ = 1, 5 do                                  -- and after it, one at a time
+        local found = map[body]
+        if found then
+            local en = O.English(found)
+            if not en then return text end
+            return text:sub(1, s - 1) .. en .. text:sub(s + #body)
+        end
+        local cut
+        for _, p in ipairs(TAIL) do
+            cut = body:find(p)
+            if cut then break end
+        end
+        if not cut or cut <= 1 then return text end
+        body = body:sub(1, cut - 1)
+    end
+    return text
+end
+
+function O.EnglishRows(rows)
+    local map = O.Back()
+    for _, row in ipairs(rows) do
+        if type(row) == "table" then
+            row.text = O.EnglishText(row.text, map)
+            row.leftText = O.EnglishText(row.leftText, map)
+            row.rightText = O.EnglishText(row.rightText, map)
+        end
+    end
+end
+
+local layoutDone
+local function WrapLayout()
+    local layout = Module("TooltipLayout")
+    local original = layout and layout.Render
+    if layoutDone or type(original) ~= "function" then return end
+    layoutDone = true
+    layout.Render = function(self, tooltip, rows, ...)
+        if O.held and type(rows) == "table" then
+            local ok, err = pcall(O.EnglishRows, rows)
+            if not ok then U.ReportError(err); U.Fault("questie", err) end
+        end
+        return original(self, tooltip, rows, ...)
     end
 end
 
@@ -128,15 +249,20 @@ function O.Changed(show)
     if show then
         if O.held or L.state ~= "on" or not L.IsActive() then return end
         WrapQuestName()
+        WrapLayout()
         O.held = true
         SetLocale("enUS")
     else
         if not O.held then return end
         O.held = false
         -- After "/uadd questie off" Questie already speaks the client's language: leave it.
-        if L.state ~= "on" or Current() ~= "enUS" then return end
+        if L.state ~= "on" or Current() ~= "enUS" then
+            if O.Forget then O.Forget() end   -- off put the English back: keep it
+            return
+        end
         SetLocale(L.LOCALE)
     end
+    if O.Redraw then O.Redraw() end           -- the open windows: OriginalWindows.lua
     U.SafeCall(O.RebuildPinTooltip)
 end
 

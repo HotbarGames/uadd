@@ -122,20 +122,55 @@ R.chars = function()
         return true
     end
     local function Texts() local t = {} for i, fs in ipairs(lines) do t[i] = Plain(Real(fs)) end return table.concat(t, " | ") end
+    -- 8. its gear rows (UI/Characters.lua:312-321, `gearRow`): r.link the item link, r.name:SetText(GetItemInfo(link)),
+    -- known by that row and link (Readers.lua `W.CharGear`, lesson 56), the item through the Item route. An unknown
+    -- item, a row whose link names another item, and the same name on a label that is no row stay English.
+    local A, item, gii = UADD.UALL, UADD.UALL.Item, rawget(_G, "GetItemInfo")
+    local HAT, HAT_UK = "Sprocket Hat", "Зубчастий капелюх"
+    A.Item = function(n) if n == HAT then return HAT_UK end return item and item(n) end
+    local NAMES = { [9101] = HAT, [9102] = "Wobbly Gizmo", [9104] = "Wobbly Gizmo" }
+    GetItemInfo = function(l)
+        local id = tonumber(tostring(l):match("item:(%d+)"))
+        return id and NAMES[id], nil, id and NAMES[id] and 3 or nil
+    end
+    local function Link(id, name) return "|cff0070dd|Hitem:" .. id .. "::::::::50:::::|h[" .. name .. "]|h|r" end
+    local function Gear(link, text)
+        local r = CreateFrame("Button", nil, f)
+        r.name = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        r.link = link
+        r.name:SetText(text)
+        return r.name
+    end
+    local gear = { Gear(Link(9101, HAT), HAT), Gear(Link(9102, "Wobbly Gizmo"), "Wobbly Gizmo"),
+        Gear(Link(9103, HAT), HAT), Gear(Link(9104, "Wobbly Gizmo"), HAT) }
+    local gloose = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    gloose:SetText(HAT)
+    local function Gears(a, c)
+        return gear[1]:GetText() == a and gear[2]:GetText() == "Wobbly Gizmo" and gear[3]:GetText() == c
+            and gear[4]:GetText() == HAT and gloose:GetText() == HAT
+    end
+    local function GearsText()
+        local t = {} for i, fs in ipairs(gear) do t[i] = tostring(fs:GetText()) end
+        return table.concat(t, " | ") .. " | " .. tostring(gloose:GetText())
+    end
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     local all = true
     for i = 1, #ens do all = all and wants[i] ~= nil and CyrFont(lines[i]) end
     Res(out, "on the screen: ours, in our font", all and Shown(wants), Texts())
+    Res(out, "gear rows: the Item route's name by the row's link (also a link the game has no name for yet), in our "
+        .. "font; an unknown item, a link naming another item and a label that is no row English",
+        Gears(HAT_UK, HAT_UK) and CyrFont(gear[1]) and CyrFont(gear[3]), GearsText())
     M.key(true)
-    Res(out, "held: the English", Shown(ens), Texts())
+    Res(out, "held: the English", Shown(ens) and Gears(HAT, HAT), Texts() .. " | " .. GearsText())
     M.key(false)
-    Res(out, "released: ours again", Shown(wants), Texts())
+    Res(out, "released: ours again", Shown(wants) and Gears(HAT_UK, HAT_UK), Texts() .. " | " .. GearsText())
     Uadd("off")
-    Res(out, "off: the English back", Shown(ens), Texts())
+    Res(out, "off: the English back", Shown(ens) and Gears(HAT, HAT), Texts() .. " | " .. GearsText())
     Uadd("on")
     ns.Screen.Sync() M.wait(0.1)
-    Res(out, "on again: ours", Shown(wants), Texts())
+    Res(out, "on again: ours", Shown(wants) and Gears(HAT_UK, HAT_UK), Texts() .. " | " .. GearsText())
+    A.Item, GetItemInfo = item, gii
     f:Hide()
     F.PROFESSION_RECIPES = recipes
     UA.Text = text

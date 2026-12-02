@@ -31,6 +31,25 @@ def spell_stub(tps):
             'UADD.UALL.Spell = function(n) if known[n] then return "Укус" end end').encode("utf-8")
 
 
+# Its item tooltip's boss line (QoL.lua: L["Drops from:"] .. " " .. nameList(drops, 2), each entry "<boss> (<dungeon>)"
+# from bossDrops; Joined.lua Drops): glued in code, so no L key holds it. Each boss through the Npc route, each place
+# through Zone or Text; one made-up name in any slot keeps the whole line English. BOSS and PLACE: made-up names the
+# stubbed routes know (DROPS_STUB), so the line fits.
+BOSS, PLACE = "Gizmo Plonker", "Sprocket Vale"
+DROPS = ["Drops from: %s (%s)", "Drops from: %s (%s), %s (%s)", "Drops from: %s (%s), %s (%s) +3"]
+DROPS_STUB = ('local npc, zone = UADD.UALL.Npc, UADD.UALL.Zone\n'
+              'UADD.UALL.Npc = function(n) if n == "' + BOSS + '" then return "Плонкач гаджетів" end '
+              'return npc and npc(n) end\n'
+              'UADD.UALL.Zone = function(n) if n == "' + PLACE + '" then return "Долина зубчиків" end '
+              'return zone and zone(n) end').encode("utf-8")
+
+
+def drops():
+    """The boss line's templates, one per shape nameList builds (one entry, two, two and a count)."""
+    return [halves_mods.tpl(f"code.drops.{i}", en, {}, {k: (BOSS if k % 2 else PLACE) for k in range(1, en.count("%s") + 1)})
+            for i, en in enumerate(DROPS, 1)]
+
+
 def our_word(rows, ours):
     """A one-word English text of the addon that has our Ukrainian, capitalised as the addon fills a t slot (a
     profession, a filter), or a link."""
@@ -73,6 +92,9 @@ def run_checks():
     sorts = {txt(k): txt(v) for k, v in ns.SORT.items() if isinstance(v, (str, bytes))}
     tps, why = templates(sorts, {txt(k) for k in ns.OFA.keys()})
     c.lua.execute(spell_stub(tps))
+    c.lua.execute(DROPS_STUB)
+    if tps:
+        tps += drops()
     halves_mods.ofa(check, ns.Words, tps, "" if tps else halves_mods.SKIP)
     return checks, {"templates": len(tps), "source": why if not tps else ""}
 

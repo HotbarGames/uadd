@@ -37,6 +37,10 @@
 - Pawn: назви шкал у виборі. Waypoint UI: підказка мітки. Dungeon Journal: рядок рівня (Tier).
 - What's Training?: ранги заклинань українською.
 - Leatrix Plus і Leatrix Maps: пошук налаштувань, теми і кнопка зон на карті вміщуються.
+- Questie: клавіша оригіналу тепер чесно повертає англійську і в підказках на карті, в опціях і в Журналі.
+- Назви зон і нагород у підказках, що спізнилися на мить, тепер дочекаються перекладу, а не лишаться англійською.
+- Road to Sixty: підказка в друзях українською. OneForAll: речі персонажа теж.
+- Mastercraft: ціни й «Створено» в підказці предмета більше не губляться в натовпі інших аддонів.
 
 ---
 
@@ -68,6 +72,10 @@ Fixed:
 - Pawn: scale names in the picker. Waypoint UI: the pin tooltip. Dungeon Journal: the Tier line.
 - What's Training?: spell ranks are in Ukrainian.
 - Leatrix Plus and Leatrix Maps: the settings search, themes and the map's zone button fit.
+- Questie: the original-text key now honestly brings the English back in map tooltips, the options and the Journey too.
+- Zone and reward names in tooltips that ran a moment late now wait for their translation instead of staying English.
+- Road to Sixty: the friends hint in Ukrainian. OneForAll: character gear too.
+- Mastercraft: prices and "Crafted" in item tooltips no longer get lost in a crowd of other addons.
 
 ## 1.4.0
 

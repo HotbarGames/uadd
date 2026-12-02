@@ -95,6 +95,8 @@ MUTANTS = {
                  "    if not (ok and took and CyrFont(fs)) then return end", "", 17),
     "menuhold": ("Module.lua", "        U.SafeCall(Chat.Sync)\n        U.SafeCall(Mn.Sync)\n",
                  "        U.SafeCall(Chat.Sync)\n", 17),
+    # 2026-12-02: the Friends box's hint stayed English (the walker skipped the text box: no hints)
+    "hint": ("Screen.lua", "    hints = true,", "", 18),
 }
 
 
@@ -191,21 +193,24 @@ def put_extra(c):
 
 
 def load(c):
-    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua"):
+    from flow_rts_hints import put_hints   # step 18's input
+    for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua",
+              "flow_rts_mod6.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
     put_extra(c)
+    put_hints(c)
 
 
-# Steps 14 to 17 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 15, 16, 17, 13]
+# Steps 14 to 18 run before step 13: step 13 ends with the module off for errors.
+ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        for k in (14, 15, 16, 17):
+        for k in (14, 15, 16, 17, 18):
             module_check(k, check, c, M)
     try:
         res = results(c, n)

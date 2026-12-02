@@ -129,6 +129,39 @@ words; only the addon's own "Server %s" is ours; a race or class word in that pl
 case for one reader uses a word no other reader takes. Fix: `UADD_OneForAll/Chars.lua` RealmAt. Check:
 `flow_ofa.py` step 23, mutants `realm`, `realmplace`, `charcat`.
 
+**Lesson 15 again, game names we fed into the addon's data did not follow the hold key (Questie, 2026-12-02).**
+The owner held Shift over a Questie map pin: "shift pressed: questie still ua". The hold switched Questie's
+l10n and swapped quest titles, but the NPC and item names in the pin tooltip (the giver, Shift's creature list,
+an item objective) come from QuestieDB, where Names.lua put our Ukrainian, and Questie keeps them in its icons.
+UALL Forever's map hook skips any Cyrillic line, so nobody gave them back. Rule: a name we publish into another
+addon's data is ours on hold too; switch it where the addon draws it (one call all rows pass), by hash look-up
+of the exact name between the addon's own marks, only while held. Fix: `UADD_Questie/Original.lua` WrapLayout,
+EnglishRows, EnglishText (a wrap of TooltipLayout:Render). Check: `flow.py` "pin tooltip NPC and item names
+English while held" (`flow_original` pin_names, real TooltipLayout); it fails with WrapLayout taken out.
+The same report covered a Questie window already open (options, Journey): its words are set once at build, and
+a rebuild loses page and scroll (lesson 67). Fix: `UADD_Questie/OriginalWindows.lua` swaps the shown labels' words
+only (exact Ukrainian of one key or name, marks kept), and on release puts back only a label still showing our
+English in a Cyrillic font. Check: `flow.py` "open options window English while held" (`flow_original`
+options_hold), with its mutant (Redraw cut) run in the same step and required to fail.
+A reverse map (Ukrainian to English) must keep every id per Ukrainian: two NPCs may share our name with different
+English (lesson 23), and keeping the first gave a random one. Swap only when all ids give one English; a Ukrainian of
+two Questie keys stops the look-up, never falls through to names. Fix: `Original.lua` Back/English,
+`OriginalWindows.lua` Word. Check: `flow_original_held` journey, mutant "first" (first id's English) must fail.
+
 **Lesson 46 again, a window walk redoes a text a hook kept English (GearQuest Forever, 2026-12-02).** Rule: run
 the hook's own sync after the walk when switching on, and before it when switching off. Fix:
 `UADD_GearQuestForever/Module.lua` step order. Check: `flow_gq_window.py` mutants `after`, `adopt`.
+
+**Lesson 22 again, a "wait" taken for a miss, and a stack window of fixed size (core tooltip lines, 2026-12-02).**
+`UADD/uall.lua` answers "not now" in combat, while UALL Forever's original key is held and before login. Words.lua
+kept no such answer (right), but told nobody, so `U.TipLines` logged the line in /uadd missed and left it English
+while the tooltip stayed shown: a false miss and a lost line. Also `U.CalledFrom` looked only 14 frames up the
+stack; each tooltip hook added after ours puts frames between the addon's call and ours, so its call fell out of
+sight (the same as `UADD_Mastercraft/Tooltip.lua`, 12 frames). Rule: a wait is no miss: ask the caller
+(`W.Waited()`), log nothing, and ask again once the wait is over, only while the line still shows that English
+(last state, lesson 36). Who called: going up the stack, a folder that matches the asked pattern says yes (also a
+UADD_* module asking about its own lines); else the first addon file that is not UADD's, a Blizzard_ one or a
+library folder ("Lib", "Ace", "!") decides, never a fixed window. On the wait path a kept "yes" from U.SourceMemo
+is asked again uncached (lesson 53); only a kept "no" is trusted. The harness's debugstack now honours start and count, as the client's. Fix: `UADD/Words.lua` W.Waited,
+`UADD/Lines.lua` Redo, `UADD/TipWait.lua` (U.TipWait, U.CalledFrom). Check: `flow_core_tipwait.py` (real uall.lua, a UALL Forever
+stand-in); `--prove` cuts W.Waited (the old Redo) and puts the 14-frame window back: each step fails.

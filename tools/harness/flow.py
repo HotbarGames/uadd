@@ -15,6 +15,7 @@ from flow_dropdown import dropdown
 from flow_live import READY, Live, told
 from flow_header import BLIZZ_TAB, OPTIONS_TITLE, POPUP_TAB, header, late_header
 from flow_original import Original
+from flow_original_held import Held
 from flow_reverse import reverse, reverse_login
 from flow_routes import ARNAK, route_off
 from flow_tracker import DEFAULT_FONT, Tracker, old_fonts
@@ -51,6 +52,7 @@ class Flow:
         c.lua.execute(read_text(os.path.join(HERE, "flow_tracker.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_live.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_original.lua")))
+        c.lua.execute(read_text(os.path.join(HERE, "flow_original_held.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_dropdown.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_dropdown_app.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_controls.lua")))
@@ -155,6 +157,12 @@ def run(spawn=None):
     O.font_safe(c, "collection")
     O.hold(c, "show original", 867, "Harpy Raiders")
     O.pin(c, "show original")
+    O.pin_names(c, "show original")
+    O.options_hold(c, "show original")
+    held = Held(f)                               # what opens while held, shared names, a fight
+    held.options_shown(c, "show original")
+    held.journey(c, "show original")
+    held.fight(c, "show original")
     O.combat_key(c, "show original, combat key")
     O.other_key(c, "show original")
     reverse(O, c, "show original, UALLF reverse")

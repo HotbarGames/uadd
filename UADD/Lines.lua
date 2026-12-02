@@ -22,12 +22,7 @@
 local U = UADD
 local CYR = "[\208-\210]"
 
-local function From(pattern)
-    local ok, st = pcall(debugstack, 3, 14, 0)
-    if not ok or type(st) ~= "string" then return false end
-    return st:find(pattern) ~= nil
-end
-U.CalledFrom = From
+local From = U.CalledFrom                   -- UADD/TipWait.lua: the first addon file up the stack decides
 
 function U.TipLines(o)
     local T, W = {}, o.words
@@ -66,6 +61,18 @@ function U.TipLines(o)
     local Maybe = W.Maybe or function() return false end
     if o.memo then Maybe, T.Memo = U.MemoMaybe(o.memo, Maybe) end     -- kept by text (lesson 53)
     local source = U.SourceMemo()
+    -- the stack's answer for this text, kept (U.SourceMemo): no debugstack per line on each refill. sure: a write of
+    -- ours follows (a wait asked again), so only a kept "not the addon's" counts; else the stack now (lesson 53).
+    local function Addons(left, mine, sure)
+        local from = mine or source.Get(left)
+        if from == nil or (sure and from and not mine) then from = From(o.from) source.Put(left, from) end
+        return from
+    end
+    -- A side that waited for a game name (W.Waited) is no miss: asked again later (U.TipWait, UADD/TipWait.lua).
+    local Waited = W.Waited or function() return false end
+    local wait = U.TipWait(o, W, Line, Put, Waited)
+    local Later = wait.Later
+
     local function Redo(tip, left, right)
         if not o.wanted() then return end
         left, right = U.Plain(left), U.Plain(right)     -- nil for a secret text: left as it is
@@ -75,20 +82,21 @@ function U.TipLines(o)
         local tryR = right and (mine or Maybe(right))
         if not tryL and not tryR and not missed then return end
         local l = tryL and W.Translate(left) or nil
+        local wl = tryL and not l and Waited()
         local r = tryR and W.Translate(right) or nil
+        local wr = tryR and not r and Waited()
         if not l and not r then
-            if missed then
-                -- the stack's answer for this text, kept (U.SourceMemo): no debugstack per line on each refill
-                local from = mine or source.Get(left)
-                if from == nil then from = From(o.from) source.Put(left, from) end
-                if from then U.Missed(o.missed, left) end
+            if (wl or wr) and Addons(left or right, mine, true) then
+                Later(tip, tip:NumLines(), wl and left or nil, wr and right or nil)
             end
+            if missed and not wl and Addons(left, mine) then U.Missed(o.missed, left) end   -- a real miss, also beside a wait
             return
         end
         if not mine and not From(o.from) then return end
         local i = tip:NumLines()
         if l then Put(tip, Line(tip, "Left", i), l) end
         if r then Put(tip, Line(tip, "Right", i), r) end
+        if wl or wr then Later(tip, i, wl and left or nil, wr and right or nil) end
     end
 
     -- Its font object back (U.CyrUnfix: never a pinned file, lesson 18). The font follows the text: FontBack keeps
@@ -125,7 +133,10 @@ function U.TipLines(o)
         hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
         hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
         if tip.HookScript then
-            tip:HookScript("OnTooltipCleared", function(self) U.SafeCall(U.FontsForced, Settle, self, "clear") end)
+            tip:HookScript("OnTooltipCleared", function(self)
+                wait.Drop(self)                          -- its waiting lines are gone with it
+                U.SafeCall(U.FontsForced, Settle, self, "clear")
+            end)
         end
     end
 
@@ -134,7 +145,10 @@ function U.TipLines(o)
         for _, name in ipairs(o.tips or {}) do HookTip(rawget(_G, name), false) end
         for _, name in ipairs(o.own or {}) do HookTip(rawget(_G, name), true) end
     end
-    function T.Restore() for tip in pairs(changed) do Settle(tip, "off") end end
+    function T.Restore()
+        wait.Reset()
+        for tip in pairs(changed) do Settle(tip, "off") end
+    end
     function T.Count() return count end
     return T
 end

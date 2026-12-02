@@ -96,7 +96,8 @@ end
 -- MapIconTooltip.ShowOnTooltip is replaced by one that works like Questie's: the title (here an
 -- l10n string) is built when the tooltip is shown, _Rebuild only draws that title again, and a
 -- second show within 0.05 s of a shown tooltip does nothing.
-function F.pinTooltip(down)
+-- draw(tooltip), when given, fills the tooltip on each show instead of the title and returns what it shows.
+function F.pinTooltip(down, draw)
     local tip, before = GameTooltip, QuestieCompat
     local compat = before or {}
     local real, wasShown = compat.MouseIsOver, WorldMapFrame:IsShown()
@@ -111,7 +112,7 @@ function F.pinTooltip(down)
         t:SetOwner(owner or icon, "ANCHOR_CURSOR")
         local title = M("l10n")("General")
         t._Rebuild = function(self) self:ClearLines(); seen = title; self:AddLine(title) end
-        t:_Rebuild()
+        if draw then t:ClearLines(); seen = draw(t) else t:_Rebuild() end
         t.ShownAsMapIcon = true
         t:Show()
     end
@@ -135,4 +136,107 @@ function F.pinTooltip(down)
     tip:Hide()
     if not wasShown then WorldMapFrame:Hide() end
     return seen
+end
+
+-- A published name of `kind` with an English one that differs, used by no other id of any kind
+-- (so one answer is right): { uk, en }, the lowest such id.
+local function Published(kind)
+    local N = H.ns.UADD_Questie.Names
+    local uses = {}
+    for _, k in ipairs(N.KINDS) do
+        for _, uk in pairs(N.maps[k] or {}) do uses[uk] = (uses[uk] or 0) + 1 end
+    end
+    local best, bestEn
+    for id, uk in pairs(N.maps[kind] or {}) do
+        local fixed, raw = N.EnglishNames(kind, id)
+        local en = type(fixed) == "string" and fixed ~= "" and fixed or raw
+        if type(en) == "string" and en ~= "" and en ~= uk and uses[uk] == 1 and (not best or id < best) then
+            best, bestEn = id, en
+        end
+    end
+    return best and { N.maps[kind][best], bestEn } or nil
+end
+F.published = Published
+
+-- A pin tooltip whose rows carry our NPC and item names the way MapIconTooltip.lua writes them
+-- (a giver line with a rank icon, a giver double line, Shift's creature line with a level, an item
+-- objective), drawn through Questie's real TooltipLayout:Render. Key held (true) or let go (false):
+-- the lines drawn last, joined by "\n", then the NPC's and the item's Ukrainian and English.
+function F.pinNames(down)
+    local npc, item = Published("Npc"), Published("Item")
+    if not (npc and item) then return nil end
+    local TL = M("TooltipLayout")
+    local function draw(t)
+        local rows = TL:CreateRows()
+        local indent = TL.CreateIndentUI(13.5)
+        rows:AddLine(npc[1] .. " |TInterface\\TargetingFrame\\UI-RaidTargetingIcon_8:0|t", 0.2, 1, 0.2)
+        rows:AddDoubleLine(npc[1], "(Shift)", 0.2, 1, 0.2, 0.43, 0.43, 0.43)
+        rows:AddLine(indent .. "|cFFDDDDDD" .. npc[1] .. " (12-14+)")
+        rows:AddLine(indent .. "|cFFFFFF00" .. "0/8 " .. item[1])
+        local got, a1, a2 = {}, rawget(t, "AddLine"), rawget(t, "AddDoubleLine")
+        t.AddLine = function(_, text) got[#got + 1] = tostring(text) end
+        t.AddDoubleLine = function(_, l, r) got[#got + 1] = tostring(l) .. " | " .. tostring(r) end
+        local ok, err = pcall(TL.Render, TL, t, rows)
+        t.AddLine, t.AddDoubleLine = a1, a2
+        if not ok then return "error: " .. tostring(err) end
+        return table.concat(got, "\n")
+    end
+    return F.pinTooltip(down, draw), npc[1], npc[2], item[1], item[2]
+end
+
+-- The options window open before the key (the owner, 2026-12-02: "questie still ua"): its shown
+-- Ukrainian labels, held and let go. cut: Original.lua's Redraw is a no-op (the mutant, must fail).
+-- Returns: labels with a Ukrainian of one Questie key, of them English (the key) while held, other
+-- labels held that are half (Cyrillic changed but still Cyrillic), labels held in a non-Cyrillic
+-- font, labels back to their exact Ukrainian after, of all the labels; a note.
+function F.optionsHold(cut)
+    local E, Lc = M("QuestieOptionsEngine"), H.ns.UADD_Questie.Locale
+    local O = H.ns.UADD_Questie.Original
+    local real = O.Redraw
+    if cut then O.Redraw = function() end end
+    E:ShowFrame()
+    local canvas = rawget(_G, "QuestieOptionsTab_Popup_general")
+    if canvas then
+        canvas:Show()
+        H.pump(400, function() return rawget(canvas, "UpdateLayout") or rawget(canvas, "UpdateScrollLayout") end, 0.05)
+    end
+    H.pump(20, nil, 0.05)
+    local keyOf, twice = {}, {}
+    for key, uk in pairs(Lc.override.translations) do
+        if keyOf[uk] and keyOf[uk] ~= key then twice[uk] = true end
+        keyOf[uk] = key
+    end
+    local labels = {}
+    local function Walk(f)
+        if not f:IsVisible() then return end
+        for _, r in ipairs({ f:GetRegions() }) do
+            local t = r:GetObjectType() == "FontString" and r:IsVisible() and r:GetText()
+            if type(t) == "string" and t:find("[\208-\210]") then labels[#labels + 1] = { r, t } end
+        end
+        for _, c in ipairs({ f:GetChildren() }) do Walk(c) end
+    end
+    Walk(E.popup)
+    F.key("SHIFT", true)
+    F.wait(0.3)
+    local keyed, english, half, font = 0, 0, 0, 0
+    for _, l in ipairs(labels) do
+        local now = l[1]:GetText()
+        local key = not twice[l[2]] and keyOf[l[2]]
+        if key and not key:find("%", 1, true) then
+            keyed = keyed + 1
+            if now == key then english = english + 1 end
+        end
+        if now ~= l[2] and type(now) == "string" and now:find("[\208-\210]") then half = half + 1 end
+        if now ~= l[2] and not UADD.IsCyrFont((l[1]:GetFont())) then font = font + 1 end
+    end
+    F.key("SHIFT", false)
+    F.wait(0.3)
+    local back = 0
+    for _, l in ipairs(labels) do
+        if l[1]:GetText() == l[2] and UADD.IsCyrFont((l[1]:GetFont())) then back = back + 1 end
+    end
+    E:HideFrame()
+    H.pump(20, nil, 0.05)
+    O.Redraw = real
+    return keyed, english, half, font, back, #labels
 end

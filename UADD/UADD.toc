@@ -47,6 +47,7 @@ uall_test.lua
 Words.lua
 Place.lua
 Memo.lua
+TipWait.lua
 Lines.lua
 CodeText.lua
 Dates.lua

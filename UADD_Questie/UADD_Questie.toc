@@ -15,6 +15,7 @@ Locale.lua
 Names.lua
 Tracker.lua
 Original.lua
+OriginalWindows.lua
 ControlFont.lua
 HeaderButtons.lua
 HeaderBorn.lua

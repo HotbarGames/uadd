@@ -31,10 +31,17 @@ local pending = {}            -- tooltip -> { [fontString] = { en, uk } }: ours,
 local hookedTip = {}
 local count = 0
 
+-- Whose code added the line: the first addon file up the stack that is not UADD's decides. Never a fixed short
+-- depth: each tooltip hook another module or addon adds after ours puts its frames between Mastercraft's call and
+-- this hook (an item tooltip's lines stayed English, 2026-12-02). A line another addon adds under a Mastercraft
+-- frame (its tooltip refresh) is that addon's, not ours.
 local function FromMastercraft()
-    local ok, st = pcall(debugstack, 2, 12, 0)
+    local ok, st = pcall(debugstack, 2, 80, 0)
     if not ok or type(st) ~= "string" then return false end
-    return st:find("AddOns[/\\]Mastercraft[/\\]") ~= nil
+    for name in st:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
+        if name:sub(1, 4) ~= "UADD" then return name == "Mastercraft" end
+    end
+    return false
 end
 
 -- A trade chat post's tooltip (TradeWatch.lua, a row with these fields owns it): line 1 is the player's name,

@@ -7,7 +7,7 @@
 --   the Gear Planner's header (UI/GearPlanner.lua `refreshSlots`): "<player>  <grey>Level <n>[  <dot>]|r", the
 --     player's name kept (lesson 13, known by its source, UnitName), its dot through U.Glue (lesson 51)
 -- Ours, false (its form, a part unknown: the whole line English), or nil (not one of these lines).
--- Also W.RowItem: a Gear Planner row's item name, known by its row (below).
+-- Also W.RowItem: a Gear Planner row's item name, known by its row; W.CharGear: a Characters gear row's (below).
 
 local _, ns = ...
 local U = UADD
@@ -94,6 +94,30 @@ function W.RowItem(fs, s)
     local ok, uk = pcall(P.Item, e.name)
     if not ok or type(uk) ~= "string" or uk == e.name or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
     return uk .. tail
+end
+
+-- Its Characters page's gear rows (UI/Characters.lua `gearRow`, 6.7.1): a row's name line is the item name alone,
+-- GetItemInfo of the row's own link (`r.link`). Known by that row and that link, never by its words (lesson 56):
+-- the name the link gives (GetItemInfo, else the link's own [name]) must be the whole line; then the Item route
+-- (ClassicUA first). Its "Item <id>" line, when the game has no name yet, is not a name: nil (not this reader).
+local function LinkName(link)
+    local ok, name = pcall(GetItemInfo, link)
+    if ok and type(name) == "string" and name ~= "" then return name end
+    local b = find(link, "|h[", 1, true)
+    local e = b and find(link, "]|h", b + 3, true)
+    return e and sub(link, b + 3, e - 1) or nil
+end
+function W.CharGear(fs, s)
+    local okp, r = pcall(fs.GetParent, fs)
+    local link = okp and type(r) == "table" and rawget(r, "name") == fs and rawget(r, "link")
+    if type(link) ~= "string" or #link > 300 or not find(link, "item:%d+") then return nil end
+    local name = LinkName(link)
+    if type(name) ~= "string" or name ~= s then return nil end
+    if #s > 80 or find(s, "[|%[%(%)\n]") or find(s, "^%s") or find(s, "%s$") then return false end
+    P.asked = true                                 -- a game name, as in Hand
+    local ok, uk = pcall(P.Item, s)
+    if not ok or type(uk) ~= "string" or uk == s or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
+    return uk
 end
 
 -- Its Talent Trees' class list (TalentPlanner.lua `className`, 6.5.0): a side-list button's label (UI.NavButton's
