@@ -15,6 +15,7 @@ ns.Screen = S
 
 local Guard = Lc.Guard                           -- not U.Safe: works again after an off for errors (lesson 19)
 local ROOTS = { "ForeverQuestPinsSetup", "ForeverQuestPinsBreadcrumb" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local DEPTH = 5
 
 local seen, ours = 0, 0

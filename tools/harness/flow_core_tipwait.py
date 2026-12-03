@@ -18,6 +18,8 @@ no text of its own; here AddLine writes its line, as the client does. Steps:
   * tipwait 7  the addon adds its line through a "!" folder and a library in a folder of its own: still found;
   * tipwait 8  in combat the addon's line (the stack's "yes" now kept) then another addon's line with the same
                English: after combat that line stays English, no miss; the addon's refill is ours;
+  * tipwait 9  /uadd missed: a line the game's own code adds (Interface/, called by the addon) is no miss, while
+               the addon's own line is one (U.CalledFrom's direct mode, its own memo);
   * tipwait 6  no boxes, no Lua errors.
 
 python3 tools/harness/flow_core_tipwait.py           the checks
@@ -90,6 +92,12 @@ function WobbleShow(text)
     GameTooltip:AddLine(text)
     GameTooltip:Show()
 end
+function WobbleShowGame(text)
+    GameTooltip:Hide()
+    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
+    GameWobbleAdd(GameTooltip, text)
+    GameTooltip:Show()
+end
 function WobbleShowLib(text)
     GameTooltip:Hide()
     GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
@@ -119,6 +127,16 @@ function GizmoShow(text)
     GameTooltip:Show()
 end
 '''
+# The game's own code (a file under Interface/, not AddOns) that adds a line of its own; the addon calls it.
+GAME = r'''
+assert(loadstring([[
+function GameWobbleAdd(tip, text)
+    tip:AddLine(text)
+    return true
+end
+]], "@Interface/SharedXML/WobbleTooltip.lua"))()
+'''
+MISS_ADDON, MISS_GAME = "Wobbly sprocket gizmo", "Sprocket wobble gizmo"     # no Ukrainian for either: a miss
 HOOKS = r'''
 for _ = 1, 8 do hooksecurefunc(GameTooltip, "AddLine", function() end) end
 '''
@@ -202,6 +220,13 @@ def _run(check):
     check("tipwait 8: another addon's line with the same English, while the name waits: never ours, no miss",
           other_after == LINE3_EN and not miss and line() == LINE3_UK,
           f"other after combat={other_after!r} missed={miss} addon's refill={line()!r}")
+    L.execute(GAME)
+    before = len(missed())
+    L.eval(f"function() WobbleShowGame({hashtext.lua_str(MISS_GAME)}) "
+           f"WobbleShow({hashtext.lua_str(MISS_ADDON)}) end")()
+    new = missed()[before:]
+    check("tipwait 9: missed: a line the game's own code adds (the addon called it) is no miss; the addon's own is",
+          MISS_GAME not in new and MISS_ADDON in new, f"new misses={new}")
     boxes = session.cyr_boxes(c)
     check("tipwait 6: no boxes", not boxes, boxes[:3])
     errs = c.errors()
@@ -232,7 +257,9 @@ def proofs():
             ("tipwait 7", {"TipWait.lua": R("TipWait.lua", "if not Passed(name) then",       # no library skip
                                           'if name:sub(1, 4) ~= "UADD" and name:sub(1, 9) ~= "Blizzard_" then')}),
             ("tipwait 8", {"Lines.lua": R("Lines.lua", "if from == nil or (sure and from and not mine) then",
-                                          "if from == nil then")})]          # the memo's "yes" trusted on a wait
+                                          "if from == nil then")}),          # the memo's "yes" trusted on a wait
+            ("tipwait 9", {"TipWait.lua": R("TipWait.lua", "U.CalledFrom(pattern, true)",
+                                          "U.CalledFrom(pattern)")})]        # no direct mode: the game's line noted
 
 
 if __name__ == "__main__":

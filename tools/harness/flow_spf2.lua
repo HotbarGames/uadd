@@ -161,7 +161,8 @@ R[13] = function()
     local U = UADD
     local had = U.UALL ~= nil
     U.UALL = U.UALL or {}
-    local ua, oz, oi = U.UALL, U.UALL.Zone, U.UALL.Item
+    local ua, oz, oi, oa = U.UALL, U.UALL.Zone, U.UALL.Item, U.UALL.IsAvailable
+    ua.IsAvailable = function() return true end   -- a source is on: its "not now" is a real wait
     local mode, calls = "none", 0
     local ZK, IK, LATIN = "Зорпоград", "Плонковий камінь", "Zorp Town"
     local function route(uk)
@@ -176,6 +177,7 @@ R[13] = function()
     ua.Zone, ua.Item = route(ZK), route(IK)
     local function Show(en)
         ns.Words.Forget() ns.Screen.W.Forget()
+        UADD.NameForget()             -- the names core keeps answers by text; this stand-in route changes its answer
         S.panel.headerTitle:SetText(en) M.frames(3)
         return S.panel.headerTitle:GetText()
     end
@@ -200,7 +202,7 @@ R[13] = function()
         Res(out, "game name (" .. k[1] .. "): an answer with Latin letters counts as none", t == en, t)
     end
     Res(out, "game name: the module asked the routes", calls > 0, calls)
-    ua.Zone, ua.Item = oz, oi
+    ua.Zone, ua.Item, ua.IsAvailable = oz, oi, oa
     if not had then U.UALL = nil end
     S.Redraw() M.wait(0.1)
     return out

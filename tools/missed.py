@@ -11,13 +11,15 @@ Exit code: 1 when it lists missed texts or guard repairs, 0 with "nothing missed
     lines; a STAY hash's English is read from the installed addon at run time, never written to a tracked
     file; without the addon only exact texts are dropped), STAY patterns (a diagnostic print), and a colour-
     wrapped number alone (a value).
+  * "game names shown English": names a route knows (an item, an NPC, a zone, a spell, a quest title) that a
+    module's window showed in English, from the name net (UADD/NameNet.lua) and the miss path; each with its
+    kind, the frame path it was read on and the whole line it was part of. They count as listed (exit 1).
   * "maybe names": texts the game noted as a name (1 to 5 capitalised words), or a comma list of such names.
   * "older version": noted while an older version of the addon was installed; it may be gone now.
   * In a text, <link> is an item or player link and "<name>" a quoted name; %s a slot that held a name.
 Account folders are never printed ("account 1", "account 2"). Standard library only.
 """
 import glob
-import math
 import os
 import re
 import sys
@@ -25,8 +27,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 OUT = os.path.join(REPO, "local", "missed")
-DEFAULT_WTF = ["/mnt/c/Program Files (x86)/World of Warcraft/_forever_/WTF",
-               "C:/Program Files (x86)/World of Warcraft/_forever_/WTF"]
 SHOW = 15            # texts per module on screen; the file has all
 NAME = re.compile(r"^[A-Z][\w'-]*( (of|the|de|[A-Z][\w'-]*)){0,2}$")
 # VALUE: a colour-wrapped number only (a value). NAME_LIST: a comma list of names (maybe names).
@@ -36,73 +36,8 @@ sys.path.insert(0, HERE)
 import hashtext  # noqa: E402
 import health_report  # noqa: E402
 from svread import parse  # noqa: E402,F401  (tests and callers use missed.parse)
-
-
-# ── Finding and reading the files ──────────────────────────────────────────────────────────────
-
-def find_files(argv):
-    """[(label, path)]: the UADD.lua files to read, labelled "account N" (never the folder name)."""
-    if argv:
-        return [("file %d" % (i + 1), p) for i, p in enumerate(argv)]
-    roots = [os.environ["UADD_WTF_DIR"]] if os.environ.get("UADD_WTF_DIR") else DEFAULT_WTF
-    for root in roots:
-        files = sorted(glob.glob(os.path.join(root, "Account", "*", "SavedVariables", "UADD.lua")))
-        if files:
-            return [("account %d" % (i + 1), p) for i, p in enumerate(files)]
-    return []
-
-
-def collect(files, problems=None):
-    """{module: {"v", "dropped", "namesDropped", "texts": {text: {"n", "d", "v"}}, "names": {same}}}, all
-    files merged. A file that cannot be read is skipped; its label and the error's kind (never its path or
-    message: the account folder is private) go to `problems`."""
-    mods = {}
-    for label, path in files:
-        try:
-            with open(path, "rb") as f:
-                collect_db(parse(f.read()), mods)
-        except Exception as e:      # noqa: BLE001 - any broken file: say so, read the others
-            if problems is not None:
-                problems.append("%s: cannot read (%s)" % (label, type(e).__name__))
-    return mods
-
-
-def _count(v):
-    """A count from someone else's data: a finite whole number >= 0, else 0."""
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
-        return 0
-    return int(v)
-
-
-def _str(v):
-    return v if isinstance(v, str) else None if v is None or isinstance(v, (dict, list)) else str(v)
-
-
-def collect_db(saved, mods=None):
-    """Adds the entries of one parsed file ({global: value}) to mods; returns mods."""
-    mods = {} if mods is None else mods
-    db = saved.get("UADD_DB") if isinstance(saved, dict) else None
-    missed = db.get("missed") if isinstance(db, dict) else None
-    all_mods = missed.get("mods") if isinstance(missed, dict) else None
-    for key, m in (all_mods.items() if isinstance(all_mods, dict) else ()):
-        if not isinstance(m, dict):
-            continue
-        mod = mods.setdefault(str(key), {"v": None, "dropped": 0, "namesDropped": 0, "texts": {}, "names": {}})
-        mod["v"] = _str(m.get("v")) or mod["v"]
-        mod["dropped"] += _count(m.get("dropped"))
-        mod["namesDropped"] += _count(m.get("namesDropped"))
-        for bucket in ("texts", "names"):
-            entries = m.get(bucket)
-            for e in (entries.values() if isinstance(entries, dict) else ()):
-                if not isinstance(e, dict) or not isinstance(e.get("t"), str):
-                    continue
-                had, n, d = mod[bucket].get(e["t"]), _count(e.get("n")), _str(e.get("d")) or "?"
-                if had:
-                    had["n"] += n
-                    had["d"] = min(had["d"], d)
-                else:
-                    mod[bucket][e["t"]] = {"n": n, "d": d, "v": _str(e.get("v"))}
-    return mods
+# Finding and reading the files (tests and callers use missed.find_files, collect, collect_db).
+from missed_read import DEFAULT_WTF, collect, collect_db, find_files  # noqa: E402,F401
 
 
 # ── STAY: English on purpose, for every module ──────────────────────────────────────────────────
@@ -227,6 +162,20 @@ def line(t, e):
     return "%5d x  %s  (%s%s)" % (e["n"], t.replace("\n", "\\n"), e["d"], ", version " + str(e["v"]) if e["v"] else "")
 
 
+def game_names(key, mod, stay):
+    """[(name, entry)]: game names the module's frames showed in English (the name net, UADD/NameNet.lua, and
+    Missed.lua's name check), most shown first; STAY names (English on purpose) left out."""
+    s = stay.get(key)
+    rows = [(t, e) for t, e in mod.get("game", {}).items() if not is_stay(t, s)]
+    return sorted(rows, key=lambda x: (-x[1]["n"], x[0]))
+
+
+def game_line(t, e):
+    where = "  [%s]" % (e.get("k") or "?") + ("  at %s" % e["p"] if e.get("p") else "")
+    whole = "  in: %s" % e["w"].replace("\n", "\\n") if e.get("w") else ""
+    return line(t, e) + where + whole
+
+
 def report(mods, stay, out_dir, show=SHOW):
     """Prints the summary and writes out_dir/<module>.txt. Returns the number of texts listed."""
     total = 0
@@ -236,13 +185,15 @@ def report(mods, stay, out_dir, show=SHOW):
     for key in sorted(mods):
         mod = mods[key]
         texts, names, older, stayed = sort_out(key, mod, stay)
-        n = len(texts) + len(names) + len(older)
+        game = game_names(key, mod, stay)
+        n = len(texts) + len(names) + len(older) + len(game)
         if n == 0:
             continue
         total += n
         head = "%s: %d missed" % (key, n) + (" (addon version %s)" % mod["v"] if mod["v"] else "")
-        over = mod["dropped"] + mod.get("namesDropped", 0)
-        extra = [x for x in ("%d maybe names" % len(names) if names else "",
+        over = mod["dropped"] + mod.get("namesDropped", 0) + mod.get("gameDropped", 0)
+        extra = [x for x in ("%d game names shown English" % len(game) if game else "",
+                             "%d maybe names" % len(names) if names else "",
                              "%d from an older version" % len(older) if older else "",
                              "%d over the limit, not kept" % over if over else "",
                              "%d STAY not shown" % stayed if stayed else "",
@@ -252,8 +203,17 @@ def report(mods, stay, out_dir, show=SHOW):
             print("  " + line(t, e))
         if len(texts) > show:
             print("  ... %d more" % (len(texts) - show))
+        if game:
+            print("  game names shown English (%d):" % len(game))
+            for t, e in game[:show]:
+                print("  " + game_line(t, e))
+            if len(game) > show:
+                print("  ... %d more" % (len(game) - show))
         path = os.path.join(out_dir, key + ".txt")
         with open(path, "w", encoding="utf-8") as f:
+            if game:
+                f.write("# game names shown English (%d)\n" % len(game))
+                f.writelines(game_line(t, e) + "\n" for t, e in game)
             for title, group in (("missed", texts), ("maybe names", names), ("from an older version", older)):
                 if group:
                     f.write("# %s (%d)\n" % (title, len(group)))

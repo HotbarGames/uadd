@@ -28,6 +28,7 @@ local CYR = "[\208-\210]"
 local APP = "DeleteCheapestItem"
 local MAXFRAMES = 4000                     -- frames one walk visits at most (its main window holds 100 rows)
 local ROOTS = { "DCIFrame", "DCI_IgnoredItemsFrame", "DCI_ConfigCanvas", "DCI_ConfigPanel", "DCI_ProfileControls" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local SKIP = { DCI_ProfileSelect = true, DCI_ProfileName = true }     -- the player's profile names (lesson 13)
 local PREFIX = "DCI_"
 

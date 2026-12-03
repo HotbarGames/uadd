@@ -29,6 +29,12 @@ function M.isName(key, t)
     for _, e in pairs(m and m.names or {}) do if e.t == t then return true end end
     return false
 end
+-- True when `t` is in the module's game bucket (a name a route knows, shown English).
+function M.inGame(key, t)
+    local m = Mod(key)
+    for _, e in pairs(m and m.game or {}) do if e.t == t then return true end end
+    return false
+end
 function M.names(key)
     local m, n = Mod(key), 0
     for _ in pairs(m and m.names or {}) do n = n + 1 end
@@ -88,7 +94,7 @@ function M.floodNames(key, n)
     end
 end
 
--- A name UALL Forever knows (a stand-in answer for one made-up zone) is not noted.
+-- A name UALL Forever knows (a stand-in answer for one made-up zone) is noted as a game name (game bucket).
 function M.noteUall(key, t)
     local L = U.UALL
     local old = L.Zone

@@ -63,6 +63,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
     U.SafeCall(U.MissedModule, "mastercraft", { addon = TARGET, keep = Keep,
+        roots = function() return ns.Screen and ns.Screen.ROOT_NAMES end,
         test = function(t) return ns.Words.Translate(t) ~= nil end })
     Begin()
 end

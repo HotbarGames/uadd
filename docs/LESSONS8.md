@@ -243,3 +243,16 @@ every open counts on both paths.
 Fix: `UADD_ForeverQuestPins/Menu.lua` OnMenu, `seen`, the divider stop in M.Retext. Check: `flow_fqp.py` "menu
 order" (`flow_fqp_pages.lua` M.clientOrder: ours first, then its own, then a Shortest Path Forever-like block after
 a divider with one of its labels), mutants `menuorder` (post-hook cut) and `menublock` (divider stop cut) fail.
+
+**Lesson 1 again, game names a module showed in English were never listed (core missed recorder, 2026-12-03).**
+In every new addon, item, NPC, zone and quest names reached the owner's in-game check still English, often for
+several rounds. `/uadd missed on` dropped a whole text that UALL Forever knew ("its job"), but on a module's own
+frames nobody else translates it; and it saw only what a module's miss path handed it, never a name another setter
+drew (Button:SetText, SetFormattedText, a tooltip line: lesson 70) or one glued into a line. Rule: a recorder never
+drops a text because a name source knows it; that is a game name shown English and goes to the game bucket
+(U.MissedName, with its kind and frame path). While missed mode is on, the name net (UADD/NameNet.lua) reads the
+shown texts of each module's windows and their tooltips, splits glued lines and asks the routes, out of combat
+and by clock; `tools/missed.py` lists "game names shown English" first; `tools/scan_addon.py` lists each name API
+call with where its result goes ("namesite"). Fix: UADD/Missed.lua Entry, U.MissedName; UADD/NameNet.lua;
+tools/missed.py; tools/scan_addon.py find_name_sites. Check: `python3 -m unittest tools.test_name_net` (mutants:
+combat gate, clock budget, the " - " split, tooltip lines, U.Walk roots, hidden frames, the old drop).

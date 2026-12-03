@@ -162,10 +162,16 @@ def bulk(r, snap):
 
 def idle(r):
     """Idle minutes with the addon's windows open, then closed: UADD's frame visits stay in budget."""
-    shown = [r.C.Idle(60) for _ in range(2)]
-    where_shown = r.C.Where()            # C.Idle resets the places: read them before the next minute
+    calls = []                           # where a debugstack or Translate came from (C.Idle resets the places)
+
+    def minute():
+        x = r.C.Idle(60)
+        calls.extend(k for k in r.C.at.keys() if not str(k).startswith("visit"))
+        return x
+    shown = [minute() for _ in range(2)]
+    where_shown = r.C.Where()
     r.C.HideOwn(r.target)
-    hidden = [r.C.Idle(60) for _ in range(2)]
+    hidden = [minute() for _ in range(2)]
     v = [int(x[0]) for x in shown + hidden]
     r.notes.append(f"{r.folder}: frame visits a minute, windows open {v[:2]}, closed {v[2:]}")
     r.ok(f"idle minute, windows open: frame visits under {IDLE_OPEN} and not rising",
@@ -173,7 +179,7 @@ def idle(r):
     r.ok(f"idle minute, its windows closed: frame visits under {IDLE}", max(v[2:]) <= IDLE,
          f"visits a minute {v[2:]}: {r.C.Where()}")
     r.ok("idle minutes: no debugstack, no Translate", all(x[1] == 0 and x[2] == 0 for x in shown + hidden),
-         f"{[(int(x[1]), int(x[2])) for x in shown + hidden]}")
+         f"{[(int(x[1]), int(x[2])) for x in shown + hidden]}: {sorted(set(calls))}")
 
 
 def throw(r, snap):

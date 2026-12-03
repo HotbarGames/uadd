@@ -9,6 +9,17 @@ local _, ns = ...
 local U = UADD
 
 local S = { roots = {} }
+local function TextOrUnits(t) return ns.Text(t) or ns.Units(t) end
+-- Its windows by global name (S.ROOT_NAMES: U.MissedModule's roots, the name net) and the look S.Scan walks each
+-- with (a name in ns, or a function). No look: WUIWaypointFrame's footer is hooked by field (S.Scan); the pins
+-- (map, minimap, path step: real names in MapPinFrame.lua) only own the tooltip Tooltip.lua fills.
+local ROOTS = {
+    { "WUIWaypointFrame" }, { "WUIPinpointFrame", "Pinpoint" }, { "WUISharedPrompt", "Text" },
+    { "WUISharedInputPrompt", "Text" }, { "WUISettingFrame", TextOrUnits }, { "WUIMapPinFrame" },
+    { "WUIMinimapPinFrame" }, { "WUIPathStepWaypointFrame" }, { "WUIPathStepWaypointMinimapFrame" },
+}
+S.ROOT_NAMES = {}
+for i, r in ipairs(ROOTS) do S.ROOT_NAMES[i] = r[1] end
 ns.Screen = S
 local state = setmetatable({}, { __mode = "k" })    -- frame -> { en, uk, look }
 local busy = false
@@ -106,7 +117,6 @@ S.Walk = Walk
 -- (lesson 13): the waypoint's destination line and the pinpoint's name change only when they are the pin's
 -- map name or the tracked quest's title (Words.lua Place, Quest); the Navigator (step and destination names)
 -- is never looked up.
-local function TextOrUnits(t) return ns.Text(t) or ns.Units(t) end
 local function Field(f, ...)
     for i = 1, select("#", ...) do
         if type(f) ~= "table" then return nil end
@@ -122,10 +132,10 @@ function S.Scan()
     end
     local info = Field(_G.WUIWaypointFrame, "Footer", "InfoText")   -- the destination: a map or a quest
     if IsText(info) then Hook(info, ns.Info) end
-    Walk(_G.WUIPinpointFrame, ns.Pinpoint)
-    Walk(_G.WUISharedPrompt, ns.Text)
-    Walk(_G.WUISharedInputPrompt, ns.Text)
-    Walk(_G.WUISettingFrame, TextOrUnits)
+    for _, r in ipairs(ROOTS) do                                    -- each root with a look (ROOTS above)
+        local look = type(r[2]) == "string" and ns[r[2]] or r[2]
+        if look then Walk(_G[r[1]], look) end
+    end
 end
 
 -- The settings are built on their first show, after its OnShow, and each tab on its first pick: while

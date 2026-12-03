@@ -10,6 +10,7 @@ import os
 from flow_rts_pieces import pieces_real, put_pieces    # steps 14 and 15: the pin's pieces by role
 from flow_rts_mod8 import MUTANTS as MUTANTS8
 from flow_rts_mod9 import MUTANTS as MUTANTS9, put_popup     # step 21: the map markers' popups
+from flow_rts_mod10 import MUTANTS as MUTANTS10, put_names   # step 22: tooltip game names (the names core)
 from loader import lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,14 +82,16 @@ MUTANTS = {
     "tipsweek": ("Tips.lua", "(k == WEEKAT and n == 2)", "false", 15),
     "tipszone": ("Tips.lua", "return P.Zone(x)", "return nil", 15),
     "tipsplayed": ("Tips.lua", "if Is(sub(rest, c, e), THISLEVEL) then", "if false then", 15),
-    "tipsquest": ("JournalParts.lua", "if titled then ok, ua, wait = pcall(f, nil, en) else",
-                  "if false then ok, ua, wait = nil else", 15),
+    "tipsquest": ("JournalParts.lua", 'local function Quest(x) return Route("quest", x) end',
+                  'local function Quest(x) return Route("npc", x) end', 15),
     # 2026-12-02 review: the gate let in any line ending in a when (or a when before ", "); a quest's title with
     # Latin letters left made a half line
     "tipswhen": ("Tips.lua", "    return WornMaybe(s)\nend",
                  "    if WhenAt(s, #s) then return true end\n    local c = find(s, \", \", 1, true)\n"
                  "    return c ~= nil and WhenAt(s, c - 1) ~= nil\nend", 15),
-    "questlatin": ("JournalParts.lua", 'if titled and find(ua, "%a") then return nil end', "", 15),
+    # since 2026-12-03 the names core keeps that guard (UADD/Names.lua Good: Latin left is no answer, lesson 68)
+    "questlatin": ("UADD:Names.lua", 'if find(uk, "%a") and find((gsub(uk, "[IVXL]+", "")), "%a") then return nil end',
+                   "", 15),
     # 2026-12-02, 1.21.0: the /rts help lines (command kept, what it does ours); the replay menu's rows (the game's
     # menu: the post-hook, and our font read back before our word: without it, our word in the row's own font)
     "help": ("Chat.lua", "local uk = Help(rest) or W.Translate(rest)", "local uk = W.Translate(rest)", 16),
@@ -105,6 +108,7 @@ MUTANTS = {
     "misskeep": ("Module.lua", ' or plain:find("%u%u%u%u")', "", 19),
 }
 MUTANTS.update(MUTANTS8, **MUTANTS9)    # steps 20 and 21 (flow_rts_mod8.py, flow_rts_mod9.py)
+MUTANTS.update(MUTANTS10)               # step 22 (flow_rts_mod10.py)
 
 
 def results(c, n):
@@ -202,23 +206,25 @@ def put_extra(c):
 def load(c):
     from flow_rts_hints import put_hints   # step 18's input
     for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua",
-              "flow_rts_mod6.lua", "flow_rts_mod7.lua", "flow_rts_mod8.lua", "flow_rts_mod9.lua"):
+              "flow_rts_mod6.lua", "flow_rts_mod7.lua", "flow_rts_mod8.lua", "flow_rts_mod9.lua",
+              "flow_rts_mod10.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
     put_extra(c)
     put_hints(c)
     put_popup(c)
+    put_names(c)
 
 
 # Steps 14 to 19 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 19, 20, 21, 13]
+ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 19, 20, 21, 22, 13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        for k in (14, 15, 16, 17, 18, 19, 20, 21):
+        for k in (14, 15, 16, 17, 18, 19, 20, 21, 22):
             module_check(k, check, c, M)
     try:
         res = results(c, n)

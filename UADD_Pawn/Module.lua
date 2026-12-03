@@ -80,6 +80,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) or type(rawget(_G, "PawnLocal")) ~= "table" then return end
     ready = true
     U.SafeCall(U.MissedModule, "pawn", { addon = TARGET, keep = Keep,
+        roots = function() return ns.Swap and ns.Swap.ROOTS end,
         test = function(t) return ns.Swap.Translate(t) ~= nil end })
     Begin()
 end

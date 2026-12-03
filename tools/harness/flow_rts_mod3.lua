@@ -178,8 +178,10 @@ local function Run(out)
         #wrong == 0 and nWait >= 7, table.concat(wrong, " | "))
     local hearth = ITEM[E.hearth]
     ITEM[E.hearth] = nil
+    U.NameForget()                         -- the names core keeps answers by text: the route's answer changed
     local h = J.Read(E.hearth, rows[1].title)
     ITEM[E.hearth] = hearth
+    U.NameForget()
     Res(out, "the hearthstone with no route answer: English", h == nil, tostring(h))
     -- 2. on screen through the module's walker: ours in a Cyrillic font, English where nil
     for i, c in ipairs(cases) do rows[i][c[2]]:SetText(c[3]) end
@@ -240,13 +242,14 @@ R[14] = function()
             tostring(R.ENwhy))
     end
     local UA = UADD.UALL
-    local old = { UA.Zone, UA.Npc, UA.Item, UA.Spell }
+    local old = { UA.Zone, UA.Npc, UA.Item, UA.Spell, UA.IsAvailable }
+    UA.IsAvailable = function() return true end   -- a source is on: its "not now" is a real wait
     ITEM[R.EN.hearth] = "Камінь повернення"
     UA.Zone, UA.Npc, UA.Item, UA.Spell = Stub(ZONE), Stub(NPC), Stub(ITEM), Stub(SPELL)
     R.waitOver = false
     W.Forget()
     local ok, err = pcall(Run, out)
-    UA.Zone, UA.Npc, UA.Item, UA.Spell = old[1], old[2], old[3], old[4]
+    UA.Zone, UA.Npc, UA.Item, UA.Spell, UA.IsAvailable = old[1], old[2], old[3], old[4], old[5]
     R.waitOver = false
     W.Forget()
     if not ok then Res(out, "step 14 ran", false, err) end

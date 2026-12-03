@@ -8,6 +8,8 @@
 --   3. a text of several lines: each line as above; one line with English words left: the whole text stays English.
 -- Anything else: nil, the English stays (no half lines, lesson 27).
 --   4. a line it glues with a middle dot: each part as above, ours joined with " — " (lesson 51); one part left: English.
+--   5-7. an NPC and a title, a whole game name, a "<town>, <zone>" list: names only through the names core
+--      (U.NameText: the routes, ClassicUA first; all or nothing; a "not now" never kept).
 -- W.Mixed: its detail line whose NPC name is Cyrillic already and its title English (5b below), for Screen.lua.
 -- Its free names (a modifier key, a player it follows, what the player typed) are f slots of a template.
 
@@ -22,7 +24,7 @@ local W = {}
 ns.Words = W
 
 local CYR = "[\208-\210]"
-local MAXLEN, MAXLINES, MAXCACHE = 400, 12, 400
+local MAXLEN, MAXLINES, MAXCACHE, MAXHEAD = 400, 12, 400, 4
 local P
 
 -- A `t` slot: a whole text of ours.
@@ -31,7 +33,10 @@ local function Ours(x)
     return P.Exact(x) or P.Shapes(x)          -- a distance ("120 yd") is a template of ours; each nest is shorter
 end
 
-P = U.Shapes(ns.SPF, ns.SORT, { key = "spf", Line = Ours })
+-- An `n` slot (a place, a dock, an NPC, an item) goes through the names core (UADD/Names.lua: U.NameText, the routes
+-- only, ClassicUA first; a "town, zone" list read part by part, all or nothing). One kept table (Names.lua's key).
+local NK = { "zone", "npc", "item" }
+P = U.Shapes(ns.SPF, ns.SORT, { key = "spf", Line = Ours, names = NK })
 W.P = P
 
 local cache, ncache = {}, 0
@@ -87,6 +92,17 @@ end
 -- each part ours, or one with no letters (a clock); then ours joined with " — " (lesson 51: our file has no middle dot).
 -- One part with English left: the whole line stays English (lesson 6).
 local DOT, DASH, MAXPARTS = " \194\183 ", " \226\128\148 ", 4
+-- A part the addon capitalised (its dock tooltip: gsub("^%l", string.upper) over a lower-case text of ours): the
+-- text with its first letter small again, ours with its first letter capital (U.UpperUk).
+local function Capital(one)
+    local c = string.byte(one, 1)
+    if not c or c < 65 or c > 90 then return nil end
+    local uk = Whole(string.lower(sub(one, 1, 1)) .. sub(one, 2))
+    if not uk then return nil end
+    local n = string.byte(uk, 1)
+    local w = (n and n >= 208 and n <= 210) and 2 or 1
+    return U.UpperUk(sub(uk, 1, w)) .. sub(uk, w + 1)
+end
 local function Glued(s)
     local out, n, any, pos = {}, 0, false, 1
     while pos <= #s + 1 do
@@ -97,7 +113,7 @@ local function Glued(s)
         if not find(one, "%a") then
             out[n] = one
         else
-            local uk = Whole(one)
+            local uk = Whole(one) or Capital(one)
             if not uk then return nil end
             out[n], any = uk, true
         end
@@ -113,6 +129,7 @@ end
 -- the UI-text route gives words in other senses). Both, joined with " — " (lesson 51), or the whole line English
 -- (lesson 6). A name answer with Latin left is no answer; every ask may be a "wait", so it is never kept (lesson 34).
 local MAXNAME = 60
+local WHOLE = { whole = true }                    -- one kept table (Names.lua)
 local function Named(s)
     local a, b = find(s, DOT, 1, true)
     if not a or find(s, DOT, b + 1, true) then return nil end
@@ -122,12 +139,10 @@ local function Named(s)
         return nil
     end
     local t = Whole(title)
-    local route = t and U.UALL and U.UALL.Npc
-    if type(route) ~= "function" then return nil end
-    P.asked = true
-    local ok, n = pcall(route, name)
-    if not ok or type(n) ~= "string" or not find(n, CYR) or find(n, "%a") then return nil end
-    return n .. DASH .. t
+    if not t then return nil end
+    local n, wait = U.NameText(name, "npc", WHOLE)   -- the names core: the NPC route only, one whole name
+    if wait then P.asked = true end               -- only a "not now" is asked again; a miss the core keeps too
+    return n and (n .. DASH .. t) or nil
 end
 
 -- 5b. The same line with its name in Cyrillic already: UADD_Questie writes Ukrainian NPC names into the Questie
@@ -154,20 +169,27 @@ end
 -- its flight sync (zone; shown only, FlightSync keys them by map number, lesson 14). An answer with Latin left is
 -- no answer; a miss may be an answer later (ClassicUA loads late), so it is never kept.
 local NAMES = {
-    ["Code.ec30decc"] = "Zone", ["Code.3a7e2f4a"] = "Item",
-    ["Code.36ad908c"] = "Zone", ["Code.c775f110"] = "Zone", ["Code.b73f0c79"] = "Zone",
-    ["Code.29574c9c"] = "Zone", ["Code.5882626e"] = "Zone", ["Code.24186e55"] = "Zone",
-    ["Code.4c82ddd3"] = "Zone", ["Code.e1645b58"] = "Zone",
+    ["Code.ec30decc"] = "zone", ["Code.3a7e2f4a"] = "item",
+    ["Code.36ad908c"] = "zone", ["Code.c775f110"] = "zone", ["Code.b73f0c79"] = "zone",
+    ["Code.29574c9c"] = "zone", ["Code.5882626e"] = "zone", ["Code.24186e55"] = "zone",
+    ["Code.4c82ddd3"] = "zone", ["Code.e1645b58"] = "zone",
 }
 local function Name(s)
     local kind = NAMES[Key(s)]
     if not kind then return nil end
-    P.asked = true
-    local UALL = U.UALL
-    local route = UALL and (kind == "Item" and UALL.Item or UALL.Zone)
-    if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, s)
-    if not ok or type(uk) ~= "string" or not find(uk, CYR) or find(uk, "%a") then return nil end
+    local uk, wait = U.NameText(s, kind, WHOLE)   -- the names core: that route only, one whole name
+    if wait then P.asked = true end
+    return uk
+end
+
+-- 7. A place list as it labels a flight master ("<town>, <zone>", its taxi data; a stop, a row): each part a place
+-- name of the routes (U.NameText, the zone route only: lesson 49 again, no other sense), all or nothing. Only a text
+-- with ", " and no digit, so no other line of its asks a route.
+local PLACE = "zone"
+local function Places(s)
+    if not find(s, ", ", 1, true) or find(s, "%d") then return nil end
+    local uk, wait = U.NameText(s, PLACE)
+    if wait then P.asked = true end
     return uk
 end
 
@@ -177,6 +199,7 @@ local function Look(s)
     uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
     if uk == nil and find(s, DOT, 1, true) then uk = Glued(s) or Named(s) end
+    if uk == nil then uk = Places(s) end
     return uk
 end
 
@@ -219,6 +242,17 @@ function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
     if ns.SPF[Key(s)] ~= nil then return true end
+    -- A template of ours with its one slot at the end ("<a few words> %s": a dock pin's place, a ride's title): its
+    -- first 1..MAXHEAD words and "%s", a hash each, plain find (lesson 22). The dock's timetable line (a middle
+    -- dot, 4 above). Then kept by text (Chat.lua: TipLines memo, lesson 53).
+    local at = 1
+    for _ = 1, MAXHEAD do
+        local a = find(s, " ", at, true)
+        if not a then break end
+        if ns.SPF[Key(sub(s, 1, a) .. "%s")] ~= nil then return true end
+        at = a + 1
+    end
+    if find(s, DOT, 1, true) then return true end
     -- A key-name line the addon fills ("<key>-click to plan ..."): the text is the template with a key in its slot, so no
     -- hash of the whole (Keyed, 2b above).
     return Keyed(s) ~= nil     -- one hash, no cache, no Shapes (lesson 12: other code's lines leave the cache alone)

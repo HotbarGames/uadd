@@ -36,6 +36,14 @@ SORTS = {
     "Code.cb4a7bf1": "n", "Code.f5840ac6": "n", "Code.4fa50801": "nn", "Code.41eccc89": "f",
     "Code.ad350b26": "f", "Code.ee253f2b": "v",
 }
+# Kept although they hold an n slot: Words.lua reads the slot through the names core (U.Shapes names, U.NameText:
+# ClassicUA first, then UALL Forever; one unknown name and the whole line stays English). Each slot is one place
+# (a zone, a town, "<town>, <zone>"), so the UA puts it after a colon, in the sources' own case (lesson 50).
+NAMED = {
+    "Code.60534ee7",                                                              # UI/Map.lua: the dock pin's zone
+    "Code.7bc713e6", "Code.fec816c7", "Code.868f418f", "Code.0722f1f4", "Code.5e9343d2",   # a ride's title
+    "Code.50dae54c",                                                              # the journey's heading
+}
 STAY = {}           # key -> why it stays English (lesson 14: a saved or compared word); none found in 1.51.5
 # One lower-case word texts that are shown: the timetable states, the transport kinds of the sync line, the
 # lone landing words and the compass words of a dock label.
@@ -113,7 +121,7 @@ def keep(key, en, ctx=""):
         return False, "machine word"
     if re.fullmatch(r"/\S+|\S*[:=]", en):
         return False, "command or key"
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in NAMED:
         return False, "game name in a slot"
     return True, ""
 
@@ -133,7 +141,7 @@ def check(key, en, ua):
     problems += K.base_check(en, plain, sorts(key, en))
     if key in STAY:
         problems.append("not a shown text (STAY)")
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in NAMED:
         problems.append("a game name slot: the line stays English")
     if en.count("|c") != ua.count("|c") or en.count("|r") != ua.count("|r"):
         problems.append("colour codes (|c...|r) differ in number")

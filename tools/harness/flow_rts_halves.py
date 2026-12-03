@@ -25,6 +25,9 @@ LOWERED = {"Code.9207f3ad"}
 # fed the real one, made from the installed addon's piece (flow_rts_pieces.ROLES2 "levelat"), never kept; their n slot
 # (an item) a made-up name only a stubbed UADD.UALL.Item route knows (lesson 20).
 WHEN_T = {"Code.1ca21ec9", "Code.e2fa1c2e", "Code.7308e22f"}
+# A level and the map's date (Tips.lua LevelDate: a path's first and last trip, a scrub point): the date slot (sort u
+# in ns.SORT, so the shapes reader leaves it) fed a made-up date in the map's form.
+DATE_U, MAPDATE = {"Code.83a6ef2d", "Code.667eca79", "Code.16a2068b"}, "05 Nov 2026, 14:07"
 ITEM, ITEM_UK = "Zorp Ore", "Зорпова руда"
 STUB = """function(item, uk)
     local UA = UADD.UALL
@@ -71,6 +74,8 @@ def templates(sorts):
         good = {i: t for i, c in enumerate(s, 1) if c == "t"}
         if key in WHEN_T:
             good.update({i: ITEM for i, c in enumerate(s, 1) if c == "n"})
+        if key in DATE_U:
+            good.update({i: MAPDATE for i, c in enumerate(s, 1) if c == "u"})
         tps.append(halves_mods.tpl(key, en, free, good, sorts=s))
     return tps, why
 

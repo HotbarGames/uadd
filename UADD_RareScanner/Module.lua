@@ -190,6 +190,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) or not Locale() then return end
     ready = true
     U.SafeCall(U.MissedModule, "rarescanner", { addon = TARGET, keep = Keep,
+        roots = function() return ns.Fonts and ns.Fonts.ROOT_NAMES end,
         test = function(t) return ns.Options.Translate(t) ~= nil end })
     Begin()
 end

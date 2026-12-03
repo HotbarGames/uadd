@@ -39,6 +39,45 @@ R[17] = function()
     return out
 end
 
+-- Step 19: game names through the names core (UADD/Names.lua), made-up names on stand-in routes. Its tooltip lines
+-- with a place slot ("Click to show %s", a ride's "Boat to %s": the gate W.Maybe and U.Shapes names), a heading whose
+-- slot holds "<town>, <zone>", a lone place list (Words.lua Places), one unknown name (whole English), a "not now"
+-- (never kept), and the dock's capitalised timetable line (Words.lua Capital, the dot gate).
+local ZONES = { ["Wobble Vale"] = "Хитка Долина", ["Gizmo Post"] = "Пост Ґизмо" }
+R[19] = function()
+    local out, ns = {}, h.ns
+    local W, ua = ns.Words, UADD.UALL
+    local oldZ, oldA, late = ua.Zone, ua.IsAvailable, false
+    ua.IsAvailable = function() return true end   -- a source is on, not ready yet: its "not now" is a real wait
+    ua.Zone = function(en, ...)
+        if ZONES[en] then return ZONES[en] end
+        if en == "Later Glen" then if late then return "Пізня Долина" end return nil, true end
+        return oldZ and oldZ(en, ...) or nil
+    end
+    UADD.NameForget() W.Forget()
+    local a, b = Tip("Click to show Wobble Vale"), Tip("Boat to Gizmo Post")
+    Res(out, "a dock pin's place line: ours with the zone of the routes", a == "Клік, щоб показати: Хитка Долина", a)
+    Res(out, "a ride's title: ours with the place of the routes", b == "Корабель до: Пост Ґизмо", b)
+    local c = W.Translate("Journey to Wobble Vale")
+    Res(out, "the journey heading: ours with the zone of the routes", c == "Подорож до: Хитка Долина", c)
+    local d, e = W.Translate("Gizmo Post, Wobble Vale"), W.Translate("Gizmo Post, Plonk Mire")
+    Res(out, "a lone place list is the routes' words; one unknown part: whole English",
+        d == "Пост Ґизмо, Хитка Долина" and e == nil, tostring(d) .. " | " .. tostring(e))
+    local f = Tip("Click to show Plonk Mire")
+    Res(out, "an unknown zone in the slot: the whole line English", f == "Click to show Plonk Mire", f)
+    local g1 = W.Translate("Click to show Later Glen")
+    late = true
+    local g2 = W.Translate("Click to show Later Glen")
+    Res(out, "a \"not now\" is never kept: asked again, ours once known",
+        g1 == nil and g2 == "Клік, щоб показати: Пізня Долина", tostring(g1) .. " | " .. tostring(g2))
+    local t = Tip("Arrives 2:37 \194\183 leaves 3:37")
+    Res(out, "the dock's capitalised timetable line: whole Ukrainian, capital first, our dash",
+        h.Whole(t) and t:find("^\208[\144-\175]") ~= nil and t:find(" \226\128\148 ", 1, true) ~= nil, t)
+    ua.Zone, ua.IsAvailable = oldZ, oldA
+    UADD.NameForget() W.Forget()
+    return out
+end
+
 R[18] = function()
     local out, S, T = {}, h.S, h.T
     local hint = S.search.Instructions

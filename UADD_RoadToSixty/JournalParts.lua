@@ -36,28 +36,25 @@ function P.Waited() return waited end
 -- How many waits so far (never reset): a caller compares it before and after, leaving Unwait's flag alone.
 function P.Waits() return waits end
 
--- A game name through UALL Forever or ClassicUA; nil when no source has it. A wait marks the line not to be kept.
--- titled: the route takes (id, English title), as UADD.UALL.Quest does; we give no id.
-local function Route(name, en, titled)
+-- A game name through the names core (U.NameText, UADD/Names.lua: ClassicUA first, then UALL Forever), asked whole
+-- (a suffix item "X of Y" is one name: never cut); nil when no source has it. The core's answer is Cyrillic with no
+-- Latin left but a Roman numeral (lessons 6, 68: a mixed name is no answer), kept by text; a wait is never kept
+-- (lesson 34) and marks the line not to be kept here either. A quest's title goes to the Quest route with no id.
+local WHOLE = { whole = true }
+local function Route(kind, en)
     if type(en) ~= "string" or en == "" or #en > 80 or find(en, "[|\n]") then return nil end
-    local R = U.UALL
-    local f = type(R) == "table" and R[name] or nil
-    if type(f) ~= "function" then return nil end
-    local ok, ua, wait
-    if titled then ok, ua, wait = pcall(f, nil, en) else ok, ua, wait = pcall(f, en) end
+    if type(U.NameText) ~= "function" then return nil end
+    local ok, ua, wait = pcall(U.NameText, en, kind, WHOLE)
     if not ok then return nil end
     if wait then waited, waits = true, waits + 1 end
-    if type(ua) ~= "string" or ua == "" or ua == en or not find(ua, CYR) then return nil end
-    -- a quest's title with Latin letters left (the English given back in part, a mixed name): no answer, so the
-    -- line stays whole English (no half lines). %a is ASCII only here (the C locale): Cyrillic bytes never match.
-    if titled and find(ua, "%a") then return nil end
+    if type(ua) ~= "string" or ua == "" or not find(ua, CYR) then return nil end
     return ua
 end
-local function Zone(x) return Route("Zone", x) end
-local function Npc(x) return Route("Npc", x) end
-local function Item(x) return Route("Item", x) end
-local function Spell(x) return Route("Spell", x) end
-local function Quest(x) return Route("Quest", x, true) end
+local function Zone(x) return Route("zone", x) end
+local function Npc(x) return Route("npc", x) end
+local function Item(x) return Route("item", x) end
+local function Spell(x) return Route("spell", x) end
+local function Quest(x) return Route("quest", x) end
 
 -- Its durations in our units (as its "ago" rows read): days and hours, hours and minutes, minutes.
 local function Dur(x)

@@ -28,7 +28,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_ShortestPathForever", "ShortestPathForever"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "spf", TARGET), session.FLAVOR)
-ORDER = list(range(1, 15)) + [16, 17, 18, 15]     # 15 turns the module off for good: it runs last
+ORDER = list(range(1, 15)) + [16, 17, 18, 19, 15]     # 15 turns the module off for good: it runs last
 
 
 def upto(step):
@@ -85,6 +85,16 @@ MUTANTS = {
     "arrow": ("Screen.lua", "arrows[f] = true", "", 9),
     # a row whose NPC name is Cyrillic already keeps its English title (a half line): step 16 fails
     "mixed": ("Screen.lua", "local uk = want and t and ns.Words.Mixed(t)", "local uk = false", 16),
+    # step 19 (flow_spf4.lua), the names core: U.Shapes no longer reads an n slot through U.NameText (item route only)
+    "shapesnames": ("Words.lua", "Line = Ours, names = NK }", "Line = Ours }", 19),
+    # the tooltip gate no longer lets a template with its slot at the end through ("Click to show <zone>")
+    "tipslot": ("Words.lua", 'if ns.SPF[Key(sub(s, 1, a) .. "%s")] ~= nil then return true end', "", 19),
+    # a lone "<town>, <zone>" list is no longer read
+    "places": ("Words.lua", "    if uk == nil then uk = Places(s) end\n", "", 19),
+    # the dock's capitalised timetable part is no longer read
+    "capital": ("Words.lua", "Whole(one) or Capital(one)", "Whole(one)", 19),
+    # the tooltip gate no longer lets a middle-dot line through
+    "dotgate": ("Words.lua", "    if find(s, DOT, 1, true) then return true end\n", "", 19),
 }
 
 

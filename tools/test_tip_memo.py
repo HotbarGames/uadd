@@ -4,7 +4,8 @@ While a ring in the bags is hovered, the game fills its tooltip (and the two com
 a second. Each of our tooltip hooks asked its words for every line each time (a full Index:Match), and with
 /uadd missed on also walked the stack (debugstack) for every English line: ~5-9 ms per fill with seven modules,
 an FPS drop. Now Mastercraft's Maybe (UADD_Mastercraft/Tooltip.lua) and U.TipLines with `memo` (UADD/Lines.lua)
-keep their answer by the line's text (U.TextMemo), and the stack's answer for a missed text (U.SourceMemo).
+keep their answer by the line's text (U.TextMemo), and the stack's answer for a missed text (U.SourceMemo; in
+U.TipLines through U.DirectSource, UADD/TipWait.lua).
 
 On the stand-ins of Mastercraft and OneForAll with both modules (one client):
   * a fill the same as the last one makes no Index:Match, missed off and on, and with missed on no more
@@ -147,7 +148,8 @@ CUTS = {
     "lines maybe": ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),
     "mc source": ("UADD_Mastercraft", "Tooltip.lua", "local source = U.SourceMemo()",
                   "local source = { Get = function() return nil end, Put = function() end }"),
-    "lines source": ("UADD", "Lines.lua", "local from = mine or source.Get(left)", "local from = mine or nil"),
+    # U.TipLines' missed note asks the stack through U.DirectSource (TipWait.lua), its own kept answers.
+    "direct source": ("UADD", "TipWait.lua", "local v = memo.Get(text)", "local v = nil"),
 }
 
 
@@ -287,7 +289,7 @@ class Mutants(unittest.TestCase):
     def test_mc_maybe_cut(self): self.maybe_cut("mc maybe")
     def test_lines_maybe_cut(self): self.maybe_cut("lines maybe")
     def test_mc_source_cut(self): self.source_cut("mc source")
-    def test_lines_source_cut(self): self.source_cut("lines source")
+    def test_direct_source_cut(self): self.source_cut("direct source")
 
 
 if __name__ == "__main__":

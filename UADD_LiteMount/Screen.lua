@@ -17,6 +17,7 @@ local ROOTS = { "LiteMountBasePanel", "LiteMountGroupsPanel", "LiteMountRulesPan
     "LiteMountMacroPanel", "LiteMountAdvancedPanel", "LiteMountFallingPanel", "LiteMountFallingAdd",
     "LiteMountProfilesPanel", "LiteMountProfileExport", "LiteMountProfileImport", "LiteMountReportBugPanel",
     "LiteMountRuleEdit" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 -- The keys copied onto its frames at load: XML texts, panel titles, tabs, two labels, the macro help.
 local KEYS = {
     "LM_ADVANCED_EXP", "LM_SETTINGS_TAGLINE", "LM_AUTHOR", "LM_HELP_TRANSLATE", "LM_TRANSLATORS",

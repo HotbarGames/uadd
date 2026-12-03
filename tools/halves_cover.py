@@ -106,7 +106,7 @@ UNFIT = {
                            "(ClassicUA, UALL Forever) gives yet, so Finder.lua leaves it English"}),
     "UADD_RoadToSixty": dict(
         {k: "stays English on purpose: a slot holds a duration in the addon's English units (sort u in ns.SORT)"
-         for k in ("Code.205f37f2", "Code.83a6ef2d", "Code.667eca79")},
+         for k in ("Code.205f37f2",)},
         **{"Code.9ff8af0a": "no Ukrainian for it yet: no sort and no text shipped in ns.RTS",
            "Code.15605f45": "whole-line path leaves it English on purpose: only Journal.lua's History row reads "
                             "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"}),

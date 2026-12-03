@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Полагодили:
+
+- Shortest Path Forever: «Корабель до: …» і решта маршрутів тепер українською, з назвами місць. Road to Sixty: більше назв речей і місць у вікнах.
+
+---
+
+Fixed:
+
+- Shortest Path Forever: ride titles ("Boat to …" and the rest) are in Ukrainian now, place names included. Road to Sixty: more item and place names in its windows.
+
 ## 1.4.1
 
 **Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**

@@ -42,6 +42,7 @@ local queue, queued = {}, false
 local ROOTS = { "WhatsTrainingOverlay", "WhatsTrainingFrame", "WhatsTrainingSettings",
     "WhatsTrainingTrainerController", "WhatsTrainingTrainAllConfirmation", "WhatsTrainingTrainAllButton",
     "WhatsTrainingFloatingFrame", "WhatsTrainingCraftingPage" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 
 local Is, Owned = ns.Own.Is, ns.Own.Owned     -- Own.lua: which frames are the addon's
 S.Owned = Owned

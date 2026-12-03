@@ -53,6 +53,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
+        roots = function() return ns.Screen and ns.Screen.ROOT_NAMES end,
         test = function(t) return ns.Text(t) ~= nil or ns.Units(t) ~= nil end })
     Begin()
 end

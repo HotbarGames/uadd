@@ -31,6 +31,7 @@ if type(UADD) == "table" then UADD.AttuneScreen = S end   -- for the checks (too
 
 local ROOTS = { "Attune_MainFrame", "Attune_SurveyMenuFrame", "Attune_NextFrame", "AttuneQuestRewardFrame",
     "AttuneQuestDetail", "Attune_SyncProgress_Frame", "Attune_GraphRoot" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local VIEW = { "Attune_Frame", "Attune_Select", "Attune_LoadTree", "Attune_UpdateTreeGroup",
     "Attune_ReloadAttuneTree", "Attune_ToggleView", "Attune_ShowResultList", "Attune_ShowIconView",
     "Attune_LayoutIconView", "Attune_RefreshAttunePanel", "Attune_ForceAttuneTabRefresh",
@@ -67,7 +68,6 @@ function S.WaitCombat()
     waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
     return true
 end
-
 local OnRoot
 
 -- Attune's pages in the game's Settings window (AceGUI widgets), or nil.

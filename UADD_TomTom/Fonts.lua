@@ -19,6 +19,7 @@ ns.Fonts = F
 local APP = "TomTom"
 local CYR = "[\208-\210]"                      -- the first byte of a Cyrillic letter in UTF-8
 local ROOTS = { "TomTomCrazyArrow", "TomTomBlock", "TomTomPaste" }
+F.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local LATE = { TomTomPaste = true }             -- made when first opened
 local hooked, own, hookedRoot, roots, seen = {}, {}, {}, {}, {}
 local tipHooked, menuHooked, popupHooked, frameHooked, panelHooked = false, false, false, false, false

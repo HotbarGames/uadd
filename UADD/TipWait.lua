@@ -15,14 +15,34 @@ end
 -- Did the addon whose files match pattern make this call? Going up the stack, a folder that matches pattern says yes
 -- (also a UADD_* module asking about its own lines); else the first folder that is not Passed (above) decides. Never a
 -- fixed window of frames: each tooltip hook added after ours puts frames between the addon's call and ours (lesson 22).
-function U.CalledFrom(pattern)
+-- direct: also no when the game's own code (a frame of Interface/ or a [string] chunk, not under AddOns; never a C
+-- frame) comes before the deciding addon frame: the game made the line, though the addon called it ("missed" noise).
+local function Game(line)
+    return (line:find("Interface[/\\]") or line:find("[string", 1, true)) and not line:find("=[C]", 1, true)
+end
+function U.CalledFrom(pattern, direct)
     local ok, st = pcall(debugstack, 3, 80, 0)
     if not ok or type(st) ~= "string" then return false end
-    for name in st:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
-        if ("AddOns/" .. name .. "/"):find(pattern) then return true end
-        if not Passed(name) then return false end
+    for line in st:gmatch("[^\n]+") do
+        local any = false
+        for name in line:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
+            if ("AddOns/" .. name .. "/"):find(pattern) then return true end
+            if not Passed(name) then return false end
+            any = true
+        end
+        if direct and not any and Game(line) then return false end
     end
     return false
+end
+
+-- U.DirectSource(pattern) -> function(text): U.CalledFrom in direct mode, kept by text (a memo of its own, U.SourceMemo).
+function U.DirectSource(pattern)
+    local memo = U.SourceMemo()
+    return function(text)
+        local v = memo.Get(text)
+        if v == nil then v = U.CalledFrom(pattern, true) memo.Put(text, v) end
+        return v
+    end
 end
 
 -- U.TipWait(o, W, Line, Put, Waited) -> { Later, Drop, Reset }. A line whose game name had to wait (combat, the

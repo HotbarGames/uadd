@@ -97,12 +97,14 @@ local function Run(out, root, P)
         m.detail = "Nowhere Glade\n" .. date      -- a text not shown before (a shown one is kept: asked no more)
         H.hover(m) H.unhover(m)
         local missUnknown = #misses
-        WAIT.Waitvale = true
-        m.detail = "Waitvale\n" .. date
+        -- a zone no earlier step asked: since 2026-12-03 the names core keeps each real answer (a miss too) by text,
+        -- and an earlier step's tooltip re-ask (U.TipWait) may ask its own made-up zones again with this step's stub
+        WAIT.Waitmoor = true
+        m.detail = "Waitmoor\n" .. date
         H.hover(m)
         local w1, missWait = c.note:GetText(), #misses - missUnknown
         H.unhover(m)
-        WAIT.Waitvale, ZONE.Waitvale = nil, "Чекальна долина"
+        WAIT.Waitmoor, ZONE.Waitmoor = nil, "Чекальна долина"
         H.hover(m)
         local w2 = c.note:GetText()
         H.unhover(m)
@@ -110,7 +112,7 @@ local function Run(out, root, P)
             missUnknown > 0 and missWait == 0 and w1 == m.detail and w2 == "Чекальна долина\n" .. tostring(dateUk),
             table.concat({ missUnknown, missWait, tostring(w1), tostring(w2) }, " || "))
     end)
-    U.Missed, WAIT.Waitvale, ZONE.Waitvale = oldMissed, nil, nil
+    U.Missed, WAIT.Waitmoor, ZONE.Waitmoor = oldMissed, nil, nil
     if not okW then Res(out, "the wait check ran", false, errW) end
     m.detail = detail
     H.hover(m)
@@ -153,11 +155,12 @@ R[21] = function()
     local root = rawget(_G, "RoadToSixtyJourneyFrame")
     if type(root) ~= "table" then return Res(out, "the map window is there", false, "no RoadToSixtyJourneyFrame") end
     local UA = UADD.UALL
-    local old = UA.Zone
+    local old, oldA = UA.Zone, UA.IsAvailable
+    UA.IsAvailable = function() return true end   -- a source is on: its "not now" is a real wait
     UA.Zone = Zone
     ns.Words.Forget()
     local ok, err = pcall(Run, out, root, P)
-    UA.Zone = old
+    UA.Zone, UA.IsAvailable = old, oldA
     ns.Words.Forget()
     if not ok then Res(out, "step 21 ran", false, err) end
     return out

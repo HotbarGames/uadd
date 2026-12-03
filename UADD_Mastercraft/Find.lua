@@ -21,6 +21,7 @@ local ROOTS = { "MastercraftFrame", "MastercraftCompact", "MastercraftMinimapBut
     "MastercraftLFGPanel", "MastercraftMiniGuide", "MastercraftNeverBank", "MastercraftRecipePanel",
     "MastercraftAltView", "MastercraftDetails", "MastercraftTradeBoard", "MastercraftConfirm",
     "MastercraftOrderToast" }
+S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 
 local function Forbidden(f) return f.IsForbidden and f:IsForbidden() end
 

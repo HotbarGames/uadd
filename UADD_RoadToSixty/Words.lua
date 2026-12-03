@@ -55,7 +55,10 @@ local function Ours(x)
     return P.Exact(x) or LowFirst(P.Exact(string.upper(sub(x, 1, 1)) .. sub(x, 2)))
 end
 
-P = U.Shapes(ns.RTS, ns.SORT, { key = "rts", Line = Ours })
+-- An `n` slot no reader of Journal.lua or Tips.lua takes: an item's name (or a count, a list, a link of items)
+-- through the names core (UADD/Names.lua), all or nothing.
+local ITEMS = { "item" }
+P = U.Shapes(ns.RTS, ns.SORT, { key = "rts", Line = Ours, names = ITEMS })
 W.P = P
 
 local cache, ncache = {}, 0
@@ -264,5 +267,6 @@ end
 function W.Forget()
     cache, ncache = {}, 0
     pcall(P.Forget)
+    if U.NameForget then pcall(U.NameForget) end      -- the names core's kept answers too (a route's state changed)
 end
 function W.CacheSize() return ncache end

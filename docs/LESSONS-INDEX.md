@@ -1,11 +1,11 @@
 # Lessons index
 
 Full lessons: 1-11, "Before a new addon":
-`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, 68-72 and +: `LESSONS2.md` to `LESSONS8.md`.
+`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, 68-72 and +: `LESSONS2.md` to `LESSONS9.md`.
 Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing/reviewing module Lua (`UADD*/`): all eight files in full (again
+**Must read.** Before writing/reviewing module Lua (`UADD*/`): all nine files in full (again
 after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
 A: checked in all modules; P: some or once; N: none.
 
@@ -32,7 +32,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 16 A Never CreateFrame an EditBox, variable kind, or shown throwaway: UADD.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state only by core helpers. English-back hook, or after off: pcall, U.ReportError, U.Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe, same commit; survives odd values, off/on x100, combat, own errors. Never call geterrorhandler().
-- 22+ A No pattern with two `.-`/`.*` over line: find(s, mark, 1, true). "Wait" path: cheap uncached. Time limits by clock.py.
+- 22+ A No two `.-`/`.*` over a line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py time limits. Reader: step budget.
 - 23*+ P Off: English back only while text is ours. Text drawn once keeps its key: two keys may share a Ukrainian.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each error; setter fails: English to its string.
 - 28* P Another UA addon hooks text: held, addon's last English, whole, in their call. UADD off: leave their line.
@@ -72,7 +72,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 8 P Owner's word: same turn glossary (owner, date), GLOSSARY.md row if needed, ban the old.
 - 9*+ P Never write a game name (item, spell, NPC, zone, quest): runtime ClassicUA's, then UALLF's, else rephrase/whole English. SHOWS module: game_names_src.py reader. Other sense: NO_WORD, SENSE (55).
 - 17+ A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban the old.
-- 20 A Game names only through UADD.UALL routes; stubs patch UADD.UALL; module in SHOWS (test_uall_routes).
+- 20+ A Game names only through UADD.UALL routes; stubs patch UADD.UALL; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | a line break or edge spaces. Both in every TOC's OptionalDeps.
 - 40*+ A Saved name cache: sign by ProviderSig(), mark sources per kind; never save partial or unsaved; wait for ClassicUA. Objectives: UADD.UALL.Item, else as is.
 - 62 A Glued words: BANNED regex.
@@ -86,7 +86,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 42*+ P --update-versions never hides new texts (--module: only English-on-purpose). Extractor: each place shown, keys as shown (\n, \\).
 - 58 A Tools read addons only via addons_path.py (pin, pin_addons.py), never live; game newer: drift note.
 - 60+ P Update fails flow: new lines from pinned code, never memory; shown/hidden vs UADD off.
-- 63 A Only a missing addon skips, named; else FAIL. Ignored input: pin/main checkout. Cheap --prove: test_prove.
+- 63+ A Missing addon: named skip; or FAIL. Ignore pin/main input. Cheap --prove: test_prove. Read all spec forms.
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why.
 - 65 A Land only by tools/land.py.
 - 68 A Installed UADD's facts (version, guardLast): live folder, not the pin.

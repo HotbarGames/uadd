@@ -193,13 +193,14 @@ R[15] = function()
         return Res(out, "tooltip lines built from parts", nil, "SKIP: the addon's pieces not readable " .. tostring(R.EN2why))
     end
     local UA = UADD.UALL
-    local old = { UA.Zone, UA.Npc, UA.Item, UA.Quest }
+    local old = { UA.Zone, UA.Npc, UA.Item, UA.Quest, UA.IsAvailable }
+    UA.IsAvailable = function() return true end   -- a source is on: its "not now" is a real wait
     UA.Zone, UA.Npc, UA.Item = Stub(ZONE, LATE.Zone), Stub(NPC, LATE.Npc), Stub(ITEM, LATE.Item)
     UA.Quest = QuestStub
     R.waitOver = false
     W.Forget()
     local ok, err = pcall(Run, out)
-    UA.Zone, UA.Npc, UA.Item, UA.Quest = old[1], old[2], old[3], old[4]
+    UA.Zone, UA.Npc, UA.Item, UA.Quest, UA.IsAvailable = old[1], old[2], old[3], old[4], old[5]
     R.waitOver = false
     W.Forget()
     if not ok then Res(out, "step 15 ran", false, err) end

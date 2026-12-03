@@ -33,6 +33,9 @@ from test_ukrainian_letters import shipped_lua  # noqa: E402
 ROUTES = {"Text", "Zone", "Npc", "Item", "Spell", "Class", "Quest"}
 CORE_WORDS = "UADD/Words.lua"
 CODE_TEXT = "UADD/CodeText.lua"
+NAMES_CORE = "UADD/Names.lua"
+# A call of the names core (U.NameText, U.NameCell, a Shapes `names =` slot) reaches the routes Names.lua asks.
+NAMES_CALL = re.compile(r"\bU(?:ADD)?\.Name(?:Text|Cell)\b|\bU(?:ADD)?\.Shapes\([^\n]*\bnames\s*=")
 # module -> the routes its windows need (what it shows; see each module's notes)
 SHOWS = {
     "UADD_AutoPotion": {"Class", "Spell", "Item"},     # class headers, spell and potion boxes (Game.lua)
@@ -155,6 +158,8 @@ def module_reached(mod, paths, texts):
             got |= (spells if re.search(r"spells\s*=\s*true", m.group(1)) else names) & via_core
         if re.search(r"\bU(?:ADD)?\.CodeText\(", t):   # the core link reader (UADD/CodeText.lua) asks for it
             got |= reached(texts.get(CODE_TEXT, ""))
+        if NAMES_CALL.search(t):
+            got |= reached(texts.get(NAMES_CORE, ""))
     return got
 
 

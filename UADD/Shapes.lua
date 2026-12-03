@@ -4,7 +4,8 @@
 --   P.Shapes(s [, d]): the whole line in Ukrainian, or nil (it stays as it came); misses cached (400), P.Forget().
 --   P.Fill(s, slots [, d]): one shape looked up and filled, or nil; P.Try(name, s, d): one try of TRIES alone.
 -- opts: Line(x, d) (our text in a `t` slot), prefix ("Name: ": the reason after it, up to ", ", is one slot),
--- order (the tries by name; default TRIES), key (for U.Fault), maxcuts 12, maxquotes 6, maxwords 20, maxlen 200.
+-- order (the tries by name; default TRIES), key (for U.Fault), maxcuts 12, maxquotes 6, maxwords 20, maxlen 200,
+-- names (kinds, Names.lua: an `n` slot that is no link is read by U.NameText instead of the Item route alone).
 -- A slot { a, b, en, d } with no kind holds, by its SORT letter: v a value (digits, money with its codes, a date
 -- through UADD.DateUk), f a free name (no word in small letters, lesson 7; 60 bytes, no wide gap, tab, line break
 -- or " - " gluing more text on), n a game name (a
@@ -33,6 +34,14 @@ function U.Shapes(T, SORT, opts)
     local Numbers, OneLink, N, Item, Kept, OneName = P.Numbers, P.OneLink, P.N, P.Item, P.Kept, P.OneName
     local function Date(x) return find(x, "%a") and not find(x, "|") and U.DateUk and U.DateUk(x) or nil end
     local function Val(x) return Numbers(x) or Value(x) or Date(x) end
+    local NAMES = opts.names
+    P.waits = 0                                          -- name slots that said "wait" (never reset: compare it)
+    local function Names(x)                              -- counts, lists, links, other kinds: all or nothing
+        if not U.NameText then return nil end
+        local uk, wait = U.NameText(x, NAMES)            -- a miss the core keeps: so may the module
+        if wait then P.asked, P.waits = true, P.waits + 1 end
+        return uk
+    end
 
     local function Resolver(d)
         return function(letter, sl)
@@ -49,7 +58,7 @@ function U.Shapes(T, SORT, opts)
             elseif letter == "f" then
                 return OneName(x)
             elseif letter == "n" then
-                return N(x) or (match(x, "^%d+$") and x) or Item(x)
+                return N(x) or (match(x, "^%d+$") and x) or (NAMES and Names(x) or not NAMES and Item(x)) or nil
             elseif letter == "t" then
                 return (type(opts.Line) == "function" and opts.Line(x, d)) or N(x)
             end
@@ -282,9 +291,8 @@ function U.Shapes(T, SORT, opts)
     end
     function P.Forget() miss, nmiss = {}, 0 end
     function P.Try(name, s, d) local f = R[name] return f and f(s, d, { codes = Codes(s) }) or nil end
-
     P.FillWith, P.Fill = raw, Fill                       -- FillWith: CodeText's own Fill(s, slots, Resolve)
-    P.Numbers, P.Val, P.OneLink, P.N, P.Item, P.Kept, P.Date = Numbers, Val, OneLink, N, Item, Kept, Date
+    P.Numbers, P.Val, P.OneLink, P.N, P.Item, P.Kept, P.Date, P.Names = Numbers, Val, OneLink, N, Item, Kept, Date, Names
     P.Base, P.With, P.Parens, P.WordEnds, P.Piece, P.Resolver, P.TRIES = Base, With, Parens, WordEnds, Piece,
         Resolver, R
     return P

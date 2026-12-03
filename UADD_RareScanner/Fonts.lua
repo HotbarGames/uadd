@@ -23,6 +23,7 @@ local CYR = "[\208-\210]"                      -- the first byte of a Cyrillic l
 local ROOTS = { "RARESCANNER_BUTTON", "RSExplorerFrame", "RareScannerTelemetryExportFrame", "StopTooltip",
     "GoTooltip", "LootBarToolTip", "RSMapItemToolTip", "RSMapInfoToolTip", "ExplorerTooltip",
     "RareScanner_AddonCompartimentTooltip" }
+F.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local hooked, hookedRoot, seen, registered = {}, {}, {}, {}
 local dialogHooked, qtipHooked, panelHooked = false, false, false
 
@@ -122,7 +123,6 @@ local function Look(f)
     if not ok then error(err, 0) end
 end
 F.Look = Look
-
 local function OnRoot(f) U.SafeCall(Look, f) end
 
 local function AddRoot(f)          -- refused or failed: false, a root F.Scan looks at, never tried again

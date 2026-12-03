@@ -75,7 +75,7 @@ local function Ready()
     -- English texts it shows without our words are noted (UADD/Missed.lua); fixed ones go now.
     -- Names from Attune's own tables (quests, items, NPCs, zones, attunements) are not misses.
     local own
-    U.SafeCall(U.MissedModule, "attune", { addon = TARGET, test = function(t) return ns.Words.Text(t) end,
+    U.SafeCall(U.MissedModule, "attune", { addon = TARGET, roots = function() return ns.Screen and ns.Screen.ROOT_NAMES end, test = function(t) return ns.Words.Text(t) end,
         keep = function(_, c)
             own = own or N.Own()
             return own[c:match("^%s*(.-)%s*$")] == true

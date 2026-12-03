@@ -5,7 +5,7 @@ made up ("Wobbly gizmo"); the stand-in's own texts are read at run time.
 
   * Off by default: nothing noted or stored, a module start reads nothing, and a note costs next to nothing.
   * Not noted: texts we translate, values, Cyrillic, long prose, the target addon's name, a module's
-    `keep` texts, texts set in combat, a name UALL Forever knows; nothing at all while "/uadd missed off".
+    `keep` texts, texts set in combat (a name UALL Forever knows goes to the game bucket); nothing at all while "/uadd missed off".
   * Noted once: a made-up text set again and again on one FontString, a chat line, "Level 5"/"Level 6".
   * Names out of texts: a link is <link>, a quoted name "<name>", a template slot with a name %s; a whole
     name goes to its own bucket with its own cap (500), so names never push texts out.
@@ -124,7 +124,8 @@ def game(check, facts):
           M.times("idxmod", "%s wobbles at %s") == 2 and M.has("idxmod", "%s wobbles at the old mill on a rainy day"),
           (M.count("idxmod"), M.times("idxmod", "%s wobbles at %s")))
     M.noteUall(k, "Gizmo Vale")
-    check("a name UALL Forever knows is not noted", not M.has(k, "Gizmo Vale"), M.names(k))
+    check("a name UALL Forever knows is noted as a game name",
+          M.inGame(k, "Gizmo Vale") and not M.has(k, "Gizmo Vale"), M.names(k))
     texts = M.count(k)
     M.floodNames(k, 520)
     check("names go to their own bucket, at most 500",

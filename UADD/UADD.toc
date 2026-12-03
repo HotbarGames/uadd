@@ -17,6 +17,7 @@ Widgets.lua
 Hash.lua
 Plural.lua
 Missed.lua
+MissedText.lua
 Original.lua
 Glossary.lua
 glossary/ui.lua
@@ -60,6 +61,10 @@ QuestVariants.lua
 Routes.lua
 Collector.lua
 uall_cua.lua
+Names.lua
+NameCells.lua
+NameNet.lua
+NameNetText.lua
 SelfTestWalk.lua
 SelfTestKey.lua
 SelfTest.lua

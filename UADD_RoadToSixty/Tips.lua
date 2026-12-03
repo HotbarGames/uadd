@@ -26,6 +26,9 @@ local TAILWHEN = { ["Code.7308e22f"] = true, ["Code.1ca21ec9"] = true }   -- a s
 local NAMED = { ["Code.766b0b86"] = P.Npc, ["Code.774e93da"] = P.Npc, ["Code.ec7cd32e"] = P.Quest }
 -- the map's date (Map.lua's format: day, short month, year, time)
 local DATE = "^%d%d? %a%a%a %d%d%d%d, %d%d:%d%d$"
+-- "<head>%d - %s": a level, then the map's date (a path's first and last trip, a scrub point): the head's key
+local LEVELDATE = { ["Code.83a6ef2d"] = true, ["Code.667eca79"] = true, ["Code.16a2068b"] = true }
+local PLACE, MAXROUTE = "^%u[%a' :%-]*$", 80                        -- a "<zone> to <zone>" line: letters only
 
 -- A when ("level N", "week N at N") as ours, or nil.
 local function When(x)
@@ -64,6 +67,27 @@ local function Date(s)
     if not find(s, DATE) then return nil end
     local d = U.DateUk(s)
     return d and find(d, CYR) and d or nil
+end
+
+-- "<head>N - <date>": its key by the head before the level, the date through the core's month names; nil when it
+-- is not this shape or the date is no map date; false when ours is missing.
+local function LevelDate(s)
+    local d = find(s, " - ", 1, true)
+    if not d or d > MAXWHEN or not find(s, DATE, d + 3) then return nil end
+    local sp = d - 1
+    while sp > 0 and byte(s, sp) ~= 32 do sp = sp - 1 end
+    local lvl = sub(s, sp + 1, d - 1)
+    if sp < 1 or not find(lvl, "^%d+$") then return nil end
+    local k = Key(sub(s, 1, sp) .. "%d - %s")
+    if not LEVELDATE[k] then return nil end
+    local uk, date = Our(k), Date(sub(s, d + 3))
+    return uk and date and Fill(uk, lvl, date) or false
+end
+
+-- "<zone> to <zone>" (a path's tooltip): both through the Zone route (JournalParts.Route2), else nil.
+local function Route(s)
+    if #s > MAXROUTE or not find(s, " to ", 1, true) or not find(s, PLACE) then return nil end
+    return P.Route2(s)
 end
 
 -- "<head><duration>" or "<head><duration><tail><duration>" (the map scrub's played time).
@@ -209,8 +233,12 @@ function T.Read(s)
     if uk ~= nil then return uk end
     uk = Named(s)
     if uk ~= nil then return uk end
-    if find(s, "%d") then return Worn(s) end
-    return nil
+    uk = Route(s)
+    if uk ~= nil then return uk end
+    if not find(s, "%d") then return nil end
+    uk = LevelDate(s)
+    if uk ~= nil then return uk end
+    return Worn(s)
 end
 
 -- Cheap: may this tooltip line be one of these shapes, or one of ours with its numbers in (lesson 12 again: the
@@ -221,6 +249,11 @@ function T.Maybe(s)
     local sp = find(s, " ", 1, true)
     if not sp then return false end
     if Is(sub(s, 1, sp), PLAYED) then return true end
+    -- a level and the map's date after " - " (LevelDate); a "<zone> to <zone>" line of letters only (Route): Read
+    -- checks the key, asks the routes
+    local d = find(s, " - ", 1, true)
+    if d and d <= MAXWHEN and find(s, DATE, d + 3) then return true end
+    if #s <= MAXROUTE and find(s, " to ", 1, true) and find(s, PLACE) then return true end
     local from = 1
     for _ = 1, MAXHEAD do
         local a = find(s, " ", from, true)
@@ -239,4 +272,4 @@ end
 
 -- For tests: the readers by name.
 T.T = { When = When, WhenAt = WhenAt, Date = Date, Played = Played, Named = Named, Left = Left, Worn = Worn,
-    LeftMaybe = LeftMaybe, WornMaybe = WornMaybe }
+    LeftMaybe = LeftMaybe, WornMaybe = WornMaybe, LevelDate = LevelDate, Route = Route }

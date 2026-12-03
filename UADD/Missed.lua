@@ -12,9 +12,12 @@
 --   * Names are never noted inside a text: an item or player link becomes <link>, quoted text (a name
 --     the player typed) becomes "<name>", and where the module has a template index (spec.index), a slot
 --     that holds a name or a value becomes %s, so only the addon's own words around it are kept.
---   * A whole text that looks like a name (1 to 5 capitalised words) is dropped when UALL Forever knows it
---     (a zone, an NPC, an item: its job), else it goes to its own bucket (names, with its own cap), so
---     names never push real misses out.
+--   * A whole text that looks like a name (1 to 5 capitalised words) that a name route knows (a zone, an NPC,
+--     an item, a spell, a quest) is a game name shown in English: it goes to the game bucket (U.MissedName,
+--     with its kind and frame path; the name net, NameNet.lua, fills it too). It used to be dropped as "UALL
+--     Forever's job", so names on a module's own frames reached the owner's check unseen. Other name-like
+--     texts go to the names bucket (maybe names). Each bucket has its own cap, so names never push real
+--     misses out. Old builds read only texts and names: the game bucket is one more field they leave alone.
 --   * Numbers do not make new entries: "Level 5" and "Level 6" are one entry (digits count as one).
 --   * At most MAX_MOD texts per module and MAX_ALL in all, MAX_NAMES names per module; past that only a
 --     count of dropped ones. Bounded: under 1.5 MB of SavedVariables at the very most.
@@ -23,18 +26,22 @@
 --   * "/uadd missed": counts per module; "/uadd missed on|off|clear [module]".
 
 local U = UADD
+local T = {}                     -- reading one text (Strip, Mask, NameLike, UallKind, Short, Shape, Worth):
+U.MissedText = T                 -- MissedText.lua, loaded right after this file
 
 local MAX_MOD, MAX_ALL, MAX_NAMES, MAX_LEN, SESS_MAX = 1000, 3000, 500, 300, 4000
-local NAME_LEN, SLOT_LEN = 60, 40
+local MAX_GAME, MAX_GAME_ALL = 300, 1500
 
 local on = false                 -- the one check on the miss path
 local mods = {}                  -- key -> { addon = "Folder", version = "1.2", keep = fn, test = fn, index = fn }
 local sess, sessSize = {}, 0     -- key -> { [text] = entry or false }: looked at this session
 local last = setmetatable({}, { __mode = "k" })   -- FontString -> the last text noted for it
-local total                      -- texts in all modules (counted once, then kept up to date)
+local total, gameTotal           -- texts / game names in all modules (counted once, then kept up to date)
+local gameSeen, gameN = {}, 0    -- key .. "\1" .. name -> entry or false: game names looked at this session
 
 -- UADD_DB.missed = { on = true|nil, mods = { [key] = { v = version, dropped = n, namesDropped = n,
---   texts = { ["len:hash"] = { t = text, n = times, d = "YYYY-MM-DD", v = version } }, names = { same } } } }
+--   texts = { ["len:hash"] = { t = text, n = times, d = "YYYY-MM-DD", v = version } }, names = { same },
+--   gameDropped = n, game = { ["len:hash"] = { same, k = kind, w = whole line, p = frame path } } } } }
 local function Saved()
     local db = rawget(_G, "UADD_DB")
     local m = type(db) == "table" and db.missed
@@ -54,6 +61,7 @@ local function Mod(m, key)
     if type(e) ~= "table" then e = {} m.mods[key] = e end
     if type(e.texts) ~= "table" then e.texts = {} end
     if type(e.names) ~= "table" then e.names = {} end
+    if type(e.game) ~= "table" then e.game = {} end
     return e
 end
 
@@ -69,80 +77,12 @@ local function Total(m)
     return total
 end
 
-local function Strip(t)
-    return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|H.-|h(.-)|h", "%1"))
-end
-
--- Names out: an item or player link becomes <link>, a quoted text (a name the player typed) "<name>".
-local function Mask(t)
-    return (t:gsub("|H.-|h.-|h", "<link>"):gsub('"[^"\n]*"', '"<name>"'))
-end
-
--- A value shown as it is: no letters but a unit of 1 to 3 right after a digit ("1,234", "4h 03m").
-local function IsValue(c)
-    local from = 1
-    while true do
-        local a, b = c:find("[A-Za-z]+", from)
-        if not a then return true end
-        if b - a > 2 or a == 1 or not c:find("^%d", a - 1) then return false end
-        from = b + 1
+local function GameTotal(m)
+    if not gameTotal then
+        gameTotal = 0
+        for _, e in pairs(m.mods) do if type(e) == "table" then gameTotal = gameTotal + Count(e.game) end end
     end
-end
-
--- 1 to 5 words, each capitalised (or a small joining word after the first): a name, a place, an item.
-local SMALL = { of = 1, the = 1, de = 1, ["and"] = 1, a = 1, an = 1, ["in"] = 1, on = 1, to = 1, ["for"] = 1,
-    with = 1, from = 1, at = 1 }
-local function NameLike(c, most)
-    c = c:match("^%s*(.-)%s*$")
-    if c == "" or #c > (most or NAME_LEN) or c:find("[^%w%s'%-]") or c:find("%s%s") then return false end
-    local n = 0
-    for w in c:gmatch("%S+") do
-        n = n + 1
-        if n > 5 or not (w:find("^%u") or (n > 1 and SMALL[w])) then return false end
-    end
-    return true
-end
-
--- A name UALL Forever translates (a zone, an NPC, an item, a quest): its job, not a miss of ours.
-local function UallName(c)
-    local L = U.UALL
-    c = c:match("^%s*(.-)%s*$")
-    return type(L) == "table" and type(L.Zone) == "function" and (L.Zone(c) or L.Text(c)) and true or false
-end
-
--- The text with each slot that holds a name or a value as %s, when the module's index matches a
--- template (its words around the slot are the addon's own); nil when none matches.
-local function Shape(idx, s)
-    if type(idx) ~= "table" or not idx.Match then return nil end
-    local ok, id, caps = pcall(idx.Match, idx, s)
-    local d = ok and id and idx:Template(id)
-    if type(d) ~= "table" or type(d.len) ~= "table" or type(caps) ~= "table" then return nil end
-    local out, lit, pos = {}, {}, 1
-    for i = 1, #caps do
-        local L, c = tonumber(d.len[i]) or 0, caps[i]
-        out[#out + 1] = s:sub(pos, pos + L - 1)
-        lit[#lit + 1] = out[#out]
-        pos = pos + L
-        if s:sub(pos, pos + #c - 1) ~= c then return nil end
-        local plain = Strip(c)
-        out[#out + 1] = (#plain <= SLOT_LEN and (NameLike(plain, SLOT_LEN) or IsValue(plain))) and "%s" or c
-        pos = pos + #c
-    end
-    out[#out + 1] = s:sub(pos)
-    lit[#lit + 1] = out[#out]
-    if not table.concat(lit, " "):find("%a.-%a.-%a") then return nil end   -- the addon's words: 3 letters at least
-    return table.concat(out)
-end
-
--- Worth noting: an English text a person reads, not a value, a name the module keeps, or prose.
-local function Worth(spec, t)
-    if #t > MAX_LEN or t:find("[\208-\210][\128-\191]") then return false end
-    local c = Strip(t)
-    local words = c:gsub("<link>", ""):gsub('"<name>"', ""):gsub("%%s", "")
-    if not words:find("[A-Za-z][A-Za-z]") or IsValue(words) then return false end
-    if spec and spec.title and c:match("^%s*(.-)%s*$") == spec.title then return false end
-    if spec and spec.keep and spec.keep(t, c) then return false end
-    return true
+    return gameTotal
 end
 
 local function Key(t)
@@ -152,13 +92,43 @@ end
 
 local function Today() return type(date) == "function" and date("%Y-%m-%d") or "?" end
 
--- The entry for `t` in module `key` (made when there is room), or false.
-local function Entry(key, spec, t)
+-- The game-bucket entry for name `name` in module `key` (made when there is room), or false.
+local function GameEntry(key, spec, name, info)
     local m = Store()
     local mod = Mod(m, key)
     if spec then mod.v = spec.version end
-    local name = NameLike(Strip(t))
-    if name and UallName(Strip(t)) then return false end
+    local list, hk = mod.game, Key(name)
+    local e = list[hk]
+    if e then return e end
+    local size = Size(list)
+    if size >= MAX_GAME or GameTotal(m) >= MAX_GAME_ALL then
+        mod.gameDropped = (tonumber(mod.gameDropped) or 0) + 1
+        return false
+    end
+    info = type(info) == "table" and info or {}
+    e = { t = name, n = 0, d = Today(), v = spec and spec.version or nil, k = T.Short(info.k), w = T.Short(info.w),
+          p = T.Short(info.p) }
+    list[hk], sizes[list] = e, size + 1
+    gameTotal = gameTotal + 1     -- counted by GameTotal() just above
+    return e
+end
+
+local function PathOf(fs)
+    local net = U.NameNet
+    if not fs or type(net) ~= "table" or type(net.Path) ~= "function" then return nil end
+    local ok, p = pcall(net.Path, fs)
+    return ok and p or nil
+end
+
+-- The entry for `t` in module `key` (made when there is room), or false.
+local function Entry(key, spec, t, fs)
+    local m = Store()
+    local mod = Mod(m, key)
+    if spec then mod.v = spec.version end
+    local plain = T.Strip(t):match("^%s*(.-)%s*$")
+    local name = T.NameLike(plain)
+    local kind = name and T.UallKind(plain)
+    if kind then return GameEntry(key, spec, plain, { k = kind, p = PathOf(fs) }) end
     local list, hk = name and mod.names or mod.texts, Key(t)
     local e = list[hk]
     if e then return e end
@@ -190,15 +160,33 @@ function U.Missed(key, text, fs)
         local t = text
         if spec and spec.index then
             local a, b = spec.index()
-            t = Shape(a, text) or Shape(b, text) or text
+            t = T.Shape(a, text) or T.Shape(b, text) or text
         end
-        t = Mask(t)
-        e = Worth(spec, t) and Entry(key, spec, t) or false
+        t = T.Mask(t)
+        e = T.Worth(spec, t) and Entry(key, spec, t, fs) or false
         if sessSize >= SESS_MAX then wipe(sess) sessSize = 0 seen = {} sess[key] = seen end
         seen[text], sessSize = e, sessSize + 1
     end
     if fs then last[fs] = text end
     if e then e.n = e.n + 1 end
+end
+
+-- Notes game name `name` (an item, an NPC, a zone, a spell, a quest a route knows) shown in English on module
+-- `key`'s frames; the name net (NameNet.lua) calls it. info: { k = kind, w = the whole line it was part of,
+-- p = a short frame path }. Each name once a session counts; true when it is (or was already) kept.
+function U.MissedName(key, name, info)
+    if not on then return false end
+    name = U.Plain(name)
+    if type(key) ~= "string" or not name or name == "" or #name > MAX_LEN then return false end
+    local sk = key .. "\1" .. name
+    local e = gameSeen[sk]
+    if e == nil then
+        e = GameEntry(key, mods[key], name, info) or false
+        if gameN >= SESS_MAX then wipe(gameSeen) gameN = 0 end
+        gameSeen[sk], gameN = e, gameN + 1
+    end
+    if e then e.n = e.n + 1 end
+    return e and true or false
 end
 
 -- Drops the entries a started module translates now (only while on).
@@ -208,31 +196,44 @@ local function Prune(key, spec)
     if type(mod) ~= "table" then return end
     mod.v = spec.version
     if type(spec.test) ~= "function" then return end
-    for _, list in ipairs({ mod.texts, mod.names }) do
+    for _, list in ipairs({ mod.texts, mod.names, mod.game }) do
         for hk, e in pairs(type(list) == "table" and list or {}) do
             local ok, uk = pcall(spec.test, type(e) == "table" and e.t or "")
-            if type(e) ~= "table" or (ok and uk) then list[hk], total = nil, nil wipe(sizes) end
+            if type(e) ~= "table" or (ok and uk) then list[hk], total, gameTotal = nil, nil, nil wipe(sizes) end
         end
     end
 end
 
+-- The name net (NameNet.lua, loaded after this file) runs only while the recorder is on.
+local function Net(reset)
+    local net = U.NameNet
+    if type(net) ~= "table" then return end
+    if reset and net.Reset then pcall(net.Reset) end
+    if net.Sync then pcall(net.Sync) end
+end
+
 -- A module that notes its misses. spec: addon (its target addon's folder), keep(text, plain) -> true for
 -- a text it keeps English on purpose, test(text) -> true when it translates the text now, index() -> its
--- UADD.TextIndex objects (one or two; to put %s for the names in a slot). Off: only kept for later, nothing read.
+-- UADD.TextIndex objects (one or two; to put %s for the names in a slot), roots (optional: a list of global
+-- frame names or frames, or a function giving frames; the windows the name net reads; without it the net
+-- takes the roots the module gave U.Walk, else the target addon's top frames by name). Off: only kept for
+-- later, nothing read.
 function U.MissedModule(key, spec)
     if type(key) ~= "string" or type(spec) ~= "table" then return end
     spec.version = spec.addon and U.Meta(spec.addon, "Version") or nil
     spec.title = spec.addon and U.Meta(spec.addon, "Title") or spec.addon
-    if type(spec.title) == "string" then spec.title = Strip(spec.title):match("^%s*(.-)%s*$") end
+    if type(spec.title) == "string" then spec.title = T.Strip(spec.title):match("^%s*(.-)%s*$") end
     mods[key] = spec
     sess[key] = nil
     local m = Saved()
     on = m ~= nil and m.on == true
-    if on then Prune(key, spec) end
+    if on then Prune(key, spec) Net() end
 end
 
 -- /uadd selftest (SelfTest.lua): the module's spec above (its test and keep), or nil. Read only.
 function U.MissedSpec(key) return mods[key] end
+-- The name net: every module's spec by key. Read only.
+function U.MissedSpecs() return mods end
 
 -- /uadd missed [on|off|clear [module]]
 function U.MissedCommand(arg)
@@ -247,14 +248,16 @@ function U.MissedCommand(arg)
         if which ~= "" then m.mods[which] = nil else wipe(m.mods) end
     end
     on = m ~= nil and m.on == true
-    wipe(sess) sessSize, total = 0, nil
+    wipe(sess) sessSize, total, gameTotal = 0, nil, nil
+    wipe(gameSeen) gameN = 0
     wipe(sizes)
     wipe(last)
+    Net(word == "on" or word == "clear")
     local names, all = {}, 0
     for key, e in pairs(m and type(m.mods) == "table" and m.mods or {}) do
-        local n = type(e) == "table" and Count(e.texts) + Count(e.names) or 0
+        local n = type(e) == "table" and Count(e.texts) + Count(e.names) + Count(e.game) or 0
         if n > 0 then
-            local over = (tonumber(e.dropped) or 0) + (tonumber(e.namesDropped) or 0)
+            local over = (tonumber(e.dropped) or 0) + (tonumber(e.namesDropped) or 0) + (tonumber(e.gameDropped) or 0)
             names[#names + 1] = ("%s %d"):format(key, n) .. (over > 0 and (" (+%d понад ліміт)"):format(over) or "")
             all = all + n
         end
