@@ -212,7 +212,7 @@ MAPWORLD = r'''
 COLLECTS, MAPSHOWN, ON = 0, true, true
 WorldMapFrame = { scripts = {} }
 function WorldMapFrame.IsVisible() return MAPSHOWN end
-function WorldMapFrame.GetChildren() COLLECTS = COLLECTS + 1 end
+function WorldMapFrame.GetChildren() COLLECTS = COLLECTS + 1 end  UADD.Children = function(f) return { f:GetChildren() } end
 function WorldMapFrame.HookScript(self, k, fn)
     local old = self.scripts[k]
     self.scripts[k] = function(...) if old then old(...) end fn(...) end

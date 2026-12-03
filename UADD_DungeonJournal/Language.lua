@@ -146,7 +146,7 @@ end
 
 local function FdjOptions(menu)
     local r = {}
-    for _, c in ipairs({ menu:GetChildren() }) do
+    for _, c in ipairs(UADD.Children(menu)) do
         if c ~= entry and c.GetObjectType and c:GetObjectType() == "Button" then r[#r + 1] = c end
     end
     return r
@@ -154,7 +154,7 @@ end
 
 -- The text on one of FDJ's option buttons (a FontString region; it has no field name).
 local function OptionLabel(button)
-    for _, r in ipairs({ button:GetRegions() }) do
+    for _, r in ipairs(UADD.Regions(button)) do
         if r.GetObjectType and r:GetObjectType() == "FontString" then return UADD.Plain(r:GetText()) end
     end
     return nil

@@ -119,7 +119,7 @@ local function OnCell(cell)
     if not looked[cell] or not cell.GetRegions then return end
     local item = ItemText(cell)
     local people = ns.People(cell)                       -- a seller or bidder cell: names, never noted as missed
-    for _, g in ipairs({ cell:GetRegions() }) do
+    for _, g in ipairs(U.Regions(cell)) do
         if g.GetObjectType and g:GetObjectType() == "FontString" then
             ns.Texts.Hook(g, nil, g == item and ItemName or nil, g == item or people)
             cells = cells + 1

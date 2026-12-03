@@ -23,7 +23,7 @@ local function Collect()
     local map = rawget(_G, "WorldMapFrame")
     if not Visible(map) then return end
     for _, parent in ipairs({ map, map.ScrollContainer }) do
-        for _, c in ipairs(type(parent) == "table" and parent.GetChildren and { parent:GetChildren() } or {}) do
+        for _, c in ipairs(UADD.Children(parent)) do
             if c.fdjWing ~= nil then roots[#roots + 1] = c end
         end
     end

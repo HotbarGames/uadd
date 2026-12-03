@@ -53,12 +53,12 @@ local function Walk(f, depth)
     if type(f) ~= "table" or not f.GetObjectType or depth > 6 then return end
     if f:GetObjectType() == "FontString" then return Mark(f) end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then Mark(g) end
         end
     end
     if f.GetChildren and f:IsVisible() then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, depth + 1) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, depth + 1) end
     end
 end
 

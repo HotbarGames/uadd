@@ -78,10 +78,10 @@ end
 -- The regions that can hold the header: the canvas's own (Questie before 12.8) and those of
 -- canvas.content, the frame Questie 12.8 builds the header on (QuestieOptionsEngine.lua:172-193, 280-284).
 local function HeaderRegions(canvas)
-    local out = { canvas:GetRegions() }
+    local out = UADD.Regions(canvas)                -- a fresh list (lesson 73)
     local content = rawget(canvas, "content")
     if type(content) == "table" and content.GetRegions then
-        for _, r in ipairs({ content:GetRegions() }) do out[#out + 1] = r end
+        for _, r in ipairs(UADD.Regions(content)) do out[#out + 1] = r end
     end
     return out
 end

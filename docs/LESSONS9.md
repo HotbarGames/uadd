@@ -77,12 +77,24 @@ counted it as the module's error, and the fifth turned the module off. The tests
 harness's list calls never threw. Rule: list another addon's frame only through U.Regions and U.Children. They read
 the count first and give an empty list over the cap (U.MAX_KIDS, 4000) or when the count or the list throws: the
 texts there stay English and the walk goes on. A harness list call throws past 8000 values, as the client's does.
-Module files that still list with `{ f:GetRegions() }` are older code, not a pattern to copy. Fix: `UADD/Guard.lua`
+No module file lists a frame by itself since (the next case). Fix: `UADD/Guard.lua`
 (Reader, List, U.MAX_KIDS); `tools/harness/wow_widgets.lua` (lists throw past 8000; GetNumRegions). Check:
 `python3 -m unittest tools.test_walk_overflow` (the real walker with the module's Screen.lua: a layer of 9000 lines, a
 small frame whose list throws, one whose count throws, 9000 child frames, the gear card's search of 9000; mutants
 "old regions", "old children", "no count", "cap edge", "count pcall", "list pcall"; the old lists give the owner's
 "rts: stack overflow"), and the chaos rts recipe (`tools/harness/chaos_mods2.py` `_rts`: a map layer of 9000 lines).
+
+**Lesson 73 again, the modules still listed frames by themselves (all walking modules, 2026-12-03).** After the core
+fix, 24 module files still called `{ f:GetRegions() }`, `{ f:GetChildren() }` or `f:GetChildren()` for one child.
+The check counted them as TODO and let a walk pass when "Forbidden" stood within 15 lines above, but a Forbidden
+test never stops a list of thousands. Any of those walks that reaches a big frame of another addon throws the same
+"stack overflow". Rule: a module lists a frame only through U.Regions and U.Children; a count goes through
+U.NumKids (the frame's counts, never a list); one child is `U.Children(f)[1]`. Fix: Attune, Auctionator, AutoPotion,
+Bagnon, DialogueUI, DungeonJournal, ForeverXPBar, GatherMate2, LayerSwap, Mastercraft, OpenMap, Pawn, Questie,
+RareScanner, Scrap, Speedy AutoLoot, TomTom, What's Training?; `UADD/Guard.lua` U.NumKids. Check:
+`python3 -m unittest tools.test_shared_state` (kind "walk": any `:GetRegions(` / `:GetChildren(` call or
+`pcall(f.GetChildren, f)` outside `UADD/Guard.lua` fails, no ALLOW; mutant: Mastercraft's UIParent list put back,
+under its Forbidden test, fails).
 
 **Lesson 6 again, a list of zones in one slot (What's Training?, 2026-12-03).** The owner's `/uadd missed` list held
 "Sold in %s", "Starts in %s" and "Trained in %s" with two or more zones in the slot. The addon joins the zones with

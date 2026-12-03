@@ -41,12 +41,12 @@ end
 local function Collect(f, out, depth)
     if depth > 6 then return end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" and g:IsVisible() then out[#out + 1] = g end
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do
+        for _, c in ipairs(U.Children(f)) do
             if c.IsVisible and c:IsVisible() and not (c.IsObjectType and c:IsObjectType("EditBox")) then
                 Collect(c, out, depth + 1)
             end

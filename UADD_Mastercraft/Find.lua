@@ -30,7 +30,7 @@ local function Regions(f)
     if not f.GetRegions or Forbidden(f) then return 0 end
     if ns.Raw then ns.Raw.Look(f) end           -- its own words on a few raw strings (Raw.lua)
     local n = 0
-    for _, r in ipairs({ f:GetRegions() }) do
+    for _, r in ipairs(U.Regions(f)) do
         if S.Ours(r) then
             n = n + 1
             S.Hook(r)                           -- once per string (Hook knows)
@@ -47,7 +47,7 @@ local function Walk(f, budget)
     if Forbidden(f) then return end
     Regions(f)
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, budget) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, budget) end
     end
 end
 
@@ -120,7 +120,7 @@ local function One(f)
     if Forbidden(f) then return end
     Regions(f)
     if f.GetChildren then
-        local kids = { f:GetChildren() }
+        local kids = U.Children(f)
         for i = #kids, 1, -1 do pending[#pending + 1] = kids[i] end
     end
 end
@@ -146,7 +146,7 @@ S.Scanning = function() return scanning end
 function S.Scan()
     left = 30000
     if UIParent and UIParent.GetChildren and not Forbidden(UIParent) then
-        local kids = { UIParent:GetChildren() }
+        local kids = U.Children(UIParent)
         for i = #kids, 1, -1 do pending[#pending + 1] = kids[i] end
     end
     for i = #ROOTS, 1, -1 do                        -- on top of the stack: walked first

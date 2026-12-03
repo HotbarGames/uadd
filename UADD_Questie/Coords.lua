@@ -69,7 +69,7 @@ end
 local function FirstText(frame)
     if type(frame) ~= "table" or type(frame.GetRegions) ~= "function" then return nil end
     if frame.IsForbidden and frame:IsForbidden() then return nil end    -- a forbidden frame throws
-    local regions = { frame:GetRegions() }
+    local regions = U.Regions(frame)
     for i = 1, #regions do
         if regions[i].SetText then return regions[i] end
     end

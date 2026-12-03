@@ -91,6 +91,18 @@ local function List(f, count, read)
 end
 function U.Regions(f) return List(f, "GetNumRegions", "GetRegions") end
 function U.Children(f) return List(f, "GetNumChildren", "GetChildren") end
+-- How many regions and child frames f has: by its counts (never a list), else the guarded lists' length.
+local function Count(f, count)
+    if Forbidden(f) then return 0 end
+    local get = f[count]
+    if type(get) == "function" then return get(f) end
+end
+local function Num(f, count, read)
+    local ok, n = pcall(Count, f, count)
+    if ok and type(n) == "number" then return n end
+    return ok and n == nil and #List(f, count, read) or 0
+end
+function U.NumKids(f) return Num(f, "GetNumChildren", "GetChildren") + Num(f, "GetNumRegions", "GetRegions") end
 
 -- ── Tooltip lines ─────────────────────────────────────────────────────────────────────────────
 

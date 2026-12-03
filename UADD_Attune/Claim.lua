@@ -45,7 +45,7 @@ local function Gather(f, mark, list, depth)
     if depth > 3 or type(f) ~= "table" then return end
     if (f.IsProtected and f:IsProtected()) or (f.IsObjectType and f:IsObjectType("EditBox")) then return end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(UADD.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g)
                 owner[g] = mark
@@ -54,7 +54,7 @@ local function Gather(f, mark, list, depth)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Gather(c, mark, list, depth + 1) end
+        for _, c in ipairs(UADD.Children(f)) do Gather(c, mark, list, depth + 1) end
     end
 end
 
@@ -116,8 +116,8 @@ function C.Install(gui)
         hooksecurefunc("Attune_IconViewHeader", function(view)
             local content = type(view) == "table" and rawget(view, "content")
             if type(content) ~= "table" or not content.GetChildren or not ns.On() then return end
-            local n = select("#", content:GetChildren())
-            if n > 0 then UADD.SafeCall(Plain, (select(n, content:GetChildren()))) end
+            local kids = UADD.Children(content)        -- the last one, by the guarded list (lesson 73)
+            if #kids > 0 then UADD.SafeCall(Plain, kids[#kids]) end
         end)
     end
     if type(rawget(_G, "Attune_WillNotDoLabel")) == "function" then

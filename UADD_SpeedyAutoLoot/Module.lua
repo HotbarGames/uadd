@@ -114,7 +114,7 @@ D.OnText = OnText
 -- The frame that holds the entries: the one anchored to the anchor.
 local function Holder(a)
     if type(UIParent) ~= "table" or not UIParent.GetChildren then return nil end
-    for _, c in ipairs({ UIParent:GetChildren() }) do
+    for _, c in ipairs(U.Children(UIParent)) do
         if c ~= a and type(c) == "table" and c.GetPoint then
             local ok, _, rel = pcall(c.GetPoint, c, 1)
             if ok and rel == a then return c end
@@ -128,7 +128,7 @@ function D.Install()
     local h = Holder(a)
     if not h or not h.GetChildren then return end
     local n = 0
-    for _, b in ipairs({ h:GetChildren() }) do
+    for _, b in ipairs(U.Children(h)) do
         local fs = type(b) == "table" and b.Text
         if type(fs) == "table" and fs.SetText and not D.owner[fs] then
             D.owner[fs] = b

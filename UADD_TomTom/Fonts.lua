@@ -96,12 +96,12 @@ local function Walk(f)
     if kind == "FontString" then HookFs(f) Decide(f) return end
     if (kind == "Button" or kind == "CheckButton") and f.GetFontString then HookButton(f) OnButton(f) end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then HookFs(g) Decide(g) end
         end
     end
     if f.GetChildren and f:IsVisible() then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c) end
+        for _, c in ipairs(U.Children(f)) do Walk(c) end
     end
 end
 

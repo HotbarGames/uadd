@@ -21,8 +21,9 @@ module file. This check reads every .lua file a UADD*/*.toc loads and lists each
 - settings      SetCVar, SetBinding*, SetOverrideBinding*, SaveBindings, ConsoleExec, EnableAddOn, DisableAddOn
 - run code      RunScript, loadstring
 - chat replace  x.AddMessage = ... (a chat frame's AddMessage replaced: a bug there loses every chat line)
-- walk          :GetRegions() / :GetChildren() with no "Forbidden" test in the 15 lines above (a forbidden frame
-                throws, and a walk over the game's frames can reach one)
+- walk          any :GetRegions() / :GetChildren() call (also pcall(f.GetChildren, f)): only U.Regions / U.Children
+                (UADD/Guard.lua) list a frame. A forbidden frame throws, and a list of thousands throws "stack
+                overflow" (lesson 73 again); a Forbidden test above is not enough
 
 HELPERS may use them freely: the core helpers made for this. Any other use is in ALLOW (tools/shared_state_allow.py):
 (file, kind) -> (how many, why). More uses than that fails (a new one: use a helper), fewer fails too (lower the number). "TODO: move to
@@ -62,7 +63,6 @@ SETTINGS = {"SetCVar", "SetBinding", "SetBindingClick", "SetBindingSpell", "SetB
             "SetOverrideBindingMacro", "ClearOverrideBindings", "SaveBindings", "LoadBindings", "ConsoleExec",
             "EnableAddOn", "DisableAddOn"}
 RUN = {"RunScript", "loadstring"}
-WALK_NEAR = 15          # a walk is guarded when "Forbidden" (IsForbidden, a Forbidden() helper) is this close above
 FONT_GLOBALS = {"GameTooltipText", "GameTooltipHeaderText", "GameTooltipTextSmall", "Tooltip_Med", "Tooltip_Small",
                 "ChatFontNormal", "ChatFontSmall", "SystemFont_Med1", "NumberFontNormal"}
 OURS = {"UADD", "UADD_DB", "_G", "self"}
@@ -109,7 +109,6 @@ def hits_in_text(path, text):
     if path in HELPERS:
         return []
     toks = list(luatok.tokens(text))
-    src_lines = text.split("\n")
     n = len(toks)
     names, made = _locals(toks)
 
@@ -166,8 +165,7 @@ def hits_in_text(path, text):
             found.append((path, line, "set script"))
         if is_sym(i - 1, ".") and value == "AddMessage" and assign(i + 1):
             found.append((path, line, "chat replace"))
-        if is_sym(i - 1, ":") and is_sym(i + 1, "(") and value in ("GetRegions", "GetChildren") \
-                and "Forbidden" not in "\n".join(src_lines[max(0, line - 1 - WALK_NEAR):line]):
+        if method and value in ("GetRegions", "GetChildren"):     # f:GetChildren() / pcall(f.GetChildren, f)
             found.append((path, line, "walk"))
         if bare and value == "CreateFont":
             found.append((path, line, "new font"))
@@ -250,8 +248,8 @@ class SharedState(unittest.TestCase):
                'Thing = 1\n'                                             # 12 global write
                'function ChatFrame_OnLoad() end\n'                       # 13 global write
                'ChatFrame1.AddMessage = F\n'                             # 14 chat replace (and game field)
-               'for _, c in ipairs({ f:GetChildren() }) do end\n'        # 15 walk
-               'if f:IsForbidden() then return end local r = f:GetRegions()\n'  # guarded: fine
+               'for _, c in ipairs({ f:GetChildren() }) do end pcall(f.GetRegions, f)\n'  # 15 walk x2
+               'if f:IsForbidden() then return end local r = f:GetRegions() local s = U.Regions(f)\n'  # 16 walk; helper fine
                'local w = CreateFrame("Frame") w:SetScript("OnEvent", F)\n'   # ours: fine
                'if _G[name] == x then end\n'                             # a read: fine
                'local t = { a = 1, b = 2 }\n'                            # a table: fine
@@ -267,7 +265,7 @@ class SharedState(unittest.TestCase):
                                               (7, "global write"), (8, "game field"), (9, "settings"),
                                               (10, "run code"), (11, "new font"), (12, "global write"),
                                               (13, "global write"), (14, "chat replace"), (14, "game field"),
-                                              (15, "walk"), (22, "put object"), (23, "put object"),
+                                              (15, "walk"), (15, "walk"), (16, "walk"), (22, "put object"), (23, "put object"),
                                               (24, "set font")]))
         self.assertEqual(hits_in_text("UADD/Guard.lua", src), [])
 

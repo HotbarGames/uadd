@@ -184,11 +184,11 @@ end
 -- The FontStrings of a frame and of its child frames, `depth` levels down. A child that is a
 -- control itself (a container's rows) is skipped here: it is in canvas.controls too.
 local function Collect(frame, depth, out)
-    for _, r in ipairs({ frame:GetRegions() }) do
+    for _, r in ipairs(UADD.Regions(frame)) do
         if IsFs(r) then out[#out + 1] = r end
     end
     if depth <= 0 or not frame.GetChildren then return out end
-    for _, child in ipairs({ frame:GetChildren() }) do
+    for _, child in ipairs(UADD.Children(frame)) do
         if type(child) == "table" and rawget(child, "itemData") == nil and child.GetRegions then
             Collect(child, depth - 1, out)
         end

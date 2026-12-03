@@ -76,21 +76,21 @@ local function IsCanvas(f)
     local want = type(ns.DUI_HASH) == "table" and type(ns.DUI_HASH["Open Settings"]) == "table"
         and ns.DUI_HASH["Open Settings"].e
     if not want or (f.GetNumChildren and f:GetNumChildren() ~= 1) then return false end
-    local b = f:GetChildren()
+    local b = U.Children(f)[1]
     if not (b and b.GetObjectType and b:GetObjectType() == "Button" and b.GetText) then return false end
     local t = UADD.Plain(b:GetText())
     if type(t) ~= "string" or #t .. ":" .. (U.Hash(t) or "") ~= want then return false end
-    for _, g in ipairs({ f:GetRegions() }) do
+    for _, g in ipairs(U.Regions(f)) do
         if g.GetObjectType and g:GetObjectType() == "FontString" then return true end
     end
     return false
 end
 
 local function HookCanvas(f)
-    for _, g in ipairs({ f:GetRegions() }) do
+    for _, g in ipairs(U.Regions(f)) do
         if g.GetObjectType and g:GetObjectType() == "FontString" then ns.Texts.Hook(g) end
     end
-    local b = f:GetChildren()
+    local b = U.Children(f)[1]
     local fs = b and b.GetFontString and b:GetFontString()
     if fs then ns.Texts.Hook(fs) end
 end
@@ -143,7 +143,7 @@ local function Walk(f)
     seen[f] = true
     if f.IsProtected and f:IsProtected() then return end   -- secure frames: never ours
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g)                       -- hidden ones too: a pooled FontString's or
                 if g:IsVisible() then ns.Texts.Apply(g) end   -- tooltip line's next SetText is caught
@@ -151,7 +151,7 @@ local function Walk(f)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c) end
+        for _, c in ipairs(U.Children(f)) do Walk(c) end
     end
 end
 

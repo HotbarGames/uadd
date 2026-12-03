@@ -81,7 +81,7 @@ local function Collect()
     Add(rawget(_G, "OpenMapDungeonChooser"), true, true)
     local map = rawget(_G, "WorldMapFrame")
     if type(map) == "table" and map.GetChildren then
-        for _, c in ipairs({ map:GetChildren() }) do
+        for _, c in ipairs(U.Children(map)) do
             if IsCard(c) then Add(c, true, true) end
         end
     end
@@ -141,7 +141,7 @@ local function Walk(f, r, every)
     if f.IsProtected and f:IsProtected() then return end   -- secure frames (a gamepad's button): never ours
     if r.words and not every and f.GetObjectType and f:GetObjectType() == "Button" then Try(ns.Words.HookButton, f) end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" and (every or g:IsVisible()) then
                 if not every and not known[g] then known[g], fresh = true, true end
                 if every then
@@ -154,7 +154,7 @@ local function Walk(f, r, every)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, r, every) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, r, every) end
     end
 end
 

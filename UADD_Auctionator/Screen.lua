@@ -174,7 +174,7 @@ local function Walk(f, parent)
         end
     end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g, nil, nil, ns.People(f, parent))   -- hidden ones too; names: quiet (People.lua)
                 if g:IsVisible() then ns.Texts.Apply(g) end
@@ -182,7 +182,7 @@ local function Walk(f, parent)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, f) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, f) end
     end
 end
 

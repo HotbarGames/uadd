@@ -129,7 +129,7 @@ local function Walk(f)
     seen[f] = true
     if (f.IsProtected and f:IsProtected()) or (f.GetName and SKIP[f:GetName() or ""]) then return end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g)                       -- hidden ones too: their next SetText is caught
                 if g:IsVisible() then ns.Texts.Apply(g) end
@@ -137,7 +137,7 @@ local function Walk(f)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c) end
+        for _, c in ipairs(U.Children(f)) do Walk(c) end
     end
 end
 

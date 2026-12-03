@@ -138,15 +138,14 @@ end
 
 local Walk
 
-local function Regions(...)
-    for i = 1, select("#", ...) do
-        local r = select(i, ...)
+local function Regions(list)                     -- UADD.Regions: the guarded list (lesson 73)
+    for _, r in ipairs(list) do
         if IsFontString(r) and not Fonts.Kept(r) then Try(Fonts.Fix, r) end
     end
 end
 
-local function Children(...)
-    for i = 1, select("#", ...) do Walk((select(i, ...))) end
+local function Children(list)                    -- UADD.Children: the guarded list (lesson 73)
+    for _, c in ipairs(list) do Walk(c) end
 end
 
 -- A hidden frame is skipped with all it holds: the journal draws a page before it shows it, and
@@ -161,8 +160,8 @@ Walk = function(f)
     Try(ns.Buttons.Look, f)                                              -- YES, NO, OKAY (Buttons.lua)
     Try(ns.Tier.Look, f)                                                 -- Tier sets' class names (Tier.lua)
     Try(Fonts.Button, f)                                                 -- a button's states (Fonts.lua)
-    if f.GetRegions then Regions(f:GetRegions()) end
-    if f.GetChildren then Children(f:GetChildren()) end
+    if f.GetRegions then Regions(UADD.Regions(f)) end
+    if f.GetChildren then Children(UADD.Children(f)) end
     local child = f.GetScrollChild and f:GetScrollChild()          -- loot and quest lists
     if type(child) == "table" then Walk(child) end
 end

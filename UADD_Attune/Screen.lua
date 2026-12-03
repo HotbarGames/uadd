@@ -127,7 +127,7 @@ local function Skipped(f)
 end
 
 local function Count(f)
-    return (f.GetChildren and select("#", f:GetChildren()) or 0) + (f.GetRegions and select("#", f:GetRegions()) or 0)
+    return U.NumKids(f)                                -- by count, never a list (lesson 73)
 end
 
 -- A shown root and everything in it, hidden frames too (a panel sets its text and then shows: its
@@ -146,7 +146,7 @@ local function Walk(f, parent)
         walked[f] = n
     end
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do
+        for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g)                       -- hidden ones too: their next SetText is caught
                 if shown and g:IsVisible() then ns.Texts.Apply(g) end
@@ -154,7 +154,7 @@ local function Walk(f, parent)
         end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, f) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, f) end
     end
 end
 
@@ -244,10 +244,10 @@ local function ForgetIn(f, depth)
     if depth > 8 or type(f) ~= "table" then return end
     walked[f] = nil
     if f.GetRegions then
-        for _, g in ipairs({ f:GetRegions() }) do if ns.Texts.Known(g) then ns.Texts.Forget(g) end end
+        for _, g in ipairs(U.Regions(f)) do if ns.Texts.Known(g) then ns.Texts.Forget(g) end end
     end
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do if walked[c] then ForgetIn(c, depth + 1) end end
+        for _, c in ipairs(U.Children(f)) do if walked[c] then ForgetIn(c, depth + 1) end end
     end
 end
 

@@ -204,10 +204,10 @@ local function Walk(f, on, seen)
     if kind == "FontString" then return One(f, on) end
     if f.ScaleName ~= nil then return end                     -- a scale line: the scale's own name
     if f.GetFontString and f:GetFontString() then One(f:GetFontString(), on) end
-    for _, g in ipairs({ f:GetRegions() }) do
+    for _, g in ipairs(U.Regions(f)) do
         if g.GetObjectType and g:GetObjectType() == "FontString" then One(g, on) end
     end
-    for _, c in ipairs({ f:GetChildren() }) do Walk(c, on, seen) end
+    for _, c in ipairs(U.Children(f)) do Walk(c, on, seen) end
 end
 
 function W.Scan(on)

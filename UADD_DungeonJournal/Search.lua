@@ -35,7 +35,7 @@ local function Proper(text)
 end
 
 local function FixRows(container)
-    for _, row in ipairs({ container:GetChildren() }) do
+    for _, row in ipairs(UADD.Children(container)) do
         for _, key in ipairs({ "name", "source" }) do
             local fs = row[key]
             if type(fs) == "table" and fs.GetText then

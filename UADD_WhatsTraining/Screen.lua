@@ -180,7 +180,7 @@ local function Regions(f)
     if Forbidden(f) or not Owned(f) then return end
     if Is(f, "Button") then HookButton(f) end
     if not f.GetRegions then return end
-    for _, r in ipairs({ f:GetRegions() }) do
+    for _, r in ipairs(U.Regions(f)) do
         if not hooked[r] and Is(r, "FontString") then Hook(r) end
     end
 end
@@ -193,7 +193,7 @@ local function Walk(f, budget)
     if (f.IsForbidden and f:IsForbidden()) or Is(f, "GameTooltip") then return end
     Regions(f)
     if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do Walk(c, budget) end
+        for _, c in ipairs(U.Children(f)) do Walk(c, budget) end
     end
 end
 
