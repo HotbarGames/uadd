@@ -203,7 +203,7 @@ local function Book(s)
     if sub(s, 1, #BOOK) ~= BOOK then return nil end
     local box = s:match("^Library Book %((%u[%a' %-]*%a)%)$")
     if s ~= BOOK and not box then return nil end
-    local uk, inner = J.Text(BOOK), box and J.Text(box)
+    local uk, inner = J.Text(BOOK), box and (J.Text(box) or P.Exact(box))   -- the box may be its own word ("Unknown")
     if not uk or (box and not inner) then return false end
     return box and (uk .. " (" .. inner .. ")") or uk
 end

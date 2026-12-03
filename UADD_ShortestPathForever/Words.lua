@@ -15,7 +15,7 @@
 
 local _, ns = ...
 local U = UADD
-local find, sub = string.find, string.sub
+local find, sub, byte = string.find, string.sub, string.byte
 
 ns.SPF = ns.SPF or {}
 ns.SORT = ns.SORT or {}
@@ -24,7 +24,7 @@ local W = {}
 ns.Words = W
 
 local CYR = "[\208-\210]"
-local MAXLEN, MAXLINES, MAXCACHE, MAXHEAD = 400, 12, 400, 4
+local MAXLEN, MAXLINES, MAXCACHE, MAXHEAD, MAXTAIL = 400, 12, 400, 4, 8
 local P
 
 -- A `t` slot: a whole text of ours.
@@ -43,6 +43,7 @@ local cache, ncache = {}, 0
 local MISS = false
 
 local function Key(s) return "Code." .. U.Hash(s) end
+W.Key, W.Ours = Key, Ours          -- for Middle.lua
 
 -- 2b. A line that starts with a key name and a hyphen ("Shift-click to plan a journey here"): the template is
 -- "%s-click ..." with one f slot at its start, which the shape tries never cut out (no space, no number). The key is one
@@ -193,12 +194,16 @@ local function Places(s)
     return uk
 end
 
+-- 8-9. A duration the game formats itself ("Last seen 10 |4Day:Days; ago") and a slot in the middle of a template: Middle.lua.
+
 local function Look(s)
     local uk = Name(s)
     if uk ~= nil then return uk end
     uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
     if uk == nil and find(s, DOT, 1, true) then uk = Glued(s) or Named(s) end
+    if uk == nil and find(s, "|4", 1, true) then uk = W.Age(s) end
+    if uk == nil then uk = W.Mid(s) end
     if uk == nil then uk = Places(s) end
     return uk
 end
@@ -253,6 +258,9 @@ function W.Maybe(en)
         at = a + 1
     end
     if find(s, DOT, 1, true) then return true end
+    -- A slot in the middle ("Or choose %s in the journey tracker menu.", "Last seen %s ago"): a head of 1..MAXHEAD words
+    -- and a tail of up to MAXTAIL words from the end, a hash each pair (a line of up to 100 bytes; its colour code off).
+    if W.Middle(s, function(k) return ns.SPF[k] ~= nil end) then return true end
     -- A key-name line the addon fills ("<key>-click to plan ..."): the text is the template with a key in its slot, so no
     -- hash of the whole (Keyed, 2b above).
     return Keyed(s) ~= nil     -- one hash, no cache, no Shapes (lesson 12: other code's lines leave the cache alone)

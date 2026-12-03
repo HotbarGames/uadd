@@ -116,6 +116,8 @@ R.tips = function()
     Want("a map pin: To and a zone", "To Sprocket Vale", F("To %s", "Долина зубчиків"))
     Want("a Library Book", "Library Book", "Бібліотечна книга")
     Want("a Library Book and its box", "Library Book (Book)", "Бібліотечна книга (Книга)")
+    Want("a Library Book whose box is the addon's own word", "Library Book (Unknown)",
+        "Бібліотечна книга (" .. ns.OFA[Key("Unknown")] .. ")")
     Want("a flight stop: a place and its zone", "Plonk Point, Sprocket Vale", "Мис плонку, Долина зубчиків")
     -- the 2026-11-29 evening log: the Gear Planner title's hover, its sources and its slot (our words, W.Headed)
     Want("gear planner: its sources", "Sources: all", F("Sources: %s", ns.OFA[Key("all")]))

@@ -63,8 +63,6 @@ UNFIT = {
     "UADD_ShortestPathForever": {
         "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
         "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",
-        "Code.e42f5bf2": "its slot holds one of our own texts (sort t); the check's sample is none of them, so the "
-                         "line stays English, and a made-up English there must (no half line)",
         "Code.ceba6bda": "its second slot holds one of our own texts (sort t); same as above, the sample is none of ours",
         "Code.b8e570df": "not a template: the '0% s' in its sentence reads as a slot; the whole sentence "
                          "translates when asked as it is",

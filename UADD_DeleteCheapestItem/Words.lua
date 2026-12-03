@@ -24,7 +24,10 @@ local CYR = "[\208-\210]"
 local MAXLEN = 600          -- longer texts are not its own
 local MAXDEPTH = 5          -- nested pieces (a template in a template in brackets)
 local MAXCUTS = 12          -- spaces tried per text
-local GLOBALS = { DELETE = "ui.delete", YES = "ui.yes", NO = "ui.no", ITEM_BIND_QUEST = "item.quest" }
+local GLOBALS = { DELETE = "ui.delete", YES = "ui.yes", NO = "ui.no", ITEM_BIND_QUEST = "item.quest",
+    NEVER = "ui.never", ITEM_QUALITY0_DESC = "gear.quality_poor", ITEM_QUALITY1_DESC = "gear.quality_common",
+    ITEM_QUALITY2_DESC = "gear.quality_uncommon", ITEM_QUALITY3_DESC = "gear.quality_rare",
+    ITEM_QUALITY4_DESC = "gear.quality_epic", ITEM_QUALITY5_DESC = "gear.quality_legendary" }
 
 local Line, Part
 

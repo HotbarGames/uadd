@@ -9,6 +9,7 @@ E{ id = "ui.accept", en = "Accept", uk = "Прийняти", note = "Button that
 E{ id = "ui.ok", en = { "OK", "Okay" }, uk = "Гаразд", note = "Button that agrees and closes the dialog." }
 E{ id = "ui.yes", en = "Yes", uk = "Так", note = "Answer button in a yes/no dialog." }
 E{ id = "ui.no", en = "No", uk = "Ні", note = "Answer button in a yes/no dialog." }
+E{ id = "ui.never", en = "Never", uk = "Ніколи", note = "A choice: the feature does not happen (UALL Forever's word for the game's Never); DeleteCheapestItem Reloaded's confirm choice, 2026-12-03." }
 E{ id = "ui.enable", en = "Enable", uk = "Увімкнути", note = "Action: turn a feature on." }
 E{ id = "ui.disable", en = "Disable", uk = "Вимкнути", note = "Action: turn a feature off." }
 E{ id = "ui.show", en = "Show", uk = "Показати", note = "Action: make a frame or icon visible." }

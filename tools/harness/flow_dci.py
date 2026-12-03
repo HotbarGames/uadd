@@ -35,8 +35,8 @@ MONEY = "12|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
 # Texts that stay as they are, on and off: the addon's name and version, item names and counts, money, the chosen
 # profile, a blank line, the empty-list text when the list has rows.
 KEEP = ("T:title", ":TopLeft", ":TopRight", ":BottomRight", ":count", "I:label1", "I:empty", "P:select",
-        "C:DCI_ConfigPanel.title", "C:DCI_ConfigPanel.version", "G:1R", "G:2L", "G:6L", "B:1L", "G:3R", "G:4R",
-        "D:DCI_Config_Dropdown_ConfirmMinQuality", "D:DCI_Config_Dropdown_MaxQuality")  # quality names: the game's
+        "C:DCI_ConfigPanel.title", "C:DCI_ConfigPanel.version", "G:1R", "G:2L", "G:6L", "B:1L", "G:3R",
+        "D:DCI_Config_Dropdown_ConfirmMinQuality", "D:DCI_Config_Dropdown_MaxQuality")  # dropdown names: stand-in's own
 
 
 def installed():
@@ -183,6 +183,11 @@ def steps(check, c, M, E, A, en):
     check("6 globals: ours while Latin, a Cyrillic one left alone, never written",
           g0 == "Delete|Yes|No|Quest Item" and cyr(A["R1:delete"]) and Gd["R1:delete"] == "Вилучити"
           and Gd["Q:yes"] == "Атож" and g1 == "Вилучити|Атож|No|Quest Item", (g0, g1, Gd["R1:delete"], Gd["Q:yes"]))
+    M.setGlobal("NEVER", "Never")
+    M.setGlobal("ITEM_QUALITY2_DESC", "Uncommon")
+    qn = [txt(M.translate(lua_str(t))) for t in ("Never", "Uncommon", "|cff1eff00Uncommon")]
+    check("6 the game's Never and quality names (the confirm dropdowns): glossary words, colour kept",
+          qn == ["Ніколи", "Незвичайний", "|cff1eff00Незвичайний"], qn)
     known, other = txt(M.chat("ignore", M.ITEM)), txt(M.chat("ignore", M.OTHER))
     lk = txt(M.chat("delete", lua_str("3x " + txt(M.link(M.ITEM)))))
     M.key(True)
