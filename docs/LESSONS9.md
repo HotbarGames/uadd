@@ -1,6 +1,29 @@
 # Lessons, part 9
 
-Later cases of older lessons (new lessons start here once `LESSONS8.md` is full).
+Lesson 73 (new lessons go here now: `LESSONS8.md` is full), then later cases of older lessons.
+
+## 73. One odd frame turned the name net off (core name net, 2026-12-03)
+
+With `/uadd missed on`, the owner put a Dungeon Journal quest on the World Map with its map button and clicked the
+pin: chat showed "UADD NameNet: stack overflow" with no file or line, and the net was off for the session. A bare
+"stack overflow" comes from a client (C) call: a method another addon hooked that calls itself or leads back into
+our timer's step, or one call returning too many values (`{ f:GetChildren() }` past about 8000). The net walked all
+shown frames and tooltips in one pcall, so the first such call ended the walk, turned the whole net off and said so
+in chat, though only one frame was odd. The tests fed only well-made frames.
+Rule: a walk over other addons' frames calls each frame, each region, a tooltip's head and each tooltip line in its
+own pcall; one that throws is skipped for the session (a weak set) and the walk goes on, silent. Read the count
+(GetNumChildren, GetNumRegions) before the list and never list past a cap. A timer step never runs inside another (a
+busy flag): a hooked method may lead back to it. Only the net's own error, or too many odd objects, stops it,
+reported once; texts stay English (lessons 19, 39).
+Fix: `UADD/NameNet.lua` List/ListOf (MAX_KIDS), Skip and `odd` (MAX_ODD), the pcalls in Visit, Tip (TipHead, each
+line) and Work, `busy` in Step; PathOf in `UADD/NameNetText.lua` (now also holds the text memo and N.Look). Check: `python3 -m unittest tools.test_name_net`: test_odd_frames (in the
+real Lua VM of `tools/name_net_world.py`, which throws "stack overflow" past 8000 values as the client does: a frame
+of 8000 children, a GetRegions that throws, texts whose GetText or IsShown throw, a tooltip whose GetOwner throws, a
+table whose every key throws) and test_reentry (150 rows whose GetText calls the timer's step); test_mutants_odd cuts
+the cap, the list, region, frame and tooltip pcalls and the busy flag, and each cut fails. The net of f44e475 fails
+both checks with the owner's message.
+
+## Later cases of older lessons
 
 **Lesson 22 again, a name reader that branched on an odd line (core names, 2026-12-03).** U.NameText reads a line
 all or nothing: at each part it tries two count patterns, then the whole part, then each joiner. On an odd line

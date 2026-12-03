@@ -14,6 +14,14 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+- OPEN 2026-12-03 (owner's shot, ~19:3x local): stack overflow in core UADD/NameNet.lua (f44e475, not in 1.4.1).
+  Dungeon Journal, a quest's «Показати на карті» button, then a click on the pin it puts on the World Map: chat
+  shows "UADD помилка: UADD NameNet: stack overflow". To see it: open a quest in Dungeon Journal, press
+  «Показати на карті», click the map pin. Fixed in UADD/NameNet.lua (lesson 73: each call on another addon's
+  frame or tooltip under its own pcall, one that throws is skipped, lists counted and capped, a step never runs
+  inside another), check `python3 -m unittest tools.test_name_net` (test_odd_frames, test_reentry;
+  test_mutants_odd: each cut fails); waits for the owner's look.
+
 Closed 2026-12-03 by the owner's in-game check (Questie options page titles, no box): Questie (owner's shots
 2026-12-02 14:3x local): the options window's page titles showed a box for «і» (U+0456) in the header font, e.g.
 the General, Icons and Automation pages; a title with no «і» was fine. Fixed in bbc8a0f

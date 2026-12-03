@@ -5,7 +5,10 @@ Off: no timer, no read, nothing installed. On: a name in a plain cell, in a glue
 button, in a tooltip line whose owner is in the window, in a half-Ukrainian line; roots from MissedModule's
 `roots` (also a function giving frame names), from U.Walk and by the addon's folder name. Ukrainian lines, plain words, hidden frames and one UI
 word known only to the Text route give nothing. Combat and instances defer; each step keeps its clock
-budget; an error turns only the net off. U.Missed keeps a name a route knows (it used to drop it).
+budget. Lesson 73: an odd frame or text (a read that throws "stack overflow", a frame of 8000 children the client
+cannot list, a field that throws) is skipped and the net goes on; a hook that calls the step again never nests a
+step; an error outside one frame, or too many odd ones, turns only the net off. U.Missed keeps a name a route
+knows (it used to drop it).
 Mutants take each fix out (in memory) and want the check to fail. The last test prints the cost per FontString.
 tools/missed.py's section and scan_addon's name sites: tools/test_name_net_tools.py.
 
@@ -17,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from name_net_world import (LUA, SOURCES, budget_problems, combat_problems, found_problems,  # noqa: E402
-                            game, world)
+                            game, odd_problems, reentry_problems, world)
 
 
 def fn_roots_problems(over=None):
@@ -87,19 +90,41 @@ class NameNet(unittest.TestCase):
     def test_budget(self):
         self.assertEqual(budget_problems(), [])
 
-    def test_error_turns_only_the_net_off(self):
+    def test_odd_text_is_skipped(self):
         L = world()
         L.execute("FakeRoot.regions[1].boom = true RUN(40)")
         g = L.globals()
         running, broken = g.UADD.NameNet.State()[:2]
-        self.assertTrue(broken)
-        self.assertFalse(running)
-        self.assertEqual(g.STATS.errors, 1)
-        self.assertEqual(g.PENDING(), 0)
-        self.assertTrue(g.UADD.MissedOn())
-        L.execute("UADD.Missed('fake', 'Sort the rows now')")      # the modules' miss path goes on
-        texts = g.UADD_DB.missed.mods.fake.texts
-        self.assertEqual([e.t for e in texts.values()], ["Sort the rows now"])
+        self.assertEqual((running, broken, g.STATS.errors, g.PENDING()), (True, False, 0, 1))
+        self.assertEqual(g.UADD.NameNet.stats.odd, 1)
+        got = game(L)
+        self.assertNotIn("Wobbly Cloth", got)          # its read threw: unread
+        self.assertIn("Quux Vale", got)                # its neighbours: read
+
+    def test_odd_frames(self):
+        """Lesson 73: odd frames and texts beside plain ones; the client-like list limit."""
+        self.assertEqual(odd_problems(), [])
+
+    def test_reentry(self):
+        """Lesson 73 chaos: a hook that calls the net's step again from inside a step."""
+        self.assertEqual(reentry_problems(), [])
+
+    def test_error_turns_only_the_net_off(self):
+        for setup in ("UADD.MissedSpecs = function() error('odd specs') end",   # an error outside one frame
+                      "UADD.NameNet.MAX_ODD = 2 for i = 1, 3 do FakeRoot.regions[i].boom = true end"):  # too many odd
+            L = world()
+            L.execute(setup + " RUN(40)")
+            g = L.globals()
+            running, broken = g.UADD.NameNet.State()[:2]
+            self.assertTrue(broken)
+            self.assertFalse(running)
+            self.assertEqual(g.STATS.errors, 1)
+            self.assertIn("UADD NameNet: ", g.STATS.err)
+            self.assertEqual(g.PENDING(), 0)
+            self.assertTrue(g.UADD.MissedOn())
+            L.execute("UADD.Missed('fake', 'Sort the rows now')")      # the modules' miss path goes on
+            texts = g.UADD_DB.missed.mods.fake.texts
+            self.assertEqual([e.t for e in texts.values()], ["Sort the rows now"])
 
     def test_missed_keeps_known_names(self):
         L = world(screen=False)
@@ -146,9 +171,9 @@ class NameNet(unittest.TestCase):
         net = self.mutant("    Tip()\n", "\n")
         self.assertIn("not noted: The Wobbly Hunt", found_problems(net))
         net = self.mutant("if f.AddLine or F.Kind(f) == \"EditBox\" then return end", "")
-        net["NameNet.lua"] = net["NameNet.lua"].replace(
-            "if F.Forbidden(f) or not Visible(f) or F.Protected(f) then return end",
-            "if F.Forbidden(f) or F.Protected(f) then return end", 1)
+        gate = "F.Forbidden(f) or not Visible(f) or F.Protected(f) then return end"
+        self.assertIn(gate, net["NameNet.lua"])
+        net["NameNet.lua"] = net["NameNet.lua"].replace(gate, "F.Forbidden(f) or F.Protected(f) then return end", 1)
         self.assertIn("noted, but must not be: Hidden Thing", found_problems(net))
         net = self.mutant("if type(spec) == \"table\" and type(spec.key) == \"string\" then walks[spec.key] = spec end",
                           "")
@@ -160,6 +185,25 @@ class NameNet(unittest.TestCase):
         L = world(screen=False, over=old)
         L.execute("UADD.MissedModule('m', { addon = 'M' }) UADD.Missed('m', 'Wobbly Cloth')")
         self.assertEqual(game(L, "m"), {})             # the old drop: the check above would fail
+
+    def test_mutants_odd(self):
+        """Lesson 73: each guard cut must fail its check (odd_problems, reentry_problems)."""
+        cuts = (
+            ('if type(n) == "number" and n > N.MAX_KIDS then return nil end', "", "asked the client"),
+            ("local ok, list = pcall(ListOf, f, count, read)", "local ok, list = true, ListOf(f, count, read)",
+             "not noted beside an odd frame: Bork the Small"),
+            ("local ok, err = pcall(Region, key, r)", "local ok, err = true, Region(key, r)",
+             "not noted beside an odd frame: Zork the Tall"),
+            ("local ok, err = pcall(Visit, f, key, d)", "local ok, err = true, Visit(f, key, d)",
+             "an odd frame turned the net off"),
+            ("local ok, key, owner, n = pcall(TipHead, tip)", "local ok, key, owner, n = true, TipHead(tip)",
+             "an odd frame turned the net off"),
+        )
+        for old, new, want in cuts:
+            got = odd_problems(self.mutant(old, new))
+            self.assertTrue(any(p.startswith(want) for p in got), (old, got))
+        got = reentry_problems(self.mutant("if busy then return end", ""))
+        self.assertTrue(any(p.startswith("a step ran inside a step") for p in got), got)
 
     def test_cost(self):
         """Prints the cost per FontString: a new text (split and asked) and one unchanged since the last pass."""

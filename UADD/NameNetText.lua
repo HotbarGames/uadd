@@ -1,6 +1,7 @@
 -- UADD.NameNet, reading a text (NameNet.lua holds the net, its walk and its public calls): a shown text's
 -- colour codes out, its parts split at the marks that glue two texts, each part asked of the name routes,
--- and a short frame path for the note. Loads right after NameNet.lua; NameNet.lua calls these at run time.
+-- and a short frame path for the note; then the memo of texts asked and names noted (N.Look, N.Check). Loads
+-- right after NameNet.lua; NameNet.lua calls these at run time.
 
 local U = UADD
 local F = U.WalkFrames
@@ -128,3 +129,65 @@ function N.Path(o)
     s = table.concat(s, ".")
     return #s > 120 and sub(s, -120) or s
 end
+
+-- ── Asking a text and noting its names (the walk in NameNet.lua calls N.Look) ───────────────────
+
+local checked, checkedN = {}, 0                     -- text -> true: asked, nothing more to note
+local last = setmetatable({}, { __mode = "k" })     -- FontString -> its last text looked at
+local noted, notedN = {}, 0                         -- key .. name -> true: noted this session
+
+local function Memo(t)
+    if checkedN >= N.MEMO then wipe(checked) checkedN = 0 end
+    checked[t], checkedN = true, checkedN + 1
+    return true
+end
+
+-- A name noted for a module this session: not noted again (its frame path is worked out once).
+local function PathOf(o)
+    local ok, p = pcall(N.Path, o)
+    return ok and type(p) == "string" and p or "?"
+end
+local function Note(key, name, kind, plain, fs, tip)
+    local k = key .. "\1" .. name
+    if noted[k] then return end
+    if notedN >= N.MEMO then wipe(noted) notedN = 0 end
+    noted[k], notedN = true, notedN + 1
+    stats.hits = stats.hits + 1
+    if not U.MissedName then return end
+    local path = PathOf(fs)
+    U.MissedName(key, name, { k = kind, w = name ~= plain and plain or nil,
+        p = tip and (path .. " < " .. PathOf(tip)) or path })
+end
+
+-- Asks each part of text `t` (module `key`, shown on `fs`); true when done, false when a route said "wait".
+local function Check(key, t, fs, tip)
+    if checked[t] then return true end
+    stats.texts = stats.texts + 1
+    if #t > N.MAX_TEXT or not find(t, "%a%a") then return Memo(t) end
+    local plain = Strip(t)
+    local parts, waited = Parts(plain), false
+    for i = 1, #parts do
+        local kind, wait = Ask(parts[i])
+        if kind then Note(key, parts[i], kind, plain, fs, tip)
+        elseif wait then waited = true end
+    end
+    if waited then return false end
+    return Memo(t)
+end
+N.Check = Check
+
+-- One shown text (a region or a tooltip line; NameNet.lua calls it under pcall).
+function N.Look(key, fs, tip)
+    local t = U.Plain(fs:GetText())
+    if not t or t == "" or last[fs] == t then return end
+    stats.strings = stats.strings + 1
+    if Check(key, t, fs, tip) then last[fs] = t end
+end
+
+-- N.Reset (NameNet.lua): every text is read and asked again. N.Kept: texts in the memo.
+function N.Forget()
+    wipe(checked) checkedN = 0
+    wipe(noted) notedN = 0
+    for fs in pairs(last) do last[fs] = nil end
+end
+function N.Kept() return checkedN end
