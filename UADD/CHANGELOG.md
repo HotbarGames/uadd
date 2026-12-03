@@ -1,53 +1,28 @@
 # Changelog
 
-## Unreleased
-
-- Leatrix Plus: new module; its options panel, settings windows, tooltips and chat lines are in Ukrainian while its own language is Automatic or English. Names of zones, items, spells and players stay as the game gives them.
-  Leatrix Plus: новий модуль; його панель опцій, вікна налаштувань, підказки і рядки в чаті українською, поки його власна мова «Automatic» або англійська. Назви зон, предметів, заклинань і гравців лишаються такими, як їх дає гра.
-- Leatrix Maps: new module; its settings panel, the pin tooltips (dungeons, boats, zeppelins, trams, portals) and the discovery areas speak Ukrainian. The map got a little cosier.
-  Leatrix Maps: новий модуль; його панель налаштувань, підказки значків (підземелля, кораблі, цепеліни, трамваї, портали) і ділянки відкриття тепер українською. Карта стала трохи затишнішою.
-- Leatrix Sounds: new module; its sound browser, menus, help page and chat lines are in Ukrainian. The murlocs still gurgle in their own language.
-  Leatrix Sounds: новий модуль; його переглядач звуків, меню, сторінка довідки і рядки в чаті тепер українською. Мурлоки й далі булькочуть своєю мовою.
+## 1.4.1
 
 **Аддони знову оновилися за ніч. Ми знову прокинулися раніше.**
 
 Нові:
 
-- **Shortest Path Forever**: стрілка, панель на карті й налаштування тепер українською. Заблукати стало важче.
+- **Shortest Path Forever**: стрілка, панель на карті й налаштування. Заблукати стало важче.
+- **Leatrix Plus**, **Leatrix Maps** і **Leatrix Sounds**: панелі налаштувань, підказки на карті, переглядач звуків і рядки в чаті. Мурлоки й далі булькочуть своєю мовою.
 
 Свіжі версії:
 
 - Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage, What's Training?.
-- GearQuest Forever: симулятор заговорив українською: Альянс і Орда, кнопки спеціалізацій, фільтри професій.
-- Forever Quest Pins: нове вікно пошуку квестів українською. Шукати стало легше, ніж знайти.
-- RareScanner: провідник рідкісних НІПів українською.
-- Road to Sixty: історія і сторінка персонажів. Шлях до 60 тепер з мемуарами.
-- OneForAll: підказка до спорядження. LayerSwap: підказка біля мінікарти.
-- Dungeon Journal: галочки на мапі й назви ланцюжків.
+- GearQuest Forever: симулятор українською: Альянс і Орда, спеціалізації, фільтри професій.
+- Forever Quest Pins: нове вікно пошуку квестів. RareScanner: провідник рідкісних НІПів.
+- Road to Sixty: історія, персонажі й підказки до речей. Шлях до 60 тепер з мемуарами.
+- Потроху нового в OneForAll, Mastercraft, Dungeon Journal, LayerSwap, Pawn, Waypoint UI і What's Training?.
 
 Полагодили:
 
-- OneForAll: сторінки рецептів і гільдійців тепер українською, а назви вкладок не залазять на сусідні.
-- Questie: пошук в опціях більше не підгальмовує.
-- Questie: більше не хвалиться в чаті, що назви готові. Їх і так видно.
-- Mastercraft: клавіша оригіналу тепер перемикає і вже відкриту підказку, а рядок про наставника заговорив українською.
-- Mastercraft: режим «Динамічний», кнопка обміну і рядки «звідки вивчити рецепт» тепер українською.
-- Dungeon Journal: крапки між рівнями в нагородах PvP більше не блимають квадратиками.
-- OneForAll: список BiS і назви спеціалізацій тепер українською.
-- Road to Sixty: підказки до речей розповідають, звідки річ і скільки ви її носили, а нагороди за квести названі по-нашому.
-- Road to Sixty: довідка, меню повтору, друзі й панель спорядження тепер українською.
-- Questie: заголовки більше не показують квадратики замість «і».
-- OneForAll: картка персонажа і категорії рецептів українською.
-- Pawn: назви шкал у виборі. Waypoint UI: підказка мітки. Dungeon Journal: рядок рівня (Tier).
-- What's Training?: ранги заклинань українською.
-- Leatrix Plus і Leatrix Maps: пошук налаштувань, теми і кнопка зон на карті вміщуються.
-- Questie: клавіша оригіналу тепер чесно повертає англійську і в підказках на карті, в опціях і в Журналі.
-- Назви зон і нагород у підказках, що спізнилися на мить, тепер дочекаються перекладу, а не лишаться англійською.
-- Road to Sixty: підказка в друзях українською. OneForAll: речі персонажа теж.
-- Mastercraft: ціни й «Створено» в підказці предмета більше не губляться в натовпі інших аддонів.
-- Questie: відпустили Shift, і опції разом із підказками знову українською. Без пам'яті про англійське минуле.
-- Road to Sixty: картка героя більше не плутає себе з чужими рамками, а підказки не смикаються щокроку.
-- Shortest Path Forever: підказки «Shift + клік» і пошук послуг українською. Forever Quest Pins: фільтри в меню відстеження на карті більше не губляться серед сусідів.
+- Квадратики замість «і» в заголовках Questie і замість крапок у нагородах PvP в Dungeon Journal зникли.
+- Клавіша оригіналу тепер повертає англійську всюди: на карті й в опціях Questie, у вже відкритій підказці Mastercraft.
+- Вкладки OneForAll не залазять на сусідні, а налаштування Leatrix вміщуються у свої рамки.
+- Назви зон і нагород у підказках, що спізнилися на мить, тепер чекають на переклад.
 
 ---
 
@@ -55,41 +30,23 @@
 
 New:
 
-- **Shortest Path Forever**: the arrow, the map panel and the settings are in Ukrainian now. Getting lost got harder.
+- **Shortest Path Forever**: the arrow, the map panel and the settings. Getting lost got harder.
+- **Leatrix Plus**, **Leatrix Maps** and **Leatrix Sounds**: settings panels, map tooltips, the sound browser and chat lines. The murlocs still gurgle in their own language.
 
 Fresh versions:
 
 - Forever Quest Pins, OneForAll, RareScanner, Road to Sixty, Dungeon Journal, Questie, LayerSwap, Mastercraft, Pawn, GearQuest Forever, ForeverXP Bar, AutoPotion, Attune, DeleteCheapestItem Reloaded, OpenMap, Auctionator, LootTriage, What's Training?.
-- GearQuest Forever: the simulator speaks Ukrainian: Alliance and Horde, spec buttons, profession filters.
-- Forever Quest Pins: the new quest finder window in Ukrainian. Searching got easier than finding.
-- RareScanner: the rare NPC explorer in Ukrainian.
-- Road to Sixty: the history and characters pages. The road to 60 comes with memoirs now.
-- OneForAll: the gear tooltip. LayerSwap: the minimap tooltip.
-- Dungeon Journal: map checkboxes and chain titles.
+- GearQuest Forever: the simulator in Ukrainian: Alliance and Horde, specs, profession filters.
+- Forever Quest Pins: the new quest finder window. RareScanner: the rare NPC explorer.
+- Road to Sixty: history, characters and item tooltips. The road to 60 comes with memoirs now.
+- A little more in OneForAll, Mastercraft, Dungeon Journal, LayerSwap, Pawn, Waypoint UI and What's Training?.
 
 Fixed:
 
-- OneForAll: recipe and guild member pages are in Ukrainian now, and tab names no longer run into their neighbours.
-- Questie: search in the options no longer stutters.
-- Questie: no longer brags in chat that the names are ready. You can see them anyway.
-- Mastercraft: the original-text key now flips an already open tooltip too, and the trainer line speaks Ukrainian.
-- Mastercraft: the Dynamic mode, the share button and the "where to learn this recipe" lines are in Ukrainian.
-- Dungeon Journal: the dots between levels in the PvP rewards no longer flash as boxes.
-- OneForAll: the BiS list and the spec names are in Ukrainian.
-- Road to Sixty: item tooltips tell where the item came from and how long you wore it, and quest rewards go by our names.
-- Road to Sixty: the help, the replay menu, friends and the gear bar are in Ukrainian.
-- Questie: titles no longer show boxes instead of «і».
-- OneForAll: the character card and recipe categories are in Ukrainian.
-- Pawn: scale names in the picker. Waypoint UI: the pin tooltip. Dungeon Journal: the Tier line.
-- What's Training?: spell ranks are in Ukrainian.
-- Leatrix Plus and Leatrix Maps: the settings search, themes and the map's zone button fit.
-- Questie: the original-text key now honestly brings the English back in map tooltips, the options and the Journey too.
-- Zone and reward names in tooltips that ran a moment late now wait for their translation instead of staying English.
-- Road to Sixty: the friends hint in Ukrainian. OneForAll: character gear too.
-- Mastercraft: prices and "Crafted" in item tooltips no longer get lost in a crowd of other addons.
-- Questie: let go of Shift and the options, tooltips included, are Ukrainian again. No memory of their English past.
-- Road to Sixty: the hero card no longer mistakes other frames for itself, and tooltips stop fidgeting.
-- Shortest Path Forever: the "Shift + click" hints and the services search in Ukrainian. Forever Quest Pins: the map tracking menu filters no longer get lost among the neighbours.
+- No more boxes instead of «і» in Questie's titles or instead of dots in Dungeon Journal's PvP rewards.
+- The original-text key now brings the English back everywhere: on Questie's map and options, in an already open Mastercraft tooltip.
+- OneForAll's tabs no longer run into each other, and the Leatrix settings fit their frames.
+- Zone and reward names in tooltips that ran a moment late now wait for their translation.
 
 ## 1.4.0
 
