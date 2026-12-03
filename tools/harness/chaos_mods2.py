@@ -118,6 +118,16 @@ def _rts():
     c, M = F.game(True)
     S = M.stand()
     S.OpenMap()
+    # A long journey (lesson 73 again, 2026-12-03): its map's path layer holds thousands of line regions, and past
+    # about 8000 the client's list call throws "stack overflow" (wow_widgets.lua does too). Every walk counts first:
+    # the walker swallows its error (no Lua error reaches the game), so its count is read here.
+    c.lua.execute('local l = CreateFrame("Frame", nil, RoadToSixtyJourneyFrame) for _ = 1, 9000 do l:CreateLine() end '
+                  'RoadToSixtyJourneyFrame:Hide() RoadToSixtyJourneyFrame:Show()')
+    M.wait(0.2)
+    faults = c.lua.eval('(function() local e = UADD_DB and UADD_DB.health and UADD_DB.health.errors '
+                        'return type(e) == "table" and e.rts or 0 end)()')
+    if faults:
+        raise RuntimeError(f"a walk of its map over a layer of 9000 lines: {faults} errors ({c.lua.eval('UADD.lastError')})")
     S.OpenCompare()
     S.OpenNews()
     M.wait(0.5)

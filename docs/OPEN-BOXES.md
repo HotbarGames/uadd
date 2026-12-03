@@ -21,6 +21,18 @@ is released.** Any module, any window, also when it shows only for a moment (the
   frame or tooltip under its own pcall, one that throws is skipped, lists counted and capped, a step never runs
   inside another), check `python3 -m unittest tools.test_name_net` (test_odd_frames, test_reentry;
   test_mutants_odd: each cut fails); waits for the owner's look.
+- OPEN 2026-12-03 (owner's shots 20:02-20:09 local, saved data): Road to Sixty, stack overflow in the rts module
+  (5 errors, module turned itself off at 19:43; chat "UADD помилка: stack overflow"). The shots show the owner
+  hovering Road to Sixty's World Map pins (a dungeon pin, a "New mount" history pin, a player pin) just before.
+  Cause: its map draws each step of a journey as one line on a layer frame (old lines kept as spares), so the
+  owner's long journey put thousands of regions on one frame; the core walker listed it with U.Regions
+  (`{ f:GetRegions() }`, no count), and past about 8000 values the client's list call throws a bare "stack
+  overflow". Each walk of the map (on show, on each new frame, as when hovering pins) was one error. Fixed in
+  UADD/Guard.lua (lesson 73 again): U.Regions and U.Children read the count first, give an empty list over 4000
+  (U.MAX_KIDS) or on a throw, and list under pcall; the texts on such a frame stay English. Check
+  `python3 -m unittest tools.test_walk_overflow` (mutants: old regions, old children, no count, cap edge, count
+  pcall, list pcall each fail; the old lists give "rts: stack overflow") and the chaos rts recipe (a map layer of
+  9000 lines); waits for the owner's look.
 
 Closed 2026-12-03 by the owner's in-game check (Questie options page titles, no box): Questie (owner's shots
 2026-12-02 14:3x local): the options window's page titles showed a box for «і» (U+0456) in the header font, e.g.

@@ -49,7 +49,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 67 P Hold/on-off redraw: words; refresh shown tabs.
 - 71 P Page built while held: on release fix its frames and items (tips), read font back; format keys stay.
 - 72 P ModifyMenu runs in client order: post-hook Menu.PopulateDescription by root tag, one initializer a row, stop at divider.
-- 73 P Others' frames: pcall each, skip throwers; count before list; no nested step.
+- 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 
 ## Finding and matching texts
 - 1*+ P List all English shown: scan_addon.py. Never write global; swap only English on its frames. Popups: U.Popups.Register, SushiPopups.

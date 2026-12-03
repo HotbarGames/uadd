@@ -67,3 +67,19 @@ the module never kept its miss and asked again on each walk of its window (chaos
 wait counts only while a name source exists; with none, logged in, it is a plain miss, not kept (a source may still
 be turned on). Fix: `UADD/Names.lua` NoSource. Check: `python3 -m unittest tools.test_names_core` ("no source"
 lines; mutant `no source`), and the chaos idle step of each module that asks for names.
+
+**Lesson 73 again, the core's own lists had no count (Road to Sixty, core walker, 2026-12-03).** The same day, the
+owner's Road to Sixty turned itself off after five errors, each a bare "stack overflow". Its map draws each step of a
+journey as one line on a layer frame and keeps old lines as spares, so a long journey put thousands of regions on one
+frame. The core walker lists frames with U.Regions and U.Children (`UADD/Guard.lua`), and those were still
+`{ f:GetRegions() }`: lesson 73 fixed only the name net's own list. Each walk of the map threw, the walk's one pcall
+counted it as the module's error, and the fifth turned the module off. The tests fed only small frames, and the
+harness's list calls never threw. Rule: list another addon's frame only through U.Regions and U.Children. They read
+the count first and give an empty list over the cap (U.MAX_KIDS, 4000) or when the count or the list throws: the
+texts there stay English and the walk goes on. A harness list call throws past 8000 values, as the client's does.
+Module files that still list with `{ f:GetRegions() }` are older code, not a pattern to copy. Fix: `UADD/Guard.lua`
+(Reader, List, U.MAX_KIDS); `tools/harness/wow_widgets.lua` (lists throw past 8000; GetNumRegions). Check:
+`python3 -m unittest tools.test_walk_overflow` (the real walker with the module's Screen.lua: a layer of 9000 lines, a
+small frame whose list throws, one whose count throws, 9000 child frames, the gear card's search of 9000; mutants
+"old regions", "old children", "no count", "cap edge", "count pcall", "list pcall"; the old lists give the owner's
+"rts: stack overflow"), and the chaos rts recipe (`tools/harness/chaos_mods2.py` `_rts`: a map layer of 9000 lines).

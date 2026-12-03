@@ -92,11 +92,12 @@ function Widget:SetFrameLevel(v) self.__level = v end
 function Widget:GetFrameLevel() return self.__level end
 function Widget:SetFrameStrata(v) self.__strata = v end
 function Widget:GetFrameStrata() return self.__strata end
-function Widget:GetChildren() local r = {} for c in pairs(self.__children) do if c.__type ~= "FontString" and c.__type ~= "Texture" then r[#r + 1] = c end end
-    table.sort(r, function(a, b) return a.__id < b.__id end) return unpack(r) end
-function Widget:GetRegions() local r = {} for c in pairs(self.__children) do if c.__type == "FontString" or c.__type == "Texture" then r[#r + 1] = c end end
-    table.sort(r, function(a, b) return a.__id < b.__id end) return unpack(r) end
-function Widget:GetNumChildren() return select("#", self:GetChildren()) end
+local function Kids(self, regions) local r = {} for c in pairs(self.__children) do if (c.__type == "FontString" or c.__type == "Texture") == regions then r[#r + 1] = c end end return r end
+local function Many(r) if #r >= 8000 then error("stack overflow", 0) end table.sort(r, function(a, b) return a.__id < b.__id end) return unpack(r) end   -- as the client's list: past about 8000 values a bare "stack overflow" (lesson 73); counts never list
+function Widget:GetChildren() return Many(Kids(self, false)) end
+function Widget:GetRegions() return Many(Kids(self, true)) end
+function Widget:GetNumChildren() return #Kids(self, false) end
+function Widget:GetNumRegions() return #Kids(self, true) end
 function Widget:IsMouseOver() return false end
 function Widget:SetID(v) self.__idv = v end
 function Widget:GetID() return self.__idv or 0 end

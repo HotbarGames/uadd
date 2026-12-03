@@ -68,14 +68,29 @@ local function Forbidden(f) return type(f) ~= "table" or (f.IsForbidden and f:Is
 
 -- A frame's regions / child frames as a list; empty for a forbidden frame (any call on one throws).
 -- Module walks over the game's frames use these (tools/test_shared_state.py, kind "walk").
-function U.Regions(f)
-    if Forbidden(f) or not f.GetRegions then return {} end
-    return { f:GetRegions() }
+-- Count first, list under pcall (lesson 73 again): past about 8000 values the client's list call throws a bare
+-- "stack overflow" (a map layer of thousands of lines). Over U.MAX_KIDS, or on a throw: an empty list, so the
+-- texts there stay English and the walk goes on (tools/test_walk_overflow.py).
+U.MAX_KIDS = 4000
+local function Pack(ok, ...) if ok then return { ... } end return {} end
+local function Reader(f, count, read)
+    if Forbidden(f) then return nil end
+    local get = f[read]
+    if type(get) ~= "function" then return nil end
+    local num = f[count]
+    if type(num) == "function" then
+        local n = num(f)
+        if type(n) == "number" and n > U.MAX_KIDS then return nil end
+    end
+    return get
 end
-function U.Children(f)
-    if Forbidden(f) or not f.GetChildren then return {} end
-    return { f:GetChildren() }
+local function List(f, count, read)
+    local ok, get = pcall(Reader, f, count, read)
+    if not ok or not get then return {} end
+    return Pack(pcall(get, f))
 end
+function U.Regions(f) return List(f, "GetNumRegions", "GetRegions") end
+function U.Children(f) return List(f, "GetNumChildren", "GetChildren") end
 
 -- ── Tooltip lines ─────────────────────────────────────────────────────────────────────────────
 
