@@ -214,3 +214,32 @@ every module in SHOWS (`tools/test_uall_routes.py`) gets a reader in `MODULES`, 
 `shortestpathforever()` (`tools/game_names_src2.py`). Check: `python3 -m unittest tools.test_game_names_cover` (a
 SHOWS module with no reader fails, unless in `OLD`, the modules from before this check, which only shrinks) and
 `tools.test_game_names` (a made-up SPF row naming a UALL Forever item in our words fails).
+
+**Lesson 7 again, a free slot at the line start that a tooltip gate by whole-line hash missed (Shortest Path
+Forever, 2026-12-03).** The owner's missed list held Shortest Path Forever's map hints, "Shift-click …" and "Shift + right click …". They
+are templates whose first slot is the key name ("%s-click …"), filled by the addon before the line reaches the
+tooltip. The cheap gate (W.Maybe) only looked up the hash of the whole line, so a filled line never passed it, and
+U.Shapes never cuts a free slot at the line start either. Rule: a template with a free slot at the line start
+gets its own shape: take the first word, check it is one of the addon's own keys (Shift, Ctrl, Alt), look up the
+rest's template, which must mark that slot free, and keep the key as it is. The gate asks only that (one hash, no
+cache, no Shapes): a gate that runs the full translate path on every other addon's "Word-…" line fills the shared
+cache (lesson 12) and ties a memo to route state. Fix: `UADD_ShortestPathForever/Words.lua` Keyed, W.Maybe. Check:
+`flow_spf.py --prove` step 17 (keyed lines Ukrainian, "Self-Found" and a 100-character line English under 5 ms,
+1000 other lines leave W.CacheSize unchanged), mutants `keyslot`, `maybecache`; step 18, mutant `hints` (search hint).
+
+## 72. Our menu modifier ran before the addon's own (Forever Quest Pins, 2026-12-03)
+
+Forever Quest Pins' pin filters in the World Map's tracking menu went English once Shortest Path Forever 1.51.5
+added its own modifiers to that menu (`MENU_WORLD_MAP_TRACKING`). Ours was a modifier added right after Forever
+Quest Pins' own, and it relied on running after it: it looks for its title row and works on the rows after it. The
+client keeps a tag's modifiers in a callback registry and runs them in its own order, not the order they were
+added; once more modifiers came in, ours could run first, find no title and silently leave every row English.
+Rule: never rely on the order of `Menu.ModifyMenu` callbacks. Post-hook `Menu.PopulateDescription` (it runs the
+generator, which tags the root, then every modifier of that tag), cheap test first, the tag read from the root;
+add one initializer per row (a weak `seen` table, since the modifier and the post-hook may both meet it in one
+open), and end another addon's block at its divider, so a row of a later block that shares an English label stays
+its own. Both paths go through the one guarded callback (lesson 19): a one-off error counts once, an error on
+every open counts on both paths.
+Fix: `UADD_ForeverQuestPins/Menu.lua` OnMenu, `seen`, the divider stop in M.Retext. Check: `flow_fqp.py` "menu
+order" (`flow_fqp_pages.lua` M.clientOrder: ours first, then its own, then a Shortest Path Forever-like block after
+a divider with one of its labels), mutants `menuorder` (post-hook cut) and `menublock` (divider stop cut) fail.

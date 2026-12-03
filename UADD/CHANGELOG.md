@@ -47,6 +47,7 @@
 - Mastercraft: ціни й «Створено» в підказці предмета більше не губляться в натовпі інших аддонів.
 - Questie: відпустили Shift, і опції разом із підказками знову українською. Без пам'яті про англійське минуле.
 - Road to Sixty: картка героя більше не плутає себе з чужими рамками, а підказки не смикаються щокроку.
+- Shortest Path Forever: підказки «Shift + клік» і пошук послуг українською. Forever Quest Pins: фільтри в меню відстеження на карті більше не губляться серед сусідів.
 
 ---
 
@@ -88,6 +89,7 @@ Fixed:
 - Mastercraft: prices and "Crafted" in item tooltips no longer get lost in a crowd of other addons.
 - Questie: let go of Shift and the options, tooltips included, are Ukrainian again. No memory of their English past.
 - Road to Sixty: the hero card no longer mistakes other frames for itself, and tooltips stop fidgeting.
+- Shortest Path Forever: the "Shift + click" hints and the services search in Ukrainian. Forever Quest Pins: the map tracking menu filters no longer get lost among the neighbours.
 
 ## 1.4.0
 

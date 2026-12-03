@@ -5,7 +5,8 @@ menu). Steps: flow_fqp_steps.py.
 
   * Game A (English client): 1 at login: its pin filters in the World Map's tracking menu, setup window, settings
     pages (its main one and the 5 under it, found through the category links flow_fqp.lua gives the stand-in), tips
-    and What's New ours. 2 its pin filters in the tracking menu (Cyrillic font, no boxes), off and on. 3 hold key (lessons 15, 23), its canvas label with the level range apart.
+    and What's New ours. 2 its pin filters in the tracking menu (Cyrillic font, no boxes), off and on;
+    also with the menu's modifiers in the client's order and another addon's block after a divider (lesson 72). 3 hold key (lessons 15, 23), its canvas label with the level range apart.
     4 names in the breadcrumb and abandoned lines (lessons 9, 20), What's New lines with quest names English;
     an untitled quest ("Quest 5", our word) in a line that stays English (lesson 27). 5 off and on (its canvas label apart),
     then 5 errors turn it off and the English comes back, tooltips too (lesson 19). 6 its pages' names in the
@@ -71,6 +72,7 @@ def game_a(check, K):
     check("module on, its words in L", M.on() and M.written() > 0, M.written())
     S.login(check, M)
     S.menu(check, M)
+    S.menu_order(check, M)
     S.hold(check, M)
     S.names(check, c, M, K)
     S.untitled(check, c, M, K)
@@ -103,6 +105,8 @@ MUTANTS = {
     "menu": ("menu", {}, lambda q, c, M, K: S.menu(q, M)),
     "menufont": ("menu", {}, lambda q, c, M, K: S.menu(q, M)),
     "menupew": ("menu", dict(late=True), lambda q, c, M, K: S.menu(q, M)),
+    "menuorder": ("menu order", {}, lambda q, c, M, K: S.menu_order(q, M)),
+    "menublock": ("menu order", {}, lambda q, c, M, K: S.menu_order(q, M)),
     "hold": ("hold", {}, lambda q, c, M, K: S.hold(q, M)),
     "range": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
     "beta": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),

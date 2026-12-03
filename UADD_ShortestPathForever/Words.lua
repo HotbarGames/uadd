@@ -39,13 +39,28 @@ local MISS = false
 
 local function Key(s) return "Code." .. U.Hash(s) end
 
+-- 2b. A line that starts with a key name and a hyphen ("Shift-click to plan a journey here"): the template is
+-- "%s-click ..." with one f slot at its start, which the shape tries never cut out (no space, no number). The key is one
+-- word, kept as it is; the template must be ours, with its one slot marked f.
+local KEYS = { Shift = true, Ctrl = true, Alt = true }
+local function Keyed(s)
+    local key, rest = string.match(s, "^(%a+)(%-.+)$")
+    if not key or not KEYS[key] then return nil end
+    local k = Key("%s" .. rest)
+    local uk = ns.SPF[k]
+    if type(uk) ~= "string" or ns.SORT[k] ~= "f" or find(uk, "{", 1, true) or not P.OneName(key) then return nil end
+    local a, b = find(uk, "%s", 1, true)
+    if not a or find(uk, "%s", b + 1, true) then return nil end
+    return sub(uk, 1, a - 1) .. key .. sub(uk, b + 1)
+end
+
 local function Whole(s)
     if s == "" then return nil end
     local uk = P.Exact(s)
     if uk then return uk end
     uk = P.Shapes(s)
     if type(uk) == "string" and uk ~= "" then return U.Plural(uk, true) end
-    return nil
+    return Keyed(s)
 end
 
 -- 3. Several lines: each one ours, or one with no words at all.
@@ -203,7 +218,10 @@ end
 function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
-    return ns.SPF[Key(s)] ~= nil
+    if ns.SPF[Key(s)] ~= nil then return true end
+    -- A key-name line the addon fills ("<key>-click to plan ..."): the text is the template with a key in its slot, so no
+    -- hash of the whole (Keyed, 2b above).
+    return Keyed(s) ~= nil     -- one hash, no cache, no Shapes (lesson 12: other code's lines leave the cache alone)
 end
 
 -- A field the game formats itself (a popup's text with its %s): our template as it is, only when each slot is a

@@ -28,6 +28,9 @@ STEPS = {
     "spoiled": "1 spoiled words not used (a % spec or an escape the English lacks)",
     "menu": "2 its pin filters in the World Map tracking menu ours in a Cyrillic font (no boxes), off gives its "
             "English, on gives ours back",
+    "menu order": "2 the client runs the tracking menu's modifiers in its own order (ours first, then its own, then "
+                  "a Shortest Path Forever block after a divider): its rows ours in a Cyrillic font; the other "
+                  "addon's row with one of its English labels stays English (lesson 72)",
     "hold": "3 hold key: tracking menu filters, setup window, breadcrumb dialog, tips, What's New and L English, "
             "back on release",
     "hold canvas": "3 hold canvas (texts with a bit glued on: the level range, \" (BETA)\", two joined sentences): "
@@ -116,6 +119,23 @@ def menu(check, M):
           and box1 == box_off == box2 == 0 and latin(t_off))
     check(STEPS["menu"], ok, f"{n} rows: on {on1}, off {off} (L left {left}), on again {on2}; boxes "
           f"{box1}/{box_off}/{box2}; {t1[:80]} / {t_off[:80]}")
+    return ok
+
+
+SPF_ROW = "Class quest"     # one of its labels, as another addon's row after a divider
+
+
+def menu_order(check, M):
+    """The menu with its modifiers in the client's order (flow_fqp_pages.lua M.clientOrder): ours before its own,
+    then a Shortest Path Forever-like block. Its rows still ours, the other block's row English."""
+    M.spfRow, M.clientOrder = lua_str(SPF_ROW), True
+    try:
+        t, n, on, box = M.menu()
+        spf = txt(M.spfShown) if M.spfShown is not None else None
+    finally:
+        M.spfRow, M.clientOrder = None, False
+    ok = n > 0 and on == n and box == 0 and spf == SPF_ROW
+    check(STEPS["menu order"], ok, f"{n} rows: ours {on}, boxes {box}; the other block's row {spf!r}; {txt(t)[:80]}")
     return ok
 
 

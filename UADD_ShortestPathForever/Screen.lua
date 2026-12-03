@@ -78,6 +78,7 @@ local W = U.Walk({
     end,
     prefix = "ShortestPathForever",
     font = true,
+    hints = true,                                  -- its Nearby services search box: the hint only, never the typed text (lesson 44)
 })
 S.W = W
 

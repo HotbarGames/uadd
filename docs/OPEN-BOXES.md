@@ -16,8 +16,11 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 - OPEN 2026-12-02, Questie (owner's shots 14:3x local): the options window's page titles show a box for «і»
   (U+0456) in the header font, e.g. the General, Icons and Automation pages; a title with no «і» is fine.
-  To see it: `/questie`, open each options page, read its big title.
-- OPEN 2026-12-02, Shortest Path Forever 1.51.5 (owner's shots 17:33 local; first filed as OpenMap): World Map,
+  To see it: `/questie`, open each options page, read its big title. Fixed in bbc8a0f (UADD_Questie/HeaderFont.lua;
+  check `flow.py` late_header, mutants `noobject`, `handset`); open until the owner looks in the game.
+
+Closed 2026-12-03 by the owner's in-game check (Shortest Path Forever Nearby services, vendor rows show ", " and
+no boxes): Shortest Path Forever 1.51.5 (owner's shots 2026-12-02 17:33 local; first filed as OpenMap): World Map,
   the "Nearby services" side panel, the vendor rows show a box for the "·" between the NPC name and the items
   (its UI/Nearby.lua Detail(), on GameFontHighlightSmall). Cause (checked 2026-12-03): the Cyrillic NPC and item
   names are ours: UADD_Questie writes them into the Questie database, and the addon reads them there and joins
@@ -26,9 +29,8 @@ is released.** Any module, any window, also when it shows only for a moment (the
   the addon's texts. No ClassicUA or UALL Forever code is involved. Fixed 2026-12-03 in core (works without a
   module for the addon, lesson 70): U.Glue's family rule (UADD/Glue.lua FamilyCyr) and a watch of the addon's
   named frames (UADD/SpfDots.lua) swap the dot to ", " on its Cyrillic lines; its Latin lines keep the dot.
-  Check: `flow_spfdots.py --prove` (mutants `family`, `watch`, `walk` each fail). Open until the owner sees it
-  gone in the game. Its map pin tooltip: closed below. To see it: open the World Map in a city (Orgrimmar,
-  Valley of Spirits), open the Nearby services panel, look at the vendor rows.
+  Check: `flow_spfdots.py --prove` (mutants `family`, `watch`, `walk` each fail). Its map pin tooltip: closed
+  below.
 
 Closed 2026-12-03, found by our audit (no in-game look, rule of 2026-12-02): Shortest Path Forever 1.51.5, a
 town-services map pin's tooltip, the line under its title showed a box for the "·" between the NPC name and its

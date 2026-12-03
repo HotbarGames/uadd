@@ -84,7 +84,7 @@ function M.print(line) local n = #H.chat print(line) return H.chat[n + 1] end
 -- Our made-up Ukrainian, by the stand-in's role (T). A role with a template holds the template (%d, %s).
 local UK = {
     header = "Хитка дошка гаджетів", group1 = "Плонкові реагенти", group2 = "Флімові шинкарі", empty = "Поруч немає гаджетів",
-    time = "Плонкнуто %d {раз|рази|разів}", tab = "Хиткі служби", tip = "Клацніть, щоб плонкнути гаджет",
+    time = "Плонкнуто %d {раз|рази|разів}", tab = "Хиткі служби", search = "Пошук хитрих служб", tip = "Клацніть, щоб плонкнути гаджет",
     mapTitle = "Хитка служба гаджетів", mapLeft = "Лівий клік плонкне гаджет.", mapRight = "Правий клік обирає гаджети.",
     mFilter = "Показати мітки гаджетів", mFlight = "Плонкові майстри", mButton = "Зупинки гаджетів", mSub = "Хиткі гаджети",
     setHead = "Налаштування плонку", setCheck = "Плонкати по прибутті", setSlider = "Затримка плонку: %d хв",

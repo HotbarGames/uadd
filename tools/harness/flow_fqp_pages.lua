@@ -135,10 +135,35 @@ function M.trackerMenu()
     return table.concat(out, " | "), #out, n
 end
 
+-- The game's Menu.PopulateDescription(generator, owner, root, ...): the generator (it tags the root), then every
+-- modifier of the root's tag (Menu.lua; a post-hook there sees the built menu). The client keeps a tag's modifiers in
+-- a callback registry and runs them in its own order, not the order added (lesson 72): M.clientOrder = true runs
+-- them as it may, ours first, then Forever Quest Pins', then a block of Shortest Path Forever's (1.51.5 adds one to
+-- this menu: a divider, then its rows; M.spfRow, an English label it may share with Forever Quest Pins, stays its own).
+M.clientOrder, M.spfRow = false, nil
+local function SpfLike(_, root)
+    root:Insert({ text = nil, inits = {}, items = {} })                 -- its divider: no text
+    local d = MenuUtil.CreateCheckbox(M.spfRow)
+    root:Insert(d)
+end
+local function Modifiers()
+    if not M.clientOrder then return mapMenus end
+    local out = {}
+    for i = #mapMenus, 1, -1 do out[#out + 1] = mapMenus[i] end       -- ours before its own
+    out[#out + 1] = SpfLike
+    return out
+end
+function Menu.PopulateDescription(generator, owner, root, ...)
+    generator(owner, root, ...)
+    local tag = type(root) == "table" and type(root.GetTag) == "function" and root:GetTag() or nil
+    if tag == MAP then for _, fn in ipairs(Modifiers()) do fn(owner, root, ...) end end
+end
+
 -- The World Map's tracking menu opened as the client opens it: a game row of its own, then each ModifyMenu callback
--- in the order added (Forever Quest Pins', then ours), each row drawn on a lent button. Its rows after its title
--- read: ("|"-joined, how many, how many show Cyrillic in a Cyrillic font, how many show Cyrillic in a font without
--- it). The menu is closed after (its rows get their own font back, as in the client).
+-- (in the order added: Forever Quest Pins', then ours; or as M.clientOrder), each row drawn on a lent button. Its rows
+-- after its title up to the next divider read: ("|"-joined, how many, how many show Cyrillic in a Cyrillic font, how
+-- many show Cyrillic in a font without it); M.spfShown: the Shortest Path Forever row as drawn, or nil. The menu is
+-- closed after (its rows get their own font back, as in the client).
 M.game = "Show Quest Objectives"                 -- the client's own row before its part: never touched
 function M.menu()
     C.close()
@@ -146,15 +171,17 @@ function M.menu()
     compose(WorldMapFrame, function(owner, root)
         root.Insert = function(self, d) self.items[#self.items + 1] = d end
         root.EnumerateElementDescriptions = function(self) return ipairs(self.items) end
-        root:CreateCheckbox(M.game)
-        for _, fn in ipairs(mapMenus) do fn(owner, root) end
+        root.GetTag = function() return MAP end
+        Menu.PopulateDescription(function(_, r) r:CreateCheckbox(M.game) end, owner, root)
         items = root.items
     end)
-    local rows, out, n, cyr, box, after = C.rows(), {}, 0, 0, 0, false
+    local rows, out, n, cyr, box, after, spf = C.rows(), {}, 0, 0, 0, false, nil
     for i = 1, #(items or {}) do
         local fs = rows[i]
         local t = fs and fs:GetText()
         if i == 1 and t ~= M.game then box = box + 1 end
+        if items[i].text == nil then after = false end                -- a divider: the next block
+        if not after and M.spfRow and items[i].text == M.spfRow then spf = t end
         if t == "Forever Quest Pins" then
             after = true
         elseif after and t and t ~= "" then
@@ -165,6 +192,7 @@ function M.menu()
         end
     end
     C.close()
+    M.spfShown = spf
     return table.concat(out, " | "), n, cyr, box
 end
 -- Our part of the menu throws (only our callback; its own rows are drawn as before).

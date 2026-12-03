@@ -16,7 +16,8 @@ M.subs = {}                                      -- its pages under the main one
 local CUTS = {
     usable = { "Locale.lua", '    if type(en) ~= "string" or type(uk) ~= "string" or en == "" or uk == "" then return false end\n',
                '    do return type(uk) == "string" end\n' },
-    menu = { "Menu.lua", "    Menu.ModifyMenu(TAG, Callback)\n", "" },
+    menu = { "Menu.lua", "    done = true\n", "    do return end\n" }, menuorder = { "Menu.lua", '        hooksecurefunc(Menu, "PopulateDescription", OnMenu)\n', "" },
+    menublock = { "Menu.lua", '        elseif after and (type(t) ~= "string" or t == "") then\n', "        elseif false then\n" },
     menupew = { "Module.lua", "        if ns.On() then U.SafeCall(ns.Menu.Install) end\n    elseif", "    elseif" },
     menufont = { "Menu.lua", "    local ok, took = pcall(U.CyrOnLocked, fs)\n"
                  .. "    if not (ok and took and U.IsCyrFont((fs:GetFont()))) then return end   -- no Cyrillic font: English\n", "" },
@@ -26,8 +27,7 @@ local CUTS = {
     lines = { "Screen.lua", 'if t:find("\\n", 1, true) and #t <= 400 then', "if false then" },
     tail = { "Breadcrumb.lua", "        if text:sub(nl + 1) ~= HINT then return nil end\n", "" },
     restore = { "Screen.lua", "function S.Restore() Run(false) end", "function S.Restore() end" },
-    fault = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)",
-              "function(owner, root) pcall(M.Retext, owner, root) end" },
+    fault = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)", "function(owner, root) pcall(M.Retext, owner, root) end" },
     range = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(BETA%)" }' },
     beta = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(%d+%-%d+%)" }' },
     join = { "Screen.lua", "local JOINS = 8 ", "local JOINS = 0 " },

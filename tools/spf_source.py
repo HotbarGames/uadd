@@ -21,7 +21,10 @@ import spf_rules as R  # noqa: E402
 
 FOLDER, TOC = "ShortestPathForever", "ShortestPathForever.toc"
 FILES_OUT = ("Libs/", "libs/", "Locales/", "locales/", "Data/")
-EXCLUDE = {}          # file -> [(first, last)] line ranges left out
+# Files of the embedded ForeverCore library that draw a text on the addon's own windows (its tab tooltip and menu):
+# read like its own files, though the TOC lists them under Libs/. Its other texts stay out.
+LIB_FILES = ("Libs/ForeverCore/UI/QuestLogTabs.lua",)
+EXCLUDE = {}         # file -> [(first, last)] line ranges left out
 
 
 def addon_dir(arg=None):
@@ -33,7 +36,8 @@ def version(addon):
 
 
 def files(addon):
-    return [f for f in LL.toc_files(addon, TOC) if not f.startswith(FILES_OUT)]
+    return [f for f in LL.toc_files(addon, TOC) if not f.startswith(FILES_OUT)] + \
+        [f for f in LIB_FILES if (Path(addon) / f).is_file()]
 
 
 def wanted(f, line):

@@ -22,7 +22,7 @@ S.T = {
     header = "Wobbly gizmo board", zone = "Zorpvale", zone2 = "Wobbly Marsh", sub = "%s, %s",
     group1 = "Plonk reagents", group2 = "Flim innkeepers", empty = "No gizmos near you",
     npc = "Zorp Quix", title = "Plonk Vendor", unknownTitle = "Wibble Merchant", join = "%s · %s",
-    time = "Plonked %d times", tab = "Wobbly services", tip = "Click to plonk a gizmo",
+    time = "Plonked %d times", tab = "Wobbly services", search = "Search services and goods", tip = "Click to plonk a gizmo",
     mapTitle = "Wobbly gizmo services", mapLeft = "Left-click to plonk the gizmo.", mapRight = "Right-click to choose gizmos.",
     mFilter = "Show gizmo marks", mFlight = "Plonk Masters", mButton = "Gizmo stops", mSub = "Wobbly gizmos",
     setHead = "Plonk options", setCheck = "Plonk on arrival", setSlider = "Plonk delay: %d min",
@@ -83,8 +83,11 @@ function S.Build()
     NewHeader(p, 1, S.T.group1, 2)
     PaintRow(NewRow(p, 1), S.T.group1, Detail(S.T.npc, S.T.title), 3)
     PaintRow(NewRow(p, 2), S.T.group1, Detail(S.T.npc, S.T.unknownTitle), 4)
+    -- its search box (UI/ServicesPanel.lua): a SearchBoxTemplate whose grey hint is the Instructions text
+    S.search = CreateFrame("EditBox", nil, p, "SearchBoxTemplate")
+    S.search.Instructions:SetText(S.T.search)
     p:Show()
-    S.tab = CreateFrame("Button", "ShortestPathForeverServicesTab", p)
+    S.tab =CreateFrame("Button", "ShortestPathForeverServicesTab", p)
     S.tab:SetSize(40, 40)
     S.tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -152,6 +155,13 @@ function S.MapTip() S.mapButton:GetScript("OnEnter")(S.mapButton) end
 function S.Tip()
     GameTooltip:SetOwner(UIParent)
     GameTooltip:AddLine(S.T.tip)
+    GameTooltip:Show()
+end
+
+-- A tooltip line its files fill from a template and a key name (JourneyInput.lua: "<key>-click to plan a journey here").
+function S.KeyTip(text)
+    GameTooltip:SetOwner(UIParent)
+    GameTooltip:AddLine(text)
     GameTooltip:Show()
 end
 

@@ -3,7 +3,8 @@
 -- kept English) and a checkbox per filter, made each time the menu opens from a list of labels its Config.lua copies
 -- from L when it loads, before our words come in (lesson 1). That list is local to its file, so it is reached where
 -- it is drawn: ours is added right after its own callback (its TryRegisterWorldMapDropdown is safe to call again:
--- once done it does nothing), so ours always runs later on the same menu.
+-- once done it does nothing), and a post-hook on Menu.PopulateDescription does the same after every modifier, since
+-- the client may run ours before its own (lesson 72).
 -- A game menu checkbox draws the text it was made with, in its own initializer (lesson 33): ours is added after it,
 -- on the drawn line (button.fontString). That line is lent out by the menu: never SetFont on it (lesson 38). Our
 -- font goes on first through U.CyrOnLocked, read back; only then the Ukrainian. No Cyrillic font: the row stays
@@ -61,7 +62,10 @@ local function Drawer(en, uk)
     end
 end
 
--- Its checkboxes, after its title: ours while wanted; a label that holds our word goes English otherwise.
+-- Its checkboxes, after its title, up to the next divider (another addon's block, as Shortest Path Forever's):
+-- ours while wanted; a label that holds our word goes English otherwise. One initializer per row (`seen`), though
+-- both our modifier and the post-hook may meet it in one open.
+local seen = setmetatable({}, { __mode = "k" })
 function M.Retext(_, root)
     if type(root) ~= "table" or type(root.EnumerateElementDescriptions) ~= "function" then return end
     local want = ns.WordsWanted()
@@ -70,11 +74,15 @@ function M.Retext(_, root)
         local t = GetText(d)
         if t == TITLE then
             after, left = true, AFTER
-        elseif after and left > 0 and type(t) == "string" and t ~= "" then
+        elseif after and (type(t) ~= "string" or t == "") then
+            after = false
+        elseif after and left > 0 then
             left = left - 1
             local en, uk
             if want then en, uk = Lc.En(t) or t, Lc.Uk(t) else en = Lc.En(t) end
-            if en and (uk or en ~= t) and type(d) == "table" and type(d.AddInitializer) == "function" then
+            if en and (uk or en ~= t) and type(d) == "table" and not seen[d]
+                and type(d.AddInitializer) == "function" then
+                seen[d] = true
                 d:AddInitializer(Drawer(en, uk))
             end
         end
@@ -83,6 +91,18 @@ end
 
 -- Looked up at each open (M.Retext), so a module turned off for errors and on again works again (lesson 19).
 local Callback = Lc.Guard(function(owner, root) return M.Retext(owner, root) end)
+
+-- The client keeps a tag's modifiers in a callback registry, run in its own order, not the order they were added
+-- (lesson 72): once Shortest Path Forever added its modifiers to this menu, ours could run before Forever Quest
+-- Pins' and find no title. The game's Menu.PopulateDescription(generator, owner, root, ...) runs the generator,
+-- which tags the root, then every modifier of that tag: a post-hook there sees all rows in any order. The cheap
+-- test first (every game menu passes here); the tag is read from the root, never the first argument. Nothing here
+-- can throw; the work goes through the same guarded Callback.
+local function OnMenu(_, owner, root)
+    if type(root) ~= "table" or type(root.GetTag) ~= "function" then return end
+    local ok, tag = pcall(root.GetTag, root)
+    if ok and tag == TAG then Callback(owner, root) end
+end
 
 function M.Install()
     if done or not ns.On() then return end
@@ -93,4 +113,7 @@ function M.Install()
     if not ok or not yes then return end
     done = true
     Menu.ModifyMenu(TAG, Callback)
+    if type(hooksecurefunc) == "function" and type(Menu.PopulateDescription) == "function" then
+        hooksecurefunc(Menu, "PopulateDescription", OnMenu)
+    end
 end

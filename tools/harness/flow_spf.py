@@ -28,7 +28,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_ShortestPathForever", "ShortestPathForever"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "spf", TARGET), session.FLAVOR)
-ORDER = list(range(1, 15)) + [16, 15]     # 15 turns the module off for good: it runs last
+ORDER = list(range(1, 15)) + [16, 17, 18, 15]     # 15 turns the module off for good: it runs last
 
 
 def upto(step):
@@ -67,6 +67,13 @@ MUTANTS = {
              ' local x = w and P.Exact(w) if x then uk = x .. " " .. r end end\n' + ANCHOR, 10),
     "remove": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 3),
     "prints": ("Chat.lua", "    U.SafeCall(prints.Start)\n", "", 5),
+    # Words.lua Maybe: the gate no longer lets a filled key-name line ("Shift-click ...") through to the translate
+    "keyslot": ("Words.lua", "    return Keyed(s) ~= nil ", "    return false ", 17),
+    # Words.lua Maybe: the gate asks the cached Run again for any "Word-..." line: other code's lines fill the cache
+    "maybecache": ("Words.lua", "    return Keyed(s) ~= nil ",
+                   '    if find(s, "^%a+%-") then Run(s, Look) end return Keyed(s) ~= nil ', 17),
+    # Screen.lua: the walker no longer reads a text box's hint (the Nearby services search box)
+    "hints": ("Screen.lua", "    hints = true,", "    hints = false,", 18),
     "from": ("Chat.lua", "from = FROM,", "", 6),
     # Pages.lua: a page is kept only when its parent is the main category (a stray link in the list would be renamed)
     "parent": ("Pages.lua", "and Parent(cat) == main", "", 14),
@@ -127,6 +134,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_spf2.lua")))
     nm = names_en()
     c.lua.execute(read_text(os.path.join(HERE, "flow_spf3.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_spf4.lua")))     # steps 17 (key-name tooltip lines), 18 (search hint)
     if nm:
         c.H.spf.names = c.lua.table(zone=lua_str(nm["zone"]), item=lua_str(nm["item"]),
                                     pages=c.lua.table(*[lua_str(x) for x in nm["pages"]]))
