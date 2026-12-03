@@ -5,12 +5,18 @@
 Полагодили:
 
 - Shortest Path Forever: «Корабель до: …» і решта маршрутів тепер українською, з назвами місць. Road to Sixty: більше назв речей і місць у вікнах.
+- «Stack overflow» більше не вискакує ні на мітці квесту з Dungeon Journal, ні на карті Road to Sixty після дуже довгої подорожі. Мандруйте скільки завгодно.
+- What's Training?: «Продається в …» і «Навчають у …» перекладають навіть цілий список зон.
+- Shortest Path Forever, OneForAll і DeleteCheapestItem Reloaded: ще трохи слів, серед них «Ніколи» і якість речей.
 
 ---
 
 Fixed:
 
 - Shortest Path Forever: ride titles ("Boat to …" and the rest) are in Ukrainian now, place names included. Road to Sixty: more item and place names in its windows.
+- No more "stack overflow" on a Dungeon Journal quest's map pin, or on Road to Sixty's map after a very long journey. Travel as far as you like.
+- What's Training?: "Sold in …" and "Trained in …" lines now translate a whole list of zones.
+- Shortest Path Forever, OneForAll and DeleteCheapestItem Reloaded: a few more words, "Never" and item quality among them.
 
 ## 1.4.1
 
