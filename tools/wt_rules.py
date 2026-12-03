@@ -7,6 +7,8 @@ Letters, one per slot (see UADD/Words.lua):
      own texts; the line stays English when that fails
   n  a game name (zone, NPC, faction, standing, spell): UALL Forever's Ukrainian, else the whole line stays
      English (a spell: its spell route, UADD.UALL.Spell, through ns.Words with spells on)
+  l  a list of game names joined by ", " (zones), each one as n: one unknown keeps the whole line English
+  o  the same joined by " or " (our Ukrainian joins with " або ")
   t  another What's Training? text: put through our own texts, else the whole line stays English
   f  a free name: none in What's Training? (no player or addon names in its templates)
   b  an English plural ending: none (it uses the game's |4one:many; escape, our Ukrainian uses {..|..|..})
@@ -30,7 +32,8 @@ SORTS = {
     "Train %d |4spell:spells; for %s": "vv", "Train %d |4spell:spells; for %s?": "vv",
     "Learned %d |4spell:spells; for %s": "vv",
     "%d |4rank:ranks; of %s": "vn",          # a spell name (UALL Forever's spell route)
-    "Trained in %s": "n", "Starts in %s": "n", "Sold in %s": "n",   # zones, joined by ", " (Rows.lua)
+    "Starts in %s": "l", "Sold in %s": "l",  # zones joined by ", " (Rows.lua, Crafting/RecipeList.lua)
+    "Trained in %s": "o",                    # zones joined by wt.L.OR, " or " (WeaponSkills.lua)
     "Obtained from %s": "n",                 # the other faction
     "Requires %s reputation": "n", "Requires %s": "n", "Source: %s": "n",
     "%s - %s": "nn",                         # faction - standing

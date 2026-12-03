@@ -60,7 +60,7 @@ function U.TipLines(o)
     -- every line of the game sent to Translate). The addon's own tooltips are tried as they are.
     local Maybe = W.Maybe or function() return false end
     if o.memo then Maybe, T.Memo = U.MemoMaybe(o.memo, Maybe) end     -- kept by text (lesson 53)
-    local source, Direct = U.SourceMemo(), U.DirectSource(o.from)    -- Direct: the missed note's own (no game code)
+    local source, Miss = U.SourceMemo(), U.TipMissed(o)    -- Miss: the missed note (UADD/TipMissed.lua)
     -- the stack's answer for this text, kept (U.SourceMemo): no debugstack per line on each refill. sure: a write of
     -- ours follows (a wait asked again), so only a kept "not the addon's" counts; else the stack now (lesson 53).
     local function Addons(left, mine, sure)
@@ -89,7 +89,7 @@ function U.TipLines(o)
             if (wl or wr) and Addons(left or right, mine, true) then
                 Later(tip, tip:NumLines(), wl and left or nil, wr and right or nil)
             end
-            if missed and not wl and (mine or Direct(left)) then U.Missed(o.missed, left) end   -- a real miss, also beside a wait
+            if missed and not wl then Miss(tip, left, mine) end   -- a real miss, also beside a wait
             return
         end
         if not mine and not From(o.from) then return end
@@ -123,6 +123,7 @@ function U.TipLines(o)
         if mine then own[tip] = true end
         if hookedTip[tip] then return end
         hookedTip[tip] = true
+        U.SafeCall(U.TipFills, tip)                     -- the missed note's fill hooks (UADD/TipMissed.lua)
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
         local function Add(self, a, b)

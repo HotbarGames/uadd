@@ -98,6 +98,8 @@ end
 -- Every line we know (the tooltip is over Auctionator's frame and shows no item).
 local function Translate(tip)
     local t, any = tips[tip], false
+    -- over a seller cell (its whole list, when it does not fit): names, never noted as missed (People.lua)
+    local quiet = tip.GetOwner and ns.People(tip:GetOwner())
     Each(tip, function(fs)
         local s = UADD.Plain(fs:GetText())
         local had = t.lines[fs]
@@ -105,7 +107,8 @@ local function Translate(tip)
         if had and s == had.uk then return end
         local en = (had and s == had.en) and had.en or s
         local uk = type(en) == "string" and not en:find(CYR) and ns.Words.Text(en)
-        if uk then Put(tip, fs, en, uk) any = true else t.lines[fs] = nil UADD.Missed("auctionator", en, fs) end
+        if uk then Put(tip, fs, en, uk) any = true
+        else t.lines[fs] = nil if not quiet then UADD.Missed("auctionator", en, fs) end end
     end)
     return any
 end

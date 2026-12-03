@@ -83,3 +83,30 @@ Module files that still list with `{ f:GetRegions() }` are older code, not a pat
 small frame whose list throws, one whose count throws, 9000 child frames, the gear card's search of 9000; mutants
 "old regions", "old children", "no count", "cap edge", "count pcall", "list pcall"; the old lists give the owner's
 "rts: stack overflow"), and the chaos rts recipe (`tools/harness/chaos_mods2.py` `_rts`: a map layer of 9000 lines).
+
+**Lesson 6 again, a list of zones in one slot (What's Training?, 2026-12-03).** The owner's `/uadd missed` list held
+"Sold in %s", "Starts in %s" and "Trained in %s" with two or more zones in the slot. The addon joins the zones with
+", " (the trainer zones with " or "). The slot's sort asked the whole joined text as one game name, no source knew
+it, and the line stayed English. Rule: a slot that holds a list of game names gets a list sort (`UADD/Words.lua`: `l`
+for ", ", `o` for " or ", ours «або»). Each part is asked as a name (ClassicUA, then UALL Forever). One unknown or
+empty part, the other joiner, or more than 24 parts keeps the whole line English. Fix: `UADD/Words.lua` LISTS and
+List; the sorts of those three templates in `tools/wt_rules.py` and `tools/make_wt_text.py`. Check:
+`flow_core_tipwait.py` step 10 (1, 2, 3 and 5 zones; an unknown zone first, in the middle, last and alone; a trailing
+", "; a mixed joiner; mutant: the list asked as one name), the halves check (`halves.py` listed: made-up English as
+one part of the list) and `flow_whatstraining_texts.py` (JOIN). No other module's rules feed a list into a name slot.
+
+**Lesson 13 again, the missed list noted texts that are never ours (What's Training?, Auctionator, 2026-12-03).**
+The owner's `/uadd missed` lists held two kinds of noise. What's Training? shows a spell through the game's own
+tooltip fill (SetSpellByID), and each line of that fill was noted as missed. Auctionator noted people's names: the
+sellers and bidder columns, the sellers' tooltip, and the info tab's author and translator credits. Each such line
+costs a look in every update run and hides the real misses. Rule: what we never translate is never noted as missed
+either. Know it by its source, never by its words. Tooltips: a miss that the addon's own file added (U.MadeBy: the
+first file up the stack that is not UADD's) is noted at once; any other waits for the end of the frame, and the
+post-hook of each game fill (SetSpellByID, SetItemByID, ...) drops what waits for that tooltip. Auctionator:
+ns.People knows a name by its frame (a cell whose `columnName` is otherSellers or bidder, a frame with a
+`translators` field, the sub-headings at parentKey Author and PastAuthor); those texts are hooked quiet. Fix:
+`UADD/TipWait.lua` U.MadeBy; `UADD/TipMissed.lua` (FILLS, Hold, Filled; U.TipLines calls it);
+`UADD_Auctionator/People.lua`, `Screen.lua` Walk, `Rows.lua` OnCell, `Tooltip.lua` Translate. Check: `flow_core_tipwait.py` step 11 (the game's fill lines and another
+addon's line in that fill are no miss; the addon's own lines are, at once; its line through a library is one at the
+end of the frame; 3 mutants) and `flow_auc_people.py` (in game A of `flow_auc.py`: made-up names in each place are no
+miss, missing English beside them is; 6 mutants with `--prove`, run in the push by `tools/test_prove.py`).

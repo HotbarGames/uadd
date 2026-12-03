@@ -16,6 +16,8 @@
 --           in small letters (that is a glued text or a phrase: the line stays English)
 --        n  a game name (item, zone, NPC; a spell with opts.spells): UALL Forever's Ukrainian through
 --           UADD.UALL's routes (never UADD's own table: it has none), or the whole line stays English
+--        l  a list of game names joined by ", "; o  the same joined by " or " (ours: " або "): each part as n,
+--           one part unknown keeps the whole line English (What's Training?'s zones)
 --        t  our text: translated again (empty stays empty)
 --        b  blank (an English plural ending): dropped
 --        w  only spaces (an indent): kept; any other text says no
@@ -29,6 +31,9 @@
 local U = UADD
 local NAMES = { "Text", "Zone", "Npc", "Item" }               -- UADD.UALL routes a game name is asked of
 local SPELLS = { "Text", "Zone", "Npc", "Item", "Spell" }     -- and a spell name (U.NewWords(data, { spells = true }))
+-- List sorts: { the addon's joiner, ours } (What's Training?: zones joined by ", ", trainer zones by " or ").
+local LISTS = { l = { ", ", ", " }, o = { " or ", " або " } }
+local LIST = 24                                               -- parts a list may have; a longer one stays English
 
 -- An English word: a run of Latin letters, but not a short unit right after a number ("5m", "10 sec")
 -- nor "x" before one ("x3"). Colour codes, icons and links do not count.
@@ -96,7 +101,25 @@ function U.NewWords(data, opts)
     end
     W.Name = Name   -- for a line a module reads by its shape (UADD_TomTom: the pin's coordinates line)
 
+    -- A list of game names the addon joined with en: each part through Name, joined again with uk. One part
+    -- unknown, empty or "not now", or more than LIST parts: false, the whole line stays English (lesson 6).
+    local function List(v, en, uk)
+        local out, from = nil, 1
+        for _ = 1, LIST do
+            local i, j = v:find(en, from, true)
+            local part = v:sub(from, i and i - 1 or -1)
+            local ua = part ~= "" and Name(part)
+            if not ua then return false end
+            out = out and (out .. uk .. ua) or ua
+            if not i then return out end
+            from = j + 1
+        end
+        return false
+    end
+
     local function Fits(sort, v)
+        local list = LISTS[sort]
+        if list then return List(v, list[1], list[2]) end
         if #sort > 1 then
             local a, sep, b = sort:match("^(%a)(.+)(%a)$")
             local i, j = v:find(sep, 1, true)

@@ -49,7 +49,8 @@ HEAD = """\
 # plural: write {{один|два|п'ять}} instead (only in a line with %d or %f).
 # G"glossary.id" puts in a glossary word (UADD/Glossary.lua), so a later word change is a rebuild.
 # "slots:" says what each slot holds: v a number, money or count: keep it.  n a game name (zone, NPC,
-#   faction, spell): UALL Forever gives it in Ukrainian.  t another What's Training? text.
+#   faction, spell): UALL Forever gives it in Ukrainian.  l, o a list of such names (joined by ", " or " or ").
+#   t another What's Training? text.
 #   ? not sorted yet: ask the lead, or leave the UA empty.
 # Game names (zones, NPCs, spells, factions) are never written here: they come in through the slots.
 # Glossary: «Класовий тренер» (class trainer), «закляття» (spell).

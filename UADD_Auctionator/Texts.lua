@@ -85,7 +85,8 @@ local function OnText(fs)
     U.SafeCall(T.Apply, fs, false, ns.Screen.WaitCombat())
 end
 
--- quiet: its texts are names (an item column), never noted as missed (UADD/Missed.lua).
+-- quiet: its texts are names (an item column; people: People.lua, lesson 13), never noted as missed
+-- (UADD/Missed.lua).
 function T.Hook(fs, set, fn, q)
     if set then only[fs] = set end
     if q then quiet[fs] = true end

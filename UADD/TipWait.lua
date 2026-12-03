@@ -35,6 +35,25 @@ function U.CalledFrom(pattern, direct)
     return false
 end
 
+-- Did the addon's own file add this line itself? The first frame up the stack that is not UADD's (nor a C frame)
+-- decides: a file of the addon (pattern) says yes; the game's own code (Blizzard_, Interface/, a [string] chunk), a
+-- library or another addon says no. For the missed note (TipMissed.lua): a line the game's code adds may be the game's
+-- own fill of a spell or an item (Lesson 13 again, the missed list).
+function U.MadeBy(pattern)
+    local ok, st = pcall(debugstack, 3, 80, 0)
+    if not ok or type(st) ~= "string" then return false end
+    for line in st:gmatch("[^\n]+") do
+        local any = false
+        for name in line:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
+            if ("AddOns/" .. name .. "/"):find(pattern) then return true end
+            if name:sub(1, 4) ~= "UADD" then return false end
+            any = true
+        end
+        if not any and Game(line) then return false end
+    end
+    return false
+end
+
 -- U.DirectSource(pattern) -> function(text): U.CalledFrom in direct mode, kept by text (a memo of its own, U.SourceMemo).
 function U.DirectSource(pattern)
     local memo = U.SourceMemo()

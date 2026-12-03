@@ -109,6 +109,19 @@ def glued(tp):
     return out
 
 
+def listed(tp):
+    """[(filler, text)]: each list slot (tp["lists"]: {slot: the addon's joiner}, a list of game names) holds a
+    name the module knows joined to made-up English: at the end, at the start, in the middle. One unknown part
+    keeps the whole line English (lesson 6)."""
+    out = []
+    for k, sep in tp.get("lists", {}).items():
+        for f in FILLERS[:2]:
+            for v in (NAME + sep + f, f + sep + NAME, NAME + sep + f + sep + NAME):
+                out.append((f, fill(tp["en"], lambda j, kind: v if j == k else tp["free"].get(j) or (
+                    tp["good"].get(j, GOOD) if kind in ("s", "l") else VALUE[kind]))))
+    return out
+
+
 def good_text(tp):
     return fill(tp["en"], lambda k, kind: tp["free"].get(k) or (tp["good"].get(k, GOOD) if kind in ("s", "l")
                                                                  else VALUE[kind]))
@@ -154,11 +167,15 @@ def run(check, module, templates, translate, note="", hard=None, glue=False, fre
     if note:
         check(f"{name} ({note})", True, note)
         return
-    bad, n, count, unfit, first, nglue = [], 0, 0, [], None, 0
+    bad, n, count, unfit, first, nglue, nlist = [], 0, 0, [], None, 0, 0
     for tp in templates:
         for f, t in (glued(tp) if glue else []):
             nglue += 1
             bad += [(tp["id"], "free slot took a glued text", t, o)
+                    for o in _outs(translate(tp, t)) if o != t and f in o]
+        for f, t in listed(tp):
+            nlist += 1
+            bad += [(tp["id"], "list slot took made-up English", t, o)
                     for o in _outs(translate(tp, t)) if o != t and f in o]
         cases = texts(tp)
         if not cases:
@@ -179,7 +196,7 @@ def run(check, module, templates, translate, note="", hard=None, glue=False, fre
     detail = (bad[:3] or slow or (new and {"unfit, not in UNFIT": new[:8]})
               or (stale and {"stale UNFIT": stale[:8]})
               or f"{n} templates, {n - len(unfit)} fit, {len(unfit)} known unfit")
-    glues = f"{nglue} glued to a free slot, " if glue else ""
+    glues = (f"{nglue} glued to a free slot, " if glue else "") + (f"{nlist} in a list slot, " if nlist else "")
     check(f"{name} ({n} templates, {count} texts, {glues}{n - len(unfit)} fit, "
           f"{len(unfit)} unfit, slowest {sec * 1000:.1f} ms, {clock.note(limit, ref)})",
           (n > 0 or (free_only and nglue > 0)) and not bad and not slow and not new and not stale, detail)

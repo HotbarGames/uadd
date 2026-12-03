@@ -9,7 +9,8 @@ the addon's call out of sight. Now the first addon file up the stack that is not
 One English game with the real UADD core (its real uall.lua), a UALL Forever stand-in that answers a few made-up
 zone names through ZoneTextString's SetText (as UALLF does), a made-up module (UADD_Probe) with one template that
 holds a zone name, and a made-up addon (Wobbleaddon) that adds that line to GameTooltip. The harness tooltip keeps
-no text of its own; here AddLine writes its line, as the client does. Steps:
+no text of its own; here AddLine writes its line, as the client does. All of them: flow_core_tipwait_parts.py.
+Steps:
   * tipwait 1  in combat the first fill logs no miss and stays English;
   * tipwait 2  after combat the shown line is ours;
   * tipwait 3  a refill is ours at once;
@@ -20,6 +21,13 @@ no text of its own; here AddLine writes its line, as the client does. Steps:
                English: after combat that line stays English, no miss; the addon's refill is ours;
   * tipwait 9  /uadd missed: a line the game's own code adds (Interface/, called by the addon) is no miss, while
                the addon's own line is one (U.CalledFrom's direct mode, its own memo);
+  * tipwait 10 list slots (Words.lua sorts l and o: What's Training?'s "Sold in", "Trained in" zone lists): 1, 2,
+               3 and 5 zones joined with ", " are ours part by part, " or " becomes «або»; one unknown zone, an
+               empty part or the other joiner keeps the whole line English; on the tooltip too;
+  * tipwait 11 /uadd missed (Lesson 13 again): the game's own fill of a spell (SetSpellByID from a Blizzard_ file,
+               as the client's TooltipDataHandler) and another addon's line added in that fill are no miss; the
+               addon's own lines in and after the fill are, at once (U.MadeBy); a line it adds through a library
+               is one at the end of the frame (held, and no fill dropped it);
   * tipwait 6  no boxes, no Lua errors.
 
 python3 tools/harness/flow_core_tipwait.py           the checks
@@ -33,6 +41,9 @@ import sys
 import flow_safe
 import loader
 import session
+from flow_core_tipwait_parts import (AFTER_FILL, FILES, FILL_EN, GAME, GIZMO_IN_FILL, HOOKS, IN_FILL, LINE2_EN,
+                                     LINE2_UK, LINE3_EN, LINE3_UK, LINE_EN, LINE_UK, MISS_ADDON, MISS_GAME, MISS_LIB,
+                                     PRE, UNKNOWN, ZONES_EN, ZONES_UK)
 from loader import Addon, Client, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,106 +51,6 @@ sys.path.insert(0, os.path.dirname(HERE))
 import hashtext  # noqa: E402
 
 Check = collections.namedtuple("Check", "name ok detail")
-
-ZONE_EN, ZONE_UK = "Wobblemoor Vale", "Долина Хитавиці"
-LINE_EN, LINE_UK = ZONE_EN + ", wobble 3", ZONE_UK + ", хитавиця 3"
-ZONE2_EN, ZONE2_UK = "Gizmo Hollow", "Улоговина Ґізмо"     # never asked before step 4 (uall.lua keeps answers)
-LINE2_EN, LINE2_UK = ZONE2_EN + ", wobble 5", ZONE2_UK + ", хитавиця 5"
-ZONE3_EN, ZONE3_UK = "Sprocket Fen", "Багно Шестерні"         # never asked before step 7
-LINE3_EN, LINE3_UK = ZONE3_EN + ", wobble 7", ZONE3_UK + ", хитавиця 7"
-DATA = hashtext.write_lua({}, [hashtext.template("%s, wobble %d", "%s, хитавиця %d", sort=["n", "v"])], "TIPWAIT")
-FROM = 'AddOns[/\\\\]Wobbleaddon[/\\\\]'
-
-# Before the game starts: AddLine writes its line, as in the client (the harness's only counts lines).
-PRE = r'''
-local tip = GameTooltip
-local add = tip.AddLine
-tip.AddLine = function(self, text, ...)
-    add(self, text, ...)
-    local fs = _G[self:GetName() .. "TextLeft" .. self:NumLines()]
-    if fs and type(text) == "string" then fs:SetText(text) end
-end
-'''
-# UALL Forever stand-in: its zone names through ZoneTextString's SetText (uall.lua asks that hook chain).
-UALLF = r'''
-UALLFSettingsDB = { enabled = true, ["world.zones"] = true, originalKey = "SHIFT" }
-local ZONES = { ["Elwynn Forest"] = "Елвінський ліс", ["Durotar"] = "Дуротар", ["Stormwind City"] = "Штормвінд",
-                ["%s"] = "%s", ["%s"] = "%s", ["%s"] = "%s" }
-local busy = false
-hooksecurefunc(ZoneTextString, "SetText", function(self, t)
-    if busy or type(t) ~= "string" or not ZONES[t] then return end
-    busy = true self:SetText(ZONES[t]) busy = false
-end)
-''' % (ZONE_EN, ZONE_UK, ZONE2_EN, ZONE2_UK, ZONE3_EN, ZONE3_UK)
-MODULE = r'''
-local _, ns = ...
-PROBE = { missed = {} }
-local real = UADD.Missed
-UADD.Missed = function(key, text, ...)
-    if key == "tipwait" then PROBE.missed[#PROBE.missed + 1] = text end
-    return real(key, text, ...)
-end
-UADD.MissedOn = function() return true end
-PROBE.W = UADD.NewWords(ns.TIPWAIT)
-PROBE.T = UADD.TipLines({ tips = { "GameTooltip" }, from = "%s", words = PROBE.W,
-    wanted = function() return true end, missed = "tipwait" })
-PROBE.T.Install()
-''' % FROM
-ADDON = r'''
-function WobbleShow(text)
-    GameTooltip:Hide()
-    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(text)
-    GameTooltip:Show()
-end
-function WobbleShowGame(text)
-    GameTooltip:Hide()
-    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
-    GameWobbleAdd(GameTooltip, text)
-    GameTooltip:Show()
-end
-function WobbleShowLib(text)
-    GameTooltip:Hide()
-    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
-    WobbleFixAdd(GameTooltip, text)
-    GameTooltip:Show()
-end
-'''
-# A "!" folder and a library in a folder of its own between the addon's call and the tooltip (as Ace3, LibQTip).
-FIX = r'''
-function WobbleFixAdd(tip, text)
-    LibWobbleAdd(tip, text)
-    return true
-end
-'''
-LIB = r'''
-function LibWobbleAdd(tip, text)
-    tip:AddLine(text)
-    return true
-end
-'''
-# Another addon that shows the same English line (the memo knows it as Wobbleaddon's from an earlier fill).
-OTHER = r'''
-function GizmoShow(text)
-    GameTooltip:Hide()
-    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(text)
-    GameTooltip:Show()
-end
-'''
-# The game's own code (a file under Interface/, not AddOns) that adds a line of its own; the addon calls it.
-GAME = r'''
-assert(loadstring([[
-function GameWobbleAdd(tip, text)
-    tip:AddLine(text)
-    return true
-end
-]], "@Interface/SharedXML/WobbleTooltip.lua"))()
-'''
-MISS_ADDON, MISS_GAME = "Wobbly sprocket gizmo", "Sprocket wobble gizmo"     # no Ukrainian for either: a miss
-HOOKS = r'''
-for _ = 1, 8 do hooksecurefunc(GameTooltip, "AddLine", function() end) end
-'''
 
 
 def run(check, cuts=None):
@@ -164,10 +75,7 @@ def _run(check):
     pump(5)                                                    # the game has settled after login
     L.execute('HARNESS.addons.UALLF = HARNESS.addons.UALLF or '
               '{ meta = { Title = "UALLF" }, metaLower = { title = "UALLF" }, loaded = true }')
-    for addon, path, code in (("UALLF", "Stand.lua", UALLF), ("UADD_Probe", "Data.lua", DATA),
-                              ("UADD_Probe", "Module.lua", MODULE), ("Wobbleaddon", "Tip.lua", ADDON),
-                              ("!WobbleFix", "Fix.lua", FIX), ("LibWobble-1.0", "LibWobble-1.0.lua", LIB),
-                              ("Gizmoaddon", "Tip.lua", OTHER)):
+    for addon, path, code in FILES:
         c.H.runFile(addon, path, code.encode("utf-8"))           # bytes: the harness Lua strings are bytes
     G = L.globals()
     H = c.H
@@ -224,9 +132,48 @@ def _run(check):
     before = len(missed())
     L.eval(f"function() WobbleShowGame({hashtext.lua_str(MISS_GAME)}) "
            f"WobbleShow({hashtext.lua_str(MISS_ADDON)}) end")()
+    pump(0.1)                                                  # a held miss is noted at the end of the frame
     new = missed()[before:]
     check("tipwait 9: missed: a line the game's own code adds (the addon called it) is no miss; the addon's own is",
           MISS_GAME not in new and MISS_ADDON in new, f"new misses={new}")
+
+    def tr(text):
+        got = G.PROBE.W.Translate(text)
+        return txt(got) if got else None
+    bad = []
+    for n in (1, 2, 3, 5):
+        en, uk = "Found in " + ", ".join(ZONES_EN[:n]), "Знайдено: " + ", ".join(ZONES_UK[:n])
+        if tr(en) != uk:
+            bad.append((en, tr(en)))
+    for en, uk in (("Hidden in " + " or ".join(ZONES_EN[:2]), "Сховано: " + " або ".join(ZONES_UK[:2])),
+                   ("Hidden in " + ZONES_EN[2], "Сховано: " + ZONES_UK[2])):
+        if tr(en) != uk:
+            bad.append((en, tr(en)))
+    for en in ("Found in " + ", ".join(ZONES_EN[:2] + (UNKNOWN,) + ZONES_EN[2:]), "Found in " + UNKNOWN,
+               "Found in " + ZONES_EN[0] + ", " + UNKNOWN, "Found in " + UNKNOWN + ", " + ZONES_EN[0],
+               "Hidden in " + ZONES_EN[0] + " or " + UNKNOWN,
+               "Found in " + ZONES_EN[0] + ", ", "Found in " + ", ".join(ZONES_EN[:2]) + " or " + ZONES_EN[2]):
+        if tr(en) is not None:
+            bad.append((en, tr(en)))
+    tip_en = "Found in " + ", ".join(ZONES_EN[:3])
+    L.eval(f"function() WobbleShow({hashtext.lua_str(tip_en)}) end")()
+    on_tip = line()
+    check("tipwait 10: a list of 1, 2, 3, 5 zones (', ', ' or ') is ours part by part; one unknown part: all English",
+          not bad and on_tip == "Знайдено: " + ", ".join(ZONES_UK[:3]), f"wrong={bad[:3]} tooltip={on_tip!r}")
+
+    before = len(missed())
+    L.eval(f"function() WobbleShowSpell(7, {hashtext.lua_str(AFTER_FILL)}) end")()
+    at_once = missed()[before:]
+    pump(0.1)
+    new = missed()[before:]
+    L.eval(f"function() WobbleShowLib({hashtext.lua_str(MISS_LIB)}) end")()
+    lib_now = MISS_LIB in missed()[before:]
+    pump(0.1)
+    lib_later = MISS_LIB in missed()[before:]
+    check("tipwait 11: missed: the game's fill of a spell and another addon's fill line are no miss; the addon's own "
+          "lines in and after the fill are, at once; a line through a library is one at the frame's end",
+          not any(t in new for t in FILL_EN + (GIZMO_IN_FILL,)) and IN_FILL in at_once and AFTER_FILL in at_once
+          and not lib_now and lib_later, f"at once={at_once} after the frame={new} library={lib_now}/{lib_later}")
     boxes = session.cyr_boxes(c)
     check("tipwait 6: no boxes", not boxes, boxes[:3])
     errs = c.errors()
@@ -252,14 +199,22 @@ def proofs():
                                           "local Waited = function() return false end")}),
             ("tipwait 4", {"Lines.lua": R("Lines.lua", "local Waited = W.Waited or function() return false end",
                                           "local Waited = function() return false end")}),
-            ("tipwait 5", {"TipWait.lua": R("TipWait.lua", "pcall(debugstack, 3, 80, 0)",
-                                          "pcall(debugstack, 3, 14, 0)")}),                  # the old window
+            ("tipwait 5", {"TipWait.lua": R("TipWait.lua", "direct)\n    local ok, st = pcall(debugstack, 3, 80, 0)",
+                                          "direct)\n    local ok, st = pcall(debugstack, 3, 14, 0)")}),  # the old window
             ("tipwait 7", {"TipWait.lua": R("TipWait.lua", "if not Passed(name) then",       # no library skip
                                           'if name:sub(1, 4) ~= "UADD" and name:sub(1, 9) ~= "Blizzard_" then')}),
             ("tipwait 8", {"Lines.lua": R("Lines.lua", "if from == nil or (sure and from and not mine) then",
                                           "if from == nil then")}),          # the memo's "yes" trusted on a wait
             ("tipwait 9", {"TipWait.lua": R("TipWait.lua", "U.CalledFrom(pattern, true)",
-                                          "U.CalledFrom(pattern)")})]        # no direct mode: the game's line noted
+                                          "U.CalledFrom(pattern)")}),        # no direct mode: the game's line noted
+            ("tipwait 10", {"Words.lua": R("Words.lua", "if list then return List(v, list[1], list[2]) end",
+                                           "if list then return (Name(v)) end")}),   # a list read as one name
+            ("tipwait 11", {"TipMissed.lua": R("TipMissed.lua", "if list then held[tip], heldN = nil, heldN - #list / 2 end",
+                                               "if list and false then end")}),      # a fill drops nothing
+            ("tipwait 11", {"TipMissed.lua": R("TipMissed.lua", "if sure or not (C_Timer and C_Timer.After) then",
+                                           "if not (C_Timer and C_Timer.After) then")}),   # the addon's own held too
+            ("tipwait 11", {"TipWait.lua": R("TipWait.lua", 'if name:sub(1, 4) ~= "UADD" then return false end',
+                                             "if not Passed(name) then return false end")})]   # MadeBy passes the game
 
 
 if __name__ == "__main__":
@@ -268,7 +223,7 @@ if __name__ == "__main__":
         for step, cuts in proofs():
             try:
                 cs, _ = run_checks(cuts)
-                failed = [x.name for x in cs if x.name.startswith(step) and not x.ok]
+                failed = [x.name for x in cs if x.name.startswith(step + ":") and not x.ok]
             except Exception as e:                      # the cut itself broke the flow: no proof
                 failed = []
                 print(f"  flow stopped: {e!r}"[:300])

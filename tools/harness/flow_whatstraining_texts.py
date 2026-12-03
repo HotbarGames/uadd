@@ -100,13 +100,21 @@ def templates(src, temps, ours=None):
     alone), real English. Slots by the data's sort (tools/wt_rules.py): n a game name (the made-up name
     UALL Forever "knows", flow_whatstraining.lua M.names), t our text (`ours`: a shipped English we have
     Ukrainian for, so a template with no words of its own, a section title glued to its count, can fit),
-    v a value (in a template with no words of its own, a %s v slot gets `ours` too: " • 12 spells"); no
-    free slots."""
+    v a value (in a template with no words of its own, a %s v slot gets `ours` too: " • 12 spells"), l and o
+    a list of names (three made-up names it knows, joined as the addon joins them; `lists`: halves.py also
+    feeds a known name joined to made-up English there); no free slots."""
     lines = {hashtext.key(x): x for en, kind in src if "template" in kind for x in en.split("\n")}
 
     def good(x, sorts):
         bare = not re.search("[A-Za-z]", re.sub(r"%[-\d.]*[sdf]", "", x))
-        pick = {"n": NAME, "t": ours, "v": ours if bare else None}
+        pick = {"n": NAME, "t": ours, "v": ours if bare else None,
+                "l": JOIN["l"].join([NAME] * 3), "o": JOIN["o"].join([NAME] * 3)}
         return {i: pick[s] for i, (s, kind) in enumerate(zip(sorts, kinds(x)), 1)
                 if pick.get(s) and kind == "s"}
-    return [tpl(k, x, {}, good(x, temps[k])) for k, x in lines.items() if k in temps]
+
+    def lists(sorts):
+        return {i: JOIN[s] for i, s in enumerate(sorts, 1) if s in JOIN}
+    return [tpl(k, x, {}, good(x, temps[k]), lists=lists(temps[k])) for k, x in lines.items() if k in temps]
+
+
+JOIN = {"l": ", ", "o": " or "}     # how What's Training? joins a list slot's names (tools/wt_rules.py)

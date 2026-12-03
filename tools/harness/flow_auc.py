@@ -23,6 +23,7 @@ import sys
 
 import flow_auc_head
 import flow_auc_more
+import flow_auc_people
 import session
 from flow_auc_hold import FONT, HELD, hold_key, off_held  # noqa: F401
 from loader import Addon, Client, read_text, txt
@@ -161,6 +162,7 @@ def game_a(check, facts):
     chat_dialogs_tips(check, c, M, Cyr, u, uo)
     hold_key(check, M, Cyr, u, uo)
     flow_auc_more.run(check, c, M, u, uo, facts)
+    flow_auc_people.run(check, c, M)              # people's names never noted as missed (Lesson 13 again)
     # Combat: tooltip lines through the cheap path (no search), known cells stay Ukrainian.
     M.combat(True)
     memo0 = M.memo()

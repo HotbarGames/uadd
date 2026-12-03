@@ -176,7 +176,7 @@ local function Walk(f, parent)
     if f.GetRegions then
         for _, g in ipairs({ f:GetRegions() }) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
-                ns.Texts.Hook(g)                       -- hidden ones too: their next SetText is caught
+                ns.Texts.Hook(g, nil, nil, ns.People(f, parent))   -- hidden ones too; names: quiet (People.lua)
                 if g:IsVisible() then ns.Texts.Apply(g) end
             end
         end

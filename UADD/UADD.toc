@@ -50,6 +50,7 @@ Words.lua
 Place.lua
 Memo.lua
 TipWait.lua
+TipMissed.lua
 Lines.lua
 CodeText.lua
 Dates.lua

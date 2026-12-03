@@ -15,6 +15,7 @@ Words.lua
 Parts.lua
 Fonts.lua
 Texts.lua
+People.lua
 Screen.lua
 Rows.lua
 Menu.lua
