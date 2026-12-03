@@ -14,10 +14,10 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-02, Questie (owner's shots 14:3x local): the options window's page titles show a box for «і»
-  (U+0456) in the header font, e.g. the General, Icons and Automation pages; a title with no «і» is fine.
-  To see it: `/questie`, open each options page, read its big title. Fixed in bbc8a0f (UADD_Questie/HeaderFont.lua;
-  check `flow.py` late_header, mutants `noobject`, `handset`); open until the owner looks in the game.
+Closed 2026-12-03 by the owner's in-game check (Questie options page titles, no box): Questie (owner's shots
+2026-12-02 14:3x local): the options window's page titles showed a box for «і» (U+0456) in the header font, e.g.
+the General, Icons and Automation pages; a title with no «і» was fine. Fixed in bbc8a0f
+(UADD_Questie/HeaderFont.lua; check `flow.py` late_header, mutants `noobject`, `handset`).
 
 Closed 2026-12-03 by the owner's in-game check (Shortest Path Forever Nearby services, vendor rows show ", " and
 no boxes): Shortest Path Forever 1.51.5 (owner's shots 2026-12-02 17:33 local; first filed as OpenMap): World Map,
