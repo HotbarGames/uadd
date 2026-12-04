@@ -164,6 +164,31 @@ class Report(unittest.TestCase):
         self.assertEqual(out.splitlines(), ["Read: account 1", "nothing missed."])
         self.assertEqual(os.listdir(self.out), [])
 
+    def test_boxes_on_top(self):
+        """The «перевірив» flow: a boxed character the detector saved (UADD/BoxChars.lua) is printed first and
+        loudly, with its code point, font, module, place and count, and makes the run a problem (code 1)."""
+        saved = ('UADD_DB = { ["missed"] = { ["mods"] = {} }, ["health"] = { ["boxchars"] = {\n'
+                 '["FRIZQT___CYR.TTF|U+00B7"] = { ["n"] = 3, ["ch"] = "\xc2\xb7", ["font"] = "FRIZQT___CYR.TTF", '
+                 '["mod"] = "wtw", ["where"] = "WTWFrame: \xd0\xa1\xd1\x85", ["at"] = 1764806400, },\n},\n'
+                 '["boxlook"] = { ["texts"] = 12, ["mods"] = { ["wtw"] = 12 } } } }\n').encode("latin-1")
+        old = os.environ.get("UADD_ADDONS_DIR")
+        os.environ["UADD_ADDONS_DIR"] = os.path.join(self.tmp.name, "NoAddOns")
+        try:
+            code, out = self.run_main(saved)
+        finally:
+            if old is None:
+                os.environ.pop("UADD_ADDONS_DIR")
+            else:
+                os.environ["UADD_ADDONS_DIR"] = old
+        lines = out.splitlines()
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[1], "!!! BOXES: UADD saw 1 characters drawn as boxes in the game. Each one stops the "
+                                   "release: put it in docs/OPEN-BOXES.md now.")
+        self.assertEqual(lines[2], "  · U+00B7 in FRIZQT___CYR.TTF, module wtw, 3 times")
+        self.assertIn("where: WTWFrame: Сх; last: 2025-12-04", lines[3])
+        self.assertIn("box detector looked at 12 texts (wtw 12)", out)
+        self.assertEqual(lines[-1], "nothing missed.")
+
     def test_no_file(self):
         old = os.environ.get("UADD_WTF_DIR")
         os.environ["UADD_WTF_DIR"] = os.path.join(self.tmp.name, "none")

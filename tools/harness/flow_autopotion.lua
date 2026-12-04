@@ -62,7 +62,10 @@ function M.resetWidth() return S().reset:GetWidth() end
 function M.hit(name) local _, r = S().boxes[name]:GetHitRectInsets() return r end
 -- The stand-in's texts measured wider in our font (7 per byte, not 6), as a real font differs: a box
 -- fitted from a width read in the wrong font (e.g. after "/uadd autopotion off" put the font back
--- first) then no longer matches its label.
+-- first) then no longer matches its label. Only the label width Auto Potion and the module fit boxes by: the drawn
+-- width (GetUnboundedStringWidth, which the box guard compares with the same text in its file and in a file without
+-- Cyrillic) stays the glyph table's, or the guard reads our Ukrainian as boxes and gives it up (wow_glyphs.lua: the
+-- harness's GetUnboundedStringWidth calls GetStringWidth).
 function M.fontWidths()
     local base = W.GetStringWidth
     for _, fs in pairs(S().texts) do
@@ -70,6 +73,7 @@ function M.fontWidths()
             local w, p = base(self), self:GetFont()
             return (p and UADD.IsCyrFont(p)) and w * 7 / 6 or w
         end)
+        rawset(fs, "GetUnboundedStringWidth", base)
     end
 end
 function M.pageCount() local n = 0 for _ in pairs(S().pages) do n = n + 1 end return n end

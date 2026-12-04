@@ -116,8 +116,11 @@ end
 local function Button(b, on)
     local t = b and b.GetText and b:GetText()
     local want = Want(t, on)
-    if want and want ~= t then
-        b:SetText(want)
+    if want and want ~= t then b:SetText(want) end
+    if want then
+        -- Scrap sized it at load from its words, in the font it had before ours (its window still hidden): its own
+        -- fit (text + 20) again, measured in the font it draws now (lesson 5)
+        if ns.Fonts and ns.Fonts.Fit then pcall(ns.Fonts.Fit, b) end
         if b.GetTextWidth and b.SetWidth then b:SetWidth(b:GetTextWidth() + 20) end
     end
     if want and want ~= Want(t, false) then count = count + 1 end

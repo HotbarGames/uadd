@@ -21,6 +21,7 @@ end
 function M.text(key) return Widgets()[key]:GetText() end
 function M.font(key) return Widgets()[key]:GetFont() end
 function M.backWidth() return S().view.back:GetWidth() end
+function M.backTextWidth() return S().view.back.Text:GetStringWidth() end
 
 -- How many of the stand-in's texts are drawn in a font with Ukrainian letters, and how many there are.
 function M.cyrCount()

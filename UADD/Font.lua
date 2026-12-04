@@ -8,7 +8,7 @@ U.FONT_NAME = "UADD Cyrillic"
 
 -- Built into the client (the files live in the game's own archive, not on disk).
 local CANDIDATES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF" }
-
+U.CYR_FONTS = CANDIDATES      -- CharFix.lua (b): another of our files for a text ours lacks a character of
 local probe
 
 local function FontExists(path)

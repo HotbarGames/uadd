@@ -22,7 +22,48 @@ def left_ok(s):
     return count == fair, f"records with ours {count}, fair {fair}, ours with no record {bare}; {txt(bad)}"
 
 
+UA_ONLY = "іїєґІЇЄҐ"
+
+
+def journal_russian(sample):
+    """True when a box guard sample ("<frame>: <text>") is the journal's own Russian: Cyrillic, no Ukrainian-only letter."""
+    t = txt(sample).split(": ", 1)[-1]
+    return any("Ѐ" <= c <= "ӿ" for c in t) and not any(c in UA_ONLY for c in t)
+
+
+class RussianRepairs:
+    """While on: a box guard repair of the journal's own Russian is not a box hit. This game has no CreateFontFamily,
+    so FDJ's fonts fall back to plain objects with the Latin file (FDJ Core/Fonts.lua, enUS): its own Russian draws
+    boxes there and BoxGuard repairs it (lesson 39). The real client gives FDJ font families with a Cyrillic member, so
+    no box. Every other hit still goes through; the repairs kept here are checked (`dropped`, `other`)."""
+
+    def __init__(self, s):
+        self.H, self.dropped, self.other = s.H, [], 0
+
+    def __enter__(self):
+        rep = self.rep = self.H.boxReport
+
+        def report(name, path, sample):
+            if txt(name) == "UADD box guard" and journal_russian(sample):
+                self.dropped.append(txt(sample))
+                return
+            self.other += txt(name) == "UADD box guard"
+            rep(name, path, sample)
+        self.H.boxReport = report
+        return self
+
+    def __exit__(self, *exc):
+        self.H.boxReport = self.rep
+
+
 def run(s, check, facts, boss_uk, probe_before, fonts_before):
+    with RussianRepairs(s) as ru:
+        steps(s, check, facts, boss_uk, probe_before, fonts_before)
+    check("box guard repairs under Русский and off: only the journal's own Russian", not ru.other,
+          f"journal's Russian {len(ru.dropped)} {ru.dropped[:2]}; other {ru.other}")
+
+
+def steps(s, check, facts, boss_uk, probe_before, fonts_before):
     M = s.M
     # 7. Русский: we step aside; Українська: we come back.
     s.switch_language("Русский")
@@ -50,10 +91,13 @@ def run(s, check, facts, boss_uk, probe_before, fonts_before):
     ok, detail = left_ok(s)
     check("/uadd dj off: our fonts put back", ok, detail)
     off_probe = txt(triple(M.probeNow(), 3)[0])
+    was = facts["title_font"][2] or ""
+    guarded = s.H.djleft.titleGuarded(lua_str(was.split("/")[0]))   # boxes in its own file: BoxGuard's repair
+    want = "Fonts\\FRIZQT___CYR.TTF/" + was.split("/", 1)[-1] if guarded else was
     off_title, off_title_cyr, _ = triple(M.titleFont(), 3)
     check("/uadd dj off: the original font back exactly (file, size, flags, object)",
-          off_probe == probe_before and not off_title_cyr and txt(off_title) == facts["title_font"][2],
-          f"{probe_before} -> {off_probe}; title {txt(off_title)} (was {facts['title_font'][2]})")
+          off_probe == probe_before and bool(off_title_cyr) == bool(guarded) and txt(off_title) == want,
+          f"{probe_before} -> {off_probe}; title {txt(off_title)} (was {was}, guarded {guarded})")
     off_set, off_cyr = triple(M.probeSet(16, lua_str("")), 2)
     M.probeSet(17, lua_str("OUTLINE"))
     check("/uadd dj off: our font hooks do nothing", not off_cyr, txt(off_set))

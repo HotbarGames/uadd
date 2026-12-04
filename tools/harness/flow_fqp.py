@@ -125,7 +125,6 @@ MUTANTS = {
     "guard": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "guardlist": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "fcyrfix": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
-    "fglue": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "funknown": ("finder strange", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "fcount": ("finder", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "frestore": ("finder off", {}, lambda q, c, M, K: Q.finder(q, c, M)),

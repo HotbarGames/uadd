@@ -2,20 +2,23 @@
 
 UADD/Glyphs.lua measures it in the real game once per UADD version and client build and saves it in
 UADD_DB.health.glyphs (the owner only logs in; the game writes the file at logout). This tool copies the newest
-complete record into a tracked table, tools/data/client_glyphs.json ($UADD_GLYPHS_JSON: another file), which
-tools/font_chars.py (the characters we may ship) and the harness's text widths (wow_widgets.lua through
-boxes.py `glyph_widths`) use. With no record yet it prints a note and changes nothing: the hand list in
-font_chars.py stays the rule.
+complete record into a tracked table, tools/data/client_glyphs.json ($UADD_GLYPHS_JSON: another file), and checks
+loose copies of the same font files (DialogueUI's, ClassicUA's) against it: a copy that agrees decides every
+character, the ties too ("file" in each entry; tools/glyph_record.py). Users: tools/font_chars.py (the characters
+we may ship), the harness's text widths (wow_widgets.lua through boxes.py `glyph_widths`), and the per-font answer
+below (has, missing, best_font; UADD/GlyphHave.lua in the game). With no record it prints a note and changes nothing.
 
 python3 tools/glyph_table.py [UADD.lua ...]      import the newest record (default: the owner's SavedVariables)
 python3 tools/glyph_table.py --chars             print UADD/GlyphChars.lua as it should be
 python3 tools/glyph_table.py --write-chars       write UADD/GlyphChars.lua (the extra characters the probe measures)
+python3 tools/glyph_table.py --lua               print UADD/GlyphHave.lua as it should be
+python3 tools/glyph_table.py --write-lua         write UADD/GlyphHave.lua (per file: what it draws, for the game)
+python3 tools/glyph_table.py --report            per file: what of our strings and ClassicUA's/UALLF's data it lacks
 
 Standard library only. The table's font keys are lower case with backslashes ("fonts\\frizqt___cyr.ttf").
 """
 import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,15 +27,13 @@ sys.path.insert(0, HERE)
 
 DEFAULT = os.path.join(HERE, "data", "client_glyphs.json")
 CHARS_LUA = os.path.join(REPO, "UADD", "GlyphChars.lua")
-# UADD/Font.lua CANDIDATES, in order (tools/test_client_glyphs.py keeps the two the same); FRIZ: BoxGuard.lua's.
-CANDIDATES = ("Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF")
-FRIZ = "Fonts\\FRIZQT__.TTF"
+GLYPH_LUA = os.path.join(REPO, "UADD", "GlyphHave.lua")
 # What Glyphs.lua measures besides GlyphChars.lua: (first, last), both in. Kept the same as Points() there.
 MEASURED = ((0x20, 0x7E), (0xA0, 0xFF), (0x400, 0x45F), (0x490, 0x491), (0x2010, 0x205E), (0x2190, 0x2193),
             (0xD7, 0xD7), (0xF7, 0xF7), (0x2116, 0x2116), (0x2039, 0x2039), (0x203A, 0x203A), (0x2022, 0x2022), (0xB7, 0xB7))
-BYTE_ESCAPE = re.compile(r"(?<!\\)((?:\\\\)*)\\\d{1,3}")   # the same as tools/test_font_chars.py
-# Reading the saved record and its shape (PROTECTED: letters a "box" verdict never takes out): tools/glyph_record.py.
-from glyph_record import (PROTECTED, failures, key, latest, normalize, protected, records)  # noqa: E402,F401
+# The record, the files and their checks: tools/glyph_record.py (PROTECTED: letters a "box" verdict never takes out).
+from glyph_record import (CANDIDATES, CLASSICUA, COPIES, FILE_FONTS, FRIZ, PROTECTED, failures,  # noqa: E402,F401
+                          file_facts, key, latest, normalize, protected, ranges, records, with_files)
 
 
 def path():
@@ -58,7 +59,7 @@ def load():
     return _CACHE[p][1]
 
 
-# ── What the table says ───────────────────────────────────────────────────────────────────────
+# ── What the measure says ─────────────────────────────────────────────────────────────────────
 
 def font_entry(table, font):
     f = (table or {}).get("fonts", {}).get(key(font))
@@ -102,20 +103,10 @@ def cyr_font(table):
     return None
 
 
-def ranges(cps):
-    """((first, last), ...) runs of the sorted code points."""
-    out = []
-    for cp in sorted(set(cps)):
-        if out and cp == out[-1][1] + 1:
-            out[-1][1] = cp
-        else:
-            out.append([cp, cp])
-    return tuple((a, b) for a, b in out)
-
-
 def harness_widths(table):
     """One line per opened file for the harness (wow_widgets.lua): "font|size|box|cp:w cp:w ...|boxcp boxcp".
-    For widths every box verdict counts ("verify" too: box-wide is how such a letter measures in that file)."""
+    The box list: each measured character the file lacks; with no deciding file, every box verdict ("verify" too:
+    box-wide is how such a letter measures in that file)."""
     if not table:
         return ""
     lines = []
@@ -123,54 +114,101 @@ def harness_widths(table):
         if not f.get("ok"):
             continue
         w = " ".join("%s:%g" % (cp, v) for cp, v in f.get("widths", {}).items())
+        sets = _sets(table, name)
+        if sets and sets[2]:
+            lack = {int(cp) for cp in f.get("widths", {}) if int(cp) not in sets[0]}
+        else:
+            lack = box_set(table, name) | verify_set(table, name)
         lines.append("%s|%g|%s|%s|%s" % (name, table.get("size") or 20, "%g" % f["box"] if f.get("box") else "",
-                                         w, " ".join(str(c) for c in sorted(box_set(table, name)
-                                                                            | verify_set(table, name)))))
+                                         w, " ".join(str(c) for c in sorted(lack))))
     return "\n".join(lines)
 
 
-# ── The extra characters the probe measures (UADD/GlyphChars.lua) ─────────────────────────────
-
-def _measured(cp):
-    return any(a <= cp <= b for a, b in MEASURED)
+# ── The per-font answer (render_oracle.py, font_chars.py, the in-game per-character pick) ───────
+_SETS = {}
 
 
-def extra_chars():
-    """Sorted non-ASCII code points of every string we ship (string literals of the .lua files each TOC loads,
-    each TOC's Title and Notes) that MEASURED does not cover already."""
-    import luatok   # noqa: E402
-    from test_ukrainian_letters import shipped_lua, tocs   # noqa: E402
-    shown = re.compile(r"##\s*(Title|Notes)(-\w+)?\s*:(.*)", re.IGNORECASE)
-    texts = []
-    for toc in tocs():
-        with open(os.path.join(REPO, toc), encoding="utf-8-sig", errors="replace") as f:
-            for line in f:
-                m = shown.match(line.strip())
-                if m:
-                    texts.append(m.group(3))
-    for p in shipped_lua():
-        full = os.path.join(REPO, p)
-        if not os.path.isfile(full) or p.endswith("UADD/GlyphChars.lua"):
-            continue
-        text = BYTE_ESCAPE.sub(r"\1", luatok.read(full))
-        texts.extend(v for kind, v, _line in luatok.tokens(text) if kind == luatok.STR)
-    cps = {ord(ch) for t in texts for ch in t if ord(ch) > 0x7E}
-    # Glyphs.lua Points() measures any code point but controls and surrogates (4-byte UTF-8 too): the same bounds.
-    return sorted(cp for cp in cps if not _measured(cp) and cp != 0xFFFD and not 0xD800 <= cp <= 0xDFFF
-                  and not 0x7F <= cp <= 0x9F and cp <= 0x10FFFF)
+def _sets(table, font):
+    """(yes, no, full) for `font`: what it surely draws, what it surely lacks, and whether everything outside `yes`
+    is lacking (a file that decides). None when the table knows nothing of that file."""
+    if not table:
+        return None
+    k = key(font)
+    hit = _SETS.get((id(table), k))
+    if hit and hit[0] is table:
+        return hit[1]
+    entry = (table.get("fonts") or {}).get(k)
+    res = None
+    if isinstance(entry, dict):
+        f = entry.get("file")
+        if isinstance(f, dict) and f.get("draws") is not None and f.get("agrees") is not False:
+            res = ({cp for a, b in f["draws"] for cp in range(a, b + 1)}, set(), True)
+        elif entry.get("ok"):
+            res = (glyph_set(table, k) - verify_set(table, k), box_set(table, k), False)
+        elif entry.get("ok") is False:
+            res = (set(), set(), True)                     # the client has no such file: it draws nothing
+    if len(_SETS) > 64:
+        _SETS.clear()
+    _SETS[(id(table), k)] = (table, res)
+    return res
 
 
-def chars_lua(cps=None):
-    cps = extra_chars() if cps is None else cps
-    rows = [", ".join(str(c) for c in cps[i:i + 16]) for i in range(0, len(cps), 16)]
-    body = "".join("    %s,\n" % r for r in rows)
-    return ("-- Made by tools/glyph_table.py --write-chars; do not edit. The code points of our shipped strings that\n"
-            "-- UADD/Glyphs.lua does not measure already: it measures these too, so the glyph table covers every\n"
-            "-- character we draw. tools/test_client_glyphs.py fails when this list is out of date.\n"
-            "UADD.GLYPH_CHARS = {\n" + body + "}\n")
+def has(font, cp, table=None):
+    """True: `font` draws `cp`; False: it shows a box (or nothing); None: not known (no record, no agreeing copy,
+    an unsure or "verify" measure). `font` as the game names it, any case and slashes."""
+    s = _sets(load() if table is None else table, font)
+    if s is None:
+        return None
+    yes, no, full = s
+    if cp in yes:
+        return True
+    if full or cp in no:
+        return False
+    return None
+
+
+def missing(font, text, table=None):
+    """Sorted code points of `text` (tab and line break aside) that `font` is not known to draw (has() not True)."""
+    table = load() if table is None else table
+    return sorted({ord(ch) for ch in text if ch not in "\t\n" and has(font, ord(ch), table) is not True})
+
+
+def best_font(text, fonts=CANDIDATES, table=None):
+    """The first of `fonts` (default: UADD/Font.lua CANDIDATES, in order) that draws every character of `text`, as
+    the table's key, or None when none does."""
+    table = load() if table is None else table
+    for f in fonts:
+        if not missing(f, text, table):
+            return key(f)
+    return None
+
+
+def lack_set(table, font, cps):
+    """{cp} of `cps` that `font` surely lacks (has() False)."""
+    return {cp for cp in cps if has(font, cp, table) is False}
+
+
+# UADD/GlyphHave.lua (have_lua) and UADD/GlyphChars.lua (chars_lua) are made in tools/font_chars.py.
 
 
 # ── Import ────────────────────────────────────────────────────────────────────────────────────
+
+def dump(table):
+    """The table as JSON text: compact, a line break after a comma (outside strings) once a line passes 200
+    characters (the repo's size limits)."""
+    text = json.dumps(table, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+    out, start, in_str, esc = [], 0, False, False
+    for i, ch in enumerate(text):
+        if in_str:
+            esc, in_str = (False, in_str) if esc else (ch == "\\", ch != '"')
+        elif ch == '"':
+            in_str = True
+        elif ch == "," and i - start >= 200:
+            out.append(text[start:i + 1])
+            start = i + 1
+    out.append(text[start:])
+    return "\n".join(out) + "\n"
+
 
 def hand_boxes(table):
     """Characters the hand list (font_chars.HAND_RANGES) allows that the client draws as boxes in UADD's file."""
@@ -178,18 +216,31 @@ def hand_boxes(table):
     cyr = cyr_font(table)
     if not cyr:
         return []
-    boxes = box_set(table, cyr)
-    return sorted(cp for a, b in HAND_RANGES for cp in range(a, b + 1) if cp in boxes)
+    return sorted(cp for a, b in HAND_RANGES for cp in range(a, b + 1)
+                  if cp >= 0x20 and has(cyr, cp, table) is False)
+
+
+def _write(p, text, what):
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print("wrote " + what)
+    return 0
 
 
 def main(argv):
+    import font_chars   # noqa: E402  (it imports this module)
     if "--chars" in argv:
-        sys.stdout.write(chars_lua())
+        sys.stdout.write(font_chars.chars_lua())
         return 0
     if "--write-chars" in argv:
-        with open(CHARS_LUA, "w", encoding="utf-8", newline="\n") as f:
-            f.write(chars_lua())
-        print("wrote UADD/GlyphChars.lua")
+        return _write(CHARS_LUA, font_chars.chars_lua(), "UADD/GlyphChars.lua")
+    if "--lua" in argv:
+        sys.stdout.write(font_chars.have_lua(load()))
+        return 0
+    if "--write-lua" in argv:
+        return _write(GLYPH_LUA, font_chars.have_lua(load()), "UADD/GlyphHave.lua")
+    if "--report" in argv:
+        print(font_chars.report(load()))
         return 0
     for line in failures(argv):
         print("a measuring try failed in the game: " + line)
@@ -198,8 +249,8 @@ def main(argv):
         print("no glyph table recorded yet (log in once with this UADD version, wait about a minute out of "
               "combat, then log out); the hand list in tools/font_chars.py stays the rule")
         return 0
-    table = normalize(rec)
-    text = json.dumps(table, ensure_ascii=True, indent=1, sort_keys=True) + "\n"
+    table = with_files(normalize(rec))
+    text = dump(table)
     p = path()
     old = None
     if os.path.isfile(p):
@@ -215,11 +266,18 @@ def main(argv):
         if f.get("ok"):
             print("  %s: %d measured, %d boxes, %d unsure%s" % (name, len(f["widths"]), len(f["boxes"]),
                                                                 len(f["unsure"]), ", tie" if f["tie"] else ""))
-            if f["verify"]:
+            if f["verify"] and not (f.get("file") or {}).get("agrees"):    # an agreeing copy decided them
                 print("  %s: verify in game (measured box-wide, kept in the rule): %s" % (
                     name, ", ".join("U+%04X %s" % (cp, chr(cp)) for cp in f["verify"])))
-        else:
+        elif not f.get("file"):
             print("  %s: the client has no such file" % name)
+        ff = f.get("file")
+        if ff:
+            state = {True: "agrees", False: "DISAGREES (not used)"}.get(ff.get("agrees"), "not measured: used as is")
+            print("  %s: file copy %s %s%s%s" % (
+                name, ff["copy"], state, "; ties settled: " + ", ".join(
+                    "U+%04X %s" % (int(cp), chr(int(cp))) for cp in ff["settled"]) if ff.get("settled") else "",
+                "; conflicts: " + ", ".join("U+%04X" % cp for cp in ff["conflict"]) if ff.get("conflict") else ""))
     bad = hand_boxes(table)
     if bad:
         print("the hand list allows what the client draws as a box: "

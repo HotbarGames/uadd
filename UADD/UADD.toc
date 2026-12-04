@@ -37,9 +37,13 @@ FontReadBack.lua
 ButtonFont.lua
 Probe.lua
 GlyphChars.lua
+GlyphHave.lua
+CharFix.lua
 Glyphs.lua
 Guard.lua
 BoxGuard.lua
+BoxChars.lua
+Hooks.lua
 SpfDots.lua
 Popups.lua
 SushiPopups.lua

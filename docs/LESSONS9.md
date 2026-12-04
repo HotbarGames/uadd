@@ -1,6 +1,6 @@
 # Lessons, part 9
 
-Lessons 73-74 (new lessons go here now: `LESSONS8.md` is full), then later cases of older lessons.
+Lessons 73-77 (new lessons go here now: `LESSONS8.md` is full), then later cases of older lessons.
 
 ## 73. One odd frame turned the name net off (core name net, 2026-12-03)
 
@@ -38,6 +38,64 @@ keyed on U.IsCyrFont(GetFont) stays right under such a change: the file drawn th
 Fix: `UADD/Probe.lua` (OBJECT read at load, `objectWhen = "load"`, `objectPathAtLogin`). Check:
 `python3 -m unittest tools.test_client_facts` (Harness: a stand-in re-fonts GameTooltipText at PLAYER_LOGIN, the
 facts stay the client's; SelfTest: verdict's named skip and its limits; mutant: the late read kept, 4 facts fail).
+
+## 75. The box guard judged whole texts and missed single boxes (core box guard, 2026-12-04)
+
+BoxGuard judged a whole text by its width, so one boxed mark in a long line changed it too little: it noted 0 while
+the owner found 4 boxes. Rule: judge each character in the font it is drawn in (U.BoxChars, `UADD/BoxChars.lua`):
+box-wide alone, then as a run of 12 (pixel rounding), at a 2nd size, and against the glyph record; Cyrillic and
+Latin-1 by script controls (ж д, é ü). Save each found one (health.boxchars) and print it first and loud in
+`missed.py`; count the looks (health.boxlook), so "0 found" differs from "never looked" (lesson 63); errors of no
+module count under core (health.errors.core). Check: `python3 -m unittest tools.test_box_chars
+tools.test_fault_core tools.test_health_boxes tools.test_missed` (20 Lua cases, 14 mutants; test_boxes_on_top).
+
+**Ties (glyph table).** The client draws a missing glyph as one fixed box; a real letter of about 0.69 em ties with
+it at both sizes (# Ç Ч ы in FRIZQT___CYR.TTF), so a width test alone calls it missing. Rule: settle a tie by the
+file's own cmap (a loose copy whose other verdicts all agree) or by the run test (12 copies against 12 boxes), never
+by dropping the letter. An empty glyph that is not a space is a box. Widths stay the client's; a copy only agrees on
+the set. Check: `python3 -m unittest tools.test_client_glyphs` (RealClient ties, built-font facts).
+
+**Render oracle: judge the file drawn, not GetFont.** The client picks the file that draws a text: a hand-set file
+pins it (lesson 44), a font family draws a Cyrillic line in its Cyrillic member (lessons 54, 70), a button's label
+with state objects draws the Latin member (lesson 46), and ClassicUA may override the family. GetFont tells none of
+that, so flows passed texts the game boxes. Rule: the harness judges every shown text by the file the client really
+draws it in, in each setup (with and without ClassicUA's override). It blames by who set that file: a hit whose text
+and pinned file both come from another addon's own code is theirs (listed, never failed); our font, the harness or
+unknown is ours. Check: `tools/harness/render_oracle.lua` (run.py with UADD_ORACLE=list or fail), `python3 -m
+unittest tools.test_render_oracle tools.test_boxes_by` (cases "their own pin", "our pin on theirs"; mutants blame,
+byfont).
+
+**New module: box risks before the owner sees boxes.** A new module's flow covered the texts, not the places that
+had boxed before (game menus, SetFont with a file, copied font objects, marks, edit boxes, long texts, cut labels).
+Rule: `tools/scan_addon.py` lists them (kind "boxes", `tools/scan_boxes.py`; tags carry no English of theirs), and
+`tools/new_module.py` seeds a box case for each in the new flow (marks our fonts may lack, one 250-character text),
+with a TODO mark the checks refuse (test_new_module) until it is put through the module's main text path. Check:
+`python3 -m unittest tools.test_scan_boxes tools.test_new_module` (test_box_cases_seeded with its mutant,
+test_box_risks_from_a_fake_addon).
+
+## 76. One character our file lacks turned a whole text English, or drew a box (core, 2026-12-04)
+
+ʼ in ClassicUA's names and Σ □ ☠ ─ − · in UALL Forever's are not in FRIZQT___CYR.TTF. Before, such a text stayed
+whole English (the owner: one sign should not cost the whole line) or drew a box. Rule: per character, in core
+(U.CharFix through U.Glue): (a) a look-alike in the same file; (b) else another of our fonts for that text only (our
+copy of its font object, read back; its own object back with the next text); (c) else drop that character if it is
+a mark. A letter (CJK, Greek) is never dropped: the text stays as it came (how=keep) and is logged. Whole English
+only on a real error. Judge by the client's glyph table (`tools/data/client_glyphs.json`, UADD.GlyphHas), never a
+hand list. Each use is saved in health.charfix. Check: `python3 -m unittest tools.test_char_fix` (cases, mutants);
+`flow_dj_pvp_dots.py` step 9 and mutant drawlist.
+
+## 77. Each module guarded its own texts, and a later SetFont undid ours (core hooks, 2026-12-04)
+
+Glue, CharFix and the font kept over another addon's SetFont lived in each module, so a module that forgot one
+drew boxes. Rule: each text UADD wrote is checked at one core point, U.Hooks (`UADD/Hooks.lua`). It watches every
+text our font took on (CyrOnLocked, CyrOnOwn): its later SetText goes through Glue and CharFix; a later SetFont or
+SetFontObject that puts on a file lacking our letters gets our font back at once. UADD's own give-back is never
+fought; it gives up after 8 tries (U.BoxGiveUp). Hooks are per object (hooksecurefunc), never on the FontString
+metatable, which runs on every SetText of the game (lesson 12). Tooltip lines: U.TipFix; game menu rows: U.MenuRow.
+The core never rewrites a text behind a module that compares its own text at off (it calls no Glue.Watch), and its
+font hooks register one frame after the module's own, so the module's record of the old font comes first.
+The modules' own Glue.Watch cuts (flow_fqp `fglue`, flow_dj_pvp_dots `glue`) no longer break a step and were
+dropped. Check: `python3 -m unittest tools.test_hooks` (25 cases, 10 mutants, wrap among them).
 
 ## Later cases of older lessons
 
@@ -158,13 +216,6 @@ work with the module off, timed in turn with it and about as long, so load hits 
 always passes. Fix: `tools/harness/flow_att.py` more() (OFF_RATIO, OFF_BURST). Check: `python3 tools/harness/flow_att.py`
 (a real pick 12-16x the module off under load 11-20; a 3x slower module pick 38-45x fails).
 
-**Lesson 41 again, a time check judged by the wrong yardstick (Attune cost, 2026-12-04).** The Attune pick check
-failed on the push under load 20 with no code change: it compared the pick with clock.py's reference job, and the pick
-slowed 2x more than that job (0.8-0.9x it idle, 1.6-1.8x under load). Rule: judge a module's cost against the same
-work with the module off, timed in turn with it and about as long, so load hits both alike; under the fixed budget
-always passes. Fix: `tools/harness/flow_att.py` more() (OFF_RATIO, OFF_BURST). Check: `python3 tools/harness/flow_att.py`
-(a real pick 12-16x the module off under load 11-20; a 3x slower module pick 38-45x fails).
-
 **Lesson 6 again, glued lines in the quest-share popup (OneForAll, 2026-12-04).** The owner's shot showed the popup's
 subtitle and its "missing for" row in English. Both glue our words to a dungeon name or to player names. Our words
 were in the data, so every key showed as covered, but no reader asked for those glued shapes, and over 50 more
@@ -173,6 +224,22 @@ for; nothing listed each `L[...] ..` site. Fix: `UADD_OneForAll/Glued.lua` reade
 the dungeon through W.Dungeon), Missing (player names kept as typed), Numbered, Piped and Tagged, chained into
 W.Joined. Check: `flow_ofa_recipes.lua` step 22 has a case per joiner, each with a mutant in `flow_ofa_mut.py`;
 `flow_ofa_halves.py` feeds made-up English into each glued slot. On each OneForAll update, sweep its `L[...] ..` sites.
+
+**Lesson 45 again, a stand-in's font that the real frame lacks (2026-12-04).** What went wrong: the render oracle
+blamed UADD for boxes on the World Map zone label after `/uadd openmap off`. The stand-in had set a Latin file by hand
+on the label, so UADD put ours on by hand and gave that Latin file back on off, and ClassicUA's word then drew in it.
+The real label is on game font families (WorldMapTextFont, SubZoneTextFont) and nobody sets a file on it. Rule: a
+stand-in frame takes its fonts as the real template does (the object, or a file only where the real addon calls
+SetFont: read its code); a hit on a stand-in first checks that. Check: `flow_openmap_hold.py --prove` step "map label
+after /uadd openmap off", mutant `pathback`.
+
+**Lesson 45 again, a flow's made-up width fooled the box guard (AutoPotion, 2026-12-04).** What went wrong: after the
+glyph table came in, `flow_autopotion` failed 7 steps (English after release, fonts not back). Its `M.fontWidths()` made
+each label 7/6 wider in our font, and the harness's GetUnboundedStringWidth calls GetStringWidth, so the box guard got
+the made-up width too, read our Ukrainian as boxes and gave it up (U.BoxGiveUp). In the client a text and the guard's
+test string in one font measure alike. Rule: a flow that fakes a width fakes only the one the addon reads; the drawn
+width (GetUnboundedStringWidth) stays the glyph table's. Fix: `tools/harness/flow_autopotion.lua` M.fontWidths. Check:
+`python3 tools/harness/flow_autopotion.py` (116/116; without the line, 109/116 and "no boxes on screen: ap" fails).
 
 **Lesson 15 again, a window drawn once in English (2026-12-04).** What went wrong: EllesmereUI's setup wizard and
 popups stayed English. Their frames are named "EUI…", not "EllesmereUI…", so our walker never looked at them; and the

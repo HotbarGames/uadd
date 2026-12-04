@@ -97,6 +97,9 @@ MUTANTS = {
                  "opened again held: English"),
     "newsglobal": ("NewButton.lua",'if type(g) ~= "string" or g == "" or find(g, CYR) then', 'if type(g) ~= "string" or g == "" then',
                    "16 the game's word already Cyrillic: left as it is, the global too"),
+    # off while held: the English already shows, so nothing gave its own font back and sized the button again
+    "newsoffheld": ("NewButton.lua", "    elseif t ~= nil and t == (l.en or en) then", "    elseif false then",
+                    "16 New buttons, off while held: English in its own font, the button sized back, no record; on: ours"),
 }
 
 

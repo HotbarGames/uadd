@@ -154,3 +154,57 @@ def classicua(s, M, check, rfk_uk):
               off == cua, off)
     finally:
         M.cuaOff()
+
+
+# The label's own font after "/uadd openmap off" (oracle case 2, 2026-12-04; docs/LESSONS2.md lesson 18). The label's
+# texts are on the game's font families (openmap/Label.lua), so ours goes on through our object and the family goes
+# back on off; never its Latin file by path, which pins it, and ClassicUA's Ukrainian over OpenMap's line then draws
+# as boxes. A made-up zone and word (harness only), saved as other modules save names (U.CachedName).
+FAMILY_LUA = r"""
+local M = HARNESS.om
+function M.seedZone(en, uk)
+    UADD_DB = type(UADD_DB) == "table" and UADD_DB or {}
+    UADD_DB.modules = type(UADD_DB.modules) == "table" and UADD_DB.modules or {}
+    local dj = type(UADD_DB.modules.dj) == "table" and UADD_DB.modules.dj or {}
+    UADD_DB.modules.dj = dj
+    dj.cache = type(dj.cache) == "table" and dj.cache or {}
+    dj.cache.zones = type(dj.cache.zones) == "table" and dj.cache.zones or {}
+    dj.cache.zones[en] = uk
+end
+-- the label's Name draws Cyrillic: a Cyrillic file on it, or no hand-set file and a family with a Cyrillic member
+function M.labelDrawsCyr()
+    local fs = OpenMapStandIn.label.Name
+    if UADD.IsCyrFont((fs:GetFont())) then return true end
+    local o = fs:GetFontObject()
+    return not rawget(fs, "__hand") and type(o) == "table" and rawget(o, "__cyrMember") == true
+end
+"""
+ZORP_UK = "Зорпова низина"
+
+
+def family_off(s, M, check):
+    """In a light game (flow_openmap_hold.py): ours on the label through its family, the family back on off, and
+    ClassicUA's word over OpenMap's line after the off still in a font with Cyrillic."""
+    s.lua.execute(LUA)
+    s.lua.execute(lua_str(FAMILY_LUA))
+    s.lua.execute(lua_str(CUA_HOOK))
+    M.seedZone(lua_str(NOWHERE), lua_str(ZORP_UK))   # ours only: ClassicUA's stand-in knows STV alone
+    M.map(True)
+    try:
+        on = _shown(M, NOWHERE, "1-10", fish=None)[0]
+        drawn_on = M.labelDrawsCyr()
+        s.uadd("openmap off")              # English back on the label, then its own font (ours off the line)
+        en = txt(M.label()[0])
+        ours_off = M.isCyr(lua_str(txt(M.labelFont())))
+        off = _shown(M, STV, "30-45", fish=None)[0]
+        drawn_off = M.labelDrawsCyr()
+        check("map label after /uadd openmap off: ClassicUA's word over OpenMap's line in a font with Cyrillic "
+              "(the label's family back, never its Latin file by path)",
+              on == f"{ZORP_UK} {RED}(1-10)|r" and drawn_on and en == f"{NOWHERE} {RED}(1-10)|r" and not ours_off
+              and off == f"{STV_UK}{RED}(30-45)|r" and drawn_off,
+              [on, drawn_on, en, ours_off, off, drawn_off, txt(M.labelFont())])
+    finally:
+        s.uadd("openmap on")
+        M.cuaOff()
+        M.seedZone(lua_str(NOWHERE), None)
+        _shown(M, None)

@@ -9,6 +9,7 @@ the game, and the font facts the in-client probe recorded (UADD_DB.health.probe,
     with each repair, so when the installed one does, a count with no record was made by an older UADD: it is
     quiet too (2026-11-27: 209 tooltip repairs from 2026-11-20..23, lesson 18 again, shouted after the fix).
   * UADD_DB.health.selftest: the newest /uadd selftest run (UADD/SelfTest.lua), per module (selftest()).
+  * The boxed characters (printed first), module errors and the box detector's looks: tools/health_boxes.py.
 Standard library only."""
 import math
 import os
@@ -84,20 +85,42 @@ def installed_version(addons_dir):
     return m.group(1) if m else None
 
 
-def installed_dates(addons_dir):
-    """True when the UADD installed in an AddOns folder writes a guardLast record with each repair."""
+def installed_dates(addons_dir, file="Guard.lua", word="guardLast"):
+    """True when the UADD installed in an AddOns folder writes a dated record (guardLast; Safe.lua: errorsLast)."""
     try:
-        with open(os.path.join(addons_dir, "UADD", "Guard.lua"), encoding="utf-8", errors="replace") as f:
-            return "guardLast" in f.read()
+        with open(os.path.join(addons_dir, "UADD", file), encoding="utf-8", errors="replace") as f:
+            return word in f.read()
     except (OSError, TypeError):
         return False
 
 
 def game_health(parsed):
-    """Print the full report (guard, selftest) for parsed saved files; return the problem count."""
+    """Print the full report (boxed characters first, errors, guard, box looks, selftest) for parsed saved files;
+    return the problem count."""
     import addons_path      # UADD's own install, not a translated addon (lesson 68): never the pin (no UADD)
     a = os.environ.get("UADD_ADDONS_DIR") or addons_path.live_dir()
-    return report(*collect(parsed), current=installed_version(a), dated=installed_dates(a)) + selftest(parsed)
+    import health_boxes     # the boxed characters, the errors, the box detector's looks (kept there for size)
+    current = installed_version(a)
+    n = health_boxes.box_chars(parsed)
+    errs = health_boxes.collect_errors(parsed)
+    n += health_boxes.errors_report(*errs, current=current, dated=installed_dates(a, "Safe.lua", "errorsLast"))
+    n += report(*collect(parsed), current=current, dated=installed_dates(a))
+    health_boxes.box_look(parsed, installed=installed_dates(a, "BoxChars.lua", "boxlook"))
+    health_boxes.char_fixes(parsed)     # quiet: each was fixed in the game, not a problem
+    return n + selftest(parsed)
+
+
+def _split(counts, last, current, dated):
+    """(now, old, undated): counts last seen in the installed UADD (or with no version), in another one, and counts
+    with no record while the installed UADD writes one (made by an older UADD)."""
+    now, old, undated = {}, {}, {}
+    for kind, n in counts.items():
+        v = (last.get(kind) or {}).get("version")
+        if dated and kind not in last:
+            undated[kind] = n
+        else:
+            (old if current and v and v != current else now)[kind] = n
+    return now, old, undated
 
 
 def _when(rec):
@@ -117,13 +140,7 @@ def report(guard, probes, last=None, current=None, dated=False):
     (installed_dates), so a kind with no record is from an older UADD: quiet. Returns the number of repairs that
     may still happen."""
     last = last or {}
-    now, old, undated = {}, {}, {}
-    for kind, n in guard.items():
-        v = (last.get(kind) or {}).get("version")
-        if dated and kind not in last:
-            undated[kind] = n
-        else:
-            (old if current and v and v != current else now)[kind] = n
+    now, old, undated = _split(guard, last, current, dated)
     total = sum(now.values())
     if total:
         print("!!! GAME HEALTH: UADD's guard had to repair the game %d times. Fix this first:" % total)

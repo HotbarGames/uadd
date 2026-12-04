@@ -16,16 +16,25 @@
 -- those) is still box-wide at both, the box width collides with real letters in that file, so its box verdicts
 -- become "unsure". Width 0 (drawn as nothing) is "unsure" too. The importer never lets a "box" verdict take a
 -- Ukrainian letter out of the rule (tools/glyph_table.py PROTECTED: it says "verify in game" instead).
+-- The run test: the client's box is one fixed shape for every file (13.87 wide at 20 in all three), and widths come
+-- back rounded to the screen's pixel step, so a letter about as wide as the box (# Ç Ч ы in FRIZQT___CYR) rounds to
+-- the box's width at both sizes. Each character box-wide at both sizes is measured once more as a run of RUN copies
+-- against a run of RUN boxes: a letter's small difference adds up past the rounding, a box's does not
+-- (tools/glyph_record.py run_glyphs). The loose copies of the files (tools/glyph_table.py COPIES) settle it where
+-- they exist; this settles it where they do not.
 -- Saved: UADD_DB.health.glyphs = { version, build, client, points, at, size, size2, count, done, fonts = { [path] =
--- { ok, box, box2, w = "cp:width ...", boxes = "cp ...", unsure = "cp ...", tie = "cp ..." } } }; widths at SIZE.
+-- { ok, box, box2, w = "cp:width ...", boxes = "cp ...", unsure = "cp ...", tie = "cp ...", wide = "cp ..." (box-wide
+-- at both sizes), runbox, run = "cp:width ..." } } }; widths at SIZE.
 
 local U = UADD
-local SIZE, SIZE2, EPS, START = 20, 31, 0.01, 8
+local SIZE, SIZE2, EPS, START, RUN = 20, 31, 0.01, 8, 12
 local BUDGET_MS, MAX_STEPS, TRIES = 2, 150, 3
 local PUA = { 0xE000, 0xF8FF }
--- UADD/Font.lua CANDIDATES in order, then the box guard's file without Cyrillic (BoxGuard.lua FRIZ).
--- tools/test_client_glyphs.py keeps this list the same as those two.
-local FILES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF" }
+-- UADD/Font.lua CANDIDATES in order, then the box guard's file without Cyrillic (BoxGuard.lua FRIZ), then
+-- ClassicUA's own file (its font override draws the game's texts in it; not opened when ClassicUA is not there).
+-- tools/test_client_glyphs.py keeps this list the same as glyph_table.py CANDIDATES, FRIZ and CLASSICUA.
+local FILES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF",
+    "Interface\\AddOns\\ClassicUA\\assets\\FRIZQT_UA.ttf" }
 local MARKS = { 0xD7, 0xF7, 0x2116, 0x2039, 0x203A, 0x2022, 0xB7 }   -- × ÷ № ‹ › • ·
 local holder, fs, set, run, busy = nil, nil, nil, nil, false
 
@@ -103,14 +112,18 @@ end
 
 -- The width of one character in `path` at `size`, or nil. A missing or failing width method is an error (kept in
 -- the record's `err`), not a quiet "unsure" for every character.
-local function Width(path, size, cp)
+local function Char(cp) return cp == 0x7C and "||" or Utf8(cp) end   -- "|" alone starts an escape
+
+local function WidthText(path, size, text)
     if not Open(path, size) then return nil end
-    fs:SetText(cp == 0x7C and "||" or Utf8(cp))
+    fs:SetText(text)
     local w = fs:GetUnboundedStringWidth()
     fs:SetText("")
     Step()
     return type(w) == "number" and w or nil
 end
+
+local function Width(path, size, cp) return WidthText(path, size, Char(cp)) end
 
 local function R(w) return ("%.2f"):format(w) end
 local function Near(a, b) return math.abs(a - b) <= EPS end
@@ -122,7 +135,7 @@ local function Font(path, points)
     local c1, c2 = Width(path, SIZE2, PUA[1]), Width(path, SIZE2, PUA[2])
     local box = b1 and b2 and c1 and c2 and b1 > 0 and Near(b1, b2) and Near(c1, c2)
     local rec = { ok = true, box = box and R(b1) or nil, box2 = box and R(c1) or nil }
-    local w, boxes, unsure, tie = {}, {}, {}, {}
+    local w, boxes, unsure, tie, wide = {}, {}, {}, {}, {}
     for _, cp in ipairs(points) do
         local a = Width(path, SIZE, cp)
         if not a then
@@ -134,6 +147,7 @@ local function Font(path, points)
             elseif Near(a, b1) then
                 local b = Width(path, SIZE2, cp)
                 if b and Near(b, c1) then
+                    wide[#wide + 1] = cp
                     if Alnum(cp) then tie[#tie + 1] = cp else boxes[#boxes + 1] = cp end
                 end
             end
@@ -143,8 +157,20 @@ local function Font(path, points)
         for _, cp in ipairs(boxes) do unsure[#unsure + 1] = cp end
         boxes = {}
     end
-    rec.w, rec.boxes, rec.unsure, rec.tie =
-        table.concat(w, " "), table.concat(boxes, " "), table.concat(unsure, " "), table.concat(tie, " ")
+    rec.w, rec.boxes, rec.unsure, rec.tie, rec.wide = table.concat(w, " "), table.concat(boxes, " "),
+        table.concat(unsure, " "), table.concat(tie, " "), table.concat(wide, " ")
+    -- The run test (see the top): RUN boxes, then RUN copies of each character box-wide at both sizes.
+    if box and #wide > 0 then
+        local rb = WidthText(path, SIZE, Utf8(PUA[1]):rep(RUN))
+        if rb and rb > 0 then
+            local run = {}
+            for _, cp in ipairs(wide) do
+                local a = WidthText(path, SIZE, Char(cp):rep(RUN))
+                if a then run[#run + 1] = cp .. ":" .. R(a) end
+            end
+            rec.runbox, rec.run = R(rb), table.concat(run, " ")
+        end
+    end
     return rec
 end
 

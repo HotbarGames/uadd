@@ -54,6 +54,7 @@ def _game(cut=None, preset=None):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     P = c.H.auc.pop
     P.setCut(cut)
+    c.H.boxQuiet = bool(cut)
     if preset:
         P.presetAccept(lua_str(preset))
         P.presetBack(lua_str(preset))

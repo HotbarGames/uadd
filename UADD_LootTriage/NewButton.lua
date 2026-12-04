@@ -64,6 +64,9 @@ Label = function(lab)
         lab:SetText(l.en or en or rawget(_G, "GAMEMENU_NEW_BUTTON"))   -- the English first, then its font
         FontOff(lab)
         Size(l, lab)
+    elseif t ~= nil and t == (l.en or en) then     -- English already (held, then off): its own font back, sized again
+        FontOff(lab)
+        Size(l, lab)
     end
 end
 

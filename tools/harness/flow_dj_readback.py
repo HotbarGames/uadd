@@ -10,8 +10,7 @@ that line (flow_dj_readback.lua, from a chunk in its folder), at a new size on e
   4 off: English in the journal's own file at its latest size and flags, not ours; no record of the page left
     with our file but the journal's Russian on a font family (flow_dj_off.left_ok)
   5 on again: Ukrainian in our file
-  6 off while held: the journal's own file at its latest size, no unfair record left; released and on again:
-    Ukrainian in ours
+  6 off while held: the journal's own file at its latest size, no unfair record left; released, on: ours again
   7 another language picked while held: the journal's own file at once; Українська again: Ukrainian in ours
 mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail.
 Alone: python3 tools/harness/flow_dj_readback.py [--prove]. flow_dj_module.py runs it without --prove.
@@ -218,17 +217,19 @@ def steps(s, M):
     M.size = 11
     s.M.key(True)
     s.M.wait(HELD)
-    picked = s.switch_language("Русский")
-    n = now(M)
-    out.append((7, "another language picked while held: the journal's own file at once",
-                picked and own(n, 11), f"picked={picked} {n} (its own file {p0})"))
-    s.M.key(False)
-    s.M.wait(0.1)
-    s.pump(20)
-    n = now(M)
-    out.append((7, "another language, released: still the journal's own", own(n, 11), f"{n} (its own file {p0})"))
-    picked = s.switch_language("Українська")
-    s.pump(20)
+    with flow_dj_off.RussianRepairs(s) as ru:          # the journal's own Russian in this game's Latin objects
+        picked = s.switch_language("Русский")
+        n = now(M)
+        out.append((7, "another language picked while held: the journal's own file at once", picked and own(n, 11),
+                    f"picked={picked} {n} (its own file {p0})"))
+        s.M.key(False)
+        s.M.wait(0.1)
+        s.pump(20)
+        n = now(M)
+        out.append((7, "another language, released: still the journal's own", own(n, 11), f"{n} (its own file {p0})"))
+        picked = s.switch_language("Українська")
+        s.pump(20)
+    out.append((7, "box guard under Русский: only the journal's own Russian", not ru.other, (len(ru.dropped), ru.other)))
     n = now(M)
     out.append((7, "Українська again: Ukrainian in our file",
                 picked and n["text"] == uk and n["ours"] and not M.box(), f"picked={picked} {n}"))

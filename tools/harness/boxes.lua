@@ -29,42 +29,9 @@ do  -- UADD_BOXTRACE=1: each hit names the whole call chain that made it a suspe
     H.boxTrace = ok and v ~= nil and v ~= "" or nil
 end
 
--- The client's CreateFontFamily (client_facts.py "hasFontFamily"): GetFont shows the first (Latin) member's
--- file, as on GameTooltipText; a family with a Cyrillic member (ForeverDungeonJournal's ForeverDJ_*) draws
--- Cyrillic, so it counts as one of FAMILY. Without it such an addon falls back to CreateFont and a Latin file.
-local function CyrFile(p)
-    p = type(p) == "string" and p:lower():gsub("/", "\\") or ""
-    return p:find("_cyr%.ttf$") ~= nil or p:find("\\arialn%.ttf$") ~= nil
-end
-if rawget(_G, "CreateFontFamily") == nil and type(rawget(_G, "CreateFont")) == "function" then
-    function CreateFontFamily(name, members)
-        local f = CreateFont(name)
-        local first, cyr = nil, false
-        for _, m in ipairs(type(members) == "table" and members or {}) do
-            if type(m) == "table" then
-                first = first or m
-                cyr = cyr or CyrFile(m.file)
-            end
-        end
-        if first then f:SetFont(first.file, first.height, first.flags) end
-        rawset(f, "__cyrMember", cyr or nil)
-        rawset(f, "GetFontObjectForAlphabet", function(self) return self end)
-        return f
-    end
-end
-
--- A file an addon ships in its own folder ("Interface\AddOns\<addon>\...ttf"): boxes.py reads the installed
--- file's own letters (WhatTheWhisper's Manrope and Inter have Cyrillic). Unknown: no Cyrillic (strict).
-local fileCyr = {}
-local function AddonFileCyr(p)
-    if type(p) ~= "string" or not p:lower():find("^interface[\\/]addons[\\/]") then return false end
-    if fileCyr[p] == nil then
-        local py = rawget(_G, "python")
-        local ok, v = pcall(function() return py.eval("__import__('boxes').file_cyr")(p) end)
-        fileCyr[p] = ok and v == true
-    end
-    return fileCyr[p]
-end
+-- The CreateFontFamily stand-in (a family with a Cyrillic member counts as one of FAMILY) and an addon's own font
+-- file's letters (AddonFileCyr): boxes_by.lua, loaded right before this file.
+local AddonFileCyr = H.boxAddonFileCyr
 
 -- Whose text, by source: UADD's when the nearest addon file on the stack at SetText is UADD's. When it is the
 -- addon's own code, the text is ours only with a letter only Ukrainian has (і ї є ґ: an L word of ours the
@@ -297,4 +264,14 @@ function H.step(...)
     local ok, err = pcall(Look)
     if not ok and not H.boxQuiet and H.boxReport then H.boxReport("boxes.lua", "error", tostring(err)) end
     return unpack(r)
+end
+
+-- The render oracle (render_oracle.lua: the file the client draws each character in), when UADD_ORACLE asks.
+do
+    local py = rawget(_G, "python")
+    local ok, mod = pcall(function() return py.eval("__import__('render_oracle')") end)
+    if ok and mod and mod.enabled() then
+        assert((loadstring or load)(mod.lua_source(), "@harness/render_oracle.lua"))()
+        if H.oracle then H.oracle.quiet = H.boxQuiet and true or false end
+    end
 end

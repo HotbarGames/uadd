@@ -16,6 +16,8 @@
 --   * A plain pcall guard that reports and counts for the module (lesson 19), so it works again after "on". A
 --     secret text is left (lesson 35). The cheap test first: a text with no byte \194, \195 or \226 leaves at once.
 --   * Never on a game menu's row (U.Locked, lesson 38).
+--   * Then any other character the drawn file lacks (UADD/CharFix.lua): a look-alike, another of our files for that
+--     text only (its own object back with the next text), or only that character dropped; never whole English.
 --   * "Our file" is also a game font family's Cyrillic member on a Cyrillic text (FamilyCyr below, lesson 70).
 
 local U = UADD
@@ -87,25 +89,54 @@ local function HookFonts(fs)
     hooksecurefunc(fs, "SetFontObject", Guard)
 end
 
+-- Glue swapped, then each character the drawn file lacks fixed (CharFix.lua): a look-alike, another of our files
+-- (a record for Unalt), or dropped. Before CharFix.lua loads: the glue swap alone.
+local function Need(t) return t:find("[\194\195\226]") or U.CharFix and U.CharFix.Need(t) end
+local function Drawn(fs) local p = fs:GetFont() return U.IsCyrFont(p) and p or U.CharFix.CYR end
+
+local function Fixed(fs, t, noAlt)
+    local s, CF = G.Swap(t), U.CharFix
+    if not CF then return s end
+    local path = Drawn(fs)
+    local f, alt, uses = CF.Fix(s, path, noAlt)
+    local rec
+    if alt then
+        busy = true
+        rec = CF.Alt(fs, alt)
+        busy = false
+        if not rec then f, alt, uses = CF.Fix(s, path, true) end
+    end
+    CF.Note(uses, keys[fs], alt or path)
+    return f, rec
+end
+
+local function Unalt(fs, rec)
+    if not rec then return end
+    busy = true
+    U.CharFix.Unalt(fs, rec)
+    busy = false
+end
+
 local function Check(fs)
     if busy then return end
     local t = U.Plain(fs:GetText())
     local g = glued[fs]
-    if g and t ~= g.shown then glued[fs], g = nil, nil end      -- a newer text: the addon's or another hook's
-    if type(t) ~= "string" or not (g or t:find("[\194\195\226]")) then return end
+    if g and t ~= g.shown then glued[fs] = nil Unalt(fs, g.alt) g = nil end    -- a newer text: the addon's or another hook's
+    if type(t) ~= "string" or not (g or Need(t)) then return end
     HookFonts(fs)
     if not Ours(fs, t) then
         if g then                                               -- the addon's own text back, exactly
             glued[fs] = nil
             Set(fs, g.en)
+            Unalt(fs, g.alt)                                    -- then its own object (lesson 45)
         end
         return
     end
     if g then return end
-    local s = G.Swap(t)
-    if s == t then return end
-    Set(fs, s)
-    if U.Plain(fs:GetText()) == s then glued[fs] = { en = t, shown = s } end
+    local s, alt = Fixed(fs, t)
+    if s == t and not alt then return end
+    if s ~= t then Set(fs, s) end
+    if U.Plain(fs:GetText()) == s then glued[fs] = { en = t, shown = s, alt = alt } else Unalt(fs, alt) end
 end
 G.Check = Check
 
@@ -145,8 +176,8 @@ end
 function G.Once(fs)
     if type(fs) ~= "table" or U.Locked(fs) then return false end
     local t = U.Plain(fs:GetText())
-    if type(t) ~= "string" or not t:find("[\194\195\226]") or not Ours(fs, t) then return false end
-    local s = G.Swap(t)
+    if type(t) ~= "string" or not Need(t) or not Ours(fs, t) then return false end
+    local s = Fixed(fs, t, true)                                -- a game tooltip's line: no font switch
     if s == t then return false end
     Set(fs, s)
     return true
@@ -171,20 +202,13 @@ function G.Restore(key)
     for _, fs in ipairs(list) do Guard(fs) end
 end
 
--- What UADD's Cyrillic file draws past ASCII (the list in tools/font_chars.py; flow_dj_pvp_dots.py checks the two
--- agree): the letters U+0400-U+045F by their bytes, and Ґ ґ ’ « » — … №.
-local MORE = { ["\210\144"] = true, ["\210\145"] = true, ["\226\128\153"] = true, ["\194\171"] = true,
-    ["\194\187"] = true, ["\226\128\148"] = true, ["\226\128\166"] = true, ["\226\132\150"] = true }
-
--- Can our file draw this text, its glue swapped? A secret text or none: true (nothing to say).
+-- Can our file show this text, its glue swapped, with no box and no letter lost (UADD.GlyphHas, the client's own
+-- table: a look-alike, another of our files, or only a mark dropped; CharFix.Drawable)? flow_dj_pvp_dots.py checks
+-- it agrees with tools/font_chars.py. A secret text or none: true (nothing to say). Before CharFix.lua: false.
 function G.Drawable(t)
     t = U.Plain(t)
     if type(t) ~= "string" or not t:find("[\128-\255]") then return true end
-    for c in G.Swap(t):gmatch("[\192-\255][\128-\191]*") do
-        local a, b = c:byte(1, 2)
-        if not (MORE[c] or #c == 2 and (a == 208 or a == 209 and b <= 159)) then return false end
-    end
-    return true
+    return U.CharFix ~= nil and U.CharFix.Drawable(G.Swap(t), U.CharFix.CYR)
 end
 
 -- For the checks and a module's reader: the addon's text we swapped on this one, or nil.

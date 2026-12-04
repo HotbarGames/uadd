@@ -16,7 +16,8 @@ Detailed view (the Compact view has the line only in the game's tooltip, in the 
     journal is shut and shown (our next look), each level line in its own font with its exact text, the dot back;
     Українська again: Ukrainian, swapped
   7 no Lua errors
-  8 the box check's glyph rule on made-up texts in our file: a middle dot, a times sign, a bullet are hits; codes
+  8 the box check's glyph rule on made-up texts in our file (real glyph table): a middle dot is a hit, a times
+    sign and a bullet are drawn; codes
     (colour, link, texture, "||") are taken out first; the check marks such a shown line and its look reports it
   9 Glue.Drawable agrees with tools/font_chars.py (each range's edges and the glue yes, just outside no); the open
     language menu: the names our file cannot draw keep the journal's font, no glyph
@@ -51,8 +52,7 @@ CAP = flow_dj_pvp_review.CAP
 
 # name: (file, old text, new text, the step that must fail)
 MUTANTS = {
-    # no glue watch: the journal's dot drawn in our file
-    "glue": ("Fonts.lua", "    if ns.Glue then ns.Glue.Watch(fs) end     -- no glue", "--", 1),
+    # (no "glue": Fonts.lua's own Glue.Watch is backed by the core watch, UADD/Hooks.lua, lesson 77)
     # the journal's redraw not seen: its English, dot and all, in our file while held
     "gluetext": ("UADD:Glue.lua", '    hooksecurefunc(fs, "SetText", Guard)\n', "", 2),
     # the font back, our swap left on the journal's text
@@ -61,7 +61,7 @@ MUTANTS = {
     # the language menu's Korean and accented names put in our file
     "drawable": ("Fonts.lua", "    if ns.Glue and not ns.Glue.Drawable(fs:GetText()) then changed[fs] = nil return end\n",
                  "", 9),
-    "drawlist": ("UADD:Glue.lua", '["\\194\\187"] = true, ', "", 9),   # Glue.Drawable one short of font_chars.py
+    "drawlist": ("UADD:CharFix.lua", "has == false and 0", "has == false and 1", 9),   # every char "drawn"
     # held: FDJ's saved German in our file
     "heldenglish": ("Language.lua", '    if ns.held and L.Wants() then return "enUS" end\n', "", 10),
 }
@@ -160,9 +160,9 @@ def steps(s):
     errs = s.new_errors()
     yield 7, "no Lua errors", not errs, errs
     got = txt(s.H.djdots.probe()).split(";")
-    want = ["glyph U+00B7", "glyph U+00D7", "glyph U+2022", "false", "false", "glyph U+00B7"]
+    want = ["glyph U+00B7", "false", "false", "false", "false", "glyph U+00B7"]
     marked, hit = (list(s.H.djdots.seen()) + [None] * 2)[:2]
-    yield 8, "the glyph rule: a dot, a times sign, a bullet in our file are hits; codes out first", \
+    yield 8, "the glyph rule (real table): a middle dot in our file is a hit, a times sign and a bullet are drawn", \
         got == want and bool(marked) and bool(hit), (got, "marked", marked, "hit", hit)
     yield from journal(s)
 
@@ -170,7 +170,7 @@ def steps(s):
 def journal(s):
     """Steps 9 and 10: what our file cannot draw stays out of it (Glue.Drawable, Language.lua)."""
     inside = [c for a, b in font_chars.RANGES if b >= 0x80 for c in {a, (a + b) // 2, b}]
-    outside = [0xA0, 0xE4, 0xEA, 0x2013, 0x0460, 0x048F, 0x0492, 0x2117, 0xD55C]
+    outside = [0x0460, 0x048F, 0x0492, 0x0531, 0x4E2D, 0xD55C]   # letters no file of ours draws (CharFix.lua)
     chars = [chr(c) for c in inside + outside] + ["·", "×", "•"]     # glue: swapped, so drawn
     want = "1" * len(inside) + "0" * len(outside) + "111"
     got = txt(s.H.djdots.drawable(lua_str("\n".join(chars))))

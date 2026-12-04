@@ -46,11 +46,8 @@ local function CyrFont(fs) return U.IsCyrFont((fs:GetFont())) end
 local function Draw(button, en, uk)
     local fs = type(button) == "table" and button.fontString or nil
     if type(fs) ~= "table" or U.Plain(fs:GetText()) ~= en then return end   -- not the row we read: leave it
-    local ok, took = pcall(U.CyrOnLocked, fs)
-    if not (ok and took and CyrFont(fs)) then return end      -- no Cyrillic font: the row's English
-    Put(fs, uk)
-    if U.Plain(fs:GetText()) ~= uk then return Put(fs, en) end  -- not ours as read back: whole English
-    shown[fs] = { en, uk }
+    if not U.MenuRow(button, en, uk) then return end        -- core (Hooks.lua): font, CharFix, read back; else English
+    shown[fs] = { en, U.Plain(fs:GetText()) }
     drawn = drawn + 1
 end
 

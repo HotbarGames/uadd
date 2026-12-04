@@ -40,7 +40,7 @@ R.rares = function()
         { name = "Wobblecat", level = "60 (elite)", zone = "Plonk Barrens", family = "Plonkcat", speed = 2.0,
             why = "Rare wobble; fast 1.3 attack speed." },
     }
-    UA.Npc = function(n) return ({ ["Rak'wobble"] = "Рак'вобл", Wobblecat = "Хиткокіт" })[n] end
+    UA.Npc = function(n) return ({ ["Rak'wobble"] = "Рак'вобл", Wobblecat = "Хиткокіт", Wob = "Хиткокотище Плонькотове" })[n] end
     UA.Text = function(n) return ({ Cat = "Кіт" })[n] end
     UA.Spell = function(n) return ({ Claw = "Пазур", Dash = "Ривок" })[n] end
     UA.Zone = function(n) return ({ ["Plonk Barrens"] = "Плонкові пустки" })[n] end
@@ -59,7 +59,7 @@ R.rares = function()
         { ROW:format("Wobblecat", "Plonkcat", "level 60 (elite)", ", speed 2"),
             "Хиткокіт  |cffbbbbbbПлонькіт, рів. 60 (елітний), шв. 2|r", nil,     -- the harness counts bytes: no box
             "a row: a family the Text route lacks, ours for it; an elite: ours" },
-        { ROW:format("Wobblecat", "Cat", "level 16", ""), nil, 60,
+        { ROW:format("Wob", "Cat", "level 16", ""), nil, 60,     -- far wider by bytes and by the client's glyph widths
             "a row whose ours is wider than its box and its English: its English" },
         { "Wobble cat; teaches Claw 4.", "Хиткий кіт; навчає: Пазур 4.", nil,
             "a row's teach sentence: our head, the ability the Spell route, its rank" },

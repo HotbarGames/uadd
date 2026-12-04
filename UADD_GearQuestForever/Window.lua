@@ -251,4 +251,12 @@ function W.Sync(on)
     Rows(rawget(f, "sourceFilterMenu"), on)
 end
 
+-- After the fonts changed (off gives each its own font after its English): fitted again on what shows (lesson 5).
+function W.Refit()
+    local f = Frame(Log())
+    local menu = f and rawget(f, "sourceFilterMenu")
+    local branch = type(menu) == "table" and rawget(menu, "profBranch")
+    if type(branch) == "table" then Refit(branch) end
+end
+
 function W.Count() return made end

@@ -189,12 +189,15 @@ CUTS = {
     "promote": ("Window.lua", "            ns.Loc.Spec(en)\n", "", "context"),
     "faction": ("Window.lua", "Switch(Label(btn), on, HeadOther, btn)", "local _ = btn", "faction"),
     "specbtn": ("Window.lua", "Switch(Label(btn), on, SpecOther(btn), btn)", "local _ = btn", "specbtn"),
-    "fit": ("Window.lua", "if CyrFace(fs) and Fits(fs, box) then", "if CyrFace(fs) then", "specbtn"),
+    # the new-word path (the adopt path's check above it is the first match, so the cut names the second)
+    "fit": ("Window.lua", "if CyrFace(fs) and Fits(fs, box) then\n            made", "if CyrFace(fs) then\n            made",
+            "specbtn"),
     "profhook": ("Window.lua", "hooksecurefunc(log, \"PopulateProfessionBranch\", G.Guard(OnProf))", "local _ = OnProf",
                  "prof"),
     "refit": ("Window.lua", "    Refit(branch)\n", "", "prof"),
     "adopt": ("Window.lua", "            if not box then return end\n", "            do return end\n", "specbtn"),
     "after": ("Module.lua", "    if on then U.SafeCall(ns.Window.Sync, on) end\n", "", "specbtn"),
+    "offrefit": ("Module.lua", "    if not on then U.SafeCall(ns.Window.Refit) end", "", "prof"),
 }   # no cut of W.Sync's context line: Screen.lua's walk switches it too once its template is learned
 
 

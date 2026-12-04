@@ -249,7 +249,10 @@ def run_checks(cuts=None):
 
 def proofs():
     return [("tt: arrow A", {"AceFont.lua": flow_safe._replace(      # the old A.Back: the font back by its path
-        "AceFont.lua", "pcall(UADD.FontBack, fs, old)", 'pcall(fs.SetFont, fs, old.path, old.size, old.flags or "")')}),
+        "AceFont.lua", "pcall(UADD.FontBack, fs, old)", 'pcall(fs.SetFont, fs, old.path, old.size, old.flags or "")'),
+                             # the core hook (UADD/Hooks.lua) would put our font back after it: cut that too
+                             "Hooks.lua": flow_safe._replace("Hooks.lua", "        if not Lacks(fs) then return end",
+                                                             "        do return end")}),
             ("tt: arrow B", {"Guard.lua": ""}),
             # holdback: the module gives the font back also while the key is held (the old behaviour)
             ("tt: arrow C", {"UADD_TomTom/Fonts.lua": _mod_replace(

@@ -11,6 +11,7 @@ import os
 import re
 import sys
 
+import flow_openmap_label
 import flow_openmap_popup
 import openmap_combat
 import session
@@ -234,6 +235,7 @@ def run_checks():
     gold_steps(c, X, gold_src, gold_keys, check)
     launcher_steps(c, X, check)
     openmap_combat.combat_steps(c, X, check)   # in combat: never a Cyrillic line in the game's font (lesson 45)
+    flow_openmap_label.family_off(s, c.H.om, check)   # the map label's family back on off (lesson 18, oracle case 2)
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -259,6 +261,10 @@ MUTANTS = {
                  "    if not Ours(owner) then return end", "openmap hold: launcher button on"),
     # No redraw of a shown launcher tooltip on the hold key and off: its Ukrainian stays while held.
     "launchsync": ("Module.lua", "    U.SafeCall(ns.Tooltip.Sync)", "", "openmap hold: launcher button held"),
+    # The label's font given back by its path (lesson 18): the Latin file pinned, ClassicUA's word after off in boxes.
+    "pathback": ("Fonts.lua", "    pcall(UADD.FontBack, fs, was)",
+                 '    pcall(fs.SetFont, fs, was.path, was.size, was.flags or "")',
+                 "openmap hold: map label after /uadd openmap off"),
     **openmap_combat.MUTANTS,
 }
 

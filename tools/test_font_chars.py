@@ -1,7 +1,7 @@
 """Fails when a string we ship has a character the game's fonts may not draw.
 
-Allowed: ASCII, the Cyrillic letters U+0400-U+045F (Ѐ to џ) plus Ґ and ґ, and the punctuation
-’ « » — … №. Anything else can show as a box in one of the game's fonts. This reads every string
+Allowed: what UADD's Cyrillic file draws (tools/font_chars.py: the client's glyph table, else the hand list:
+ASCII, the Cyrillic letters Ё to џ but Ѝ ѝ, Ґ and ґ, and ’ « » — … №). This reads every string
 literal in the .lua files each addon's TOC loads (every .toc in the repo, so a new addon is checked
 as soon as it has one: our code, the glossaries, Questie's menu strings) as it is written in the
 file, and each TOC's Title and Notes lines. Byte escapes such as "\\226\\128\\148" are left out:
@@ -41,8 +41,11 @@ def __getattr__(name):
 BYTE_ESCAPE = re.compile(r"(?<!\\)((?:\\\\)*)\\\d{1,3}")
 # A TOC line the game shows: "## Title: ...", "## Notes-ukUA: ...".
 TOC_SHOWN = re.compile(r"##\s*(Title|Notes)(-\w+)?\s*:(.*)", re.IGNORECASE)
-# Characters no rule may allow (some draw as boxes in one of the game's fonts; tools/test_client_glyphs.py uses them).
-BAD = ("�", "☐", "D\u0080", "ʼ", "中", "Ü", "–", "“", "•", "Ѡ", "Ӏ", "\xa0", "×", "·")
+# Characters no rule may allow: FRIZQT___CYR.TTF draws none of them (tools/test_client_glyphs.py uses them too).
+BAD = ("�", "☐", "D\u0080", "ʼ", "中", "Ѡ", "Ӏ", "·", "Ѐ", "Ѝ", "ѝ", "")
+# Characters the file draws (its own cmap, checked against the client's measure) that the hand list, the fallback
+# with no table, still keeps out.
+HAND_ONLY = ("Ü", "–", "“", "”", "„", "‘", "•", "\xa0", "×")
 
 
 def bad_strings():
@@ -85,14 +88,26 @@ class FontChars(unittest.TestCase):
         self.assertEqual(bad, [], f"{len(bad)} strings the font may not draw ({chars}): {detail}")
 
     def test_the_rule(self):
-        # The hand list (font_chars.HAND_ALLOWED). A client glyph table may only tighten it (font_chars.ALLOWED, the
-        # rule in use): so no bad character may pass either; tools/test_client_glyphs.py checks the table's side.
-        for ok in ("Підземелля", "«Ґ» — так…", "|cff00ff00[34D]|r", "Ї’жак №3", "Ѐџ ґ"):
+        # The hand list (font_chars.HAND_ALLOWED, the fallback) and the rule in use (font_chars.ALLOWED: the client's
+        # table when there is one). No bad character passes either; with the table, what the file draws passes.
+        for ok in ("Підземелля", "«Ґ» — так…", "|cff00ff00[34D]|r", "Ї’жак №3", "Ёџ ґ"):
             self.assertTrue(HAND_ALLOWED.fullmatch(ok), ok)
+            self.assertTrue(font_chars.ALLOWED.fullmatch(ok), ok)
         for bad in BAD:
             self.assertFalse(HAND_ALLOWED.fullmatch(bad), repr(bad))
             self.assertFalse(font_chars.ALLOWED.fullmatch(bad), "the rule in use allows " + repr(bad))
+        for ch in HAND_ONLY:
+            self.assertFalse(HAND_ALLOWED.fullmatch(ch), repr(ch))
+            if font_chars.SOURCE == "client":
+                self.assertTrue(font_chars.ALLOWED.fullmatch(ch), "the font draws " + repr(ch))
         self.assertEqual(BYTE_ESCAPE.sub(r"\1", r'"\226\128\148" "\\123"'), r'"" "\\123"')
+
+    def test_no_table_keeps_the_hand_list(self):
+        import glyph_table
+        if glyph_table.load() is None:
+            self.assertEqual((font_chars.SOURCE, font_chars.RANGES), ("hand", font_chars.HAND_RANGES))
+        else:
+            self.assertEqual(font_chars.SOURCE, "client")
 
     def test_every_toc_is_read(self):
         found = tocs()
@@ -100,6 +115,109 @@ class FontChars(unittest.TestCase):
         self.assertIn("UADD_Questie/UADD_Questie.toc", found)
         self.assertTrue(TOC_SHOWN.match("## Title: UADD").group(3).strip() == "UADD")
         self.assertTrue(TOC_SHOWN.match("## Notes-ukUA: Так").group(3).strip() == "Так")
+
+
+def problems(rule_fn, table):
+    """What is wrong with the rule `rule_fn(table)` gives: a character the file surely lacks kept, one it is not
+    known to draw added (outside the hand list), a protected letter dropped without proof, tab or line break lost."""
+    import glyph_table
+    font = glyph_table.cyr_font(table)
+    rule = {cp for a, b in rule_fn(table) for cp in range(a, b + 1)}
+    hand, fmt = font_chars._hand_points(), font_chars.FORMAT
+    out = ["U+%04X a box, kept" % cp for cp in sorted(rule - fmt) if glyph_table.has(font, cp, table) is False]
+    out += ["U+%04X not known, added" % cp for cp in sorted(rule - hand - fmt)
+            if glyph_table.has(font, cp, table) is not True]
+    out += ["U+%04X protected, dropped" % cp for cp in sorted(hand - rule)
+            if glyph_table.protected(cp) and glyph_table.has(font, cp, table) is not False]
+    return out + ["U+%04X format, dropped" % cp for cp in sorted(fmt - rule)]
+
+
+class FontRule(unittest.TestCase):
+    """The rule from the client's glyph table (fake tables from tools/test_client_glyphs.py)."""
+
+    def test_from_a_measure(self):
+        # A measure only (no file): what the client drew as a letter joins ("–"), a proven box leaves ("—"),
+        # unsure hand characters stay ("…"), unsure others stay out ("•"), unmeasured hand letters stay.
+        import glyph_table
+        from test_client_glyphs import EnvTable, fake_table
+        table = fake_table()
+        self.assertEqual(problems(font_chars.client_ranges, table), [])
+        with EnvTable(table):
+            ok = font_chars.allowed()
+            self.assertTrue(ok.fullmatch("ABC\tжЇ…–\n"))
+            for bad in ("—", "•"):
+                self.assertFalse(ok.fullmatch(bad), repr(bad))
+            self.assertEqual(glyph_table.hand_boxes(table), [0x2014])
+            self.assertEqual((font_chars.SOURCE, font_chars.ALLOWED.pattern), ("client", ok.pattern))
+        with EnvTable(None):
+            self.assertEqual(font_chars.allowed().pattern, font_chars.HAND_ALLOWED.pattern)   # no table: hand list
+            self.assertEqual((font_chars.SOURCE, font_chars.RANGES), ("hand", font_chars.HAND_RANGES))
+
+    def test_from_a_deciding_file(self):
+        # The file decides: exactly what it draws, plus tab and line break; also the run-time box check's list.
+        sys.path.insert(0, os.path.join(HERE, "harness"))
+        import boxes
+        from test_client_glyphs import EnvTable, files_table
+        t = files_table()
+        self.assertEqual(problems(font_chars.client_ranges, t), [])
+        with EnvTable(t):
+            self.assertTrue(font_chars.ALLOWED.fullmatch("Жук – ok\t\n"))
+            for bad in ("Ѐ", "·", "—", "ї", "\xa0"):
+                self.assertFalse(font_chars.ALLOWED.fullmatch(bad), repr(bad))
+            drawn = {cp for part in boxes.drawable().split() for a, b in [part.split("-")]
+                     for cp in range(int(a), int(b) + 1)}
+            self.assertEqual(drawn, {cp for a, b in font_chars.client_ranges(t) for cp in range(a, b + 1)})
+
+    def test_a_box_verdict_never_drops_a_ukrainian_letter(self):
+        # Mutant: the client "measures" «і» as a box. It goes to "verify", stays in the rule, and the importer says
+        # "verify in game", not "fix the hand list". A raw table (by hand, an old importer) cannot drop it either.
+        import contextlib
+        import io
+        import json
+        import tempfile
+        import glyph_table
+        from test_client_glyphs import CYR, DONE, EnvTable, fake_table, write
+        rec = DONE.replace('["boxes"] = "8212"', '["boxes"] = "1110 8212"').replace("1078:13.00", "1078:13.00 1110:10.00")
+        with tempfile.TemporaryDirectory() as d, EnvTable(None) as env:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(glyph_table.main([write(d, "a.lua", rec)]), 0)
+            table = glyph_table.load()
+            f = table["fonts"][CYR]
+            self.assertEqual((f["boxes"], f["verify"]), ([8212], [1110]))
+            self.assertIn("verify in game", out.getvalue())
+            self.assertIn("U+0456", out.getvalue())
+            self.assertNotIn("U+0456", out.getvalue().split("verify in game")[0])   # not in the hand-list warning
+            self.assertEqual(glyph_table.hand_boxes(table), [0x2014])
+            self.assertTrue(font_chars.allowed().fullmatch("і"))
+            self.assertTrue(font_chars.ALLOWED.fullmatch("і"))
+            self.assertIsNone(glyph_table.has(CYR, 0x456, table))
+            self.assertEqual(problems(font_chars.client_ranges, table), [])
+            self.assertTrue(os.path.exists(env.path))
+        raw = json.loads(json.dumps(fake_table()))
+        raw["fonts"][CYR]["boxes"] = [0x456, 0x41, 0x2014]
+        raw["fonts"][CYR].pop("verify", None)
+        self.assertEqual(glyph_table.box_set(raw, CYR), {0x2014})
+        self.assertEqual(glyph_table.verify_set(raw, CYR), {0x456, 0x41})
+        with EnvTable(raw):
+            self.assertTrue(font_chars.allowed().fullmatch("іA"))
+        self.assertEqual(problems(font_chars.client_ranges, raw), [])
+
+    def test_problems_catches_a_bad_rule(self):
+        import json
+        import glyph_table
+        from test_client_glyphs import CYR, fake_table, files_table
+        self.assertIn("U+00B7 a box, kept", problems(
+            lambda t, font=None: glyph_table.ranges(font_chars._hand_points() | {0xB7}), files_table()))
+        raw = json.loads(json.dumps(fake_table()))
+        raw["fonts"][CYR]["boxes"] = [0x456]
+
+        def drops(table, font=None):                         # a rule that trusts any box verdict
+            bad = set(glyph_table.font_entry(table, glyph_table.cyr_font(table)).get("boxes") or ())
+            return glyph_table.ranges(font_chars._hand_points() - bad)
+        self.assertIn("U+0456 protected, dropped", problems(drops, raw))
+        self.assertIn("U+2022 not known, added", problems(               # unsure characters let in
+            lambda t, font=None: glyph_table.ranges(font_chars._hand_points() | {0x2022}), fake_table()))
 
 
 def main():

@@ -71,3 +71,16 @@ function L.left()
     end)
     return F.Count(), fair, bare, table.concat(bad, "; ")
 end
+
+-- After an off: BoxGuard looks at the title now (its ticker looks once a second, so the check raced it and failed
+-- about 4 runs in 5 with the client's glyph widths). Returns whether the guard has to repair it: the title shows the
+-- journal's own Russian and the journal's file `path` lacks Cyrillic letters, by the guard's own test (BoxGuard.lua
+-- HasCyr). Then our file with its size, flags and object kept is right (lesson 39: box guards on or off).
+function L.titleGuarded(path)
+    local t = ForeverDungeonJournalFrame.dungeonTitle
+    UADD.BoxCheck(t)
+    local fs = CreateFrame("Frame"):CreateFontString(nil, "BACKGROUND")
+    local function W(s) fs:SetFont(path, 20, "") fs:SetText(s) return fs:GetUnboundedStringWidth() end
+    local n, w, ln, lw = W("іііііі"), W("шшшшшш"), W("iiiiii"), W("WWWWWW")
+    return Russian(t:GetText()) and lw > ln * 1.2 and math.abs(w - n) <= 0.05 * w
+end

@@ -1,4 +1,4 @@
--- UADD box guard: what our texts really draw (docs/LESSONS4.md lesson 46).
+-- UADD box guard: whole texts (lesson 46). Each character alone: BoxChars.lua (lesson 75); its fix: CharFix.lua.
 -- GetFont names the Latin file whether or not the font draws Cyrillic, so no read-back of a font proves letters. A
 -- text's WIDTH does: a letter a font lacks is drawn as a box of one fixed width (measured in the client with
 -- UADD/Probe.lua: one word, 53.3 as boxes, 39.5 as letters). So each text our font went on (U.BoxWatch) is measured
@@ -220,6 +220,7 @@ local function Check(fs)
     if not t then return false end
     local p = passed[fs]
     if p and p.t == t and p.w == w then return true end
+    if U.BoxChars then U.BoxChars(fs, t) end          -- each character on its own, read only (BoxChars.lua)
     if Boxes(fs, t, w) then
         passed[fs] = nil
         Repair(fs)
@@ -230,15 +231,16 @@ local function Check(fs)
 end
 
 -- A text our font is on: looked at from now on. `english`, when given: function(fs), its module puts the English back.
--- Not a menu row (U.Locked), nor a tooltip line (Guard.lua).
+-- Not a menu row (U.Locked), nor a tooltip line (Guard.lua): those get only BoxChars.lua's look, read only.
 function U.BoxWatch(fs, english)
-    if type(fs) ~= "table" or U.Locked(fs) then return end
+    if type(fs) ~= "table" then return end
+    if U.Locked(fs) then return U.BoxCharsSoon and U.BoxCharsSoon(fs) end
     if watched[fs] ~= nil and not english then return end
     local ok, tip = pcall(function()
         local p = fs.GetParent and fs:GetParent()
         return type(p) == "table" and type(p.AddDoubleLine) == "function"
     end)
-    if not ok or tip then return end
+    if not ok or tip then return U.BoxCharsSoon and U.BoxCharsSoon(fs) end
     watched[fs] = english or true
     Hook(fs)
     Wake(fs)

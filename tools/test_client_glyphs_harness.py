@@ -1,19 +1,22 @@
 """The client's glyph table in the harness: the probe (UADD/Glyphs.lua) runs after login without errors, saves the
 right shape into a new record and swaps it in only when complete, waits out combat, runs once per version, build and
 character set, keeps its error and gives up after three tries; and with a table the harness measures text by it
-(tools/harness/wow_glyphs.lua). The importer and the font rule: tools/test_client_glyphs.py.
+(tools/harness/wow_glyphs.lua). UADD/GlyphHave.lua answers in Lua as glyph_table.has does, and the lists kept twice
+(Python and Lua) stay the same (Sync). The importer: tools/test_client_glyphs.py; the font rule: test_font_chars.py.
 
 python3 -m unittest tools.test_client_glyphs_harness
 """
 import os
+import re
 import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "harness"))
+import font_chars  # noqa: E402
 import glyph_table  # noqa: E402
-from test_client_glyphs import CYR, EnvTable, fake_table  # noqa: E402
+from test_client_glyphs import CYR, EnvTable, fake_table, files_table  # noqa: E402
 
 
 def client():
@@ -37,7 +40,9 @@ def relogin(c, wait):
 
 class Harness(unittest.TestCase):
     def test_probe_runs_once_saves_the_shape_and_waits_out_combat(self):
-        c = client()
+        with EnvTable(None):                                       # no table: the harness's 6 per byte
+            c = client()
+            c.lua.execute("HARNESS.GlyphTable()")                  # read now, inside (it is read once)
         # combat at the start: nothing measured until it ends
         c.lua.execute("HARNESS.combat = true; HARNESS.pump(400, function() return false end, 0.05)")
         self.assertIsNone(glyphs(c))
@@ -64,7 +69,8 @@ class Harness(unittest.TestCase):
         self.assertRegex(g["points"], r"^\d+:\d+$")
         self.assertEqual(int(g["points"].split(":")[0]), g["count"])
         fonts = {k: dict(g["fonts"][k].items()) for k in g["fonts"]}
-        self.assertEqual(sorted(fonts), ["Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF", "Fonts\\FRIZQT___CYR.TTF"])
+        self.assertEqual(sorted(fonts), sorted(glyph_table.FILE_FONTS))
+        self.assertIn("ok", fonts.pop(glyph_table.CLASSICUA))    # ClassicUA's file: the harness may lack it
         for name, f in fonts.items():
             self.assertTrue(f["ok"], name)
             self.assertEqual(f["box"], "18.00", name)            # the harness: 6 per byte, a private-use char is 3
@@ -160,6 +166,66 @@ class Harness(unittest.TestCase):
                            'fs:SetWidth(1) fs:SetWordWrap(false) return fs:GetStringWidth() .. " " .. '
                            'tostring(fs:IsTruncated()) end)()')
         self.assertEqual(str(w).split(), ["12", "false"])
+
+    def test_glyph_has_in_lua(self):
+        try:
+            from lupa import lua51
+        except ImportError:
+            self.skipTest("NOT CHECKED: lupa (Lua 5.1) is not installed")
+        t = files_table()
+        lua = lua51.LuaRuntime(unpack_returned_tuples=True)
+        lua.execute("UADD = {}")
+        lua.execute(font_chars.have_lua(t))
+        has = lua.eval("UADD.GlyphHas")
+        for font in glyph_table.FILE_FONTS:
+            for cp in (0x09, 0x1F, 0x20, 0x41, 0x7E, 0x7F, 0xB7, 0x400, 0x401, 0x40C, 0x40D, 0x416, 0x44F, 0x450,
+                       0x2013, 0x2014, 0x2022, 0x10000):
+                self.assertEqual(has(font.replace("\\", "/"), cp), glyph_table.has(font, cp, t), (font, hex(cp)))
+        self.assertIsNone(has(None, 0x41))
+        self.assertIsNone(has(CYR, "A"))
+        self.assertIsNone(has("Fonts\\MORPHEUS.TTF", 0x41))
+
+
+class Sync(unittest.TestCase):
+    """The lists kept twice, in Python and in Lua, stay the same."""
+    def read(self, rel):
+        with open(os.path.join(glyph_table.REPO, rel), encoding="utf-8") as f:
+            return f.read()
+
+    def lua_list(self, rel, name):
+        m = re.search(r"local %s = \{([^}]*)\}" % name, self.read(rel))
+        return tuple(s.replace("\\\\", "\\") for s in re.findall(r'"([^"]*)"', m.group(1)))
+
+    def test_candidates_match_font_lua(self):
+        self.assertEqual(self.lua_list("UADD/Font.lua", "CANDIDATES"), glyph_table.CANDIDATES)
+        friz = re.search(r'local FRIZ = "([^"]*)"', self.read("UADD/BoxGuard.lua")).group(1).replace("\\\\", "\\")
+        self.assertEqual((friz, glyph_table.FRIZ), (glyph_table.FRIZ, friz))
+        self.assertEqual(self.lua_list("UADD/Glyphs.lua", "FILES"), glyph_table.FILE_FONTS,
+                         "UADD/Glyphs.lua FILES: Font.lua CANDIDATES in order, BoxGuard.lua FRIZ, ClassicUA's file")
+        self.assertEqual([p.lower() for p in self.lua_list("tools/harness/wow_glyphs.lua", "CYR_FILES")],
+                         [p.lower() for p in glyph_table.CANDIDATES])
+        self.assertEqual(set(glyph_table.COPIES), {glyph_table.key(f) for f in glyph_table.FILE_FONTS})
+
+    def test_measured_matches_glyphs_lua(self):
+        src = self.read("UADD/Glyphs.lua")
+        pairs = {(int(a, 16), int(b or a, 16)) for a, b in re.findall(r"Add\((0x[0-9A-F]+)(?:, (0x[0-9A-F]+))?\)", src)}
+        marks = re.search(r"local MARKS = \{([^}]*)\}", src).group(1)
+        pairs |= {(int(x, 16), int(x, 16)) for x in re.findall(r"0x[0-9A-F]+", marks)}
+        self.assertEqual(pairs, {(a, b) for a, b in glyph_table.MEASURED}, "UADD/Glyphs.lua Points() and MARKS "
+                         "must measure what tools/glyph_table.py MEASURED says")
+        self.assertIn("RUN = ", src)
+        self.assertIn("RUN_EPS", self.read("tools/glyph_record.py"))
+
+    def test_glyph_chars_is_current(self):
+        self.assertEqual(self.read("UADD/GlyphChars.lua"), font_chars.chars_lua(),
+                         "run python3 tools/glyph_table.py --write-chars")
+
+    def test_both_files_load(self):
+        toc = self.read("UADD/UADD.toc").split()
+        self.assertLess(toc.index("GlyphChars.lua"), toc.index("Glyphs.lua"))
+        self.assertLess(toc.index("Font.lua"), toc.index("Glyphs.lua"))
+        if "GlyphHave.lua" in toc:
+            self.assertLess(toc.index("Font.lua"), toc.index("GlyphHave.lua"))
 
 
 if __name__ == "__main__":

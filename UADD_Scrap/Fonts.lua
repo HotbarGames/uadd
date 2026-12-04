@@ -77,6 +77,12 @@ local function HookButton(b)
     end
 end
 
+-- A button Screen.lua sizes to its text: hooked and its font decided now, before its window first shows, so the
+-- width is measured in the font it draws (lesson 5). A hooked one decided already in its SetText.
+function F.Fit(b)
+    if ns.On() and type(b) == "table" and not hooked[b] and b.GetFontString then HookButton(b) OnButton(b) end
+end
+
 local function Walk(f)
     if seen[f] or type(f) ~= "table" or not f.GetObjectType then return end
     seen[f] = true

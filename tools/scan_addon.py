@@ -15,21 +15,24 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scan_boxes  # noqa: E402
 import scan_more  # noqa: E402
+import scan_names  # noqa: E402
 import scan_text  # noqa: E402
 import scan_xml  # noqa: E402
 from scan_font import cyr_status, game_file  # noqa: E402
-from scan_lua import STR, LuaFile  # noqa: E402
+from scan_lua import LuaFile  # noqa: E402
 
 KINDS = ["toc", "locale", "global", "text", "font", "gamename", "namesite", "popup", "menu", "settings", "saved",
-         "copies"]
+         "copies", "boxes"]
 ABOUT = {"toc": "TOC files vs files present (lesson 29)", "locale": "locale tables and keys",
          "global": "game globals shown as text (<where>)", "text": "text setters and text fields, not from L",
          "font": "fonts: files, objects, Cyrillic", "gamename": "game names from game APIs",
          "namesite": "name sites: each name API call or link built from data, and where its result goes (lesson 9)",
          "popup": "popups and their fields", "menu": "menus, dropdowns, World Map hooks",
          "settings": "Settings / options registrations", "saved": "locale texts written into saved data (lesson 14)",
-         "copies": "locale words read at load, outside functions (lesson 15)"}
+         "copies": "locale words read at load, outside functions (lesson 15)",
+         "boxes": "box risks: menus, late SetFont, font copies, joiner marks, input boxes, long text, string cuts"}
 LANGS = re.compile(r"(deDE|esES|esMX|frFR|itIT|koKR|ptBR|ptPT|ruRU|zhCN|zhTW)")
 SHORT = {"de", "es", "fr", "it", "ko", "kr", "pt", "br", "ru", "zh", "cn", "tw", "mx"}
 LIBDIR = re.compile(r"(?i)^(libs?|externallibs|libraries|embeds)$")
@@ -74,65 +77,6 @@ class Ctx:
 
     def font_use(self, obj, rel, line, where):
         self.uses.setdefault((obj, where), [rel, line, 0])[2] += 1
-
-
-# ── Name sites: where a game name enters the addon's text ─────────────────────────────────────────
-
-# Name APIs beyond scan_more.GAME: (kind, namespaces), and whole namespaces by the function's name.
-NAME_MORE = {"GetItemSpell": ("spell", ("", "C_Item")), "GetItemNameByID": ("item", ("C_Item",)),
-             "GetQuestLink": ("quest", ("",)), "GetItemLink": ("item", ("C_Item",))}
-NAME_NS = {"C_Item": ("item", re.compile(r"Name|Info|Link")), "C_Spell": ("spell", re.compile(r"Name|Info|Link")),
-           "C_QuestLog": ("quest", re.compile(r"Title|Info")), "C_Map": ("zone", re.compile(r"MapInfo|AreaInfo|Name"))}
-SINK = re.compile(r"\b(SetText|SetFormattedText|AddLine|AddDoubleLine|SetTitle|SetHeaderText|format|print|tinsert|insert)\b")
-LINK_BUILT = re.compile(r"\|H(item|quest|spell|enchant|achievement):")
-SINK_LOOK = 40        # lines after an assignment to look for the variable in a sink
-
-
-def name_api(full):
-    """The kind of game name a call returns ("item", "zone", ...), or None."""
-    last = re.findall(r"\w+", full)[-1]
-    head = re.sub(r"[.:]?\w+$", "", full)
-    spec = scan_more.GAME.get(last) or NAME_MORE.get(last)
-    if spec and (head in spec[1] or (head == "" and "" in spec[1])):
-        return spec[0]
-    ns = NAME_NS.get(head)
-    return ns[0] if ns and ns[1].search(last) else None
-
-
-def sink_of(lines, line, api):
-    """Where the result goes: a sink on the same line, else the first sink that reads a variable assigned from
-    the call within SINK_LOOK lines ("name -> SetText @12"), else "kept" (returned or stored)."""
-    src = lines[line - 1] if 0 < line <= len(lines) else ""
-    after = src.split(api, 1)[0]
-    m = SINK.search(src)
-    if m and (m.start() < len(after) or not re.search(r"=\s*[^=]*$", after)):
-        return "-> %s (same line)" % m.group(1)
-    a = re.match(r"\s*(?:local\s+)?([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)*)\s*=[^=]", after)
-    names = [n.strip() for n in a.group(1).split(",") if n.strip() != "_"] if a else []
-    for i in range(line, min(len(lines), line + SINK_LOOK)):
-        s = lines[i]
-        m = SINK.search(s)
-        hit = m and next((n for n in names if re.search(r"(?<![\w.])%s(?!\w)" % re.escape(n), s[m.start():])), None)
-        if hit:
-            return "%s -> %s @%d" % (hit, m.group(1), i + 1)
-    return "-> %s" % ("kept in " + ", ".join(names) if names else "kept")
-
-
-def find_name_sites(lf, rel, ctx):
-    alias = ctx.aliases.get(rel, {})
-    lines = lf.text.split("\n")
-    for o, callee, _last in lf.calls():
-        full = alias.get(callee, callee)
-        kind = name_api(full)
-        if kind:
-            line = lf.line(o)
-            ctx.add("namesite", rel, line, "%s <%s> %s" % (full, kind, sink_of(lines, line, callee.split(".")[-1].split(":")[-1])))
-    for i, t in enumerate(lf.toks):
-        if t.kind == STR:
-            m = LINK_BUILT.search(t.val)
-            if m:
-                line = lf.line(i)
-                ctx.add("namesite", rel, line, "link built |H%s: <%s> %s" % (m.group(1), m.group(1), sink_of(lines, line, "|H")))
 
 
 def resolve(arg):
@@ -254,9 +198,9 @@ def scan(root):
     for rel in todo:
         if rel.lower().endswith(".xml"):
             scan_xml.scan(read(root, rel, ctx), rel, ctx)
-    finders = (scan_text.find_text, scan_text.find_fonts, scan_more.find_gamenames, find_name_sites,
+    finders = (scan_text.find_text, scan_text.find_fonts, scan_more.find_gamenames, scan_names.find_name_sites,
                scan_more.find_popups, scan_more.find_menus, scan_more.find_settings, scan_more.find_saved,
-               scan_more.find_copies)
+               scan_more.find_copies, scan_boxes.find_box_risks)
     for rel, lf, lang in luas:
         if not lang and not ctx.ldefs.get(rel):
             for f in finders:
@@ -264,6 +208,7 @@ def scan(root):
         elif not lang:
             scan_text.find_text(lf, rel, ctx)
             scan_text.find_fonts(lf, rel, ctx)
+    scan_boxes.find_xml(ctx, todo, lambda r: read(root, r, ctx))
     for low, p in sorted(ctx.shipped.items()):
         ctx.add("font", p.relative_to(root).as_posix(), 1, "ships %s cyrillic=%s" % (p.name, cyr_status(p.read_bytes())))
     for (obj, where), (rel, line, n) in sorted(ctx.uses.items(), key=lambda x: (x[1][0], x[1][1])):
@@ -291,6 +236,8 @@ def main(argv=None):
     for kind in a.kind or KINDS:
         rows = sorted((r for r in ctx.found if r[0] == kind), key=lambda r: (r[1], r[2]))
         print("== %s: %d  (%s)" % (kind, len(rows), ABOUT[kind]))
+        if kind == "boxes" and rows:
+            print("   per risk: " + ", ".join("%s %d" % x for x in sorted(scan_boxes.counts(rows).items())))
         for _, rel, line, tag in rows:
             print("%s:%d %s" % (rel, line, tag))
     print(FOOTER)

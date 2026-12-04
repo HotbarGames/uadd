@@ -95,7 +95,9 @@ function M.snap()
     if V then
         out["V:tab1"], out["V:tab2"] = V.Tab1:GetText(), V.Tab2:GetText()
         out["V:forget"], out["V:toggle"] = V.ForgetButton:GetText(), V.ToggleButton:GetText()
-        out["V:forget.w"], out["V:toggle.w"] = V.ForgetButton:GetWidth(), V.ToggleButton:GetWidth()
+        -- the leftover past the text as drawn now (Scrap's own fit is text + 20): 0 in every state that fits it
+        local function Left(b) return math.floor((b:GetWidth() - b:GetTextWidth() - 20) * 1000 + 0.5) / 1000 end
+        out["V:forget.w"], out["V:toggle.w"] = Left(V.ForgetButton), Left(V.ToggleButton)
         for i, b in ipairs(V.items) do out["N:item." .. i] = b.Text:GetText() end
     end
     out["M:sell"], out["M:destroy"] = MerchantTip(false, false, true), MerchantTip(false, false, false)

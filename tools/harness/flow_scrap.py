@@ -139,6 +139,9 @@ def game_a(check, facts, code, en, E):
     bad = [txt(x) for x in bad.values()]
     check(f"4 our font read back: on every Cyrillic text, on no other ({int(n)} texts; pages and list loaded "
           f"later: {int(pages)}, {int(lst)})", not bad and int(pages) > 10 and int(lst) >= 4, bad[:4])
+    left = {k: v for k, v in snap(M).items() if k.endswith(".w")}         # sized before its window first showed
+    check("4 the junk list's buttons sized to our word in the font it draws (lesson 5)",
+          len(left) == 2 and all(v == 0 for v in left.values()), left)
 
     names = [k for k in E if k[0] == "N"]
     join = [k for k in A if k.startswith("R:Credits.") and E.get(k) == code[3]]

@@ -72,13 +72,23 @@ end
 
 function U.IsTurnedOff(key) return off[key] == true end
 
--- One error of module `key` (nil: not a module's). Never throws.
-function U.Fault(key, err)
-    if not key or off[key] then return end
-    count[key] = (count[key] or 0) + 1
+-- health.errors counts over all sessions; errorsLast keeps when a key last failed, in which UADD version, and the
+-- error's start, so tools/health_report.py tells a count of an older UADD from a new one (as guardLast).
+local function Count(key, err)
     local h = Health()
     h.errors = type(h.errors) == "table" and h.errors or {}
     h.errors[key] = (tonumber(h.errors[key]) or 0) + 1
+    h.errorsLast = type(h.errorsLast) == "table" and h.errorsLast or {}
+    h.errorsLast[key] = { at = type(time) == "function" and time() or nil, version = U.version,
+        sample = tostring(err or ""):sub(1, 200) }
+end
+
+-- One error of module `key` (nil: not a module's: counted under "core", nothing turned off). Never throws.
+function U.Fault(key, err)
+    if not key then pcall(Count, "core", err) return end
+    if off[key] then return end
+    count[key] = (count[key] or 0) + 1
+    pcall(Count, key, err)
     if not settled or U.installing == key then
         U.TurnOff(key, "помилка під час запуску")
     elseif count[key] >= LIMIT then

@@ -40,8 +40,10 @@ def measured(check, c, M):
             ("skip", "AttuneSkipCheck.text:GetText()", None),
             ("icon", "AttuneStandIn.iconHeader.text:GetText()", None)):
         seen, width = txt(M.si(key + "Seen")), M.si(key + "W")
+        live = c.lua.eval(now.replace(":GetText()", ":GetStringWidth()"))   # the harness's own measure of it now
         ok = (isinstance(seen, str) and bool(CYR.search(seen)) and seen == _text(c, now)
-              and (want is None or seen == want) and width == len(seen.encode("utf-8")) * 6)
+              and (want is None or seen == want) and isinstance(width, (int, float))
+              and isinstance(live, (int, float)) and abs(width - live) < 0.01)
         check(f"measured in Ukrainian: {key} ({seen!r}, {width} px)", ok, (seen, width, _text(c, now)))
 
 

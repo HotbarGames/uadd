@@ -47,9 +47,8 @@ function U.TipLines(o)
             if not changed[tip][fs] then pcall(U.FontBack, fs, was) end
             return
         end
-        changed[tip][fs] = was
-        fs:SetText(uk)
-        said[fs] = uk
+        changed[tip][fs], uk = was, U.TipFix and U.TipFix(fs, uk, o.missed) or uk   -- (a)+(c), no switch (Hooks.lua)
+        fs:SetText(uk) said[fs] = uk
         count = count + 1
     end
 

@@ -132,6 +132,29 @@ class Skeleton(unittest.TestCase):
             listed = re.findall(r"^(\S+\.lua)$", toc, re.M)
             self.assertEqual(sorted(listed), sorted(f[16:] for f in files if f.startswith("UADD_") and f.endswith(".lua")))
 
+    def test_box_cases_seeded(self):
+        risks = [("menu", "Main.lua:2"), ("mark", "Main.lua:9"), ("mark", "Main.lua:10")]
+        lua = N.scaffold(ROOT, self.words(risks=risks))["tools/harness/flow_gz.lua"]
+        self.assertEqual(lua.count(L.MARK), 3)
+        self.assertIn('risk = "menu", at = "Main.lua:2"', lua)
+        for m in N.MARKS:
+            self.assertIn(m, lua)
+        self.assertEqual(len(N.UK250), 250)
+        self.assertIn(N.UK250, lua)
+        self.assertEqual(N.scaffold(ROOT, self.words())["tools/harness/flow_gz.lua"].count(L.MARK), 0)
+        # mutant: a seeded risk list cut out of box_lua leaves no mark, so land.py would let the module through
+        with mock.patch.object(N, "box_lua", lambda r: ""):
+            cut = N.scaffold(ROOT, self.words(risks=risks))["tools/harness/flow_gz.lua"]
+        self.assertEqual(cut.count(L.MARK), 0)
+        self.assertNotIn("M.BOX_CASES", cut)
+
+    def test_box_risks_from_a_fake_addon(self):
+        addon = Path(self.dir.name) / "AddOns" / "GizmoBoard"
+        (addon / "Main.lua").write_text("UIDropDownMenu_AddButton(info)\n", encoding="utf-8")
+        (addon / "GizmoBoard.toc").write_text("## Title: Gizmo\nMain.lua\n", encoding="utf-8")
+        self.assertEqual(N.box_risks("GizmoBoard"), [("menu", "Main.lua:1")])
+        self.assertEqual(N.box_risks("NoSuchAddon"), [])
+
     def test_refusals(self):
         for kw in ({"target": "Gizmo-Board"}, {"short": "Gz"}, {"short": "x"}, {"title": 'a "b"'},
                     {"name": "a b"}, {"name": "x/y"}, {"key": "Gz"}, {"key": "g-z"}):

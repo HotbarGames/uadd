@@ -55,7 +55,48 @@ def addon_title(target, addon=None):
     return plain(m.group(1)) if m else None
 
 
-def words(root, target, short, licence, name=None, key=None, title=None):
+MARKS = ["«", "»", "’", "№", "…", "ʼ", "·", "−"]     # « » ’ № … ʼ · −: what our fonts may lack
+PER_RISK = 5                                           # TODO lines per risk kind; the rest is counted
+UK250 = (("Хитка дошка гаджетів плонкає «тихо» — №5… " * 8)[:250])   # 250 characters of our made-up Ukrainian
+
+
+def box_risks(target, addon=None):
+    """[(risk, "file:line")] the box scan finds in the installed addon; [] when it is not installed."""
+    d = Path(addon or LL.addon_dir(None, target))
+    if not d.is_dir():
+        return []
+    import scan_addon
+    return [(tag.split(":", 1)[0], f"{rel}:{line}") for kind, rel, line, tag in
+            sorted(scan_addon.scan(d).found, key=lambda r: (r[3].split(":")[0], r[1], r[2])) if kind == "boxes"]
+
+
+def box_lua(risks):
+    """Lua for the flow file: seeded texts with marks, one 250-character text, and one TODO case per risk found."""
+    q = lambda s: s.replace("\\", "\\\\").replace('"', '\\"')   # noqa: E731
+    out = ["-- Box cases (seeded by tools/new_module.py): texts with marks our fonts may lack, and one 250-character text.",
+           "-- Put each through the module's main text path (M.boxcase) and check it is whole and in a Cyrillic font.",
+           "M.BOX_MARKS = { " + ", ".join('"Гаджет %s 5"' % m for m in MARKS) + " }",
+           'M.BOX_LONG = "%s"' % UK250,
+           "M.BOX_CASES = {}",
+           "function M.boxcase(text)",
+           "    if not S then M.inject() end",
+           "    S.title:SetText(text)",
+           "    return S.title:GetText(), CyrFont(S.title)",
+           "end"]
+    by = {}
+    for risk, at in risks:
+        by.setdefault(risk, []).append(at)
+    for risk, ats in sorted(by.items()):
+        for at in ats[:PER_RISK]:
+            out.append('M.BOX_CASES[#M.BOX_CASES + 1] = { risk = "%s", at = "%s", text = M.BOX_LONG } -- %s %s %s: '
+                       'cover it with a step: this kind of text through the real path' % (q(risk), q(at), MARK, risk, at))
+        if len(ats) > PER_RISK:
+            out.append("-- %s: %d more places of the %s risk (see tools/scan_addon.py --kind boxes)" % (
+                MARK, len(ats) - PER_RISK, risk))
+    return "\n".join(out)
+
+
+def words(root, target, short, licence, name=None, key=None, title=None, risks=None):
     """{placeholder: text} for the templates."""
     if not re.fullmatch(r"\w+", target, re.A):
         raise SystemExit(f"{target}: a folder name with other letters than A-Z 0-9 _ is not made here")
@@ -74,7 +115,7 @@ def words(root, target, short, licence, name=None, key=None, title=None):
     ver = re.search(r"^## Version:\s*(.+?)\s*$", core, re.M).group(1)
     return {"F": "UADD_" + name, "T": target, "TITLE": title, "x": short, "X": short.upper(), "key": key or short,
             "VER": ver, "IFACE": iface, "TODO": MARK, "L": licence, "LIC": LIC[licence].format(t=title),
-            "PREFIX": f"|cff33ff99{title}|r: "}
+            "PREFIX": f"|cff33ff99{title}|r: ", "BOXES": box_lua(risks or [])}
 
 
 def fill(template, w, chat=True):
@@ -181,7 +222,7 @@ def main(argv):
         return 1 if left or gap else 0
     if not a.addon or not a.short:
         ap.error("give the addon's folder and --short, or --register, or --check")
-    w = words(root, a.addon, a.short, a.licence or "arr", a.name, a.key, a.title)
+    w = words(root, a.addon, a.short, a.licence or "arr", a.name, a.key, a.title, box_risks(a.addon))
     files = scaffold(root, w, a.like)
     why = taken(root, w, files)
     if why:

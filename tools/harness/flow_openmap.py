@@ -87,10 +87,10 @@ def in_game(s, check, facts):
     M.open(lua_str(q_uk), lua_str("Second Quest"))      # OpenMap draws the view again
     s.pump(5)
     _view_checks(M, t, check, "redraw", rfk_uk, boss_uk, q_uk)
-    # OpenMap sizes Back from its text (GetStringWidth: 6 per byte here) right after SetText; our
-    # hook swaps the text first, so from the first redraw on it fits the Ukrainian words.
-    check("redraw: the Back button is sized from the Ukrainian text",
-          M.backWidth() == len(M.text("back")) * 6 + 24, [M.backWidth(), len(M.text("back"))])
+    # OpenMap sizes Back from its text's width (client glyph widths, else 6 per byte) right after SetText;
+    # our hook swaps the text first, so from the first redraw on it fits the Ukrainian words.
+    check("redraw: the Back button is sized from the Ukrainian text", "Назад" in t("back")
+          and abs(M.backWidth() - (M.backTextWidth() + 24)) < 0.01, [M.backWidth(), M.backTextWidth(), t("back")])
     M.refont()                                           # and sets its fonts again
     s.pump(5)
     n, total = M.cyrCount()

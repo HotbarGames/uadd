@@ -145,7 +145,8 @@ into rows and tooltips. Rule: a title through UADD.UALL.Quest by the row's quest
 one unknown name, a mixed Cyrillic and Latin answer, or a "wait": the whole line English; a wait is asked again
 (every 3 s, at most 10), never kept. Words the addon compares ("In log") stay out of L (lesson 14): `Finder.lua`
 draws them itself. Check: `python3 tools/harness/flow_fqp.py`, steps 8-10 (`flow_fqp_finder.py`); mutants fwait
-("finder wait"), funknown, fcyrfix, fglue, fcount, frestore.
+("finder wait"), funknown, fcyrfix, fglue, fcount, frestore (fglue dropped 2026-12-04: the core watch, lesson 77,
+covers it).
 
 **Lesson 49 again, LayerSwap's minimap tooltip (2026-12-01).** LibDBIcon fills its own tooltip (not GameTooltip)
 through the data object's OnTooltipShow. Rule: wrap that function on the object (made late, as LayerSwap does), never

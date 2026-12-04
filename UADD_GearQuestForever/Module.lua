@@ -67,6 +67,7 @@ local function Steps(on)
     -- ours gets its face, its states and its fit check (Window.lua; lessons 5, 46).
     if not on then U.SafeCall(ns.Window.Sync, on) end
     U.SafeCall(ns.Screen.Sync, on)
+    if not on then U.SafeCall(ns.Window.Refit) end    -- its rows fitted again in the font each got back (lesson 5)
     if on then U.SafeCall(ns.Window.Sync, on) end
     U.SafeCall(ns.Glued.Sync, on)
     U.SafeCall(ns.Menu.Sync, on)

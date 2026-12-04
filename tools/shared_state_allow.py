@@ -13,6 +13,11 @@ GLYPHS = "the glyph probe (UADD/Glyphs.lua): only the one FontString of its own 
 ALLOW = {
     ("UADD/Probe.lua", "set font"): (2, PROBE), ("UADD/Probe.lua", "new font"): (1, PROBE),
     ("UADD/Glyphs.lua", "set font"): (1, GLYPHS),
+    ("UADD/BoxChars.lua", "set font"): (1, "the box probe (U.BoxChars): only the FontString of its own hidden frame, "
+                                           "read back"),
+    ("UADD/CharFix.lua", "new font"): (1, OWN_FONT + ": UADD_AltFont<n>, 64 at most"),
+    ("UADD/CharFix.lua", "set font"): (1, "our own object UADD_AltFont<n>: a copy of the line's object with another "
+                                          "of our files (U.CharFix (b)); back by CF.Unalt"),
     ("UADD/Core.lua", "global write"): (1, "SLASH_UADD1: the /uadd command"),
     ("UADD/Core.lua", "game field"): (1, "SlashCmdList.UADD: the /uadd command"),
     ("UADD_Auctionator/Fonts.lua", "set font"): (3, FONT_FIX),

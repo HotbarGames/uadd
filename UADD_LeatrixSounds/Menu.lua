@@ -43,15 +43,10 @@ end
 
 local function Cyr(t) return type(t) == "string" and t:find("[\208\209][\128-\191]") ~= nil end
 
--- One drawn row: our font first, read back, then our word, read back (lesson 26).
+-- One drawn row: the core's menu handler (UADD/Hooks.lua U.MenuRow): our font first, read back, then our word
+-- through CharFix, read back (lesson 26).
 local function Draw(button, en, uk)
-    local fs = type(button) == "table" and button.fontString or nil
-    if type(fs) ~= "table" then return end
-    local ok, took = pcall(U.CyrOnLocked, fs)
-    if not (ok and took and U.IsCyrFont((fs:GetFont()))) then return end   -- no Cyrillic font: English
-    Put(fs, uk)
-    if U.Plain(fs:GetText()) ~= uk then Put(fs, en) return end
-    count = count + 1
+    if U.MenuRow(button, en, uk) then count = count + 1 end
 end
 
 -- Our initializer: after the button's own, before the menu measures its width. An error counts and the row shows its

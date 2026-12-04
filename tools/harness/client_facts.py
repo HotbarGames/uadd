@@ -29,10 +29,55 @@ FACTS = {
     "setFontReturnsFS": ("true", "Widget:SetFont returns true when the file exists"),
     "setFontReturnsMissing": ("false", "Widget:SetFont returns false for a file the client lacks"),
     "setFontReturnsObject": ("none", "a font object's SetFont returns nothing (lesson 2)"),
-    "hasFontFamily": (True, "boxes.lua: CreateFontFamily makes a family; one with a Cyrillic member draws "
+    "hasFontFamily": (True, "boxes_by.lua: CreateFontFamily makes a family; one with a Cyrillic member draws "
                             "Cyrillic (ForeverDungeonJournal's ForeverDJ_* fonts)"),
 }
 INFO_ONLY = {"widthObject", "widthFriz", "widthCyr", "widthNormal", "build", "at"}   # harness: #text * 6 for all three
+
+# ── The render oracle's model of the client's font objects (render_oracle.lua) ─────────────────────────────────
+# Assumed from the client's FontStyles.xml / Fonts.xml (not read: they ship inside the game's archive), not yet
+# probed: each game object (key) inherits live from the shared object (value) that ClassicUA's
+# override_system_fonts re-fonts; every name on either side is a FontFamily (one file per alphabet). A line with
+# Cyrillic letters on a family is drawn whole in its Cyrillic member (docs/LESSONS6.md lesson 54, LESSONS9.md 70).
+GAME_FONT_BASE = {
+    "GameFontNormal": "SystemFont_Shadow_Med1", "GameFontHighlight": "SystemFont_Shadow_Med1",
+    "GameFontDisable": "SystemFont_Shadow_Med1", "GameFontGreen": "SystemFont_Shadow_Med1",
+    "GameFontRed": "SystemFont_Shadow_Med1", "GameFontWhite": "SystemFont_Shadow_Med1",
+    "GameFontNormalLeft": "SystemFont_Shadow_Med1", "GameFontHighlightLeft": "SystemFont_Shadow_Med1",
+    "GameFontNormalMed1": "SystemFont_Shadow_Med1",
+    "GameFontNormalSmall": "SystemFont_Shadow_Small", "GameFontHighlightSmall": "SystemFont_Shadow_Small",
+    "GameFontDisableSmall": "SystemFont_Shadow_Small", "GameFontRedSmall": "SystemFont_Shadow_Small",
+    "GameFontGreenSmall": "SystemFont_Shadow_Small", "GameFontHighlightSmallLeft": "SystemFont_Shadow_Small",
+    "GameFontNormalSmallLeft": "SystemFont_Shadow_Small", "GameFontDisableSmallLeft": "SystemFont_Shadow_Small",
+    "GameFontNormalSmall2": "SystemFont_Shadow_Small2", "GameFontHighlightSmall2": "SystemFont_Shadow_Small2",
+    "GameFontNormalLarge": "SystemFont_Shadow_Large", "GameFontHighlightLarge": "SystemFont_Shadow_Large",
+    "GameFontDisableLarge": "SystemFont_Shadow_Large", "GameFontGreenLarge": "SystemFont_Shadow_Large",
+    "GameFontRedLarge": "SystemFont_Shadow_Large",
+    "GameFontNormalHuge": "SystemFont_Shadow_Huge1", "GameFontDisableTiny": "SystemFont_Tiny",
+    "GameTooltipText": "Tooltip_Med", "GameTooltipTextSmall": "Tooltip_Small",
+    "GameTooltipHeaderText": "GameTooltipHeader",
+    "QuestTitleFont": "QuestFont_Large", "QuestFontNormalSmall": "QuestFontNormalSmall",
+    "ChatFontNormal": "ChatFontNormal", "ChatFontSmall": "ChatFontSmall",
+    "NumberFontNormal": "NumberFont_Outline_Med", "NumberFontNormalSmall": "NumberFont_Outline_Med",
+}
+# A family's members by its Latin file: the file the client draws a line of that alphabet in.
+FAMILY_MEMBERS = {
+    "fonts\\frizqt__.ttf": {"russian": "fonts\\frizqt___cyr.ttf", "korean": "fonts\\2002.ttf",
+                            "chinese": "fonts\\arkai_t.ttf"},
+    "fonts\\arialn.ttf": {"russian": "fonts\\arialn.ttf", "korean": "fonts\\2002.ttf",
+                          "chinese": "fonts\\arkai_t.ttf"},
+    "fonts\\morpheus.ttf": {"russian": "fonts\\morpheus_cyr.ttf", "korean": "fonts\\2002.ttf",
+                            "chinese": "fonts\\arkai_t.ttf"},
+    "fonts\\skurri.ttf": {"russian": "fonts\\skurri_cyr.ttf", "korean": "fonts\\2002.ttf",
+                          "chinese": "fonts\\arkai_t.ttf"},
+}
+# The object a text with no font of its own is drawn in: chat frames (ChatFontNormal: ARIALN, a family).
+DEFAULT_OBJECT = {"chat": "ChatFontNormal", "tooltip": "GameTooltipText", "tooltipHeader": "GameTooltipHeaderText"}
+
+
+def game_families():
+    """Every game font object the oracle treats as a family (both sides of GAME_FONT_BASE)."""
+    return set(GAME_FONT_BASE) | set(GAME_FONT_BASE.values()) | {"GameTooltipHeader", "Tooltip_Med", "Tooltip_Small"}
 
 
 def mismatches(probe):

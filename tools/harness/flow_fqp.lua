@@ -41,7 +41,7 @@ local CUTS = {
     labels = { "Locale.lua", "                    t[k] = uk\n", "" },
     -- Its Quest Finder (Finder.lua, flow_fqp_finder.py)
     fcyrfix = { "Finder.lua", "        if U.CyrFix(fs, kept) then\n", "        if true then\n" },
-    fglue = { "Finder.lua", "            U.Glue.Watch(fs, KEY)\n", "" },
+    -- no fglue: the core watch (UADD/Hooks.lua, lesson 77; test_hooks mutant `wrap`) covers Finder's Glue.Watch
     funknown = { "FinderWords.lua", "    return ok and Fine(uk, z) and uk or nil\n", "    return ok and Fine(uk, z) and uk or z\n" },
     fcount = { "Finder.lua", '        hooksecurefunc(p.count, "SetText", Guard(OnCount))', "        do end" },
     frestore = { "Finder.lua", "                Put(fs, l[1])\n", "" },

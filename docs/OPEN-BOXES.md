@@ -14,12 +14,12 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-04 (found by the offline render oracle, not seen in the game yet): OpenMap, World Map zone label.
-  After `/uadd openmap off`, a zone name that UALL Forever or ClassicUA put in Ukrainian (e.g. «Терниста долина»)
-  is drawn in the Latin file FRIZQT__, so its letters would be boxes. The oracle says UADD_OpenMap's font-back
-  sets the Latin file by path while the other addon's Cyrillic text stays (lesson 18). To see it: open the World
-  Map over a zone with a Ukrainian name, then type `/uadd openmap off`. Harness: flow_openmap_label with
-  UADD_ORACLE=list, then `python3 tools/harness/render_oracle.py`.
+- CLOSED 2026-12-04 (found by the offline render oracle; no in-game look needed, rule of 2026-12-02): OpenMap,
+  World Map zone label after `/uadd openmap off`. Not a UADD bug: the harness stand-in gave the label a hand-set
+  Latin file, which the real label never has (its texts are on WorldMapTextFont and SubZoneTextFont, game
+  families with a Cyrillic member; OpenMap, UALL Forever and ClassicUA only set its text), so U.FontBack rightly
+  gave that file back by path. The stand-in now uses the families (tools/harness/openmap/Label.lua). Check:
+  `flow_openmap_hold.py --prove` step "map label after /uadd openmap off" (mutant `pathback`: font back by path).
 - CLOSED 2026-12-04 by the owner's in-game check (no error in chat, BugGrabber or UADD's saved data). Was:
   2026-12-03 (owner's shot, ~19:3x local): stack overflow in core UADD/NameNet.lua (f44e475, not in 1.4.1).
   Dungeon Journal, a quest's «Показати на карті» button, then a click on the pin it puts on the World Map: chat
