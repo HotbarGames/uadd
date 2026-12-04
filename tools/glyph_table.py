@@ -32,8 +32,9 @@ GLYPH_LUA = os.path.join(REPO, "UADD", "GlyphHave.lua")
 MEASURED = ((0x20, 0x7E), (0xA0, 0xFF), (0x400, 0x45F), (0x490, 0x491), (0x2010, 0x205E), (0x2190, 0x2193),
             (0xD7, 0xD7), (0xF7, 0xF7), (0x2116, 0x2116), (0x2039, 0x2039), (0x203A, 0x203A), (0x2022, 0x2022), (0xB7, 0xB7))
 # The record, the files and their checks: tools/glyph_record.py (PROTECTED: letters a "box" verdict never takes out).
-from glyph_record import (CANDIDATES, CLASSICUA, COPIES, FILE_FONTS, FRIZ, PROTECTED, failures,  # noqa: E402,F401
-                          file_facts, key, latest, normalize, protected, ranges, records, with_files)
+from glyph_record import (CANDIDATES, CLASSICUA, COPIES, FILE_FONTS, FRIZ, OURS, PROTECTED, SHIPPED,  # noqa: E402,F401
+                          failures, file_facts, key, latest, normalize, protected, ranges, records, shipped_widths,
+                          with_files, with_shipped)
 
 
 def path():
@@ -53,7 +54,7 @@ def load():
     if _CACHE.get(p, (None,))[0] != stamp:
         try:
             with open(p, encoding="utf-8") as f:
-                _CACHE[p] = (stamp, json.load(f))
+                _CACHE[p] = (stamp, with_shipped(json.load(f)))
         except (OSError, ValueError):
             _CACHE[p] = (stamp, None)
     return _CACHE[p][1]
@@ -111,6 +112,12 @@ def harness_widths(table):
         return ""
     lines = []
     for name, f in sorted(table.get("fonts", {}).items()):
+        if not f.get("ok") and name in SHIPPED:      # not measured yet: its own hmtx at the table's size
+            got = shipped_widths(name, table.get("size") or 20)
+            if got:
+                lines.append("%s|%g|%g|%s|" % (name, table.get("size") or 20, got[1],
+                                               " ".join("%d:%g" % kv for kv in got[0].items())))
+            continue
         if not f.get("ok"):
             continue
         w = " ".join("%s:%g" % (cp, v) for cp, v in f.get("widths", {}).items())

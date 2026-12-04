@@ -176,8 +176,7 @@ local function AddonFile(path)
     if addonFile[p] == nil then
         local py = rawget(_G, "python")
         local rel = path:gsub("\\", "/"):gsub("^[^/]*/[^/]*/", "")
-        local ok, v = pcall(function() return py.eval("lambda r: __import__('os').path.isfile("
-            .. "__import__('os').path.join(__import__('session').addons_dir(), r))")(rel) end)
+        local ok, v = pcall(function() return py.eval("__import__('session').addon_file")(rel) end)
         addonFile[p] = ok and v == true
     end
     return addonFile[p]

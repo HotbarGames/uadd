@@ -3,6 +3,17 @@
 UADD translates other addons. Most of them do not allow copying (see "Rules for contributors" in `README.md`).
 Seven do, under these licences. Where this repo copies from them, these notices go with the copies.
 
+UADD also ships one font, which is not an addon's: see "Fonts" right below. The addons' notices follow it.
+
+## Fonts: UADD Sans (SIL Open Font License 1.1)
+
+`UADD/fonts/UADDSans.ttf` is UADD Sans, a Modified Version of Noto Sans, with symbols from Noto Sans Symbols 2 and
+Noto Sans Math (https://notofonts.github.io). Copyright 2022 The Noto Project Authors
+(https://github.com/notofonts/latin-greek-cyrillic, https://github.com/notofonts/symbols,
+https://github.com/notofonts/math). It is shared under the SIL Open Font License, Version 1.1, not under UADD's
+GPL-3.0; the licence text is next to the font, in `UADD/fonts/OFL.txt`. `tools/build_font.py` makes it from the
+pinned sources. Noto is a trademark of Google LLC; the font carries its own name, UADD Sans.
+
 ## OpenMap (MIT)
 
 https://github.com/openmap-world/openmap

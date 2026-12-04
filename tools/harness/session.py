@@ -18,6 +18,14 @@ def addons_dir():
     return addons_path.addons_dir()
 
 
+def addon_file(rel):
+    """Is "<addon>/<path>" a file an installed addon ships? UADD's own folders are this repo's (as load_addons
+    loads them: UADD Sans, UADD/fonts/UADDSans.ttf), the others the addons folder's."""
+    top = rel.replace("\\", "/").split("/", 1)[0]
+    base = REPO if top.upper().startswith("UADD") else addons_dir()
+    return bool(base) and os.path.isfile(os.path.join(base, rel))
+
+
 def missing_addons():
     d = addons_dir()
     return [n for n in THIRD_PARTY if not os.path.isdir(os.path.join(d, n))]

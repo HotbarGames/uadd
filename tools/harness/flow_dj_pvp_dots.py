@@ -170,7 +170,7 @@ def steps(s):
 def journal(s):
     """Steps 9 and 10: what our file cannot draw stays out of it (Glue.Drawable, Language.lua)."""
     inside = [c for a, b in font_chars.RANGES if b >= 0x80 for c in {a, (a + b) // 2, b}]
-    outside = [0x0460, 0x048F, 0x0492, 0x0531, 0x4E2D, 0xD55C]   # letters no file of ours draws (CharFix.lua)
+    outside = [0x0531, 0x0561, 0x05D0, 0x10D0, 0x0E01, 0x4E2D, 0xD55C]   # no file of ours (UADD Sans has Ѡ Ғ now)
     chars = [chr(c) for c in inside + outside] + ["·", "×", "•"]     # glue: swapped, so drawn
     want = "1" * len(inside) + "0" * len(outside) + "111"
     got = txt(s.H.djdots.drawable(lua_str("\n".join(chars))))

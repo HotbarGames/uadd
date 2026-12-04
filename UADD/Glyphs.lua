@@ -33,7 +33,8 @@ local PUA = { 0xE000, 0xF8FF }
 -- UADD/Font.lua CANDIDATES in order, then the box guard's file without Cyrillic (BoxGuard.lua FRIZ), then
 -- ClassicUA's own file (its font override draws the game's texts in it; not opened when ClassicUA is not there).
 -- tools/test_client_glyphs.py keeps this list the same as glyph_table.py CANDIDATES, FRIZ and CLASSICUA.
-local FILES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF",
+local FILES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf",
+    "Fonts\\FRIZQT__.TTF",
     "Interface\\AddOns\\ClassicUA\\assets\\FRIZQT_UA.ttf" }
 local MARKS = { 0xD7, 0xF7, 0x2116, 0x2039, 0x203A, 0x2022, 0xB7 }   -- × ÷ № ‹ › • ·
 local holder, fs, set, run, busy = nil, nil, nil, nil, false

@@ -128,16 +128,21 @@ def normalize(rec):
 # measured verdict ("agrees") decides each character, also the ones the measure cannot tell apart from the box (a
 # letter as wide as the box: # Ç Ч ы in FRIZQT___CYR). ClassicUA's file is the very file the client loads.
 # UADD/Font.lua CANDIDATES, in order (tools/test_client_glyphs.py keeps them the same); FRIZ: BoxGuard.lua's.
-CANDIDATES = ("Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF")
+# OURS: UADD Sans, the file UADD ships (tools/build_font.py): Cyrillic and symbols in one file, last, so the client's
+# own files stay first. Its copy is the repo's own file (SHIPPED): its cmap is the truth until the game's record has it.
+OURS = "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf"
+CANDIDATES = ("Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", OURS)
 FRIZ = "Fonts\\FRIZQT__.TTF"
 CLASSICUA = "Interface\\AddOns\\ClassicUA\\assets\\FRIZQT_UA.ttf"
 FILE_FONTS = CANDIDATES + (FRIZ, CLASSICUA)          # UADD/Glyphs.lua FILES, in order
 COPIES = {
     key(CANDIDATES[0]): "DialogueUI/Fonts/frizqt___cyr.ttf",
     key(CANDIDATES[1]): "DialogueUI/Fonts/ARIALN.ttf",
+    key(OURS): "UADD/fonts/UADDSans.ttf",
     key(FRIZ): "DialogueUI/Fonts/frizqt__.ttf",
     key(CLASSICUA): "ClassicUA/assets/FRIZQT_UA.ttf",
 }
+SHIPPED = {key(OURS)}      # read from this repo, not from the addons folder
 MIN_AGREE = 50     # measured verdicts a copy must match before it decides anything
 TIE_PX = 1.0       # a measured box the copy draws is a tie only when the copy's own width is this close to the box
 
@@ -167,6 +172,25 @@ def _copy_path(rel):
     return d if os.path.isfile(d) else None
 
 
+def _repo_path(rel):
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), *rel.split("/"))
+    return p if os.path.isfile(p) else None
+
+
+def shipped_widths(font, size=20):
+    """({cp: width at size}, box width) of a SHIPPED file from its own hmtx (the box: .notdef), or None."""
+    import scan_font   # noqa: E402
+    p = _repo_path(COPIES[key(font)]) if key(font) in SHIPPED else None
+    if not p:
+        return None
+    with open(p, "rb") as fh:
+        data = fh.read()
+    units = scan_font.units(data) or 1000
+    ids = scan_font.glyph_ids(data, sorted(scan_font.drawn_points(data) or ())) or {}
+    px = {cp: round(scan_font.advance(data, gid) * size / units, 2) for cp, gid in sorted(ids.items())}
+    return px, round(scan_font.advance(data, 0) * size / units, 2)
+
+
 def file_facts(font, measured=None, size=20, data=None):
     """{"copy", "md5", "units", "draws": [[first, last]], and with a measured entry "agrees", "conflict", "settled"}
     for `font`'s loose copy, or None when there is none. conflict: what the copy lacks but the client drew as a
@@ -176,7 +200,7 @@ def file_facts(font, measured=None, size=20, data=None):
     import scan_font   # noqa: E402
     rel = COPIES.get(key(font))
     if data is None:
-        p = _copy_path(rel) if rel else None
+        p = _repo_path(rel) if key(font) in SHIPPED else _copy_path(rel) if rel else None
         if not p:
             return None
         with open(p, "rb") as fh:
@@ -204,6 +228,21 @@ def file_facts(font, measured=None, size=20, data=None):
         out.update(agrees=not conflict and len(glyphs) + len(boxy) >= MIN_AGREE, conflict=sorted(conflict),
                    settled=settled)
     return out
+
+
+def with_shipped(table):
+    """The table with the facts of each file UADD ships (SHIPPED: UADD Sans) from the repo's own file, where the
+    table has none yet: until the game's record measures it, its own cmap is the truth (it is the very file).
+    tools/glyph_table.py load() applies it."""
+    fonts = table.get("fonts") if isinstance(table, dict) else None
+    if isinstance(fonts, dict):
+        for k in SHIPPED:
+            entry = fonts.get(k)
+            if not (isinstance(entry, dict) and entry.get("file")):
+                facts = file_facts(k, entry, table.get("size") or 20)
+                if facts is not None:
+                    fonts[k] = dict(entry or {}, file=facts)
+    return table
 
 
 def with_files(table):

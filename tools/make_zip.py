@@ -19,7 +19,7 @@ FOLDERS = ["UADD", "UADD_Questie", "UADD_DungeonJournal", "UADD_OpenMap", "UADD_
            "UADD_DeleteCheapestItem", "UADD_WowheadQuickLink", "UADD_BugSack",
            "UADD_RoadToSixty", "UADD_OneForAll", "UADD_GearQuestForever", "UADD_LeatrixPlus", "UADD_LeatrixMaps",
            "UADD_LeatrixSounds", "UADD_ShortestPathForever", "UADD_EllesmereUI"]
-EXTRA = {"UADD": ["LICENSE.txt", "CHANGELOG.md", "Logo.tga"], "UADD_Questie": [], "UADD_DungeonJournal": [], "UADD_OpenMap": [],
+EXTRA = {"UADD": ["LICENSE.txt", "CHANGELOG.md", "Logo.tga", "fonts/UADDSans.ttf", "fonts/OFL.txt"],"UADD_Questie": [], "UADD_DungeonJournal": [], "UADD_OpenMap": [],
          "UADD_DialogueUI": [], "UADD_ForeverXPBar": [], "UADD_Auctionator": [], "UADD_Attune": [], "UADD_LayerSwap": [],
          "UADD_AutoPotion": [], "UADD_Bagnon": [], "UADD_Mastercraft": [],
          "UADD_WhatsTraining": [], "UADD_TomTom": [], "UADD_RareScanner": [], "UADD_Pawn": [], "UADD_GatherMate2": [],

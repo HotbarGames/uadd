@@ -6,8 +6,8 @@ local U = UADD
 
 U.FONT_NAME = "UADD Cyrillic"
 
--- Built into the client (the files live in the game's own archive, not on disk).
-local CANDIDATES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF" }
+-- The client's two (in its archive), then ours, UADD Sans (Cyrillic + ✓ ☠ ■ ≥; tools/build_font.py): only for CharFix (b).
+local CANDIDATES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf" }
 U.CYR_FONTS = CANDIDATES      -- CharFix.lua (b): another of our files for a text ours lacks a character of
 local probe
 

@@ -2,7 +2,8 @@
 English and never draws a box. In a real Lua 5.1 VM (lupa) with the real glyph table (UADD/GlyphHave.lua) and a
 small stand-in of the client's FontStrings and font objects:
   (a) a look-alike in the same file (ʼ -> ’, − -> -, Ѐ -> Е); (b) another of our files for that text only (Σ: ARIALN),
-  its own object back with the next text; (c) only that character dropped (☠); a real error: the text as it was.
+  its own object back with the next text; with UADD Sans (our own file) in the list, ✓ ☠ ■ ≥ ★ switch the line to
+  it; (c) only that character dropped (☠ when no file of ours has it); a real error: the text as it was.
 The gate (CharFix.Need) agrees with the table for U+0080-U+2FFF. Each mutant cuts one part and wants a case to fail.
 Alone: python3 -m unittest tools.test_char_fix
 """
@@ -15,6 +16,7 @@ FILES = ["GlyphHave.lua", "CharFix.lua", "Glue.lua"]
 
 WORLD = r"""
 CYR, ARN, LAT = "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Fonts\\FRIZQT__.TTF"
+OURS = "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf"
 UADD = {}
 local U = UADD
 FAULTS = 0
@@ -149,6 +151,22 @@ local f0 = FAULTS
 fs:SetText(U8(0x3A9) .. " слово")
 UADD.GlyphHas = real
 ok("error: the text as it was, fault counted", fs:GetText() == U8(0x3A9) .. " слово" and FAULTS == f0 + 1)
+-- (b) with our own file (UADD Sans: Cyrillic and symbols): the marks no client file draws are kept, the line switches
+U.CYR_FONTS = { CYR, ARN, OURS }
+local line = "Готово " .. U8(0x2713) .. " " .. U8(0x2192) .. " далі " .. U8(0x2620) .. " " .. U8(0x25A0)
+local arrowed = line:gsub(U8(0x2192), "->")      -- → has a look-alike in the file itself: (a) comes first
+s, alt, uses = CF.Fix(line, CYR)
+ok("ours: check, skull, square kept, UADD Sans draws the line", s == arrowed and alt == OURS and #uses == 4
+    and uses[1][2] == "same" and uses[2][2] == "font" and uses[4][2] == "font")
+s, alt = CF.Fix(U8(0x2265) .. " 60 " .. U8(0x2605) .. " Рівень", ARN)
+ok("ours: from ARIALN too (≥ ★)", alt == OURS)
+s, alt, uses = CF.Fix("П" .. U8(0x2BC) .. "ять " .. U8(0x2713), CYR)
+ok("ours: a look-alike still first, then the switch", alt == OURS and uses[1][2] == "same"
+    and s == "П\226\128\153ять " .. U8(0x2713))
+U.CYR_FONTS = nil
+s, alt = CF.Fix(line, CYR)
+ok("ours: in CharFix's own list too", s == arrowed and alt == OURS)
+U.CYR_FONTS = { CYR, ARN }
 -- the store: 50 keys, then a count
 for cp = 0x2600, 0x2640 do CF.Note({ { cp, "drop", U8(cp) } }, "mod", CYR) end
 local n = 0
@@ -165,6 +183,9 @@ MUTANTS = {
     "drop": ("CharFix.lua", 't = Put(t, c, "")\n            uses', "uses"),        # (c) cut
     "gate": ("CharFix.lua", ' or t:find("\\208[\\128\\141]")', ""),                # Ѐ Ѝ not seen
     "cap": ("CharFix.lua", "if n >= MAX then", "if false then"),
+    # UADD Sans: not in the glyph table (the marks drop again), or not in CharFix's own list
+    "oursfile": ("GlyphHave.lua", '["interface\\\\addons\\\\uadd\\\\fonts\\\\uaddsans.ttf"]', '["x"]'),
+    "ourslist": ("CharFix.lua", ', "Interface\\\\AddOns\\\\UADD\\\\fonts\\\\UADDSans.ttf" }', " }"),
 }
 
 

@@ -6,7 +6,8 @@
 --   (b) else another of UADD's fonts (Font.lua U.CYR_FONTS) that draws every character of the text: that text only
 --       gets our copy of its font object with that file (U.SetFontObject, read back; lesson 47), and its own object
 --       goes back with the next text (Glue.lua). Σ and □ go this way (ARIALN has them);
---   (c) else only that character is dropped (☠: no font of ours has it).
+--       The last of those is UADD Sans (UADD/fonts/UADDSans.ttf), our own file with Cyrillic and symbols (☠ ✓ → ■ ≥).
+--   (c) else only that character is dropped (a mark no font of ours has).
 -- Whole English only on a real error (the caller's pcall). A file the table does not know is left alone. Each use is
 -- saved once per character in health.charfix["U+XXXX"] (50 keys, then health.charfixMore), printed quietly by
 -- tools/health_boxes.py. The core applies it once, where our file meets a text: U.Glue (Glue.lua Check, Once and
@@ -18,6 +19,9 @@ U.CharFix = CF
 
 local CYR = "Fonts\\FRIZQT___CYR.TTF"
 CF.CYR = CYR
+-- (b)'s files in order when Font.lua's list is not there: the client's two, then ours (UADD Sans: Cyrillic and
+-- symbols in one file, so «Готово ✓» needs no drop).
+local FONTS = { CYR, "Fonts\\ARIALN.TTF", "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf" }
 local EMPTY = {}
 local CHAR = "[\192-\255][\128-\191]*"
 
@@ -121,7 +125,7 @@ function CF.Fix(t, path, noAlt)
         end
     end
     if not miss then return t, nil, uses end
-    local fonts, keep = U.CYR_FONTS or { CYR, "Fonts\\ARIALN.TTF" }, {}
+    local fonts, keep = U.CYR_FONTS or FONTS, {}
     for _, c in ipairs(miss) do                  -- (c) first for what no other file of ours draws (☠): no switch for it
         local some = false
         for _, f in ipairs(fonts) do some = some or Norm(f) ~= path and Glyph(Norm(f), c) == 1 end

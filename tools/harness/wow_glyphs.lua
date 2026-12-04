@@ -42,7 +42,8 @@ local function GlyphTable()
 end
 H.GlyphTable = GlyphTable
 
-local CYR_FILES = { "fonts\\frizqt___cyr.ttf", "fonts\\arialn.ttf" }      -- UADD/Font.lua CANDIDATES, in order
+local CYR_FILES = { "fonts\\frizqt___cyr.ttf", "fonts\\arialn.ttf",      -- UADD/Font.lua CANDIDATES, in order
+    "interface\\addons\\uadd\\fonts\\uaddsans.ttf" }
 local CODES = { { "|c%x%x%x%x%x%x%x%x", "" }, { "|cn[^:|]*:", "" }, { "|r", "" }, { "|T.-|t", "" },
     { "|A.-|a", "" }, { "|H[^|]*|h", "" }, { "|h", "" }, { "|n", "\n" } }
 
