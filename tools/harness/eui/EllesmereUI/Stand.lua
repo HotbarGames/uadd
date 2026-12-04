@@ -69,6 +69,22 @@ function S.Late()
     return S.lateText
 end
 
+-- A window it draws once and never again (as its setup wizard and popups: names start with "EUI"): made and set
+-- through L on the first call only; later calls give the same label untouched. Its font is picked once, at build
+-- (as the wizard's FONT = EXPRESSWAY at Show): a window drawn while the fallback was not ours keeps the Latin face.
+S.once = {}
+function S.Once(name, text)
+    if S.once[name] then return S.once[name] end
+    local f = CreateFrame("Frame", name, UIParent)
+    f:SetSize(200, 60)
+    f:SetPoint("BOTTOM")
+    local fs = Label(f, -8)
+    fs:SetText(EllesmereUI.L(text))
+    f:Show()
+    S.once[name] = fs
+    return fs
+end
+
 -- Chat: it never goes through L itself (the real Print does not either).
 function EllesmereUI.Print(text) print(S.PREFIX .. text) end
 function S.Say(text) EllesmereUI.Print(text) end

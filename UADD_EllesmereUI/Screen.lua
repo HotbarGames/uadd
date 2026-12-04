@@ -5,7 +5,10 @@
 -- Engine knows each line of ours it gave out and its English (a bounded memo, Lf's filled lines too).
 -- Off: English first, then the addon's own font (Module's End, lesson 45). A line that still shows our words and
 -- cannot be put back (the memo forgot it) keeps UADD's Cyrillic font on that one line (U.CyrFix): never boxes.
--- Which frames: its named frames (the name starts with "EllesmereUI": read once at the first walk, then each new one
+-- A window it draws once (its setup wizard, its popups) and drew in English while ours were off gets our word for its
+-- exact key on the next walk; the walk runs again when our font goes in (Fonts.lua). Its refresh re-fonts no drawn
+-- string, so ours goes on a line only in a font with our letters: UADD's on that line first (U.CyrFix), else English.
+-- Which frames: its named frames (the name starts with "EllesmereUI" or "EUI": read once at the first walk, then each new one
 -- by U.OnNewFrame), each walked down through U.Regions / U.Children only, counts first, each call under a pcall
 -- (lesson 73). A hidden frame is skipped and walked when it shows (lesson 48). Never in a fight (lesson 36): the walk
 -- waits for its end and then does the last state once. Text boxes are never touched (the player's own text).
@@ -17,7 +20,7 @@ local U = UADD
 local S = {}
 ns.Screen = S
 
-local PREFIX = "^EllesmereUI"
+local PREFIXES = { "^EllesmereUI", "^EUI" }             -- its frames; its popups and setup wizard (lesson 15 again)
 local CYR = "[\208-\210][\128-\191]"
 local DEPTH, MAX, MAXROOTS = 14, 4000, 2000
 
@@ -33,6 +36,13 @@ local function Fault(err)
     if type(U.Fault) == "function" then pcall(U.Fault, "eui", err) end
 end
 
+local function Its(name)
+    for i = 1, #PREFIXES do
+        if name:find(PREFIXES[i]) then return true end
+    end
+    return false
+end
+
 local function AddRoot(name)
     if roots[name] or nroots >= MAXROOTS then return end
     roots[name], nroots = true, nroots + 1
@@ -43,7 +53,7 @@ local function Scan()
     if scanned then return end
     scanned = true
     for k, v in pairs(_G) do
-        if type(k) == "string" and type(v) == "table" and k:find(PREFIX) then AddRoot(k) end
+        if type(k) == "string" and type(v) == "table" and Its(k) then AddRoot(k) end
     end
 end
 
@@ -56,6 +66,16 @@ local function Mode()
     return "ours"
 end
 
+-- A font with our letters on the line before ours goes on it (lesson 45 again): its refresh re-fonts no drawn string,
+-- so a window drawn before our font was in keeps its Latin face. Our font on this line only (U.CyrFix, its own kept
+-- for off); none took: false, the English stays.
+local function CyrOn(fs)
+    local ok, p = pcall(fs.GetFont, fs)
+    if ok and U.IsCyrFont(p) then return true end
+    local okF, took = pcall(U.CyrFix, fs, kept)
+    return okF and took == true
+end
+
 local function Text(fs, mode, E)
     if type(fs.GetText) ~= "function" or type(fs.SetText) ~= "function" then return end
     local ok, t = pcall(fs.GetText, fs)
@@ -64,16 +84,22 @@ local function Text(fs, mode, E)
     if mode == "ours" then
         local r, uk = swapped[fs], nil
         if r and r[1] == t then uk = r[2] else uk = E.Ours(t) end
+        -- drawn in English while ours were off (a window it draws once): our word for that exact key, no slots;
+        -- E.Tr keeps its English, so hold and off find it again
+        if not uk and E.Slots(t) == 0 then uk = E.Tr(t) end
         swapped[fs] = nil
-        if uk then pcall(fs.SetText, fs, uk) end
-        if kept[fs] then U.CyrUnfix(fs, kept) end
+        if uk and CyrOn(fs) then
+            if not pcall(fs.SetText, fs, uk) and kept[fs] then U.CyrUnfix(fs, kept) end
+        elseif kept[fs] then
+            U.CyrUnfix(fs, kept)                 -- English stays: its own font back (FontBack keeps ours on Cyrillic)
+        end
         return
     end
     local en = E.English(t)
     if en then
         swapped[fs] = { en, t }
         pcall(fs.SetText, fs, en)
-        if kept[fs] then U.CyrUnfix(fs, kept) end
+        if kept[fs] then U.CyrUnfix(fs, kept) end   -- held: the core keeps UADD's font on (U.FontsKept)
     elseif mode == "off" and kept[fs] == nil and t:find(CYR) and not U.IsCyrFont((fs:GetFont())) then
         U.CyrFix(fs, kept)                       -- ours, not put back: our font stays on this line only
     end
@@ -157,7 +183,7 @@ function S.Install()
     if not frameHook then
         frameHook = U.OnNewFrame(function(_, name)
             local n = U.Plain(name)
-            if n and n:find(PREFIX) then AddRoot(n) end
+            if n and Its(n) then AddRoot(n) end
         end)
     end
 end

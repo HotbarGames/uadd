@@ -67,6 +67,8 @@ local function Ours()
         count = UK.count:format(7), who = UK.who:format(S.NAME), near = e.near,           -- a game name unknown: English
         a = UK.a, b = UK.b, c = UK.c, ow = UK.ow:format("Quix"), on = UK.on:format(3) }
 end
+-- After a walk with no redraw: the capture's English, an exact key, gets ours too (Screen.lua); its next draw: English
+local function Walked() local o = Ours() o.capt = UK.capt return o end
 local function Diff(got, want)
     local bad = {}
     for k, v in pairs(want) do if got[k] ~= v then bad[#bad + 1] = k .. "=" .. tostring(got[k]) end end
@@ -139,7 +141,7 @@ R[3] = function()
     Res(out, "hold key: EnKey still finds the row", O.Find(OT.a) == O.rows[1].widget)
     Res(out, "hold key: no boxes", Boxes())
     M.key(false)
-    Res(out, "release: ours again at once on the windows already drawn", Diff(Snap(), Ours()))
+    Res(out, "release: ours again at once on the windows already drawn", Diff(Snap(), Walked()))
     Draw()
     Res(out, "release: ours on the next draw", Diff(Snap(), Ours()))
     Res(out, "release: Cyrillic in a font with it", Fonts("cyr") and Boxes())
@@ -149,8 +151,9 @@ end
 R[4] = function()
     local out = {}
     Uadd("off")
-    Res(out, "off: at once, on the windows already drawn: English, the font fields nil, the addon's own face, no boxes",
-        Diff(Snap(), English()) and Fields(false) and Fonts("own") and Boxes())
+    -- its own face comes back with its next draw: its refresh re-fonts no drawn string (EllesmereUI.lua:1056)
+    Res(out, "off: at once, on the windows already drawn: English, the font fields nil, no boxes",
+        Diff(Snap(), English()) and Fields(false) and Boxes())
     Draw()
     Res(out, "off: English back on a redraw, options page too", Diff(Snap(), English()))
     Res(out, "off: the addon's own font on every string", Fonts("own"))

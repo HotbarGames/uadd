@@ -37,7 +37,7 @@ function E.ResolveFont(kind)
     return kind == "blizz" and E.GetBlizzardFontPath() or E.OWN_FONT
 end
 function E.GetBlizzardFontPath() return E.BLIZZ_FONT end
--- A font string of the addon: font set now, and again at every Refresh and every draw.
+-- A font string of the addon: font set now; again only where its own code sets it again (S.Draw's redraw).
 function E.Font(fs, kind, size)
     strings[fs] = { kind = kind, size = size or 12 }
     fs:SetFont(E.ResolveFont(kind), size or 12, "")
@@ -47,6 +47,6 @@ function E.Restyle(fs)
     local r = strings[fs]
     if r then fs:SetFont(E.ResolveFont(r.kind), r.size, "") end
 end
-function E.RefreshLocaleFontFallback()
-    for fs in pairs(strings) do E.Restyle(fs) end
-end
+-- As the real one (EllesmereUI.lua RefreshLocaleFontFallback): it sets fields and drops a cache, and touches no
+-- drawn string. A string drawn before keeps its font until the addon's own code sets one again.
+function E.RefreshLocaleFontFallback() end

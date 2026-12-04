@@ -173,3 +173,21 @@ for; nothing listed each `L[...] ..` site. Fix: `UADD_OneForAll/Glued.lua` reade
 the dungeon through W.Dungeon), Missing (player names kept as typed), Numbered, Piped and Tagged, chained into
 W.Joined. Check: `flow_ofa_recipes.lua` step 22 has a case per joiner, each with a mutant in `flow_ofa_mut.py`;
 `flow_ofa_halves.py` feeds made-up English into each glued slot. On each OneForAll update, sweep its `L[...] ..` sites.
+
+**Lesson 15 again, a window drawn once in English (2026-12-04).** What went wrong: EllesmereUI's setup wizard and
+popups stayed English. Their frames are named "EUI…", not "EllesmereUI…", so our walker never looked at them; and the
+walker only swapped back lines it had seen ours give out, so a window drawn once while our words were off (or before
+our font was in) never asked again. Rule: the walker's roots cover every name family the addon uses (read its
+CreateFrame names); on a walk with our words on, an English line that is an exact key with no slots gets ours (its
+English kept for hold and off); the walk runs again when our font goes in. Check: `flow_eui.py --prove` steps 8 and 9,
+mutants `eui-root`, `once`, `font-in`.
+
+**Lesson 45 again, the stand-in re-fonted what the real addon never does (EllesmereUI, 2026-12-04).** What went
+wrong: the fix above wrote Ukrainian on a window drawn once, whatever its font. Such a window keeps the Latin face it
+was drawn in: EllesmereUI's RefreshLocaleFontFallback only sets fields and drops a cache, and its wizard picks its font
+once, at build. The stand-in's refresh re-fonted every string and its draw re-fonted before each text, so the harness
+passed while the game would show boxes. A review found it. Rule: a stand-in's font calls do only what the pinned code
+does (read it); a walker that writes our words checks the line's font first and puts UADD's on that line (U.CyrFix,
+its own kept for off), or leaves the English. Fix: `UADD_EllesmereUI/Screen.lua` CyrOn; stand-in
+`tools/harness/eui/EllesmereUI/Locale.lua`, `Stand.lua` Once. Check: `flow_eui.py --prove` steps 8 and 9 (failed on
+the old code: our words in the Latin face), mutant `cyr-on`; under `UADD_ORACLE=fail` the base run has no hit.

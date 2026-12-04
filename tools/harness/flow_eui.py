@@ -8,7 +8,9 @@ Steps: 1 on: ours through L and Lf, a game-name slot and the early capture stay 
 2 EnKey: the round trip finds a row by its Ukrainian label  3 held: English in UADD's font, ours on release
 4 off: English, the font fields and the addon's own font back, a print; on again, x3  5 odd values pass through as the
 addon's own L, Lf and EnKey do; no half line  6 an error inside our wrapper: the addon's English; 5 turn the module off
-7 prints, a fight. Then up to 5 real texts of the installed addon (read at run time, never written down) and its
+7 prints, a fight  8 a window drawn once (an "EUI" name) while off: ours after on, English when held and off
+9 the same drawn before our font is in: ours once it is (8, 9: flow_eui2.lua; both keep the Latin face they were
+drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font on the line). Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
@@ -27,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 7
+LAST = 9
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -52,6 +54,11 @@ MUTANTS = {
     "slot": ("Engine.lua", 'if c == "f" then return x end', 'if c == "f" or c == "n" then return x end', 1),
     "enkey": ("Engine.lua", "local en = back[s]", "local en = nil", 2),
     "error": ("Engine.lua", "local ok, uk = pcall(Ours, name, s, ...)", "local ok, uk = true, Ours(name, s, ...)", 6),
+    "eui-root": ("Screen.lua", ', "^EUI" }', " }", 8),
+    "once": ("Screen.lua", "if not uk and E.Slots(t) == 0 then uk = E.Tr(t) end", "", 8),
+    "font-in": ("Fonts.lua", "if not was and live and ns.Screen", "if false and ns.Screen", 9),
+    # ours on a line still in its Latin face (drawn before our font was in): boxes (lesson 45 again)
+    "cyr-on": ("Screen.lua", "if uk and CyrOn(fs) then", "if uk then", 8),
 }
 
 
@@ -78,6 +85,7 @@ def game(saved=None, cut=None):
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui2.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box

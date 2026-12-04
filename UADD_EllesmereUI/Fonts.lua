@@ -88,6 +88,8 @@ local function Put()
         Unwrap("GetBlizzardFontPath")
         Unwrap("GetBlizzardChatFontPath")
     end
+    -- our font just went in: what it drew in English meanwhile gets ours now (a window drawn once never asks again)
+    if not was and live and ns.Screen and IsLoggedIn and IsLoggedIn() then U.SafeCall(ns.Screen.Sync) end
 end
 
 -- On: at load, at login and on "/uadd eui on". A player's own language in EllesmereUI keeps its own font.
