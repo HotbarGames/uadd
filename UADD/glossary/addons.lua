@@ -139,3 +139,12 @@ E{ id = "game.warbank", en = "Warbank", uk = "Банк ватаги", note = "Th
 E{ id = "ui.threshold", en = "Threshold", uk = "Поріг", note = "A value where something turns on (a colour, a warning). EllesmereUI, 2026-12-04." }
 E{ id = "ui.spacer", en = "Spacer", uk = "Проміжок", note = "An empty gap item in a bar or list. EllesmereUI, 2026-12-04." }
 E{ id = "ui.divider", en = "Divider", uk = "Роздільник", note = "A line between items in a bar or list. EllesmereUI, 2026-12-04." }
+-- EllesmereUI bag category headers (UALL Forever's UI.lua words; ClassicUA has none), 2026-12-04
+E{ id = "bag.quest_items", en = "Quest Items", uk = "Предмети завдань", note = "Bag category header (UALL Forever). EllesmereUI, 2026-12-04." }
+E{ id = "bag.weapons_trinkets", en = "Weapons / Trinkets", uk = "Зброя / Дрібнички", note = "Bag category header: gear.weapon plural-free «Зброя», UALL Forever's «Дрібнички». EllesmereUI, 2026-12-04." }
+E{ id = "bag.armor", en = "Armor", uk = "Броня", note = "Bag category header (UALL Forever); same word as gear.armor. EllesmereUI, 2026-12-04." }
+E{ id = "bag.consumables", en = "Consumables", uk = "Витратні матеріали", note = "Bag category header (UALL Forever); item.consumable is one such item. EllesmereUI, 2026-12-04." }
+E{ id = "bag.trade_goods", en = "Trade Goods", uk = "Товари для ремесел", note = "Bag category header (UALL Forever); vendor.trade_goods «Ремісничі товари» is the vendor type. EllesmereUI, 2026-12-04." }
+E{ id = "bag.professions", en = "Professions", uk = "Професії", note = "Bag category header (UALL Forever). EllesmereUI, 2026-12-04." }
+E{ id = "bag.reagent_bag", en = "Reagent Bag", uk = "Торба реагентів", note = "Bag category header (UALL Forever); item.bag is «Торба». EllesmereUI, 2026-12-04." }
+E{ id = "bag.miscellaneous", en = "Miscellaneous", uk = "Різне", note = "Bag category header (UALL Forever); same word as item.misc. EllesmereUI, 2026-12-04." }
