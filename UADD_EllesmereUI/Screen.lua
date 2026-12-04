@@ -78,6 +78,8 @@ end
 
 local function Text(fs, mode, E)
     if type(fs.GetText) ~= "function" or type(fs.SetText) ~= "function" then return end
+    -- its quest tracker's header and lines: Tracker.lua's, by structure (hooked or not yet), never ours here
+    if ns.Tracker and (ns.Tracker.Owns(fs) or ns.Tracker.Is(fs)) then return end
     local ok, t = pcall(fs.GetText, fs)
     t = ok and U.Plain(t)                        -- the secret test first: a compare on a secret text throws (lesson 35)
     if not t or t == "" then return end

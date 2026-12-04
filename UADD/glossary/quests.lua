@@ -7,6 +7,7 @@ local E = UADD.Glossary.Add
 E{ id = "quest.state_complete", en = { "Complete", "Completed" }, uk = "Виконано", note = "State: the quest is done. A label, a checkbox or a history line." }
 E{ id = "quest.state_incomplete", en = "Incomplete", uk = "Невиконане", note = "State: the quest is taken but not done yet." }
 E{ id = "quest.state_failed", en = "Failed", uk = "Провалено", note = "State: the quest failed (time ran out, escort died)." }
+E{ id = "quest.tracker_failed", en = "Failed", uk = "Не вдалося", note = "The '- Failed' line under a quest in the objectives tracker. UALL Forever's UI.lua:83 for the same line (ClassicUA has none); EllesmereUI, lead's choice 2026-12-04. Elsewhere quest.state_failed." }
 E{ id = "quest.state_accepted", en = "Accepted", uk = "Прийнято", note = "State or history line: the quest was taken." }
 E{ id = "quest.state_abandoned", en = "Abandoned", uk = "Покинуто", note = "State or history line: the quest was dropped." }
 E{ id = "quest.state_available", en = "Available", uk = "Доступне", note = "State: the quest can be taken now." }
@@ -20,6 +21,7 @@ E{ id = "quest.tag_weekly", en = "Weekly", uk = "Щотижневе", note = "Qu
 E{ id = "quest.tag_monthly", en = "Monthly", uk = "Щомісячне", note = "Quest tag: can be done once a month." }
 E{ id = "quest.tag_repeatable", en = "Repeatable", uk = "Повторюване", note = "Quest tag: can be done again and again." }
 E{ id = "quest.tag_elite", en = "Elite", uk = "Елітне", note = "Quest tag: needs a group (elite enemies)." }
+E{ id = "quest.tag_group", en = "Group", uk = "Групове", note = "Quest tag: needs a group (neuter, like the other tags; the party itself is game.group «Група»). UALL Forever's QuestieHooks.lua:310; EllesmereUI, lead's choice 2026-12-04." }
 E{ id = "quest.tag_heroic", en = "Heroic", uk = "Героїчне", note = "Quest tag: heroic dungeon quest." }
 E{ id = "quest.tag_legendary", en = "Legendary", uk = "Легендарне", note = "Quest tag. Not item quality: a legendary item is 'Легендарний'." }
 E{ id = "quest.tag_epic", en = "Epic", uk = "Епічне", note = "Quest tag. Not item quality: an epic item is 'Епічний'." }

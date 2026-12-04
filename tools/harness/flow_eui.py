@@ -10,7 +10,10 @@ Steps: 1 on: ours through L and Lf, a game-name slot and the early capture stay 
 addon's own L, Lf and EnKey do; no half line  6 an error inside our wrapper: the addon's English; 5 turn the module off
 7 prints, a fight  8 a window drawn once (an "EUI" name) while off: ours after on, English when held and off
 9 the same drawn before our font is in: ours once it is (8, 9: flow_eui2.lua; both keep the Latin face they were
-drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font on the line). Then up to 5 real texts of the installed addon (read at run time, never written down) and its
+drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font on the line). 10 its quest tracker
+(flow_eui3.lua)  11 a tracker made while off: the header and lines whole English held and off, measured again
+12 waits per episode, a reused line, another addon's Ukrainian, a fight (11, 12: flow_eui4.lua).
+Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
@@ -29,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 9
+LAST = 12
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -50,7 +53,7 @@ MUTANTS = {
     "held": ("Engine.lua", "if not ns.WordsWanted() then return false end", "if not ns.On() then return false end", 3),
     "walk": ("Screen.lua", "        swapped[fs] = { en, t }\n        pcall(fs.SetText, fs, en)\n",
              "        swapped[fs] = { en, t }\n", 3),
-    "font": ("Module.lua", "    Screen.Back()\n    Fonts.Remove()\n", "    Screen.Back()\n", 4),
+    "font": ("Module.lua", "    Tracker.Back()\n    Fonts.Remove()\n", "    Tracker.Back()\n", 4),
     "slot": ("Engine.lua", 'if c == "f" then return x end', 'if c == "f" or c == "n" then return x end', 1),
     "enkey": ("Engine.lua", "local en = back[s]", "local en = nil", 2),
     "error": ("Engine.lua", "local ok, uk = pcall(Ours, name, s, ...)", "local ok, uk = true, Ours(name, s, ...)", 6),
@@ -59,6 +62,24 @@ MUTANTS = {
     "font-in": ("Fonts.lua", "if not was and live and ns.Screen", "if false and ns.Screen", 9),
     # ours on a line still in its Latin face (drawn before our font was in): boxes (lesson 45 again)
     "cyr-on": ("Screen.lua", "if uk and CyrOn(fs) then", "if uk then", 8),
+    # its quest tracker (Tracker.lua, flow_eui3.lua): ours on a Latin face; a half line; ours while held; a wait kept
+    "trk-cyr": ("Tracker.lua", "if uk and #uk <= MAXLEN * 2 and CyrOn(fs) then", "if uk and #uk <= MAXLEN * 2 then", 10),
+    "trk-whole": ("TrackerRead.lua", "if not tag then return nil end", "if not tag then tag = rest end", 10),
+    "trk-held": ("Tracker.lua", '    if mode == "ours" then\n        local uk, wait', '    if mode ~= "off" then\n        local uk, wait', 10),
+    "trk-wait": ("Tracker.lua", "if wait then sawWait = true Wait() end", "if wait then sawWait = true end", 10),
+    # the review fix: the walker leaves the tracker to Tracker.lua; its draw again; waits per episode; a reused line;
+    # another addon's Ukrainian; nothing in a fight
+    "trk-screen": ("Screen.lua", "(ns.Tracker.Owns(fs) or ns.Tracker.Is(fs))", "ns.Tracker.Owns(fs)", 11),
+    "trk-redraw": ("Tracker.lua", 'for line in pairs(lines) do pcall(rawset, line, "lastText", nil) end', "", 11),
+    "trk-cap": ("Tracker.lua", "if waitOn or waits >= WAITS or not", "if waitOn or not", 12),
+    "trk-episode": ("Tracker.lua", "function T.Sync() waits = 0 Sync() end", "function T.Sync() Sync() end", 12),
+    "trk-kind": ("Tracker.lua", "r.en ~= en or r.kind ~= kind or r.id ~= id then", "r.en ~= en then", 12),
+    "trk-cyr-set": ("Tracker.lua", "#en > MAXLEN or en:find(CYR) then", "#en > MAXLEN then", 12),
+    "trk-cyr-all": ("Tracker.lua", "if en:find(CYR) then return end", "", 12),
+    "trk-fight-back": ("Tracker.lua", "function T.Back()\n    if Fighting() then return false end\n",
+                       "function T.Back()\n", 12),
+    "trk-fight-sync": ("Tracker.lua", "local function Sync()\n    if Fighting() then", "local function Sync()\n    if false then",
+                       12),
 }
 
 
@@ -86,6 +107,8 @@ def game(saved=None, cut=None):
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui2.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui3.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui4.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box
@@ -97,6 +120,8 @@ def shown():
     M.inject()
     M.wait(0.5)
     c.lua.execute("EllesmereUIStandIn.Late() EllesmereUI.RefreshLocaleFontFallback()")
+    M.tracker()                                   # its quest tracker with ours on its lines (Tracker.lua)
+    M.wait(0.5)
     return c
 
 

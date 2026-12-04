@@ -52,4 +52,25 @@ SORTS = {
     # later groups, the owner's missed list (2026-12-04): each t slot is filled by L() of a fixed label of its own
     # (a module title, a style name, a slot side), so an unknown one keeps the line English
     "Code.07642315": "t", "Code.f9594a3a": "vv", "Code.d632f889": "t", "Code.054244a5": "t",
+    # later groups 11 and 13 (2026-12-04, the words build's refusals), each from its call site in the pin.
+    # 11 panel, profile sync, presets, profiles, spec overrides: L() of its label = t; a preset, profile, group or
+    # conditional name the player made, or the player's search = f; a spec name = n (the line stays English)
+    "Code.d5de8d38": "t", "Code.ce0896ad": "tt", "Code.274c51c5": "t", "Code.c11a1bb3": "f", "Code.767efccd": "t",
+    "Code.e2970f2f": "t", "Code.755dd705": "f", "Code.a315b695": "f", "Code.2ea4a365": "v", "Code.4a543a42": "n",
+    "Code.71c3b0dc": "f", "Code.9db2329f": "f", "Code.9f3f4087": "n", "Code.b27795d3": "f", "Code.a6df1f09": "f",
+    "Code.2ac4c643": "f", "Code.0e3bb715": "f", "Code.163e7539": "t", "Code.61e4bcdd": "tt", "Code.0645eb6a": "f",
+    "Code.2d50bfd5": "f", "Code.49469047": "f", "Code.307b4cdd": "f",
+    # 13 profiles options, fonts, looks, colours, layout: a module title or control label through L/Text = t; a
+    # size, count, version or spell ID = v; a key binding's text and a class name = n
+    "Code.7d12af0b": "f", "Code.a626a573": "vv", "Code.3b835fe5": "f", "Code.01c830e4": "f", "Code.1b56b402": "t",
+    "Code.e9ddfefc": "t", "Code.2e9e75ab": "f", "Code.698ce6aa": "fv", "Code.99024021": "v", "Code.99023fdf": "v",
+    "Code.c3d12aa8": "f", "Code.98072800": "v", "Code.a6257461": "v", "Code.43673188": "f", "Code.0ab902e2": "f",
+    "Code.5483aec7": "n", "Code.0d3f1436": "t", "Code.9600afcb": "t", "Code.50bdee06": "t", "Code.ee9d65c1": "t",
+    "Code.efe86dfe": "t", "Code.58066f2f": "tt", "Code.50add09b": "tt", "Code.f306870a": "t", "Code.6ae1156f": "tt",
+    "Code.01daba61": "nv", "Code.0fca939d": "nv", "Code.2dd1b5b9": "v", "Code.74ba5963": "t",
+    # Not sorted on purpose (the line stays English): a list joined with ", " (one part may be ours, another English:
+    # a half line), a name glued with its styles, a theme or element name that may be its built-in English label, a
+    # saved backup label: b5520707 235b0f50 1f54c5ef 9513c5f0 6850e5b7 561c1023 b8bbdc8f 672f99ef 9da743af a036dd45
+    # 641dda70 e05ab5ae 1b5fc8c4 5c2f5a06 ec15e47e 5d24161c 73b04a52 a7a62b74 9f97e132 f2fe4c53 f3e885f4 a79c588d
+    # 2e003b1e 762fd023
 }

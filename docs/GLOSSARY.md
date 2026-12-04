@@ -122,6 +122,10 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Flare | a marker put on the ground for a group, Leatrix Plus ("Мітка"), not list-row Markers nor a waypoint | `ui.flare` |
 | Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); the border of a unit frame is «контур рамки» | `ui.border` |
 | Border | EllesmereUI, where every Frame is «рамка»: its edge line ("Кайма"; «Товщина кайми») | `ui.border_edge`, `ui.frame` |
+| Group | a quest tag ("Групове", neuter like the other tags; UALL Forever's QuestieHooks) | `quest.tag_group` |
+| Group | a party of players ("Група") | `game.group`, not `quest.tag_group` |
+| Failed | a quest's state in lists and tags ("Провалено") | `quest.state_failed` |
+| Failed | the "- Failed" line under a quest in the objectives tracker ("Не вдалося": UALL Forever's UI.lua word for the same line; ClassicUA has none), EllesmereUI | `quest.tracker_failed` |
 | Focus | the focus target ("Фокус"), not the hunter pet's resource ("Концентрація") | `game.focus_unit`, `game.focus_resource` |
 | Appearance | how one piece of gear looks ("Вигляд"), not a settings group | `gear.appearance`, `ui.appearance` |
 | Release Spirit | the button after death ("Покинути тіло": UALL Forever's word; «звільнити дух» is not used) | `game.release_spirit` |

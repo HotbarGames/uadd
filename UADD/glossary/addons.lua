@@ -139,6 +139,9 @@ E{ id = "game.warbank", en = "Warbank", uk = "Банк ватаги", note = "Th
 E{ id = "ui.threshold", en = "Threshold", uk = "Поріг", note = "A value where something turns on (a colour, a warning). EllesmereUI, 2026-12-04." }
 E{ id = "ui.spacer", en = "Spacer", uk = "Проміжок", note = "An empty gap item in a bar or list. EllesmereUI, 2026-12-04." }
 E{ id = "ui.divider", en = "Divider", uk = "Роздільник", note = "A line between items in a bar or list. EllesmereUI, 2026-12-04." }
+E{ id = "ui.override", en = { "Override", "Overrides" }, uk = "Перевизначення", note = "A setting that replaces another, more general one (many: перевизначення). EllesmereUI, lead's choice 2026-12-04." }
+E{ id = "ui.sync", en = "Sync", uk = "Синхронізація", note = "Copying settings or data between characters or accounts. EllesmereUI, lead's choice 2026-12-04." }
+E{ id = "ui.debug_mode", en = "Debug Mode", uk = "Режим налагодження", note = "A mode that prints extra information for finding bugs. EllesmereUI, lead's choice 2026-12-04." }
 -- EllesmereUI bag category headers (UALL Forever's UI.lua words; ClassicUA has none), 2026-12-04
 E{ id = "bag.quest_items", en = "Quest Items", uk = "Предмети завдань", note = "Bag category header (UALL Forever). EllesmereUI, 2026-12-04." }
 E{ id = "bag.weapons_trinkets", en = "Weapons / Trinkets", uk = "Зброя / Дрібнички", note = "Bag category header: gear.weapon plural-free «Зброя», UALL Forever's «Дрібнички». EllesmereUI, 2026-12-04." }

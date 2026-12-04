@@ -4,7 +4,7 @@
 
 Нові:
 
-- **EllesmereUI**: майстер налаштування, спливні вікна, режим переміщення й написи на рамках. Новий вигляд, рідна мова.
+- **EllesmereUI**: майстер налаштування, спливні вікна, список завдань, режим переміщення й написи на рамках. Новий вигляд, рідна мова.
 
 Полагодили:
 
@@ -17,7 +17,7 @@
 
 New:
 
-- **EllesmereUI**: the setup wizard, popups, unlock mode and the labels on its frames. A new look, a native tongue.
+- **EllesmereUI**: the setup wizard, popups, the quest list, unlock mode and the labels on its frames. A new look, a native tongue.
 
 Fixed:
 

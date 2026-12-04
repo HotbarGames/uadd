@@ -59,7 +59,7 @@ function ns.Guard(fn)
 end
 
 local Screen, W, Engine, Fonts = ns.Screen, ns.Words, ns.Engine, ns.Fonts
-local Chat = ns.Chat
+local Chat, Tracker = ns.Chat, ns.Tracker
 
 -- Its options page with the words of now: the cached pages marked old, the open one built again in place
 -- (EllesmereUI/EllesmereUI_Panel.lua:4695, 5453; a closed panel builds on its next open). Once per fight's end.
@@ -81,6 +81,7 @@ end)
 ns.Pages = Pages
 
 local function Sync()
+    U.SafeCall(Tracker.Sync)                     -- first: its tracker's strings are Tracker.lua's (Screen skips them)
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
     Pages()
@@ -98,6 +99,7 @@ local function Begin()
     U.SafeCall(Engine.Install)
     U.SafeCall(Chat.Install)
     U.SafeCall(Screen.Install)
+    U.SafeCall(Tracker.Install)
     Sync()
 end
 
@@ -121,6 +123,7 @@ Restore = ns.Guard(function()
         return
     end
     Screen.Back()
+    Tracker.Back()
     Fonts.Remove()
     Screen.Left()
 end)

@@ -55,5 +55,7 @@ Format.lua
 Engine.lua
 Fonts.lua
 Screen.lua
+TrackerRead.lua
+Tracker.lua
 Chat.lua
 Module.lua
