@@ -6,6 +6,7 @@
 --     (Hunter Pets > Rare Tames: 120 wide, no wrap, UI/HunterPets.lua), measured in UADD's Cyrillic font, as ours
 --     draws, on a hidden probe of our own (U.CyrFix), at the label's own size. Not measurable: as before (ours).
 --     And its rare tame rows (a name box 300 wide that wraps): ours on one line, else no wider than its English.
+--   * F.Room(fs, s, uk, room): ours within room pixels, else no wider than its English (below).
 
 local _, ns = ...
 local U = UADD
@@ -55,6 +56,20 @@ local function Measure(fs, t)                      -- t's width in UADD's font a
 end
 
 local function Bare(t) return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+
+-- F.Room(fs, s, uk, room): false when uk (one line) would run past `room` pixels (a label with no width of its own,
+-- or its fixed width that cuts with "...") and is also wider than its English s. Its buff cards, loot feed and
+-- flight bar (Cards.lua). Not measurable: true (as Label).
+function F.Room(fs, s, uk, room)
+    if type(uk) ~= "string" or type(s) ~= "string" or type(fs) ~= "table" or type(fs.GetFont) ~= "function" then
+        return true
+    end
+    local w = Measure(fs, Bare(uk))
+    if not w then return true end
+    if type(room) == "number" and room > 0 and w <= room + PX then return true end
+    local en = Measure(fs, Bare(s))
+    return en ~= nil and not F.Wider(w, en)
+end
 
 function F.Label(fs, s, uk)
     if type(uk) ~= "string" or type(fs) ~= "table" or type(fs.GetWidth) ~= "function" then return true end

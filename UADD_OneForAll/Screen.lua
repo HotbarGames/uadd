@@ -167,6 +167,7 @@ local W = U.Walk({
         if item == nil then item = ns.Words.NavClass(fs, s) end   -- its Talent Trees' class list (Readers.lua)
         if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
         if item == nil then item = ns.Words.CharGear(fs, s) end   -- a character row's gear name (Readers.lua)
+        if item == nil then item = ns.Words.Cards(fs, s) end      -- buff cards, loot feed, flight bar (Cards.lua)
         if item == false then return nil, false end
         local uk = item or ns.Words.Translate(s)
         if uk and not ns.Fit.Label(fs, s, uk) then return nil end   -- a pet zone label too narrow for ours (lesson 5)

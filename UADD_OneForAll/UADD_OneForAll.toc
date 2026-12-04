@@ -42,6 +42,7 @@ Readers.lua
 Gear.lua
 Bis.lua
 Fit.lua
+Cards.lua
 Caps.lua
 Screen.lua
 Chat.lua

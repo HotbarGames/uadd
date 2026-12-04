@@ -256,3 +256,7 @@ and by clock; `tools/missed.py` lists "game names shown English" first; `tools/s
 call with where its result goes ("namesite"). Fix: UADD/Missed.lua Entry, U.MissedName; UADD/NameNet.lua;
 tools/missed.py; tools/scan_addon.py find_name_sites. Check: `python3 -m unittest tools.test_name_net` (mutants:
 combat gate, clock budget, the " - " split, tooltip lines, U.Walk roots, hidden frames, the old drop).
+
+**Lesson 53 again (OneForAll, 2026-12-04).** A memo kept the answer for "Target: <name>" by its text, so the next unit with that line got a stale answer. Rule: an answer that reads the unit or state shown now is never memoized by text (W.now, Words.lua). Check: flow_ofa.py step 13, mutant `targetnow`.
+
+**Lesson 34 again (EllesmereUI, 2026-12-04).** Its quest tracker sets a line only when the English changes, so a "wait" at login left it English all session. Rule: a reader that gets "wait" asks again on a timer (5 times, 2 s apart), then redraws. Fix: Tracker.lua. Check: flow_eui.py step 10, mutant `trk-wait`.

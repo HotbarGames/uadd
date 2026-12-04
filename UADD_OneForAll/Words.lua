@@ -264,7 +264,7 @@ function W.Translate(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) or not find(s, "%a%a") then return nil end
     local hit = cache[s]
     if hit ~= nil then return hit or nil end
-    P.asked = false
+    P.asked, W.now = false, false                -- W.now: an answer known by what the game shows now, never kept
     local ok, uk = pcall(Look, s)
     if not ok then
         pcall(U.ReportError, tostring(uk))
@@ -272,7 +272,7 @@ function W.Translate(en)
         return nil
     end
     if type(uk) ~= "string" or uk == "" or uk == s then uk = nil end
-    if uk or not P.asked then
+    if (uk and not W.now) or not P.asked then
         if ncache >= MAXCACHE then cache, ncache = {}, 0 end
         cache[s], ncache = uk or MISS, ncache + 1
     end

@@ -153,10 +153,37 @@ local function Drops(x)
     return nil
 end
 
--- A player's name in its class colour (one word) is kept; ">> You <<" is ours; an NPC's name is asked.
+-- A plain name of a player or a pet (QoL.lua addTargetLine, 6.7.1 and 6.8.0: a player whose class colour it lacks,
+-- a hunter's or warlock's pet the player named): kept as it is, known by its source (lesson 13): the game
+-- tooltip's unit's target has that name and is a player ("player") or under a player's control ("pet": a hunter's
+-- pet, a totem, a Water Elemental), never by its words.
+local function Theirs(tu, x)
+    if UnitName(tu) ~= x then return false end
+    if UnitIsPlayer(tu) then return "player" end
+    local controlled = rawget(_G, "UnitPlayerControlled")
+    return type(controlled) == "function" and controlled(tu) and "pet" or false
+end
+local function Kept(x)
+    if #x > 48 or find(x, "[|\n%[%(%d]") or find(x, "^%s") or find(x, "%s$") then return nil end
+    P.asked, W.now = true, true                   -- known by the unit shown now: no answer or miss kept by its words
+    local tip = rawget(_G, "GameTooltip")
+    if type(tip) ~= "table" or type(tip.GetUnit) ~= "function" then return nil end
+    local ok, _, unit = pcall(tip.GetUnit, tip)
+    unit = ok and U.Plain(unit) or nil            -- first, before any # (lesson 35)
+    if not unit or #unit > 40 then return nil end
+    local okk, kind = pcall(Theirs, unit .. "target", x)  -- a value the game hides throws here: English
+    return okk and (kind == "player" or kind == "pet") and kind or nil
+end
+
+-- A player's name in its class colour (one word) is kept; ">> You <<" is ours; a player's plain name is kept (Kept);
+-- an NPC's name is asked; a pet's (a totem's) too, kept as it is only when no source knows it.
 local function Target(x)
     local c, name = x:match("^(|c%x%x%x%x%x%x%x%x)([^|\n]+)|r$")
-    if not c then return Npc(x) end
+    if not c then
+        local kind = Kept(x)
+        if kind == "player" then return x end
+        return Npc(x) or (kind == "pet" and x or nil)
+    end
     local you = name:match("^>> (%a+) <<$")
     if you then
         local uk = P.Exact(you)

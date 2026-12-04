@@ -23,7 +23,8 @@ MUTANTS = {
     "levelhead": ("Routed.lua", "    return LevelHead(s)\n", "    return false\n", 13),
     "heads": ("Words.lua", " or (W.Headed ~= nil and W.Headed(s))", "", 13),
     "named": ("Joined.lua", "return Named(s) or Tag(s)", "return Tag(s)", 13),
-    # a "not now" from the name sources is never kept (step 13 "target: an NPC that must wait")
+    # a "not now" from the name sources is never kept (step 13 "target: a long NPC name that must wait": a name Kept
+    # does not take, so only Ask marks it asked)
     "npcwait": ("Joined.lua", 'find(p, "%s$") then return nil end\n    P.asked = true',
                 'find(p, "%s$") then return nil end\n    local _ = true', 13),
     "tag": ("Joined.lua", " or Tag(s) or Slash(s)", " or Slash(s)", 13),
@@ -204,5 +205,26 @@ MUTANTS = {
     "gearsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "link")', 'rawget(r, "link") or "|Hitem:1|h[" .. s .. "]|h"', 23),
     "gearmatch": ("Readers.lua", 'if type(name) ~= "string" or name ~= s then return nil end', "name = s", 23),
     "gearlink": ("Readers.lua", "    return e and sub(link, b + 3, e - 1) or nil\n", "    return nil\n", 23),
+    # the 2026-12-04 missed log (Cards.lua): buff card titles, the weapon line, loot feed skill-ups, the flight place
+    "cards": ("Screen.lua", "        if item == nil then item = ns.Words.Cards(fs, s) end", "", 24),
+    "cardsub": ("Cards.lua", "    if uk == nil then uk = W.BuffSub(fs, s) end\n", "", 24),
+    "cardfeed": ("Cards.lua", "    if uk == nil then uk = W.FeedSkill(fs, s) end\n", "", 24),
+    "cardflight": ("Cards.lua", "    if uk == nil then uk = W.FlightDest(fs, s) end\n", "", 24),
+    "cardfield": ("Cards.lua", "rawget(c, field) ~= fs then", "false then", 24),
+    "cardroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false", "return uk", 24),
+    "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
+    "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
+    "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),
+    "cardextra":("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),
+    # "Target: <pet or player>" kept by the tooltip's unit (lesson 13), never by its words
+    "targetkept": ("Joined.lua", "        local kind = Kept(x)\n", "        local kind = nil\n", 13),
+    "targetnow": ("Words.lua", "if (uk and not W.now) or not P.asked then", "if uk or not P.asked then", 13),
+    "targetunit":("Joined.lua", "    if UnitName(tu) ~= x then return false end\n", "", 13),
+    # the review of 2026-12-04: a pet (a totem) is asked before it is kept; only a player is kept first
+    "targetfirst": ("Joined.lua", 'if kind == "player" then return x end', "if kind then return x end", 13),
+    # ... and a "Target:" answer is never kept by its words: not an NPC's (W.now only when kept), nor a miss
+    "targetnpcnow": ("Joined.lua", '    return okk and (kind == "player" or kind == "pet") and kind or nil\n',
+                     '    W.now = okk and (kind == "player" or kind == "pet")\n    return W.now and kind or nil\n', 13),
+    "targetasked": ("Joined.lua", "    P.asked, W.now = true, true ", "    W.now = true ", 13),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

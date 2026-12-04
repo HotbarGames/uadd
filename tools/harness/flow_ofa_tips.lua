@@ -61,6 +61,7 @@ R.tips = function()
     Want("target: an NPC the sources know", "Target: Old Wobbler", target .. " Старий хитун")
     Want("target: a player's name kept", "Target: |cff0070ddZorp|r", target .. " |cff0070ddZorp|r")
     Want("target: you", "Target: |cffff4040>> You <<|r", target .. " |cffff4040>> " .. ns.OFA[Key("You")] .. " <<|r")
+    h.TargetUnit(Want, target)                     -- "Target: <pet or player>" by the unit (flow_ofa_target.lua)
     -- 2026-11-27 missed log ("Target: <NPC>"): the sources may answer "not now" (combat, the hold key, ClassicUA
     -- not ready). The line is whole English then, and never kept: the next fill asks again and is ours.
     local npcNow = A.Npc

@@ -1,0 +1,182 @@
+-- Step 24 of flow_ofa.py (a game whose glyph tables measure, lesson 5): OneForAll's small windows outside its main
+-- one (UADD_OneForAll/Cards.lua; lessons 5, 9, 20, 31, 56), each label built as the pinned 6.7.1 code builds it
+-- (lesson 60; 6.8.0 the same lines, about 20 lower):
+--   QoL.lua:1126        CARD_W 270, ICON 46: a card 270 wide in the frame "OneForAllBuffReminder"
+--   QoL.lua:1224-1226   c.title (GameFontNormalLarge) and c.sub (GameFontHighlight), no width of their own
+--   QoL.lua:1460        c.spell = name; c.title:SetText(weapon(name) or name): a weapon key "<item>@mh" shows the item
+--   QoL.lua:1148-1155   c.sub of a weapon card: pre .. L["run out"] .. extra, or pre .. L["Running out"] ..
+--                       "  |cffffd100m:ss|r" .. extra; pre "Main hand  ", extra "  |cff9d9d9d<n charges>|r" and
+--                       "  |cffff6040none in bags|r"
+--   QoL.lua:3029-3033   a loot feed entry: e.text, 226 wide (FEED_W - 34), one line; QoL.lua:3127 name .. " " .. rank
+--   Flights.lua:173-174 bar.dest, one line; :225 bar.dest:SetText(short(f.to)); :239 bar.dest:SetWidth(room)
+-- All parts known: whole Ukrainian in our font; one unknown, or ours too wide: whole English. The same name on a
+-- label that is not that field stays English. Held, off: the English; on again: ours.
+local H = HARNESS
+local M = H.ofa
+local R, h = M.R, M.h
+local Plain, CyrFont, Res, Key, Uadd = h.Plain, h.CyrFont, h.Res, h.Key, h.Uadd
+
+R.cards = function()
+    local out = {}
+    M.inject()
+    local ns = H.ns.UADD_OneForAll
+    local A = UADD.UALL
+    local spell, item, zone = A.Spell, A.Item, A.Zone
+    local LONG = string.rep("Довжелезне ", 9) .. "заклинання"
+    local SPELLS = { ["Plonk Shield"] = "Щит плонку", ["Wobble Ward"] = LONG }
+    A.Spell = function(n) return SPELLS[n] end
+    A.Item = function(n) if n == "Sprocket Oil" then return "Олія зубчика" end return nil end
+    A.Zone = function(n) if n == "Plonk Point" then return "Мис плонку" elseif n == "Wobble Point" then return LONG end end
+    ns.Words.Forget()
+    local function O(en) return ns.OFA[Key(en)] end
+    local mh = O("main hand")
+    local MH = UADD.UpperUk(mh:sub(1, 2)) .. mh:sub(3)
+    local charges = ns.Words.Translate("5 charges")
+    local GREY, RED, GOLD = "|cff9d9d9d", "|cffff6040", "|cffffd100"
+
+    local holder = CreateFrame("Frame", "OneForAllBuffReminder", UIParent)
+    holder:SetSize(270, 300)
+    local function Card(key, title, sub)
+        local c = CreateFrame("Frame", nil, holder)
+        c:SetSize(270, 64)
+        c.spell = key
+        c.title = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        c.sub = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        c.title:SetText(title)
+        c.sub:SetText(sub or "")
+        return c
+    end
+    local cards = {
+        Card("Plonk Shield", "Plonk Shield"),                                   -- 1 a spell the sources know
+        Card("Wobbly Gizmo", "Wobbly Gizmo"),                                   -- 2 a spell no source has
+        Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  run out"),          -- 3 a weapon, its item, run out
+        Card("Sprocket Oil@oh", "Sprocket Oil",                                 -- 4 running out, its charges
+            "Off hand  Running out  " .. GOLD .. "12:05|r  " .. GREY .. "5 charges|r"),
+        Card("Wobble Ward", "Wobble Ward"),                                     -- 5 ours too wide for its card
+        Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  wobbled out"),      -- 6 a part unknown
+        Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  run out  " .. GREY .. "wobbly gizmo|r"),
+        Card("Plonk Shield", "Sprocket Oil"),                                   -- 8 a title that is not its buff
+        Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  run out  |cffffffff5 charges|r"),   -- 9 not its colour
+        Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  run out  " .. RED .. "none in bags|r"),   -- 10
+        Card("Sprocket Oil@oh", "Sprocket Oil",                                 -- 11 all its extras
+            "Off hand  Running out  " .. GOLD .. "12:05|r  " .. GREY .. "5 charges|r  " .. RED .. "none in bags|r"),
+        Card("Sprocket Oil@mh", "", "Main hand  run out"),                      -- 12 a narrow card: ours wider than
+    }                                                                           -- its room and its English: English
+    cards[12]:SetSize(150, 64)
+    local loose = cards[1]:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    loose:SetText("Plonk Shield")                                               -- the same name, not the card's title
+
+    local feed = CreateFrame("Frame", "OneForAllLootFeed", UIParent)
+    feed:SetSize(260, 200)
+    local function Entry(text)
+        local e = CreateFrame("Frame", nil, feed)
+        e:SetSize(252, 20)
+        e.text = e:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        local f = e.text:GetFont() e.text:SetFont(f, 14, "OUTLINE")             -- QoL.lua feedAdd: by hand, size 14
+        e.text:SetWidth(226) e.text:SetWordWrap(false)
+        e.text:SetText(text)
+        return e.text
+    end
+    local tailor = UADD.Glossary.Text("prof.tailoring")
+    local feeds = { Entry("Tailoring 205"), Entry("Plonk Shield 12"), Entry("Wobbly Gizmo 5"),
+        Entry("Wobble Ward 7") }                                                -- 4: ours wider than its 226: English
+    local fonts = {}
+    for i, fs in ipairs(feeds) do fonts[i] = { fs:GetFont() } end
+    local function Font(fs, want)                   -- its font as want (path, size, flags), or ours at its own size
+        local p, size, flags = fs:GetFont()
+        if want then return p == want[1] and size == want[2] and flags == want[3] end
+        return CyrFont(fs) and math.abs((size or 0) - 14) < 0.5 and flags == "OUTLINE"
+    end
+
+    local bar = CreateFrame("Frame", "OneForAllFlightTimer", UIParent)
+    bar:SetSize(260, 40)
+    local function Dest(text, parent)
+        local fs = (parent or bar):CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        fs:SetWordWrap(false) fs:SetWidth(180)
+        fs:SetText(text)
+        return fs
+    end
+    bar.dest = Dest("Plonk Point")
+    local far = CreateFrame("Frame", nil, bar)       -- its bar.dest one level down, ours wider than its 180
+    far.dest = Dest("Wobble Point", far)
+    local dests = { bar.dest, Dest("Plonk Point"), far.dest }                   -- 2: no bar.dest: English
+    local wobbly = CreateFrame("Frame", nil, bar)
+    wobbly.dest = wobbly:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    wobbly.dest:SetText("Wobbly Gizmo")
+
+    local en = {}
+    local labels = {}
+    for _, c in ipairs(cards) do labels[#labels + 1] = c.title labels[#labels + 1] = c.sub end
+    for _, fs in ipairs(feeds) do labels[#labels + 1] = fs end
+    for _, fs in ipairs(dests) do labels[#labels + 1] = fs end
+    labels[#labels + 1], labels[#labels + 2] = loose, wobbly.dest
+    for i, fs in ipairs(labels) do en[i] = fs:GetText() end
+    local want = {
+        "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. "  " .. O("run out"),
+        "Олія зубчика", charges and (UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  "
+            .. O("Running out") .. "  " .. GOLD .. "12:05|r  " .. GREY .. charges .. "|r"),
+        "Wobble Ward", "", "Олія зубчика", "Main hand  wobbled out", "Олія зубчика",
+        "Main hand  run out  " .. GREY .. "wobbly gizmo|r", "Sprocket Oil", "",
+        "Олія зубчика", "Main hand  run out  |cffffffff5 charges|r",
+        "Олія зубчика", MH .. "  " .. O("run out") .. "  " .. RED .. O("none in bags") .. "|r",
+        "Олія зубчика", charges and (UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  "
+            .. O("Running out") .. "  " .. GOLD .. "12:05|r  " .. GREY .. charges .. "|r  " .. RED .. O("none in bags") .. "|r"),
+        "", "Main hand  run out",
+        tailor .. " 205", "Щит плонку 12", "Wobbly Gizmo 5", "Wobble Ward 7", "Мис плонку", "Plonk Point", "Wobble Point",
+        "Plonk Shield", "Wobbly Gizmo",
+    }
+    local NAMES = { "title: a spell", "sub: empty", "title: an unknown spell", "sub: empty", "title: a weapon's item",
+        "sub: main hand, run out", "title: an off-hand item", "sub: off hand, running out, its charges",
+        "title: ours wider than its card", "sub: empty", "title: item", "sub: a state unknown", "title: item",
+        "sub: an extra unknown", "title: not its buff", "sub: empty", "title: item", "sub: an extra not in its colour",
+        "title: item", "sub: run out, none in bags", "title: item", "sub: all its extras", "title: empty",
+        "sub: a narrow card, ours wider than its room and its English: English",
+        "feed: a profession and its rank",
+        "feed: a skill the Spell route knows", "feed: a skill no source has", "feed: ours wider than its 226: English",
+        "flight: its place", "flight: the same place on another label", "flight: ours wider than its 180: English",
+        "a loose label with a spell's name", "flight: an unknown place" }
+    local function Texts(list)
+        local t = {}
+        for i, fs in ipairs(labels) do
+            local s = fs:GetText() or ""
+            if s ~= list[i] then t[#t + 1] = NAMES[i] .. "=" .. Plain(s) end
+        end
+        return table.concat(t, " | ")
+    end
+    local function Shown(list) return Texts(list) == "" end
+    M.wait(0.3)
+    ns.Screen.Sync() M.wait(0.1)
+    for i, fs in ipairs(labels) do
+        Res(out, NAMES[i], want[i] ~= nil and fs:GetText() == want[i] and (want[i] == en[i] or CyrFont(fs)),
+            Plain(fs:GetText() or ""))
+    end
+    -- its feed labels set by hand at 14, "OUTLINE" (lessons 32, 45, 48): ours in the Cyrillic member at that size and
+    -- flags; held, the English stays in our font (lesson 32); off, each gets its own font back exactly
+    local function Fonts() local t = {} for i, fs in ipairs(feeds) do t[i] = table.concat({ tostring((fs:GetFont())),
+        tostring(select(2, fs:GetFont())), tostring(select(3, fs:GetFont())) }, ",") end return table.concat(t, " | ") end
+    local function Own14() return Font(feeds[1]) and Font(feeds[2]) end
+    local function Back() for i, fs in ipairs(feeds) do if not Font(fs, fonts[i]) then return false end end return true end
+    Res(out, "feed: ours in the Cyrillic member at its size 14, its flags kept", Own14(), Fonts())
+    M.key(true)
+    Res(out, "held: the English", Shown(en), Texts(en))
+    Res(out, "held: the feed's English in our font at its size 14, its flags kept", Own14(), Fonts())
+    M.key(false)
+    Res(out, "released: ours again", Shown(want), Texts(want))
+    Uadd("off")
+    Res(out, "off: the English back", Shown(en), Texts(en))
+    Res(out, "off: each feed label's own font, size and flags back exactly", Back(), Fonts())
+    Uadd("on")
+    ns.Screen.Sync() M.wait(0.1)
+    Res(out, "on again: ours", Shown(want), Texts(want))
+    Res(out, "on again: the feed in our font at its size 14", Own14(), Fonts())
+    -- its clock ticks: each second a new line, read again (its last answer per label only)
+    cards[4].sub:SetText("Off hand  Running out  " .. GOLD .. "12:04|r")
+    M.wait(0.1)
+    local tick = UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  " .. O("Running out") .. "  "
+        .. GOLD .. "12:04|r"
+    Res(out, "a new second: ours again", cards[4].sub:GetText() == tick, Plain(cards[4].sub:GetText()))
+    holder:Hide() feed:Hide() bar:Hide()
+    A.Spell, A.Item, A.Zone = spell, item, zone
+    ns.Words.Forget()
+    return out
+end

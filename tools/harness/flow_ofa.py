@@ -1,5 +1,5 @@
 """UADD_OneForAll on a stand-in for OneForAll (tools/harness/ofa: made-up English), steps in flow_ofa.lua
-(13 in flow_ofa_tips.lua, 14 in flow_ofa_pages.lua).
+(13 in flow_ofa_tips.lua and flow_ofa_target.lua, 14 in flow_ofa_pages.lua).
 
 Steps: 1 the walk is ours, in a Cyrillic font  2 the hold key gives the English, ours on release  3 off: English
 (a redraw and a chat line too), on: ours  4 a window made later  5 a chat line with its prefix (OneForAll writes
@@ -29,6 +29,9 @@ off, on again.  23 (flow_ofa_chars.lua, lessons 6,
 13, 31) its Characters page (the card, a row's two lines, rested XP, the bank line) and recipe page ("+ N offline", a
 category and who knows it), built as the pinned code builds them: all ours whole Ukrainian, one unknown part whole
 English; the card's realm kept as it is by its place, also one named like a text of ours; held, off, on again.
+24 (flow_ofa_cards.lua, lessons 5, 31, 56; measured as step 21) its buff cards (a spell, a weapon's item, the weapon
+line), its loot feed's skill-ups and its flight bar's place, each known by its frame: whole Ukrainian that fits, or
+whole English.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -81,6 +84,7 @@ def game(saved=None, cut=None, widths=False):
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_target.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_tips.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_pages.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_gather.lua")))
@@ -92,6 +96,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_secure.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_recipes.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_chars.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cards.lua")))
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -105,7 +110,7 @@ def results(M, n):
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
         else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
-        else M.R.chars if n == 23 else M.R[n]
+        else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -173,8 +178,9 @@ def steps(check):
             check(f"{n} {name}", ok, detail)
     del c
     c, M, _ = game(widths=True)
-    for name, ok, detail in results(M, 21):
-        check(f"21 {name}", ok, detail)
+    for n in (21, 24):
+        for name, ok, detail in results(M, n):
+            check(f"{n} {name}", ok, detail)
     del c
     c, M, _ = game(OTHER)
     for name, ok, detail in results(M, 10):
@@ -183,7 +189,7 @@ def steps(check):
 
 def reach(step, cut=None):
     """Steps 1..step on a fresh game (10 and up: that step alone); returns (all passed, cut applied, failing names)."""
-    c, M, box = game(OTHER if step == 10 else None, cut, widths=step == 21)
+    c, M, box = game(OTHER if step == 10 else None, cut, widths=step in (21, 24))
     bad = []
     try:
         for n in ((step,) if step >= 10 else range(1, step + 1)):

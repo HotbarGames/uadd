@@ -1,0 +1,152 @@
+-- UADD - OneForAll: its small windows outside the main one, each label known by its own frame and field (lessons 31,
+-- 56), never by its words. Called by Screen.lua's walker (ours, false: whole English, nil: not one of these).
+--   its buff reminder cards (QoL.lua `card`, 6.7.1 and 6.8.0): `c.title` is the card's buff (`c.spell`): a spell
+--     through the Spell route; a weapon key "<item>@mh|oh" shows the item, through the Item route (ClassicUA first).
+--     `c.sub` of a weapon card (`paintCard`): "<Hand>  run out|Running out  <clock>[  <charges>][  none in bags]":
+--     each part ours, the clock kept; one unknown: whole English
+--   its loot feed's skill-up line (QoL.SkillMessage): "<skill> <rank>": a profession from the glossary (UALL
+--     Forever's word, lesson 17), else the Spell route; the rank kept
+--   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: the Zone route
+-- Each must fit (lesson 5, Fit.Room): within its room, else no wider than its English. A name no source has: English.
+
+local _, ns = ...
+local U = UADD
+local find, sub = string.find, string.sub
+local W = ns.Words
+local P = W.P
+local J = W.Pieces
+local CYR = "[\208-\210]"
+
+local function Bad(s)                              -- not a bare game name (lessons 20, 25)
+    return #s == 0 or #s > 80 or find(s, "[|%[%(%)\n]") or find(s, "^%s") or find(s, "%s$")
+end
+local function Good(uk, en)
+    return type(uk) == "string" and uk ~= en and find(uk, CYR) and not find(uk, "|", 1, true)
+end
+
+local function Named(f, name)                      -- f is the addon's frame of that global name
+    local ok, n = pcall(f.GetName, f)
+    return ok and n == name
+end
+
+-- fs's parent, when fs is its field `field` and the parent sits in the frame named `root` (two levels at most)
+local function Own(fs, field, root)
+    local okp, c = pcall(fs.GetParent, fs)
+    if not okp or type(c) ~= "table" or rawget(c, field) ~= fs then return nil end
+    if Named(c, root) then return c end
+    local okh, h = pcall(c.GetParent, c)
+    return okh and type(h) == "table" and Named(h, root) and c or nil
+end
+
+local function Width(f)
+    local ok, w = pcall(f.GetWidth, f)
+    return ok and tonumber(w) or 0
+end
+
+-- Buff reminder: the room a card's label has, from where it starts (its icon 10 + 46, then 12) to the card's
+-- right edge; the title's row also holds the snooze button (18 wide, 6 from the edge).
+local LEFT, ZZ = 68, 26
+
+local function Card(fs, field)
+    local c = Own(fs, field, "OneForAllBuffReminder")
+    local spell = c and rawget(c, "spell")
+    if type(spell) ~= "string" or spell == "" or #spell > 120 then return nil end
+    return c, spell
+end
+
+function W.BuffTitle(fs, s)
+    local c, spell = Card(fs, "title")
+    if not c or spell == "Example buff" then return nil end   -- its sample card: its own word (Translate)
+    local item = spell:match("^(.+)@%a%a$")
+    if s ~= (item or spell) then return nil end
+    if Bad(s) then return false end
+    P.asked = true                                 -- a game name: a miss now may be an answer later
+    local uk
+    if item then
+        local ok, v = pcall(P.Item, s)
+        uk = ok and v or nil
+    else
+        uk = J.Spell(s)
+    end
+    if not Good(uk, s) then return false end
+    return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false
+end
+
+local HANDS = { mh = "main hand", oh = "off hand" }
+local RUNNING, CLOCK = "Running out  |cffffd100", "|r"
+local EXTRA = { ["|cff9d9d9d"] = true, ["|cffff6040"] = true }   -- its charges (grey), none in bags (red)
+
+local function Upper(uk)                           -- its hand word starts the line: a capital, as its English
+    local n = find(uk, "^[\208-\210]") and 2 or 1
+    return U.UpperUk(sub(uk, 1, n)) .. sub(uk, n + 1)
+end
+
+function W.BuffSub(fs, s)
+    local c, spell = Card(fs, "sub")
+    local hand = c and HANDS[spell:match("^.+@(%a%a)$") or ""]
+    if not hand then return nil end                -- a buff's line: its own words (Translate)
+    if #s > 200 then return false end
+    local head = string.upper(sub(hand, 1, 1)) .. sub(hand, 2) .. "  "
+    if sub(s, 1, #head) ~= head then return false end
+    local handUk = P.Exact(hand)
+    if not handUk then return false end
+    local rest, state, clock = sub(s, #head + 1), nil, ""
+    if sub(rest, 1, 7) == "run out" then
+        state, rest = P.Exact("run out"), sub(rest, 8)
+    elseif sub(rest, 1, #RUNNING) == RUNNING then
+        local m = rest:match("^%d+:%d%d", #RUNNING + 1)
+        if not m or sub(rest, #RUNNING + #m + 1, #RUNNING + #m + 2) ~= CLOCK then return false end
+        state, clock = P.Exact("Running out"), "  |cffffd100" .. m .. CLOCK
+        rest = sub(rest, #RUNNING + #m + 3)
+    end
+    if not state then return false end
+    local out, n = { Upper(handUk), "  ", state, clock }, 4
+    while rest ~= "" do
+        local code, piece, tail = rest:match("^  (|c%x%x%x%x%x%x%x%x)([^|]+)|r(.*)$")
+        if not code or not EXTRA[code] or n > 12 then return false end
+        local uk = W.Atom(piece)
+        if not Good(uk, piece) then return false end
+        out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"
+        n, rest = n + 4, tail
+    end
+    local line = table.concat(out)
+    return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false
+end
+
+-- Loot feed: a skill-up "<skill> <rank>" (QoL.SkillMessage: the game's skill name, then its new rank).
+function W.FeedSkill(fs, s)
+    local e = Own(fs, "text", "OneForAllLootFeed")
+    if not e then return nil end
+    local name, rank = s:match("^(%u[%a' %-]-) (%d+)$")
+    if not name then return nil end                -- its loot and money lines: as before
+    if Bad(name) then return false end
+    local G, uk = U.Glossary, nil
+    local id = "prof." .. (string.lower(name):gsub("[ %-']", "_"))
+    -- only a profession the glossary has: another skill (a weapon, a language) asks the Spell route, and no
+    -- unknown id fills the glossary's missing list
+    if type(G) == "table" and type(G.Text) == "function" and type(G.entries) == "table" and G.entries[id] then
+        local ok, v = pcall(G.Text, id)
+        if ok and Good(v, name) then uk = v end
+    end
+    uk = uk or J.Spell(name)
+    if not Good(uk, name) then return false end
+    local line = uk .. " " .. rank
+    return ns.Fit.Room(fs, s, line, Width(fs)) and line or false
+end
+
+-- Flight bar: where the flight lands, a flight stop's name without its zone (Flights.lua `short`).
+function W.FlightDest(fs, s)
+    if not Own(fs, "dest", "OneForAllFlightTimer") then return nil end
+    if Bad(s) or find(s, ",", 1, true) then return false end
+    local uk = J.Zone(s)
+    if not Good(uk, s) then return false end
+    return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false
+end
+
+function W.Cards(fs, s)
+    local uk = W.BuffTitle(fs, s)
+    if uk == nil then uk = W.BuffSub(fs, s) end
+    if uk == nil then uk = W.FeedSkill(fs, s) end
+    if uk == nil then uk = W.FlightDest(fs, s) end
+    return uk
+end
