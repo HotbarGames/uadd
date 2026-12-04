@@ -50,6 +50,29 @@ def drops():
             for i, en in enumerate(DROPS, 1)]
 
 
+# Its quest share popup (UI/QuestShare.lua render and describe; Glued.lua Subtitled and Missing): glued in code, so no
+# L key holds them. The subtitle's dungeon through the Zone route, only one of its own dungeons (SHARE_STUB makes PLACE
+# one); the members' names free; each reply a text of ours. One made-up piece keeps the whole line English.
+SHARE_STUB = b'OneForAll.DUNGEONS = { { name = "' + PLACE.encode() + b'" } }'
+SHARE = [("%s: quests your group members can still accept.", {}, {1: PLACE}, {}),
+         ("%s: test mode - nothing is shared.", {}, {1: PLACE}, {}),
+         ("Missing for: %s", {1: halves_mods.NAME}, {}, {1: ", "}),
+         ("Missing for: %s, %s (%s)   |cff9d9d9d%s: %s, %s: %s|r", {1: halves_mods.NAME, 2: halves_mods.NAME,
+          4: halves_mods.NAME, 6: halves_mods.NAME}, {3: "busy", 5: "accepted", 7: "already done"}, {}),
+         ("Shared. %s: %s", {1: halves_mods.NAME}, {2: "accepted"}, {}),
+         # small joins of the same sweep (Glued.lua Piped, Tagged): each part ours whole or a number
+         ("Bosses | %s", {}, {1: "12 recipes"}, {}),
+         ("%s | 5", {}, {1: "Bosses"}, {}),
+         ("Other users |cff9d9d9d(%s)|r", {}, {1: "only visible when online"}, {}),
+         ("%s |cffffd200(3)|r", {}, {1: "Guild Games"}, {})]
+
+
+def share():
+    """The share popup's glued lines, one template per shape its code builds."""
+    return [halves_mods.tpl(f"code.share.{i}", en, free, good, lists=lists)
+            for i, (en, free, good, lists) in enumerate(SHARE, 1)]
+
+
 def our_word(rows, ours):
     """A one-word English text of the addon that has our Ukrainian, capitalised as the addon fills a t slot (a
     profession, a filter), or a link."""
@@ -93,8 +116,10 @@ def run_checks():
     tps, why = templates(sorts, {txt(k) for k in ns.OFA.keys()})
     c.lua.execute(spell_stub(tps))
     c.lua.execute(DROPS_STUB)
+    c.lua.execute(SHARE_STUB)
+    ns.Words.Forget()
     if tps:
-        tps += drops()
+        tps += drops() + share()
     halves_mods.ofa(check, ns.Words, tps, "" if tps else halves_mods.SKIP)
     return checks, {"templates": len(tps), "source": why if not tps else ""}
 

@@ -24,7 +24,8 @@ item rows' names (lesson 56: by the row's entry, through the Item route; an unkn
 English).  21 (flow_ofa_secure.lua, lesson 57) a secure button inside its window: pages opened after it ours, the
 secure button's own label English, the box guard still wakes texts on such a frame.  22 (flow_ofa_recipes.lua, lessons
 6, 13 again) its recipe page's glued lines (title, meta, a coloured template, a guild member) and the "Default" button beside
-its own "Default" profile: whole Ukrainian or whole English, held, off, on again.  23 (flow_ofa_chars.lua, lessons 6,
+its own "Default" profile, its quest share popup's subtitle and row lines: whole Ukrainian or whole English, held,
+off, on again.  23 (flow_ofa_chars.lua, lessons 6,
 13, 31) its Characters page (the card, a row's two lines, rested XP, the bank line) and recipe page ("+ N offline", a
 category and who knows it), built as the pinned code builds them: all ours whole Ukrainian, one unknown part whole
 English; the card's realm kept as it is by its place, also one named like a text of ours; held, off, on again.

@@ -5,6 +5,9 @@
 --   "<grey>Not learned on this character|r   |   12 recipes, 3 known"   its meta line: two parts and a bar
 --   "<grey>5 learn levels unknown (?) - read at the trainer|r"          a template inside one colour
 --   "<col>Zorp|r<grey>, lvl 23 Priest|r<grey> - |r<col>Stormwind City|r  <orange>(in a dungeon)|r"  a guild member
+-- and its quest share popup (UI/QuestShare.lua):
+--   "Deadmines: quests your group members can still accept."         a dungeon (the name sources) and a text of ours
+--   "Missing for: Zorp, Quix (busy)   <grey>Plonk: accepted|r"        names kept, each reply ours
 -- Words.lua's Line asks W.Joined last; this file wraps it, so it loads after Joined.lua and Routed.lua.
 
 local _, ns = ...
@@ -139,8 +142,126 @@ local function Greyed(s)
     return rk and (lk .. SEP .. rk .. "|r") or nil
 end
 
+-- Its quest share popup (UI/QuestShare.lua render, the owner's check of 2026-12-04): the subtitle "<dungeon>: <text>"
+-- (its dungeon's name, then "quests your group members can still accept." or "test mode - nothing is shared."). The
+-- name only through the name sources (W.Dungeon: one of its own dungeons, ClassicUA first; lesson 9), "?" as it is
+-- (test mode with no dungeon); the text a whole text of ours. A dungeon name may hold ": " itself, so the last one cuts.
+local function Subtitled(s)
+    if #s > 200 then return nil end
+    local a, at, n = 1, nil, 0
+    while n < 8 do
+        local i = find(s, ": ", a, true)
+        if not i then break end
+        at, a, n = i, i + 2, n + 1
+    end
+    if not at or at < 2 then return nil end
+    local l, r = sub(s, 1, at - 1), sub(s, at + 2)
+    local rk = r ~= "" and P.Exact(r)
+    local lk = rk and (l == "?" and l or W.Dungeon(l))
+    return lk and (lk .. ": " .. rk) or nil
+end
+
+-- A group member's name (lesson 13: kept as typed; the game's player names are one word).
+local function Mate(x)
+    return #x <= 40 and P.OneName(x) and not find(x, "[%s%(%)%[%]:;,%d%+|]") and x or nil
+end
+
+-- Up to 40 pieces of a list joined with ", ", each through `each`; one unknown piece: nil.
+local function List(x, each)
+    local out, a = {}, 1
+    while #out < 40 do
+        local e = find(x, ", ", a, true)
+        local one = each(sub(x, a, (e or #x + 1) - 1))
+        if not one then return nil end
+        out[#out + 1] = one
+        if not e then return table.concat(out, ", ") end
+        a = e + 2
+    end
+    return nil
+end
+
+-- Each row's second line (describe): "Missing for: <name>, <name> (<reply>)" with the members who replied after it in
+-- grey ("   |cff9d9d9d<name>: <reply>, ...|r"), or "Shared. <name>: <reply>, ...". Names kept; each reply and the
+-- head ours whole; one unknown piece keeps the whole line English (lesson 6).
+local SHARE_GREY = "   " .. GREY
+local function Asked(p)
+    local name, reply = p:match("^([^ ]+) %((.+)%)$")
+    if not name then return Mate(p) end
+    local uk = Mate(name) and P.Exact(reply)
+    return uk and (name .. " (" .. uk .. ")") or nil
+end
+local function Replied(p)
+    local name, reply = p:match("^([^ ]+): (.+)$")
+    local uk = name and Mate(name) and P.Exact(reply)
+    return uk and (name .. ": " .. uk) or nil
+end
+local function Missing(s)
+    if #s > 600 then return nil end
+    if sub(s, 1, 8) == "Shared. " then
+        local shared = P.Exact("Shared.")
+        local rest = sub(s, 9)
+        local done = rest == "" and "" or List(rest, Replied)
+        return shared and done and (shared .. " " .. done) or nil
+    end
+    if sub(s, 1, 13) ~= "Missing for: " then return nil end
+    local head = P.Exact("Missing for:")
+    local body, grey = sub(s, 14), ""
+    local g = find(body, SHARE_GREY, 1, true)
+    if g then
+        local tl = sub(body, g + #SHARE_GREY)
+        if sub(tl, -2) ~= "|r" then return nil end
+        tl = sub(tl, 1, -3)
+        local done = tl ~= "" and not find(tl, "|", 1, true) and List(tl, Replied)
+        if not done then return nil end
+        grey, body = SHARE_GREY .. done .. "|r", sub(body, 1, g - 1)
+    end
+    local parts = head and body ~= "" and List(body, Asked)
+    return parts and (head .. " " .. parts .. grey) or nil
+end
+
+-- Small joins found by the sweep of 2026-12-04 (each `L[...] ..` in its code glued to a number or another text):
+-- a text of ours and a number ("Quest 123", "Bags 3", "Version 6.8.0", "Alchemy 150"); parts joined by " | "
+-- ("Bosses | 5", "Buffs | 3 items"), each ours whole or a number; a text of ours and one more in a colour after it
+-- ("Rewards <col>(choose one)|r", "Guild Games <col>(3)|r"). One unknown part keeps the whole line English.
+local function Numbered(s)
+    if #s > 60 then return nil end
+    local h, n = s:match("^([^|\n]+) (%d[%d%.]*)$")
+    local hk = h and P.Exact(h)
+    return hk and (hk .. " " .. n) or nil
+end
+local function Piped(s)
+    if #s > 200 or not find(s, " | ", 1, true) then return nil end
+    local out, a, any = {}, 1, false
+    while #out < 4 do
+        local e = find(s, " | ", a, true)
+        local p = sub(s, a, (e or #s + 1) - 1)
+        local uk = find(p, "^%d+$") and p or (p ~= "" and not find(p, "|", 1, true) and Atom(p))
+        if not uk then return nil end
+        any = any or uk ~= p
+        out[#out + 1] = uk
+        if not e then return #out > 1 and any and table.concat(out, " | ") or nil end
+        a = e + 3
+    end
+    return nil
+end
+local function Tagged(s)
+    if #s > 200 then return nil end
+    local h, c, inner = s:match("^([^|]+) (|c%x%x%x%x%x%x%x%x)([^|]+)|r$")
+    local hk = h and (Atom(h) or Numbered(h))
+    if not hk then return nil end
+    local ik = Atom(inner)
+    if not ik then
+        local x = inner:match("^%((.+)%)$")
+        ik = x and (find(x, "^%d+$") and x or Atom(x))
+        ik = ik and ("(" .. ik .. ")")
+    end
+    return ik and (hk .. " " .. c .. ik .. "|r") or nil
+end
+
 local Joined = W.Joined
 function W.Joined(s)
-    return Joined(s) or Member(s) or Barred(s) or Greyed(s) or Titled(s) or (find(s, "^|c") and Part(s)) or nil
+    return Joined(s) or Member(s) or Barred(s) or Greyed(s) or Titled(s) or Missing(s) or Subtitled(s)
+        or Numbered(s) or Piped(s) or Tagged(s) or (find(s, "^|c") and Part(s)) or nil
 end
-W.Glued = { Part = Part, Titled = Titled, Barred = Barred, Member = Member, Greyed = Greyed }
+W.Glued = { Part = Part, Titled = Titled, Barred = Barred, Member = Member, Greyed = Greyed, Missing = Missing,
+    Subtitled = Subtitled, Numbered = Numbered, Piped = Piped, Tagged = Tagged }

@@ -164,3 +164,12 @@ slowed 2x more than that job (0.8-0.9x it idle, 1.6-1.8x under load). Rule: judg
 work with the module off, timed in turn with it and about as long, so load hits both alike; under the fixed budget
 always passes. Fix: `tools/harness/flow_att.py` more() (OFF_RATIO, OFF_BURST). Check: `python3 tools/harness/flow_att.py`
 (a real pick 12-16x the module off under load 11-20; a 3x slower module pick 38-45x fails).
+
+**Lesson 6 again, glued lines in the quest-share popup (OneForAll, 2026-12-04).** The owner's shot showed the popup's
+subtitle and its "missing for" row in English. Both glue our words to a dungeon name or to player names. Our words
+were in the data, so every key showed as covered, but no reader asked for those glued shapes, and over 50 more
+`L[..] ..` sites in the pinned code had the same gap. The checks test only the glued shapes someone wrote a flow
+for; nothing listed each `L[...] ..` site. Fix: `UADD_OneForAll/Glued.lua` readers Subtitled (cut at the last ": ",
+the dungeon through W.Dungeon), Missing (player names kept as typed), Numbered, Piped and Tagged, chained into
+W.Joined. Check: `flow_ofa_recipes.lua` step 22 has a case per joiner, each with a mutant in `flow_ofa_mut.py`;
+`flow_ofa_halves.py` feeds made-up English into each glued slot. On each OneForAll update, sweep its `L[...] ..` sites.

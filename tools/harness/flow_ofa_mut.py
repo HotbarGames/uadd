@@ -171,7 +171,19 @@ MUTANTS = {
     "barred": ("Glued.lua", "or Barred(s) or Greyed(s)", "or Greyed(s)", 22),
     # OneForAll 6.5.0's professions overview (the owner's shot of 2026-11-30): two texts joined by a grey bar
     "greyed": ("Glued.lua", "or Greyed(s) or Titled(s)", "or Titled(s)", 22),
-    "titled": ("Glued.lua", "or Titled(s) or (find", "or (find", 22),
+    "titled": ("Glued.lua", "or Titled(s) or Missing(s)", "or Missing(s)", 22),
+    # its quest share popup (the owner's check of 2026-12-04, lesson 6 again): the subtitle and each row's line
+    "sharemissing": ("Glued.lua", "or Missing(s) or Subtitled(s)", "or Subtitled(s)", 22),
+    "sharesub": ("Glued.lua", " or Subtitled(s)\n", "\n", 22),
+    "sharedungeon": ("Glued.lua", '(l == "?" and l or W.Dungeon(l))', "l", 22),
+    "sharegrey": ("Glued.lua", "local g = find(body, SHARE_GREY, 1, true)", "local g = nil", 22),
+    "sharemate": ("Glued.lua", 'and not find(x, "[%s%(%)%[%]:;,%d%+|]") and x or nil', "and x or nil", 22),
+    # small joins of the same sweep: a text and a number, parts and a bar, a tag in a colour after a text
+    "numbered": ("Glued.lua", "or Numbered(s) or Piped(s)", "or Piped(s)", 22),
+    "piped": ("Glued.lua", "or Piped(s) or Tagged(s)", "or Tagged(s)", 22),
+    "tagged": ("Glued.lua", "or Tagged(s) or (find", "or (find", 22),
+    "pipednum": ("Glued.lua", 'local uk = find(p, "^%d+$") and p or (p ~= ""', 'local uk = (p ~= ""', 22),
+    "sharereply":("Glued.lua", "local uk = name and Mate(name) and P.Exact(reply)", "local uk = name and Mate(name) and reply", 22),
     "dressed": ("Glued.lua", ' or (find(s, "^|c") and Part(s)) or nil', " or nil", 22),
     "whozone": ("Glued.lua", "else uk = J.Zone(core) end", "else uk = core end", 22),
     "default": ("Screen.lua", 'if s == "Default" or type(db)', "if type(db)", 22),

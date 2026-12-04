@@ -2,7 +2,8 @@
 -- Its recipe page's lines glued in code (UADD_OneForAll/Glued.lua): the title "<profession> - <filter>", the meta
 -- line "<part>   |   <part>", a template inside one colour, a guild member "<name>, lvl N <class> - <zone>", and its
 -- professions overview's "<text>  <grey>|  <text>|r" (OneForAll 6.5.0): whole
--- Ukrainian or whole English. Its Quality of Life page's "Default" button: ours, though its own profile is named
+-- Ukrainian or whole English. Its quest share popup's subtitle "<dungeon>: <text>" and row line "Missing for: <names>"
+-- (the owner's check of 2026-12-04): the same. Its Quality of Life page's "Default" button: ours, though its own profile is named
 -- "Default" (Screen.lua ProfileName); a profile the player named stays as typed. On the screen held, off, on again.
 -- Real words of the module's data; game names through a stubbed Zone route (lesson 20).
 local H = HARNESS
@@ -18,7 +19,13 @@ R.recipes = function()
     local ns = H.ns.UADD_OneForAll
     local UA, G = UADD.UALL, UADD.Glossary
     local zone = UA.Zone
-    UA.Zone = function(n) if n == ZONE then return ZONE_UK end return nil end
+    -- its quest share popup's dungeons (section 6): one of its own known to the sources, one whose name holds ": ",
+    -- one no source knows; "Elwynn Forest" a place the sources know that is none of its dungeons
+    local ZONES = { [ZONE] = ZONE_UK, ["Sprocket Vale: Upper Ward"] = "Долина зубчиків: Верхня палата",
+        ["Elwynn Forest"] = "Елвінський ліс" }
+    UA.Zone = function(n) return ZONES[n] end
+    local dungeons = rawget(OneForAll, "DUNGEONS")
+    OneForAll.DUNGEONS = { { name = ZONE }, { name = "Sprocket Vale: Upper Ward" }, { name = "Gizmo Keep" } }
     ns.Words.Forget()
     local function Tr(s) return ns.Words.Translate(s) end
     local function F(en, ...) return string.format(ns.OFA[Key(en)], ...) end
@@ -76,12 +83,66 @@ R.recipes = function()
         "182 recipes" .. BAR2 .. "|cffffffffwobbly|r 0 known|r" }) do
         English("grey bar: a part unknown or not closed, whole English: " .. Plain(en), en)
     end
-    -- 6. on the screen, with its own profile "Default" and one the player named like a word of ours
+    -- 6. its quest share popup (UI/QuestShare.lua render and describe, the owner's check of 2026-12-04): the subtitle
+    -- "<dungeon>: <text>" (the dungeon only through the name sources, lesson 9) and each row's "Missing for: ..." line
+    -- (the members' names kept, lesson 13; each reply ours; the grey tail of those who replied)
+    local ACCEPT, TEST = "quests your group members can still accept.", "test mode - nothing is shared."
+    local share = ZONE .. ": " .. ACCEPT
+    Want("share subtitle: its dungeon and the text", share, Tr(ACCEPT) and ZONE_UK .. ": " .. Tr(ACCEPT))
+    Want("share subtitle: test mode", ZONE .. ": " .. TEST, Tr(TEST) and ZONE_UK .. ": " .. Tr(TEST))
+    Want("share subtitle: test mode, no dungeon", "?: " .. TEST, Tr(TEST) and "?: " .. Tr(TEST))
+    Want("share subtitle: a dungeon whose name holds \": \"", "Sprocket Vale: Upper Ward: " .. ACCEPT,
+        Tr(ACCEPT) and "Долина зубчиків: Верхня палата: " .. Tr(ACCEPT))
+    for _, en in ipairs({ "Wobbly Gizmo: " .. ACCEPT, "Gizmo Keep: " .. ACCEPT, "Elwynn Forest: " .. ACCEPT,
+        ZONE .. ": wobbly gizmo.", ZONE .. ": " .. ACCEPT .. " Wobble.", ": " .. ACCEPT }) do
+        English("share subtitle: a part unknown, whole English: " .. en, en)
+    end
+    local MISS, SHARED = Tr("Missing for:"), Tr("Shared.")
+    local busy, acc, done = Tr("busy"), Tr("accepted"), Tr("already done")
+    local info = "Missing for: Zorp, Quix (busy)   " .. GREY .. "Plonk: accepted, Testplayer-B: already done|r"
+    Want("share row: one name", "Missing for: Sugarlumps", MISS and MISS .. " Sugarlumps")
+    Want("share row: names, a reply, the grey tail of those who replied", info, MISS and busy and acc and done
+        and MISS .. " Zorp, Quix (" .. busy .. ")   " .. GREY .. "Plonk: " .. acc .. ", Testplayer-B: " .. done .. "|r")
+    Want("share row: all shared", "Shared. Quix: accepted, Plonk: already done",
+        SHARED and acc and done and SHARED .. " Quix: " .. acc .. ", Plonk: " .. done)
+    Want("share row: test mode names", "Missing for: Testplayer-A, Testplayer-B", MISS and MISS .. " Testplayer-A, Testplayer-B")
+    for _, en in ipairs({ "Missing for: Zorp, wobbly gizmo", "Missing for: Zorp (wobbling)", "Missing for: Zorp Wobbly (busy)",
+        "Missing for: Zorp   " .. GREY .. "Quix: wobbled|r", "Missing for: Zorp   " .. GREY .. "Quix: accepted",
+        "Missing for: Zorp   wobbly gizmo", "Missing for: Zorp, , Quix", "Missing for: zorp", "Missing for: Zorp Plonk",
+        "Shared. Quix: wobbled", "Shared. Quix: accepted, wobbly gizmo", "Wobbly for: Zorp" }) do
+        English("share row: a part unknown, whole English: " .. Plain(en), en)
+    end
+    -- 6b. small joins of the same sweep: a text of ours and a number, parts joined by " | ", a text of ours and one
+    -- more in a colour after it (Glued.lua Numbered, Piped, Tagged)
+    local OUR = { Quest = Tr("Quest"), Bosses = Tr("Bosses"), Rewards = Tr("Rewards"), GG = Tr("Guild Games"),
+        Other = Tr("Other users"), Choose = Tr("(choose one)"), Online = Tr("only visible when online"),
+        Know = Tr("(you know it)"), Recipes = Tr("12 recipes"), Version = Tr("Version") }
+    local function Has(...) for _, k in ipairs({ ... }) do if not OUR[k] then return false end end return true end
+    Want("a text and a number: Quest 123", "Quest 123", Has("Quest") and OUR.Quest .. " 123")
+    Want("a text and a number: Version 6.8.0", "Version 6.8.0", Has("Version") and OUR.Version .. " 6.8.0")
+    Want("a profession and its skill", "Alchemy 150", alch and alch .. " 150")
+    Want("parts and a bar: Bosses | 5", "Bosses | 5", Has("Bosses") and OUR.Bosses .. " | 5")
+    Want("parts and a bar: Bosses | 12 recipes", "Bosses | 12 recipes", Has("Bosses", "Recipes")
+        and OUR.Bosses .. " | " .. OUR.Recipes)
+    Want("a tag in a colour: Rewards (choose one)", "Rewards |cff9a968c(choose one)|r", Has("Rewards", "Choose")
+        and OUR.Rewards .. " |cff9a968c" .. OUR.Choose .. "|r")
+    Want("a tag in a colour: Guild Games (3)", "Guild Games |cffffd200(3)|r", Has("GG") and OUR.GG .. " |cffffd200(3)|r")
+    Want("a tag in a colour: Other users (only visible when online)", "Other users " .. GREY .. "(only visible when online)|r",
+        Has("Other", "Online") and OUR.Other .. " " .. GREY .. "(" .. OUR.Online .. ")|r")
+    Want("a tag in a colour after a skill", "Alchemy 150 |cff40ff40(you know it)|r", alch and Has("Know")
+        and alch .. " 150 |cff40ff40" .. OUR.Know .. "|r")
+    for _, en in ipairs({ "Quest wobbly", "Wobbly 123", "Quest 12a", "Quest 123 wobble", "Bosses | wobbly gizmo",
+        "Wobbly | 5", "5 | 7", "Bosses | 5 | Wobble", "Bosses |  5", "Rewards |cff9a968c(wobbly gizmo)|r",
+        "Wobbly |cff9a968c(choose one)|r", "Rewards |cff9a968c(choose one)", "Plonkfield " .. GREY .. "invited|r",
+        "Guild Games |cffffd200(3a)|r" }) do
+        English("small joins: a part unknown, whole English: " .. Plain(en), en)
+    end
+    -- 7. on the screen, with its own profile "Default" and one the player named like a word of ours
     local db = OneForAllDB
     local kept = { db.profiles.Default, db.profiles.Details }
     db.profiles.Default, db.profiles.Details = {}, {}
     local f = CreateFrame("Frame", "OneForAllRecipesTest", OneForAllFrame)
-    local lines, ens = {}, { title, meta, hint, member, greyed, "Default", "Details" }
+    local lines, ens = {}, { title, meta, hint, member, greyed, "Default", "Details", share, info }
     for i, en in ipairs(ens) do
         lines[i] = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         lines[i]:SetText(en)
@@ -89,6 +150,7 @@ R.recipes = function()
     local wants = {}
     for i = 1, 6 do wants[i] = Tr(ens[i]) end
     wants[7] = "Details"                               -- the player's profile, as typed (lesson 13)
+    wants[8], wants[9] = Tr(share), Tr(info)
     local function Shown(want)
         for i, fs in ipairs(lines) do if fs:GetText() ~= want[i] then return false end end
         return true
@@ -97,8 +159,9 @@ R.recipes = function()
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     Res(out, "on the screen: ours, in our font; its \"Default\" ours, a profile the player named kept",
-        wants[1] and wants[5] and wants[6] == Tr("Default") and wants[6] ~= "Default" and Shown(wants)
-        and CyrFont(lines[1]) and CyrFont(lines[4]) and CyrFont(lines[5]) and CyrFont(lines[6]), Texts())
+        wants[1] and wants[5] and wants[6] == Tr("Default") and wants[6] ~= "Default" and wants[8] and wants[9]
+        and Shown(wants) and CyrFont(lines[1]) and CyrFont(lines[4]) and CyrFont(lines[5]) and CyrFont(lines[6])
+        and CyrFont(lines[8]) and CyrFont(lines[9]), Texts())
     M.key(true)
     Res(out, "held: the English", Shown(ens), Texts())
     M.key(false)
@@ -110,7 +173,7 @@ R.recipes = function()
     Res(out, "on again: ours", Shown(wants), Texts())
     f:Hide()
     db.profiles.Default, db.profiles.Details = kept[1], kept[2]
-    UA.Zone = zone
+    UA.Zone, OneForAll.DUNGEONS = zone, dungeons
     ns.Words.Forget()
     return out
 end
