@@ -118,7 +118,7 @@ local function Fight(tip, name)
             local fs = rawget(_G, name .. "Text" .. side .. i)
             local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
             if type(t) == "string" and t:find(CYR) then
-                local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
+                local mine = note and t == UADD.Plain(note)   -- the player's: as written (secret test first, lesson 35)
                 local en = not mine and EnglishOf(t)
                 if en and not en:find(CYR) then
                     fs:SetText(en)
@@ -149,7 +149,7 @@ local function OnShow(tip)
                 local key = KeyOf(t)          -- gold again on a redraw only where OpenMap golded it
                 launch[fs] = key and { en = key, gold = t:sub(1, #GOLD) == GOLD } or nil
             end
-            local mine = note and (t == note or t == UADD.Plain(note))   -- the player's: as written
+            local mine = note and t == UADD.Plain(note)   -- the player's: as written (secret test first, lesson 35)
             local rec = named[fs]
             if rec and t == rec.uk then
                 -- ours already (put back on the key's release, T.Sync)

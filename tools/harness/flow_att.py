@@ -16,7 +16,6 @@ Attune (read only). Names come from a UALL stand-in (flow_att.lua). Run by run.p
 """
 import collections
 import gc
-import statistics
 import sys
 
 import clock
@@ -30,7 +29,8 @@ HELD = 0.4                      # the hold key counts after 0.25 s
 BURST = 50                      # bag updates and picks in the cost burst
 SELECT_BUDGET_MS, BAG_BUDGET_MS = 3.0, 3.0
 COST_RUNS = 3                   # bursts timed; the best counts
-REF_RATIO = 1.5                 # a cost fails over its bound only when also over this times the reference job
+OFF_BURST = 10 * BURST          # the twin with the module off: 10x the calls, about as long as a burst on
+OFF_RATIO = 24.0                # a cost fails over its bound only when also over this times the module off
 WHERE = [("title",), ("status",), ("survey",), ("nextTitle",), ("sync",), ("node", "20"), ("node", "30"),
          ("node", "115"), ("type", "20"), ("type", "30"), ("tree", "RAIDS"), ("tree", "COMPLETED"),
          ("tree", "Will not do"), ("tree", "20"), ("tree", "160"), ("next", 1), ("next", 2), ("next", 3),
@@ -203,32 +203,11 @@ def more(check, facts, c, M, w, d, Cyr):
     M.wait(6)
     # Cost: bag updates and picks again are bounded by the memo.
     memo0, r0, s0 = M.memo(), M.refreshes(), M.selects()
-    refs = [clock.sample()]
     facts["bag_ms"] = round(M.bagCost(BURST), 4)
-    refs.append(clock.sample())
     facts["select_ms"] = round(M.selectCost(BURST), 4)
-    refs.append(clock.sample())
     check("cost: one Next refresh per bag update, one pick per call", (M.refreshes() - r0, M.selects() - s0) == (BURST, BURST),
           (M.refreshes() - r0, M.selects() - s0))
     check("cost: memo does not grow on the same texts", M.memo() - memo0 <= 2, f"{memo0} -> {M.memo()}")
-    # The time: the best of COST_RUNS bursts (one the scheduler cut into is not the code's time), judged against
-    # the reference job (clock.py) run between the bursts. clock.bound's stretch (ref / REF_MS) is too loose here:
-    # a pick costs only 0.8-0.9 of the reference, so it would let a 3x slower pick pass. So a time fails only when
-    # it is over the fixed bound AND over REF_RATIO times the reference seen now: a 3x slower pick is 2.4-2.6x
-    # the reference, idle or busy. A pass over the fixed bound goes to clock.DOUBT (never a kept result), 2026-11-26.
-    bag, pick = [facts["bag_ms"]], [facts["select_ms"]]
-    for _ in range(COST_RUNS - 1):
-        bag.append(M.bagCost(BURST))
-        refs.append(clock.sample())
-        pick.append(M.selectCost(BURST))
-        refs.append(clock.sample())
-    ref = statistics.median(refs)
-    bag_lim, pick_lim = (clock.Limit(max(b, REF_RATIO * ref)) for b in (BAG_BUDGET_MS, SELECT_BUDGET_MS))
-    bag_lim.base, pick_lim.base = BAG_BUDGET_MS, SELECT_BUDGET_MS
-    check(f"cost: under {BAG_BUDGET_MS} ms per bag update, {SELECT_BUDGET_MS} ms per pick",
-          min(bag) < bag_lim and min(pick) < pick_lim,
-          (round(min(bag), 4), round(min(pick), 4), f"reference {ref:.2f} ms, bound {pick_lim:.2f} ms",
-           f"{min(bag) / ref:.2f}x, {min(pick) / ref:.2f}x the reference"))
     # Width: the box text keeps Attune's sizes.
     size = tuple(M.size("node", "30")) + (M.font("node", "30")[1],) + tuple(M.nodeSize("30"))
     check("box text 120x16 at size 11, box 170x48", size == (120, 16, 11, 170, 48), size)
@@ -238,8 +217,30 @@ def more(check, facts, c, M, w, d, Cyr):
     check("no field written on a frame the module did not make", txt(M.violated()) == "", txt(M.violated())[:200])
     check("no method replaced (hooksecurefunc only)", txt(M.replaced()) == "", txt(M.replaced())[:200])
     check("module hooks installed", M.hooksBy("UADD_Attune") > 0, M.hooksBy("UADD_Attune"))
+    timed(check, facts, M)
     check("guard (no Ukrainian in a font without Ukrainian letters)", not session.cyr_boxes(c), session.cyr_boxes(c)[:3])
     G.errors(c, check, "game A")
+
+
+def timed(check, facts, M):
+    """Last in game A (its module-off twin redraws what earlier checks read). Best of COST_RUNS; over 3 ms fails past
+    OFF_RATIO x the twin, timed in turn (real pick 12-16x under load, 3x slower 38-45x; lesson 41, 2026-12-04)."""
+    bag, pick, bag0, pick0 = [facts["bag_ms"]], [facts["select_ms"]], [], []
+    for i in range(COST_RUNS):
+        M.uadd("attune off")
+        bag0.append(M.bagCost(OFF_BURST))
+        pick0.append(M.selectCost(OFF_BURST))
+        M.uadd("attune on")
+        if i < COST_RUNS - 1:
+            bag.append(M.bagCost(BURST))
+            pick.append(M.selectCost(BURST))
+    bag_lim, pick_lim = (clock.Limit(max(b, OFF_RATIO * min(t))) for b, t in
+                         ((BAG_BUDGET_MS, bag0), (SELECT_BUDGET_MS, pick0)))
+    bag_lim.base, pick_lim.base = BAG_BUDGET_MS, SELECT_BUDGET_MS
+    check(f"cost: under {BAG_BUDGET_MS} ms per bag update, {SELECT_BUDGET_MS} ms per pick",
+          min(bag) < bag_lim and min(pick) < pick_lim,
+          (round(min(bag), 4), round(min(pick), 4), f"off {min(bag0):.2f}, {min(pick0):.2f} ms",
+           f"{min(bag) / min(bag0):.2f}x, {min(pick) / min(pick0):.2f}x the module off, bound {pick_lim:.2f} ms"))
 
 
 def game_b(check):

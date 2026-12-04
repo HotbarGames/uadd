@@ -1,6 +1,6 @@
 # Lessons, part 9
 
-Lesson 73 (new lessons go here now: `LESSONS8.md` is full), then later cases of older lessons.
+Lessons 73-74 (new lessons go here now: `LESSONS8.md` is full), then later cases of older lessons.
 
 ## 73. One odd frame turned the name net off (core name net, 2026-12-03)
 
@@ -22,6 +22,22 @@ of 8000 children, a GetRegions that throws, texts whose GetText or IsShown throw
 table whose every key throws) and test_reentry (150 rows whose GetText calls the timer's step); test_mutants_odd cuts
 the cap, the list, region, frame and tooltip pcalls and the busy flag, and each cut fails. The net of f44e475 fails
 both checks with the owner's message.
+
+## 74. The font probe told of another addon, not of the client (core probe, 2026-12-04)
+
+The probe of 2026-12-04 (build 16001) said GameTooltipText's GetFont names FRIZQT___CYR.TTF, not the Latin
+FRIZQT__.TTF, and `tools.test_client_facts` failed: "fix the harness model". The client had not changed. EllesmereUI,
+in its PLAYER_LOGIN handler, sets its chosen file on the game's font families, the tooltip's one too (its font
+failsafe, with its tooltip skin on); on that client the file was the Cyrillic one, so the family's own font became
+it. UADD/Probe.lua read the object 5 s after login, after that change, and saved it as the client's fact. Had the
+harness been "fixed" to match, it would model one player's UI addon as the game. Rule: a probe of the client's own
+state reads it before any addon's login code (at our file load; a change made at an addon's own file load still
+shows, and fails loudly) and marks such a probe; what it sees later goes in a note, never in the fact. A probe without the mark whose only
+mismatches are those facts is a named skip (lesson 63), never a pass; any other mismatch still fails. Core code
+keyed on U.IsCyrFont(GetFont) stays right under such a change: the file drawn then is the Cyrillic one.
+Fix: `UADD/Probe.lua` (OBJECT read at load, `objectWhen = "load"`, `objectPathAtLogin`). Check:
+`python3 -m unittest tools.test_client_facts` (Harness: a stand-in re-fonts GameTooltipText at PLAYER_LOGIN, the
+facts stay the client's; SelfTest: verdict's named skip and its limits; mutant: the late read kept, 4 facts fail).
 
 ## Later cases of older lessons
 
@@ -122,3 +138,29 @@ ns.People knows a name by its frame (a cell whose `columnName` is otherSellers o
 addon's line in that fill are no miss; the addon's own lines are, at once; its line through a library is one at the
 end of the frame; 3 mutants) and `flow_auc_people.py` (in game A of `flow_auc.py`: made-up names in each place are no
 miss, missing English beside them is; 6 mutants with `--prove`, run in the push by `tools/test_prove.py`).
+
+**Lesson 35 again, the secret test came after a compare (EllesmereUI, 2026-12-04).** In UADD 1.4.1 the module went off
+for the session in the owner's game: its walker read a text with GetText and asked `t == ""` before
+`issecretvalue(t)`. The text was a secret value, and the compare threw. The same order was in its three wrappers (a
+compare, `#` and `~=` before the test), in the core text memo (`#s` before U.Plain), in AutoPotion's reader and in
+OpenMap's tooltip (`t == note` before U.Plain(note)). The old check looked only at chat handlers and SetText hooks.
+Rule: U.Plain(x) (or issecretvalue) comes first, before any compare, `#`, `..`, `:`, index, table key or string call on
+x, in every function that reads a game text, not only in hooks. A nil test (`x == nil`) is safe. Fix:
+`UADD_EllesmereUI/Screen.lua` Text and the new-frame hook, `Engine.lua` Fit, Ours, EnKey and Arg (a secret value in a
+slot keeps the line English), `UADD/Memo.lua`, `UADD_AutoPotion/Words.lua`, `UADD_OpenMap/Tooltip.lua`. Check:
+`tools/test_secret_order.py` (every file a TOC loads: a use of x before its secret test in the same function fails;
+it flags the owner's line as it was, and each shape).
+
+**Lesson 41 again, a time check judged by the wrong yardstick (Attune cost, 2026-12-04).** The Attune pick check
+failed on the push under load 20 with no code change: it compared the pick with clock.py's reference job, and the pick
+slowed 2x more than that job (0.8-0.9x it idle, 1.6-1.8x under load). Rule: judge a module's cost against the same
+work with the module off, timed in turn with it and about as long, so load hits both alike; under the fixed budget
+always passes. Fix: `tools/harness/flow_att.py` more() (OFF_RATIO, OFF_BURST). Check: `python3 tools/harness/flow_att.py`
+(a real pick 12-16x the module off under load 11-20; a 3x slower module pick 38-45x fails).
+
+**Lesson 41 again, a time check judged by the wrong yardstick (Attune cost, 2026-12-04).** The Attune pick check
+failed on the push under load 20 with no code change: it compared the pick with clock.py's reference job, and the pick
+slowed 2x more than that job (0.8-0.9x it idle, 1.6-1.8x under load). Rule: judge a module's cost against the same
+work with the module off, timed in turn with it and about as long, so load hits both alike; under the fixed budget
+always passes. Fix: `tools/harness/flow_att.py` more() (OFF_RATIO, OFF_BURST). Check: `python3 tools/harness/flow_att.py`
+(a real pick 12-16x the module off under load 11-20; a 3x slower module pick 38-45x fails).

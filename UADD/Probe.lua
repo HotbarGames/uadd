@@ -6,6 +6,10 @@
 -- a game frame, never an EditBox, never a setter on a shared font object (GameTooltipText is only read and
 -- put on our own FontStrings). Runs a little after login, never in combat. Each fact is read under pcall:
 -- an error leaves that fact nil and says nothing. Saved: UADD_DB.health.probe = { facts..., build, at }.
+-- The four facts on GameTooltipText itself (OBJECT) are read when this file loads, before any addon's login code:
+-- a UI addon may re-font the game's font objects at login (lesson 74), and then the probe told of that addon, not
+-- of the client. objectWhen = "load" marks such a probe; what the object shows at the late read goes in
+-- objectPathAtLogin (only when it differs), for the record.
 
 local U = UADD
 local LATIN = "Fonts\\ARIALN.TTF"          -- a Latin file other than the tooltip's own
@@ -101,11 +105,24 @@ local FACTS = {
 
 local SCALAR = { boolean = true, number = true, string = true }
 
+-- Read now, at file load: the client's own font objects, before any addon's PLAYER_LOGIN code (lesson 74).
+local OBJECT = { "objectPath", "objectReportsLatin", "fsPath", "fsReportsLatin" }
+local early, earlyAll = {}, true
+for _, name in ipairs(OBJECT) do
+    local ok, v = pcall(FACTS[name])
+    if ok and SCALAR[type(v)] then early[name] = v else earlyAll = false end
+end
+
 local function Measure()
     local out = {}
     for name, fn in pairs(FACTS) do
         local ok, v = pcall(fn)
         if ok and SCALAR[type(v)] then out[name] = v end
+    end
+    if earlyAll then                                   -- else the late read stays, unmarked: the check skips it, named
+        if out.objectPath ~= early.objectPath and out.objectPath ~= nil then out.objectPathAtLogin = out.objectPath end
+        for _, name in ipairs(OBJECT) do out[name] = early[name] end
+        out.objectWhen = "load"
     end
     local okB, build = pcall(function() return (select(4, GetBuildInfo())) end)
     out.build = okB and build or nil

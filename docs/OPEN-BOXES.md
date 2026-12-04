@@ -14,14 +14,22 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-03 (owner's shot, ~19:3x local): stack overflow in core UADD/NameNet.lua (f44e475, not in 1.4.1).
+- OPEN 2026-12-04 (found by the offline render oracle, not seen in the game yet): OpenMap, World Map zone label.
+  After `/uadd openmap off`, a zone name that UALL Forever or ClassicUA put in Ukrainian (e.g. «Терниста долина»)
+  is drawn in the Latin file FRIZQT__, so its letters would be boxes. The oracle says UADD_OpenMap's font-back
+  sets the Latin file by path while the other addon's Cyrillic text stays (lesson 18). To see it: open the World
+  Map over a zone with a Ukrainian name, then type `/uadd openmap off`. Harness: flow_openmap_label with
+  UADD_ORACLE=list, then `python3 tools/harness/render_oracle.py`.
+- CLOSED 2026-12-04 by the owner's in-game check (no error in chat, BugGrabber or UADD's saved data). Was:
+  2026-12-03 (owner's shot, ~19:3x local): stack overflow in core UADD/NameNet.lua (f44e475, not in 1.4.1).
   Dungeon Journal, a quest's «Показати на карті» button, then a click on the pin it puts on the World Map: chat
   shows "UADD помилка: UADD NameNet: stack overflow". To see it: open a quest in Dungeon Journal, press
   «Показати на карті», click the map pin. Fixed in UADD/NameNet.lua (lesson 73: each call on another addon's
   frame or tooltip under its own pcall, one that throws is skipped, lists counted and capped, a step never runs
   inside another), check `python3 -m unittest tools.test_name_net` (test_odd_frames, test_reentry;
   test_mutants_odd: each cut fails); waits for the owner's look.
-- OPEN 2026-12-03 (owner's shots 20:02-20:09 local, saved data): Road to Sixty, stack overflow in the rts module
+- CLOSED 2026-12-04 by the owner's in-game check (no error in chat, BugGrabber or UADD's saved data). Was:
+  2026-12-03 (owner's shots 20:02-20:09 local, saved data): Road to Sixty, stack overflow in the rts module
   (5 errors, module turned itself off at 19:43; chat "UADD помилка: stack overflow"). The shots show the owner
   hovering Road to Sixty's World Map pins (a dungeon pin, a "New mount" history pin, a player pin) just before.
   Cause: its map draws each step of a journey as one line on a layer frame (old lines kept as spares), so the

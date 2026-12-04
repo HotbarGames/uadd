@@ -79,6 +79,7 @@ end
 
 -- One argument for slot letter c: what goes in, or nil (the whole line stays English).
 local function Arg(c, x)
+    if issecretvalue and issecretvalue(x) then return nil end             -- a secret value: the line stays English
     local tx = type(x)
     if tx == "number" then return (c == "v" or c == "f") and x or nil end
     if tx ~= "string" then return nil end
@@ -131,8 +132,7 @@ end
 -- The pure lookup (the checks call it): ours for s, filled with ... when given, or nil (the English stays).
 -- It does not look at on, off or the hold key; EllesmereUI.L / .Lf do.
 local function Fit(s)
-    if type(s) ~= "string" or s == "" or #s > MAXLEN then return false end
-    if issecretvalue and issecretvalue(s) then return false end
+    if not U.Plain(s) or s == "" or #s > MAXLEN then return false end     -- the secret test first (lesson 35)
     return tonumber(s) == nil and find(s, "%a") ~= nil and not find(s, CYR)
 end
 
@@ -200,8 +200,7 @@ local function Missed(s)
 end
 
 local function Ours(name, s, ...)
-    if type(s) ~= "string" or s == "" then return nil end
-    if issecretvalue and issecretvalue(s) then return nil end
+    if not U.Plain(s) or s == "" then return nil end                       -- the secret test first (lesson 35)
     if not Wanted() then return nil end
     local uk
     if name == "L" then
@@ -232,7 +231,7 @@ mine.L = function(s) return Try("L", s) end
 mine.Lf = function(s, ...) return Try("Lf", s, ...) end
 mine.EnKey = function(s)
     depth = depth + 1
-    if depth == 1 and type(s) == "string" and s ~= "" and not (issecretvalue and issecretvalue(s)) then
+    if depth == 1 and U.Plain(s) and s ~= "" then
         local en = back[s]
         if type(en) == "string" then depth = depth - 1 return en end
     end

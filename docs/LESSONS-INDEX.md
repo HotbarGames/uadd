@@ -1,21 +1,18 @@
 # Lessons index
 
-Full lessons: 1-11, "Before a new addon":
-`docs/LESSONS.md`; 12-27, 28-39, 40-47, 48+67, 49-57, 58-66, 68-72, 73 and +: `LESSONS2.md` to `LESSONS9.md`.
-Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
+Full lessons: `docs/LESSONS*.md` (1-11, "Before a new addon": `LESSONS.md`). Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Before writing/reviewing module Lua (`UADD*/`): all nine files in full (again
-after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
-A: checked in all modules; P: some or once; N: none.
+**Must read.** Module Lua (`UADD*/`), to write or review: all nine in full (again after compaction). Harness and flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: its group's `*` and `+`.
+A: checked in all modules; P: some/once; N: none.
 
 New problem kind: lesson (newest file with room), check, line here; fix's commit.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows (scan on open), nameless pages, `L.` copies.
 - 5+ P Button, column, shared row: no longer than English; shorten words, not font or scale. Measure.
-- 18*+ A Old font back only by U.SaveFont/FontBack (the object); by path only for hand-set U.CyrOnOwn label, never game tooltip line.
-- 32*+ A Our label: UADD's font, kept over SetFont(Object); button: U.ButtonCyr. No save while ours on. Held: U.FontsKept (tips too); off: U.FontsForced; on: U.FontOursOn.
+- 18*+ A Old font back only by U.SaveFont/FontBack (the object); by path only for hand-set U.CyrOnOwn label, never game tip line.
+- 32*+ A Our label: UADD's font, kept over SetFont(Object); button U.ButtonCyr. No save while ours on. Held U.FontsKept (tips too), off U.FontsForced, on U.FontOursOn.
 - 33* P Game menu checkbox, dropdown: add our initializer setting button.fontString. Test what's drawn.
 - 38*+ P Game menu row (MenuUtil): SetFont/CreateFontString throws. U.Locked, U.CyrOnLocked, read back; else its object, English.
 - 44* P Label with hand-set font: our font object, else U.CyrOnOwn (its size), read back. Text box: hint only, never typed text. Line "- Name": keep.
@@ -36,7 +33,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 23*+ P Off: English back only while text is ours. Text drawn once keeps its key: two keys may share Ukrainian.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each error; setter fails: English to its string.
 - 28* P Another UA addon hooks text: held, addon's last English, whole, in their call. UADD off: leave their line.
-- 35* A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain first; U.GameMade: leave. No combat scan. Gate by hash. Off in instances.
+- 35*+ A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain first; U.GameMade: leave. No combat scan; hash gate; off in instances.
 - 36 P Redraw, walk, popups: never in combat; core Tell or U.AfterCombat, once, last state.
 - 37+ P Install only if ns.On(); test: off restores its function.
 - 39+ P Box/dead-key guards: always, on or off; error: addon's output. Beware code taking Cyrillic first byte.
@@ -92,6 +89,7 @@ New problem kind: lesson (newest file with room), check, line here; fix's commit
 - 65 A Land only by tools/land.py.
 - 68 A Installed UADD's facts (version, guardLast): live folder, not pin.
 - 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (modules.py ALIAS).
+- 74 P Client probe: read at our load, before addons' login; mark it; unmarked mismatch: named skip.
 
 ## New addon and release
 - Before a new addon*: that list first.

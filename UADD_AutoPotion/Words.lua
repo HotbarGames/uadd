@@ -123,7 +123,7 @@ local function One(index, t, depth)
 end
 
 Text = function(t, depth)
-    if type(t) ~= "string" or t == "" or not U.Plain(t) or not t:find("%a") or t:find(CYR) then return nil end
+    if not U.Plain(t) or t == "" or not t:find("%a") or t:find(CYR) then return nil end   -- secret test first (lesson 35)
     return One(idx, t, depth or 1)
 end
 

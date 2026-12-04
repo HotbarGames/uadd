@@ -59,7 +59,8 @@ end
 local function Text(fs, mode, E)
     if type(fs.GetText) ~= "function" or type(fs.SetText) ~= "function" then return end
     local ok, t = pcall(fs.GetText, fs)
-    if not ok or type(t) ~= "string" or t == "" or (issecretvalue and issecretvalue(t)) then return end
+    t = ok and U.Plain(t)                        -- the secret test first: a compare on a secret text throws (lesson 35)
+    if not t or t == "" then return end
     if mode == "ours" then
         local r, uk = swapped[fs], nil
         if r and r[1] == t then uk = r[2] else uk = E.Ours(t) end
@@ -155,7 +156,8 @@ function S.Install()
     if not ns.On() then return end
     if not frameHook then
         frameHook = U.OnNewFrame(function(_, name)
-            if type(name) == "string" and name:find(PREFIX) then AddRoot(name) end
+            local n = U.Plain(name)
+            if n and n:find(PREFIX) then AddRoot(n) end
         end)
     end
 end

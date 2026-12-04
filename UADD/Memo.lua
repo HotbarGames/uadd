@@ -13,9 +13,9 @@ function U.TextMemo(max)
     max = max or MEMO_MAX
     local t, n = {}, 0
     local M = {}
-    function M.Get(s) if type(s) == "string" then return t[s] end end
+    function M.Get(s) if U.Plain(s) then return t[s] end end              -- the secret test first (lesson 35)
     function M.Put(s, v)
-        if v == nil or type(s) ~= "string" or #s > MEMO_LEN or U.Plain(s) ~= s then return v end
+        if v == nil or not U.Plain(s) or #s > MEMO_LEN then return v end
         if t[s] == nil then
             if n >= max then t, n = {}, 0 end
             n = n + 1
@@ -35,14 +35,14 @@ function U.SourceMemo()
     local t, n = {}, 0
     local M = {}
     function M.Get(s)
-        local v = type(s) == "string" and t[s]
+        local v = U.Plain(s) and t[s]
         if not v then return nil end
         if v == 1 or v == -1 then t[s] = nil n = n - 1 return nil end
         t[s] = v > 0 and v - 1 or v + 1
         return v > 0
     end
     function M.Put(s, yes)
-        if type(s) ~= "string" or #s > MEMO_LEN or U.Plain(s) ~= s then return end
+        if not U.Plain(s) or #s > MEMO_LEN then return end
         if t[s] == nil then
             if n >= MEMO_MAX then t, n = {}, 0 end
             n = n + 1
