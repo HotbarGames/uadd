@@ -4,7 +4,7 @@
 
 Нові:
 
-- **EllesmereUI**: майстер налаштування, спливні вікна, список завдань, режим переміщення й написи на рамках. Новий вигляд, рідна мова.
+- **EllesmereUI**: майстер налаштування, спливні вікна, список завдань, режим переміщення й написи на рамках. Новий вигляд, рідна мова. Ще більше вікон українською (підсвітки, геймпад, вікно пресетів, підпис теми), і жодних рядків «наполовину англійською».
 
 Полагодили:
 
@@ -17,7 +17,7 @@
 
 New:
 
-- **EllesmereUI**: the setup wizard, popups, the quest list, unlock mode and the labels on its frames. A new look, a native tongue.
+- **EllesmereUI**: the setup wizard, popups, the quest list, unlock mode and the labels on its frames. A new look, a native tongue. More windows in Ukrainian (glows, gamepad, the presets popup, the theme footer), and no more lines that are half English.
 
 Fixed:
 

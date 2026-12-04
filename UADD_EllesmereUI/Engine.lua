@@ -73,21 +73,9 @@ local function Plain(s)
 end
 
 local function Letters(x)                        -- English letters left after colour codes, links and icons
-    local t = x:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|T.-|t", "")
+    local t = x:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn.-:", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")
+        :gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|n", "")
     return find(t, "%a") ~= nil
-end
-
--- One argument for slot letter c: what goes in, or nil (the whole line stays English).
-local function Arg(c, x)
-    if issecretvalue and issecretvalue(x) then return nil end             -- a secret value: the line stays English
-    local tx = type(x)
-    if tx == "number" then return (c == "v" or c == "f") and x or nil end
-    if tx ~= "string" then return nil end
-    if c == "f" then return x end
-    if find(x, CYR) then return (c == "t" or c == "n") and x or nil end   -- ours, or a game name a source gave
-    if c == "v" then return (not Letters(x)) and x or nil end
-    if c == "t" then return E.Tr(x) end
-    return nil                                   -- n in English, or a mark we do not know
 end
 
 -- Texts already drawn, for the walker (Screen.lua): our line -> its English line, and the English line -> ours
@@ -99,6 +87,25 @@ local function Drawn(uk, en)
     if ndrawn >= MAXBACK then drawn, fwd, ndrawn = {}, {}, 0 end
     ndrawn = ndrawn + 1
     drawn[uk], fwd[en] = en, uk
+end
+
+-- One argument for slot letter c: what goes in, or nil (the whole line stays English).
+-- Cyrillic with English letters left is a half line (its own template around our word, lesson 78): only a whole
+-- text of ours (one L or Lf gave) may go in.
+local function Arg(c, x)
+    if issecretvalue and issecretvalue(x) then return nil end             -- a secret value: the line stays English
+    local tx = type(x)
+    if tx == "number" then return (c == "v" or c == "f") and x or nil end
+    if tx ~= "string" then return nil end
+    if c == "f" then return x end
+    if find(x, CYR) then                                                  -- ours, or a game name a source gave
+        if c ~= "t" and c ~= "n" then return nil end
+        if find(x, "%a") and Letters(x) and back[x] == nil and drawn[x] == nil then return nil end
+        return x
+    end
+    if c == "v" then return (not Letters(x)) and x or nil end
+    if c == "t" then return E.Tr(x) end
+    return nil                                   -- n in English, or a mark we do not know
 end
 
 -- Ours for a template filled with its values, or nil (the addon's own Lf then: its result, or its own error).

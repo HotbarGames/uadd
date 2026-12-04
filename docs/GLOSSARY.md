@@ -122,6 +122,8 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Flare | a marker put on the ground for a group, Leatrix Plus ("Мітка"), not list-row Markers nor a waypoint | `ui.flare` |
 | Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); the border of a unit frame is «контур рамки» | `ui.border` |
 | Border | EllesmereUI, where every Frame is «рамка»: its edge line ("Кайма"; «Товщина кайми») | `ui.border_edge`, `ui.frame` |
+| Stripes | a texture pattern, EllesmereUI ("Смужки"; lead's choice 2026-12-04), not a bar that fills («Смуга») | `ui.stripes`, not `ui.status_bar` |
+| Patch Notes | the menu entry that opens an addon's news, EllesmereUI ("Список змін"; lead's choice 2026-12-04); the news stays English | `ui.patch_notes` |
 | Group | a quest tag ("Групове", neuter like the other tags; UALL Forever's QuestieHooks) | `quest.tag_group` |
 | Group | a party of players ("Група") | `game.group`, not `quest.tag_group` |
 | Failed | a quest's state in lists and tags ("Провалено") | `quest.state_failed` |

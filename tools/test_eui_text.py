@@ -113,6 +113,48 @@ class Text(unittest.TestCase):
         self.assertIn(f'T["{code("Wobbly gizmo")}"] = "Хиткий гаджет"', out)
 
 
+GUIDES = ('local G = EllesmereUI.VideoGuides\nG.Register("midnight_121", {\n    title = EllesmereUI.L("Newsy gizmo"),\n'
+          '})\nG.Register("presets_website", {\n    title = EllesmereUI.L("Presets gizmo"),\n'
+          '    okText = EllesmereUI.L("Got gizmo"),\n})\nG.Register("settings_overrides", {\n'
+          '    title = EllesmereUI.L("Override gizmo"),\n})\n')
+
+
+class Guides(unittest.TestCase):
+    """Lesson 78: of the news file of video guides only the every-time presets popup is read."""
+    def test_made_up(self):
+        with tempfile.TemporaryDirectory() as d:
+            files = dict(FILES)
+            files["EllesmereUI/EllesmereUI.toc"] += "EllesmereUI_VideoGuides.lua\n"
+            files["EllesmereUI/EllesmereUI_VideoGuides.lua"] = GUIDES
+            for rel, text in files.items():
+                p = Path(d) / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8")
+            self.assertEqual(RE.block_lines(GUIDES, {"presets_website"}), {5, 6, 7, 8})
+            self.assertEqual(RE.block_lines('Register("presets_website", {\n "x",\n', {"presets_website"}), set(),
+                             "an unclosed block shows nothing")
+            en = [r[1] for r in S.source(Path(d) / S.FOLDER)[0]]
+            self.assertIn("Presets gizmo", en)
+            self.assertIn("Got gizmo", en)
+            self.assertNotIn("Newsy gizmo", en)
+            self.assertNotIn("Override gizmo", en)
+
+    def test_pin(self):
+        """The real file (when the pin is there): every place read in it lies in the presets block, and some do."""
+        addon = S.addon_dir()
+        path = addon / "EllesmereUI_VideoGuides.lua"
+        if not path.is_file():
+            self.skipTest("EllesmereUI not in the pin")
+        import luatok
+        text = luatok.read(path)
+        keep = RE.block_lines(text, {"presets_website"})
+        others = RE.block_lines(text, {"midnight_121", "settings_overrides", "override_default_edit"})
+        self.assertTrue(keep and others and not keep & others)
+        places = [ln for r in S.source(addon)[0] for f, ln in r[3] if f.endswith("/EllesmereUI_VideoGuides.lua")]
+        self.assertGreaterEqual(len(places), 4, "the presets popup's texts are read")
+        self.assertTrue(all(ln in keep for ln in places), "only the presets block is read")
+
+
 class Files(unittest.TestCase):
     def test_toc(self):
         toc = (MOD / "UADD_EllesmereUI.toc").read_text(encoding="utf-8")

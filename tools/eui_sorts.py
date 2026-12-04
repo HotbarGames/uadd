@@ -68,9 +68,13 @@ SORTS = {
     "Code.5483aec7": "n", "Code.0d3f1436": "t", "Code.9600afcb": "t", "Code.50bdee06": "t", "Code.ee9d65c1": "t",
     "Code.efe86dfe": "t", "Code.58066f2f": "tt", "Code.50add09b": "tt", "Code.f306870a": "t", "Code.6ae1156f": "tt",
     "Code.01daba61": "nv", "Code.0fca939d": "nv", "Code.2dd1b5b9": "v", "Code.74ba5963": "t",
+    # 16 themes (2026-12-04, the owner's shot of a half line): a theme's name (its info, L() of a fixed name; an
+    # unknown id stays English through t), the name with its edited mark (that template, also t), a module title
+    # with a colour code after it (Engine.Arg strips the code; a half of a glued pair keeps the line English)
+    "Code.9f97e132": "t", "Code.a79c588d": "t", "Code.f3e885f4": "t", "Code.f2fe4c53": "tt", "Code.2e003b1e": "t",
     # Not sorted on purpose (the line stays English): a list joined with ", " (one part may be ours, another English:
-    # a half line), a name glued with its styles, a theme or element name that may be its built-in English label, a
-    # saved backup label: b5520707 235b0f50 1f54c5ef 9513c5f0 6850e5b7 561c1023 b8bbdc8f 672f99ef 9da743af a036dd45
-    # 641dda70 e05ab5ae 1b5fc8c4 5c2f5a06 ec15e47e 5d24161c 73b04a52 a7a62b74 9f97e132 f2fe4c53 f3e885f4 a79c588d
-    # 2e003b1e 762fd023
+    # a half line), a name glued with its styles, a spec name next to our label in one template, a bar label with a
+    # raw key fallback, a style or zone name not looked at, a saved backup label: b5520707 235b0f50 1f54c5ef 9513c5f0
+    # 6850e5b7 561c1023 b8bbdc8f 672f99ef 9da743af a036dd45 641dda70 e05ab5ae 1b5fc8c4 5c2f5a06 ec15e47e 5d24161c
+    # 73b04a52 a7a62b74 762fd023
 }

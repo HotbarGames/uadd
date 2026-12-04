@@ -13,6 +13,7 @@ addon's own L, Lf and EnKey do; no half line  6 an error inside our wrapper: the
 drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font on the line). 10 its quest tracker
 (flow_eui3.lua)  11 a tracker made while off: the header and lines whole English held and off, measured again
 12 waits per episode, a reused line, another addon's Ukrainian, a fight (11, 12: flow_eui4.lua).
+13 a half line (its own English template around our word) in a slot of ours: the whole line English (flow_eui5.lua).
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -32,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 12
+LAST = 13
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -80,6 +81,9 @@ MUTANTS = {
                        "function T.Back()\n", 12),
     "trk-fight-sync": ("Tracker.lua", "local function Sync()\n    if Fighting() then", "local function Sync()\n    if false then",
                        12),
+    # a half line (its own template around our word) let into a slot of ours (lesson 78)
+    "half-slot": ("Engine.lua", "if find(x, \"%a\") and Letters(x) and back[x] == nil and drawn[x] == nil then return nil end",
+                  "", 13),
 }
 
 
@@ -109,6 +113,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui2.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui3.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui4.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui5.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box

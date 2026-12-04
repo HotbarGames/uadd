@@ -150,3 +150,17 @@ E{ id = "game.guild_ranks", en = { "Guild Rank", "Guild Ranks", "guild ranks" },
 E{ id = "pvp.honorable_kills", en = { "Honorable Kills", "honorable kills" }, uk = "Почесні вбивства", note = "PvP kills that give honor. UALL Forever's word. Leatrix Plus, 2026-12-01." }
 E{ id = "game.connected_realms", en = { "Connected realms", "realms connected" }, uk = "Пов'язані реалми", note = "Realms joined into one world; realm itself is game.realm («реалм»). Ours. Leatrix Plus, 2026-12-01." }
 E{ id = "game.sleeping_bag", en = { "Sleeping Bag", "sleeping bag" }, uk = "спальний мішок", note = "The game's sleeping bag (у спальному мішку). LayerSwap, Dungeon Journal, 2026-12-01." }
+-- EllesmereUI words, lead's choice 2026-12-04 (here: addons.lua is at its size budget)
+E{ id = "ui.glow", en = { "Glow", "Glows" }, uk = "Сяйво", note = "A light drawn around a button or icon (many: сяйва, gen. pl. сяйв; the tab «Сяйва»). EllesmereUI." }
+E{ id = "ui.template", en = "Template", uk = "Шаблон", note = "A base look other items copy (the glow template). EllesmereUI." }
+E{ id = "ui.patch_notes", en = "Patch Notes", uk = "Список змін", note = "The menu entry that opens an addon's news window; the window itself stays English (lesson 43). EllesmereUI." }
+E{ id = "ui.gamepad", en = "Gamepad", uk = "Геймпад", note = "A game controller; the word Controller is «контролер». EllesmereUI." }
+E{ id = "ui.stripes", en = "Stripes", uk = "Смужки", note = "A texture pattern; not ui.status_bar «Смуга» (a bar that fills). EllesmereUI." }
+E{ id = "game.forces", en = "Forces", uk = "Ворожі сили", note = "The enemy forces count of a Mythic+ run («Смуга ворожих сил»). EllesmereUI." }
+E{ id = "ui.breakdown", en = "Breakdown", uk = "Деталізація", note = "A damage meter's detail view («Смуга деталізації»). EllesmereUI." }
+E{ id = "ui.number_smart", en = "Smart (3 Digits)", uk = "Розумний (3 цифри)", note = "A number format choice next to «Стандартний». EllesmereUI." }
+E{ id = "ui.decimals", en = "Decimals", uk = "Знаки після коми", note = "Digits after the decimal point («1 знак після коми», «2 знаки після коми»). EllesmereUI." }
+E{ id = "ui.slug", en = "Slug", uk = "Slug", note = "A font outline technique's name, kept as it is. EllesmereUI." }
+E{ id = "ui.letter_case", en = "Letter Case", uk = "Регістр літер", note = "Upper or lower case of a text. EllesmereUI." }
+E{ id = "ui.client_language", en = "Client Language", uk = "Мова клієнта", note = "The language the game client runs in. EllesmereUI." }
+E{ id = "ui.dragonriding", en = "Dragonriding", uk = "Небесна їзда", note = "Flying on a dragon mount with its own speed bar (UALL Forever's word, as for Skyriding). EllesmereUI." }

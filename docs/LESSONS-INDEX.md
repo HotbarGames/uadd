@@ -3,13 +3,13 @@
 Full: `docs/LESSONS*.md` (1-11, "Before a new addon": `LESSONS.md`). Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
 `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
-**Must read.** Module Lua: all nine in full, again after compaction. Harness, flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: group's `*`, `+`.
+**Must read.** Module Lua: all ten in full, again after compaction. Harness, flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: group's `*`, `+`.
 A: checked in all modules; P: some/once; N: none.
 
 New kind: lesson (newest file with room), check, line here; one commit.
 
 ## Fonts and drawing
-- 2*+ P Read font back from text, not SetFont's return. Cover later windows (scan on open), nameless pages, `L.` copies.
+- 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, `L.` copies.
 - 5+ P Button, column, shared row: no longer than English; shorten words, not font or scale. Measure.
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path only: hand-set U.CyrOnOwn label, never tip line.
 - 32*+ A Our label: our font over SetFont(Object); button U.ButtonCyr; no save while ours. Held U.FontsKept (tips too), off U.FontsForced, on U.FontOursOn.
@@ -22,17 +22,17 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it where drawn, exact text back on off; we join with « — ». Check: boxes.lua.
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
 - 70 P Others' frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once).
-- 75 P Boxes: judge each char in drawn file (U.BoxChars; box-wide: cmap or run of 12). Oracle blames setter; new_module.py seeds risks; missed.py first.
+- 75 P Boxes: judge each char in drawn file (U.BoxChars). Oracle blames setter; new_module.py seeds risks; missed.py first.
 - 76 A Char our file lacks: look-alike, other font, else drop a mark; letter kept (U.CharFix).
 
 ## Hooks and game-wide state
-- 12*+ A Hook on all chat, tips, frames: cheap test first. Per-frame hook: keep last English, Ukrainian.
+- 12*+ A Hook on all chat, tips, frames: cheap test first. Per-frame: keep last English, Ukrainian.
 - 53+ A Refilled tooltip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, variable kind, or shown throwaway: U.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state only by core helpers. English-back hook, after off: pcall, U.ReportError, U.Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe, same commit; odd values, off/on x100, combat, own errors. No geterrorhandler().
 - 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py time limits. Reader: step budget.
-- 23*+ P Off: English back only while text is ours. Drawn text keeps its key: keys may share Ukrainian.
+- 23*+ P Off: English back only while ours. Drawn text keeps its key (keys may share Ukrainian).
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: English to its string.
 - 28* P Other UA addon hooks text: held, addon's last English, whole, in their call. UADD off: leave their line.
 - 35*+ A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain first; U.GameMade: leave. No combat scan; hash gate; off in instances.
@@ -59,13 +59,14 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 14*+ P Word addon saves or compares: English (STAY). Saved and shown: wrap saving call for English.
 - 15*+ P Words set once: redo on on/off/hold/rebuild. Slot with English: line English unless ours. Game global word: only while Cyrillic. Updates: new `..` near L.
 - 27*+ P Our word glued in line that may stay English: its English back first, off and held too.
-- 30 P Settings sub-pages: by subcategories/parentCategory links, not name; rename only while ours/English.
-- 31* P Cell of our word + name, note, money, age: reader per cell kind swaps only ours; one missing = whole English.
+- 30 P Settings sub-pages: by parent links, not name; rename only while ours/English.
+- 31* P Cell of our word + name, note, money, age: reader per kind swaps only ours; one missing = whole English.
 - 34*+ P Map/quest API English = game name: U.Place/U.UALL.Quest, only waypoint/map chain, tracked quest. Never keep "wait".
 - 50+ P One data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrapping box: measure all.
 - 52 P Slot with name of addon's own set (spec, scale): not free; sources' word, else English.
 - 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or English.
-- 56 P Item name alone in row: by row data, Item route; collect what pages draw; gate lets new shapes in.
+- 56 P Item name alone in row: by row data, Item route; collect drawn; gate lets new shapes in.
+- 78 P Our slot: Cyrillic only whole (our L/Lf output). News file's every-time popup: its block only.
 
 ## Words and game names
 - 3 N Each version: read UALLF's Settings.lua, *Hooks.lua; skip its parts, use its words. Grep both before naming; note versions.
@@ -77,7 +78,7 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | line break or edge spaces. Both in every TOC's OptionalDeps.
 - 40*+ A Name cache: sign by ProviderSig(), sources per kind; never save partial/unsaved; wait for ClassicUA. Objectives: U.UALL.Item, else as is.
 - 62 A Glued words: BANNED regex.
-- 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: open button, 1-line notice (KEEP in news_texts.py).
+- 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: open button, 1-line notice (news_texts KEEP).
 
 ## Generator, checks, records
 - 10 A Checks read untracked files too; local-only: ignore.

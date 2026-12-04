@@ -19,6 +19,10 @@ NOT_SHOWN = {"EllesmereUIFriends", "EllesmereUIMythicTimer", "EllesmereUILocales
 # Files of the parent that stay English whatever their keys (lesson 43: a release-notes popup, video guides, news).
 NEWS_FILES = {"EllesmereUI_Release10Popup.lua", "EllesmereUI_KickTrackerPopup.lua", "EllesmereUI_VideoGuides.lua",
               "EUI_WhatsNew_Options.lua"}
+# A news file that also holds a popup shown every time (lesson 78): only the Register("<id>", {...}) blocks named here
+# are read; every other line of the file stays hidden, as news. The presets popup opens from the Profiles page and the
+# Presets tab each time (plain Show, never a once-only fire).
+SHOWN_BLOCKS = {"EllesmereUI_VideoGuides.lua": {"presets_website"}}
 
 GROUPS = (["S1", "S2", "S3"] + [f"A{n:02d}" for n in range(1, 19)] + ["P1", "O0", "O1", "O2a", "O2b", "O2c", "O2d",
           "O2e", "O2f", "O3a", "O3b", "O4a", "O4b", "O4c", "O4d", "O4e", "O5a", "O5b", "O5c", "O5d", "O5e", "O5f",
@@ -105,6 +109,25 @@ def folders(base):
     return sorted(names, key=lambda n: (n != PARENT, n))
 
 
+def block_lines(text, ids):
+    """Set of 1-based line numbers inside each Register("<id>", ...) call of `ids`, its own line to its closing ")"."""
+    t, out = list(luatok.tokens(text)), set()
+    for i in range(len(t) - 2):
+        if t[i][1] == "Register" and t[i + 1][1] == "(" and t[i + 2][0] == luatok.STR and t[i + 2][1] in ids:
+            depth, j = 0, i + 1
+            while j < len(t):
+                if t[j][0] == luatok.SYM and t[j][1] in "({[":
+                    depth += 1
+                elif t[j][0] == luatok.SYM and t[j][1] in ")}]":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            if j < len(t):                       # an unclosed block shows nothing (fails closed: hidden)
+                out.update(range(t[i][2], t[j][2] + 1))
+    return out
+
+
 def shown_files(base):
     """[(folder, rel, group, hidden lines)] of every file that really runs on Forever and may show texts."""
     out = []
@@ -117,14 +140,20 @@ def shown_files(base):
             if not path.is_file():
                 continue
             g = group_of(f, rel)
-            if g in ("XN", "XW", "XA") or (f == "EllesmereUIOptions" and re.search(r"MythicTimer|Friends", rel)):
+            blocks = SHOWN_BLOCKS.get(rel.split("/")[-1]) if f == PARENT else None
+            if (g in ("XN", "XW", "XA") and not blocks) or (f == "EllesmereUIOptions" and re.search(r"MythicTimer|Friends", rel)):
                 continue
-            lines = luatok.read(path).split("\n")
-            al = G.alias_names("\n".join(lines))
+            text = luatok.read(path)
+            lines = text.split("\n")
+            al = G.alias_names(text)
             gate, _, _, deps = G.file_gate(lines, al)
             if gate == "skip" or any(x in ("EllesmereUIFriends", "EllesmereUIMythicTimer") for x in deps):
                 continue
-            out.append((f, rel, g, G.hidden_lines(lines, al)))
+            hidden = G.hidden_lines(lines, al)
+            if blocks:
+                keep = block_lines(text, blocks)
+                hidden = set(hidden) | {n for n in range(1, len(lines) + 1) if n not in keep}
+            out.append((f, rel, g, hidden))
     return out
 
 
