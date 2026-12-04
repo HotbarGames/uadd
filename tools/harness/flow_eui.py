@@ -1,0 +1,198 @@
+"""UADD_EllesmereUI on a stand-in for EllesmereUI (tools/harness/eui: made-up English), steps in flow_eui.lua.
+new_module: UADD_EllesmereUI short=eui licence=arr key=eui target=EllesmereUI
+
+The stand-in (tools/harness/eui): EllesmereUI's engine look-alike (L, Lf, EnKey, the font fallback fields), a window
+drawn through L at draw time, a file-scope `local L` taken before UADD (stays English), and EllesmereUIOptions, loaded
+after UADD (its capture is ours). Each step draws again, then reads what shows.
+Steps: 1 on: ours through L and Lf, a game-name slot and the early capture stay English, a Cyrillic font, late window
+2 EnKey: the round trip finds a row by its Ukrainian label  3 held: English in UADD's font, ours on release
+4 off: English, the font fields and the addon's own font back, a print; on again, x3  5 odd values pass through as the
+addon's own L, Lf and EnKey do; no half line  6 an error inside our wrapper: the addon's English; 5 turn the module off
+7 prints, a fight. Then up to 5 real texts of the installed addon (read at run time, never written down) and its
+half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
+mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
+"""
+import gc
+import os
+import sys
+
+import halves_mods
+import session
+from loader import Addon, Client, lua_str, read_text, txt
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from flow import Check  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
+STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
+OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
+LAST = 7
+
+CUT_LUA = r"""
+local H, cut = HARNESS, { wasCut = false }
+H.euicut = cut
+local runFile = H.runFile
+function H.runFile(addon, path, code)
+    if addon == "UADD_EllesmereUI" and cut.file and path:sub(-#cut.file) == cut.file then
+        local a, b = code:find(cut.old, 1, true)
+        if a then code, cut.wasCut = code:sub(1, a - 1) .. cut.new .. code:sub(b + 1), true end
+    end
+    return runFile(addon, path, code)
+end
+"""
+
+# name: (file, old text, new text, the step that must fail)
+# The real module's code (UADD_EllesmereUI). EUI_REF=1 runs them on eui/ref, where they are not there (a FAIL).
+MUTANTS = {
+    "held": ("Engine.lua", "if not ns.WordsWanted() then return false end", "if not ns.On() then return false end", 3),
+    "walk": ("Screen.lua", "        swapped[fs] = { en, t }\n        pcall(fs.SetText, fs, en)\n",
+             "        swapped[fs] = { en, t }\n", 3),
+    "font": ("Module.lua", "    Screen.Back()\n    Fonts.Remove()\n", "    Screen.Back()\n", 4),
+    "slot": ("Engine.lua", 'if c == "f" then return x end', 'if c == "f" or c == "n" then return x end', 1),
+    "enkey": ("Engine.lua", "local en = back[s]", "local en = nil", 2),
+    "error": ("Engine.lua", "local ok, uk = pcall(Ours, name, s, ...)", "local ok, uk = true, Ours(name, s, ...)", 6),
+}
+
+
+def module_there():
+    return os.path.isfile(os.path.join(session.REPO, MODULE, MODULE + ".toc"))
+
+
+def _addon(name):
+    return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
+
+
+def module_addon():
+    """The module under test. EUI_REF=1: the harness reference (eui/ref) instead, to prove the steps and their mutants."""
+    if os.environ.get("EUI_REF") == "1":
+        return Addon(MODULE, os.path.join(HERE, "eui", "ref"), session.FLAVOR)
+    return _addon(MODULE)
+
+
+def game(saved=None, cut=None):
+    """The stand-in, UADD and the module, started; saved: its saved data as Lua. Returns (c, M, cut box)."""
+    c = Client([STAND_IN, _addon("UADD"), module_addon(), OPTIONS], {TARGET: saved} if saved else None, "enUS")
+    c.lua.execute(CUT_LUA)
+    box = c.H.euicut
+    if cut:
+        box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui.lua")))
+    c.start()
+    c.H.pump(20)
+    return c, c.H.eui, box
+
+
+def shown():
+    """For the chaos recipe: the game with the made-up Ukrainian shown in its windows."""
+    c, M, _ = game()
+    M.inject()
+    M.wait(0.5)
+    c.lua.execute("EllesmereUIStandIn.Late() EllesmereUI.RefreshLocaleFontFallback()")
+    return c
+
+
+def results(M, n):
+    return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in M.R[n]().values()]
+
+
+def real_keys(check, M):
+    name = "real texts of the addon show our data"
+    try:
+        import eui_source as S
+        rows, why = S.source(S.addon_dir())
+    except Exception as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: addon not readable ({type(e).__name__})")
+    n, bad = 0, []
+    for row in rows:
+        en = row[1]
+        if any(ch in en for ch in "%|\n") or not en.strip():
+            continue
+        shown_, want = M.real(lua_str(en))
+        if not want:
+            continue
+        n += 1
+        if txt(shown_) != txt(want):
+            bad.append(row[0])
+        if n >= 5:
+            break
+    if not n:
+        return check(name, None, f"SKIP: no plain real text ({why})")
+    check(name, not bad, f"{n} real texts; wrong: {bad}")
+
+
+def steps(check):
+    c, M, _ = game()
+    for n in range(1, LAST + 1):
+        try:
+            res = results(M, n)
+        except Exception as e:  # noqa: BLE001
+            check(f"{n} the step ran", False, str(e)[:300])
+            continue
+        for name, ok, detail in res:
+            check(f"{n} {name}", ok, detail)
+    del c
+    c, M, _ = game()
+    real_keys(check, M)
+    import eui_source as S
+    halves_mods.eui(check, c if (S.addon_dir() / S.TOC).is_file() else None)
+
+
+def reach(step, cut=None):
+    """Steps 1..step on a fresh game; returns (all passed, cut applied, failing names)."""
+    c, M, box = game(None, cut)
+    bad = []
+    try:
+        for n in range(1, step + 1):
+            bad += [f"{n} {name}" for name, ok, _ in results(M, n) if ok is False]
+    except Exception as e:  # noqa: BLE001
+        bad.append(str(e)[:120])
+    was = bool(box.wasCut)
+    del c
+    gc.collect()
+    return not bad, was, bad
+
+
+def mutants(check):
+    base = {}
+    for name, (f, old, new, step) in MUTANTS.items():
+        src = os.path.join(HERE, "eui", "ref") if os.environ.get("EUI_REF") == "1" else os.path.join(session.REPO, MODULE)
+        n = read_text(os.path.join(src, f)).count(old) if os.path.isfile(os.path.join(src, f)) else 0
+        if n != 1:
+            check(f"mutant {name}: its fix is in {f} once", False, f"found {n} times")
+            continue
+        if step not in base:
+            base[step] = reach(step)
+        if not base[step][0]:
+            check(f"mutant {name}: the base passes to step {step}", False, base[step][2][:3])
+            continue
+        ok, was, bad = reach(step, (f, old, new))
+        check(f"mutant {name}: {f} fix cut, step {step} fails", was and not ok, f"cut={was}; failing: {bad[:3]}")
+
+
+def run_checks(prove=False):
+    """Every check of this file. Returns (checks, facts)."""
+    checks = []
+
+    def check(name, ok, detail=""):
+        skip = ok is None
+        checks.append(Check("eui: " + name, True if skip else bool(ok),
+                            ("SKIP: " if skip and not str(detail).startswith("SKIP") else "") + str(detail)))
+    if not module_there():
+        check("module", None, f"SKIP: {MODULE} folder missing")
+        halves_mods.eui(check, None, "skipped: " + MODULE + " folder missing")
+        return checks, {"module": False}
+    steps(check)
+    if prove:
+        mutants(check)
+    return checks, {"module": True}
+
+
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_eui.py [--prove]
+    cs, fs = run_checks("--prove" in sys.argv)
+    for x in cs:
+        tag = "SKIP  " if x.detail.startswith("SKIP") else ("PASS  " if x.ok else "FAIL  ")
+        print(tag + x.name + (f"  [{x.detail[:300]}]" if x.detail and tag != "PASS  " else ""))
+    print(fs)
+    print(f"{sum(x.ok for x in cs)}/{len(cs)} ok")
+    sys.exit(0 if all(x.ok for x in cs) else 1)

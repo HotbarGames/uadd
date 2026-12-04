@@ -54,6 +54,7 @@ COVERED = {
     "UADD_LeatrixSounds": ("flow_ls.py", "ls"),
     "UADD_Questie": ("flow_questie_coords.py", "questie"),
     "UADD_ShortestPathForever": ("flow_spf.py", "spf"),
+    "UADD_EllesmereUI": ("flow_eui.py", "eui"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

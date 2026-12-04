@@ -102,3 +102,18 @@ Only in the real client: the settings sub-page names in the Options tree (rename
 filter menu rows and the gamepad style; that the arrow is found as it is made; the NPC, zone and item names the
 UALL Forever and ClassicUA routes give for capitals and service NPCs; the dot swap; that hold and off give back
 every text; that Key Bindings and the game's error line stay untouched.
+
+### EllesmereUI
+
+178. Log in with EllesmereUI on. `/uadd` lists "EllesmereUI". Its setup wizard (on a fresh profile, or opened from
+     its options) is Ukrainian, with letters, not boxes; its buttons fit. Point at its frames: unit frame, cast bar and
+     action bar labels are Ukrainian or whole English, never a mix.
+179. Turn on its unlock mode: the labels over each mover are Ukrainian and fit. Open a popup it shows (a reset or a
+     reload question): the question and its buttons are Ukrainian.
+180. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd eui off`: English, in EllesmereUI's own font;
+     `/uadd eui on`: Ukrainian. Do it once in combat (it waits for the fight to end) and once after.
+
+Only in the real client: popups and wizard frames with no name that were made before the walk (they turn on their
+next draw); the cost of the one scan of its frames and of the walks on hold in a full UI; that off gives EllesmereUI's
+own font back on every text; a font a player picked in its options with no Ukrainian letters; texts in a game font
+with no Ukrainian letters. Its options pages are still English in this version.

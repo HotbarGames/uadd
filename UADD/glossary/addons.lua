@@ -102,3 +102,40 @@ E{ id = "rts.played", en = "Played", uk = "Награно", note = "Road to Sixt
 E{ id = "rts.every_swap", en = "Every swap", uk = "Усі заміни", note = "Road to Sixty: the gear bar view that shows each item change. 2026-12-02." }
 E{ id = "rts.kept_gear", en = "Kept gear", uk = "Сталі речі", note = "Road to Sixty: the gear bar view of items worn for long. 2026-12-02." }
 E{ id = "rts.lv", en = "Lv", uk = "Рів.", note = "Road to Sixty: short level before a number («Рів. 20»). 2026-12-02." }
+
+-- EllesmereUI (lead's choices 2026-12-04)
+E{ id = "ui.frame", en = { "Frame", "Frames" }, uk = "Рамка", note = "A box on screen (a unit frame, a bar's box); many: рамки. UALL Forever's «Рамки рейду». In EllesmereUI a Frame is always «рамка», its Border is «кайма» (ui.border_edge). 2026-12-04." }
+E{ id = "ui.border_edge", en = { "Border", "Borders" }, uk = "Кайма", note = "EllesmereUI: the edge line of a frame, icon or bar («Товщина кайми», «Кайма рамки»); there Frame is «рамка», so ui.border «Рамка» would read «рамка рамки». Font Outline stays «Контур» (UALL Forever). 2026-12-04." }
+E{ id = "game.debuff", en = { "Debuff", "Debuffs" }, uk = "Дебаф", note = "A harmful aura (many: дебафи); pattern of game.buff «Баф». EllesmereUI, 2026-12-04." }
+E{ id = "game.aura", en = { "Aura", "Auras" }, uk = "Аура", note = "A buff or debuff, either kind. EllesmereUI, 2026-12-04." }
+E{ id = "game.cast", en = "Cast", uk = "Вимова", note = "Casting a spell (ClassicUA's word; UALL Forever's «прочитання» is not used). EllesmereUI, 2026-12-04." }
+E{ id = "ui.cast_bar", en = { "Cast Bar", "Castbar" }, uk = "Смуга вимови", note = "The bar that fills while a spell is cast. EllesmereUI, 2026-12-04." }
+E{ id = "ui.status_bar", en = "Bar", uk = "Смуга", note = "A bar that fills (health, power, cast, XP); an Action Bar is ui.action_bar «Панель дій». EllesmereUI, 2026-12-04." }
+E{ id = "ui.action_bar", en = { "Action Bar", "Action Bars" }, uk = "Панель дій", note = "A row of spell buttons. EllesmereUI, 2026-12-04." }
+E{ id = "ui.databars", en = "Data Bars", uk = "Панелі даних", note = "EllesmereUI's text bars (XP, reputation, clock). 2026-12-04." }
+E{ id = "ui.micro_menu", en = "Micro Menu", uk = "Мікроменю", note = "The row of small game menu buttons. EllesmereUI, 2026-12-04." }
+E{ id = "ui.unlock_mode", en = "Unlock Mode", uk = "Режим переміщення", note = "EllesmereUI's mode for dragging its frames around. 2026-12-04." }
+E{ id = "game.cooldown_manager", en = "Cooldown Manager", uk = "Менеджер перезарядження", note = "The game window of that name, as UALL Forever calls it. EllesmereUI, 2026-12-04." }
+E{ id = "ui.snap", en = "Snap", uk = "Прилипання", note = "Frames sticking to a grid or each other when moved. EllesmereUI, 2026-12-04." }
+E{ id = "ui.spacing", en = "Spacing", uk = "Інтервал", note = "The gap between buttons or icons. EllesmereUI, 2026-12-04." }
+E{ id = "ui.overlay", en = "Overlay", uk = "Накладка", note = "A layer drawn over a frame. EllesmereUI, 2026-12-04." }
+E{ id = "ui.layout", en = "Layout", uk = "Макет", note = "How frames are placed on screen. EllesmereUI, 2026-12-04." }
+E{ id = "ui.preset", en = { "Preset", "Presets" }, uk = "Набір налаштувань", note = "A saved set of settings to pick from. EllesmereUI, 2026-12-04." }
+E{ id = "ui.opacity", en = "Opacity", uk = "Непрозорість", note = "How solid a frame is drawn (100% = fully solid). EllesmereUI, 2026-12-04." }
+E{ id = "ui.height", en = "Height", uk = "Висота", note = "EllesmereUI, 2026-12-04." }
+E{ id = "ui.position", en = "Position", uk = "Позиція", note = "Where a frame sits on screen. EllesmereUI, 2026-12-04." }
+E{ id = "ui.middle_click", en = "Middle Click", uk = "Середній клік", note = "The mouse wheel button. EllesmereUI, 2026-12-04." }
+E{ id = "game.mouseover", en = "Mouseover", uk = "Під курсором", note = "The unit or frame under the mouse. EllesmereUI, 2026-12-04." }
+E{ id = "game.focus_unit", en = "Focus", uk = "Фокус", note = "The focus target (a second target). Not game.focus_resource. EllesmereUI, 2026-12-04." }
+E{ id = "game.focus_resource", en = "Focus", uk = "Концентрація", note = "The hunter pet's resource, ClassicUA's word. Not game.focus_unit. EllesmereUI, 2026-12-04." }
+E{ id = "game.power", en = "Power", uk = "Ресурс", note = "A unit's main resource (mana, rage, energy). EllesmereUI, 2026-12-04." }
+E{ id = "game.threat", en = "Threat", uk = "Загроза", note = "Aggro level on a mob. EllesmereUI, 2026-12-04." }
+E{ id = "game.dispel", en = { "Dispel", "Dispellable" }, uk = "Розвіяти", note = "Removing a magic, curse, poison or disease effect («можна розвіяти»). EllesmereUI, 2026-12-04." }
+E{ id = "game.stacks", en = "Stacks", uk = "Стаки", note = "Charges of one aura; a stack of items stays auction.stack «Стос». EllesmereUI, 2026-12-04." }
+E{ id = "game.warband", en = "Warband", uk = "Бойова ватага", note = "All characters of one account (retail word). EllesmereUI, 2026-12-04." }
+E{ id = "role.dps", en = "DPS", uk = "ДПС", note = "The damage role. EllesmereUI, 2026-12-04." }
+E{ id = "ui.pandemic", en = "Pandemic", uk = "Пандемія", note = "The window at an aura's end when a recast adds time («Кайма пандемії»). EllesmereUI, 2026-12-04." }
+E{ id = "game.warbank", en = "Warbank", uk = "Банк ватаги", note = "The bank shared by a warband (game.warband «Бойова ватага»). EllesmereUI, 2026-12-04." }
+E{ id = "ui.threshold", en = "Threshold", uk = "Поріг", note = "A value where something turns on (a colour, a warning). EllesmereUI, 2026-12-04." }
+E{ id = "ui.spacer", en = "Spacer", uk = "Проміжок", note = "An empty gap item in a bar or list. EllesmereUI, 2026-12-04." }
+E{ id = "ui.divider", en = "Divider", uk = "Роздільник", note = "A line between items in a bar or list. EllesmereUI, 2026-12-04." }

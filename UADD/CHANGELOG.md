@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Нові:
+
+- **EllesmereUI**: майстер налаштування, спливні вікна, режим переміщення й написи на рамках. Новий вигляд, рідна мова.
+
 Полагодили:
 
 - Shortest Path Forever: «Корабель до: …» і решта маршрутів тепер українською, з назвами місць. Road to Sixty: більше назв речей і місць у вікнах.
@@ -10,6 +14,10 @@
 - Shortest Path Forever, OneForAll і DeleteCheapestItem Reloaded: ще трохи слів, серед них «Ніколи» і якість речей.
 
 ---
+
+New:
+
+- **EllesmereUI**: the setup wizard, popups, unlock mode and the labels on its frames. A new look, a native tongue.
 
 Fixed:
 

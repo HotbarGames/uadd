@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: EllesmereUI
+## Notes: Harness stand-in, not EllesmereUI. A look-alike of its translation engine and a few frames, with made-up English.
+## Version: 0
+
+Locale.lua
+Stand.lua

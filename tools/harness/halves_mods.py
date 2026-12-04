@@ -43,6 +43,8 @@ def wql(check, M, tps, note=""): run(check, "UADD_WowheadQuickLink", tps, M and 
 def bs(check, c, note=""): run(check, "UADD_BugSack", *__import__("halves_bs").parts(c, note))  # noqa: E704,E501  BugSack: the session label through the module's hook, chat lines and the popup through ns.Translate (halves_bs.py); c None: not installed
 def gq(check, c, note=""): run(check, "UADD_GearQuestForever", *__import__("halves_gq").parts(c, note))  # noqa: E704,E501  GearQuest Forever: its L learns each template, then Screen.Other turns the line (halves_gq.py); c None: not installed
 
+def eui(check, c, note=""): run(check, "UADD_EllesmereUI", *__import__("halves_eui").parts(c, note))  # noqa: E704,E501  EllesmereUI: each template through EllesmereUI.Lf with its values, on the stand-in engine (halves_eui.py); c None: not installed
+
 def lm(check, c, note=""): run(check, "UADD_LeatrixMaps", *__import__("halves_lm").parts(c, note))  # noqa: E704,E501  Leatrix Maps: its templates (lm_source, lm_rules.SORTS) through the module's Words.Translate (halves_lm.py); c None: not installed
 
 

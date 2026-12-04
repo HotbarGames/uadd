@@ -87,6 +87,17 @@ BANNED_IN = {
         r"\bшар(?:а|у|ом|і|и|ів|ам|ами|ах|е)?\b": ("лейер (лейера, на лейері, лейерів; glossary game.server_layer)",
                    "the owner's word for a server layer, 2026-11-18; «шар» is a map layer (map.layer)"),
     },
+    "UADD_EllesmereUI": {
+        # lead's choices 2026-12-04 (EllesmereUI's word sheet)
+        r"панел\w* імен": ("таблички імен (nameplates)", "UALL Forever's «Таблички імен», 2026-12-04"),
+        r"прочитанн|\bтворити\b": ("вимова (glossary game.cast)", "ClassicUA's word for a cast, 2026-12-04"),
+        r"\bпідсиленн|\bпослабленн": ("баф / дебаф (glossary game.buff, game.debuff)", "2026-12-04"),
+        r"улюблен": ("вихованець (glossary game.pet); Favorites «Обране»", "ClassicUA's word, 2026-12-04"),
+        r"бафф": ("баф (glossary game.buff)", "2026-12-04"),
+        r"товщин\w* рамк": ("товщина кайми (glossary ui.border_edge)", "Frame is «рамка», its Border «кайма», 2026-12-04"),
+        r"настройк": ("налаштування", "2026-12-04"),
+        r"\bтло\b": ("фон (Background)", "2026-12-04"),
+    },
     "UADD_OneForAll": {
         r"улюблен": ("вихованець (glossary game.pet)", "ClassicUA's word; lead's choice 2026-11-23, OneForAll"),
         r"бафф": ("баф (glossary game.buff)", "lead's choice 2026-11-23, OneForAll"),

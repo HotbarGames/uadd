@@ -25,7 +25,7 @@ import addons_path as AP  # noqa: E402
 CACHE = os.environ.get("UADD_COPY_CACHE", os.path.join(HERE, ".cache", "copy_check.json"))   # "" = no cache
 # folder name -> why it may not be copied
 RESTRICTED = {
-    "Auctionator": "All Rights Reserved in its LICENSE",
+    "Auctionator": "All Rights Reserved in its LICENSE", "EllesmereUI": "All Rights Reserved in its TOC",
     "Mastercraft": "all rights reserved in its LICENSE.txt", "Mastercraft_Inbox": "all rights reserved (Mastercraft's licence)", "DeleteCheapestItem": "All Rights Reserved in its TOC", "BugSack": "All Rights Reserved in its TOC",
     "Pawn": "Creative Commons BY-NC-ND 3.0 (no derivatives)", "GatherMate2": "ARR in its TOC (its LICENSE.txt says GPL; until settled, ARR)","TomTom": "All Rights Reserved in its TOC", "RareScanner": "All Rights Reserved in its TOC", "Bagnon": "All Rights Reserved in its TOC", "BagBrother": "All Rights Reserved in its TOC (Bagnon's texts)", "Scrap": "All Rights Reserved in its TOC",
     **dict.fromkeys(("Attune", "DialogueUI", "ForeverXPbar", "ForeverDungeonJournal", "LayerSwap", "AutoPotion", "SpeedyAutoLoot", "WaypointUI", "WhatTheWhisper", "LootTriage", "WowheadQuickLink", "RoadToSixty", "GearQuestForever", "Leatrix_Plus", "Leatrix_Maps", "Leatrix_Sounds"),

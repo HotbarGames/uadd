@@ -1,0 +1,6 @@
+## Interface: 16001, 16000
+## Title: UADD - EllesmereUI (harness reference)
+## Dependencies: UADD
+## OptionalDeps: EllesmereUI
+
+Ref.lua

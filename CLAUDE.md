@@ -27,7 +27,7 @@ They live outside this repo, in the workspace folder above it (`../.claude/skill
   (LICENSE.txt: all rights reserved), Attune, DialogueUI,
   ForeverXPbar, ForeverDungeonJournal, LayerSwap, AutoPotion (no licence file), TomTom and RareScanner (TOC:
   All Rights Reserved), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (TOC: ARR, while its
-  LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded and BugSack (TOC: All Rights Reserved),
+  LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded, BugSack and EllesmereUI (TOC: All Rights Reserved),
   Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps and Leatrix Sounds (no licence file).
 - Allowed: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), OpenMap (MIT; its notice must go with copies), What's Training? (MIT; its
   notice must go with copies). See `THIRD-PARTY-NOTICES.md`.

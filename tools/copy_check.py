@@ -43,7 +43,7 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "TomTom": 20, "RareScanner": 20, "Pawn": 20, "GatherMate2": 20, "Scrap": 20,
                "SpeedyAutoLoot": 20, "WaypointUI": 20, "WhatTheWhisper": 20, "LootTriage": 20,
                "DeleteCheapestItem": 20, "WowheadQuickLink": 20, "BugSack": 20, "RoadToSixty": 20, "GearQuestForever": 20,
-               "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20}
+               "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20, "EllesmereUI": 20}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)

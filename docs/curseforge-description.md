@@ -35,6 +35,7 @@
 - **Leatrix Maps**
 - **Leatrix Sounds**
 - **Shortest Path Forever**
+- **EllesmereUI**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -97,6 +98,7 @@ Write the English text, our Ukrainian, and what it should say.
 - Leatrix Maps by Leatrix: https://www.curseforge.com/wow/addons/leatrix-maps
 - Leatrix Sounds by Leatrix: https://www.curseforge.com/wow/addons/leatrix-sounds
 - Shortest Path Forever by cjber: https://www.curseforge.com/wow/addons/shortest-path-forever
+- EllesmereUI by Ellesmere: https://www.curseforge.com/wow/addons/ellesmereui
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -144,6 +146,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **Leatrix Maps**
 - **Leatrix Sounds**
 - **Shortest Path Forever**
+- **EllesmereUI**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

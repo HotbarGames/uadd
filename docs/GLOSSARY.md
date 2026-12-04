@@ -121,6 +121,8 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Skill | a profession's skill points, OneForAll ("Навичка") | `game.skill_points`, not `game.pet_ability` |
 | Flare | a marker put on the ground for a group, Leatrix Plus ("Мітка"), not list-row Markers nor a waypoint | `ui.flare` |
 | Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); the border of a unit frame is «контур рамки» | `ui.border` |
+| Border | EllesmereUI, where every Frame is «рамка»: its edge line ("Кайма"; «Товщина кайми») | `ui.border_edge`, `ui.frame` |
+| Focus | the focus target ("Фокус"), not the hunter pet's resource ("Концентрація") | `game.focus_unit`, `game.focus_resource` |
 | Appearance | how one piece of gear looks ("Вигляд"), not a settings group | `gear.appearance`, `ui.appearance` |
 | Release Spirit | the button after death ("Покинути тіло": UALL Forever's word; «звільнити дух» is not used) | `game.release_spirit` |
 | Key | a keyboard key ("Клавіша"), not an item key ("Ключ") | `ui.keyboard_key`, `item.key` |

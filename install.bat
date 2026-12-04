@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 rem Copies UADD, UADD_Questie, UADD_DungeonJournal, UADD_OpenMap, UADD_DialogueUI, UADD_ForeverXPBar, UADD_Auctionator, UADD_Attune, UADD_LayerSwap, UADD_AutoPotion, UADD_Bagnon, UADD_Mastercraft, UADD_WhatsTraining, UADD_TomTom, UADD_RareScanner, UADD_Pawn, UADD_GatherMate2, UADD_Scrap, UADD_SpeedyAutoLoot, UADD_WaypointUI
-rem UADD_ForeverQuestPins, UADD_LiteMount, UADD_WhatTheWhisper, UADD_LootTriage, UADD_DeleteCheapestItem, UADD_WowheadQuickLink, UADD_BugSack, UADD_RoadToSixty, UADD_OneForAll, UADD_GearQuestForever, UADD_LeatrixPlus, UADD_LeatrixMaps, UADD_LeatrixSounds and UADD_ShortestPathForever into the WoW Forever AddOns folder. See docs\TESTING.md.
+rem UADD_ForeverQuestPins, UADD_LiteMount, UADD_WhatTheWhisper, UADD_LootTriage, UADD_DeleteCheapestItem, UADD_WowheadQuickLink, UADD_BugSack, UADD_RoadToSixty, UADD_OneForAll, UADD_GearQuestForever, UADD_LeatrixPlus, UADD_LeatrixMaps, UADD_LeatrixSounds, UADD_ShortestPathForever and UADD_EllesmereUI into the WoW Forever AddOns folder. See docs\TESTING.md.
 rem
 rem   install.bat            -> _forever_
 rem
@@ -24,7 +24,7 @@ if not exist "%CLIENT%\.flavor.info" (
 if not exist "%ADDONS%" mkdir "%ADDONS%"
 
 set "MODS=UADD UADD_Questie UADD_DungeonJournal UADD_OpenMap UADD_DialogueUI UADD_ForeverXPBar UADD_Auctionator UADD_Attune UADD_LayerSwap UADD_AutoPotion UADD_Bagnon UADD_Mastercraft UADD_WhatsTraining UADD_TomTom UADD_RareScanner UADD_Pawn UADD_GatherMate2 UADD_Scrap"
-set "MODS=%MODS% UADD_SpeedyAutoLoot UADD_WaypointUI UADD_ForeverQuestPins UADD_LiteMount UADD_WhatTheWhisper UADD_LootTriage UADD_DeleteCheapestItem UADD_WowheadQuickLink UADD_BugSack UADD_RoadToSixty UADD_OneForAll UADD_GearQuestForever UADD_LeatrixPlus UADD_LeatrixMaps UADD_LeatrixSounds UADD_ShortestPathForever"
+set "MODS=%MODS% UADD_SpeedyAutoLoot UADD_WaypointUI UADD_ForeverQuestPins UADD_LiteMount UADD_WhatTheWhisper UADD_LootTriage UADD_DeleteCheapestItem UADD_WowheadQuickLink UADD_BugSack UADD_RoadToSixty UADD_OneForAll UADD_GearQuestForever UADD_LeatrixPlus UADD_LeatrixMaps UADD_LeatrixSounds UADD_ShortestPathForever UADD_EllesmereUI"
 for %%A in (%MODS%) do (
     echo Installing %%A ...
     robocopy "%~dp0%%A" "%ADDONS%\%%A" /MIR /NFL /NDL /NJH /NJS /NP /R:1 /W:1
@@ -204,6 +204,11 @@ if exist "%ADDONS%\ShortestPathForever\" (
     echo   ok       ShortestPathForever ^(for UADD_ShortestPathForever^)
 ) else (
     echo   optional ShortestPathForever not installed: the Shortest Path Forever module stays off
+)
+if exist "%ADDONS%\EllesmereUI\" (
+    echo   ok       EllesmereUI ^(for UADD_EllesmereUI^)
+) else (
+    echo   optional EllesmereUI not installed: the EllesmereUI module stays off
 )
 echo.
 echo Done: %ADDONS%

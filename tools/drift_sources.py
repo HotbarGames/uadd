@@ -202,6 +202,7 @@ MODULES = {
     "UADD_LeatrixMaps": ("Leatrix_Maps", lambda p: __import__("drift_lm").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_LeatrixSounds": ("Leatrix_Sounds", lambda p: __import__("drift_ls").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_ShortestPathForever": ("ShortestPathForever", lambda p: __import__("drift_spf").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
+    "UADD_EllesmereUI": ("EllesmereUI", lambda p: __import__("drift_eui").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }
 
