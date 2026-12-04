@@ -97,6 +97,7 @@ BANNED_IN = {
         r"товщин\w* рамк": ("товщина кайми (glossary ui.border_edge)", "Frame is «рамка», its Border «кайма», 2026-12-04"),
         r"настройк": ("налаштування", "2026-12-04"),
         r"\bтло\b": ("фон (Background)", "2026-12-04"),
+        r"заклинан": ("закляття (glossary game.spell)", "the sheet's word; batch test 2026-12-05 drifted to the ru hint's"),
     },
     "UADD_OneForAll": {
         r"улюблен": ("вихованець (glossary game.pet)", "ClassicUA's word; lead's choice 2026-11-23, OneForAll"),
