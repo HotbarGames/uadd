@@ -49,4 +49,7 @@ SORTS = {
     "Code.94008232": "v", "Code.862cbf9d": "v",
     # P1 shared parent runtime
     "Code.be8519a0": "f", "Code.c99b18eb": "f", "Code.e53b9fcb": "tt", "Code.b2570a51": "n", "Code.3c74a27a": "f",
+    # later groups, the owner's missed list (2026-12-04): each t slot is filled by L() of a fixed label of its own
+    # (a module title, a style name, a slot side), so an unknown one keeps the line English
+    "Code.07642315": "t", "Code.f9594a3a": "vv", "Code.d632f889": "t", "Code.054244a5": "t",
 }
