@@ -141,6 +141,29 @@ class Land(unittest.TestCase):
         self.assertEqual(self.head("origin/main"), self.start)
         self.assertEqual(self.git("diff", "--cached", "--name-only").split(), ["UADD_A/a.lua"])
 
+    def test_retry_after_failed_push_lands_staged_deletion(self):
+        self.put("UADD_A/b.lua", "-- b\n")
+        self.git("add", "--", "UADD_A/b.lua")
+        self.git("commit", "-q", "-m", "more")
+        self.git("push", "-q", "origin", "main")
+        start = self.head()
+        os.remove(self.root / "UADD_A" / "b.lua")
+        self.put("UADD_A/a.lua", "-- a2\n")
+        self.hook("exit 1")
+        rc, out = self.land("UADD_A/a.lua", "UADD_A/b.lua")
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(self.head(), start)
+        self.assertIn("UADD_A/b.lua", self.git("diff", "--cached", "--name-only"))   # a staged deletion now
+        self.hook('[ "$UADD_LAND_LOCK_HELD" = 1 ] || exit 1')
+        rc, out = self.land("UADD_A/a.lua", "UADD_A/b.lua")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.head("origin/main"), self.head())
+        self.assertIn("D\tUADD_A/b.lua", self.git("show", "--name-status", "--format=", "HEAD"))
+        self.assertEqual(self.git("ls-tree", "-r", "--name-only", "HEAD", "--", "UADD_A/b.lua"), "")
+
+    def test_typo_still_refused(self):
+        self.assert_refused(*self.land("UADD_A/nope.lua"), "matches nothing")
+
     def test_second_lander_waits_and_says_for_whom(self):
         said, done = [], []
 

@@ -76,7 +76,8 @@ def swept(root, paths):
     for p in paths:
         if GLOB.search(p) or p.startswith(":") or os.path.isabs(p) or ".." in Path(p).parts:
             out.append(f"{p}: name plain paths in this repo (no glob, no pathspec magic)")
-        elif not git(root, "ls-files", "-c", "-o", "--exclude-standard", "--", p).stdout.strip():
+        elif not (git(root, "ls-files", "-c", "-o", "--exclude-standard", "--", p).stdout.strip()
+                  or git(root, "diff", "--name-only", "--diff-filter=D", "HEAD", "--", p).stdout.strip()):
             out.append(f"{p}: matches nothing git can commit (typo? ignored?)")
     if out:
         return out
@@ -169,7 +170,10 @@ def land(root, paths, msg, say=print):
         raise Refuse("the would-be commit is not whole:\n" + "\n".join(bad))
     if not changed:
         raise Refuse("nothing to commit in those paths")
-    must(git(root, "add", "--all", "--", *paths), "git add (named paths only)")
+    # a path already staged as a deletion (a retry after a failed push) is gone from index and tree: add would refuse it
+    live = [p for p in paths if git(root, "ls-files", "-c", "-o", "--exclude-standard", "--", p).stdout.strip()]
+    if live:
+        must(git(root, "add", "--all", "--", *live), "git add (named paths only)")
     must(git(root, "commit", "--only", "-q", "-F", str(Path(msg).resolve()), "--", *paths, env={"TZ": "UTC"}),
          "git commit --only")
     return push(root, say)
