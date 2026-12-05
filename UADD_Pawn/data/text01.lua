@@ -1,11 +1,11 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.10. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.11. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
 -- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
-T["UI.CompareClearItems"] = "Зняти"
+T["UI.CompareClearItems"] = "Очистити"
 T["UI.CompareClearItemsTooltip"] = "Прибрати обидва предмети з порівняння."
 T["UI.CompareColoredSockets"] = "Гнізда"
 T["UI.CompareEquipped"] = "Вдягнено"
@@ -70,8 +70,8 @@ T["UI.ScaleTypeReadOnly"] = "Щоб налаштувати цю шкалу, сп
 T["UI.ScaleWelcome"] = "Шкали надають характеристикам бали, щоб Pawn міг сказати, який із двох предметів кращий для певної спеціалізації чи ситуації."
 T["UI.ValuesDoNotShowUpgradesFor1H"] = "Не показувати покращення для одноручних"
 T["UI.ValuesDoNotShowUpgradesFor2H"] = "Не показувати покращення для дворучних"
-T["UI.ValuesDoNotShowUpgradesTooltip"] = "Увімкніть цей параметр, щоб приховати покращення для предметів цього типу.  Наприклад, паладини-танки можуть користуватися дворучною зброєю, але вона ніколи не є «покращенням» для набору паладина-танка, тож Pawn не повинен показувати для неї сповіщень про покращення.  Так само паладини Відплати можу" ..
-	"ть користуватися одноручною зброєю, але вона ніколи не є покращенням."
+T["UI.ValuesDoNotShowUpgradesTooltip"] = "Увімкніть цей параметр, щоб сховати покращення для предметів цього типу.  Наприклад, паладини-танки можуть користуватися дворучною зброєю, але вона ніколи не є «покращенням» для набору паладина-танка, тож Pawn не повинен показувати для неї сповіщень про покращення.  Так само паладини Відплати можуть" ..
+	" користуватися одноручною зброєю, але вона ніколи не є покращенням."
 T["UI.ValuesHeader"] = "Вага характеристик для %s"
 S["UI.ValuesHeader"] = "f"
 T["UI.ValuesIgnoreItemType"] = "Ці предмети непридатні"
@@ -138,7 +138,7 @@ T["UI.OptionsInventoryIconTooltip"] = "Увімкніть, щоб показув
 T["UI.OptionsItemIDs"] = "Показувати ID предметів"
 T["UI.OptionsItemIDsTooltip"] = "Увімкніть, щоб Pawn показував ID кожного предмета, що вам трапляється, а також ID усіх зачарувань і самоцвітів.\n\nКожен предмет у World of Warcraft має власний ідентифікаційний номер.  Ці дані зазвичай корисні лише авторам модів."
 T["UI.OptionsLootAdvisor"] = "Показувати порадника покращень здобичі"
-T["UI.OptionsLootAdvisorTooltip"] = "Коли в підземеллі випадає здобич, що є покращенням для вашого персонажа, Pawn покаже біля вікна розіграшу здобичі спливне повідомлення про це покращення."
+T["UI.OptionsLootAdvisorTooltip"] = "Коли в підземеллі випадає здобич, що є покращенням для вашого персонажа, Pawn покаже біля вікна розподілу здобичі спливне повідомлення про це покращення."
 T["UI.OptionsOtherHeader"] = "Інші параметри"
 T["UI.OptionsQuestUpgradeAdvisor"] = "Показувати порадника покращень за завдання"
 T["UI.OptionsQuestUpgradeAdvisorTooltip"] = "У журналі завдань і під час розмови з неігровими персонажами, якщо одна з нагород за завдання є покращенням вашого спорядження, Pawn покаже на ній зелену стрілку.  Якщо жоден предмет не є покращенням, Pawn покаже купку монет на предметі, який найдорожче продається торговцю."

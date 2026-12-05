@@ -1,4 +1,4 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.10. Do not edit. Identifiers only:
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.11. Do not edit. Identifiers only:
 -- G: a global UIStrings.lua fills from PawnLocal = its path. X: the globals PawnUI.xml shows.
 -- L: Pawn's label lists = their paths. ST: the PawnLocal.Stats paths in Pawn's stat rows.
 local _, ns = ...

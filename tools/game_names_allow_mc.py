@@ -19,7 +19,7 @@ MC_ALLOW_2111 = {
     "62:d500384f": "113:85a4b5cf",
     "8:02c5c6cc": "79:21f146ca",
     # Plain words, no game name: the server's region and ruleset labels.
-    "175:677d56f1": "321:54e7b9ba",
+    "175:677d56f1": "313:1cf270ce",
     # The crates said without their name; a vendor neither addon names said without it, places as ClassicUA has them.
     "42:86a30975": "93:64567ecc",  # Mooncloth: ClassicUA's «місячне полотно» (owner rule 2026-11-20)
     # Mastercraft 2.3.1 (2026-11-30): its own tab and page names, now only in capitals in its code (Suggestions,

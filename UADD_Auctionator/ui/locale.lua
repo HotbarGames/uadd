@@ -179,7 +179,7 @@ ns.UA = {
     DELETE = G"ui.delete",
     ["EDIT_ITEM"] = "Змінити пункт",
     SEARCH = G"ui.search",
-    ["SEARCH_OPTIONS"] = "Параметри пошуку",
+    ["SEARCH_OPTIONS"] = "Налаштування пошуку",
     ["ADD_TO_LIST"] = "Додати до списку",
     ["SEARCH_ALL"] = "Шукати все",
     ["EXPORT"] = "Експорт",
@@ -215,7 +215,7 @@ ns.UA = {
     SELLERS_COLUMN = G"auction.sellers", -- compared by Auctionator
     ["SELLERS_OVERFLOW_TEXT"] = "%s та ще %s",
     ["OWNED_COLUMN"] = "Ваш?", -- compared by Auctionator
-    ["IS_TOP_COLUMN"] = "Перший?", -- compared by Auctionator
+    ["IS_TOP_COLUMN"] = "Угорі?", -- compared by Auctionator
     ["YOU_COLUMN"] = "Ви?", -- compared by Auctionator
 
     FULL_SCAN_BUTTON = G"auction.full_scan", -- LONG
@@ -248,7 +248,7 @@ ns.UA = {
     ["SELECT_ALL"] = "Вибрати все",
     ["UNSELECT_ALL"] = "Зняти вибір",
     ["CONFIRM_X_TOTAL_PRICE_X"] = "Підтвердити: %s за штуку, разом %s",
-    ["NO_LONGER_AVAILABLE"] = "Уже недоступно",
+    ["NO_LONGER_AVAILABLE"] = "Більше недоступно",
     ["X_PRICE_HISTORY"] = "Історія цін: %s",
     ["NO_ITEM_INFO_SPECIFIED"] = "Не вказано даних про предмет.",
     ["BUY_STACK"] = "Купити стос",
@@ -256,8 +256,8 @@ ns.UA = {
     ["BUY"] = "Купити",
     ["REFRESH"] = "Оновити",
 
-    ["ANY_LOWER"] = "не задано", -- compared by Auctionator
-    ["ANY_UPPER"] = "Усі",
+    ["ANY_LOWER"] = "будь-які", -- compared by Auctionator
+    ["ANY_UPPER"] = "Будь-які",
     ["NO_RESULTS"] = "Нічого не знайдено.",
 
     -- Cancelling tab and its columns
@@ -316,7 +316,7 @@ ns.UA = {
     DURATION = G"auction.duration",
     POST = G"auction.post", -- button 194 px
     ["SKIP"] = "Пропустити", -- button 80 px -- LONG
-    ["PREVIOUS"] = "Попередній",
+    ["PREVIOUS"] = "Назад",
     ["DEPOSIT"] = "Застава:",
     ["TOTAL_PRICE"] = "Загальна ціна:",
     ["TOTAL_PRICE_PLAIN"] = "Загальна ціна",
@@ -339,7 +339,7 @@ ns.UA = {
     -- Settings: default tab (after a drop-down with the tab name)
     ["DEFAULT_TAB"] = "Типова вкладка",
     ["DEFAULT_TAB_TEXT"] = "відкривається першою",
-    ["NONE"] = "Жодна", -- a choice in the tab list
+    ["NONE"] = "Немає", -- a choice in the tab list
 
     ["CONFIG_SMALL_TABS"] = "Малі вкладки на аукціоні (діє, коли знову відкриєте аукціон)",
     ["CONFIG_SMALL_TABS_TOOLTIP_HEADER"] = "Малі вкладки",
@@ -401,7 +401,7 @@ ns.UA = {
     ["CONFIG_SELLING_POSSESSED_FAVOURITES_FIRST_TOOLTIP_TEXT"] = "В обраному та власних групах предмети, що є у вашій сумці, стоять на початку списку.",
     ["CONFIG_SELLING_RESELECT_ITEM"] = "Знову вибирати останній предмет для виставлення, коли відкривається вкладка «Продаж»",
     ["CONFIG_SELLING_RESELECT_ITEM_TOOLTIP_HEADER"] = "Знову вибирати попередній предмет",
-    ["CONFIG_SELLING_RESELECT_ITEM_TOOLTIP_TEXT"] = "Коли ви закриваєте вкладку «Продаж» і відкриваєте її знову, у тому самому сеансі чи пізніше (навіть після виходу з гри), знову вибирається предмет, який ви збиралися виставити.",
+    ["CONFIG_SELLING_RESELECT_ITEM_TOOLTIP_TEXT"] = "Коли ви закриваєте вкладку «Продаж» і відкриваєте її знову, в тій самій сесії чи пізніше (навіть після виходу з гри), знову вибирається предмет, який ви збиралися виставити.",
     -- These four follow nothing and come before a key-binding button:
     ["CONFIG_SELLING_POST_SHORTCUT"] = "Виставити поточний предмет:",
     ["CUSTOM_KEYBOARD_SHORTCUTS"] = "Власні сполучення клавіш",

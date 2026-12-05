@@ -66,8 +66,9 @@ ALLOW = {
         "66:9351f041": "107:3afd6b7c",   # the addon's own option name (auto-leave), not a game name
     },
     "UADD_Mastercraft": {   # reviewed 2026-11-19
-        "7:270fcac7": "22:40f65383",     # a button verb (a chat whisper); UALLF's item of that English is another thing
-        "27:bb19586f": "58:9909a834",    # the same verb on a help line
+        "103:8808fe5b": "174:1ef37597",  # the auction window, glossary auction.house (2026-12-05)
+        "104:cec99228": "189:c224f602",  # the auction window, glossary auction.house (2026-12-05)
+        "12:449ac1e3": "28:9bc563af",    # a ruleset label: the plain words «Рольова гра ПвП», no game name
         "30:b39fadc8": "32:99020882",    # the author's name, kept in Latin letters as it is
     },
     "UADD_ForeverQuestPins": {   # reviewed 2026-11-20

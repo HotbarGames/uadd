@@ -9,6 +9,7 @@ E{ id = "game.bosses", en = "Bosses", uk = "Боси", note = "The bosses of a d
 E{ id = "game.loot", en = "Loot", uk = "Здобич", note = "Items that drop from bosses and monsters; a tab or heading." }
 E{ id = "game.trash_loot", en = "Trash Drops", uk = "Здобич зі звичайних ворогів", note = "Loot from a dungeon's ordinary (non-boss) monsters; a row in the boss list." }
 E{ id = "ui.favourites", en = { "Favourites", "Favorites" }, uk = "Обране", note = "The items a player marked to keep an eye on; a button and window title." }
+E{ id = "ui.favourite", en = { "Favourite", "Favorite" }, uk = "Обране", note = "One favourite mark, its icon or tab (ui.favourites; not «улюблене»; lead 2026-12-05)." }
 E{ id = "game.raids", en = "Raids", uk = "Рейди", note = "Raid instances, many; a list title or icon label." }
 E{ id = "game.reward", en = "Reward", uk = "Нагорода", note = "What a quest gives; a heading." }
 E{ id = "game.rewards", en = "Rewards", uk = "Нагороди", note = "Many rewards; a heading." }
@@ -20,7 +21,7 @@ E{ id = "map.route", en = "Route", uk = "Маршрут", note = "A drawn path o
 E{ id = "quest.turn_in", en = "Turn in", uk = "Здати", note = "Action or label: hand in a finished quest." }
 E{ id = "quest.quest_giver", en = "Quest giver", uk = "Видає завдання", note = "The NPC who gives a quest; a map pin label." }
 E{ id = "quest.track", en = "Track", uk = "Стежити", note = "Button: start showing quests and progress on screen." }
-E{ id = "quest.tracking", en = "Tracking", uk = "Відстежується", note = "State of that button: these quests are shown on screen now." }
+E{ id = "quest.tracking", en = { "Tracking", "Tracked" }, uk ="Відстежується", note = "State of that button: these quests are shown on screen now." }
 E{ id = "quest.description", en = "Description", uk = "Опис", note = "The story text of a quest; a heading." }
 
 -- Small UI words
@@ -100,12 +101,12 @@ E{ id = "gear.relic", en = "Relic", uk = "Реліквія", note = "Item slot: 
 E{ id = "gear.libram", en = "Libram", uk = "Фоліант", note = "Relic type for paladins." }
 E{ id = "gear.totem", en = "Totem", uk = "Тотем", note = "Relic type for shamans." }
 E{ id = "gear.idol", en = "Idol", uk = "Ідол", note = "Relic type for druids." }
-E{ id = "gear.projectile", en = "Projectile", uk = "Боєприпаси", note = "Item class: arrows and bullets." }
+E{ id = "gear.projectile", en = "Projectile", uk = "Набої", note = "Item class: arrows and bullets. Lead 2026-12-05: «набої» as vendor.ammo (was «боєприпаси»)." }
 E{ id = "gear.arrow", en = "Arrow", uk = "Стріла", note = "Ammo type: arrows for bows." }
 E{ id = "gear.bullet", en = "Bullet", uk = "Куля", note = "Ammo type: bullets for guns." }
 
 -- Item kinds (the same type line): bags, recipes, consumables
-E{ id = "item.bag", en = "Bag", uk = "Торба", note = "Item type: a bag." }
+E{ id = "item.bag", en = "Bag", uk = "Сумка", note = "Item type: a bag. Owner's choice 2026-12-05 (was «торба»)." }
 E{ id = "item.quiver", en = "Quiver", uk = "Сагайдак", note = "Item type: a bag for arrows." }
 E{ id = "item.ammo_pouch", en = "Ammo Pouch", uk = "Сумка для набоїв", note = "Item type: a bag for bullets." }
 E{ id = "item.recipe", en = "Recipe", uk = "Рецепт", note = "Item type: teaches a profession recipe; one item." }
@@ -146,3 +147,54 @@ E{ id = "ui.history", en = "History", uk = "Історія", note = "Tab or titl
 -- "<dungeon>: <wing>", so the word stands alone in the nominative and agrees with nothing.
 E{ id = "wing.living", en = "Living", uk = "Живі", note = "Stratholme wing of the living (Scarlet side): 'Стратгольм: Живі'." }
 E{ id = "wing.undead", en = "Undead", uk = "Нежить", note = "Stratholme wing of the undead (Baron's side): 'Стратгольм: Нежить'." }
+
+-- Shared picks (lead, 2026-12-05; local/glossary-unify.md): one word for every module
+E{ id = "ui.width", en = "Width", uk = "Ширина", note = "Size across (ui.height is «Висота»). UALL Forever's word; EllesmereUI sheet, lead 2026-12-05." }
+E{ id = "ui.equipped", en = "Equipped", uk = "Вдягнено", note = "State: an item is worn. UALL Forever's «Вдягнено»; lead 2026-12-05 (not «одягнено», «споряджено»)." }
+E{ id = "ui.select", en = { "Select", "Choose", "Pick" }, uk = "Вибрати", note = "Action or prompt «Виберіть ...». Lead 2026-12-05 (not «обрати»)." }
+E{ id = "ui.click", en = "Click", uk = "Клацніть", note = "Verb in «Клацніть, щоб ...». ClassicUA's «Клацніть»; lead 2026-12-05 (not «натисніть», «клікніть»). The noun in ui.left_click stays «клік»." }
+E{ id = "ui.drag_to_move", en = "Drag to move", uk = "Перетягніть, щоб перемістити", note = "Hint on a movable frame. Pattern of UALL Forever's «Перетягнути»; lead 2026-12-05 (not «тягніть», «потягніть»)." }
+E{ id = "ui.undo", en = "Undo", uk = "Скасувати", note = "Action: take back the last change. Lead 2026-12-05 (not «відмінити»)." }
+E{ id = "ui.hidden", en = "Hidden", uk = "Сховано", note = "State: not shown (the verb is ui.hide «Сховати»). Lead 2026-12-05 (not «приховано»)." }
+E{ id = "ui.orientation", en = "Orientation", uk = "Орієнтація", note = "Horizontal or vertical layout of a bar. UALL Forever's word; lead 2026-12-05 (not «положення»)." }
+E{ id = "ui.location", en = "Location", uk = "Розташування", note = "Where something is placed or found. Lead 2026-12-05 (not «місцеперебування»)." }
+E{ id = "ui.again", en = "Again", uk = "Ще раз", note = "«Try again», «once more». Lead 2026-12-05 (not «знову»)." }
+E{ id = "ui.about", en = "About", uk = "Про аддон", note = "Heading of the page about the addon. UALL Forever's «Про ...» pattern, «аддон» as ui.addon_module; lead 2026-12-05." }
+E{ id = "ui.roleplay", en = { "Roleplay", "Role Playing" }, uk = "Рольова гра", note = "Setting/realm kind. UALL Forever's «Рольова гра»; the short realm tag is realm.rp «РП». Lead 2026-12-05." }
+
+-- Shared labels: one word in every module (lead 2026-12-05, local/glossary-unify.md). More in world.lua.
+E{ id = "ui.bar_height", en = "Bar Height", uk = "Висота смуги", note = "A status bar (ui.status_bar); «панель» is only ui.action_bar." }
+E{ id = "ui.bar_width", en = "Bar Width", uk = "Ширина смуги", note = "As ui.bar_height." }
+E{ id = "ui.bar_position", en = "Bar Position", uk = "Позиція смуги", note = "As ui.bar_height; ui.position." }
+E{ id = "ui.xp_bar", en = "XP Bar", uk = "Смуга досвіду", note = "The experience bar (ui.status_bar)." }
+E{ id = "ui.reputation_bar", en = "Reputation Bar", uk = "Смуга репутації", note = "The reputation bar (ui.status_bar)." }
+E{ id = "ui.reset_session", en = "Reset Session", uk = "Скинути сесію", note = "ui.session; not «сеанс»." }
+E{ id = "ui.time_this_session", en = "Time This Session", uk = "Час цієї сесії", note = "ui.session." }
+E{ id = "ui.show_border", en = "Show Border", uk = "Показувати рамку", note = "ui.border; not «кайма»." }
+E{ id = "ui.border_width", en = "Border Width", uk = "Ширина рамки", note = "ui.border, ui.width." }
+E{ id = "ui.hide_icons", en = "Hide Icons", uk = "Сховати значки", note = "ui.hide, ui.icons; not «приховувати»." }
+E{ id = "ui.hide_chat_buttons", en = "Hide Chat Buttons", uk = "Сховати кнопки чату", note = "ui.hide." }
+E{ id = "ui.hide_macro_text", en = "Hide Macro Text", uk = "Сховати текст макросів", note = "ui.hide; on action buttons." }
+E{ id = "ui.hide_keybind_text", en = "Hide Keybind Text", uk = "Сховати текст клавіш", note = "ui.hide; the key shown on action buttons." }
+E{ id = "ui.background_opacity", en = "Background Opacity", uk = "Непрозорість фону", note = "ui.opacity; «фон», not «тло»." }
+E{ id = "ui.search_again", en = "Search Again", uk = "Шукати ще раз", note = "ui.again." }
+E{ id = "ui.send_again", en = "Send again", uk = "Надіслати ще раз", note = "ui.again." }
+E{ id = "ui.general_options", en = "General Options", uk = "Загальні налаштування", note = "ui.settings; not «параметри»." }
+E{ id = "ui.tooltip_options", en = "Tooltip Options", uk = "Налаштування підказок", note = "ui.settings." }
+E{ id = "ui.search_options", en = "Search Options", uk = "Пошук налаштувань", note = "A search box over the settings. Options of a search read «Налаштування пошуку» (the same words)." }
+E{ id = "ui.one_option_found", en = "1 option found", uk = "Знайдено 1 налаштування", note = "Settings search result; ui.settings." }
+E{ id = "ui.display_options", en = "Display Options", uk = "Налаштування відображення", note = "ui.settings; a short heading may say «Відображення»." }
+E{ id = "ui.remove_friend", en = "Remove Friend", uk = "Прибрати друга", note = "ui.remove_from_list." }
+E{ id = "ui.remove_character", en = "Remove Character", uk = "Прибрати персонажа", note = "Takes a character off the addon's list (ui.remove_from_list)." }
+E{ id = "ui.test", en = "Test", uk = "Тест", note = "Button: try a sound, alert or look once." }
+E{ id = "ui.any", en = "Any", uk = "Будь-які", note = "A filter value: no limit (будь-який, будь-яка by gender)." }
+E{ id = "ui.keep", en = "Keep", uk = "Залишити", note = "Keep an item or a choice; not «лишити», «зберегти»." }
+E{ id = "ui.resume", en = "Resume", uk = "Далі", note = "Go on after a pause; as ui.next." }
+E{ id = "ui.compact_view", en = "Compact view", uk = "Стислий вигляд", note = "A denser list; not «компактно»." }
+E{ id = "ui.hold_shift", en = "Hold Shift", uk = "Утримуйте Shift", note = "Hint: keep the key pressed." }
+E{ id = "ui.mute_toggle", en = "Mute", uk = "Вимкнути звук", note = "Option: the addon plays no sound. Not ui.mute (silence one game sound)." }
+E{ id = "ui.share", en = "Share", uk = "Поділитися", note = "Button: send a link or data to others. Mastercraft's recipe sharing toggle is prof.share." }
+E{ id = "ui.no_matches", en = "No matches", uk = "Нічого не знайдено", note = "Empty search result." }
+E{ id = "ui.dismiss", en = "Dismiss", uk = "Закрити", note = "Button: close a notice." }
+E{ id = "ui.help", en = "Help", uk = "Довідка", note = "A help page or button; not «інфо»." }
+E{ id = "ui.each", en = "Each", uk = "За шт.", note = "A price per item; not «за 1», «кожен»." }

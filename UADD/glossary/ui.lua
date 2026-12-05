@@ -71,7 +71,7 @@ E{ id = "ui.action", en = "Action", uk = "Дія", note = "The 'then' part of a 
 -- The addon's own button on the minimap (LibDBIcon). Not the quest pins on the minimap: see map.minimap_pins.
 E{ id = "ui.minimap_button", en = { "Minimap Button", "Minimap Icon" }, uk = "Кнопка на мінікарті", note = "The addon's own round button at the edge of the minimap." }
 E{ id = "ui.show_minimap_button", en = "Show Minimap Button", uk = "Кнопка на мінікарті", note = "Checkbox that shows or hides the addon's minimap button. The label names the thing." }
-E{ id = "ui.hide_minimap_button", en = "Hide Minimap Button", uk = "Сховати кнопку на мінікарті", note = "Action (for example Ctrl+Right Click) that hides the addon's minimap button." }
+E{ id = "ui.hide_minimap_button", en = { "Hide Minimap Button", "Hide Minimap Icon" }, uk = "Сховати кнопку на мінікарті", note = "Action (for example Ctrl+Right Click) that hides the addon's minimap button." }
 
 -- Map pins an addon draws
 E{ id = "map.map_pins", en = "Map Icons", uk = "Значки на карті", note = "Markers an addon draws on the world map (quests, NPCs, nodes)." }
@@ -148,7 +148,7 @@ E{ id = "ui.records", en = "Records", uk = "Рекорди", note = "Road to Six
 -- Leatrix Plus, 2026-12-01 (UALL Forever's word where it has one)
 E{ id = "ui.info_card", en = { "Info card", "Info Cards" }, uk = "Картка інформації", note = "A small card with details about a pointed-at player, item or spell (many: картки інформації). Leatrix Plus, 2026-12-01." }
 E{ id = "ui.flare", en = { "Flare", "Flares" }, uk = "Мітка", note = "A marker a player puts on the ground for a group. Not ui.markers (marks on list rows) nor map.pinpoint (a waypoint). Lead's word, Leatrix Plus, 2026-12-01." }
-E{ id = "ui.border", en = { "Border", "Borders" }, uk = "Рамка", note = "The edge line of a frame or of the screen (many: рамки). UALL Forever's word. The frame itself (a unit frame) is also «рамка» there: say «контур рамки» for the border of a unit frame. Leatrix Plus, 2026-12-01." }
+E{ id = "ui.border", en = { "Border", "Borders" }, uk = "Рамка", note = "The edge line of a frame or of the screen (many: рамки). UALL Forever's word. The frame itself (a unit frame) is also «рамка»: «Frame Border» = «Рамка» (one word, no «рамка рамки»). Lead 2026-12-05 (EllesmereUI's «кайма» is not used). Leatrix Plus, 2026-12-01." }
 E{ id = "ui.anchor", en = "Anchor", uk = "Прив'язка", note = "Where a tooltip or window is fastened (to the cursor or a corner). Not a key binding. Leatrix Plus, 2026-12-01." }
 E{ id = "ui.offset", en = "Offset", uk = "Зсув", note = "A shift of a position in pixels (Зсув по X). Leatrix Plus, 2026-12-01." }
 E{ id = "ui.movie", en = { "Movie", "Movies" }, uk = "Відеоролик", note = "A game video (a cutscene). UALL Forever says «Ролик»; ours is the long form (many: відеоролики). Leatrix Plus, 2026-12-01." }

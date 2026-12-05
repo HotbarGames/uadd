@@ -1,11 +1,11 @@
--- Made by tools/make_pawn_text.py build from Pawn 2.14.10. Do not edit: change the review files
+-- Made by tools/make_pawn_text.py build from Pawn 2.14.11. Do not edit: change the review files
 -- (local/pawn/review_NN.txt) and build again. Only PawnLocal paths of Pawn and our Ukrainian.
 -- T: PawnLocal path = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept
 -- as it is), n game name (the line stays English), t our text (another path), c a scale name (Scales.lua).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
-T["UI.OptionsTooltipHeader"] = "Параметри підказок"
+T["UI.OptionsTooltipHeader"] = "Налаштування підказок"
 T["UI.OptionsTooltipSpecIcon"] = "Показувати значки спеціалізацій"
 T["UI.OptionsTooltipSpecIconTooltip"] = "Увімкніть, щоб показувати значки спеціалізацій поряд з іменами шкал у підказках."
 T["UI.OptionsTooltipUpgradesOnly"] = "Лише покращення"
@@ -35,8 +35,8 @@ T["UI.SocketingAdvisorIgnoreThisItem"] = "Не обов'язково встав�
 T["UI.StarterProvider"] = "Початкові шкали"
 T["Stats.AgilityInfo"] = "Спритність.  Підсилює здібності деяких класів."
 T["Stats.ApInfo"] = "Сила атаки.  Збільшує шкоду від фізичних атак.  Не враховує силу атаки, яку дають сила та спритність."
-T["Stats.ArcaneResistInfo"] = "Опір аркані.  Зменшує шкоду від атак аркани."
-T["Stats.ArcaneSpellDamageInfo"] = "Шкода від аркани.  Збільшує шкоду від ваших арканних заклять."
+T["Stats.ArcaneResistInfo"] = "Опір таємній магії.  Зменшує шкоду від атак таємної магії."
+T["Stats.ArcaneSpellDamageInfo"] = "Шкода від таємної магії.  Збільшує шкоду від ваших заклять таємної магії."
 T["Stats.ArmorInfo"] = "Броня.  Зменшує отриману фізичну шкоду."
 T["Stats.ArmorPenetrationInfo"] = "Пробивання броні. Частина шкоди від ваших фізичних атак ігнорує броню."
 T["Stats.ArmorTypes"] = "Типи броні"
@@ -179,4 +179,3 @@ T["Stats.WeaponTypeFistWeaponInfo"] = "Очки для предмета, якщ�
 T["Stats.WeaponTypeFrill"] = "Предмет у другій руці"
 T["Stats.WeaponTypeFrillInfo"] = "Очки для предмета, якщо це предмет для заклиначів із позначкою «У другій руці».  Не стосується щитів і зброї."
 T["Stats.WeaponTypeGun"] = "Рушниця"
-T["Stats.WeaponTypeGunInfo"] = "Очки для предмета, якщо це рушниця."

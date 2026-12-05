@@ -2,6 +2,10 @@
 
 python3 tools/word_consistency.py               the report (exit 0)
 python3 tools/word_consistency.py --strict      exit 1 when kind 1 finds other words that ALLOW does not list
+python3 tools/word_consistency.py --follow      the check of lesson 79 (tools/test_glossary_follow.py runs it):
+    kind 2's labels that differ from the glossary or the other modules, by module, with the file to fix (the
+    review file in local/ when a generator builds the data from it); exit 1 on a case not in tools/word_allow.py,
+    a stale entry there, or an extractor that failed. A module not installed and with no review file: NOT CHECKED.
 Options: --module NAME (more than once), --top N (cases per kind, default 15; 0 = all, with kind 1's
 forms-only cases), --english (print the English of all-rights-reserved addons too: for a local look only,
 never paste it into a tracked file), --source review (read the English from the review files in local/
@@ -28,13 +32,17 @@ Files: this one (CLI, report), tools/word_match.py (stems, the three kinds), too
 the English). Standard library only. Tests: python3 -m unittest tools.test_word_consistency
 """
 import argparse
+import collections
+import functools
+import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import hashtext as H  # noqa: E402
-from word_match import (Pair, clusters, content_words, has_word, kind1, kind2, kind3, norm,  # noqa: E402,F401
-                        same_forms, short_label, stem, stem_match, strict_cases)
+from word_match import (Fail, Pair, clusters, compatible, content_words, follow, has_word, kind1, kind2,  # noqa: E402,F401
+                        kind3, norm, same_forms, short_label, stem, stem_match, strict_cases)
 from word_sources import (REPO, installed_rows, pair, parse_data, read_review,  # noqa: E402,F401
                           review_rows, template_term)
 
@@ -95,36 +103,112 @@ def report(pairs, entries, top=15, english=False, out=print, ui=False):
     return k1, k2, k3
 
 
+# ── Follow: the failing check (lesson 79) ───────────────────────────────────────────────────────────────
+
+def _sources():
+    """{module without UADD_: (its generators, the git-ignored review path they build from, or None)}."""
+    import modules
+    out = {}
+    for f, _, _, gens, _ in modules.rows():
+        texts = [(HERE / g).read_text(encoding="utf-8") for g in gens]
+        found = [m.group(1) for t in texts for m in [re.search(r'"local" / "([^"]+)"', t)] if m]
+        out[f[5:]] = (gens, "local/" + found[0] if found else None)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def _lines(path):
+    return path.read_text(encoding="utf-8", errors="replace").splitlines()
+
+
+def review_files(review, uk):
+    """The files under the review path whose lines hold our Ukrainian (the place to fix it)."""
+    path = REPO / review
+    files = sorted(path.rglob("*.txt")) if path.is_dir() else [path] if path.is_file() else []
+    return [f.relative_to(REPO).as_posix() for f in files if any(uk in line for line in _lines(f))]
+
+
+def follow_lines(got, allow, english=False):
+    """(fails, stale entries, lines): the follow check's cases by module, where to fix each."""
+    fails, used = follow(got["pairs"], got["entries"], allow)
+    stale = sorted(k for k in allow if k not in used and k[0] in got["read"])
+    src, by_mod = _sources(), collections.defaultdict(list)
+    for f in fails:
+        by_mod[f.module].append(f)
+    out = [f"follow: {len(fails)} case(s) in {len(by_mod)} module(s)" + "".join(
+        f", {m} {len(v)}" for m, v in sorted(by_mod.items(), key=lambda kv: (-len(kv[1]), kv[0])))]
+    for mod in sorted(by_mod):
+        gens, review = src.get(mod, ([], None))
+        edit = (f"{review} (then tools/{gens[0]} build: a fix in data alone is undone by the next build)" if review
+                else f"the data, made by tools/{' '.join(gens)}" if gens else f"UADD_{mod}/*.lua")
+        out.append(f"UADD_{mod}: {len(by_mod[mod])} case(s); edit {edit}")
+        for f in sorted(by_mod[mod], key=lambda f: (f.rule, f.uk, f.h)):
+            p = f.pairs[0]
+            en = f" {p.en!r}" if english or not _arr(p.module) else ""
+            out.append(f"  h:{f.h} {p.key or H.key(p.en)}{en}: {_uk(p.uk)} -> {f.wanted!r} ({f.rule}) {p.where}"
+                       + (f" +{len(f.pairs) - 1} more" if len(f.pairs) > 1 else ""))
+            files = review_files(review, p.uk) if review else []
+            if files:
+                out.append("      review: " + ", ".join(files[:3]) + (" ..." if len(files) > 3 else ""))
+    out += [f"stale (case gone; delete it from tools/word_allow.py): {k}" for k in stale]
+    out += ["NOT CHECKED: " + s for s in got["skipped"]] + ["FAIL: " + b for b in got["broken"]]
+    return fails, stale, out
+
+
+def follow_run(got, english=False):
+    from word_allow import ALLOW
+    fails, stale, lines = follow_lines(got, ALLOW, english)
+    print("\n".join(lines))
+    return 1 if fails or stale or got["broken"] else 0
+
+
+def read_all(mods=None, source="installed"):
+    """{pairs, entries, stats, notes, read, skipped, broken}: every module's pairs. skipped: modules whose addon is
+    not installed and that have no review file (named, never a pass); broken: an extractor that failed."""
+    import glossary
+    from drift_sources import MODULES
+    g = glossary.Glossary(REPO)
+    gloss = {gid: e["uk"] for gid, e in g.entries.items()}
+    mods = [m if m.startswith("UADD_") else "UADD_" + m for m in mods or MODULES]
+    rows, notes = installed_rows(mods) if source == "installed" else ({}, [])
+    got = {"pairs": [], "entries": list(g.entries.values()), "stats": [], "notes": notes, "read": [],
+           "skipped": [], "broken": [n for n in notes if not n.endswith("not installed")]}
+    for mod in mods:
+        src = rows.get(mod)
+        if src is None:
+            src = review_rows(mod, gloss)
+            if not src:
+                got["skipped"].append(f"{mod}: {MODULES.get(mod, (mod,))[0]} not installed, no review file")
+                continue
+        terms, alias = parse_data(sorted((REPO / mod).rglob("*.lua")), gloss)
+        ps = pair(mod, src, terms, alias)
+        if not ps:
+            got["broken"].append(f"{mod}: {len(src)} texts read, none paired with our Ukrainian")
+        got["stats"].append(f"{mod[5:]} {len(ps)}/{len(src)}")
+        got["read"].append(mod[5:])
+        got["pairs"] += ps
+    return got
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--strict", action="store_true")
+    ap.add_argument("--follow", action="store_true", help="the failing check of lesson 79, by module")
     ap.add_argument("--module", action="append")
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--english", action="store_true")
     ap.add_argument("--source", choices=("installed", "review"), default="installed")
     ap.add_argument("--ui", action="store_true", help="kind 3 also for the ui.* glossary words")
     a = ap.parse_args(argv)
-    import glossary
-    from drift_sources import MODULES
-    g = glossary.Glossary(REPO)
-    gloss = {gid: e["uk"] for gid, e in g.entries.items()}
-    mods = [m if m.startswith("UADD_") else "UADD_" + m for m in a.module or MODULES]
-    rows, notes = installed_rows(mods) if a.source == "installed" else ({}, [])
-    pairs, stats = [], []
-    for mod in mods:
-        src = rows.get(mod)
-        if src is None:
-            src = review_rows(mod, gloss)
-            if not src:
-                continue
-        terms, alias = parse_data(sorted((REPO / mod).rglob("*.lua")), gloss)
-        got = pair(mod, src, terms, alias)
-        stats.append(f"{mod[5:]} {len(got)}/{len(src)}")
-        pairs += got
-    print("paired (texts with our Ukrainian / texts read): " + ", ".join(stats))
-    for n in notes:
+    if a.follow and (a.strict or a.ui or a.top != 15):
+        ap.error("--follow takes only --module, --english and --source")   # lesson 69
+    got = read_all(a.module, a.source)
+    print("paired (texts with our Ukrainian / texts read): " + ", ".join(got["stats"]))
+    for n in got["notes"]:
         print("note: " + n)
-    k1, _, _ = report(pairs, list(g.entries.values()), a.top, a.english, ui=a.ui)
+    if a.follow:
+        return follow_run(got, a.english)
+    k1, _, _ = report(got["pairs"], got["entries"], a.top, a.english, ui=a.ui)
     return 1 if a.strict and strict_cases(k1) else 0
 
 

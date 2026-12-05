@@ -8,7 +8,7 @@ ns.MC = M
 local E, T = M.exact, M.templates
 T[#T + 1] = { id = "9:861537a4", len = { 0, 7 }, hash = { "00001505", "a029542c" }, kinds = { "s" }, uk = { 1, " увімкнено." }, sort = { "f" } }
 T[#T + 1] = { id = "9:94b48e0c", len = { 7, 0 }, hash = { "9e9443d4", "00001505" }, kinds = { "s" }, uk = { "Готово: ", 1 }, sort = { "n" } }
-T[#T + 1] = { id = "9:9bcbe438", len = { 6, 1 }, hash = { "1bebf044", "0002b5d0" }, kinds = { "d" }, uk = { "уміння ", 1, "+" }, sort = { "v" } }
+T[#T + 1] = { id = "9:9bcbe438", len = { 6, 1 }, hash = { "1bebf044", "0002b5d0" }, kinds = { "d" }, uk = { "навичка ", 1, "+" }, sort = { "v" } }
 T[#T + 1] = { id = "9:a04c3191", len = { 0, 7 }, hash = { "00001505", "923bc748" }, kinds = { "d" }, uk = { "Виробів: ", 1 }, sort = { "v" } }
 T[#T + 1] = { id = "9:ad4a4e6c", len = { 0, 7 }, hash = { "00001505", "c75e6af4" }, kinds = { "s" }, uk = { 1, ": готово" }, sort = { "n" } }
 T[#T + 1] = { id = "9:b2047aca", len = { 7, 0 }, hash = { "71789961", "00001505" }, kinds = { "d" }, uk = { "ваших: ", 1 }, sort = { "v" } }

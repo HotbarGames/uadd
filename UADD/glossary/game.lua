@@ -164,3 +164,6 @@ E{ id = "ui.slug", en = "Slug", uk = "Slug", note = "A font outline technique's 
 E{ id = "ui.letter_case", en = "Letter Case", uk = "Регістр літер", note = "Upper or lower case of a text. EllesmereUI." }
 E{ id = "ui.client_language", en = "Client Language", uk = "Мова клієнта", note = "The language the game client runs in. EllesmereUI." }
 E{ id = "ui.dragonriding", en = "Dragonriding", uk = "Небесна їзда", note = "Flying on a dragon mount with its own speed bar (UALL Forever's word, as for Skyriding). EllesmereUI." }
+
+-- Shared picks (lead, 2026-12-05)
+E{ id = "game.abilities", en = "Abilities", uk = "Здібності", note = "A list of what a unit can do. UALL Forever's «Здібності»; a hunter pet's single ability stays game.pet_ability «Вміння». Lead 2026-12-05." }

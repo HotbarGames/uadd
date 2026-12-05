@@ -26,8 +26,8 @@ T["quest"] = "завдання"
 T["available"] = "доступно"
 T["remaining"] = "лишилось"
 T["locations"] = "місць"
-T["Click to choose a start zone."] = "Клікніть, щоб обрати зону початку."
-T["Click to show this dungeon's full quest list and chains."] = "Клікніть, щоб показати всі завдання й ланцюжки цього підземелля."
+T["Click to choose a start zone."] = "Клацніть, щоб вибрати зону початку."
+T["Click to show this dungeon's full quest list and chains."] = "Клацніть, щоб показати всі завдання й ланцюжки цього підземелля."
 
 -- Show-all checkbox (labels and tooltips copied at load)
 T["Show all breadcrumbs"] = "Показати всі вступні завдання"
@@ -84,13 +84,13 @@ T["No breadcrumbs in %s."] = "Немає вступних завдань у зо
 T["No available dungeon quests."] = "Немає доступних завдань підземель."
 T["No available quests match these filters."] = "Жодне доступне завдання не відповідає цим фільтрам."
 T["No breadcrumbs match these filters."] = "Жодне вступне завдання не відповідає цим фільтрам."
-T["Choose another zone or check Map pins settings."] = "Оберіть іншу зону або перевірте налаштування «Значки на карті»."
-T["Check the Dungeon chains database or choose another dungeon."] = "Перевірте базу ланцюжків підземель або оберіть інше підземелля."
+T["Choose another zone or check Map pins settings."] = "Виберіть іншу зону або перевірте налаштування «Значки на карті»."
+T["Check the Dungeon chains database or choose another dungeon."] = "Перевірте базу ланцюжків підземель або виберіть інше підземелля."
 T["Turn on Show low-level quests, or use Show all zone quests, to see every quest assigned to this zone."] = "Увімкніть «Показувати завдання низького рівня» або «Показати всі завдання зони», щоб бачити всі завдання цієї зони."
 T["Click a quest to set a Blizzard map pin. Right-click for the Wowhead URL."] = "Клік по завданню ставить позначку на карті Blizzard. Правий клік — посилання Wowhead."
 
 -- Row tooltips, the pin menu, pin replies
-T["Click to set a Blizzard map pin."] = "Клікніть, щоб поставити позначку на карті Blizzard."
+T["Click to set a Blizzard map pin."] = "Клацніть, щоб поставити позначку на карті Blizzard."
 T["Right-click to open the Wowhead URL."] = "Правий клік відкриває посилання Wowhead."
 T["Set pin: %s"] = "Позначка: %s"
 T["Map pin set for %s."] = "Позначку на карті поставлено: %s."

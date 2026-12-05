@@ -56,6 +56,7 @@ E{ id = "game.war_effort", en = { "AQ war effort", "War effort" }, uk = "Воє�
 -- Quest tracker (the list of quests on screen) and its menu
 E{ id = "quest.tracker", en = "Tracker", uk = "Трекер", note = "The quest tracker: the list of quests at the side of the screen." }
 E{ id = "quest.untrack", en = "Untrack Quest", uk = "Прибрати завдання з трекера", note = "Menu action: stop showing the quest in the tracker." }
+E{ id = "quest.untrack_short", en = "Untrack", uk = "Прибрати", note = "Short button or menu row: stop tracking (not «Не стежити»; lead 2026-12-05)." }
 E{ id = "quest.abandon", en = "Abandon Quest", uk = "Покинути завдання", note = "Menu action: drop the quest from the quest log." }
 E{ id = "map.show_on_map", en = "Show on Map", uk = "Показати на карті", note = "Menu action: open the map at this quest or place." }
 
@@ -64,6 +65,6 @@ E{ id = "id.quest", en = "Quest ID", uk = "ID завдання", note = "Label b
 E{ id = "id.npc", en = "NPC ID", uk = "ID НІП", note = "Label before an NPC's number id." }
 E{ id = "id.item", en = "Item ID", uk = "ID предмета", note = "Label before an item's number id." }
 E{ id = "id.object", en = "Object ID", uk = "ID об'єкта", note = "Label before a world object's number id." }
-E{ id = "id.spell", en = "Spell ID", uk = "ID заклинання", note = "Label before a spell's number id." }
+E{ id = "id.spell", en = "Spell ID", uk = "ID закляття", note = "Label before a spell's number id. «закляття» as game.spell; lead 2026-12-05 (was «заклинання»)." }
 E{ id = "quest.collectible_book", en = "collectible book quest", uk = "завдання колекційних книг", note = "Quests that hand in a found book (Forever Quest Pins: «значки колекційних книг» for their map pins). lead's choice 2026-11-27." }
 E{ id = "quest.reward", en = "Quest reward", uk = "Нагорода за завдання", note = "An item got as a quest's reward. Road to Sixty, 2026-12-02." }

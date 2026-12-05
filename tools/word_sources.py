@@ -117,7 +117,10 @@ def parse_data(paths, gloss):
     terms, alias = collections.defaultdict(list), collections.defaultdict(list)
     for path in paths:
         toks = list(tokens(_read(path)))
-        where = Path(path).name
+        try:
+            where = Path(path).resolve().relative_to(REPO).as_posix()
+        except ValueError:
+            where = Path(path).name
         for i, tok in enumerate(toks):
             if tok[:2] == (SYM, "{"):
                 rec = _record(toks, i, gloss)

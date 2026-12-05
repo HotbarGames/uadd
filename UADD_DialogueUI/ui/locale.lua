@@ -39,7 +39,7 @@ ns.UA = {
     ["Incomplete"] = G"quest.state_incomplete",
     ["Cancel"] = G"ui.cancel",
     ["Goodbye"] = "До побачення",
-    ["Decline"] = "Відмовитися",
+    ["Decline"] = "Відхилити",
     ["OK"] = G"ui.ok",
     ["Quest Objectives"] = "Цілі",
     ["Reward"] = G"game.reward",
@@ -50,9 +50,9 @@ ns.UA = {
     ["Symbol Silver"] = "с",
     ["Symbol Copper"] = "м",
     ["Requirements"] = "Вимоги",
-    ["Current Colon"] = "Зараз:",
+    ["Current Colon"] = "Поточний:",
     ["Renown Level Label"] = "Слава ", -- trailing space kept
-    ["Abilities"] = "Здібності",
+    ["Abilities"] = G"game.abilities",
     ["Traits"] = "Риси",
     ["Costs"] = "Вартість",
     ["Ready To Enter"] = "Можна входити",
@@ -79,7 +79,7 @@ ns.UA = {
     ["Click To Open BtWQuests"] = "Клацніть, щоб переглянути це завдання у вікні BtWQuests.",
     ["Story Progress"] = "Прогрес сюжету",
     ["Quest Complete Alert"] = "Завдання виконано!",
-    ["Item Equipped"] = "Одягнено",
+    ["Item Equipped"] = "Вдягнено",
     ["Collection Collected"] = "Зібрано",
     ["Forever New Quest"] = "Це нове завдання у WoW: Forever",
 
@@ -121,7 +121,7 @@ ns.UA = {
     ["Option Disabled"] = "Вимкнено",
     ["Move Position"] = "Перемістити", -- LONG
     ["Reset Position"] = "Скинути позицію",
-    ["Drag To Move"] = "Затисніть ліву кнопку миші й тягніть, щоб перемістити вікно.",
+    ["Drag To Move"] = "Перетягніть, щоб перемістити вікно.",
     ["Middle Click To Reset Position"] = "Середній клік: скинути позицію.",
     ["No Available Choice"] = "Немає доступних варіантів",
 
@@ -144,7 +144,7 @@ ns.UA = {
     ["Font Tooltip Normal"] = "Поточний шрифт: ",
     ["Font Tooltip Missing"] = "Вибраного шрифту немає. Тепер використовується типовий шрифт.",
     ["Default"] = G"ui.default_value",
-    ["Default Font"] = "Типовий шрифт",
+    ["Default Font"] = G"ui.default_font",
     ["System Font"] = "Системний шрифт",
     ["Frame Orientation"] = "Розташування",
     ["Frame Orientation Desc"] = "Розмістити інтерфейс ліворуч або праворуч на екрані",
@@ -354,7 +354,7 @@ ns.UA = {
     ["BookUI TTS Click To Read Desc"] = "Клацніть абзац, щоб прочитати його.\n\nКлацніть абзац, який зараз читається, щоб зупинити читання.",
 
     -- Quest pop-ups
-    ["Block Auto Pushed Quest Alert Format"] = "Dialogue UI заблокував автоматичне завдання %s, бо ви двічі відмовилися від нього за цей сеанс.",
+    ["Block Auto Pushed Quest Alert Format"] = "Dialogue UI заблокував автоматичне завдання %s, бо ви двічі відмовилися від нього за цей сесію.",
     ["Quest Unblocked Alert"] = "Завдання розблоковано. Вікно завдання з'явиться, коли гра наступного разу сама запропонує вам це завдання.",
     ["Click To Unblock Quest"] = "Розблокувати",
 

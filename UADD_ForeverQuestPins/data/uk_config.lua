@@ -21,8 +21,8 @@ T["Collectible book quest"] = "Завдання колекційних книг"
 T["Click pins to track quest starts"] = "Клік по значку відстежує початок завдання"
 
 -- Settings panel
-T["Quest starts on your world map. Click a marker to track its location."] = "Початки завдань на вашій карті світу. Клікніть значок, щоб відстежити місце."
-T["Map pins"] = "Значки на карті"
+T["Quest starts on your world map. Click a marker to track its location."] = "Початки завдань на вашій карті світу. Клацніть значок, щоб відстежити місце."
+T["Map pins"] = "Позначки на карті"
 T["Show quest start pins"] = "Показувати значки початку завдань"
 T["Start markers on the world map for unaccepted quests."] = "Значки початку на карті світу для неприйнятих завдань."
 T["Show quest pins on world and continent maps"] = "Показувати значки на картах світу й континентів"

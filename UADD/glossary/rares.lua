@@ -31,7 +31,7 @@ E{ id = "ui.unfilter", en = "Unfilter", uk = "Зняти фільтр", note = "
 E{ id = "ui.search_box", en = "Search box", uk = "Поле пошуку", note = "The box where you type what to search for. The button or tab: ui.search." }
 E{ id = "ui.rescan", en = "Rescan", uk = "Пересканувати", note = "Button: scan again." }
 E{ id = "ui.backup", en = "Backup", uk = "Копія", note = "A saved copy of settings or data." }
-E{ id = "ui.unknown", en = "Unknown", uk = "Невідомо", note = "A value the addon does not know (a state, a time). Agrees as needed (невідомий НІП)." }
+E{ id = "ui.unknown", en = { "Unknown", "Not known" }, uk = "Невідомо", note = "A value the addon does not know (a state, a time). Agrees as needed (невідомий НІП)." }
 E{ id = "ui.ambience", en = "Ambience", uk = "Атмосфера", note = "The game's ambient sound channel (a sound setting)." }
 E{ id = "map.transport", en = "Transport", uk = "Транспорт", note = "Boats, zeppelins and portals as a map filter." }
 E{ id = "map.inside", en = "Inside", uk = "Усередині", note = "A rare or treasure inside a cave or a building (not on the open map). Attune uses the same word." }

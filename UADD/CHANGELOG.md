@@ -12,6 +12,7 @@
 - «Stack overflow» більше не вискакує ні на мітці квесту з Dungeon Journal, ні на карті Road to Sixty після дуже довгої подорожі. Мандруйте скільки завгодно.
 - What's Training?: «Продається в …» і «Навчають у …» перекладають навіть цілий список зон.
 - Shortest Path Forever, OneForAll і DeleteCheapestItem Reloaded: ще трохи слів, серед них «Ніколи» і якість речей.
+- Усі аддони тепер говорять одними словами: сумка всюди сумка, дирижабль всюди дирижабль. Жодна торба не постраждала.
 
 ---
 
@@ -25,6 +26,7 @@ Fixed:
 - No more "stack overflow" on a Dungeon Journal quest's map pin, or on Road to Sixty's map after a very long journey. Travel as far as you like.
 - What's Training?: "Sold in …" and "Trained in …" lines now translate a whole list of zones.
 - Shortest Path Forever, OneForAll and DeleteCheapestItem Reloaded: a few more words, "Never" and item quality among them.
+- All addons now speak with one set of words: a bag is a bag everywhere, an airship an airship. No sacks were harmed.
 
 ## 1.4.1
 

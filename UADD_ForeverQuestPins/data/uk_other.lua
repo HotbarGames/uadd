@@ -23,16 +23,16 @@ T["Breadcrumb quest"] = "Вступне завдання"
 T["Includes a breadcrumb quest"] = "Містить вступне завдання"
 T["Quest giver NPC "] = "НІП, що видає завдання, "
 T["%d possible spawn locations"] = "Можливих місць появи: %d"
-T["Click to track this quest start."] = "Клікніть, щоб відстежувати початок цього завдання."
+T["Click to track this quest start."] = "Клацніть, щоб відстежувати початок цього завдання."
 T["Shift-click to hide this marker."] = "Shift+клік, щоб сховати цей значок."
 T["|cffffd100Forever Quest Pins:|r Hid %d quest(s). Use Reset hidden quest pins in options or /fqp unhide to restore."] = "|cffffd100Forever Quest Pins:|r Сховано завдань: %d. Щоб відновити, скористайтеся «Скинути сховані значки завдань» у налаштуваннях або /fqp unhide."
 
 -- Waypoints.lua
-T["TomTom is not loaded. Choose Blizzard Map Pins or enable TomTom."] = "TomTom не завантажено. Оберіть позначки карти Blizzard або увімкніть TomTom."
+T["TomTom is not loaded. Choose Blizzard Map Pins or enable TomTom."] = "TomTom не завантажено. Виберіть позначки карти Blizzard або увімкніть TomTom."
 T["TomTom could not create this waypoint."] = "TomTom не зміг створити цю точку маршруту."
 T["Blizzard quest tracking is unavailable on this client."] = "Відстеження завдань Blizzard недоступне в цьому клієнті."
 T["No quest location is available yet."] = "Місце завдання ще невідоме."
-T["Blizzard Map Pins are unavailable on this client. TomTom can be selected in options."] = "Позначки карти Blizzard недоступні в цьому клієнті. TomTom можна обрати в налаштуваннях."
+T["Blizzard Map Pins are unavailable on this client. TomTom can be selected in options."] = "Позначки карти Blizzard недоступні в цьому клієнті. TomTom можна вибрати в налаштуваннях."
 T["Blizzard does not allow a map pin in this zone."] = "Blizzard не дозволяє ставити позначку на карті в цій зоні."
 
 T["Quest tracking is unavailable in combat."] = "Відстеження завдань недоступне в бою."
@@ -54,15 +54,15 @@ T["Copy Wowhead URL"] = "Копіювати посилання Wowhead"
 T["Quest %d (title unavailable)"] = "Завдання %d (назва недоступна)"
 
 -- Setup.lua: window texts, buttons and the four pages
-T["Choose your options"] = "Оберіть налаштування"
-T["Choose what works for you. You can change these later in the addon options."] = "Оберіть, що вам підходить. Пізніше це можна змінити в налаштуваннях аддона."
+T["Choose your options"] = "Виберіть налаштування"
+T["Choose what works for you. You can change these later in the addon options."] = "Виберіть, що вам підходить. Пізніше це можна змінити в налаштуваннях аддона."
 T["Set up quest pins, use the defaults, or keep your current settings."] = "Налаштуйте значки завдань, залиште типові або збережіть поточні налаштування."
 T["Apply"] = "Застосувати"
 T["Back"] = "Назад"
 T["Next"] = "Далі"
 T["Use Defaults"] = "Типові налаштування"
 T["Use Current Settings"] = "Поточні налаштування"
-T["Choose Options"] = "Обрати налаштування"
+T["Choose Options"] = "Вибрати налаштування"
 -- The page labels that Config.lua uses too are in uk_config.lua (one wording for both).
 T["Quest categories"] = "Категорії завдань"
 
@@ -72,7 +72,7 @@ T["Quest item sparkles are off. Restart the game to remove them; /reload is not 
 -- MinimapButton.lua (its tooltip, drawn from L at each hover)
 T["Left-click: Quest Finder"] = "Лівий клік: пошук завдань"
 T["Right-click: addon settings"] = "Правий клік: налаштування аддона"
-T["Drag to move around the minimap."] = "Тягніть, щоб пересунути по краю мінікарти."
+T["Drag to move around the minimap."] = "Переперетягніть, щоб пересунути по краю мінікарти."
 
 -- Tracker.lua: the line when no quest matches its filter
 T["No quests match this filter."] = "Жодне завдання не відповідає цьому фільтру."

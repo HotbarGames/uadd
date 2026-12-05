@@ -68,7 +68,7 @@ R[19] = function()
     -- a slot in the middle of a template ("Or choose %s in ...", "Last seen %s ago": the gate's middle try), and the
     -- game's duration with its own plural escape (Words.lua Age), colour kept
     local m1, m2 = Tip("Or choose Clear journey in the journey tracker menu."), Tip("|cff808080Last seen 10 |4Day:Days; ago|r")
-    Res(out, "a template with its slot in the middle: ours", m1 == "Або оберіть Скасувати подорож в меню трекера подорожі.", m1)
+    Res(out, "a template with its slot in the middle: ours", m1 == "Або виберіть Скасувати подорож в меню трекера подорожі.", m1)
     Res(out, "a duration with the game's |4 escape: one unit of ours, colour kept",
         m2 == "|cff808080Востаннє бачили 10 д тому|r", m2)
     local m3 = Tip("Last seen 10 |4Wobble:Wobbles; ago")

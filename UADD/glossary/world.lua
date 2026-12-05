@@ -75,3 +75,31 @@ E{ id = "auction.stack_price", en = "Stack Price", uk = "Ціна стосу", n
 E{ id = "auction.time_left", en = "Time Left", uk = "Лишилося", note = "Column: how long a lot stays up. The cells hold the time, so the header is one word." }
 E{ id = "auction.quantity", en = "Quantity", uk = "Кількість", note = "How many items: a column or an input." }
 E{ id = "auction.sellers", en = { "Seller(s)", "Sellers" }, uk = "Продавці", note = "Column: who put the lots up." }
+
+-- Shared labels: one word in every module (lead 2026-12-05, local/glossary-unify.md). More in journal.lua.
+E{ id = "ui.no_longer_available", en = "No longer available", uk = "Більше недоступно", note = "As ui.dont_show_again «Більше ...»." }
+E{ id = "ui.join_us", en = "Join Us", uk = "Долучитися", note = "A link to the authors' community." }
+E{ id = "ui.default_font", en = "Default Font", uk = "Типовий шрифт", note = "ui.profile_default «Типовий»; not «стандартний»." }
+E{ id = "ui.recent_chat", en = "Recent Chat Window", uk = "Вікно нещодавнього чату", note = "The window of recent chats." }
+E{ id = "ui.round_icons", en = "Round Icons", uk = "Круглі значки", note = "ui.icons; not «іконки»." }
+E{ id = "ui.unclamp_chat", en = "Unclamp Chat Frame", uk = "Не обмежувати вікно чату", note = "Let the chat window go past the screen edges." }
+E{ id = "ui.easy_resize", en = "Use Easy Resizing", uk = "Легка зміна розміру", note = "Option: resize a window by dragging its edges." }
+E{ id = "ui.corner_radius", en = "Corner Radius", uk = "Закруглення кутів", note = "How round a frame's corners are." }
+E{ id = "ui.never_suggested", en = "Never suggested", uk = "Ніколи не пропонувати", note = "A list of things the addon must not offer." }
+E{ id = "ui.tint_unexplored", en = "Tint unexplored areas", uk = "Затемнити нерозвідане", note = "Map option: draw unexplored parts darker." }
+E{ id = "ui.reset_defaults", en = "Reset to Defaults", uk = "Скинути до типових", note = "ui.default_value «Типово»." }
+E{ id = "ui.right_click_clear", en = "Right-click to clear", uk = "Правий клік, щоб очистити", note = "ui.right_click, ui.clear." }
+E{ id = "quest.mark_done", en = "Mark as done", uk = "Позначити виконаним", note = "quest.complete «Виконано»; not «пройдене»." }
+E{ id = "quest.leftover_items", en = "Leftover quest items", uk = "Зайві предмети завдань", note = "Quest items no longer needed." }
+E{ id = "realm.rp_pvp_long", en = "Roleplay PvP", uk = "Рольова гра ПвП", note = "Realm type in full: ui.roleplay + game.pvp «ПвП»; short tag realm.rppvp." }
+E{ id = "game.loot_rolls", en = "Loot Rolls", uk = "Розподіл здобичі", note = "Group loot rolls (need, greed); not «розіграш»." }
+E{ id = "game.target_marker", en = "Target Marker", uk = "Маркер цілі", note = "A raid icon set on a unit (skull, star)." }
+E{ id = "game.mechanical", en = "Mechanical", uk = "Механічний", note = "Creature type. UALL Forever's word." }
+E{ id = "game.fishing_skill", en = "Fishing skill", uk = "Навичка риболовлі", note = "game.skill_points «навичка»." }
+E{ id = "map.flight", en = "Flight", uk = "Політ", note = "A taxi flight (map.flight_points); not «переліт»." }
+E{ id = "world.aurora", en = "Aurora", uk = "Полярне сяйво", note = "The northern lights in the sky; not «північне сяйво». No source word." }
+E{ id = "prof.gathering", en = "Gathering", uk = "Збирання", note = "Gathering professions (herbs, ore, skins); not «збір»." }
+E{ id = "prof.cooldowns", en = "Profession cooldowns", uk = "Перезарядки професій", note = "game.cooldown «Перезарядка»." }
+E{ id = "item.patterns", en = "Patterns", uk = "Викрійки", note = "Recipe items for tailoring and leatherworking. UALL Forever's «Викрійка: ...»." }
+E{ id = "gear.feral_ap", en = "Feral Attack Power", uk = "Сила атаки в подобі звіра", note = "Druid stat. «подоба» as ClassicUA's «Подоба ведмедя»." }
+E{ id = "gear.avg_item_level", en = "Average Item Level", uk = "Середній рівень предметів", note = "Mean item level of the gear worn." }

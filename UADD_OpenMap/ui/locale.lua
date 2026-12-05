@@ -141,7 +141,7 @@ local MAP = {
     ["Dungeon quests from"] = "Завдання підземель з",
     ["Each dungeon entrance's level range under its icon, coloured for your level."] =
         "Рівні кожного входу до підземелля під його значком, колір — за вашим рівнем.",
-    ["Every boss gone through: Done, or Undo"] = "Усіх босів пройдено: «Готово» або «Відмінити»",
+    ["Every boss gone through: Done, or Undo"] = "Усіх босів пройдено: «Готово» або «Скасувати»",
     ["Floor %d"] = G"map.floor",
     ["Floors"] = "Поверхи",
     ["For loot, we recommend |cffffd100NeedRoll|r, by mikebvs: what every boss drops, what you've collected, and a wishlist, made for WoW Forever."] =
@@ -208,7 +208,7 @@ local MAP = {
     ["Quests"] = G"game.quest",
     ["The quest log can't be opened or closed in combat."] = "У бою не можна відкрити чи закрити журнал завдань.",
     ["Raid"] = G"game.raid",
-    ["Undo"] = "Відмінити",
+    ["Undo"] = G"ui.undo",
     ["Done"] = G"ui.done",
     ["Clear"] = G"ui.clear",
 
@@ -227,7 +227,7 @@ local MAP = {
     ["The frame rate at most while the map is open (0: off). A big map draws many layers over the whole screen every frame; 60 halves the graphics card's work at 120 fps, for a smooth enough map. The game's own frame rate setting comes back as the map closes."] =
         "Найбільша частота кадрів, поки карта відкрита (0 — вимкнено). Велика карта щокадру малює багато шарів на весь екран; 60 удвічі зменшує роботу відеокарти при 120 кадрах/с, а карта лишається досить плавною. Коли карта закривається, повертається налаштування частоти кадрів самої гри.",
     ["Coordinates"] = G"map.coordinates",
-    ["Fade while moving"] = "Прозорість у русі",
+    ["Fade while moving"] = "Згасання в русі",
     ["Map frame rate cap"] = "Обмеження кадрів карти",
     ["Zone levels"] = G"map.zone_levels",
 
@@ -323,7 +323,7 @@ local MAP = {
     ["Updated to %s: see What's new in the OpenMap menu."] = "Оновлено до %s: дивіться «Що нового» в меню OpenMap.",
     ["Say when OpenMap has an update"] = "Повідомляти, коли в OpenMap є оновлення",
     ["When a friend, guild member or group member has a newer OpenMap, a line in chat says so, once a session. Your version goes only in messages OpenMap already sends them. Off, nothing is said and your version isn't sent."] =
-        "Коли в друга, члена гільдії чи групи новіша OpenMap, у чаті з'явиться рядок про це, раз за сеанс. Вашу версію бачать лише в повідомленнях, які OpenMap їм і так надсилає. Вимкнено: нічого не повідомляється, і ваша версія не надсилається.",
+        "Коли в друга, члена гільдії чи групи новіша OpenMap, у чаті з'явиться рядок про це, раз за сесію. Вашу версію бачать лише в повідомленнях, які OpenMap їм і так надсилає. Вимкнено: нічого не повідомляється, і ваша версія не надсилається.",
     ["The game's map"] = "Карта гри",
     ["Inside dungeons, open the game's own map instead of OpenMap's dungeon map. Turn it back on any time: OpenMap's menu > Dungeons > Dungeon maps inside dungeons."] =
         "У підземеллях відкривати звичайну карту гри замість карти підземелля від OpenMap. Знову ввімкнути можна будь-коли: меню OpenMap > Підземелля > Карти підземель усередині підземель.",
@@ -334,7 +334,7 @@ local MAP = {
     ["(no text)"] = "(без тексту)",
     ["%d notes"] = "Нотаток: %d",
     ["|cffffd100Drag|r paint an area   |cffffd100Click|r a note at a point   |cffffd100Shift-drag|r add to the last   |cffffd100Click a note|r edit   |cffffd100Right-drag|r pan   |cffffd100Ctrl-Z|r undo"] =
-        "|cffffd100Тягніть|r зафарбувати   |cffffd100Клік|r нотатка в точці   |cffffd100Shift-тягніть|r додати до останньої   |cffffd100Клік по нотатці|r змінити   |cffffd100Тягніть правою|r рухати   |cffffd100Ctrl-Z|r відмінити",
+        "|cffffd100Переперетягніть|r зафарбувати   |cffffd100Клік|r нотатка в точці   |cffffd100Shift-перетягніть|r додати до останньої   |cffffd100Клік по нотатці|r змінити   |cffffd100Переперетягніть правою|r рухати   |cffffd100Ctrl-Z|r скасувати",
     ["A bigger brush"] = "Більший пензель",
     ["A smaller brush"] = "Менший пензель",
     ["All the notes as text, to copy and paste where they're needed."] =
@@ -356,7 +356,7 @@ local MAP = {
     ["Open the world map first."] = "Спершу відкрийте карту світу.",
     ["Remove every note (click twice)"] = "Прибрати всі нотатки (клацніть двічі)",
     ["Save"] = G"ui.save",
-    ["Take back the last note (Ctrl-Z)"] = "Відмінити останню нотатку (Ctrl-Z)",
+    ["Take back the last note (Ctrl-Z)"] = "Скасувати останню нотатку (Ctrl-Z)",
     ["They're also saved in WTF\\Account\\<account>\\SavedVariables\\OpenMap.lua once you /reload or log out."] =
         "Вони також зберігаються у WTF\\Account\\<account>\\SavedVariables\\OpenMap.lua, щойно ви зробите /reload або вийдете з гри.",
     ["What the next note is: paint its area (or click) and say what's there."] =
@@ -432,7 +432,7 @@ local MAP = {
     ["The OpenMap button is hidden. Its menu opens with /openmap, the minimap button or the minimap's AddOns list."] =
         "Кнопку OpenMap сховано. Її меню відкривається через /openmap, кнопку на мінікарті або список аддонів на мінікарті.",
     ["The zoom the icons for places show from: dungeons, boats, zeppelins and flight masters. 1x: from the whole world; higher: only further in. Auto: each from its own zoom. Townsfolk never show further out than their own; your pins, drawings and party always show."] =
-        "З якого наближення видно значки місць: підземелля, кораблі, цепеліни й майстри польотів. 1x — з усього світу; більше — лише ближче. «Авто» — кожен зі свого наближення. Міські служби ніколи не видно далі, ніж їхнє власне; ваші позначки, малюнки й групу видно завжди.",
+        "З якого наближення видно значки місць: підземелля, кораблі, дирижаблі й майстри польотів. 1x — з усього світу; більше — лише ближче. «Авто» — кожен зі свого наближення. Міські служби ніколи не видно далі, ніж їхнє власне; ваші позначки, малюнки й групу видно завжди.",
     ["This version's changes (it glows after an update until you've looked)."] =
         "Зміни цієї версії (після оновлення світиться, доки ви не подивитеся).",
     ["Tools"] = "Інструменти",
@@ -441,7 +441,7 @@ local MAP = {
     ["With the controller, the D-pad's right opens the quest log."] = "З контролером журнал завдань відкриває хрестовина вправо.",
     ["Your guild and friends see you"] = "Гільдія й друзі бачать вас",
     ["Zone highlight on hover"] = "Підсвічування зони під курсором",
-    ["Boat and zeppelin routes"] = "Маршрути кораблів і цепелінів",
+    ["Boat and zeppelin routes"] = "Маршрути кораблів і дирижаблів",
     ["Boats"] = G"map.boats",
     ["Chat over the full-screen map"] = "Чат поверх карти на весь екран",
     ["Colour matching"] = "Узгодження кольорів",
@@ -577,14 +577,14 @@ local MAP = {
     -- Routes.lua, Stitch.lua
     ["Neutral"] = G"game.neutral",
     ["Boat"] = "Корабель",
-    ["Zeppelin"] = "Цепелін",
-    ["Airship"] = "Дирижабль",
+    ["Zeppelin"] = G"map.zeppelin",
+    ["Airship"] = G"map.zeppelin",
     ["Click: go to the other end"] = "Клік: перейти до іншого кінця",
     ["To"] = "Куди:",
 
     -- Sketch.lua (the quill)
     ["|cffffd100Drag|r to draw   |cffffd100Right-drag|r to pan   |cffffd100Ctrl-Z|r undo   |cffffd100Esc|r done"] =
-        "|cffffd100Тягніть|r малювати   |cffffd100Тягніть правою|r рухати   |cffffd100Ctrl-Z|r відмінити   |cffffd100Esc|r готово",
+        "|cffffd100Переперетягніть|r малювати   |cffffd100Переперетягніть правою|r рухати   |cffffd100Ctrl-Z|r скасувати   |cffffd100Esc|r готово",
     ["Broad"] = "Широка",
     ["Drawing on the pin: %s"] = "Малюнок на позначці: %s",
     ["Drawing on this pin"] = "Малюнок на цій позначці",
@@ -592,16 +592,16 @@ local MAP = {
     ["Fine"] = "Тонка",
     ["Ink"] = "Чорнило",
     ["Medium"] = "Середня",
-    ["Take back the last drawing (Ctrl-Z)"] = "Відмінити останній малюнок (Ctrl-Z)",
+    ["Take back the last drawing (Ctrl-Z)"] = "Скасувати останній малюнок (Ctrl-Z)",
     ["Take off every drawing (this pin's, when drawing on one): click twice"] =
         "Прибрати всі малюнки (цієї позначки, якщо малюєте на ній): клацніть двічі",
     ["That's a lot of drawing: take some off (Undo, the eraser, Clear) before drawing more."] =
-        "Малюнків забагато: приберіть частину («Відмінити», гумка, «Очистити»), перш ніж малювати далі.",
+        "Малюнків забагато: приберіть частину («Скасувати», гумка, «Очистити»), перш ніж малювати далі.",
     ["The quill draws on the world, continent and zone maps."] = "Перо малює на картах світу, континентів і зон.",
     ["Tool"] = "Інструмент",
     ["What you've drawn with the quill (the OpenMap menu's Quill), on the map."] =
         "Те, що ви намалювали пером («Перо» в меню OpenMap), на карті.",
-    ["Width"] = "Товщина",
+    ["Width"] = G"map.line_width",
     ["Finish drawing: it's kept (Escape too)"] = "Закінчити малювання: його збережено (також Escape)",
 
     -- Townsfolk.lua, Welcome.lua, Window.lua
@@ -630,7 +630,7 @@ local MAP = {
     ["MapUtils also changes the world map's zoom and scale: with it and OpenMap both on, the map and Blizzard's quest areas can jump while zooming. Turn one of them off if you see that."] =
         "MapUtils теж змінює наближення й масштаб карти світу: коли ввімкнено і його, і OpenMap, карта й місця завдань Blizzard можуть стрибати під час наближення. Якщо ви таке бачите, вимкніть один із них.",
     ["Scales the whole windowed map. Drag either of its bottom corners to change its width and height, and its title bar to move it."] =
-        "Масштабує всю карту у вікні. Тягніть будь-який нижній кут, щоб змінити ширину й висоту, а заголовок — щоб перемістити.",
+        "Масштабує всю карту у вікні. Переперетягніть будь-який нижній кут, щоб змінити ширину й висоту, а заголовок — щоб перемістити.",
     ["When maximized, the map takes the screen's whole width instead of keeping Blizzard's shape with bars at the sides."] =
         "Розгорнута карта займає всю ширину екрана, а не зберігає форму Blizzard зі смугами з боків.",
 
@@ -650,7 +650,7 @@ local MAP = {
     ["Dungeon and raid entrances, with their levels (click one: its map)."] =
         "Входи до підземель і рейдів з їхніми рівнями (клік — карта).",
     ["Dungeons, boats and zeppelins only once you've explored where they are, and flight masters only once you've learned them."] =
-        "Підземелля, кораблі й цепеліни — лише коли ви дослідили їхнє місце, а майстри польотів — лише коли ви їх вивчили.",
+        "Підземелля, кораблі й дирижаблі — лише коли ви дослідили їхнє місце, а майстри польотів — лише коли ви їх вивчили.",
     ["Every slider here (and the OpenMap menu's) back to how OpenMap comes."] =
         "Усі повзунки тут (і в меню OpenMap) до початкових значень OpenMap.",
     ["Filled gaps"] = "Заповнені прогалини",
@@ -679,7 +679,7 @@ local MAP = {
     ["The quests in your log on the map from every zone and at any zoom. Blizzard's map shows a zone's quests only once you've zoomed in on that zone."] =
         "Завдання з вашого журналу на карті з усіх зон і на будь-якому наближенні. Карта Blizzard показує завдання зони, лише коли ви наблизили цю зону.",
     ["The zoom (in times the whole-world view) the map's icons for places show from: dungeons, boats, zeppelins and flight masters (1: from the whole world; higher: only further in). 0 is Auto: each from its own zoom, as it comes. Townsfolk never show further out than their own; your pins, drawings and party always show."] =
-        "Наближення (у разах від вигляду всього світу), з якого видно значки місць: підземелля, кораблі, цепеліни й майстри польотів (1 — з усього світу; більше — лише ближче). 0 — «Авто»: кожен зі свого наближення, як задумано. Міські служби ніколи не видно далі, ніж їхнє власне; ваші позначки, малюнки й групу видно завжди.",
+        "Наближення (у разах від вигляду всього світу), з якого видно значки місць: підземелля, кораблі, дирижаблі й майстри польотів (1 — з усього світу; більше — лише ближче). 0 — «Авто»: кожен зі свого наближення, як задумано. Міські служби ніколи не видно далі, ніж їхнє власне; ваші позначки, малюнки й групу видно завжди.",
     ["This version's changes, and the versions before."] = "Зміни цієї версії й попередніх.",
     ["With the game's Gamepad UI on, OpenMap draws its map over Blizzard's and leaves Blizzard's map as it is, so the controller's buttons keep working. Off: Blizzard's map while the Gamepad UI is on. Still being tried out: if something doesn't work, turn this off and /reload."] =
         "Коли в грі ввімкнено інтерфейс геймпада, OpenMap малює свою карту поверх карти Blizzard і лишає ту як є, тож кнопки контролера працюють. Вимкнено: карта Blizzard, поки ввімкнено інтерфейс геймпада. Ще випробовується: якщо щось не працює, вимкніть це й зробіть /reload.",
@@ -692,7 +692,7 @@ local MAP = {
     ["Your own arrow on the world map. Off, you find your way old-school, by the land around you; your party still shows, and so does the minimap."] =
         "Ваша стрілка на карті світу. Вимкнено: шукайте дорогу по-старому, за місцевістю навколо; вашу групу все одно видно, і мінікарту теж.",
     ["Zeppelin towers (click one: the other end), and zeppelins' routes when routes are shown."] =
-        "Вежі цепелінів (клік — інший кінець) і маршрути цепелінів, коли маршрути показано.",
+        "Вежі дирижаблів (клік — інший кінець) і маршрути дирижаблів, коли маршрути показано.",
     ["Zoomed right out, the world map lies on an ocean that fills the window, in a border: the sea, compass roses, sea creatures, ships and the frame round it painted by Santiago Reyes (used with his permission), laid out for the window's shape, wide or tall. The game's own map stays in the middle. Off: no border."] =
         "Коли карту віддалено повністю, карта світу лежить на океані, що заповнює вікно, у рамці: море, рози вітрів, морські створіння, кораблі й рамку довкола намалював Santiago Reyes (з його дозволу), і все розміщено під форму вікна, широку чи високу. Карта самої гри лишається посередині. Вимкнено: без рамки.",
     ["Arrow size"] = "Розмір стрілки",
@@ -762,11 +762,11 @@ local LOADTIME = {
     ["Pen"] = "Олівець",
     ["Draw freely."] = "Малюйте вільно.",
     ["Line"] = "Лінія",
-    ["A straight line: drag from one end to the other."] = "Пряма лінія: тягніть від одного кінця до іншого.",
+    ["A straight line: drag from one end to the other."] = "Пряма лінія: перетягніть від одного кінця до іншого.",
     ["Arrow"] = G"map.arrow",
-    ["An arrow: drag from its tail to where it points."] = "Стрілка: тягніть від хвоста туди, куди вона вказує.",
+    ["An arrow: drag from its tail to where it points."] = "Стрілка: перетягніть від хвоста туди, куди вона вказує.",
     ["Circle"] = "Коло",
-    ["A circle: drag from its middle out."] = "Коло: тягніть від центру назовні.",
+    ["A circle: drag from its middle out."] = "Коло: перетягніть від центру назовні.",
     ["Mark"] = "Мітка",
     ["A raid mark: click to set it down. Right-click this button for another mark."] =
         "Рейдова мітка: клацніть, щоб поставити. Правий клік по цій кнопці — інша мітка.",

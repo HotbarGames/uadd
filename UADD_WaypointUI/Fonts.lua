@@ -67,7 +67,7 @@ local function Note(path)
     if db.fontNote == path then return end
     db.fontNote = path
     U.Print("Waypoint UI: обраний у ньому шрифт не має українських літер, тож його тексти лишаються англійською. "
-        .. "Обери в налаштуваннях Waypoint UI перший шрифт у списку, щоб бачити їх українською.")
+        .. "Вибери в налаштуваннях Waypoint UI перший шрифт у списку, щоб бачити їх українською.")
 end
 
 -- Our Cyrillic file on one object, when the game font is chosen. true when it draws Cyrillic after.

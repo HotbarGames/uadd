@@ -18,9 +18,12 @@ E{ id = "map.fog_of_war", en = "Fog of war", uk = "Туман війни", note 
 E{ id = "map.flight_path", en = "Flight path", uk = "Шлях польоту", note = "a learned flight point or route" }
 E{ id = "map.flight_masters", en = "Flight masters", uk = "Майстри польотів", note = "plural of npc.flight_master; could move next to it" }
 E{ id = "map.boats", en = "Boats", uk = "Кораблі", note = "boat routes between continents" }
-E{ id = "map.zeppelins", en = "Zeppelins", uk = "Цепеліни", note = "zeppelin routes between continents" }
+E{ id = "map.zeppelins", en = { "Zeppelins", "Airships" }, uk = "Дирижаблі", note = "airship routes between continents. Owner's choice 2026-12-05 (was «цепеліни»)." }
+E{ id = "map.zeppelin", en = { "Zeppelin", "Airship" }, uk = "Дирижабль", note = "one airship. Owner's choice 2026-12-05 (was «цепелін»)." }
+E{ id = "map.waypoints", en = "Waypoints", uk = "Точки маршруту", note = "plural of map.waypoint. Lead 2026-12-05 (not «маршрути», which are routes)." }
 E{ id = "map.transport_to", en = "To %s", uk = "Напрямок: %s", note = "a boat or zeppelin pin: where it goes (OneForAll, 2026-11-29); not «До %s», which reads as «until»" }
 E{ id = "map.quill", en = "Quill", uk = "Перо", note = "OpenMap's drawing tool as a whole; its Pen tool is «Олівець»" }
+E{ id = "map.line_width", en = "Width", uk = "Товщина", note = "the quill's line width (a stroke is thick or thin); a frame's size across is ui.width «Ширина»" }
 E{ id = "map.notes", en = "Map notes", uk = "Нотатки на карті", note = "painted areas with a text note" }
 E{ id = "map.zone_levels", en = "Zone levels", uk = "Рівні зон", note = "the level range shown on each zone" }
 E{ id = "map.arrow", en = "Arrow", uk = "Стрілка", note = "drawing tool: a pointing arrow. Not the ammo (that is gear.arrow)" }
@@ -42,7 +45,7 @@ E{ id = "map.cave", en = "Cave", uk = "Печера", note = "A map place kind: 
 E{ id = "map.terrain", en = "Terrain", uk = "Рельєф", note = "Road to Sixty: the journey map's terrain button («Рельєф: увімк.»). Not a zone, 2026-12-01." }
 E{ id = "map.trams", en = "Trams", uk = "Трамваї", note = "the Deeprun tram routes, next to map.boats and map.zeppelins. Leatrix Maps, 2026-12-01." }
 E{ id = "map.flight_points", en = "Flight points", uk = "Точки польотів", note = "flight masters' points on the map; UALL Forever's word. Not «пункти польоту». Leatrix Maps, 2026-12-01." }
-E{ id = "map.travel_head", en = { "Boat to", "Zeppelin to", "Tram to", "Portal to" }, uk = "Корабель: / Цепелін: / Трамвай: / Портал:", note = "a travel pin's head before a zone name in the nominative («Корабель: Оргріммар»), so no «до» with a genitive. Leatrix Maps, 2026-12-01." }
+E{ id = "map.travel_head", en = { "Boat to", "Zeppelin to", "Tram to", "Portal to" }, uk = "Корабель: / Дирижабль: / Трамвай: / Портал:", note = "a travel pin's head before a zone name in the nominative («Корабель: Оргріммар»), so no «до» with a genitive. Leatrix Maps, 2026-12-01." }
 E{ id = "map.discovery_area", en = "Discovery area", uk = "Ділянка відкриття", note = "a spot that reveals part of the map when you step in; «досліджено» when done. Leatrix Maps, 2026-12-01." }
 E{ id = "map.opacity", en = "Map Opacity", uk = "Непрозорість карти", note = "slider: how solid the map is. The map is always «карта», never «мапа». Leatrix Maps, 2026-12-01." }
 E{ id = "map.maximised", en = { "Maximised", "Windowed" }, uk = "Розгорнута / У вікні", note = "the two sizes of the world map (карта, feminine). Leatrix Maps, 2026-12-01." }

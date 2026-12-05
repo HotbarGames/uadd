@@ -58,6 +58,43 @@ BANNED = {
     r"приймавати": ("прийматиметься / прийматимуться", "no such verb as «приймавати»"),
     # Glued words (lesson 62): a lost space after «незібрані» ("незібранііграшки").
     r"незібран(?:і(?!й)|их)[а-яіїєґ]": ("a space after «незібрані» / «незібраних»", "two words glued, a lost space"),
+    # The owner's words (2026-12-05, docs/LESSONS.md lesson 8). No stem edge: a glued word is caught too (lesson 62).
+    r"торб": ("сумка (сумки, у сумці, сумочка; glossary item.bag)",
+              "the owner's word for a bag is «сумка», 2026-12-05; «торба», «торбинка» banned (a pouch is «сумочка»)"),
+    r"цепелін": ("дирижабль (дирижаблі, на дирижаблі; glossary map.zeppelin)",
+                 "the owner's word for a zeppelin is «дирижабль», 2026-12-05"),
+    # Lead's shared picks (2026-12-05, local/glossary-unify.md), words with no other right sense in our data.
+    r"кайм(?!ан)": ("рамка (glossary ui.border); «Frame Border» is one word «рамка»", "lead's choice 2026-12-05: no «кайма»"),
+    r"\bаркан(?:а|и|ою)\b": ("таємна магія (glossary school.arcane)", "lead's choice 2026-12-05"),
+    r"\bне відомо\b": ("невідомо (glossary ui.unknown)", "lead's choice 2026-12-05: one word"),
+    r"боєприпас": ("набої (glossary vendor.ammo)", "lead's choice 2026-12-05, as «Набої» at vendors"),
+    r"сеанс": ("сесія (glossary ui.session)", "lead's choice 2026-12-05"),
+    r"винагород": ("нагорода, нагороди (glossary game.reward, game.rewards)", "lead's choice 2026-12-05"),
+    r"розхідн": ("витратні матеріали (glossary bag.consumables)", "lead's choice 2026-12-05"),
+    r"соціум": ("спілкування (glossary ui.social)", "lead's choice 2026-12-05"),
+    r"\bумінн": ("навичка (glossary game.skill_points); a pet's ability «вміння» is another word", "lead's choice 2026-12-05"),
+    r"прошепот": ("шепнути (glossary chat.whisper_verb)", "lead's choice 2026-12-05"),
+    r"місцеперебуван": ("розташування (glossary ui.location)", "lead's choice 2026-12-05"),
+    r"\bзум(?:у|ом|і|и)?\b": ("наближення (glossary map.zoom)", "lead's choice 2026-12-05"),
+    r"\b(?:по)?тягніть\b": ("Перетягніть, щоб перемістити (glossary ui.drag_to_move)", "lead's choice 2026-12-05"),
+    r"клікніть": ("клацніть (glossary ui.click)", "ClassicUA's «Клацніть»; lead's choice 2026-12-05"),
+    r"аукціонн\w* дім|дім аукціон": ("аукціон (glossary auction.house)", "lead's choice 2026-12-05"),
+    r"\bодягнено\b|\bспоряджено\b": ("вдягнено (glossary ui.equipped)", "lead's choice 2026-12-05"),
+    r"\bприховано\b|\bприховувати\b|\bприховати\b": ("сховано / сховати (glossary ui.hidden, ui.hide)", "lead's choice 2026-12-05"),
+    r"\bвідмінити\b": ("скасувати (glossary ui.undo)", "lead's choice 2026-12-05"),
+    r"\bобер(?:іть|и)\b|\bобрати\b|\bобирати\b": ("вибрати, виберіть (glossary ui.select)", "lead's choice 2026-12-05"),
+    # Tie picks (Glossary agent 2, 2026-12-05): the other word of a pair two modules split on.
+    r"\bпрозор(?:ість|ості|істю)\b": ("непрозорість (glossary ui.opacity; 100% = fully solid)", "lead's choice 2026-12-05"),
+    r"стандартн\w* шрифт":("Типовий шрифт (glossary ui.default_font)", "lead's choice 2026-12-05"),
+    r"північн\w* сяйв": ("полярне сяйво (glossary world.aurora)", "lead's choice 2026-12-05"),
+    r"розіграш\w* здобич": ("розподіл здобичі (glossary game.loot_rolls)", "lead's choice 2026-12-05"),
+    r"\bтрима(?:ти|йте) shift": ("утримуйте Shift (glossary ui.hold_shift)", "lead's choice 2026-12-05"),
+    r"іконк": ("значки (glossary ui.icons, ui.round_icons)", "lead's choice 2026-12-05"),
+    r"радіус\w* кут": ("закруглення кутів (glossary ui.corner_radius)", "lead's choice 2026-12-05"),
+    r"відновленн\w* професій": ("перезарядки професій (glossary prof.cooldowns)", "lead's choice 2026-12-05"),
+    r"візерунк": ("викрійки (glossary item.patterns, UALL Forever's «Викрійка: ...»)", "lead's choice 2026-12-05"),
+    r"\bнавчити все\b": ("Вивчити все (glossary game.train_all: the player learns)", "lead's choice 2026-12-05"),
+    r"видалити з друзів":("прибрати друга (glossary ui.remove_friend)", "lead's choice 2026-12-05"),
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {
@@ -94,10 +131,17 @@ BANNED_IN = {
         r"\bпідсиленн|\bпослабленн": ("баф / дебаф (glossary game.buff, game.debuff)", "2026-12-04"),
         r"улюблен": ("вихованець (glossary game.pet); Favorites «Обране»", "ClassicUA's word, 2026-12-04"),
         r"бафф": ("баф (glossary game.buff)", "2026-12-04"),
-        r"товщин\w* рамк": ("товщина кайми (glossary ui.border_edge)", "Frame is «рамка», its Border «кайма», 2026-12-04"),
         r"настройк": ("налаштування", "2026-12-04"),
         r"\bтло\b": ("фон (Background)", "2026-12-04"),
         r"заклинан": ("закляття (glossary game.spell)", "the sheet's word; batch test 2026-12-05 drifted to the ru hint's"),
+        # A raid target marker; elsewhere «позначка цілі» may be a waypoint's destination (Forever Quest Pins).
+        r"позначк\w* цілі": ("маркер цілі (glossary game.target_marker)", "lead's choice 2026-12-05"),
+    },
+    "UADD_ShortestPathForever": {
+        r"\bпірс": ("причал (glossary spf.dock)", "SPF's own glossary word, 2026-12-03; lead 2026-12-05"),
+    },
+    "UADD_ForeverXPBar": {
+        r"\bперелі?т": ("політ (glossary map.flight)", "lead's choice 2026-12-05 (Leatrix Maps says «Політ»)"),
     },
     "UADD_OneForAll": {
         r"улюблен": ("вихованець (glossary game.pet)", "ClassicUA's word; lead's choice 2026-11-23, OneForAll"),
@@ -177,6 +221,13 @@ class BannedWords(unittest.TestCase):
         src = 'local a = "в інстансі"\n-- інстанс in a comment is fine\nlocal b = "ІНСТАНСАХ"\nlocal c = "підземелля"\n'
         found = hits_in_text("fake.lua", src)
         self.assertEqual([(n, v) for _, n, v, _ in found], [(1, "в інстансі"), (3, "ІНСТАНСАХ")])
+
+    def test_the_owners_words_of_2026_12_05_are_caught(self):
+        src = ('local a = "Торба реагентів"\nlocal b = "торбинка"\nlocal c = "Цепелін: Оргріммар"\n'
+               'local d = "Корабельцепеліни"\nlocal e = "Сумка"\nlocal f = "Дирижабль"\nlocal g = "Кайма рамки"\n'
+               'local h = "Арканні заряди"\n')
+        found = hits_in_text("UADD_Fake/data.lua", src)
+        self.assertEqual([n for _, n, _, _ in found], [1, 2, 3, 4, 7])
 
     def test_a_module_ban_stays_in_its_module(self):
         src = 'local a = "Змінити шар"\nlocal b = "ВАШ ШАР"\nlocal c = "Шар B"\nlocal d = "Змінити лейер"\n'

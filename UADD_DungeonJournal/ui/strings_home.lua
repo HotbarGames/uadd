@@ -23,7 +23,7 @@ local S = {
     -- The look of the list
     VIEW_MODE = "Вигляд",
     VIEW_MODE_TIP = "Вигляд списку підземель: звичайні картки, менші картки або список.",
-    VIEW_DEFAULT = "Звичайний",
+    VIEW_DEFAULT = "Типовий",
     VIEW_SMALL = "Менші картки",
     VIEW_LIST = "Список",
     RESET_UI = G"ui.reset",

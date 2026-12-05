@@ -100,7 +100,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Epic | an item's quality ("Епічний"), not the quest tag ("Епічне") | `gear.quality_epic`, `quest.tag_epic` |
 | Rare | an item's quality ("Рідкісний"), not a rare mob, nor OpenMap's map filter for rare NPCs (same word) | `gear.quality_rare`, `map.filter_rare` |
 | Soulbound | an item bound to you ("Персональний": ClassicUA's word, before UALL Forever's «Прив'язаний до душі») | `gear.soulbound` |
-| Trainer | any trainer, in an addon's own sentence ("наставник") | not an entry |
+| Trainer | any trainer, in an addon's own text ("Тренер": UALL Forever's NpcNames, ClassicUA's «тренер ...»; lead 2026-12-05) | `npc.trainer` |
 | Skinning Trainer, ... | the title over a named trainer, as UALL Forever shows it ("Тренер Білування"; owner 2026-11-20) | `npc.trainer_*` |
 | Guide | Mastercraft's levelling guide ("Посібник"; UALL Forever's «Наставник» is a person who guides) | `prof.guide` |
 | Guide | GearQuest Forever's talking guide that shows the way ("Гід": a person, гіда, гіду) | `gear.guide` |
@@ -120,8 +120,27 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Ability | a pet's ability, OneForAll ("Вміння") | `game.pet_ability` |
 | Skill | a profession's skill points, OneForAll ("Навичка") | `game.skill_points`, not `game.pet_ability` |
 | Flare | a marker put on the ground for a group, Leatrix Plus ("Мітка"), not list-row Markers nor a waypoint | `ui.flare` |
-| Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); the border of a unit frame is «контур рамки» | `ui.border` |
-| Border | EllesmereUI, where every Frame is «рамка»: its edge line ("Кайма"; «Товщина кайми») | `ui.border_edge`, `ui.frame` |
+| Border | the edge line of a frame or the screen ("Рамка": UALL Forever's word); "Frame Border" is one word «Рамка» (no «рамка рамки»; lead 2026-12-05, EllesmereUI's «кайма» is banned) | `ui.border`, `ui.frame` |
+| Bar | a bar that fills: health, XP, cast ("Смуга"; lead 2026-12-05) | `ui.status_bar`, `ui.cast_bar` |
+| Bar | a row of buttons ("Панель дій") | `ui.action_bar`, not `ui.status_bar` |
+| Bag | an item bag ("Сумка": the owner's word, 2026-12-05; «торба» and «торбинка» banned; a pouch is «сумочка») | `item.bag`, `bag.reagent_bag` |
+| Zeppelin, Airship | the flying ride between continents ("Дирижабль": the owner's word, 2026-12-05; «цепелін» banned) | `map.zeppelin`, `map.zeppelins` |
+| Spell ID | the label before a spell's number ("ID закляття", as «Закляття») | `id.spell`, `game.spell` |
+| Settings, Options | an addon's settings ("Налаштування"; «параметри» only for an Options tab inside Settings) | `ui.settings`, `ui.options_tab` |
+| Equipped | an item is worn ("Вдягнено"; lead 2026-12-05) | `ui.equipped` |
+| Select, Choose | pick from a list ("Вибрати", "Виберіть ..."; not «обрати») | `ui.select` |
+| Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |
+| Drag to move | "Перетягніть, щоб перемістити" | `ui.drag_to_move` |
+| Undo | "Скасувати" | `ui.undo` |
+| Hidden | "Сховано" (the verb: «Сховати») | `ui.hidden`, `ui.hide` |
+| Orientation, Location, Width | "Орієнтація", "Розташування", "Ширина" | `ui.orientation`, `ui.location`, `ui.width` |
+| Again | "Ще раз" (not «знову») | `ui.again` |
+| About | the addon's about page ("Про аддон": UALL Forever's «Про ...») | `ui.about` |
+| Roleplay | a setting or realm kind ("Рольова гра": UALL Forever; the realm tag is «РП») | `ui.roleplay`, `realm.rp` |
+| Abilities | what a unit can do ("Здібності": UALL Forever); a pet's one ability stays «Вміння» | `game.abilities`, `game.pet_ability` |
+| Waypoints | "Точки маршруту" (not «маршрути») | `map.waypoints`, `map.waypoint` |
+| Ammo | arrows and bullets ("Набої"; not «боєприпаси») | `vendor.ammo`, `gear.projectile` |
+| Not known | "Невідомо" | `ui.unknown` |
 | Stripes | a texture pattern, EllesmereUI ("Смужки"; lead's choice 2026-12-04), not a bar that fills («Смуга») | `ui.stripes`, not `ui.status_bar` |
 | Patch Notes | the menu entry that opens an addon's news, EllesmereUI ("Список змін"; lead's choice 2026-12-04); the news stays English | `ui.patch_notes` |
 | Group | a quest tag ("Групове", neuter like the other tags; UALL Forever's QuestieHooks) | `quest.tag_group` |
@@ -141,6 +160,19 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Area | OpenMap: open ground ("Місцевість"), not a zone | `map.area` |
 | Net | Mastercraft: profit after costs ("Чисте") | `mc.net` |
 | change | the amount a value changed ("зміна"), not an option set to "Change" | `ui.change` |
+| Opacity, Alpha | how solid a frame is drawn ("Непрозорість", 100% = solid; «прозорість» banned; lead 2026-12-05) | `ui.opacity` |
+| Session | "Сесія" (not «сеанс») | `ui.reset_session`, `ui.time_this_session` |
+| Hide ... | "Сховати ..." in labels, "Ховати" only for a key binding (not «приховати») | `ui.hide`, `ui.hide_icons` |
+| Remove (friend, character) | take off a list ("Прибрати"; «видалити з друзів» banned) | `ui.remove_friend`, `ui.remove_character` |
+| Test, Any, Keep, Resume | "Тест", "Будь-які", "Залишити", "Далі" | `ui.test`, `ui.any`, `ui.keep`, `ui.resume` |
+| Compact view, Hold Shift, Mute | "Стислий вигляд", "Утримуйте Shift" (not «тримайте»), "Вимкнути звук" | `ui.compact_view`, `ui.hold_shift`, `ui.mute_toggle` |
+| Icons | "Значки" («іконки» banned) | `ui.icons`, `ui.round_icons` |
+| Default font, Corner radius | "Типовий шрифт" (not «стандартний»), "Закруглення кутів" (not «радіус кутів») | `ui.default_font`, `ui.corner_radius` |
+| Loot rolls, Target marker | "Розподіл здобичі" (not «розіграш»), "Маркер цілі" (raid marker; EllesmereUI's «позначка цілі» banned) | `game.loot_rolls`, `game.target_marker` |
+| Aurora, Gathering, Cooldowns | "Полярне сяйво" (not «північне»), "Збирання", "Перезарядки професій" (not «відновлення») | `world.aurora`, `prof.gathering`, `prof.cooldowns` |
+| Patterns | tailoring and leatherworking recipes ("Викрійки": UALL Forever's «Викрійка: ...»; «візерунки» banned) | `item.patterns` |
+| Flight | a taxi flight ("Політ"; ForeverXPBar's «переліт» banned) | `map.flight` |
+| Dock | Shortest Path Forever's boat stop ("Причал"; «пірс» banned there) | `spf.dock` |
 | RFD, BRD, Scholo, ... Key | Attune's left list: short dungeon names, and "Key" after them, stay English (owner 2026-11-20) | not an entry: never translate |
 
 Long sentences stay in the module. The base is for short words and phrases that many places share.

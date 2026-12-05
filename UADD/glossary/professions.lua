@@ -115,3 +115,8 @@ E{ id = "prof.got_away", en = "got away", uk = "зірвалося", note = "Fis
 E{ id = "prof.guide_standard", en = "Standard", uk = "Стандартний", note = "Mastercraft: the fixed levelling guide (Стандартний посібник). Pairs with prof.guide_dynamic. 2026-12-02." }
 E{ id = "prof.guide_dynamic", en = "Dynamic", uk = "Динамічний", note = "Mastercraft: the guide mode with live auction prices; it replaced Adaptive («Адаптивний») in 2.3.3. Pairs with prof.guide_standard. 2026-12-02." }
 E{ id = "prof.share", en = "Share", uk = "Обмін", note = "Mastercraft: the button that shares your recipes («Обмін: увімк.» / «Обмін: вимк.»). 2026-12-02." }
+
+-- Shared picks (lead, 2026-12-05)
+E{ id = "game.train_all", en = "Train All", uk = "Вивчити все", note = "Trainer button: learn every spell you can (game.train «Вивчити»; the player learns, so not «навчити»)." }
+E{ id = "npc.trainers", en = "Trainers", uk = "Тренери", note = "Many trainers (npc.trainer); UALL Forever's word. Lead 2026-12-05." }
+E{ id = "npc.trainer", en = "Trainer", uk = "Тренер", note = "Any trainer, in an addon's own text (many: npc.trainers).UALL Forever's NpcNames «Тренер», ClassicUA's «тренер ...»; the named titles stay npc.trainer_*. Lead 2026-12-05 (not «наставник»)." }

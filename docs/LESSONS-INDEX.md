@@ -69,15 +69,16 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 78 P Our slot: Cyrillic only whole (our L/Lf output). News file's every-time popup: its block only.
 
 ## Words and game names
-- 3 N Each version: read UALLF's Settings.lua, *Hooks.lua; skip its parts, use its words. Grep both before naming; note versions.
-- 4 A Word decided against: BANNED in test_banned_words.py, right word in glossary, same commit.
-- 8 P Owner's word: same turn glossary (owner, date), GLOSSARY.md row if needed, ban old.
+- 3 N Each UALLF version: read Settings.lua, *Hooks.lua; skip its parts, use its words; note it.
+- 4 A Word decided against: BANNED (test_banned_words.py), right word in glossary, one commit.
+- 8 P Owner's word: glossary (owner, date), ban old, same turn.
 - 9*+ P Never write game name: runtime ClassicUA, UALLF, else rephrase/English. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE (55).
 - 17+ A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old.
 - 20+ A Game names only via U.UALL routes; stubs patch it; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA first, then UALLF. Never ask text with [ ( | line break or edge spaces. Both in every TOC's OptionalDeps.
 - 40*+ A Name cache: sign by ProviderSig(), sources per kind; never save partial/unsaved; wait for ClassicUA. Objectives: U.UALL.Item, else as is.
 - 62 A Glued words: BANNED regex.
+- 79 A One glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why.
 - 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: open button, 1-line notice (news_texts KEEP).
 
 ## Generator, checks, records

@@ -96,7 +96,7 @@ return {
   ["95045ff0"] = "Принесіть предмет «{item:Ancient Egg}» до НІП «{npc:Yeh'kinya}» у локації «{zone:Tanaris}».",
   ["1277fada"] = "Принесіть пару рогів до НІП «{npc:Ogtinc}» у локації «{zone:Azshara}». НІП «{npc:Ogtinc}» живе на вершині скель на північний схід від місцевості «{zone:Ruins of Eldarath}».",
   ["b5d6e143"] = "Принесіть «{item:Wavethrasher Scales}»: 6 шт. до НІП «{npc:Ogtinc}» у локації «{zone:Azshara}». НІП «{npc:Ogtinc}» живе на вершині скель на північний схід від місцевості «{zone:Ruins of Eldarath}».",
-  ["e7fd037e"] = "Заберіть предмет «{item:Sealed Azure Bag}» у НІП «{npc:Timbermaw Shaman}» у локації «{zone:Azshara}». Потім віднесіть торбу до НІП «{npc:Archmage Xylem}», що теж перебуває в локації «{zone:Azshara}».",
+  ["e7fd037e"] = "Заберіть предмет «{item:Sealed Azure Bag}» у НІП «{npc:Timbermaw Shaman}» у локації «{zone:Azshara}». Потім віднесіть сумку до НІП «{npc:Archmage Xylem}», що теж перебуває в локації «{zone:Azshara}».",
   ["9c38c98a"] = "Принесіть «{item:Encoded Fragment}»: 10 шт. до НІП «{npc:Archmage Xylem}» у локації «{zone:Azshara}».",
   ["f9c12de9"] = "Принесіть «{item:Glittering Dust}»: 10 шт. до НІП «{npc:Archmage Xylem}».",
   ["9fbf0335"] = "Зберіть «{item:Enchanted Coral}»: 6 шт. і віднесіть їх до НІП «{npc:Archmage Xylem}».",

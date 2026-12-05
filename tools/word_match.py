@@ -64,12 +64,12 @@ def same_forms(a, b):
     return bool(wa) and len(wa) == len(wb) and all(stem_match(x, y) for x, y in zip(wa, wb))
 
 
-def clusters(texts):
-    """The texts in groups that differ only in word forms (same_forms with the group's first text)."""
+def clusters(texts, same=None):
+    """The texts in groups that differ only in word forms (same_forms, or `same`, with the group's first text)."""
     out = []
     for t in texts:
         for c in out:
-            if same_forms(c[0], t):
+            if (same or same_forms)(c[0], t):
                 c.append(t)
                 break
         else:
@@ -188,14 +188,11 @@ def kind3(pairs, entries, ui=False):
     for p in pairs:
         if not CYR.search(p.uk):
             continue
-        hits = []
-        for e, w, pat in pats:
-            if norm(p.en) == norm(w):
-                continue
-            for m in pat.finditer(p.en):
-                hits.append((m.start(), m.end(), w, e))
+        hits = [(m.start(), m.end(), w, e) for e, w, pat in pats for m in pat.finditer(p.en)]
         long_text = len(p.en.split()) > 4
         names = GAME_NAME.search(p.uk)
+        en_n = norm(p.en)
+        hits = [x for x in hits if en_n != norm(x[2])]
         for s, t, w, e in hits:
             if any(s2 <= s and t <= t2 and (t2 - s2) > (t - s) for s2, t2, _, _ in hits):
                 continue   # a longer term holds this one
@@ -210,3 +207,75 @@ def kind3(pairs, entries, ui=False):
             if p not in out[(p.module, e["id"])]:
                 out[(p.module, e["id"])].append(p)
     return out
+
+
+# ── Follow: the check that fails (docs/LESSONS10.md lesson 79) ──────────────────────────────────────────
+
+Fail = collections.namedtuple("Fail", "h en module uk wanted rule pairs")
+
+
+def compatible(a, b):
+    """Forms of one text (same_forms), or one says less with the same words: each content word of the shorter
+    has a form in the longer («Перезавантажити» / «Перезавантажити зараз»). A term in other words is not."""
+    if same_forms(a, b):
+        return True
+    wa, wb = sorted((content_words(a), content_words(b)), key=len)
+    return bool(wa) and all(any(stem_match(x, y) for y in wb) for x in wa)
+
+
+def _units(pairs, by_id):
+    """{normalised short label: {(module without UADD_, our Ukrainian normalised): [pairs]}}, {label: English}.
+    A Ukrainian far longer than the label (over 2n+2 words) or with codes is another text under the same key
+    (a locale key that reads like a label), not a label: left out."""
+    labels, raw = collections.defaultdict(lambda: collections.defaultdict(list)), {}
+    for p in pairs:
+        if short_label(p.en) and CYR.search(p.uk) and "|c" not in p.uk and "##" not in p.uk \
+                and len(WORD.findall(p.uk)) <= 2 * len(p.en.split()) + 2:
+            n = norm(p.en)
+            raw.setdefault(n, p.en)
+            uk = norm(by_id[p.gid]["uk"]) if p.gid in by_id else norm(p.uk)
+            labels[n][(p.module.removeprefix("UADD_"), uk)].append(p)
+    return labels, raw
+
+
+def follow(pairs, entries, allow=None):
+    """(fails, used). A short label (kind 2's) fails in a module when its Ukrainian is no form of the glossary's
+    word for that English, nor of one of its meanings (rule "glossary"); with no glossary word, when it is not the
+    word most modules use (rule "majority"; "tie": two words with as many modules, both fail). Forms of one word
+    are one. allow: {(module without UADD_, label hash, our Ukrainian normalised): (reason, why)} (word_allow.py);
+    an allowed case is no fail, its key goes in used (an entry never used is stale)."""
+    allow = allow or {}
+    by_en, by_id = _gloss_by_en(entries), {e["id"]: e for e in entries}
+    labels, raw = _units(pairs, by_id)
+    fails, used = [], set()
+    for en, units in labels.items():
+        h, meanings = H.djb2(en), by_en.get(en, [])
+        if meanings:
+            ids, words = {e["id"] for e in meanings}, [norm(e["uk"]) for e in meanings]
+            bad = [u for u, ps in units.items()
+                   if not any(p.gid in ids for p in ps) and not any(compatible(u[1], w) for w in words)]
+            wanted, rule = " / ".join(dict.fromkeys(e["uk"] for e in meanings)), "glossary"
+        else:
+            if len({m for m, _ in units}) < 2:
+                continue   # one module only: kind 1's business
+            groups = clusters(sorted({uk for _, uk in units}, key=lambda uk: (-sum(
+                len(ps) for (m, w), ps in units.items() if w == uk), uk)), compatible)
+            if len(groups) < 2:
+                continue
+
+            def rank(g):
+                us = [u for u in units if u[1] in g]
+                return len({m for m, _ in us}), all((m, h, w) not in allow for m, w in us)
+            groups.sort(key=rank, reverse=True)
+            top = [g for g in groups if rank(g) == rank(groups[0])]
+            rule = "majority" if len(top) == 1 else "tie"
+            wanted = " | ".join(g[0] for g in top)
+            keep = set(top[0]) if len(top) == 1 else set()
+            bad = [u for u in units if u[1] not in keep]
+        for u in sorted(bad):
+            key = (u[0], h, u[1])
+            if key in allow:
+                used.add(key)
+            else:
+                fails.append(Fail(h, raw[en], u[0], u[1], wanted, rule, units[u]))
+    return fails, used

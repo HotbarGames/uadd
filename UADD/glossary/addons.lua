@@ -104,8 +104,7 @@ E{ id = "rts.kept_gear", en = "Kept gear", uk = "Сталі речі", note = "R
 E{ id = "rts.lv", en = "Lv", uk = "Рів.", note = "Road to Sixty: short level before a number («Рів. 20»). 2026-12-02." }
 
 -- EllesmereUI (lead's choices 2026-12-04)
-E{ id = "ui.frame", en = { "Frame", "Frames" }, uk = "Рамка", note = "A box on screen (a unit frame, a bar's box); many: рамки. UALL Forever's «Рамки рейду». In EllesmereUI a Frame is always «рамка», its Border is «кайма» (ui.border_edge). 2026-12-04." }
-E{ id = "ui.border_edge", en = { "Border", "Borders" }, uk = "Кайма", note = "EllesmereUI: the edge line of a frame, icon or bar («Товщина кайми», «Кайма рамки»); there Frame is «рамка», so ui.border «Рамка» would read «рамка рамки». Font Outline stays «Контур» (UALL Forever). 2026-12-04." }
+E{ id = "ui.frame", en = { "Frame", "Frames" }, uk = "Рамка", note = "A box on screen (a unit frame, a bar's box); many: рамки. UALL Forever's «Рамки рейду». In EllesmereUI a Frame and its Border are both «рамка»: «Frame Border» is one word (ui.border). 2026-12-04." }
 E{ id = "game.debuff", en = { "Debuff", "Debuffs" }, uk = "Дебаф", note = "A harmful aura (many: дебафи); pattern of game.buff «Баф». EllesmereUI, 2026-12-04." }
 E{ id = "game.aura", en = { "Aura", "Auras" }, uk = "Аура", note = "A buff or debuff, either kind. EllesmereUI, 2026-12-04." }
 E{ id = "game.cast", en = "Cast", uk = "Вимова", note = "Casting a spell (ClassicUA's word; UALL Forever's «прочитання» is not used). EllesmereUI, 2026-12-04." }
@@ -121,7 +120,7 @@ E{ id = "ui.spacing", en = "Spacing", uk = "Інтервал", note = "The gap b
 E{ id = "ui.overlay", en = "Overlay", uk = "Накладка", note = "A layer drawn over a frame. EllesmereUI, 2026-12-04." }
 E{ id = "ui.layout", en = "Layout", uk = "Макет", note = "How frames are placed on screen. EllesmereUI, 2026-12-04." }
 E{ id = "ui.preset", en = { "Preset", "Presets" }, uk = "Набір налаштувань", note = "A saved set of settings to pick from. EllesmereUI, 2026-12-04." }
-E{ id = "ui.opacity", en = "Opacity", uk = "Непрозорість", note = "How solid a frame is drawn (100% = fully solid). EllesmereUI, 2026-12-04." }
+E{ id = "ui.opacity", en = { "Opacity", "Alpha" }, uk = "Непрозорість", note = "How solid a frame is drawn (100% = fully solid). Not «прозорість». EllesmereUI, 2026-12-04." }
 E{ id = "ui.height", en = "Height", uk = "Висота", note = "EllesmereUI, 2026-12-04." }
 E{ id = "ui.position", en = "Position", uk = "Позиція", note = "Where a frame sits on screen. EllesmereUI, 2026-12-04." }
 E{ id = "ui.middle_click", en = "Middle Click", uk = "Середній клік", note = "The mouse wheel button. EllesmereUI, 2026-12-04." }
@@ -149,5 +148,5 @@ E{ id = "bag.armor", en = "Armor", uk = "Броня", note = "Bag category heade
 E{ id = "bag.consumables", en = "Consumables", uk = "Витратні матеріали", note = "Bag category header (UALL Forever); item.consumable is one such item. EllesmereUI, 2026-12-04." }
 E{ id = "bag.trade_goods", en = "Trade Goods", uk = "Товари для ремесел", note = "Bag category header (UALL Forever); vendor.trade_goods «Ремісничі товари» is the vendor type. EllesmereUI, 2026-12-04." }
 E{ id = "bag.professions", en = "Professions", uk = "Професії", note = "Bag category header (UALL Forever). EllesmereUI, 2026-12-04." }
-E{ id = "bag.reagent_bag", en = "Reagent Bag", uk = "Торба реагентів", note = "Bag category header (UALL Forever); item.bag is «Торба». EllesmereUI, 2026-12-04." }
+E{ id = "bag.reagent_bag", en = "Reagent Bag", uk = "Сумка реагентів", note = "Bag category header; item.bag is «Сумка». Owner's choice 2026-12-05 (was «торба»). EllesmereUI." }
 E{ id = "bag.miscellaneous", en = "Miscellaneous", uk = "Різне", note = "Bag category header (UALL Forever); same word as item.misc. EllesmereUI, 2026-12-04." }
