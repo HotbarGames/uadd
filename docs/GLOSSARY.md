@@ -133,6 +133,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Strata | the layer a frame draws on ("Шар"; not «ярус») | `ui.strata` |
 | Swipe | the sweep over a cooling icon ("Анімація", "анімація перезарядки") | `ui.cooldown_swipe` |
 | Hash Line | a mark line on a bar ("Лінія-позначка"; pips are «поділки») | `ui.hash_line` |
+| More UI terms (Spark, Tick, Gap, Ring, Pass, Talking Head, ...) | more rows in `docs/GLOSSARY-UI2.md` (same meaning rules) | `UADD/glossary/ui2.lua` |
 | Equipment Slot | where one piece of gear is worn ("Слот спорядження"; a bag's place is «комірка») | `gear.equipment_slot` |
 | Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |
 | Drag to move | "Перетягніть, щоб перемістити" | `ui.drag_to_move` |
