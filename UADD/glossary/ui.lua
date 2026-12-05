@@ -167,3 +167,6 @@ E{ id = "ui.unplayable", en = "Unplayable", uk = "Недоступні", note = 
 E{ id = "ui.previous", en = "Previous", uk = "Назад", note = "Button: play or show the item before this one. Pairs with ui.next; the same word as ui.back. Leatrix Sounds, 2026-12-01." }
 E{ id = "ui.change", en = "change", uk = "зміна", note = "A change, or the amount a value changed (зміна наявного золота). Road to Sixty, OneForAll, 2026-12-01." }
 E{ id = "ui.colour_gold", en = "Gold", uk = "Золотий", note = "A colour (a pin or line colour list); not game.gold (money). OpenMap, lead 2026-12-05." }
+E{ id = "ui.strata", en = "Strata", uk = "Шар", note = "Which layer a frame draws on (Frame Strata). Not «ярус». EllesmereUI, lead 2026-12-05." }
+E{ id = "ui.cooldown_swipe", en = "Swipe", uk = "Анімація", note = "The dark sweep over an icon while it cools down (Cooldown Swipe = анімація перезарядки). Not «затемнення», «обертання». EllesmereUI, lead 2026-12-05." }
+E{ id = "ui.hash_line", en = "Hash Line", uk = "Лінія-позначка", note = "A thin mark line on a bar at a set value. Not «лінія поділок» (pips are «поділки»). EllesmereUI, lead 2026-12-05." }

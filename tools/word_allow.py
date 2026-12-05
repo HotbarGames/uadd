@@ -20,6 +20,8 @@ REASONS = ("SENSE", "FORM", "NAME", "SHORT")
 ALLOW = {
     # SENSE: another meaning
     ("Attune", "3f2a3809", "розгорнути"): ("SENSE", "restore a minimised window (expand it), not restore settings"),
+    ("EllesmereUI", "108d5742", "значення"): ("SENSE", "a number shown on a resource bar (value vs percent), not an item's money worth"),
+    ("EllesmereUI", "7c96f1d9", "від"): ("SENSE", "a threshold direction paired with «До» (up to), not the start of a date range"),
     ("DeleteCheapestItem", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source; the glossary's word is one listing"),
     ("Mastercraft", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source; the glossary's word is one listing"),
     ("Bagnon", "fe132c43", "вікна"): ("SENSE", "the bag windows; the glossary's word is a drawn border"),
