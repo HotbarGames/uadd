@@ -22,8 +22,8 @@ import rts_rules as R  # noqa: E402
 FOLDER, TOC = "RoadToSixty", "RoadToSixty.toc"
 # The v1 files in TOC order. Journal and FriendsPanel only inside INCLUDE.
 V1 = ["Core.lua", "Map.lua", "Panel.lua", "Options.lua", "MinimapButton.lua", "WhatsNew.lua", "Screens.lua",
-      "Style.lua", "StatsScreen.lua", "Range.lua", "LevelShot.lua", "Journal.lua", "LevelChat.lua",
-      "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua",
+      "Style.lua", "StatsScreen.lua", "Range.lua", "RangeBar.lua", "LevelShot.lua", "Journal.lua", "LevelChat.lua",
+      "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua", "SocialScreen.lua",
       "Friends.lua", "Health.lua", "Recorder.lua"]
 # Line ranges (first, last) left out: later parts, diagnostics, game globals, the sync lines. Line numbers of
 # Road to Sixty 1.21.0 (2026-12-02).
@@ -50,11 +50,25 @@ INCLUDE = {"Journal.lua": [(761, 783)],                                     # /r
            "Friends.lua": [(1385, 1385), (1389, 1389), (1394, 1394)], "Health.lua": [(16, 16)],
            "Recorder.lua": [(567, 567)],
            "GearScreen.lua": [(68, 73), (302, 337), (378, 419), (505, 600), (890, 940), (1230, 1255),
-                              (1445, 1530), (1575, 1580), (1686, 1686)]}
+                              (1445, 1530), (1575, 1580), (1686, 1686)],
+           # 1.23.1 (2026-12-05): the range bar's end buttons (a head before a date, a level or a none)
+           "RangeBar.lua": [(117, 117)],
+           # 1.23.1 (2026-12-05), the Social screen: the summary cells and their dates and compare lines; a death
+           # row's cause; a gift row; Lately's title, hint and empty texts; Instances' title, section heads and
+           # empty text; a person card's tile labels and notes; a run row's level head; the tab. Left out (English):
+           # the compare line with its coloured slot, the counts the code makes plural with an English plural
+           # letter, durations in English units, lines with a game name (zone, run, quest, rare, race, class) or a
+           # name in its class colour, and its date formats.
+           "SocialScreen.lua": [(105, 108), (159, 160), (169, 171), (520, 521), (533, 533), (557, 557),
+                                (564, 564), (584, 584), (611, 613), (761, 764), (776, 776), (803, 804),
+                                (888, 888), (973, 978), (1016, 1016), (1051, 1051), (1202, 1202)]}
 # Literals lua_literals.py takes for keys, but the addon shows them (by hash): kept anyway.
 SHOWN = {"Code.678b1b88",                       # FriendsPanel: the auto sync label
          # StatsScreen's Life page headers (2026-12-03, the owner's shots): professions, reputation, guild, duels
-         "Code.f741ddc0", "Code.12fc61f0", "Code.0d33a8ba", "Code.0cfd4e42"}
+         "Code.f741ddc0", "Code.12fc61f0", "Code.0d33a8ba", "Code.0cfd4e42",
+         # 1.23.1 (2026-12-05): two days with a short word between (the Social and Stats summaries); its slots are
+         # values (rts_rules2.SORTS), so a line with other English in them stays English
+         "Code.88b5f338"}
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.
@@ -86,9 +100,11 @@ GLUED = {
     # the Gear screen's paperdoll head before its when (a level, a week at the cap); the chart's marks before a number
     "Code.516ba2db": ("Code.0b87d67a", "Code.a0d33c66"), "Code.d770a0ad": ("Code.0b87d67a", "Code.08bce918"),
     "Code.0d9f887f": ("Code.0b880587", "%s"), "Code.b77ea842": ("Code.7c86588a", "%s"),
+    # 1.23.1: the Social screen's death row, its cause glued to the killer's level (a value)
+    "Code.facfab9e": ("Code.369ba4e2", "Code.9c2ce381"),
 }
 # GLUED rows whose pieces are templates themselves (their own %d slots go into the row).
-GLUED_FORMATS = {"Code.516ba2db", "Code.d770a0ad"}
+GLUED_FORMATS = {"Code.516ba2db", "Code.d770a0ad", "Code.facfab9e"}
 
 
 def addon_dir(arg=None):

@@ -44,6 +44,7 @@ E{ id = "map.area", en = "Area", uk = "Місцевість", note = "A map filt
 E{ id = "map.cave", en = "Cave", uk = "Печера", note = "A map place kind: a cave. OpenMap, 2026-12-01." }
 E{ id = "map.terrain", en = "Terrain", uk = "Рельєф", note = "Road to Sixty: the journey map's terrain button («Рельєф: увімк.»). Not a zone, 2026-12-01." }
 E{ id = "map.trams", en = "Trams", uk = "Трамваї", note = "the Deeprun tram routes, next to map.boats and map.zeppelins. Leatrix Maps, 2026-12-01." }
+E{ id = "map.route_to", en = "To", uk = "Куди:", note = "the destination of a route (where to), with its colon; the end of a range is rts.range_to «До». OpenMap, 2026-12-05." }
 E{ id = "map.flight_points", en = "Flight points", uk = "Точки польотів", note = "flight masters' points on the map; UALL Forever's word. Not «пункти польоту». Leatrix Maps, 2026-12-01." }
 E{ id = "map.travel_head", en = { "Boat to", "Zeppelin to", "Tram to", "Portal to" }, uk = "Корабель: / Дирижабль: / Трамвай: / Портал:", note = "a travel pin's head before a zone name in the nominative («Корабель: Оргріммар»), so no «до» with a genitive. Leatrix Maps, 2026-12-01." }
 E{ id = "map.discovery_area", en = "Discovery area", uk = "Ділянка відкриття", note = "a spot that reveals part of the map when you step in; «досліджено» when done. Leatrix Maps, 2026-12-01." }

@@ -25,6 +25,7 @@ flowchart LR
   - `map.lua` – map pins, waypoints, zoom, floors, TomTom's arrow and coordinates.
   - `rares.lua` – RareScanner: rares, treasures, the explorer, collections, its filters.
   - `gear.lua` – Pawn: scales, stat weights, upgrades, gems and sockets, more item stats; GearQuest Forever: spec, guide, hunt, log, simulator, score.
+  - `rts.lua` – Road to Sixty: history, gear bar, Social screen, range bar, level-up chat lines.
 - `tools/glossary.py` – the checker.
 
 ## One entry

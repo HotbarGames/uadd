@@ -24,6 +24,7 @@ FILE_NOTE = {
     "LevelChat.lua": "the level-up chat summary",
     "FriendsPanel.lua": "the friends panel: the remove-friend popup, the auto sync button's tooltip",
     "GearScreen.lua": "the Gear screen: its tab, a gear bar's tooltip",
+    "RangeBar.lua": "the range bar's end buttons", "SocialScreen.lua": "the Social screen",
 }
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark

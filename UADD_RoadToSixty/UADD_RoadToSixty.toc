@@ -20,7 +20,9 @@ JournalParts.lua
 Tips.lua
 Journal.lua
 Life.lua
+Bare.lua
 Screen.lua
+Ding.lua
 Chat.lua
 Menu.lua
 Module.lua

@@ -1,7 +1,9 @@
--- UADD - Road to Sixty: the rows of its map's replay menu (alone, or together by real or played time). The menu is
--- the game's own (MenuUtil.CreateContextMenu, Blizzard_Menu): the window walk never sees its rows, and the menu lends
--- them out locked (docs/LESSONS3.md lesson 38: never SetFont on one). The addon gives it no tag, so it is known by
--- its rows: every row one of its three modes (hashes), at most MAXROWS rows, one of them a timed mode.
+-- UADD - Road to Sixty: the rows of its map's replay menu (alone, or together by real or played time) and of its range
+-- bar's mode menu (its four range modes, RangeBar.lua). The menus are
+-- the game's own (MenuUtil.CreateContextMenu, Blizzard_Menu): the window walk never sees their rows, and the menu lends
+-- them out locked (docs/LESSONS3.md lesson 38: never SetFont on one). The addon gives them no tag, so each is known by
+-- its rows (hashes), at most MAXROWS rows: every row one of the three replay modes, one of them a timed mode; or
+-- every row one of the four range modes, all four there.
 --   * Every menu is built by Menu.PopulateDescription: a post-hook there adds our initializer to each such row. The
 --     row's own initializer has set its English by then, and the menu measures its width only after them all, so
 --     our longer words fit. Ours only in our font: U.CyrOnLocked, read back; else the row keeps its English.
@@ -18,7 +20,8 @@ ns.Menu = Mn
 local KEY = "rts"
 local SOLO = "Code.7c8c7982"
 local ROWS = { [SOLO] = true, ["Code.a122cfd8"] = true, ["Code.4c49d02a"] = true }
-local MAXROWS = 4
+local RANGE = { ["Code.f06d95ad"] = true, ["Code.886303fc"] = true, ["Code.c08d3030"] = true, ["Code.0d04ae16"] = true }
+local MAXROWS, RANGEROWS = 4, 4
 
 local hooked, drawn = false, 0
 local shown = setmetatable({}, { __mode = "k" })      -- a row's FontString -> { en, uk }, for the open menu only
@@ -65,23 +68,24 @@ local function Drawer(en, uk)
     end
 end
 
--- The post-hook: cheap first (lesson 12): the first row that is not one of the three modes ends it.
+-- The post-hook: cheap first (lesson 12): the first row not of the first row's set ends it.
 local function OnMenu(_, _, root)
     if not ns.WordsWanted() or type(root) ~= "table" or type(root.EnumerateElementDescriptions) ~= "function" then
         return
     end
-    local rows, n, timed = {}, 0, false
+    local rows, n, timed, set = {}, 0, false, nil
     for _, d in root:EnumerateElementDescriptions() do
         n = n + 1
         if n > MAXROWS then return end
         local t = U.Plain(GetText(d))
         local h = t and U.Hash(t)
         local k = h and ("Code." .. h)
-        if not (k and ROWS[k]) or type(d) ~= "table" or type(d.AddInitializer) ~= "function" then return end
+        set = set or (k and (ROWS[k] and ROWS or RANGE[k] and RANGE)) or nil
+        if not (k and set and set[k]) or type(d) ~= "table" or type(d.AddInitializer) ~= "function" then return end
         if k ~= SOLO then timed = true end
         rows[n] = { d, t }
     end
-    if not timed then return end
+    if not (set == ROWS and timed or set == RANGE and n == RANGEROWS) then return end
     for fs in pairs(shown) do shown[fs] = nil end          -- a new menu: the old one's rows went back to the pool
     for i = 1, n do
         local d, en = rows[i][1], rows[i][2]

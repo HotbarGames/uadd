@@ -1,8 +1,9 @@
 -- UADD - Road to Sixty: its prints, its tooltip lines and its three popups, each through a core helper.
 --   * Prints: the shared print handler (U.PrintHook, UADD/Print.lua; off in an instance, lesson 35). A print of one
 --     text that starts with Road to Sixty's coloured prefix: the prefix stays, the rest is ours when it is a whole
---     text of ours (a /rts help line: its command kept, what it does ours); else the line is left as it is. Its level-up chat line (its own prefix and the link it sends)
---     is never touched: only prints with the addon's print prefix are read, and a link payload is never written.
+--     text of ours (a /rts help line: its command kept, what it does ours); else the line is left as it is. Its level-up
+--     summary (its own prefix, a map link, then two lines indented by four spaces) goes to Ding.lua: the link's
+--     payload is kept byte for byte, and a four-space print is read only right after such a head.
 --   * Tooltips: U.TipLines on GameTooltip. A line of the game is tried only when its whole text is a key of ours
 --     or has a shape Tips.lua reads (Words.Maybe, hashes: lesson 12), and only when Road to Sixty's files wrote it
 --     (the stack).
@@ -47,12 +48,18 @@ end
 
 local function Line(text)
     local s = U.Plain(text)                      -- first, before any string op (lesson 35)
-    if not s or not ns.WordsWanted() then return nil end
+    if not s or not ns.WordsWanted() then
+        if ns.Ding then ns.Ding.Reset() end
+        return nil
+    end
+    local D = ns.Ding
+    if sub(s, 1, 4) == "    " then return D and D.Next(s) or nil end    -- the level-up summary's next lines only
+    if D then D.Reset() end
     for i = 1, #PREFIXES do
         local p = PREFIXES[i]
         if #s > #p and sub(s, 1, #p) == p then
             local rest = sub(s, #p + 1)
-            local uk = Help(rest) or W.Translate(rest)
+            local uk = (p == SPACED and D and D.First(rest)) or Help(rest) or W.Translate(rest)
             return uk and (p .. uk) or nil
         end
     end
@@ -118,6 +125,7 @@ end
 function C.Remove()
     U.SafeCall(prints.Stop)
     U.SafeCall(tips.Restore)
+    if ns.Ding then ns.Ding.Reset() end
     if popupsOk then U.SafeCall(U.Popups.Off, KEY) end
     back, nback = {}, 0
 end

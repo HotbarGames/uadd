@@ -30,6 +30,7 @@ glossary/journal.lua
 glossary/map.lua
 glossary/rares.lua
 glossary/gear.lua
+glossary/rts.lua
 FontObject.lua
 Font.lua
 Glue.lua

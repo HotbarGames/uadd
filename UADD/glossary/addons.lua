@@ -1,5 +1,5 @@
 -- UADD glossary: game words first picked for one translated addon (Mastercraft, What's Training?,
--- Speedy AutoLoot, OneForAll, Road to Sixty). Moved out of game.lua on 2026-11-29 (size budget).
+-- Speedy AutoLoot, OneForAll). Moved out of game.lua on 2026-11-29 (size budget); Road to Sixty's words: rts.lua.
 -- One line per meaning. Rules: docs/GLOSSARY.md.
 local E = UADD.Glossary.Add
 
@@ -86,22 +86,6 @@ E{ id = "dj.boss_icons", en = "Boss icons", uk = "Значки босів", note
 E{ id = "dj.hide_quests", en = "Hide quests", uk = "Сховати завдання", note = "Dungeon Journal: the box on a dungeon map that hides quest marks, 2026-12-01." }
 E{ id = "dj.optional_chain", en = "Optional chain", uk = "Необов’язковий ланцюжок", note = "Dungeon Journal: a quest chain you may skip, 2026-12-01." }
 E{ id = "dj.always_show_places", en = "Always show dungeon places", uk = "Завжди показувати місця підземель", note = "Dungeon Journal option: show dungeon places on the map at all times, 2026-12-01." }
-E{ id = "rts.zone_in", en = "In %s", uk = "Зона: %s", note = "Road to Sixty: a history row that says where (a zone name after the colon; the name stays nominative). Same colon form as rts.inside_in, 2026-12-01." }
-E{ id = "rts.inside_in", en = "Inside %s", uk = "Усередині: %s", note = "Road to Sixty: a history row inside an instance or zone (colon form; «Усередині» + name gave the wrong case), 2026-12-01." }
-E{ id = "rts.days_short", en = "d", uk = "дн.", note = "Road to Sixty: short unit for days in a duration («2 дн. 3 год»), 2026-12-01." }
-E{ id = "rts.hours_short", en = "h", uk = "год", note = "Road to Sixty: short unit for hours («3 год 5 хв»), 2026-12-01." }
-E{ id = "rts.minutes_short", en = "m", uk = "хв", note = "Road to Sixty: short unit for minutes, 2026-12-01." }
-E{ id = "rts.got", en = "Got", uk = "Отримано", note = "Road to Sixty: how an item reached you, at the head of its history line. 2026-12-02." }
-E{ id = "rts.worn_until", en = "Worn until", uk = "Знято", note = "Road to Sixty: the date an item was taken off (Знято: <дата>). 2026-12-02." }
-E{ id = "rts.dropped_by", en = "Dropped by", uk = "Випало з", note = "Road to Sixty: the mob an item dropped from. 2026-12-02." }
-E{ id = "rts.won_auction", en = "bought on the auction", uk = "Куплено на аукціоні", note = "Road to Sixty: an item bought on the auction (auction.house). 2026-12-02." }
-E{ id = "rts.won_roll", en = "Won in a roll", uk = "Виграно в розіграші", note = "Road to Sixty: an item won in a group loot roll (game.need_greed). 2026-12-02." }
-E{ id = "rts.enchanter", en = "Enchanted by", uk = "Зачаровувач", note = "Road to Sixty: who put the enchant on («Зачаровувач: <гравець>»). UALL Forever's word for an enchanter; ClassicUA has none. 2026-12-02." }
-E{ id = "rts.auto_sync", en = "Automatic sync", uk = "Автоматична синхронізація", note = "Road to Sixty: its setting that shares data on its own. 2026-12-02." }
-E{ id = "rts.played", en = "Played", uk = "Награно", note = "Road to Sixty: time played on a character («Награно: 3 год 5 хв»). 2026-12-02." }
-E{ id = "rts.every_swap", en = "Every swap", uk = "Усі заміни", note = "Road to Sixty: the gear bar view that shows each item change. 2026-12-02." }
-E{ id = "rts.kept_gear", en = "Kept gear", uk = "Сталі речі", note = "Road to Sixty: the gear bar view of items worn for long. 2026-12-02." }
-E{ id = "rts.lv", en = "Lv", uk = "Рів.", note = "Road to Sixty: short level before a number («Рів. 20»). 2026-12-02." }
 
 -- EllesmereUI (lead's choices 2026-12-04)
 E{ id = "ui.frame", en = { "Frame", "Frames" }, uk = "Рамка", note = "A box on screen (a unit frame, a bar's box); many: рамки. UALL Forever's «Рамки рейду». In EllesmereUI a Frame and its Border are both «рамка»: «Frame Border» is one word (ui.border). 2026-12-04." }

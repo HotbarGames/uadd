@@ -7,6 +7,7 @@ the step is a SKIP.
 """
 import os
 
+from flow_rts_mod11 import MUTANTS as MUTANTS11, put_ding
 from loader import lua_str
 
 NAMES = {"first": ("Map.lua", "83a6ef2d"), "last": ("Map.lua", "667eca79"), "leveldate": ("Map.lua", "16a2068b"),
@@ -27,9 +28,11 @@ MUTANTS = {
     "itemlatin": ("UADD:Names.lua",
                   'if find(uk, "%a") and find((gsub(uk, "[IVXL]+", "")), "%a") then return nil end', "", 22),
 }
+MUTANTS.update(MUTANTS11)                   # steps 23 and 24 (flow_rts_mod11.py)
 
 
 def put_names(c):
+    put_ding(c)                             # steps 23 and 24's input
     R = c.H.rtsmod
     try:
         import hashtext as HT

@@ -614,7 +614,7 @@ local MAP = {
     ["Zeppelin"] = G"map.zeppelin",
     ["Airship"] = G"map.zeppelin",
     ["Click: go to the other end"] = "Клік: перейти до іншого кінця",
-    ["To"] = "Куди:",
+    ["To"] = G"map.route_to",
 
     -- Sketch.lua (the quill)
     ["|cffffd100Drag|r to draw   |cffffd100Right-drag|r to pan   |cffffd100Ctrl-Z|r undo   |cffffd100Esc|r done"] =

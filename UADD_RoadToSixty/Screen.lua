@@ -124,6 +124,8 @@ local W = U.Walk({
         if not uk and ns.Words.Waited() then return nil, false end       -- a game name not ready: no miss, not kept
         -- the Stats screen's Life page: a profession or a standing, by where the text is (Life.lua)
         if not uk and ns.Life then uk = ns.Life.Read(en, fs) end
+        -- a bare duration or day alone in a label (the Social screen's cells and tiles, its day heads: Bare.lua)
+        if not uk and ns.Bare then uk = ns.Bare.Read(en) end
         -- English kept: noted for "/uadd missed" (the walker never notes; lesson 57), never in a fight
         if not uk and type(en) == "string" and ns.WordsWanted() and en:find("%a%a%a")
             and not (type(InCombatLockdown) == "function" and InCombatLockdown()) then

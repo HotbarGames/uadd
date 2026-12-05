@@ -35,9 +35,13 @@ STAY = {
     "Code.4076ae12": "a colour built from numbers around a player's name",
     "Code.525d2448": "English plural suffix slot: Life.lua reads it",
     "Code.e05483e2": "English plural suffix slot: Life.lua reads it",
+    # 1.23.1, the Social screen: a piece read only inside its glued row (rts_source.GLUED)
+    "Code.9c2ce381": "a piece of glued rows",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
-WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet"}
+WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet",
+         "sent", "traded",     # (1.23.1: the Social screen's gift row, a t slot)
+         "none"}               # (1.23.1: the range bar's end button, the Stats screen's tile)
 # Templates with a game-name slot (n) that UADD_RoadToSixty/Journal.lua reads itself, by where the line shows (a
 # History row, the map's info line), each name through a UADD.UALL route; one unknown keeps the whole line English.
 # The flight detail (Code.0c857d3c, "nnt") is no row: our form has no letters of its own (two zones, a dash, a
@@ -71,6 +75,9 @@ SORTS = {
     "Code.97291952": "v",
     # 1.23.1 Range.lua: a day written by date("%a %d %b") has English day and month names: u, the line stays English
     "Code.f8ed6cbe": "vu", "Code.2513eda5": "vu", "Code.c9f0528e": "vvuu", "Code.15a1b029": "uu",
+    # 1.23.1 the Social screen: the summary's two short days (UADD.DateUk reads them as values); a gift row (how,
+    # then the giver's name as it is); a person card's level counts; the death row's glued cause and level
+    "Code.88b5f338": "vv", "Code.3e8e05f0": "tf", "Code.d26d22f4": "vv", "Code.0ab4f926": "v", "Code.facfab9e": "v",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {
@@ -126,6 +133,15 @@ NOTES = {
     "Code.1ca21ec9": "%s is a when ('level N'): keep it after a colon, nominative",
     "Code.e2fa1c2e": "%s 1: a when ('level N'), %s 2: the next item's name; both after a colon, nominative",
     "Code.7308e22f": "%s is a when ('level N'): keep it after a colon, nominative",
+    # 1.23.1: the range bar's end buttons; the Social screen
+    "Code.b375bf93": "a button's head glued before a date, a level or a none: keep the trailing space",
+    "Code.7c8cff22": "a button's head glued before a date, a level or a none: keep the trailing space",
+    "Code.0b3243fd": "glued before a level number: small letters, keep the trailing space",
+    "Code.3e8e05f0": "%s 1: how it came (its own row, small letters), %s 2: a player's name as it is",
+    "Code.7c9ddb5f": "a gift's how, put into another line: small letters",
+    "Code.1ebb3eb9": "a gift's how, put into another line: small letters",
+    "Code.88b5f338": "two short days (a day number and a month)",
+    "Code.facfab9e": "a death's cause with the killer's level",
 }
 # Fixed boxes: key -> the longest UA (letters of its first line); LONG overrides the default limit.
 BOX = {
@@ -136,6 +152,9 @@ BOX = {
     "Code.0d1fc9f5", "Code.ce876053", "Code.ca554e64", "Code.a5b4e728", "Code.0d879b84", "Code.cd4f6d8a",
     "Code.add8a67e", "Code.7c85e4eb", "Code.73a63428", "Code.0e01d638", "Code.7c8cec74", "Code.e0ddf63a",
     "Code.0e1e39f4", "Code.8fd0686d", "Code.cb609b81",
+    # 1.23.1: the end buttons' heads, the Social tab, a person card's tile labels
+    "Code.b375bf93", "Code.7c8cff22", "Code.d18be600", "Code.b5cb1185", "Code.5975e307", "Code.7c8c06ed",
+    "Code.2badff55",
 }
 LONG = {
     "Code.0b880763": 8, "Code.a770e2f7": 12, "Code.4ce5b225": 14, "Code.21bda250": 12,
@@ -148,10 +167,13 @@ LONG = {
     "Code.adde7058": 16, "Code.ab41f40b": 16, "Code.0d1fc9f5": 16, "Code.ce876053": 16,
     "Code.0e1e39f4": 14, "Code.8fd0686d": 22, "Code.cb609b81": 22, "Code.0dddda23": 14, "Code.7c8ac63b": 14,
     "Code.7c8c7982": 14,
+    "Code.b375bf93": 8, "Code.7c8cff22": 8, "Code.d18be600": 11, "Code.b5cb1185": 14, "Code.5975e307": 14,
+    "Code.7c8c06ed": 14, "Code.2badff55": 14,
 }
 # A file's first batch; split() cuts a group into batches of at most MAX_BATCH rows.
 BATCH_FILES = {"Map.lua": 1, "Screens.lua": 1, "Range.lua": 1, "LevelShot.lua": 1,
                "Panel.lua": 2, "Style.lua": 2, "MinimapButton.lua": 2, "WhatsNew.lua": 2,
                "Options.lua": 3, "Core.lua": 3, "Journal.lua": 3, "LevelChat.lua": 3, "FriendsPanel.lua": 3,
-               "StatsScreen.lua": 4, "Parties.lua": 2, "Deaths.lua": 2, "Gathering.lua": 2, "GearScreen.lua": 1}
-BATCHES = [(n, f"batch {n} of Road to Sixty's v1 texts", lambda k, sec: True) for n in range(1, 5)]
+               "StatsScreen.lua": 4, "Parties.lua": 2, "Deaths.lua": 2, "Gathering.lua": 2, "GearScreen.lua": 1,
+               "RangeBar.lua": 5, "SocialScreen.lua": 5}
+BATCHES = [(n, f"batch {n} of Road to Sixty's v1 texts", lambda k, sec: True) for n in range(1, 6)]

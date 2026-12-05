@@ -94,7 +94,7 @@ MUTANTS = {
                    "", 15),
     # 2026-12-02, 1.21.0: the /rts help lines (command kept, what it does ours); the replay menu's rows (the game's
     # menu: the post-hook, and our font read back before our word: without it, our word in the row's own font)
-    "help": ("Chat.lua", "local uk = Help(rest) or W.Translate(rest)", "local uk = W.Translate(rest)", 16),
+    "help": ("Chat.lua", " or Help(rest) or W.Translate(rest)", " or W.Translate(rest)", 16),
     "menuhook": ("Menu.lua", 'hooksecurefunc(Menu, "PopulateDescription", ns.Guard(OnMenu))', "", 17),
     "menufont": ("Menu.lua", "    local ok, took = pcall(U.CyrOnLocked, fs)\n"
                  "    if not (ok and took and CyrFont(fs)) then return end", "", 17),
@@ -207,7 +207,7 @@ def load(c):
     from flow_rts_hints import put_hints   # step 18's input
     for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua",
               "flow_rts_mod6.lua", "flow_rts_mod7.lua", "flow_rts_mod8.lua", "flow_rts_mod9.lua",
-              "flow_rts_mod10.lua"):
+              "flow_rts_mod10.lua", "flow_rts_mod11.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
     put_extra(c)
@@ -217,14 +217,14 @@ def load(c):
 
 
 # Steps 14 to 19 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + [14, 15, 16, 17, 18, 19, 20, 21, 22, 13]
+ORDER = list(range(1, 13)) + list(range(14, 25)) + [13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        for k in (14, 15, 16, 17, 18, 19, 20, 21, 22):
+        for k in range(14, 25):
             module_check(k, check, c, M)
     try:
         res = results(c, n)

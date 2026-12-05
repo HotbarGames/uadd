@@ -118,6 +118,8 @@ UNFIT = {
               "clock and a duration in English units (Range.lua Day, sort u in ns.SORT)"
            for k in ("Code.2513eda5", "Code.c9f0528e", "Code.15a1b029")},
         **{"Code.9ff8af0a": "no Ukrainian for it yet: no sort and no text shipped in ns.RTS",
+           "Code.3e8e05f0": "a real gap: its t slot holds how the item came, a small-letter word the addon "
+                            "builds that our table lacks, so the whole line stays English",
            "Code.15605f45": "whole-line path leaves it English on purpose: only Journal.lua's History row reads "
                             "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"}),
     "UADD_OneForAll": dict(
