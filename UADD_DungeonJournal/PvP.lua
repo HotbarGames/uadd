@@ -83,7 +83,7 @@ end
 
 -- ── Templates with a game name in their slot (lesson 6) ────────────────────────────────────────
 -- PVP_UPGRADE_WITH: an item (English: the journal asks the client only in its own language);
--- ARROW_TALK_GHOST: an NPC, ours or English; MAP_PAD_ELSEWHERE: "place - zone", the zone from the map API.
+-- MAP_PAD_ELSEWHERE: "place - zone", the zone from the map API. (FDJ 3.0.2 dropped its arrow and ARROW_TALK_GHOST.)
 -- Every part ours: our line; else the whole line English, its slot put back into English (Whole.lua's English).
 local SEP = " - "
 local function Each(text, fn)
@@ -99,10 +99,10 @@ local function Each(text, fn)
 end
 local function Half(t) return t:find("%a") and t:find("[\208-\210]") and true or false end
 
--- Each slot asks the route of its own kind (lesson 20): an item only in PVP_UPGRADE_WITH, an NPC for the ghost,
--- a place or an NPC (a marker's label) for the pad line. Names' maps first (the collector's answers), then
+-- Each slot asks the route of its own kind (lesson 20): an item only in PVP_UPGRADE_WITH, a place or an NPC
+-- (a marker's label) for the pad line. Names' maps first (the collector's answers), then
 -- UADD.UALL itself (never text with [ ( | or a non-ASCII byte, lesson 25).
-local KIND = { PVP_UPGRADE_WITH = "item", ARROW_TALK_GHOST = "npc", MAP_PAD_ELSEWHERE = "place" }
+local KIND = { PVP_UPGRADE_WITH = "item", MAP_PAD_ELSEWHERE = "place" }
 P.KIND = KIND
 local function Route(name, p)
     local fn = UADD.UALL and UADD.UALL[name]
@@ -111,8 +111,7 @@ local function Route(name, p)
 end
 local ASK = {
     item = function(p) return ns.Names.Item(p) or Route("Item", p) end,
-    npc = function(p) return ns.Names.Boss(p) or Route("Npc", p) end,
-    place = function(p) return Uk(p) or ns.Names.Boss(p) or Route("Zone", p) or Route("Npc", p) end,
+    place =function(p) return Uk(p) or ns.Names.Boss(p) or Route("Zone", p) or Route("Npc", p) end,
 }
 local function PartUk(kind, p)
     if not p:find("%a") then return p end

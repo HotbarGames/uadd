@@ -33,7 +33,7 @@ MAIN = "Leatrix_Plus.lua"
 #   _Mute.lua     sound file names and IDs (the Mute panel's labels live in Leatrix_Plus.lua)
 FILES_OUT = ("Libs/", "libs/", "Leatrix_Plus_Locale.lua", "Leatrix_Plus_Media.lua", "Leatrix_Plus_Library.lua",
              "Leatrix_Plus_Flight_", "Leatrix_Plus_Minimap.lua", "Leatrix_Plus_Mute.lua")
-# Line ranges of Leatrix_Plus.lua (1.60.39, the pin) left out, each with why. Checked again on each update
+# Line ranges of Leatrix_Plus.lua (1.60.40, the pin) left out, each with why. Checked again on each update
 # (tools/test_lp_text.py Ranges: each range still starts and ends where its anchor says).
 EXCLUDE = {MAIN: R.EXCLUDE}
 

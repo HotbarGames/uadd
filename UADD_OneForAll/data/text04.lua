@@ -1,10 +1,11 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.9c9b8ea5"] = "Входи в підземелля, майстри польотів, кораблі, трамвай і бібліотечні книги на карті."
 T["Code.0c1ada63"] = "Ваша фракція та нейтральні. Натисніть на вхід, щоб відкрити це підземелля в OneForAll. Дирижаблі, кораблі, трамвай і майстри польотів показують, куди вони ведуть."
 T["Code.2ce32bff"] = "Переходи між зонами"
 T["Code.143345cc"] = "Вказівник там, де дорога веде до наступної зони."
@@ -253,5 +254,3 @@ T["Code.56cefc41"] = "Ігнорувати %s"
 S["Code.56cefc41"] = "t"
 T["Code.944cf9dd"] = "%s більше не викликає сповіщень про вихованців. Увімкніть знову в розділі Вихованці мисливців > Вміння."
 S["Code.944cf9dd"] = "t"
-T["Code.7c87eb0a"] = "Залишити"
-T["Code.4723fd8e"] = "Залишити цей ранг"

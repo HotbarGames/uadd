@@ -151,10 +151,11 @@ function M.card(text)
     return false, false
 end
 
--- Lines whose slot is a game name, as FDJ.L builds them.
-function M.slots(item, npc, pad)
+-- Lines whose slot is a game name, as FDJ.L builds them: an item; a place or a marker's NPC label (the pad line).
+-- (FDJ 3.0.2 dropped its arrow, and with it ARROW_TALK_GHOST, the NPC-only slot.)
+function M.slots(item, pad)
     local L = FDJ().L
-    return L("PVP_UPGRADE_WITH", item), L("ARROW_TALK_GHOST", npc), L("MAP_PAD_ELSEWHERE", pad)
+    return L("PVP_UPGRADE_WITH", item), L("MAP_PAD_ELSEWHERE", pad)
 end
 
 function M.half(t) return type(t) == "string" and Half(t) end

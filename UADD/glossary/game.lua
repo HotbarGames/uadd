@@ -93,6 +93,7 @@ E{ id = "creature.elemental", en = "Elemental", uk = "Елементаль", not
 -- Attunes, standings, roles, NPC ranks (first used by UADD_Attune)
 E{ id = "game.attunement", en = "Attunement", uk = "Допуск", note = "Access to a raid or dungeon earned by a quest chain; one chain in Attune." }
 E{ id = "game.attunements", en = { "Attunes", "Attunements" }, uk = "Допуски", note = "Many attunements; a list title or column." }
+E{ id = "game.attuned", en = "Attuned", uk = "Виконано", note = "State: the character has the attunement (a status column or tip); Attune and OneForAll. Lead 2026-12-05." }
 E{ id = "game.step", en = "Step", uk = "Крок", note = "One step of a quest chain or attunement." }
 E{ id = "game.character", en = "Character", uk = "Персонаж", note = "One of the player's characters; a column header." }
 E{ id = "game.characters", en = "Characters", uk = "Персонажі", note = "Many characters; a list title." }
@@ -167,3 +168,6 @@ E{ id = "ui.dragonriding", en = "Dragonriding", uk = "Небесна їзда", 
 
 -- Shared picks (lead, 2026-12-05)
 E{ id = "game.abilities", en = "Abilities", uk = "Здібності", note = "A list of what a unit can do. UALL Forever's «Здібності»; a hunter pet's single ability stays game.pet_ability «Вміння». Lead 2026-12-05." }
+E{ id = "game.hearthstone", en = "Hearthstone", uk = "Камінь повернення", note = "The item as a label or setting (OpenMap, Mastercraft, EllesmereUI); not travel.hearth (uses, said without the item). Lead 2026-12-05." }
+E{ id = "game.campfire", en = "Campfire", uk = "Багаття", note = "A campfire in the world (ForeverXP Bar rested bonus). Lead 2026-12-05." }
+E{ id = "game.gold", en = "Gold", uk = "Золото", note = "Money (a label or a cost). Lead 2026-12-05, Attune." }

@@ -1,4 +1,4 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.15. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.17. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
@@ -149,6 +149,13 @@ S["EXPLORER_CUSTOM_ITEMS_WRONG_IDS_CHAT"] = "f"
 T["EXPLORER_CUSTOM_ITEMS_TOOLTIP_ID"] = "ID предмета: %s"
 S["EXPLORER_CUSTOM_ITEMS_TOOLTIP_ID"] = "v"
 T["EXPLORER_CUSTOM_ITEMS_TOOLTIP_DROP"] = "Видалити цей предмет"
+T["EXPLORER_HELP_TITLE"] = "Провідник RareScanner"
+T["EXPLORER_HELP_SUBTITLE"] = "Знайдіть, у яких рідкісних НІП і скарбах випадають колекційні предмети, яких вам бракує"
+T["EXPLORER_MOUNTS"] = "Незібрані маунти"
+T["EXPLORER_PETS"] = "Незібрані вихованці"
+T["EXPLORER_TOYS"] = "Незібрані іграшки"
+T["EXPLORER_APPEARANCES"] = "Незібрані вигляди"
+T["EXPLORER_HELP_CUSTOM"] = "Необов'язково: щоб шукати й інші предмети (наприклад, рецепти професій), додайте їхні ID до групи й натисніть Enter."
 T["EXPLORER_CUSTOM_ITEMS_GROUP"] = "Група"
 T["EXPLORER_CUSTOM_ITEMS_ADD_GROUP"] = "Додати нову групу"
 T["EXPLORER_CUSTOM_ITEMS_GROUP_DESC"] = "Виберіть групу, до якої додати предмети"
@@ -158,10 +165,6 @@ T["EXPLORER_CUSTOM_ITEMS_LIST_DESC"] = "Введіть ID предметів, я
 T["EXPLORER_CUSTOM_ITEMS_DELETE_GROUP"] = "Видалити групу"
 T["EXPLORER_CUSTOM_ITEMS_EDIT_GROUP"] = "Введіть нову назву групи й натисніть Enter, щоб змінити її"
 T["EXPLORER_CUSTOM_ITEMS_GROUP_EMPTY"] = "Порожня група"
-T["EXPLORER_MOUNTS"] = "Незібрані маунти"
-T["EXPLORER_PETS"] = "Незібрані вихованці"
-T["EXPLORER_TOYS"] = "Незібрані іграшки"
-T["EXPLORER_APPEARANCES"] = "Незібрані вигляди"
 T["EXPLORER_CUSTOM"] = "Власні предмети"
 T["EXPLORER_SHOW_LOOT"] = "Показати список здобичі"
 T["EXPLORER_HIDE_LOOT"] = "Сховати список здобичі"
@@ -179,9 +182,3 @@ T["MAP_MENU_SHOW_ACHIEVEMENT_RARE_NPCS"] = "Показувати значки р
 T["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "Показувати значки рідкісних НІП для професій на карті"
 T["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "Показувати значки інших рідкісних НІП на карті"
 T["MAP_MENU_SHOW_RENOWN_NPCS"] = "Показувати значки рідкісних НІП на карті, які потребують ще не здобутого рівня слави"
-T["MAP_MENU_ROUTES_TITLE"] = "Маршрути:"
-T["MAP_MENU_REFRESH_ROUTE"] = "Перерахувати маршрут до рідкісних НІП"
-T["MAP_MENU_START_ROUTE"] = "Показати маршрут до рідкісних НІП"
-T["MAP_MENU_CANCEL_ROUTE"] = "Скасувати маршрут"
-T["MAP_MENU_FILTER"] = "Фільтр:"
-T["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "Фільтрувати рідкісних НІП, які сьогодні не дають репутації"

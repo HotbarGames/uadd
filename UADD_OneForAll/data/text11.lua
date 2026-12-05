@@ -1,10 +1,12 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.ac6e8268"] = "Виготовлення"
+T["Code.0d975477"] = "Вивчити"
 T["Code.5781bd98"] = "Навичка %d - %d: близько %d {виготовлення|виготовлення|виготовлень}, %d із запасом (у 9 випадках із 10 вистачає)"
 S["Code.5781bd98"] = "vvvv"
 T["Code.d3bc3618"] = "Купити"
@@ -193,7 +195,7 @@ T["Code.078bb714"] = "Помічено в цьому проходженні"
 T["Code.7c8e91ba"] = "Крило"
 T["Code.1c99fb9d"] = "Клік: вибрати крило - трекер визначає його сам, виберіть тут, якщо він помилився."
 T["Code.45abdbe6"] = "Трекер підземель показується лише в підземеллях і рейдах."
-T["Code.5e23d648"] = "Трекер підземель вимкнено: Зручності > Інтерфейс > Трекер підземель."
+T["Code.1d50eee8"] = "Трекер підземель вимкнено: Зручності > Інструменти > Трекер підземель."
 T["Code.1d45ce65"] = "Клік: показати завдання в OneForAll"
 T["Code.b4a1dd0e"] = "Клік: показати карту підземелля в OneForAll"
 T["Code.08b69e4a"] = "Проходжень цього підземелля"
@@ -255,4 +257,3 @@ T["Code.63a01def"] = "Клік: планувати для цього персо�
 T["Code.a7a04000"] = "Клацніть рядок, потім \"Купити\" (або двічі клацніть його), щоб побачити лоти й купити один."
 T["Code.81ba2400"] = "Ціна викупу"
 T["Code.71d7112c"] = "Рівень предмета"
-T["Code.c22fd4ac"] = "Нічого не продається."

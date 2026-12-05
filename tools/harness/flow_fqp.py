@@ -1,18 +1,17 @@
 """UADD_ForeverQuestPins on the real Forever Quest Pins (GPL-3.0), read from the installed AddOns folder; when it
 is not installed every check is skipped. Lua helpers: flow_fqp.lua (HARNESS.fqp), menu_compositor.lua (menu rows
-lent as in the client) and flow_fqp_pages.lua (its pages under the main one, its tracker, the World Map's tracking
-menu). Steps: flow_fqp_steps.py.
+lent as in the client) and flow_fqp_pages.lua (its pages under the main one, the World Map's tracking menu).
+Steps: flow_fqp_steps.py. Its quest tracker (Tracker.lua, its sort and filter names, its menu) is gone since 1.4.0.
 
   * Game A (English client): 1 at login: its pin filters in the World Map's tracking menu, setup window, settings
-    pages (its main one and the 5 under it, found through the category links flow_fqp.lua gives the stand-in), tips
+    pages (its main one and the 4 under it, found through the category links flow_fqp.lua gives the stand-in), tips
     and What's New ours. 2 its pin filters in the tracking menu (Cyrillic font, no boxes), off and on;
     also with the menu's modifiers in the client's order and another addon's block after a divider (lesson 72). 3 hold key (lessons 15, 23), its canvas label with the level range apart.
     4 names in the breadcrumb and abandoned lines (lessons 9, 20), What's New lines with quest names English;
     an untitled quest ("Quest 5", our word) in a line that stays English (lesson 27). 5 off and on (its canvas label apart),
     then 5 errors turn it off and the English comes back, tooltips too (lesson 19). 6 its pages' names in the
-    settings tree, its tracker's sort and filter names and its tracker menu: ours, English held and off. 6 no
-    half-translated line (halves_mods.fqp).
-    6 its tracker's filter-empty line, 7 its hooks after the off for errors and on (flow_fqp_errors.py).
+    settings tree: ours, English held and off. 6 no half-translated line (halves_mods.fqp).
+    7 its hooks after the off for errors and on (flow_fqp_errors.py).
     8-10 its Quest Finder window: rows, names, a wait, hold, off and on, fonts (flow_fqp_finder.py).
   * Game B: two spoiled words (a % spec, an escape the English lacks) are not used.
   * Game C: its menu registration fails until PLAYER_ENTERING_WORLD; ours still goes in then (step 2's checks).
@@ -78,7 +77,6 @@ def game_a(check, K):
     S.untitled(check, c, M, K)
     S.off(check, c, M, K)
     S.pages(check, M)
-    E.tracker(check, M)
     Q.finder(check, c, M)
     halves_mods.fqp(check, M, S.templates(M, K))
     _errors(c, check, "game A before the errors")
@@ -109,8 +107,6 @@ MUTANTS = {
     "menublock": ("menu order", {}, lambda q, c, M, K: S.menu_order(q, M)),
     "hold": ("hold", {}, lambda q, c, M, K: S.hold(q, M)),
     "range": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
-    "beta": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
-    "join": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
     "lines": ("hold canvas", {}, lambda q, c, M, K: S.hold(q, M)),
     "names": ("names", {}, lambda q, c, M, K: S.names(q, c, M, K)),
     "tail": ("names", {}, lambda q, c, M, K: S.names(q, c, M, K)),
@@ -120,8 +116,6 @@ MUTANTS = {
     "tiphook": ("tips", {}, lambda q, c, M, K: S.faults(q, c, M)),
     "pages": ("tree", {}, lambda q, c, M, K: S.pages(q, M)),
     "rename": ("tree", {}, lambda q, c, M, K: S.pages(q, M)),
-    "labels": ("labels", {}, lambda q, c, M, K: S.pages(q, M)),
-    "filter": ("filter", {}, lambda q, c, M, K: E.tracker(q, M)),
     "guard": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "guardlist": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "fcyrfix": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),

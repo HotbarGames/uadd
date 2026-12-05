@@ -20,7 +20,6 @@ Screen.lua
 Pages.lua
 Chat.lua
 Menu.lua
-Tracker.lua
 FinderWords.lua
 FinderTip.lua
 Finder.lua

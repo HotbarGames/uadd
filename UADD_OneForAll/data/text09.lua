@@ -1,10 +1,12 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.53898a70"] = "У вчителя"
+T["Code.5e553b44"] = "Ще невідомо - поговоріть із ним один раз"
 T["Code.e21931b2"] = "Жодного вчителя невідомо."
 T["Code.b8cc6413"] = "Зламування замків"
 T["Code.a7401733"] = "%d {крок прокачування|кроки прокачування|кроків прокачування}"
@@ -239,6 +241,3 @@ T["Code.b36d102c"] = "Ваш хід!"
 T["Code.b3c7610e"] = "Ваш кидок!"
 T["Code.9f8cd7d8"] = "запрошено"
 T["Code.7c9a2fe7"] = "програно"
-T["Code.0b88bbd9"] = "виграно"
-T["Code.3aad256d"] = "Грати з гільдійцями"
-T["Code.fff4eb4a"] = "Вікно ігор"

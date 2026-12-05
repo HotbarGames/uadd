@@ -1,10 +1,14 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.3e950406"] = "Білування"
+T["Code.9b35260f"] = "Усі рецепти з джерелами й реагентами, хто їх знає, Прихильність Крамаря та об'єкти табору."
+T["Code.d3466e3c"] = "Огляд"
+T["Code.520cb79c"] = "Виберіть професію, щоб переглянути всі її рецепти (де їх вивчити, реагенти, хто в гільдії їх знає), або рецепти за Прихильність Крамаря. \"Бонуси табору\" показує об'єкти табору кожної професії."
 T["Code.9021f24f"] = "Ваші професії"
 T["Code.b5f03eec"] = "Професій ще не знайдено - вивчіть одну в учителя або один раз відкрийте вікно професії."
 T["Code.e4af8219"] = "Усі професії"
@@ -272,8 +276,3 @@ T["Code.c26bb68e"] = "Знайдено 1 налаштування в усіх г
 T["Code.edd65af9"] = "Знайдено %d {налаштування|налаштування|налаштувань} в усіх групах."
 S["Code.edd65af9"] = "v"
 T["Code.54c3f3e5"] = "Нові параметри в цій групі."
-T["Code.bfc1222e"] = "Нове в OneForAll %s."
-S["Code.bfc1222e"] = "f"
-T["Code.92a89628"] = "Показати приклад"
-T["Code.acc5f6ea"] = "Картинка того, як це виглядає в грі."
-T["Code.187a57c3"] = "Приклад із гри. Клацніть і перетягніть, щоб перемістити; Escape закриває."

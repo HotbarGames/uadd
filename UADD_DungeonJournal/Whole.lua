@@ -219,7 +219,7 @@ end)
 -- A game name in the slot (an item, an NPC, a place): PvP.lua's P.Slot, under UADD.Safe as the rest (lesson 19).
 local Slot = UADD.Safe("dj", function(out, key, ...) return ns.PvP.Slot(out, key, origL, English, ...) end)
 local SPECIAL = { PVP_RANK = Pvp, PVP_HALL_A = Pvp, PVP_HALL_H = Pvp, PVP_QUARTERMASTER = Pvp,
-    PVP_UPGRADE_WITH = Slot, ARROW_TALK_GHOST = Slot, MAP_PAD_ELSEWHERE = Slot,
+    PVP_UPGRADE_WITH = Slot, MAP_PAD_ELSEWHERE = Slot,
     [PLACE] = function(out, _, ...) return Place(out, ...) end }
 
 -- A fix that threw (UADD.Safe counted it and gave nil): a half line FDJ made goes out as its whole English.

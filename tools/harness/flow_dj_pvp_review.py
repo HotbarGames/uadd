@@ -3,7 +3,7 @@ Head.lua and ui/strings_pvp.lua), with their mutants. Read by flow_dj_pvp_review
 after flow_dj_pvp.lua.
   14 P.Slot throws: the line whole English, the error counted (UADD.Safe, lesson 19)
   15 no word of ours for the Malcin line (an NPC's name, lesson 9), no dead keys
-  16 each slot asks the route of its own kind (lesson 20): an item, an NPC, a place or an NPC
+  16 each slot asks the route of its own kind (lesson 20): an item; a place or an NPC
   17 a battleground's name while Search.lua searches in Ukrainian: lower case, its capitals back on the row
   18 P.Redraw keeps the page's scroll, and draws nothing while the journal is closed
   19 another addon's wrappers on ours, then off and on: no loop (lesson 37), no error
@@ -39,10 +39,8 @@ MUTANTS = {
     # our word for a line that is an NPC's name
     "malcin": ("ui/strings_pvp.lua", "    RFD_MALCIN_PLACES = ", '    RFD_KILL_MALCIN = "Вбийте посла",\n    RFD_MALCIN_PLACES = ', 15),
     # every slot asks every map and the Item route (the old PartUk)
-    "kinds": ("PvP.lua", "    item = function(p) return ns.Names.Item(p) or Route(\"Item\", p) end,\n"
-              "    npc = function(p) return ns.Names.Boss(p) or Route(\"Npc\", p) end,\n",
-              "    item = function(p) return ns.Names.Boss(p) or ns.Names.Item(p) or Route(\"Item\", p) end,\n"
-              "    npc = function(p) return ns.Names.Boss(p) or ns.Names.Item(p) or Route(\"Item\", p) end,\n", 16),
+    "kinds": ("PvP.lua", "    item = function(p) return ns.Names.Item(p) or Route(\"Item\", p) end,\n",
+              "    item = function(p) return ns.Names.Boss(p) or ns.Names.Item(p) or Route(\"Item\", p) end,\n", 16),
     # the name in its capitals while the search is folded
     "fold": ("PvP.lua", "    local shown, low = pcall(ns.Content.Show, uk)\n    return shown and type(low) == \"string\" and low or uk\n",
              "    return uk\n", 17),
@@ -75,17 +73,18 @@ def review(s, P):
     yield 15, "no word of ours with an NPC's name, no dead keys; the Malcin line English", ok, (ours, malcin)
     item, npc = "Штуковина", "Дивак"
     got = [txt(x) if x is not None else "" for x in (list(P.kinds(lua_str(gizmo), lua_str(item), lua_str(npc))) +
-                                                     [None] * 9)[:9]]
+                                                     [None] * 6)[:6]]
 
     def has(line, word):
         return word in line and not P.half(lua_str(line))
 
     def eng(line):
         return bool(line) and not P.cyr(lua_str(line))
-    ok = has(got[0], item) and has(got[1], npc) and has(got[2], npc) \
-        and has(got[3], item) and eng(got[4]) and eng(got[5]) \
-        and eng(got[6]) and has(got[7], npc) and has(got[8], npc)
-    yield 16, "each slot asks its own kind: an item, an NPC, a place or an NPC", ok, got
+    # (item line, pad line) with both maps; with only the Item route; with only the Npc route
+    ok = has(got[0], item) and has(got[1], npc) \
+        and has(got[2], item) and eng(got[3]) \
+        and eng(got[4]) and has(got[5], npc)
+    yield 16, "each slot asks its own kind: an item; a place or an NPC", ok, got
     uk = "Тестова Долина"
     low, back, fold = (txt(x) for x in (list(P.folded("WSG", lua_str(uk))) + [""] * 3)[:3])
     ok = low == fold and low != uk and back == uk

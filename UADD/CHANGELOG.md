@@ -6,6 +6,10 @@
 
 - **EllesmereUI**: майстер налаштування, спливні вікна, список завдань, режим переміщення й написи на рамках. Новий вигляд, рідна мова. Ще більше вікон українською (підсвітки, геймпад, вікно пресетів, підпис теми), і жодних рядків «наполовину англійською».
 
+Свіжі версії:
+
+- Attune, Bagnon, Dungeon Journal, EllesmereUI, ForeverXP Bar, LayerSwap, Leatrix Plus, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
+
 Полагодили:
 
 - Shortest Path Forever: «Корабель до: …» і решта маршрутів тепер українською, з назвами місць. Road to Sixty: більше назв речей і місць у вікнах.
@@ -19,6 +23,10 @@
 New:
 
 - **EllesmereUI**: the setup wizard, popups, the quest list, unlock mode and the labels on its frames. A new look, a native tongue. More windows in Ukrainian (glows, gamepad, the presets popup, the theme footer), and no more lines that are half English.
+
+Fresh versions:
+
+- Attune, Bagnon, Dungeon Journal, EllesmereUI, ForeverXP Bar, LayerSwap, Leatrix Plus, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
 
 Fixed:
 

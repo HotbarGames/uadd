@@ -1,10 +1,13 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.0b88bbd9"] = "виграно"
+T["Code.3aad256d"] = "Грати з гільдійцями"
+T["Code.fff4eb4a"] = "Вікно ігор"
 T["Code.efb46db5"] = "Невеликі ігри з гільдійцями в окремому вікні: Смертельний кидок, Більше / Менше, Хрестики-нулики."
 T["Code.91f5dd05"] = "Лише гільдійці, які теж це ввімкнули, можуть запросити вас або бути запрошеними. Відкрийте вікно через /ofa play, елемент інфопанелі \"Ігри гільдії\" або призначену клавішу. Запрошення ніколи не з'являються в бою, у підземеллі, рейді чи на полі бою. Ставки золота лише записуються: золото ви передаєте самі."
 T["Code.390a14b0"] = "Ігри гільдії: тестових ботів прибрано."
@@ -274,5 +277,3 @@ T["Code.d4f9841a"] = "Auctionator не прийняв список (відкри
 T["Code.e5619662"] = "Рецепти з аукціону"
 T["Code.5a6a762b"] = "Рецепти від торговців"
 T["Code.071014e5"] = "Відкрити посібник"
-T["Code.ac6e8268"] = "Виготовлення"
-T["Code.0d975477"] = "Вивчити"

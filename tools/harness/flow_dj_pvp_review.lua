@@ -33,17 +33,17 @@ function M.kinds(en, itemUk, npcUk)
     local maps, R = DJ().Names.maps, UADD.UALL
     local wi, wn = maps.Item[en], maps.Npc[en]
     maps.Item[en], maps.Npc[en] = itemUk, npcUk
-    local a = { pcall(M.slots, en, en, en) }
+    local a = { pcall(M.slots, en, en) }
     maps.Item[en], maps.Npc[en] = nil, nil
     local ri, rn, rz = R.Item, R.Npc, R.Zone
     local function none() return nil end
     R.Item, R.Npc, R.Zone = function() return itemUk end, none, none
-    local b = { pcall(M.slots, en, en, en) }
+    local b = { pcall(M.slots, en, en) }
     R.Item, R.Npc = none, function() return npcUk end
-    local c = { pcall(M.slots, en, en, en) }
+    local c = { pcall(M.slots, en, en) }
     R.Item, R.Npc, R.Zone = ri, rn, rz
     maps.Item[en], maps.Npc[en] = wi, wn
-    return a[2], a[3], a[4], b[2], b[3], b[4], c[2], c[3], c[4]
+    return a[2], a[3], b[2], b[3], c[2], c[3]
 end
 
 -- A battleground's name while Search.lua searches in Ukrainian (K.folding): as handed out, as K.proper gives it

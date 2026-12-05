@@ -65,6 +65,8 @@ UNFIT = {
         "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
         "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",
         "Code.ceba6bda": "its second slot holds one of our own texts (sort t); same as above, the sample is none of ours",
+        "Code.411d066a": "its slot is an item name (an engineering device) with no item route here: the line stays English",
+        "Code.c0174fad": "its slot is an item name (an engineering device) with no item route here: the line stays English",
         "Code.b8e570df": "not a template: the '0% s' in its sentence reads as a slot; the whole sentence "
                          "translates when asked as it is",
     },
@@ -75,6 +77,9 @@ UNFIT = {
     "UADD_ForeverXPBar": {
         "18:e82f8f8b": "no Ukrainian for it yet: its slot holds a whole message the addon sends to chat, "
                        "joined from parts at run time, so there is no fixed text to translate",
+        **{k: "no Ukrainian on purpose: a line of the /fxpb camp dump debug print (aura ids, stack counts, "
+              "names the game gives); the player never needs it, so it stays English"
+           for k in ("28:b5912e3c", "113:3df693df", "53:50d1e8ba")},
     },
     "UADD_LayerSwap": {
         "25:2288ecc9": "no Ukrainian for it on purpose: its name in front of a chat line; Chat.lua keeps the "
@@ -106,6 +111,12 @@ UNFIT = {
     "UADD_RoadToSixty": dict(
         {k: "stays English on purpose: a slot holds a duration in the addon's English units (sort u in ns.SORT)"
          for k in ("Code.205f37f2",)},
+        **{k: "no Ukrainian on purpose: a line of the map's performance debug print (Map.lua), full of "
+              "counters and English units; the player never needs it, so it stays English"
+           for k in ("Code.679365d2", "Code.458565ce")},
+        **{k: "stays English on purpose: a slot holds a day written with English day and month names, plus a "
+              "clock and a duration in English units (Range.lua Day, sort u in ns.SORT)"
+           for k in ("Code.2513eda5", "Code.c9f0528e", "Code.15a1b029")},
         **{"Code.9ff8af0a": "no Ukrainian for it yet: no sort and no text shipped in ns.RTS",
            "Code.15605f45": "whole-line path leaves it English on purpose: only Journal.lua's History row reads "
                             "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"}),

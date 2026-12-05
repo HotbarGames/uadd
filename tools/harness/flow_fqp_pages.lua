@@ -1,6 +1,6 @@
--- Lua helpers for flow_fqp.py: Forever Quest Pins' settings pages under its main one (since 1.1) and its quest
--- tracker's sort and filter names and right-click menu, its pin filters in the World Map's tracking menu. Run after
--- flow_fqp.lua and menu_compositor.lua, before the game starts.
+-- Lua helpers for flow_fqp.py: Forever Quest Pins' settings pages under its main one (since 1.1) and its pin
+-- filters in the World Map's tracking menu (its quest tracker, with its own names and menu, is gone since 1.4.0).
+-- Run after flow_fqp.lua and menu_compositor.lua, before the game starts.
 local H = HARNESS
 local M = H.fqp
 local CYR = "[\208-\211]"
@@ -27,7 +27,7 @@ end
 -- on the compositor's lent rows (menu_compositor.lua, loaded before this file): reading SetFont on a row throws, as in
 -- the client (lesson 38); each checkbox draws the text it was made with, then the initializers added to it (lesson 33).
 local C = H.compositor
-local compose = MenuUtil.CreateContextMenu        -- the compositor's (the tracker's menu below gets its own)
+local compose = MenuUtil.CreateContextMenu        -- the compositor's
 local MAP = "MENU_WORLD_MAP_TRACKING"
 local mapMenus, modify = {}, Menu.ModifyMenu
 Menu.ModifyMenu = function(tag, fn)
@@ -40,51 +40,6 @@ MenuUtil.CreateCheckbox = function(text)
     function d:SetEnabled() end
     return d
 end
-
--- The client's right-click menus (Tracker.lua's ns.OpenTrackerMenu): the last one built, as its texts.
-M.context = nil
-MenuUtil.CreateContextMenu = function(_, gen)
-    local items = {}
-    local function Add(t) items[#items + 1] = { text = t } end
-    local root = { SetTag = function() end, CreateDivider = function() end,
-        CreateTitle = function(_, t) Add(t) end, CreateCheckbox = function(_, t) Add(t) end,
-        CreateRadio = function(_, t) Add(t) end, Insert = function(_, d) Add(d and d.text) end }
-    gen(nil, root)
-    M.context = items
-    return root
-end
-
--- The quest tracker page's help line as Forever Quest Pins 1.1.4 to 1.1.6 drew it (its two sentences joined by a
--- space; 1.1.8 draws only the first): drawn once on that page, so the walk still meets a joined text (lesson 15).
-local open, joined = M.openCanvas, nil
-function M.openCanvas()
-    open()
-    local L = ForeverQuestPins.L
-    for _, c in ipairs(M.subs) do
-        if not joined and c.frame and c.frame.name == "Quest tracker" then
-            joined = c.frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-            joined:SetText(L["Group tracked quests by zone and add sort and filter options to Blizzard's tracker."]
-                .. " " .. L["Beta feature, off by default."])
-        end
-    end
-    open()
-end
-function M.joinedText() return joined and joined:GetText() or nil end
-
--- Its quest tracker's "no quest matches the filter" line (1.1.8, AddFilterEmptyBlock): a stand-in of its module
--- frame with that block, drawn from L as the addon draws it. M.filterLine(text): another text on it.
-local tracker
-function M.filterLine(text)
-    if not tracker then
-        local f = CreateFrame("Frame", "FQPQuestObjectiveTracker", UIParent)
-        local block = CreateFrame("Frame", nil, f)
-        block.HeaderText = block:CreateFontString(nil, "ARTWORK", "GameTooltipText")
-        f.usedBlocks = { ObjectiveTrackerBlockTemplate = { ["fqp-filter-empty"] = block } }
-        tracker = block
-    end
-    tracker.HeaderText:SetText(text or ForeverQuestPins.L["No tracked quests match this filter."])
-end
-function M.filterText() return tracker and tracker.HeaderText:GetText() or nil end
 
 -- How many pages are under the main one, and how many of them are built.
 function M.pages()
@@ -101,38 +56,6 @@ function M.catNames()
         if c:GetName():find(CYR) then n = n + 1 end
     end
     return table.concat(out, " | "), n
-end
-
--- Its tracker's sort and filter names (Config.lua's tables, read by its drop-downs and Tracker.lua's menu):
--- "|"-joined, how many, how many with Cyrillic.
-function M.trackerLabels()
-    local fqp, out, n = rawget(_G, "ForeverQuestPins"), {}, 0
-    for _, name in ipairs({ "TrackerSortLabels", "TrackerFilterLabels" }) do
-        local t = fqp and fqp[name] or {}
-        local keys = {}
-        for k in pairs(t) do keys[#keys + 1] = k end
-        table.sort(keys)
-        for _, k in ipairs(keys) do
-            out[#out + 1] = t[k]
-            if t[k]:find(CYR) then n = n + 1 end
-        end
-    end
-    return table.concat(out, " | "), #out, n
-end
-
--- Its quest tracker's right-click menu, opened as Tracker.lua opens it: (texts "|"-joined, how many, Cyrillic).
-function M.trackerMenu()
-    M.context = nil
-    local fqp = rawget(_G, "ForeverQuestPins")
-    if not (fqp and fqp.OpenTrackerMenu and fqp.OpenTrackerMenu(UIParent)) then return "", 0, 0 end
-    local out, n = {}, 0
-    for _, d in ipairs(M.context or {}) do
-        if d.text then
-            out[#out + 1] = d.text
-            if d.text:find(CYR) then n = n + 1 end
-        end
-    end
-    return table.concat(out, " | "), #out, n
 end
 
 -- The game's Menu.PopulateDescription(generator, owner, root, ...): the generator (it tags the root), then every

@@ -243,7 +243,10 @@ class Installed(unittest.TestCase):
 
     def test_kinds_found(self):
         kinds = {R.KINDS[r[0]] for r in self.rows}
-        self.assertTrue({"window", "chat", "popup", "tip"} <= kinds, kinds)
+        self.assertTrue({"window", "chat", "tip"} <= kinds, kinds)
+        # BugSack v12.1.10 removed its send popup: the kind is found exactly when its code still makes one
+        popup = "StaticPopupDialogs" in (ADDON / "core.lua").read_text(encoding="utf-8", errors="replace")
+        self.assertEqual("popup" in kinds, popup, kinds)
 
     def test_build_refuses_none(self):
         # local/ is git-ignored, so the push's export of the commit has none: read the main checkout's, found

@@ -17,6 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE = "UADD_Pawn"
 TARGET = "Pawn"
 REAL = ("Localization.lua", "UIStrings.lua")
+# Pawn 2.14.12 split its build flags (PawnCore) and locale helpers out; its UIStrings.lua reads PawnCore. Run
+# in its TOC's order when there (an older Pawn has neither).
+BEFORE = ("PawnCore.lua", "Localization.Core.lua")
 
 
 def addon_dir():
@@ -25,6 +28,10 @@ def addon_dir():
 
 def installed():
     return all(os.path.isfile(os.path.join(addon_dir(), r)) for r in REAL)
+
+
+def real_files():
+    return [r for r in BEFORE if os.path.isfile(os.path.join(addon_dir(), r))] + list(REAL)
 
 
 def module_there():
@@ -38,7 +45,7 @@ class PawnClient(Client):
         if a.name == TARGET:
             self.H.addons[a.name].loading = True
             real = SimpleNamespace(name=a.name, folder=addon_dir())
-            for rel in REAL:
+            for rel in real_files():
                 self.run_lua(real, rel)
         super().run_addon_files(a)
 

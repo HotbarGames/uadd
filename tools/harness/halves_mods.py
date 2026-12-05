@@ -211,7 +211,7 @@ def dj(check, s):
     keys = {"SUMMON_QUEST_NOTE": {1: boss, 2: item}, "HOW_TO_SUMMON": {1: boss}, "LOOT_COMBINE_WITH": {1: other},
             "LOOT_MADE_FROM": {1: f"{txt(own)} ({txt(own_boss)})", 2: f"{txt(other)} ({txt(other_boss)})"}}
     # A game name in the slot (UADD_DungeonJournal/PvP.lua's P.Slot): an item, an NPC, a place, through FDJ.L.
-    slot = {"PVP_UPGRADE_WITH": {1: item}, "ARROW_TALK_GHOST": {1: boss}, "MAP_PAD_ELSEWHERE": {1: boss}}
+    slot = {"PVP_UPGRADE_WITH": {1: item}, "MAP_PAD_ELSEWHERE": {1: boss}}
     keys.update({k: v for k, v in slot.items() if en[k]})
     tps = [tpl(k, txt(en[k]), {}, {i: txt(v) for i, v in good.items()}) for k, good in keys.items()]
     paths = {k: (lambda key: lambda v: F.L(key, v[0]))(k) for k in slot}

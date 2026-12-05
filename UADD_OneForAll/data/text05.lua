@@ -1,11 +1,13 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.aa8b6a29"] = "Для заклять, які ви навмисно використовуєте в низькому рангу. Про цей ранг більше не повідомлятиметься; Зручності > Закляття показує залишені ранги."
+T["Code.7c87eb0a"] = "Залишити"
+T["Code.4723fd8e"] = "Залишити цей ранг"
+T["Code.c45ac554"] = "Для заклять, які ви навмисно використовуєте в низькому рангу. Про цей ранг більше не повідомлятиметься; Зручності > Інструменти > Перевіряти низькі ранги заклять показує залишені ранги."
 T["Code.65370a3d"] = "%d {кнопка|кнопки|кнопок}"
 S["Code.65370a3d"] = "v"
 T["Code.65053c74"] = "Закляття кліком"
@@ -275,5 +277,3 @@ S["Code.6a04642b"] = "t"
 T["Code.9f2a5c69"] = "Поточне зачарування"
 T["Code.10e4702f"] = "(ви його знаєте)"
 T["Code.f5bbf5f5"] = "(його знає інший ваш персонаж)"
-T["Code.d24bf67a"] = "(ваша гільдія)"
-T["Code.7ca037eb"] = "одягнене"

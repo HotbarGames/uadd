@@ -1,10 +1,14 @@
--- Made by tools/make_spf_text.py build from Shortest Path Forever 1.51.5. Do not edit: change the review files
+-- Made by tools/make_spf_text.py build from Shortest Path Forever 1.52.3. Do not edit: change the review files
 -- (local/spf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.SPF or {}; ns.SPF = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.9f3068bc"] = "Посібник ставить позначку там, де закінчується кожен крок, а не на кожному повороті шляху. Напрямок стрілки налаштовується окремо."
+T["Code.4acfec6d"] = "Показувати політ"
+T["Code.f4546225"] = "Наступний політ вашої подорожі малюється на карті майстра польотів, а пункт призначення підсвічується."
+T["Code.d7c07256"] = "Показувати шлях до тіла"
 T["Code.f36977cc"] = "Поки ви привид, червоний пунктирний шлях веде до вашого тіла. Подорож чекає, доки ви знову не оживете."
 T["Code.f9701034"] = "Портали магів"
 T["Code.928f5795"] = "Просити портали в мага з групи"
@@ -81,6 +85,7 @@ T["Code.2c8a4de5"] = "Вести мене"
 T["Code.4a2f5e33"] = "Далі за посібником RestedXP"
 T["Code.4d32d33d"] = "У цьому посібнику немає кроку."
 T["Code.d00b6839"] = "Далі за посібником Guidelime"
+T["Code.d65e8e9e"] = "Далі за посібником OpenXP"
 T["Code.c97c8d8d"] = "Далі за посібником Dugi"
 T["Code.51cf02d8"] = "Скасувати подорож"
 T["Code.167cad58"] = "Сховати трекер подорожі"
@@ -107,6 +112,7 @@ T["Code.eecff5fb"] = "Трекер цілей недоступний."
 T["Code.467321c3"] = "Дія для подорожі оновиться після бою."
 T["Code.48c56113"] = "Перетягніть, щоб посунути; Shift і перетягування чи стрілки клавіатури зсувають трохи. Правий клік скидає."
 T["Code.738f9f08"] = "Спуститися під землю"
+T["Code.f41a4f11"] = "Лише напрямок (не маршрут)"
 T["Code.f995fddc"] = "немає шляху пішки"
 T["Code.60839fb4"] = "карта ходу недоступна"
 T["Code.026e830d"] = "пошук шляху пішки не вдався"
@@ -121,6 +127,7 @@ T["Code.a8f203a3"] = "Невідкрита вами точка польотів 
 T["Code.50dae54c"] = "Подорож до: %s"
 S["Code.50dae54c"] = "n"
 T["Code.4fc60e80"] = "Правий клік, щоб очистити"
+T["Code.a2ab9c81"] = "Визначаємо ваш поверх: пройдіть кілька кроків або наведіть курсор на найближчого НІП."
 T["Code.96939958"] = "Шукаю найшвидший шлях…"
 T["Code.6ef06791"] = "Звідси туди дороги немає."
 T["Code.82c0dd71"] = "до цього місця подорож спланувати не можна."

@@ -1,10 +1,15 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.bfc1222e"] = "Нове в OneForAll %s."
+S["Code.bfc1222e"] = "f"
+T["Code.92a89628"] = "Показати приклад"
+T["Code.acc5f6ea"] = "Картинка того, як це виглядає в грі."
+T["Code.187a57c3"] = "Приклад із гри. Клацніть і перетягніть, щоб перемістити; Escape закриває."
 T["Code.0e043268"] = "Скинути"
 T["Code.7c8cdc45"] = "Тест"
 T["Code.7c89307c"] = "Перемістити"
@@ -39,12 +44,11 @@ T["Code.130f1880"] = "Звичайна (біла)"
 T["Code.3e328953"] = "Незвичайна (зелена)"
 T["Code.4440ade8"] = "Рідкісна (синя)"
 T["Code.bfb9ec8f"] = "Епічна (фіолетова)"
-T["Code.ddaabc34"] = "Сумки, вікна, мінікарта та інші помічники для інтерфейсу гри."
+T["Code.278e84dc"] = "Сумки, вікна та інші помічники для інтерфейсу гри."
 T["Code.29b73250"] = "Вікна"
 T["Code.27f38550"] = "Мінікарта"
 T["Code.f3dbd270"] = "Вікна чату"
 T["Code.d49d2640"] = "Введення"
-T["Code.229fef62"] = "Збирання здобичі, торговці, повні сумки та стрічка здобичі."
 T["Code.e9104da1"] = "Збирання здобичі"
 T["Code.6772516a"] = "Торговці"
 T["Code.3e32f8b5"] = "Повні сумки"
@@ -212,4 +216,3 @@ T["Code.51359af5"] = "Прийнято запрошення до групи ві
 S["Code.51359af5"] = "f"
 T["Code.615a1562"] = "Відхилено дуель від %s."
 S["Code.615a1562"] = "f"
-T["Code.9c9b8ea5"] = "Входи в підземелля, майстри польотів, кораблі, трамвай і бібліотечні книги на карті."

@@ -36,6 +36,7 @@ ALLOW = {
     ("GearQuestForever", "0f297fd0", "блок"): ("SENSE", "the shield block stat; the glossary's word is block a player"),
     ("EllesmereUI", "c79b045f", "бракує"): ("SENSE", "a buff or enchant that is not there; the glossary's word is an uncollected item"),
     ("EllesmereUI", "c79b045f", "відсутнє"): ("SENSE", "a buff or enchant that is not there; the glossary's word is an uncollected item"),
+    ("OneForAll", "7c9979c1", "ключі"): ("SENSE", "the raid attunement's key items; the other case is keyboard keys"),
     ("OneForAll", "c79b045f", "бракує"): ("SENSE", "a thing that is not there; the glossary's word is an uncollected item"),
     ("Mastercraft", "c79b045f", "відсутні"): ("SENSE", "reagents that are not there; the glossary's word is an uncollected item"),
     ("EllesmereUI", "0b88a75a", "виконати"): ("SENSE", "run a command (a verb); the glossary's word is a dungeon run"),

@@ -1,10 +1,16 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.15. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.17. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["MAP_MENU_ROUTES_TITLE"] = "Маршрути:"
+T["MAP_MENU_REFRESH_ROUTE"] = "Перерахувати маршрут до рідкісних НІП"
+T["MAP_MENU_START_ROUTE"] = "Показати маршрут до рідкісних НІП"
+T["MAP_MENU_CANCEL_ROUTE"] = "Скасувати маршрут"
+T["MAP_MENU_FILTER"] = "Фільтр:"
+T["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "Фільтрувати рідкісних НІП, які сьогодні не дають репутації"
 T["MAP_MENU_FILTER_NPCS"] = "НІП на цій карті"
 T["MAP_MENU_FILTER_DESELECT"] = "Зніміть позначку, щоб відфільтрувати:"
 T["MAP_MENU_FILTER_ALL"] = "Зняти/вибрати все"
@@ -221,6 +227,7 @@ T["NOTE_14426"] = "Високо в горах."
 T["NOTE_247032"] = "Щоб викликати його, використайте {item:275989} у каналізації (у бічній кімнаті з фіолетовим колом на підлозі). Щоб отримати {item:275989}, виконайте такі кроки:\n1. Ідіть до {area:209} і візьміть {item:276561} зі столу за {npc:4275}.\n2. Ідіть до {area:233} у {map:1421} і зайдіть до ратуші. На столі в" ..
 	" глибині ви знайдете синій кристал; використайте {item:276561} просто біля нього, щоб перетворити його на {item:275989}."
 T["NOTE_3652"] = "Усередині печер «Печери Стогонів», просто перед порталом до підземелля."
+T["NOTE_409692"] = "Біля входу до {area:718}. Виходячи з підземелля, поверніть праворуч: він стоїть поряд із двома колонами. Цей скарб можна побачити у Провіднику."
 T["NOTE_409700"] = "На вершині вежі, всередині будинку."
 T["NOTE_410299"] = "На найнижчому рівні гробниці, у правому куті."
 T["NOTE_5822"] = "У печері."

@@ -86,8 +86,8 @@ T["Don't auto-accept grey quests"] = "Не приймати автоматичн
 T["Skip quests the game shows as grey (trivial) for your level. You can still accept them manually."] = "Пропускати завдання, які гра показує сірими (низькорівневими) для вашого рівня. Їх усе одно можна взяти вручну."
 T["Turn in completed quests automatically. Does not pick when there are multiple rewards. Hold Shift to skip."] = "Автоматично здавати виконані завдання. Не здає, якщо є кілька нагород. Утримуйте Shift, щоб пропустити."
 
--- Quest tracker (its settings page, and the tracker header's right-click menu in Tracker.lua). The sort and
--- filter names sit in its own tables, made at load (Locale.lua switches them there).
+-- Quest tracker (its settings page and the tracker header's right-click menu until 1.4.0 dropped the tracker; its
+-- L still has these keys, so they stay here, but no code of it draws them now).
 -- stays English: L["Other"], the tracker's group for quests with no zone. It is also the key of that group's
 -- collapsed state, which Forever Quest Pins saves; the zone groups' names are game names (UALL Forever's tracker).
 T["Quest tracker"] = "Трекер завдань"
@@ -135,6 +135,6 @@ T["Book icon size: %d%%"] = "Розмір значків книг: %d%%"
 T["Show minimap button"] = "Показувати кнопку на мінікарті"
 T["The minimap button opens Quest Finder on left-click and addon settings on right-click."] = "Кнопка на мінікарті: лівий клік відкриває пошук завдань, правий — налаштування аддона."
 T["Turns Questie's plain-text quest links into the game's own clickable quest links. Does nothing while Questie is loaded."] = "Перетворює текстові посилання Questie на завдання на клікабельні посилання гри. Не діє, поки Questie завантажено."
--- Its tracker's filter names (TrackerFilterLabels, switched in place by Locale.lua)
+-- Its tracker's filter names (its TrackerFilterLabels table until 1.4.0)
 T["All quests"] = "Усі завдання"
 T["Tracked only"] = "Лише відстежувані"

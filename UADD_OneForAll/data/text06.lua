@@ -1,10 +1,12 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.d24bf67a"] = "(ваша гільдія)"
+T["Code.7ca037eb"] = "одягнене"
 T["Code.0b88944f"] = "нове"
 T["Code.6add6016"] = "У вашому списку бажань ще немає зачарування для цього слота.\nКлацніть зірку на зачаруванні, щоб додати його."
 T["Code.7ee31b0e"] = "У наших даних немає нічого, що підходить до цього предмета."
@@ -275,5 +277,3 @@ T["Code.5e8fe691"] = "Білд не підходить до поточних д�
 T["Code.221b7ee1"] = "Білд має понад 51 очко."
 T["Code.ae1ff8cb"] = "Вибрано: Ctrl+C копіює посилання."
 T["Code.58892c15"] = "Посилання скопійовано."
-T["Code.0eb254d2"] = "Вставте сюди посилання на свій білд, коли він буде готовий."
-T["Code.bccd2277"] = "Експорт білда"

@@ -17,7 +17,7 @@ Read by flow_dj_pvp.lua:
   10 game-name keys (PvP.lua): UADD.UALL's name or FDJ's English, never ui/strings; the collector asks for each
   11 the PvP page's cards: a battleground's UALL name in a Cyrillic font; held and off no Ukrainian; on again
   12 FDJ.PvPBattlegroundName: the UALL name, else English
-  13 an item, NPC or place in a slot: ours, else the whole line English
+  13 an item, or a place or marker's NPC, in a slot: ours, else the whole line English
   14-19 the review of 2026-11-28: flow_dj_pvp_review.py (with flow_dj_pvp_review.lua)
   20-25 the texts the pages take from the game, the reward rows: flow_dj_pvp_rank.py (with .lua)
 mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail, each game in its own
@@ -74,7 +74,7 @@ MUTANTS = {
     # the page name stays English
     "bgname": ("PvP.lua", "        fdj.PvPBattlegroundName = BattlegroundName\n", "", 12),
     # our word glued to an English item, NPC or zone
-    "slot": ("Whole.lua", "    PVP_UPGRADE_WITH = Slot, ARROW_TALK_GHOST = Slot, MAP_PAD_ELSEWHERE = Slot,\n", "", 13),
+    "slot": ("Whole.lua", "    PVP_UPGRADE_WITH = Slot, MAP_PAD_ELSEWHERE = Slot,\n", "", 13),
 }
 MUTANTS.update({**flow_dj_pvp_review.MUTANTS, **flow_dj_pvp_rank.MUTANTS})     # steps 14-19, 20-25
 
@@ -199,15 +199,16 @@ def names(s, P):
     P.know(lua_str(wsg), None)
     yield 12, "a battleground's page name: the UALL name, else English", named == (UK, ab), (named, ab)
     gizmo, uk2 = "Wobbly Gizmo", "Штуковина"
-    before = [txt(x) for x in P.slots(lua_str(gizmo), lua_str(gizmo), lua_str(uk2 + " - Wobbly Vale"))]
-    P.knowItem(lua_str(gizmo), lua_str(uk2))
-    P.knowNpc(lua_str(gizmo), lua_str(uk2))
-    after = [txt(x) for x in P.slots(lua_str(gizmo), lua_str(gizmo), lua_str(uk2 + " - Wobbly Vale"))]
-    P.knowItem(lua_str(gizmo), None)
-    P.knowNpc(lua_str(gizmo), None)
-    ok = all(x and not P.cyr(lua_str(x)) for x in before[:2]) and all(P.cyr(lua_str(x)) and not P.half(lua_str(x))
-                                                                     for x in after[:2]) \
-        and not P.cyr(lua_str(after[2])) and gizmo in after[2]
+    def lines():    # the item line, the pad line with a marker's NPC label alone, "<name> - <unknown zone>"
+        item, pad = (list(P.slots(lua_str(gizmo), lua_str(gizmo))) + [None] * 2)[:2]
+        mixed = (list(P.slots(lua_str(gizmo), lua_str(uk2 + " - Wobbly Vale"))) + [None] * 2)[1]
+        return [txt(x) for x in (item, pad, mixed)]
+    before = lines()
+    for know in (P.knowItem, P.knowNpc): know(lua_str(gizmo), lua_str(uk2))
+    after = lines()
+    for know in (P.knowItem, P.knowNpc): know(lua_str(gizmo), None)
+    ok = all(x and gizmo in x and not P.cyr(lua_str(x)) for x in before[:2]) and gizmo in after[2] \
+        and all(P.cyr(lua_str(x)) and not P.half(lua_str(x)) and uk2 in x for x in after[:2]) and not P.cyr(lua_str(after[2]))
     yield 13, "a game name in a slot: ours, else the whole line English", ok, (before, after)
     yield from flow_dj_pvp_review.review(s, P)
     yield from flow_dj_pvp_rank.rank(s, P)

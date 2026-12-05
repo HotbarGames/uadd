@@ -1,5 +1,5 @@
 -- UADD_ForeverQuestPins: the frames Forever Quest Pins builds once, switched both ways (lesson 15).
--- Its settings (a main page and, since 1.1, five pages under it, each built on its first show), its first-run
+-- Its settings (a main page and, since 1.1, pages under it (four since 1.4.0), each built on its first show), its first-run
 -- setup window and its breadcrumb dialog read L only when they are made or redrawn, so a text drawn before our
 -- words came in, or while the hold key was down, stays as it was drawn. Apply walks only these frames
 -- (U.Regions / U.Children) and swaps each FontString that is our word or its English. A text that is neither (a
@@ -21,19 +21,18 @@ local DEPTH = 5
 local seen, ours = 0, 0
 local tipped = {}                                -- frames whose OnEnter we already follow
 
--- The bits its Config.lua glues onto a label: the player's level range (" (50-61)") onto the auto-accept label,
--- and since 1.1.4 " (BETA)" onto the quest tracker page's heading and checkbox.
-local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }
-local JOINS = 8                                  -- at most this many sentence ends tried in one text
+-- The bit its Config.lua glues onto a label: the player's level range (" (50-61)") onto the auto-accept label.
+-- (1.1.4 to 1.3 also glued " (BETA)" and joined two sentences on its quest tracker page; 1.4.0 dropped the page.)
+local TAILS = { " %(%d+%-%d+%)" }
+local LINES = 8                                  -- at most this many lines tried in one text
 
 local function One(t, want)
     if want then return Lc.Uk(t) end
     return Lc.En(t)
 end
 
--- A text in the words wanted, or nil. A label with a glued bit: the head is swapped and the bit kept. Two of its
--- sentences joined by a space (1.1.4 to 1.1.6: the quest tracker page's help line): each is swapped, only when both
--- are ours or their English, never one alone. So off and the hold key bring these back too (lesson 6).
+-- A text in the words wanted, or nil. A label with a glued bit: the head is swapped and the bit kept. So off and
+-- the hold key bring these back too (lesson 6).
 local function Turn(t, want)
     local new = One(t, want)
     if new then return new end
@@ -44,21 +43,13 @@ local function Turn(t, want)
             if new then return new .. bit end
         end
     end
-    local from = 1
-    for _ = 1, JOINS do
-        local i = t:find("[%.!?] ", from)
-        if not i then break end
-        local a, b = One(t:sub(1, i), want), One(t:sub(i + 2), want)
-        if a and b then return a .. " " .. b end
-        from = i + 2
-    end
     -- Two of its texts on two lines (its level slider's value since 1.1.9: below, "\n", above): each swapped, only
     -- when every line is ours or its English, never one alone.
     if t:find("\n", 1, true) and #t <= 400 then
         local out, n = {}, 0
         for line in (t .. "\n"):gmatch("(.-)\n") do
             n = n + 1
-            local w = n <= JOINS and One(line, want)
+            local w = n <= LINES and One(line, want)
             if not w then return nil end
             out[n] = w
         end
@@ -161,7 +152,6 @@ local function Run(want)
         if type(f) == "table" then Walk(f, DEPTH, want, false) end
     end
     U.SafeCall(ns.Breadcrumb.Switch, want)
-    U.SafeCall(ns.Tracker.Switch, want)
     U.SafeCall(ns.Finder.Switch, want)
     -- The breadcrumb dialog sizes itself to its texts: let it lay out again.
     local p = ns.Breadcrumb.Panel() or rawget(_G, "ForeverQuestPinsBreadcrumb")

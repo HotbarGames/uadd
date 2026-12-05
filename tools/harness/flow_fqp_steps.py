@@ -33,8 +33,8 @@ STEPS = {
                   "addon's row with one of its English labels stays English (lesson 72)",
     "hold": "3 hold key: tracking menu filters, setup window, breadcrumb dialog, tips, What's New and L English, "
             "back on release",
-    "hold canvas": "3 hold canvas (texts with a bit glued on: the level range, \" (BETA)\", two joined sentences): "
-                   "English while held, ours on release",
+    "hold canvas": "3 hold canvas (a text with a bit glued on: the level range): English while held, ours on "
+                   "release",
     "names": "4 names: the breadcrumb body (its sentence and the line glued after it) ours only when every name "
              "is known (UADD.UALL), else whole English, also with another line after it; root stubs change "
              "nothing; no Lc.NAMES key in L; every What's New line stays English (lesson 43)",
@@ -43,11 +43,8 @@ STEPS = {
     "off": "5 off: tracking menu filters, setup window, breadcrumb dialog, tips, What's New and L English again",
     "off canvas": "5 off canvas (level range label): English again",
     "on": "5 on again: all ours, status line says so",
-    "tree": "6 settings tree: the names of its 5 pages under the main one ours, English while held and off, "
+    "tree": "6 settings tree: the names of its 4 pages under the main one ours, English while held and off, "
             "ours again",
-    "labels": "6 tracker sort and filter names (its settings drop-downs, its tracker menu) ours, English while "
-              "held and off, ours again",
-    "tracker menu": "6 tracker right-click menu ours, English while held and off, ours again",
     "faults": "5 five errors turn it off, English back",
     "tips": "5 tips back after 5 errors",
 }
@@ -141,10 +138,10 @@ def menu_order(check, M):
 
 def hold(check, M):
     before, full = counts(M)
-    label0, join0 = txt(M.label()), txt(M.joinedText() or "")
+    label0 = txt(M.label())
     M.hold(True)
     M.wait(1)
-    held, label, join = counts(M), txt(M.label()), txt(M.joinedText() or "")
+    held, label = counts(M), txt(M.label())
     M.hold(False)
     M.wait(1)
     after, label2 = counts(M)[0], txt(M.label())
@@ -153,8 +150,7 @@ def hold(check, M):
           and all(after[k] == before[k] for k in ("menu", "setup", "crumb", "tips", "news", "left")))
     check(STEPS["hold"], ok, (before, held, after))
     okc = bool(label0) and cyr(label0) and not cyr(label) and cyr(label2) and held["canvas"] == 0 \
-        and after["canvas"] == before["canvas"] and cyr(join0) and not latin(join0.replace("Blizzard", "")) \
-        and latin(join) and not cyr(join) and txt(M.joinedText() or "") == join0
+        and after["canvas"] == before["canvas"]
     check(STEPS["hold canvas"], okc, (label0, label, label2, before["canvas"], held["canvas"], after["canvas"]))
     return {"hold": ok, "hold canvas": okc}
 
@@ -226,14 +222,12 @@ def off(check, c, M, K):
 
 
 def pages(check, M):
-    """Its settings pages under the main one (Forever Quest Pins 1.1): their names in the tree, and the tracker's
-    sort and filter names, read from tables its Config.lua fills at load; on, held, released, off, on again."""
+    """Its settings pages under the main one (Forever Quest Pins 1.1): their names in the tree; on, held,
+    released, off, on again. (Its quest tracker's sort and filter names and menu were checked here until 1.4.0
+    dropped the tracker.)"""
     def look():
         names, n = M.catNames()
-        labels, nl, lc = M.trackerLabels()
-        menu, nm, mc = M.trackerMenu()
-        return {"tree": (n, txt(names)[:120]), "labels": (lc, nl, txt(labels)[:120]),
-                "tracker menu": (mc, nm, txt(menu)[:120])}
+        return {"tree": (n, txt(names)[:120])}
     count, built = M.pages()
     got = {"on": look()}
     M.hold(True)
@@ -246,16 +240,10 @@ def pages(check, M):
     got["off"] = look()
     M.uadd(lua_str("foreverquestpins on"))
     got["on again"] = look()
-    full = {"tree": count, "labels": got["on"]["labels"][1], "tracker menu": got["on"]["tracker menu"][1]}
-    out = {}
-    for step in ("tree", "labels", "tracker menu"):
-        ok = (full[step] > 0 and all(got[w][step][0] == full[step] for w in ("on", "released", "on again"))
-              and all(got[w][step][0] == 0 for w in ("held", "off")))
-        if step == "tree":
-            ok = ok and count == built == 5
-        check(STEPS[step], ok, {w: got[w][step] for w in got} | {"pages": (count, built)})
-        out[step] = ok
-    return out
+    ok = (count > 0 and all(got[w]["tree"][0] == count for w in ("on", "released", "on again"))
+          and all(got[w]["tree"][0] == 0 for w in ("held", "off")) and count == built == 4)
+    check(STEPS["tree"], ok, {w: got[w]["tree"] for w in got} | {"pages": (count, built)})
+    return {"tree": ok}
 
 
 def faults(check, c, M):

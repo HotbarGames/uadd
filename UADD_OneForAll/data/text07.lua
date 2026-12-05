@@ -1,10 +1,12 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.7.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.8.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.0eb254d2"] = "Вставте сюди посилання на свій білд, коли він буде готовий."
+T["Code.bccd2277"] = "Експорт білда"
 T["Code.4db11540"] = "Ctrl+C копіює білд. Вставте його в Імпорт (Дерева талантів), щоб завантажити знову, або поділіться ним."
 T["Code.c59ece30"] = "Імпорт білда"
 T["Code.6ef6e270"] = "Вставте посилання на білд із talentsforever.com або wowforevertalents.com, або рядок білда OneForAll (Ctrl+V)."
@@ -275,5 +277,3 @@ T["Code.022c1ab0"] = "Завдає %s шкоди природою протяго
 S["Code.022c1ab0"] = "vvv"
 T["Code.e2a66fba"] = "Збільшує опір тіні на %s."
 S["Code.e2a66fba"] = "v"
-T["Code.1a911d64"] = "Б'є %s {найближчого ворога|найближчих ворогів|найближчих ворогів}, завдаючи %s шкоди."
-S["Code.1a911d64"] = "vv"

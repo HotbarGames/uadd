@@ -122,6 +122,15 @@ SORTS = {
     "Code.3578e44e": "n",     # UI/AHTab.lua: the item's name
     "Code.fb3b7d65": "v",     # UI/AHTab.lua: the highest price, money
     "Code.2afb578d": "t",     # UI/Armory.lua: L[pvp], a set kind of its own
+    "Code.5a25c8d1": "n",     # 6.8.1 demon trainer title: the zone
+    "Code.84f7f816": "n",     # 6.8.1 demon trainer: the NPC's name
+    "Code.19d447ba": "nv",    # 6.8.1 grimoire tip: the pet's name, the level
+    "Code.e3d363a4": "n",     # 6.8.1 grimoire tip: the vendor's name
+    "Code.19922ddc": "n",     # 6.8.1 summon hint: the pet's name
+    "Code.d24d253b": "n",     # 6.8.1 summon hint: the pet's name
+    "Code.323722f0": "n",     # 6.8.1 faction name
+    "Code.a84faafc": "v",     # 6.8.1 cooldown time
+    "Code.e6f7c3b9": "f",     # 6.8.1 another addon's button name
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)

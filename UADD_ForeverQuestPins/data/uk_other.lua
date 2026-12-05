@@ -74,7 +74,7 @@ T["Left-click: Quest Finder"] = "Лівий клік: пошук завдань"
 T["Right-click: addon settings"] = "Правий клік: налаштування аддона"
 T["Drag to move around the minimap."] = "Переперетягніть, щоб пересунути по краю мінікарти."
 
--- Tracker.lua: the line when no quest matches its filter
+-- Its quest tracker's line when no quest matches its filter (1.4.0 dropped the tracker; its L still has the key)
 T["No quests match this filter."] = "Жодне завдання не відповідає цьому фільтру."
 
 -- What's New (WhatsNew.lua lines, and its login header): none of ours. It stays English (lesson 43).

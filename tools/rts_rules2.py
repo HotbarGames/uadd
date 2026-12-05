@@ -69,6 +69,8 @@ SORTS = {
     "Code.516ba2db": "v", "Code.d770a0ad": "vv", "Code.0d9f887f": "v", "Code.b77ea842": "v",
     # the Life page: world PvP honor, a number with commas
     "Code.97291952": "v",
+    # 1.23.1 Range.lua: a day written by date("%a %d %b") has English day and month names: u, the line stays English
+    "Code.f8ed6cbe": "vu", "Code.2513eda5": "vu", "Code.c9f0528e": "vvuu", "Code.15a1b029": "uu",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {

@@ -68,8 +68,42 @@ local MAP = {
     -- Close.lua (up close)
     ["At the closest zoom, how much of the game's minimap is mixed in for detail, never more than Minimap opacity (the most it shows at any zoom)."] =
         "Скільки мінікарти гри домішується для деталей на найбільшому наближенні, але не більше, ніж «Непрозорість мінікарти» (найбільше, що вона показує на будь-якому наближенні).",
-    ["At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, however far you zoom."] =
-        "На найбільшому наближенні домішувати мінікарту гри для деталей (дерева, скелі, будівлі). Вимкнено: видно лише намальовану карту, хоч як близько наближайте.",
+    ["At the closest zoom, mix in the game's minimap for detail (tree cover, rocks, buildings). Off, the painted map is all you see, unless Terrain view is on."] =
+        "На найбільшому наближенні домішувати мінікарту гри для деталей (дерева, скелі, будівлі). Вимкнено: видно лише намальовану карту, якщо не ввімкнено «Вигляд рельєфу».",
+    ["Terrain view"] = "Вигляд рельєфу",
+    ["Terrain view from the whole world"] = "Вигляд рельєфу з усього світу",
+    ["Show the game's real terrain imagery up close, instead of the painted map. Off: the painted map leads, with the minimap detail mixing in as you zoom in."] =
+        "Показувати справжні знімки рельєфу гри зблизька замість намальованої карти. Вимкнено: головна намальована карта, а деталі мінікарти домішуються під час наближення.",
+    ["Show the terrain imagery from the whole-world view too, not only up close. With Terrain view on."] =
+        "Показувати знімки рельєфу й з видом на весь світ, а не лише зблизька. Коли ввімкнено «Вигляд рельєфу».",
+    ["%d of them already on your map."] = "%d із них уже на вашій карті.",
+    ["Click: follow it"] = "Клік: стежити",
+    ["Ctrl-click or Alt-click: delete it"] = "Ctrl-клік або Alt-клік: видалити",
+    ["Ctrl-click or Alt-click: remove it"] = "Ctrl-клік або Alt-клік: прибрати",
+    ["Ctrl-click and Blizzard's map pin button set the game's own map pin, as without addons (other addons that follow it see it, Map Pin Enhanced). Your OpenMap pins stay, and the menu's Drop a pin still adds them."] =
+        "Ctrl-клік і кнопка позначки Blizzard ставлять власну позначку гри, як без аддонів (інші аддони, що стежать за нею, бачать її, наприклад Map Pin Enhanced). Ваші позначки OpenMap лишаються, а пункт меню «Поставити позначку» й далі їх додає.",
+    ["Use the game's own map pin"] = "Власна позначка гри",
+    ["Follow mode"] = "Режим стеження",
+    ["Follow mode can't be changed inside an instance."] = "Режим стеження не можна змінити в підземеллі.",
+    ["toggle follow mode"] = "перемкнути режим стеження",
+    ["on"] = "увімк.",
+    ["off"] = "вимк.",
+    ["Hearthstone bound to %s."] = "Місце повернення додому: %s.",
+    ["Hearthstone bound to %s. Position unknown. Bind there again with OpenMap enabled to record it."] =
+        "Місце повернення додому: %s. Позицію невідомо. Прив'яжіться там знову з увімкненим OpenMap, щоб записати її.",
+    ["Your hearthstone's bind location is unavailable."] = "Місце повернення додому недоступне.",
+    ["Lock the map window"] = "Закріпити вікно карти",
+    ["The windowed map's title bar and bottom corners no longer move or size it, so it isn't moved by accident. The size slider still scales it."] =
+        "Заголовок і нижні кути віконної карти більше не переміщують її й не змінюють розмір, тож вона не зсунеться випадково. Повзунок розміру й далі її масштабує.",
+    ["Move them beside it instead of hiding them"] = "Зсувати їх убік замість ховати",
+    ["Overlapping icons"] = "Значки, що накладаються",
+    ["Townsfolk icons never cover another icon"] = "Значки міських служб ніколи не закривають інші значки",
+    ["Service icons show only in areas this character has explored."] = "Значки служб видно лише в дослідженій цим персонажем місцевості.",
+    ["Modern trainer icons"] = "Сучасні значки тренерів",
+    ["Trainers on the map with each profession's own icon, your class's icon and a beast for pet trainers. Off: the game's classic trainer icons."] =
+        "Тренери на карті з власним значком кожної професії, значком вашого класу та звіром для тренерів вихованців. Вимкнено: класичні значки тренерів гри.",
+    ["With the controller, OpenMap's settings are in its menu on the map: leave Options with B, open the map and press A on the OpenMap button."] =
+        "З контролером налаштування OpenMap є в його меню на карті: вийдіть із налаштувань кнопкою B, відкрийте карту й натисніть A на кнопці OpenMap.",
     ["Caves and dungeon entrances"] = "Печери та входи до підземель",
     ["How far in (in times the whole-world view) the minimap's detail starts to mix in: lower comes in sooner, higher later; at 1x it's there from the whole world. Further out than its own tiles can be drawn, smaller copies of it show."] =
         "З якого наближення (у разах від вигляду всього світу) домішуються деталі мінікарти: менше — раніше, більше — пізніше; при 1x вони є вже на всьому світі. Далі, ніж можна намалювати її власні фрагменти, видно її зменшені копії.",
@@ -741,10 +775,26 @@ local LOADTIME = {
     ["Stable masters"] = "Конюхи",
     ["Class trainers"] = "Учителі класів",
     ["Profession trainers"] = "Учителі професій",
+    ["Other trainers"] = "Інші тренери",
+    ["Pet trainers"] = "Тренери вихованців",
+    ["Hearthstone"] = G"game.hearthstone",
+    ["Alchemy"] = G"prof.alchemy",
+    ["Ammo"] = G"vendor.ammo",
+    ["Blacksmithing"] = G"prof.blacksmithing",
+    ["Cooking"] = G"prof.cooking",
+    ["Enchanting"] = G"prof.enchanting",
+    ["Engineering"] = G"prof.engineering",
+    ["First Aid"] = G"prof.first_aid",
+    ["Fishing"] = G"prof.fishing",
+    ["Herbalism"] = G"prof.herbalism",
+    ["Leatherworking"] = G"prof.leatherworking",
+    ["Mining"] = G"prof.mining",
+    ["Skinning"] = G"prof.skinning",
+    ["Tailoring"] = G"prof.tailoring",
     ["Rare Elite"] = G"map.filter_rare_elite",
     ["Rare"] = G"map.filter_rare",
     -- Colours (sketch and pins)
-    ["Gold"] = "Золотий",
+    ["Gold"] = G"ui.colour_gold",
     ["Red"] = "Червоний",
     ["Green"] = "Зелений",
     ["Blue"] = "Синій",

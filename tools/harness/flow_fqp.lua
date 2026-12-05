@@ -28,17 +28,13 @@ local CUTS = {
     tail = { "Breadcrumb.lua", "        if text:sub(nl + 1) ~= HINT then return nil end\n", "" },
     restore = { "Screen.lua", "function S.Restore() Run(false) end", "function S.Restore() end" },
     fault = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)", "function(owner, root) pcall(M.Retext, owner, root) end" },
-    range = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(BETA%)" }' },
-    beta = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)", " %(BETA%)" }', 'local TAILS = { " %(%d+%-%d+%)" }' },
-    join = { "Screen.lua", "local JOINS = 8 ", "local JOINS = 0 " },
+    range = { "Screen.lua", 'local TAILS = { " %(%d+%-%d+%)" }', "local TAILS = {}" },
     tiphook = { "Screen.lua", '    f:HookScript("OnEnter", TipHook)\n', '    f:HookScript("OnEnter", U.Safe("foreverquestpins", OnTip))\n' },
     guard = { "Breadcrumb.lua", "Lc.Guard(OnBody)", "U.Safe(KEY, OnBody)" },
     guardlist = { "Menu.lua", "Lc.Guard(function(owner, root) return M.Retext(owner, root) end)",
                   'UADD.Safe("foreverquestpins", function(owner, root) return M.Retext(owner, root) end)' },
-    filter = { "Screen.lua", "    U.SafeCall(ns.Tracker.Switch, want)\n", "" },
     pages = { "Pages.lua", "    Subs(main)\n", "" },
     rename = { "Screen.lua", "    for _, cat in ipairs(subs) do U.SafeCall(Rename, cat, want) end\n", "" },
-    labels = { "Locale.lua", "                    t[k] = uk\n", "" },
     -- Its Quest Finder (Finder.lua, flow_fqp_finder.py)
     fcyrfix = { "Finder.lua", "        if U.CyrFix(fs, kept) then\n", "        if true then\n" },
     -- no fglue: the core watch (UADD/Hooks.lua, lesson 77; test_hooks mutant `wrap`) covers Finder's Glue.Watch

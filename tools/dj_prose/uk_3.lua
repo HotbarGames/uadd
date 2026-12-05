@@ -153,7 +153,7 @@ return {
   ["56f7ec57"] = "Убийте боса «{npc:Princess Theradras}» у внутрішній печері.",
   ["2e7a7cd4"] = "Убийте боса «{npc:Princess Theradras}» і поверніться до НІП «{npc:Keeper Marandis}» на заставі «{zone:Nijel's Point}» у локації «{zone:Desolace}».",
   ["bab6b202"] = "Вирушайте до підземелля «{zone:Maraudon}» і здобудьте предмет «{item:Vial of Earth Song Water}», потім загасіть ним полум’я НІП «{npc:Woodwyrd}» у місцевості «{zone:Forlorn Gardens}».",
-  ["497f9297"] = "Повернувшись у місцевість «{zone:Forlorn Gardens}», використайте флакон на палаючому дереві поруч із НІП «{npc:Woodwyrd}», а не на НІП «{npc:Woodwyrd}». Потім НІП «{npc:Woodwyrd}» відправляє вас до місцевості «{zone:Bristleback Retreat}» (наступне завдання), а звідти ланцюжок веде далі.",
+  ["497f9297"] = "Повернувшись у місцевість «{zone:Forlorn Gardens}», використайте флакон на палаючому дереві поруч із НІП «{npc:Woodwyrd}», а не на НІП «{npc:Woodwyrd}». Потім НІП «{npc:Woodwyrd}» відправляє вас до місцевості «{zone:Bristleback Retreat}» («{quest:Passing the Blame}»), а це веде до завдання «{quest:Agamaggan's Blood}».",
   ["c31190bb"] = "Здобудьте кристал «{item:An'she's Radiance}» у підземеллі «{zone:Maraudon}» і віднесіть його до НІП «{npc:Olana Brighthoof}» у локації «{zone:Mulgore}».",
   ["46cd35fa"] = "Знайдіть НІП «Ремулос» у локації «{zone:Moonglade}» і віддайте йому предмет «{item:Seed of Life}».",
   ["4d22b897"] = "НІП «{npc:Zaetar's Spirit}» з’являється після смерті боса «{npc:Princess Theradras}».",
