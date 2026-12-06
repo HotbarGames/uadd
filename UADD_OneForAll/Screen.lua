@@ -166,13 +166,16 @@ local W = U.Walk({
         local item = ns.Words.RowItem(fs, s)        -- a Gear Planner row's item name (Readers.lua, lesson 56)
         if item == nil then item = ns.Words.NavClass(fs, s) end   -- its Talent Trees' class list (Readers.lua)
         if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
+        if item == nil then item = ns.Words.TrainedBare(fs, s) end -- its trainer window's spell row, a name alone
         if item == nil then item = ns.Words.CharGear(fs, s) end   -- a character row's gear name (Readers.lua)
         if item == nil then item = ns.Words.Cards(fs, s) end      -- buff cards, loot feed, flight bar (Cards.lua)
         if item == false then return nil, false end
         local uk = item or ns.Words.Translate(s)
-        if uk and not ns.Fit.Label(fs, s, uk) then return nil end   -- a pet zone label too narrow for ours (lesson 5)
+        -- its trainer footer and legend: the fit hangs on the other's drawn width (Trained.lua), so never kept
+        local keep = not ns.Words.TrainedPair(fs) and nil
+        if uk and not ns.Fit.Label(fs, s, uk) then return nil, keep end   -- a pet zone label too narrow (lesson 5)
         if uk then TabName(fs) end
-        return uk
+        return uk, keep
     end,
     prefix = "OneForAll",
     font = true,

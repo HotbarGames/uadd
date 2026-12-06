@@ -36,6 +36,7 @@ Routed.lua
 Glued.lua
 Chars.lua
 Tames.lua
+Trained.lua
 Pets.lua
 Rares.lua
 Readers.lua

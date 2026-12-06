@@ -46,3 +46,29 @@ build). An allow entry whose case is gone fails as stale.
 **Check.** `tools/test_glossary_follow.py`: made-up mutants (two words across modules fail, a word against the
 glossary fails, an allowed case passes, a stale entry fails, every reason is SENSE/FORM/NAME/SHORT with a why) and
 `RealModules` over every module (about 20 s).
+
+**Lesson 6 again, glued lines in the trainer window (OneForAll, 2026-12-06).** The owner's shot showed its trainer
+window English: the title "<head> - <class>", each row a spell with its rank, TP, talent, side and demon glued after
+it, and the footer with its money. No reader split them, and Beasts took a talent row as its own and kept it English.
+Rule: one reader per shape, run before the others; the class from the glossary (lesson 17), the spell and demon
+through the routes (lesson 9), every part known or the whole line English. A spell with no tail at all is a name
+alone: known only by its row (lessons 13, 56: `row.name` on the window's scroll child, a spell `row.id`, the text
+its row's own name), never by its words. Fix: `UADD_OneForAll/Trained.lua` (W.TrainedBare, called by Screen.lua's
+Lookup). Check: `flow_ofa.py --prove` step 25 (`flow_ofa_trainer.lua`), mutants `trainedtitle`, `trainedrow`,
+`trainedclass`, `trainedspell`, `trainedtail`, `trainedbare`, `trainedbarerow`.
+
+**Lesson 31 again, a money template whose last slot is a tail of marks (OneForAll, 2026-12-06).** Its footer
+"Available now: %d  |  Cost: %s%s" ends in "" or " + ?", so Coins built a key with no last slot and found nothing.
+Rule: a tail of only the marks the addon glues there (spaces, "+", "?"; at most 8 bytes) may be that last %s; a
+whitelist, never "no letter" (bytes of another script, ":" and line breaks pass that). Fix: Routed.lua Coins. Check:
+step 25, mutants `coinstail`, `coinsmarks`.
+
+**Lesson 5 again, a picture code measured as letters (OneForAll, 2026-12-06).** Fit measured the footer with its
+coin codes (|T<path>|t) in it, so the path counted as letters and ours never fit. The legend shares the footer's
+line; the addon hides it when the total runs into it, but only in its refresh, while our swap of either may come
+later (the first walk, the hold key, off and on). Rule: measure with picture codes out, each one line high as wide as
+the font's size; a label's room is what its addon leaves it now. Beside a shown neighbour ours fits the room left
+beside it as drawn, never only "no wider than its English", and that answer is not kept (it hangs on the
+neighbour). Fix: Fit.lua Bare, Measure and Room's `strict`; Trained.lua W.TrainedFit (title, footer, legend, rows)
+and W.TrainedPair (Screen.lua keeps no answer for them). Check: step 25, mutants `fiticons`, `trainedfit`,
+`trainedroom`, `trainedtitleroom`, `trainedbeside`, `trainedpair`.

@@ -73,6 +73,23 @@ def share():
             for i, (en, free, good, lists) in enumerate(SHARE, 1)]
 
 
+# Its trainer window (UI/TrainerSpells.lua; Trained.lua): the title's class slot holds the game's class word (the
+# glossary's class.*, CLASS); each row a spell (the Spell route: ABILITY) with its tails glued in code, so no L key
+# holds them; the demon through the Npc route (BOSS, DROPS_STUB). One made-up piece keeps the whole line English.
+CLASS = "Mage"
+CLASS_TITLES = ("Class trainer - %s", "Class quests - %s", "Weapon skills - %s")
+TRAINER = [("%s   |cff9d9d9dRank 3|r", {1: ABILITY}),
+           (ABILITY + "   |cff9d9d9d%s|r", {1: "Rank 3"}),
+           (ABILITY + "   |cff9d9d9dRank 3|r  |cff9d9d9d%s|r", {1: "(talent)"}),
+           (ABILITY + "   |cff9d9d9dRank 4|r   |cff9d9d9d%s|r", {1: "12 TP"}),
+           (ABILITY + "   |cff9d9d9dRank 1|r   |cffa38ad6%s|r", {1: BOSS})]
+
+
+def trainer():
+    """The trainer rows, one template per shape its code glues."""
+    return [halves_mods.tpl(f"code.trainer.{i}", en, {}, good) for i, (en, good) in enumerate(TRAINER, 1)]
+
+
 def our_word(rows, ours):
     """A one-word English text of the addon that has our Ukrainian, capitalised as the addon fills a t slot (a
     profession, a filter), or a link."""
@@ -98,6 +115,8 @@ def templates(sorts, ours=()):
         good = {i: word for i, c in enumerate(s, 1) if c == "t"}
         if en in ofa_source.R.TEACH:       # "...; teaches %s %s.": each n slot an ability (Rares.lua, the Spell route)
             good.update({i: ABILITY for i, c in enumerate(s, 1) if c == "n"})
+        if en in CLASS_TITLES:             # "Class trainer - %s": its n slot a class (Trained.lua, the glossary)
+            good.update({1: CLASS})
         tps.append(halves_mods.tpl(key, en, free, good, sorts=s))
     return tps, why
 
@@ -119,7 +138,7 @@ def run_checks():
     c.lua.execute(SHARE_STUB)
     ns.Words.Forget()
     if tps:
-        tps += drops() + share()
+        tps += drops() + share() + trainer()
     halves_mods.ofa(check, ns.Words, tps, "" if tps else halves_mods.SKIP)
     return checks, {"templates": len(tps), "source": why if not tps else ""}
 

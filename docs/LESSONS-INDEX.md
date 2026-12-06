@@ -60,7 +60,7 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 15*+ P Words set once: redo on on/off/hold/rebuild. Slot with English: line English unless ours. Game global word: only while Cyrillic. Updates: new `..` near L.
 - 27*+ P Our word glued in line that may stay English: its English back first, off and held too.
 - 30 P Settings sub-pages: by parent links, not name; rename only while ours/English.
-- 31* P Cell of our word + name, note, money, age: reader per kind swaps only ours; one missing = whole English.
+- 31*+ P Cell of our word + name, note, money, age: reader per kind swaps only ours; one missing = whole English.
 - 34*+ P Map/quest API English = game name: U.Place/U.UALL.Quest, only waypoint/map chain, tracked quest. Never keep "wait".
 - 50+ P One data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrapping box: measure all.
 - 52 P Slot with name of addon's own set (spec, scale): not free; sources' word, else English.

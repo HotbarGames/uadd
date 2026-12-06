@@ -6,7 +6,8 @@
 --     (Hunter Pets > Rare Tames: 120 wide, no wrap, UI/HunterPets.lua), measured in UADD's Cyrillic font, as ours
 --     draws, on a hidden probe of our own (U.CyrFix), at the label's own size. Not measurable: as before (ours).
 --     And its rare tame rows (a name box 300 wide that wraps): ours on one line, else no wider than its English.
---   * F.Room(fs, s, uk, room): ours within room pixels, else no wider than its English (below).
+--     And its trainer window's title, footer and rows (W.TrainedFit, Trained.lua).
+--   * F.Room(fs, s, uk, room, strict): ours within room pixels, else (not strict) no wider than its English (below).
 
 local _, ns = ...
 local U = UADD
@@ -43,7 +44,9 @@ local function Probe()                             -- one hidden text of our own
     return probe or nil
 end
 
-local function Measure(fs, t)                      -- t's width in UADD's font at fs's size; nil: not measurable
+-- t's width in UADD's font at fs's size, plus `icons` pictures one line high (|T...:0:0|t: as wide as the font's
+-- size); nil: not measurable
+local function Measure(fs, t, icons)
     local p = Probe()
     if not p then return nil end
     local _, size = fs:GetFont()
@@ -52,27 +55,39 @@ local function Measure(fs, t)                      -- t's width in UADD's font a
     local w = p.GetUnboundedStringWidth and p:GetUnboundedStringWidth() or p:GetStringWidth()
     p:SetText("")
     if type(w) ~= "number" or type(size) ~= "number" or type(psize) ~= "number" or psize <= 0 then return nil end
-    return w * size / psize
+    return w * size / psize + (tonumber(icons) or 0) * size
 end
 
-local function Bare(t) return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- its colour codes out; its pictures (money coins: its trainer footer) out and counted, so a code's path never
+-- counts as letters (the measured text and the number of pictures: Measure's last two arguments)
+local function Bare(t)
+    t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local n
+    t, n = t:gsub("|T[^|]*|t", "")
+    return t, n
+end
 
 -- F.Room(fs, s, uk, room): false when uk (one line) would run past `room` pixels (a label with no width of its own,
 -- or its fixed width that cuts with "...") and is also wider than its English s. Its buff cards, loot feed and
--- flight bar (Cards.lua). Not measurable: true (as Label).
-function F.Room(fs, s, uk, room)
+-- flight bar (Cards.lua). Not measurable: true (as Label). strict: only within room (a neighbour drawn beside it,
+-- its trainer footer and legend: Trained.lua), never "no wider than its English".
+function F.Room(fs, s, uk, room, strict)
     if type(uk) ~= "string" or type(s) ~= "string" or type(fs) ~= "table" or type(fs.GetFont) ~= "function" then
         return true
     end
     local w = Measure(fs, Bare(uk))
     if not w then return true end
     if type(room) == "number" and room > 0 and w <= room + PX then return true end
+    if strict then return false end
     local en = Measure(fs, Bare(s))
     return en ~= nil and not F.Wider(w, en)
 end
 
 function F.Label(fs, s, uk)
     if type(uk) ~= "string" or type(fs) ~= "table" or type(fs.GetWidth) ~= "function" then return true end
+    -- its trainer window's title, footer and rows (Trained.lua): ours within their room, else no wider than English
+    local trained = W.TrainedFit and W.TrainedFit(fs, s, uk)
+    if trained ~= nil then return trained end
     -- a rare tame's row (its name box, 300 wide, wraps: owner's shot 2026-11-29): ours on one line, or no longer than
     -- its English (that wraps as well)
     if W.IsTameRow and W.IsTameRow(s) then

@@ -132,8 +132,8 @@ UNFIT = {
                         "template of one slot (NameSlot), so the whole line stays English"
            for k in "805fca38 dba8f5a8 6a448f9b dbee665a ca2a7b8b 71894578 31774ba8 9d8cd6f1 ef33a4f0 b40742bd "
                     "3299f542 27c6530f".split()},
-        **{"Code." + k: "no Ukrainian for it yet: no text shipped in ns.OFA"
-           for k in "ce10d379 a174ec26".split()},
+        **{"Code." + k: "no Ukrainian for it yet: no text shipped in ns.OFA (6.9: slot sort not decided, ?)"
+           for k in "ce10d379 a174ec26 32a051dc 494dd34e 5495bb56 7564be0e f2ef0794 26081fb0 cd524bda 0c607178".split()},
         **{"Code.f0ecbcc1": "read by Bis.lua at the BiS list row (its class from the glossary, class.*), not by the "
                             "whole-line reader this check feeds; flow_ofa checks it there"},
         **{"Code.9856bfbc": "stays English: its literal 1 is read as a value slot, so the one-item line never "

@@ -123,7 +123,8 @@ local function Hint(s)
     return nil
 end
 -- Money runs and numbers in one template of values only ("120 Favor for <money>  ·  <money> per Favor"): each money
--- run is a %s, each other number a %d; every slot must be `v`, else not this line.
+-- run is a %s, each other number a %d; every slot must be `v`, else not this line. A tail of the marks its trainer
+-- footer glues there only (spaces, "+" and "?": "" or " + ?", at most 8 bytes) may be one more %s at the end.
 local COINS = "[%d,%.]+|T[^|]*|t"
 local function Coins(s)
     if #s > 300 or not find(s, "|T", 1, true) then return nil end
@@ -149,8 +150,15 @@ local function Coins(s)
         end
     end
     if #vals < 2 then return nil end
-    local k = "Code." .. U.Hash(table.concat(parts) .. sub(s, pos))
+    local tail = sub(s, pos)
+    local k = "Code." .. U.Hash(table.concat(parts) .. tail)
     local t = ns.OFA[k]
+    -- its last slot a tail of marks, maybe empty (its trainer footer "...Cost: %s%s": "" or " + ?", TrainerSpells.lua)
+    if type(t) ~= "string" and #tail <= 8 and find(tail, "^[ %+%?]*$") then
+        k = "Code." .. U.Hash(table.concat(parts) .. "%s")
+        t = ns.OFA[k]
+        vals[#vals + 1] = tail
+    end
     if type(t) ~= "string" or ns.SORT[k] ~= string.rep("v", #vals) then return nil end
     local ok, out = pcall(string.format, t, unpack(vals))
     return ok and U.Plural(out, true) or nil
