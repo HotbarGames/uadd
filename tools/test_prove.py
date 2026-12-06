@@ -62,6 +62,7 @@ LEFT_OUT = {
     "flow_dj_chain": "51.5 s",
     "flow_dj_chooser": "41.5 s",
     "flow_dj_intro": "39 s",
+    "flow_dj_maptip": "19 s alone (2026-12-06), 19 DJ games: over 25 s under load like flow_dj_readback",
     "flow_fxpb": "24 s under load: near the budget",
     "flow_wtw": "over 25 s under load, not timed alone",
     "flow_ofa": "over 25 s under load, not timed alone",

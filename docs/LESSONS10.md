@@ -72,3 +72,23 @@ beside it as drawn, never only "no wider than its English", and that answer is n
 neighbour). Fix: Fit.lua Bare, Measure and Room's `strict`; Trained.lua W.TrainedFit (title, footer, legend, rows)
 and W.TrainedPair (Screen.lua keeps no answer for them). Check: step 25, mutants `fiticons`, `trainedfit`,
 `trainedroom`, `trainedtitleroom`, `trainedbeside`, `trainedpair`.
+
+**Lesson 15 again, a tooltip the addon fills on hover (Dungeon Journal, 2026-12-06).** The owner held the key over
+a quest giver's mark on the world map and its tooltip stayed Ukrainian. The journal fills that tip once, in the
+mark's own OnEnter, through its L; our hold key, off and on redrew its pages but never a tip already shown, so it
+kept the words of the hover. The same holds for about a hundred tips of the journal (buttons, rows, the minimap
+button), so the fix covers them all at once, not one kind a report. Rule: a tip the addon fills in its own hover is
+words set once: while it shows, its owner is the addon's and under the mouse, run that owner's OnEnter again (base
+script and hooks, `ExecuteFrameScript` as the addon does) on hold, release, off and on; never in combat (lesson 36),
+once after it; an OnEnter that leads back to the redraw runs once (a busy flag). No `ExecuteFrameScript`: leave the
+tip, never GetScript alone (it gives the base without the hooks, and a hook that fills the whole tip would lose).
+The addon's own is proven by the stack once per owner at `GameTooltip:SetOwner` (lesson 66; a weak memo read before
+any call, lesson 12; UIParent and WorldFrame never, shared by all; a game family by name, U.GameMade), or by a name
+(its LibDBIcon button, whose OnEnter is the library's) or by its own fields (map marks). Another owner is left
+alone, even when the addon adds lines to its tip (items: the game fills those again). The excluded kinds and why
+are in the code. Harness: a stand-in whose stack matters is loaded under a harness path, never as a `[string]`
+chunk (that reads as game code to U.MadeBy); the stand-ins hook as the client does (GetScript gives the base alone)
+and the mark carries the addon's real walk hook. Fix: `UADD_DungeonJournal/Redraw.lua` L.TipInstall and L.MapTip,
+called by L.Light and by L.Redraw (Language.lua). Check: `flow_dj_maptip.py --prove` (in `flow_dj_module.py`),
+mutants `maptiplight`, `maptipredraw`, `maptipcombat`, `tipmade`, `tipmini`, `tipother`, `tipexec`, `tipmemo`,
+`tipgame`, `tiprunning`.

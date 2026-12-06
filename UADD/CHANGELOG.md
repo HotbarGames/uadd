@@ -19,6 +19,7 @@
 - OneForAll: вікно тренера класу, таймер на панелі, сторінка плагінів, нагадування про політ і темп досвіду тепер українською.
 - Shortest Path Forever, OneForAll і DeleteCheapestItem Reloaded: ще трохи слів, серед них «Ніколи» і якість речей.
 - Усі аддони тепер говорять одними словами: сумка всюди сумка, дирижабль всюди дирижабль. Жодна торба не постраждала.
+- Dungeon Journal: підказки міток на карті, кнопки журналу й кнопки біля мінікарти тепер теж показують оригінал, поки тримаєте клавішу.
 
 ---
 
@@ -39,6 +40,7 @@ Fixed:
 - OneForAll: the class trainer window, the dock timer, the plugins page, the flight reminder and the XP rate are in Ukrainian now.
 - Shortest Path Forever, OneForAll and DeleteCheapestItem Reloaded: a few more words, "Never" and item quality among them.
 - All addons now speak with one set of words: a bag is a bag everywhere, an airship an airship. No sacks were harmed.
+- Dungeon Journal: the tooltips of map marks, the journal button and the minimap button now show the original too while you hold the key.
 
 ## 1.4.1
 

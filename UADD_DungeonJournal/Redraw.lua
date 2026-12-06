@@ -49,6 +49,76 @@ function L.PvPMenu()
     ns.Screen.Schedule()
 end
 
+-- ── A tooltip FDJ fills on hover (lesson 15 again, docs/LESSONS10.md) ──────────────────────────
+-- About a hundred of FDJ's frames fill GameTooltip once, in their own OnEnter, through FDJ.L: world map marks,
+-- journal and home buttons, loot rows, tracker rows, the run log, the minimap button. Held, off and on such a tip
+-- kept the words of the hover. While it shows and its owner is FDJ's, the owner's OnEnter runs again through the
+-- client's ExecuteFrameScript (base script and its HookScript hooks, as FDJ's own refresh does): the language of
+-- now, the fonts the tip takes (lesson 32). No ExecuteFrameScript: the tip stays as it is. GetScript gives the base
+-- alone, and FDJ hooks that fill the whole tip (the lost quest, the locked RPG tab, edit mode) would lose to it.
+-- FDJ's own: its code set the owner (GameTooltip:SetOwner post-hook, the stack once per owner, lesson 66; a weak
+-- memo read before any call, lesson 12; a game family by name, no stack), or the LibDBIcon button by FDJ's name,
+-- or a map mark by its two fields (_fdjKey, target).
+-- Left alone, why:
+--   * any other owner (another addon's, the game's), even when FDJ adds lines to its tip (item tips: ItemSource,
+--     ItemIdLearner; ItemRefTooltip): its OnEnter is not FDJ's; the game fills those again itself;
+--   * UIParent and WorldFrame: owners every addon shares (FDJ's settings fall back to UIParent);
+--   * FDJ's hidden scan tooltip (never shown) and a tip FDJ fills from OnUpdate (the route line): no OnEnter;
+--   * an owner not under the mouse: the tip came from a click or a timer, an OnEnter now would be a false hover;
+--   * a forbidden owner, and anything in combat (lesson 36: once after it, with the state of then);
+--   * OnEnter with a side effect that matters: none found in the pin (sounds, saved data, map changes and
+--     attributes sit in OnClick); its OnEnters only fill, highlight and set an OnUpdate, so twice is harmless.
+local FOLDER = "AddOns[/\\]ForeverDungeonJournal[/\\]"
+local made = setmetatable({}, { __mode = "k" })   -- owner -> FDJ's code made it GameTooltip's owner
+local function Noted(owner)
+    if not (ns.db and ns.db.enabled) then return end
+    if UADD.GameMade(owner) then made[owner] = false return end    -- nameplates, raid frames: by name, no stack
+    made[owner] = UADD.MadeBy(FOLDER) and true or false
+end
+local hooked = false
+function L.TipInstall()
+    local tip = rawget(_G, "GameTooltip")
+    if hooked or not (type(tip) == "table" and type(tip.SetOwner) == "function") then return end
+    hooked = true
+    for _, k in ipairs({ "UIParent", "WorldFrame" }) do                 -- shared owners: never FDJ's
+        local f = rawget(_G, k)
+        if type(f) == "table" then made[f] = false end
+    end
+    -- Every tooltip of the game passes here: a known owner leaves before any call; the stack once per owner.
+    hooksecurefunc(tip, "SetOwner", function(_, owner)
+        if type(owner) ~= "table" or made[owner] ~= nil then return end
+        UADD.SafeCall(Noted, owner)
+    end)
+end
+
+local function Fdjs(o)
+    return made[o] or o == rawget(_G, "LibDBIcon10_ForeverDungeonJournal")
+        or (o._fdjKey ~= nil and type(o.target) == "table")
+end
+
+local tipWaiting, tipRunning = false, false
+function L.MapTip()
+    local tip = rawget(_G, "GameTooltip")
+    if tipWaiting or tipRunning or not (type(tip) == "table" and tip.IsShown and tip:IsShown() and tip.GetOwner) then
+        return
+    end
+    local o = tip:GetOwner()
+    if type(o) ~= "table" or o == rawget(_G, "UIParent") or o == rawget(_G, "WorldFrame") or not Fdjs(o) then return end
+    if not (o.GetScript and o.IsMouseOver) or (o.IsForbidden and o:IsForbidden()) then return end
+    if type(o:GetScript("OnEnter")) ~= "function" or not o:IsMouseOver() then return end
+    if UADD.AfterCombat(function() tipWaiting = false UADD.SafeCall(L.MapTip) end) then
+        local timer = rawget(_G, "C_Timer")              -- waiting only when a look was really put off
+        tipWaiting = type(timer) == "table" and type(timer.After) == "function"
+        return
+    end
+    local run = rawget(_G, "ExecuteFrameScript")
+    if type(run) ~= "function" then return end
+    tipRunning = true                                    -- an OnEnter that leads back here runs once
+    local ok, err = pcall(run, o, "OnEnter")
+    tipRunning = false
+    if not ok then error(err, 0) end
+end
+
 -- Nothing of ours touches the journal's frames in combat: a redraw asked for then (the hold key,
 -- names, the window opened after a switch, the folded search) is done once when combat ends; the
 -- mark stays till then.
@@ -66,6 +136,7 @@ end)
 function L.Light()
     if InCombat() then return waiter:RegisterEvent("PLAYER_REGEN_ENABLED") end
     if not L.Active() then ns.Prose.Restore() end
+    UADD.SafeCall(L.MapTip)                 -- a shown tooltip FDJ filled on hover
     local f, fdj = Frame(), FDJ()
     if not (f and fdj) then return end
     -- FDJ's own relabel call, on any page and with the window shut too: the buttons above the home

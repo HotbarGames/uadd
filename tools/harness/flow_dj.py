@@ -51,8 +51,9 @@ class DJSession:
         addons = addons or [Addon(n, os.path.join(d, n), session.FLAVOR) for n in ADDONS]
         self.client = Client(addons, saved, locale)
         self.lua = self.client.lua
-        for name in EXTRA_LUA:
-            self.lua.execute(read_text(os.path.join(HERE, name)))
+        load = self.lua.eval("function(c, n) return assert(loadstring(c, n))() end")
+        for name in EXTRA_LUA:     # a harness path: the pcall watch is no "[string]" game code on a stack (U.MadeBy)
+            load(read_text(os.path.join(HERE, name)), "@harness/" + name)
         self.H = self.client.H
         self.DJ = self.H.dj
         self.seen_errors = 0
