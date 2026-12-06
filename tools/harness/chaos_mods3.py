@@ -46,8 +46,23 @@ local odd = { "\194\183", D, D .. D, "Level 50" .. D, "Level 50" .. D .. D, "Lev
     "|cff9d9d9dAs of the last visit to the bank (" .. big .. ").|r", "+ ", "+ +", "+ |cff40ff60|r", ("+ "):rep(3000),
     "   ", "   |cff59ff73", "   |cff59ff73|r", "Fireworks   ", "   |cff59ff73Known|r   |cff59ff73Known|r", big .. "   |cffffd926Known|r",
     "|c", "|cff" .. D .. "|r", "|r" .. D .. "|c", "\208\160" .. D .. "Level 50", "Level 50" .. D .. "\0" .. D .. "Horde" }
+-- its 6.10 lines (UADD_OneForAll/Extras.lua): the flight reminder and the XP rate, odd, through every routed reader
+local FA, FB = "You have not learned the flight path of this zone yet: ", " (see the world map)."
+for _, v in ipairs({ FA .. FB, FA .. "Zorp%1" .. FB, FA .. big .. FB, FA .. "|cff00ff00Zorp|r" .. FB, FA, FB, FA .. FA .. FB,
+    " XP/h", "- XP/h", "k XP/h", "12.3k XP/h", "1.2.3k XP/h", "|cff40ff60 XP/h|r", "|cff40ff6012k XP/h", "|cZZ12 XP/h|r",
+    ("9"):rep(60) .. " XP/h", "12 XP/h XP/h", "%s XP/h", "%d XP/h", "leaves in ", "arrives in " .. big, "Mining " .. D }) do
+    odd[#odd + 1] = v
+end
 local probs = {}
 for i, s in ipairs(odd) do
+    for j, f in ipairs(W.ROUTED) do
+        local ok, t = pcall(f, s)
+        if not ok then probs[#probs + 1] = "ROUTED[" .. j .. "] #" .. i .. ": " .. tostring(t)
+        elseif t ~= nil and t ~= false and type(t) ~= "string" then probs[#probs + 1] = "ROUTED[" .. j .. "] #" .. i .. ": a " .. type(t)
+        elseif type(t) == "string" and string.find(t, "Zorp", 1, true) then probs[#probs + 1] = "ROUTED[" .. j .. "] #" .. i .. ": half English" end
+    end
+    local ok, h = pcall(W.Headed, s)
+    if not ok then probs[#probs + 1] = "Headed #" .. i .. ": " .. tostring(h) end
     for name, f in pairs(W.Chars) do
         local ok, t = pcall(f, s)
         if not ok then probs[#probs + 1] = name .. " #" .. i .. ": " .. tostring(t)

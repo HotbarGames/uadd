@@ -85,6 +85,9 @@ TRAINER = [("%s   |cff9d9d9dRank 3|r", {1: ABILITY}),
            (ABILITY + "   |cff9d9d9dRank 1|r   |cffa38ad6%s|r", {1: BOSS})]
 
 
+NPC_SLOT = {"Code.7564be0e"}             # templates whose one n slot is an NPC's name (Extras.lua Fly)
+
+
 def trainer():
     """The trainer rows, one template per shape its code glues."""
     return [halves_mods.tpl(f"code.trainer.{i}", en, {}, good) for i, (en, good) in enumerate(TRAINER, 1)]
@@ -117,6 +120,8 @@ def templates(sorts, ours=()):
             good.update({i: ABILITY for i, c in enumerate(s, 1) if c == "n"})
         if en in CLASS_TITLES:             # "Class trainer - %s": its n slot a class (Trained.lua, the glossary)
             good.update({1: CLASS})
+        if key in NPC_SLOT:                # its flight reminder: the flight master (Extras.lua, the Npc route: BOSS)
+            good.update({1: BOSS})
         tps.append(halves_mods.tpl(key, en, free, good, sorts=s))
     return tps, why
 

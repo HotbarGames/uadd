@@ -247,5 +247,12 @@ MUTANTS = {
                       "if ok and shown then return room, false end", 25),
     "trainedpair": ("Screen.lua", "local keep = not ns.Words.TrainedPair(fs) and nil", "local keep = nil", 25),
     "coinsmarks": ("Routed.lua", 'find(tail, "^[ %+%?]*$")', 'not find(tail, "[%w|%%]")', 25),
+    # its 6.9/6.10 lines (Extras.lua): each reader, the tooltip heads, the dock window's root
+    "extrasfly": ("Extras.lua", "ROUTED[#ROUTED + 1] = Fly\n", "", 26),
+    "extrasnpc": ("Extras.lua", "    if not uk then return false end", "    if not uk then uk = sub(s, #FLY_A + 1, #s - #FLY_B) end", 26),
+    "extrasxp": ("Extras.lua", "ROUTED[#ROUTED + 1] = Xp\n", "", 26),
+    "extrasheads": ("Extras.lua", '"leaves in ", "arrives in ", "From the addon " }', "}", 26),
+    "extrasskill": ("Extras.lua", '"^Herbalism %d+$", "^Mining %d+$" }', "}", 26),
+    "dockroot": ("Screen.lua", '"OneForAllDockTimer", ', "", 26),
 }
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

@@ -21,7 +21,7 @@ local ROOTS = { "OneForAllFrame", "OneForAllAlertTargetButton", "OneForAllBuffRe
     "OneForAllCraftList", "OneForAllDungeonMapKey", "OneForAllInfoBar", "OneForAllInfoBarUse",
     "OneForAllMinimapButton", "OneForAllMinimapCollector", "OneForAllMinimapCollectorBar",
     "OneForAllWorldMapButton", "OneForAllWorldMapMenu", "OneForAllBagsFull", "OneForAllBugReport",
-    "OneForAllCopyChat", "OneForAllDiscord", "OneForAllFlightTimer", "OneForAllGuildGames",
+    "OneForAllCopyChat", "OneForAllDiscord", "OneForAllDockTimer", "OneForAllFlightTimer", "OneForAllGuildGames",
     "OneForAllGuildGamesInvite", "OneForAllGuildGamesTurn", "OneForAllLibraryInfoPopup", "OneForAllLootFeed",
     "OneForAllLowRank", "OneForAllNearbyAlert", "OneForAllPreviewFrame", "OneForAllProfilePopup",
     "OneForAllQuestChain", "OneForAllQuestSharePopup", "OneForAllRunTracker", "OneForAllSkillUpGuide",

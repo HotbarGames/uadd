@@ -36,6 +36,8 @@ whole English.
 from the glossary, the rows' spell, rank, TP, talent, side and demon tails, a spell alone known by its row, the
 footer's cost with its tail (" + ?" or none): whole Ukrainian that fits its room (the footer beside its legend as
 drawn, also a long one swapped out of a refresh), or whole English; held, off, on again.
+26 (flow_ofa_extras.lua, lessons 6, 9, 12, 20) its 6.9/6.10 lines: the flight reminder in chat, the XP rate, the
+dock times (its window a root: held, off, on again), a node's skill, the plugins page and tooltip, the tooltip gate.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -102,6 +104,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_chars.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cards.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_trainer.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_extras.lua")))
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -115,7 +118,8 @@ def results(M, n):
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
         else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
-        else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 else M.R[n]
+        else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
+        else M.R.extras if n == 26 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -178,7 +182,7 @@ def steps(check):
     bis_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

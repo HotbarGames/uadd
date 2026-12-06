@@ -37,6 +37,7 @@ Glued.lua
 Chars.lua
 Tames.lua
 Trained.lua
+Extras.lua
 Pets.lua
 Rares.lua
 Readers.lua

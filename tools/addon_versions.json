@@ -1773,7 +1773,7 @@
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.8.1",
+   "version": "6.10.0",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -1789,7 +1789,6 @@
     "Data/BossInfo.lua",
     "Data/ClassQuests.lua",
     "Data/Disenchant.lua",
-    "Data/DungeonAnchors.lua",
     "Data/DungeonDropChance.lua",
     "Data/DungeonEncounters.lua",
     "Data/DungeonKeys.lua",
@@ -1871,13 +1870,13 @@
     "Data/Smelting.lua",
     "Data/SpecialQuests.lua",
     "Data/TrainerSpells.lua",
+    "Data/TransportTimes.lua",
     "Data/VendorReagents.lua",
     "Data/WarlockGrimoires.lua",
     "Data/WeaponTrainers.lua",
     "Data/ZoneLevels.lua",
     "Data/ZoneTransitions.lua",
     "DungeonData.lua",
-    "DungeonLocator.lua",
     "DungeonRegistry.lua",
     "ExtraData.lua",
     "FavorCalc.lua",
@@ -1898,6 +1897,7 @@
     "Profiler.lua",
     "Proximity.lua",
     "QoL.lua",
+    "QoLExtras.lua",
     "QuestMarks.lua",
     "SkillUp.lua",
     "TalentData.lua",
@@ -1930,6 +1930,7 @@
     "UI/MapButton.lua",
     "UI/MapFog.lua",
     "UI/NodeGlow.lua",
+    "UI/Plugins.lua",
     "UI/ProfessionGuild.lua",
     "UI/ProfessionRecipes.lua",
     "UI/Professions.lua",
@@ -1947,12 +1948,12 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 2940,
+   "count": 3000,
    "tags": {
-    "L": 2940
+    "L": 3000
    },
-   "ids": "dfa09bea93c611da46a82b2e01d2805fc4b5391b",
-   "code": "182ff12341ff8921c36d86f07c392d76c56cce5b"
+   "ids": "feed5af8748436a268010b1d8faf996c3e5f847f",
+   "code": "8b70b7f461c8891f72479b9147bb3236348d2864"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",

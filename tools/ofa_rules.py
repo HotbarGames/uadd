@@ -33,8 +33,7 @@ STAY = {
 STAY_PREFIX = ()
 # Slot letters by Code key (or by English), one letter per slot, %d too. A %s missing here is "?" in review.
 SORTS = {
-    "Code.1b81fd25": "f", "Code.76a1a50f": "n", "Code.3f909f1d": "n", "Code.288a1b13": "n",
-    "Code.c6e1d0dc": "n",
+    "Code.1b81fd25": "f", "Code.76a1a50f": "n", "Code.3f909f1d": "n", "Code.288a1b13": "n", "Code.c6e1d0dc": "n",
     "Code.00ee5646": "vvv", "Code.00f5c353": "n", "Code.015a3685": "n", "Code.01da3541": "f",
     "Code.05494310": "v", "Code.05b15d03": "vf", "Code.06ac75a1": "n", "Code.0a51fcad": "v",
     "Code.0adc2da1": "v", "Code.0b064a70": "n", "Code.0c2189e5": "n", "Code.0c54d8fb": "ntv",
@@ -131,6 +130,8 @@ SORTS = {
     "Code.323722f0": "n",     # 6.8.1 faction name
     "Code.a84faafc": "v",     # 6.8.1 cooldown time
     "Code.e6f7c3b9": "f",     # 6.8.1 another addon's button name
+    "Code.32a051dc": "v", "Code.5495bb56": "vv", "Code.494dd34e": "fn", "Code.7564be0e": "n", "Code.f2ef0794": "v",
+    "Code.26081fb0": "v", "Code.cd524bda": "f", "Code.0c607178": "f",  # 6.9/6.10 (draft_94, upd1206)
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)
