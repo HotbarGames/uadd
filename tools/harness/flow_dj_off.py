@@ -56,6 +56,30 @@ class RussianRepairs:
         self.H.boxReport = self.rep
 
 
+def russian_gate(s):
+    """For a whole game (ModuleSession): a box guard repair of the journal's own Russian, reported while the journal
+    is on Русский (picked, or its saved Русский under /uadd dj off), is not a box hit, for RussianRepairs' reason.
+    Not tied to one step: the guard repairs on its own 1 s tick and slow sweep with a real-time budget, so under
+    load a repair of the Russian shown in steps 7-8 came in a later step, at flow_dj_prose's and OpenMap's
+    "/uadd dj off" (2026-12-06, a fresh push run). Every other hit counts: a sample with a Ukrainian-only letter or
+    no Cyrillic, any other reporter, and any repair while the journal is in Ukrainian or English (or its language
+    cannot be read). The dropped samples are kept in s.ru_dropped."""
+    rep, s.ru_dropped = s.H.boxReport, []
+
+    def language():
+        try:
+            return txt(s.M.language())
+        except Exception:
+            return None
+
+    def report(name, path, sample):
+        if txt(name) == "UADD box guard" and journal_russian(sample) and language() == "ruRU":
+            s.ru_dropped.append(txt(sample))
+            return
+        rep(name, path, sample)
+    s.H.boxReport = report
+
+
 def run(s, check, facts, boss_uk, probe_before, fonts_before):
     with RussianRepairs(s) as ru:
         steps(s, check, facts, boss_uk, probe_before, fonts_before)

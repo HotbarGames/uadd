@@ -1,7 +1,9 @@
 """Makes UADD_EllesmereUI's Ukrainian from review files, keyed by hashes of EllesmereUI's string literals.
 
   python3 tools/make_eui_text.py review [DIR]   write local/eui/review_NN.txt (keeps every UA by key; fills an empty
-                                                UA from the draft files)
+                                                UA from the draft files, ALL of them: a UA cleared on purpose
+                                                comes back from an old draft that still has it)
+  python3 tools/make_eui_text.py review --only 28-31 [DIR]   the same, filling only from draft_28..draft_31.txt
   python3 tools/make_eui_text.py build  [DIR]   write UADD_EllesmereUI/data/text01..NN.lua
   python3 tools/make_eui_text.py stats  [DIR]   count done / left / refused per batch
 
@@ -49,9 +51,10 @@ DRAFT, HEADER = C.DRAFT, C.HEADER
 draft_key, read_drafts, draft_fills, fill_review = C.draft_key, C.read_drafts, C.draft_fills, C.fill_review
 
 
-def review(rows, folder=None, drafts=None):
-    """Review files for `rows` in `folder`, then fill empty UAs from the drafts. (sizes, gone, filled, unmatched)."""
-    return C.review(SPEC, rows, folder, drafts)
+def review(rows, folder=None, drafts=None, only=None):
+    """Review files for `rows` in `folder`, then fill empty UAs from the drafts (only those numbered in `only`,
+    when given). (sizes, gone, filled, unmatched)."""
+    return C.review(SPEC, rows, folder, drafts, only)
 
 
 def main(argv):

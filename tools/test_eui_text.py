@@ -113,6 +113,32 @@ class Text(unittest.TestCase):
         self.assertIn(f'T["{code("Wobbly gizmo")}"] = "Хиткий гаджет"', out)
 
 
+    def test_review_only_some_drafts(self):
+        """review --only: a UA cleared on purpose is not refilled from an older draft that still holds it."""
+        local = Path(self.dir.name) / "local"
+        M.review(self.rows, local)
+        (local / "draft_24.txt").write_text("EN: Wobbly gizmo\nUA: Старий гаджет\n", encoding="utf-8")
+        (local / "draft_28.txt").write_text("EN: Options gizmo\nUA: Гаджет налаштувань\n", encoding="utf-8")
+        _, _, filled, unmatched = M.review(self.rows, local, only={28})
+        text = "".join(p.read_text(encoding="utf-8") for p in sorted(local.glob("review_*.txt")))
+        self.assertEqual((filled, unmatched), (1, []))
+        self.assertIn("UA: Гаджет налаштувань", text)
+        self.assertNotIn("Старий гаджет", text)
+        M.review(self.rows, local)
+        text = "".join(p.read_text(encoding="utf-8") for p in sorted(local.glob("review_*.txt")))
+        self.assertIn("UA: Старий гаджет", text, "without --only every draft fills")
+
+    def test_only_cli(self):
+        import make_code_text as C
+        self.assertEqual(C.parse_only("28-31"), {28, 29, 30, 31})
+        self.assertEqual(C.parse_only("28,30"), {28, 30})
+        for bad in ("31-28", "x", ""):
+            with self.assertRaises(ValueError):
+                C.parse_only(bad)
+        self.assertEqual(M.main(["t", "review", "--only", "x"]), 2)
+        self.assertEqual(M.main(["t", "build", "--only", "28"]), 2, "--only is for review only")
+
+
 GUIDES = ('local G = EllesmereUI.VideoGuides\nG.Register("midnight_121", {\n    title = EllesmereUI.L("Newsy gizmo"),\n'
           '})\nG.Register("presets_website", {\n    title = EllesmereUI.L("Presets gizmo"),\n'
           '    okText = EllesmereUI.L("Got gizmo"),\n})\nG.Register("settings_overrides", {\n'

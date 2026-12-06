@@ -35,3 +35,43 @@ Split out of GLOSSARY.md on 2026-12-05 (size budget). Same form: `| English | me
 | Rested Area, Action Picker, Hide Completely | "Зона відпочинку", "Вибір дії", "Сховати повністю" | `ui.rested_area`, `ui.action_picker`, `ui.hide_completely` |
 | Loadout, Preview | a saved talent or gear set ("Набір"); "Попередній перегляд" | `ui.loadout`, `ui.preview` |
 | Elixir, Poison, Imbue | consumables: "Еліксир", "Отрута", "Просочення" | `ui.elixir`, `ui.poison`, `ui.imbue` |
+| Shifter, Waypoint Arrow, Hand-Placed Pin, On Course | "Шифтер", "Стрілка маршруту", "Власна позначка", "На курсі" | `ui.shifter`, `ui.waypoint_arrow`, `ui.hand_placed_pin`, `ui.on_course` |
+| Auto Logging, Recorder | "Автозапис", "Записувач" | `ui.auto_logging`, `ui.recorder` |
+| Raid Tools, Quick Fire, Role Check, Convert to Raid, Disband, Buff Check | "Рейдові інструменти", "Швидкі дії", "Перевірка ролей", "Перетворити на рейд", "Розпустити", "Перевірка бафів" | `ui.raid_tools`, `ui.quick_fire`, `ui.role_check`, `ui.convert_to_raid`, `ui.disband`, `ui.buff_check` |
+| Pull, Pull Timer, Pull Aggro Bar, Threat Meter | "Пул", "Таймер пулу", "Смуга перехоплення агро", "Вимірювач загрози" | `game.pull`, `game.pull_timer`, `ui.pull_aggro_bar`, `game.threat_meter` |
+| World Marker | flare on the ground ("Мітка на землі"; on units Raid Marker stays "Маркер цілі") | `ui.world_marker` |
+| Focus Tracking, Display Mode, Movement Cooldown, Tracked Spells | "Стеження за фокусом", "Режим відображення", "Перезарядка пересування", "Відстежувані закляття" | `ui.focus_tracking`, `ui.display_mode`, `ui.movement_cooldown`, `ui.tracked_spells` |
+| Text-to-Speech, Voice | "Озвучування тексту", "Голос" (TTS: DialogueUI's «Озвучення тексту» stands, no entry) | `ui.text_to_speech`, `ui.voice` |
+| Menu Grow Direction, Compact Band | "Напрямок розгортання меню", "Компактна смуга" (a layout row, not `ui.band`) | `ui.menu_grow_direction`, `ui.compact_band` |
+| Loot Feed, Loot Toast, Icon Tray, Quality Borders, Samples | "Стрічка здобичі", "Сповіщення про здобич", "Лоток значків", "Рамки якості", "Приклади" | `ui.loot_feed`, `ui.loot_toast`, `ui.icon_tray`, `ui.quality_borders`, `ui.samples` |
+| Accent, Accent Bar | "Акцент", "Акцентна смуга" | `ui.accent`, `ui.accent_bar` |
+| Skill Ups, Gold per Hour, Excluded Items, Sell Value | "Підвищення навичок", "Золото за годину", "Виключені предмети", "Ціна продажу" | `ui.skill_ups`, `ui.gold_per_hour`, `ui.excluded_items`, `ui.sell_value` |
+| Uprank, Spell Rank | "Підвищення рангу", "Ранг закляття" (`game.spell_rank` = "Ранг") | `game.uprank`, `game.spell_rank_label` |
+| Reel In, Cast (fishing) | "Підсікання"; "Закинути" (not `game.cast`) | `prof.fishing_reel_in`, `prof.fishing_cast` |
+| Unexplored, Reveal, Map Marker | "Недосліджені" (`map.unexplored` = "Недосліджені місця"), "Відкрити", "Мітка на карті" | `map.unexplored_short`, `map.reveal`, `map.map_marker` |
+| End Caps, Track, Separator, Early Exit | flight timer parts: "Кінцеві точки", "Доріжка" (not `quest.track`), "Роздільник"; "Дострокова зупинка" | `ui.end_caps`, `ui.flight_track`, `ui.separator`, `map.early_exit` |
+| Stance, Aspect, Aura | "Стійка", "Аспект" (ClassicUA: Аспект яструба), "Аура" | `game.stance`, `game.aspect`, `game.aura` (in addons.lua) |
+| Simplified Stats, Equip Lines | "Спрощені характеристики", "Рядки екіпірування" | `ui.simplified_stats`, `ui.equip_lines` |
+| Macro Manager, Else Variant, Modifier | "Керування макросами", "Інший варіант", "Модифікатор" | `ui.macro_manager`, `ui.else_variant`, `ui.modifier` |
+| Paging, Action Bar Page, Bonus Bar | "Сторінки", "Сторінка панелі дій", "Бонусна панель" | `ui.paging`, `ui.action_bar_page`, `ui.bonus_bar` |
+| Autocast, Passive, Defensive, Aggressive | pet: "Автовикористання", "Пасивний", "Захисний", "Агресивний" | `game.autocast`, `game.pet_passive`, `game.pet_defensive`, `game.pet_aggressive` |
+| Stealthed, Dismount, Assist | "У непомітності" (ClassicUA: Stealth = Непомітність), "Спішитися", "Допомога" | `game.stealthed`, `game.dismount`, `game.assist` |
+| Say, Yell, Raid Warning | chat channels: "Сказати", "Крикнути", "Попередження рейду" | `chat.say`, `chat.yell`, `chat.raid_warning` |
+| DataBar, Block | "Панель даних"; one piece of it "Блок" (not `chat.block`) | `ui.databar`, `ui.databar_block` |
+| Backdrop, Dim, Hover Highlight | "Підкладка", "Затемнення", "Підсвітка при наведенні" | `ui.backdrop`, `ui.dim`, `ui.hover_highlight` |
+| Force Centered, Content Scale, Coin Colored | "Завжди по центру", "Масштаб вмісту", "Кольорові монети" | `ui.force_centered`, `ui.content_scale`, `ui.coin_colored` |
+| Crest | upgrade currency label ("Герб") | `game.crest` |
+| Mail Alert, Local Time, Resting Icon, Zone and Subzone, Tooltip Data | "Сповіщення про пошту", "Місцевий час", "Значок відпочинку", "Зона і підзона", "Дані підказки" | `ui.mail_alert`, `ui.local_time`, `ui.resting_icon`, `ui.zone_and_subzone`, `ui.tooltip_data` |
+| Plugin, Prefix, Strip Colors, Free-Slot Threshold | "Плагін", "Префікс", "Прибрати кольори", "Поріг вільних комірок" | `ui.plugin`, `ui.prefix`, `ui.strip_colors`, `ui.free_slot_threshold` |
+| Rebind, Keybind | "Перепризначити", "Призначення клавіші" | `ui.rebind`, `ui.keybind` |
+| Action Menu, Nest, Arc, Fan, Grid, Lane | "Меню дій", "Вкладене меню", "Дуга", "Віяло", "Сітка", "Смуга" | `ui.action_menu`, `ui.nest`, `ui.arc`, `ui.fan`, `ui.grid`, `ui.lane` |
+| Contained, Overflowing | "Всередині", "За межами" | `ui.contained`, `ui.overflowing` |
+| Quickdraw, Pips | "Швидкий виклик", "Поділки" | `ui.quickdraw`, `ui.pips` |
+| Outfits, Equipment Sets, Interface Panels | "Образи", "Набори екіпірування", "Панелі інтерфейсу" | `ui.outfits`, `gear.equipment_sets`, `ui.interface_panels` |
+| Peek Modifier, Health Strip, Away Tag | "Клавіша перегляду", "Смужка здоров'я", "Позначка відсутності" | `ui.peek_modifier`, `ui.health_strip`, `ui.away_tag` |
+| Widget Bar, Queue Popup, Popups, Native Colors, Power Bars | "Панель віджетів", "Вікно черги", "Спливні вікна", "Стандартні кольори", "Смуги ресурсів" | `ui.widget_bar`, `ui.queue_popup`, `ui.popups`, `ui.native_colors`, `ui.power_bars` |
+| Party Mode, Celebration, Corner Hit, Odds, Spin, Bouncing, Brightness | "Режим вечірки", "Святкування", "Влучання в кут", "Шанс", "Обертання", "Відскок", "Яскравість" | `ui.party_mode`, `ui.celebration`, `ui.corner_hit`, `ui.odds`, `ui.spin`, `ui.bouncing`, `ui.brightness` |
+| Sun Sign, Rising Sign | "Знак зодіаку", "Висхідний знак" | `ui.sun_sign`, `ui.rising_sign` |
+| Wipe, Frontal, Enrage Timer, Bench | "Вайп" (not `ui.wipe`), "Фронтальна атака", "Таймер шаленства", "Лава запасних" | `game.group_wipe`, `game.frontal`, `game.enrage_timer`, `game.bench` |
+| Transmog, Flask, Roster, Guild Notes | "Трансмог", "Флакон", "Склад", "Нотатки гільдії" | `game.transmog`, `game.flask`, `game.roster`, `ui.guild_notes` |
+| Order, Look | list order ("Порядок"), a craft order ("Замовлення"); how it looks ("Вигляд"), the ping ("Погляньте") | `ui.sort_order`, `ui.craft_order`, `ui.look_style`, `ui.ping_look` |

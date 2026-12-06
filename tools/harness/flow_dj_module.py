@@ -73,6 +73,7 @@ class ModuleSession(DJSession):
         self.lua.execute(read_text(os.path.join(HERE, "flow_dj_module.lua")))
         self.M = self.H.djm
         flow_dj_off.load(self)
+        flow_dj_off.russian_gate(self)     # the journal's own Russian under Русский/off: no box in the game
         self.M.SHARED = self.lua.table_from(SHARED_FONTS)
 
     def uadd(self, msg):

@@ -190,6 +190,42 @@ class Kind3(unittest.TestCase):
         self.assertEqual(self.run3([p("UADD_A", "Change layer now", "%s")]), {})
 
 
+class FollowFile(unittest.TestCase):
+    """--follow --file: a translator's self-check of one draft (no # lines), only its own rows reported."""
+
+    def run_file(self, text, pairs):
+        got = {"pairs": pairs, "entries": [entry("ui.gizmo", "Gizmo", "Штука")]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "draft_28.txt"
+            path.write_text(text, encoding="utf-8")
+            return W.file_lines(got, "Fake", path, {})
+
+    def test_draft_rows_checked_against_glossary_and_modules(self):
+        text = ("EN: Gizmo\nUA: Пристрій\n\nEN: Wobble\nUA: гойдання\n\n"
+                "EN: Gizmo\nUA: Штуки\n\nEN: A long made-up sentence\nUA: Довге речення\n")
+        others = [p("UADD_Aa", "Wobble", "хитання"), p("UADD_Bb", "Wobble", "хитання"),
+                  p("UADD_Fake", "Gizmo", "Пристрій")]   # a case in the module's data, not in the file: not reported
+        cases, lines = self.run_file(text, others)
+        self.assertEqual([(c[0], c[1], c[2], c[4]) for c in cases],
+                         [(2, "Gizmo", "Штука", "Пристрій"), (5, "Wobble", "хитання", "гойдання")])
+        self.assertTrue(lines[0].startswith("draft_28.txt: 2 case(s)"), lines[0])
+        self.assertIn("  line 2: term 'Gizmo' -> our word 'Штука' (glossary); the row has 'Пристрій'", lines)
+
+    def test_clean_draft(self):
+        cases, lines = self.run_file("EN: Gizmo\nUA: Штуку\n", [p("UADD_Fake", "Gizmo", "Пристрій")])
+        self.assertEqual(cases, [])
+        self.assertEqual(lines, ["draft_28.txt: 0 case(s) of 1 row(s) with Ukrainian"])
+
+    def test_cli_needs_follow_and_one_module(self):
+        for argv in (["--file", "x.txt", "--module", "Fake"], ["--follow", "--file", "x.txt"]):
+            with self.assertRaises(SystemExit):
+                W.main(argv)
+
+    def test_eui_has_review_files(self):
+        import word_sources
+        self.assertIn("UADD_EllesmereUI", word_sources.REVIEWS)
+
+
 class Report(unittest.TestCase):
     def test_restricted_english_is_never_printed(self):
         pairs = [p("UADD_Fake", "Wobbly gizmo cart", "Візок", "A"), p("UADD_Fake", "Wobbly gizmo cart", "Тачка")]

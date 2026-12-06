@@ -6,6 +6,10 @@ python3 tools/word_consistency.py --follow      the check of lesson 79 (tools/te
     kind 2's labels that differ from the glossary or the other modules, by module, with the file to fix (the
     review file in local/ when a generator builds the data from it); exit 1 on a case not in tools/word_allow.py,
     a stale entry there, or an extractor that failed. A module not installed and with no review file: NOT CHECKED.
+python3 tools/word_consistency.py --follow --module UADD_X --source review --file local/x/draft_28.txt
+    a translator's self-check of its own draft (EN:/UA: lines) before it reports: the same check, against the
+    glossary and every module, but only the file's rows, each by line, term, our word and the row's Ukrainian.
+    Exit 1 on a case.
 Options: --module NAME (more than once), --top N (cases per kind, default 15; 0 = all, with kind 1's
 forms-only cases), --english (print the English of all-rights-reserved addons too: for a local look only,
 never paste it into a tracked file), --source review (read the English from the review files in local/
@@ -43,7 +47,7 @@ sys.path.insert(0, str(HERE))
 import hashtext as H  # noqa: E402
 from word_match import (Fail, Pair, clusters, compatible, content_words, follow, has_word, kind1, kind2,  # noqa: E402,F401
                         kind3, norm, same_forms, short_label, stem, stem_match, strict_cases)
-from word_sources import (REPO, installed_rows, pair, parse_data, read_review,  # noqa: E402,F401
+from word_sources import (REPO, REVIEW_UK, _unquote, installed_rows, pair, parse_data, read_review,  # noqa: E402,F401
                           review_rows, template_term)
 
 # Kind-1 cases that are right as they are (the context differs): (module, djb2 of the normalised English) ->
@@ -162,6 +166,34 @@ def follow_run(got, english=False):
     return 1 if fails or stale or got["broken"] else 0
 
 
+def file_lines(got, mod, path, allow, gloss=None):
+    """(cases, lines): the follow check of one translator's draft or review file (EN:/UA: lines, # lines or not)
+    against the glossary and every module's words in got. Only the file's own rows are reported, each by its
+    line, the term, the word wanted and the row's Ukrainian, so its translator can fix it alone."""
+    mod = mod if mod.startswith("UADD_") else "UADD_" + mod
+    path = Path(path)
+    gloss = gloss if gloss is not None else {e["id"]: e["uk"] for e in got["entries"]}
+    where = path.name
+    mine = [p._replace(where=where) for p in pair(mod, read_review(path, gloss), {}, {})]
+    fails, _ = follow(got["pairs"] + mine, got["entries"], allow)
+    ua_at = {}
+    for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        m = REVIEW_UK.match(line)
+        if m:
+            ua_at.setdefault(_unquote(m.group(1), gloss), n)
+    cases = []
+    for f in fails:
+        for p in f.pairs:
+            if p.where == where and p.module == mod:
+                cases.append((ua_at.get(p.uk, 0), f.en, f.wanted, f.rule, p.uk))
+    cases.sort()
+    out = [f"{where}: {len(cases)} case(s) of {len(mine)} row(s) with Ukrainian"
+           + ("" if not cases else "; change the row's UA to a form of our word, or say why the meaning differs")]
+    out += [f"  line {n}: term {en!r} -> our word {wanted!r} ({rule}); the row has {_uk(uk)}"
+            for n, en, wanted, rule, uk in cases]
+    return cases, out
+
+
 def read_all(mods=None, source="installed"):
     """{pairs, entries, stats, notes, read, skipped, broken}: every module's pairs. skipped: modules whose addon is
     not installed and that have no review file (named, never a pass); broken: an extractor that failed."""
@@ -199,9 +231,19 @@ def main(argv=None):
     ap.add_argument("--english", action="store_true")
     ap.add_argument("--source", choices=("installed", "review"), default="installed")
     ap.add_argument("--ui", action="store_true", help="kind 3 also for the ui.* glossary words")
+    ap.add_argument("--file", help="with --follow and one --module: check only this draft or review file")
     a = ap.parse_args(argv)
     if a.follow and (a.strict or a.ui or a.top != 15):
-        ap.error("--follow takes only --module, --english and --source")   # lesson 69
+        ap.error("--follow takes only --module, --english, --source and --file")   # lesson 69
+    if a.file:
+        if not a.follow or len(a.module or []) != 1:
+            ap.error("--file needs --follow and exactly one --module")
+        if not Path(a.file).is_file():
+            ap.error(f"--file: no such file: {a.file}")
+        from word_allow import ALLOW as allow
+        cases, lines = file_lines(read_all(None, a.source), a.module[0], a.file, allow)
+        print("\n".join(lines))
+        return 1 if cases else 0
     got = read_all(a.module, a.source)
     print("paired (texts with our Ukrainian / texts read): " + ", ".join(got["stats"]))
     for n in got["notes"]:

@@ -748,7 +748,7 @@ local MAP = {
 local LOADTIME = {
     -- Panel tabs and key bindings
     ["On the map"] = "На карті",
-    ["Look"] = "Вигляд",
+    ["Look"] = G"ui.look_style",
     ["More"] = "Більше",
     ["Find me"] = G"map.find_me",
     ["Drop a pin"] = G"map.drop_pin",

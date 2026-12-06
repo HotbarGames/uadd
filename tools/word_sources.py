@@ -23,7 +23,8 @@ HASHKEY = re.compile(r"^\d+:[0-9a-f]{8}$")
 # Review files per module (git-ignored local/): the English when the addon is not installed.
 REVIEWS = {
     "UADD_Attune": ["attune.txt"], "UADD_Auctionator": ["auctionator.txt"], "UADD_AutoPotion": ["autopotion.txt"],
-    "UADD_Bagnon": ["bagnon.txt"], "UADD_DialogueUI": ["dialogueui.txt"], "UADD_ForeverXPBar": ["foreverxpbar.txt"],
+    "UADD_Bagnon": ["bagnon.txt"], "UADD_DialogueUI": ["dialogueui.txt"], "UADD_EllesmereUI": ["eui/review_*.txt"],
+    "UADD_ForeverXPBar": ["foreverxpbar.txt"],
     "UADD_LayerSwap": ["layerswap.txt"], "UADD_GatherMate2": ["gathermate2/*.txt"], "UADD_Mastercraft": ["mastercraft/*.txt"],
     "UADD_Pawn": ["pawn/*.txt"], "UADD_RareScanner": ["rs/*.txt"], "UADD_Scrap": ["scrap/*.txt"],
     "UADD_SpeedyAutoLoot": ["sal/*.txt"], "UADD_TomTom": ["tomtom/*.txt"], "UADD_WaypointUI": ["waypointui/*.txt"],
