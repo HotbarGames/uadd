@@ -3,7 +3,8 @@ Used by tools/make_eui_text.py (through tools/key_text.py) and tools/eui_source.
 (its licence file says so). Nothing here names its English: every row is keyed Code.<hash>.
 
 Slot letters (key_text.py), one per %s slot: v a value (number, money, clock, date), f the player's own names,
-n a game name (the line stays English unless a route gives it), t our text glued in, u a duration in English units.
+n a game name (U.NameText at runtime: ClassicUA, then UALL Forever; no source has it: the line stays English),
+t our text glued in, u a duration in English units.
 A %d / %f slot and a colour code slot are always v. Slots written %1$s (the addon's Lf formats them with the game's
 positional format) are sorted by their number: letter i is for %i$s, and the Ukrainian may reorder them.
 An unmarked %s slot is refused by the check ("not sorted"), so the line stays English: that is the safe default
@@ -79,9 +80,47 @@ def keep(key, en):
         return False, "format piece"
     if re.fullmatch(r"[A-Z]", plain.strip()) and not K.slots(en):
         return False, "one letter"
-    if "n" in sorts(key, en):
-        return False, "game name in a slot"
     return True, ""
+
+
+# ── Whole game names (lesson 56 again) ────────────────────────────────────────────────────────────────────────
+# A row with no Ukrainian of ours whose whole text is a game name in the sources (UALL Forever's name tables, read
+# at build time) is marked with its kind: at runtime U.NameText gives the source's Ukrainian, else the English stays.
+# We never write the name (lesson 9). NO_NAME: rows whose text is a name's word but whose sense here is the UI's
+# own (a label, a setting, a category), with why; such a row stays ours to translate, or English.
+NAME_KINDS = ("spell", "item", "npc", "zone", "quest")
+_SPEC = "a specialization's name (its migration list), not the spell, item or quest of that word (lesson 55)"
+NO_NAME = {
+    **{k: _SPEC for k in ("Code.0e8b73bf", "Code.1adf0890", "Code.3072b141", "Code.5507ae31", "Code.c661146b",
+                          "Code.d09f54c7", "Code.eee85579", "Code.f2f44dc9")},
+    **{k: "a druid form's short label in the resource bar options, not the creature" for k in (
+        "Code.0b87dcdd", "Code.7c82fb1f", "Code.36074800")},
+    "Code.0d321e13": "a class power or rune type label, not the spell",
+    "Code.d10c0e4b": "a talent tree's name, not the spell",
+    "Code.d1a17020": "a stat's name in the buff reminders, not the spell",
+    "Code.dc0fb6e7": "the game maker's own style in the threat meter's options, not the spell",
+    "Code.7c88f470": "a short label in the buff reminders, not a spell of its own",
+    "Code.8198da7c": "a state in the buff reminders (the player rests), not the spell",
+    "Code.4abaf05e": "a colour theme's name, not the item",
+    "Code.80cebb14": "a character sheet label, not the spell",
+    "Code.3c8d5b13": "a skin option for a later expansion's ability, while the sources' name is an item",
+    "Code.b255e899": "a resource bar colour, not a spell",
+    "Code.b0d9ad17": "a dispel type (aura kit), not the spell",
+    "Code.7c88f4d4": "the druid ability in the swing timer, while the sources' name of that word is an item",
+}
+
+
+def name_rows(rows, have_ua, names):
+    """[(key, kind)] for rows that are a whole game name: no Ukrainian of ours, no slot, not STAY, not in NO_NAME,
+    and the English is a name of a kind we route. `names`: {English: (Ukrainian, kind)}."""
+    out = []
+    for key, en, *_ in rows:
+        if key in have_ua or key in STAY or key in NO_NAME or K.slots(en) or POS.search(en):
+            continue
+        hit = names.get(en)
+        if hit and hit[1] in NAME_KINDS:
+            out.append((key, hit[1]))
+    return sorted(out)
 
 
 def sorts(key, en):
@@ -114,8 +153,6 @@ def check(key, en, ua):
         problems.append(f"positional slots differ (any order): the English has {pos_en}, the UA {pos_ua}")
     if key in STAY:
         problems.append("not a shown text (STAY)")
-    if "n" in sorts(key, en):
-        problems.append("a game name slot: the line stays English")
     if en.count("|c") != ua.count("|c") or en.count("|r") != ua.count("|r"):
         problems.append("colour codes (|c...|r) differ in number")
     if re.match(r"\|c[0-9a-fA-F]{8}", en) and not ua.startswith(en[:10]):

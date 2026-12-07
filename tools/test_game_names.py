@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hashtext as H  # noqa: E402
 from game_names_src import MODULES, uallf_names  # noqa: E402
+from game_names_allow_eui import EUI_ALLOW  # noqa: E402
 from game_names_allow_mc import MC_ALLOW_2111  # noqa: E402
 
 WORD = re.compile(r"[A-Za-z][A-Za-z'’-]*")
@@ -80,6 +81,7 @@ ALLOW = {
     },
 }
 ALLOW["UADD_Mastercraft"].update(MC_ALLOW_2111)   # reviewed 2026-11-23 (2.1.1)
+ALLOW["UADD_EllesmereUI"] = dict(EUI_ALLOW)        # read 2026-12-07 on the pin
 
 
 # ── The check ────────────────────────────────────────────────────────────────────────────────────

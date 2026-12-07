@@ -175,9 +175,9 @@ class Drafts(unittest.TestCase):
             fills, unmatched = M.draft_fills(self.ROWS, d)
         k = [r[0] for r in self.ROWS]
         self.assertEqual((fills[k[0]], fills[k[1]], fills[k[2]]), ("Хиткий «гвинтик»", "Два\nрядки", "Простий гвинтик"))
-        self.assertNotIn(k[3], fills)                           # exact only: the row has a trailing space
+        self.assertEqual(fills[k[3]], "Зігнутий гвинтик ")      # the one edge-space twin, its end from the key (lesson 80)
         self.assertNotIn(k[4], fills)                           # an empty UA fills nothing ...
-        self.assertEqual(unmatched, ["Bent gizmo", "Nowhere gizmo"])   # ... but names its row
+        self.assertEqual(unmatched, ["Nowhere gizmo"])          # ... and a draft line with no row is named
         self.assertEqual(M.draft_key("Wobbly gizmo"), code("Wobbly gizmo"))
 
     def test_space_fills(self):

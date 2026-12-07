@@ -29,7 +29,9 @@ local function Ours(x)
     return P.Exact(x)
 end
 
-P = U.Shapes(ns.EUI, ns.SORT, { key = "eui", Line = Ours })
+-- The kinds of game name an `n` slot may hold (U.NameText: ClassicUA first, then UALL Forever; lesson 34/40).
+W.KINDS = { "spell", "item", "npc", "zone", "quest" }
+P = U.Shapes(ns.EUI, ns.SORT, { key = "eui", Line = Ours, names = W.KINDS })
 W.P = P
 
 local cache, ncache = {}, 0

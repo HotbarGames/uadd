@@ -5,6 +5,7 @@
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.fd2a4d88"] = "Предмети для табору"
 T["Code.448bb1a3"] = "Особливі сумки"
 T["Code.7c87a3dd"] = "Мотлох"
 T["Code.0d4436d2"] = "Група"
@@ -276,4 +277,3 @@ T["Code.0e1c18af"] = "Витрачено"
 T["Code.cac93e79"] = "Прибуток"
 T["Code.6941d27d"] = "Збиток"
 T["Code.72d0b643"] = "Жетон WoW"
-T["Code.a30ae534"] = "Відкрити сумки"

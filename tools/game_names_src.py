@@ -272,8 +272,9 @@ def foreverquestpins():
     return rows, own | glossary_ranks()
 
 
-from game_names_src2 import litemount, shortestpathforever  # noqa: E402  (more readers, split for size)
+from game_names_src2 import ellesmereui, litemount, shortestpathforever  # noqa: E402  (more readers, split for size)
 
 MODULES = {"UADD_AutoPotion": autopotion, "UADD_LayerSwap": layerswap, "UADD_Mastercraft": mastercraft,
            "UADD_WhatsTraining": whatstraining, "UADD_TomTom": tomtom, "UADD_ForeverQuestPins": foreverquestpins,
-           "UADD_LiteMount": litemount, "UADD_ShortestPathForever": shortestpathforever}
+           "UADD_LiteMount": litemount, "UADD_ShortestPathForever": shortestpathforever,
+           "UADD_EllesmereUI": ellesmereui}

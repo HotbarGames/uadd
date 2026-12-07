@@ -18,6 +18,9 @@ An entry whose case is gone fails as stale: delete it.
 REASONS = ("SENSE", "FORM", "NAME", "SHORT")
 
 ALLOW = {
+    # NAME: the game's own name, as tools/test_game_names.py wants it (UALL Forever's word)
+    ("EllesmereUI", "a8afc51d", "камені повернення"): ("NAME", "the hearthstone items in its quick-draw bar, UALL Forever's item name; the glossary's word is going home without naming the item"),
+    ("EllesmereUI", "a0d346c2", "підвищення рівня"): ("NAME", "UALL Forever's name of the game's level-up spell effect; ForeverXP Bar's short label keeps its own word"),
     # SENSE: another meaning
     ("Attune", "3f2a3809", "розгорнути"): ("SENSE", "restore a minimised window (expand it), not restore settings"),
     ("EllesmereUI", "108d5742", "значення"): ("SENSE", "a number shown on a resource bar (value vs percent), not an item's money worth"),

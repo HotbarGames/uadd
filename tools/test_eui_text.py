@@ -25,7 +25,8 @@ FILES = {
     "EllesmereUI/Code.lua": 'local L = EllesmereUI.L\nf.a:SetText(EllesmereUI.L("Wobbly gizmo"))\n'
                             'f.b:SetText(EllesmereUI.Lf("%d gizmos plonked", 3))\nf.c:SetText("Catalog only")\n'
                             'f.d:SetText("wobbly_key")\nf.e:SetText(EllesmereUI.Lf("%1$s of %2$s", a, b))\n'
-                            'x.L("Not ours")\nf.g:SetText(L("Piece" .. n))\nif not EllesmereUI.IS_FOREVER then\n'
+                            'x.L("Not ours")\nf.g:SetText(L("Piece" .. n))\nf.j:SetText(L("Glued " .. "wobbly "\n'
+                            '    .. "gizmo"))\nf.k:SetText(L(n .. "Half " .. "glued"))\nif not EllesmereUI.IS_FOREVER then\n'
                             '    f.h:SetText(EllesmereUI.L("Retail only gizmo"))\nend\n',
     "EllesmereUI/Gate.lua": 'if EllesmereUI.IS_FOREVER then return end\nf:SetText(EllesmereUI.L("Gated gizmo"))\n',
     "EllesmereUI/EllesmereUI_Release10Popup.lua": 'f:SetText(EllesmereUI.L("Release gizmo"))\n',
@@ -62,7 +63,8 @@ class Text(unittest.TestCase):
     def test_rows(self):
         en = [r[1] for r in self.rows]
         self.assertEqual(sorted(en), sorted(["Wobbly gizmo", "%d gizmos plonked", "Catalog only", "%1$s of %2$s",
-                                             "Options gizmo"]))
+                                             "Options gizmo", "Glued wobbly gizmo"]),
+                         "a literal-only .. chain is one row, joined (lesson 42 again); a chain with a name glued is not")
         self.assertEqual(S.version(self.addon), "9.9.9")
         for key, text, batch, places, note in self.rows:
             self.assertEqual(key, code(text))
@@ -72,6 +74,13 @@ class Text(unittest.TestCase):
         self.assertEqual(sorted(r[1] for r in D.extract(self.addon)), sorted(r[0] for r in self.rows))
         self.assertEqual(self.why.get("forever-hidden block"), 1)
         self.assertEqual(self.rows[-1][3][0][0].split("/")[0], "EllesmereUIOptions", "the parent comes first")
+
+    def test_chain_edges(self):
+        def strs(src):
+            return [v for k, v, _ in S.join_chains(list(S.luatok.tokens(src))) if k == S.luatok.STR]
+        self.assertIn("ab", strs('L(("a" .. "b"))'), "a literal chain in parentheses is joined")
+        for src in ('L("a" .. "b" .. f())', 'L(f() .. "a" .. "b")', 'L("a" .. x .. "b")'):
+            self.assertNotIn("ab", strs(src), "a chain with a call or name glued stays pieces: " + src)
 
     def test_reach(self):
         shown = {(f, rel) for f, rel, _, _ in RE.shown_files(self.dir.name)}
@@ -187,8 +196,9 @@ class Files(unittest.TestCase):
         self.assertRegex(toc, r"(?m)^## OptionalDeps: UALLF, ClassicUA, EllesmereUI")
         listed = [x.strip() for x in toc.split("\n") if x.strip().endswith(".lua")]
         self.assertEqual(sorted(listed), sorted(p.relative_to(MOD).as_posix() for p in MOD.rglob("*.lua")))
-        data = [f for f in listed if f.startswith("data/")]
+        data = [f for f in listed if f.startswith("data/text")]
         self.assertEqual(data, [f"data/text{n:02d}.lua" for n in range(1, len(data) + 1)])
+        self.assertEqual(listed.index("data/names.lua"), listed.index(data[-1]) + 1, "names after the texts")
         self.assertLessEqual(len(data), M.FILES)   # M lists text01..M.FILES when it lands the module
 
     def test_data_holds_hashes_only(self):

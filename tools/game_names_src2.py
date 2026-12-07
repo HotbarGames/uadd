@@ -57,3 +57,47 @@ def shortestpathforever():
     rows = [(k, en, uk.get(k, "")) for k, en, _, _, _ in rows_en]
     # A key with a drag, and a settings label quoted in a line ("Enable ..."), read 2026-12-03: no game name.
     return rows, {"Shift-drag", "Enable"} | _ranks()
+
+
+def ellesmereui():
+    """(rows, own words) for UADD_EllesmereUI, or None without EllesmereUI. Keyed Code.<hash> of its string literals
+    (tools/eui_source.py); our Ukrainian: data/text*.lua, T["Code.<hash>"] = "..." (a plural {a|b|c}: its first
+    form). Whole-name rows (data/names.lua) have no Ukrainian of ours: U.NameText gives the sources' at runtime."""
+    import eui_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_EllesmereUI" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = re.sub(r"\{([^{}|]*)\|[^{}|]*\|[^{}|]*\}", r"\1", FW.unlua(m.group(2)))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _eui_own(S, rows) | _ranks()
+
+
+def _eui_own(S, rows):
+    """EllesmereUI has no locale table: its texts are code literals, and its labels are in Title Case. The words it
+    writes in small letters are read from all literals of its shown files (option values, keys, paths), not only
+    the rows; a capital word of a row that the addon writes small there, or whose hyphen parts it does ("Non-X"),
+    is its own word. Never a one-word name of UALL Forever's: an own word skips that check (an item said in a label).
+    Measured 2026-12-07 on the pin: 578 findings, under 270 left after this; those were read (ALLOW,
+    tools/game_names_allow_eui.py)."""
+    import eui_reach as RE
+    import luatok
+    import test_game_names as T
+    from game_names_src import uallf_names
+    names = uallf_names() or {}
+    base = Path(S.addon_dir()).parent
+    lits = []
+    for folder, rel, _, _ in RE.shown_files(base):
+        lits += [en for kind, en, _ in luatok.tokens(luatok.read(base / folder / rel)) if kind == luatok.STR]
+    small = T.vocabulary(lits) | T.vocabulary(en for _, en, _ in rows)
+    own = set()
+    for _, en, _ in rows:
+        for w in T.WORD.findall(en):
+            parts = [p for p in re.split(r"[-'’]", w) if p]
+            if w[0].isupper() and parts and w not in names and all(T._known(p, small) or p.isupper() for p in parts):
+                own.add(w)
+    return own

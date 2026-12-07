@@ -14,6 +14,8 @@ drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font o
 (flow_eui3.lua)  11 a tracker made while off: the header and lines whole English held and off, measured again
 12 waits per episode, a reused line, another addon's Ukrainian, a fight (11, 12: flow_eui4.lua).
 13 a half line (its own English template around our word) in a slot of ours: the whole line English (flow_eui5.lua).
+14 game names (lesson 56 again): an `n` slot and a whole-name row (data/names.lua) ask U.NameText; a source's name is
+ours; none, a wait or Latin left: the whole line English; a wait asked again (flow_eui6.lua).
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -33,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 13
+LAST = 14
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -51,13 +53,13 @@ end
 # name: (file, old text, new text, the step that must fail)
 # The real module's code (UADD_EllesmereUI). EUI_REF=1 runs them on eui/ref, where they are not there (a FAIL).
 MUTANTS = {
-    "held": ("Engine.lua", "if not ns.WordsWanted() then return false end", "if not ns.On() then return false end", 3),
+    "held": ("Wrappers.lua", "if not ns.WordsWanted() then return false end", "if not ns.On() then return false end", 3),
     "walk": ("Screen.lua", "        swapped[fs] = { en, t }\n        pcall(fs.SetText, fs, en)\n",
              "        swapped[fs] = { en, t }\n", 3),
     "font": ("Module.lua", "    Tracker.Back()\n    Fonts.Remove()\n", "    Tracker.Back()\n", 4),
     "slot": ("Engine.lua", 'if c == "f" then return x end', 'if c == "f" or c == "n" then return x end', 1),
-    "enkey": ("Engine.lua", "local en = back[s]", "local en = nil", 2),
-    "error": ("Engine.lua", "local ok, uk = pcall(Ours, name, s, ...)", "local ok, uk = true, Ours(name, s, ...)", 6),
+    "enkey": ("Wrappers.lua", "local en = E.Back(s)", "local en = nil", 2),
+    "error": ("Wrappers.lua", "local ok, uk = pcall(Ours, name, s, ...)", "local ok, uk = true, Ours(name, s, ...)", 6),
     "eui-root": ("Screen.lua", ', "^EUI" }', " }", 8),
     "once": ("Screen.lua", "if not uk and E.Slots(t) == 0 then uk = E.Tr(t) end", "", 8),
     "font-in": ("Fonts.lua", "if not was and live and ns.Screen", "if false and ns.Screen", 9),
@@ -84,6 +86,9 @@ MUTANTS = {
     # a half line (its own template around our word) let into a slot of ours (lesson 78)
     "half-slot": ("Engine.lua", "if find(x, \"%a\") and Letters(x) and back[x] == nil and drawn[x] == nil then return nil end",
                   "", 13),
+    # game names (lesson 56 again): an n slot that never asks the names core; a whole-name row that never asks it
+    "name-slot": ("Engine.lua", "local uk = U.NameText(x, KINDS)", "local uk = nil", 14),
+    "name-row": ("Engine.lua", "if uk == nil and ns.EUI_NAMES and ns.EUI_NAMES[k] then return Name(k, s) end", "", 14),
 }
 
 
@@ -114,6 +119,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui3.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui4.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui5.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui6.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box

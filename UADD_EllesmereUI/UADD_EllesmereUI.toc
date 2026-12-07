@@ -50,9 +50,11 @@ data/text37.lua
 data/text38.lua
 data/text39.lua
 data/text40.lua
+data/names.lua
 Words.lua
 Format.lua
 Engine.lua
+Wrappers.lua
 Fonts.lua
 Screen.lua
 TrackerRead.lua

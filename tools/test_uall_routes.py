@@ -62,6 +62,8 @@ SHOWS = {
                                                        # quest reward lines (JournalParts.lua)
     "UADD_LeatrixMaps": {"Zone", "Npc"},               # pin tooltips, discovery label (PinText.lua)
     "UADD_ShortestPathForever": {"Npc", "Item", "Zone"},  # service NPC names, Hearthstone pin, mage-portal capitals (Words.lua)
+    "UADD_EllesmereUI": {"Spell", "Item", "Npc", "Zone", "Quest"},  # n slots of its Lf (Engine.lua, Words.lua);
+                                                       # whole-name rows of data/names.lua (Engine.lua Name)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

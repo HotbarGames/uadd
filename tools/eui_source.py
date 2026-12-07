@@ -34,6 +34,33 @@ def version(addon):
     return LL.toc_version(addon, TOC)
 
 
+def _glued(toks, i):
+    return i + 2 < len(toks) and toks[i + 1][1] == "." and toks[i + 2][1] == "."
+
+
+def join_chains(toks):
+    """The tokens with each literal-only .. chain ("A" .. "B", no name or call in it) made one string token: Lua
+    joins it before L sees it, so the joined text is the row and its key (lesson 42 again). A chain with anything
+    else glued on (x .. "A" .. "B") is left as pieces."""
+    out, i, n = [], 0, len(toks)
+    while i < n:
+        kind, val, line = toks[i]
+        if kind != luatok.STR or not _glued(toks, i) or (i >= 2 and toks[i - 1][1] == "." and toks[i - 2][1] == "."):
+            out.append(toks[i])
+            i += 1
+            continue
+        j, parts = i, [val]
+        while _glued(toks, j) and j + 3 < n and toks[j + 3][0] == luatok.STR:
+            j += 3
+            parts.append(toks[j][1])
+        if _glued(toks, j):          # glued on to more than literals: not literal-only
+            out.extend(toks[i:j + 1])
+        else:
+            out.append((luatok.STR, "".join(parts), line))
+        i = j + 1
+    return out
+
+
 def scan(addon, ru=None):
     """([(key, English, group, [(file, line)], note)] in meeting order, {reason: count left out})."""
     base = Path(addon).parent
@@ -43,7 +70,7 @@ def scan(addon, ru=None):
     found, why = {}, {}
     files = sorted(RE.shown_files(base), key=lambda x: RE.ORDER[x[2]])      # stable: TOC order inside a group
     for folder, rel, group, hidden in files:
-        toks = list(luatok.tokens(luatok.read(base / folder / rel)))
+        toks = join_chains(list(luatok.tokens(luatok.read(base / folder / rel))))
         direct = RE.calls(toks)
         for i, (kind, en, line) in enumerate(toks):
             if kind != luatok.STR or (en not in cat and i not in direct):

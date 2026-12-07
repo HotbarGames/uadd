@@ -4,8 +4,8 @@ groups S1-S3, A01-A18, P1 (2026-12-04). One letter per slot in order (a %d slot 
 the letter at position 2. v value (number, money, link, clock), f a name the player (or the game's friends, gear sets,
 profiles, categories) gives, n a game name (zone, spell, item, class, profession: the line stays English), t another
 text of ours that went through L, u a duration made by the game in English units.
-Not yet looked at: the templates of the later groups (O0-O6): their unmarked slots make the line stay English
-(`python3 tools/eui_rules.py` counts them).
+Later groups O0-O5 were looked at on 2026-12-07; the few left unmarked (the "not sorted on purpose" list at the end)
+keep the line English (`python3 tools/eui_rules.py` counts them).
 """
 SORTS = {
     # S1 setup wizard, S2 popups, S3 unlock mode
@@ -72,9 +72,46 @@ SORTS = {
     # unknown id stays English through t), the name with its edited mark (that template, also t), a module title
     # with a colour code after it (Engine.Arg strips the code; a half of a glued pair keeps the line English)
     "Code.9f97e132": "t", "Code.a79c588d": "t", "Code.f3e885f4": "t", "Code.f2fe4c53": "tt", "Code.2e003b1e": "t",
-    # Not sorted on purpose (the line stays English): a list joined with ", " (one part may be ours, another English:
-    # a half line), a name glued with its styles, a spec name next to our label in one template, a bar label with a
-    # raw key fallback, a style or zone name not looked at, a saved backup label: b5520707 235b0f50 1f54c5ef 9513c5f0
-    # 6850e5b7 561c1023 b8bbdc8f 672f99ef 9da743af a036dd45 641dda70 e05ab5ae 1b5fc8c4 5c2f5a06 ec15e47e 5d24161c
-    # 73b04a52 a7a62b74 762fd023
+    # O0 spec overrides, undo, widgets (2026-12-07): a name the player made (group, override, condition, session) = f;
+    # a row label through L = t; a raw settings label or a spec name = n; module folder names = f
+    "Code.dd844811": "f", "Code.2e9cd87d": "t", "Code.a325939a": "tn", "Code.de0e5af3": "f", "Code.478f932f": "f",
+    "Code.047c308b": "f", "Code.4d0a5a01": "f", "Code.2be6fffd": "f", "Code.b51be13b": "f", "Code.3893fa49": "f",
+    "Code.9664a12f": "f", "Code.1f6b4d7a": "t", "Code.7af289b4": "tt", "Code.839f92bb": "t", "Code.7bfd3c4f": "t",
+    "Code.3f0c015d": "t",
+    # O1 colours, profiles, fonts, textures, glows, style: L of a module or style label = t, a profile name = f,
+    # a font name = f
+    "Code.d0ee5141": "f", "Code.ec33891f": "f", "Code.796b2132": "f", "Code.d87b4cd8": "f", "Code.a100fa42": "f",
+    "Code.171f904c": "t", "Code.24f8f998": "tf", "Code.0df42240": "t", "Code.b7df5cae": "t", "Code.2033fca2": "t",
+    "Code.534246ab": "t", "Code.04e2e5d5": "t", "Code.8da0b991": "t",
+    # O2 bars, unit frames, cooldown manager, raid frames: a bar, preset, group or session name = f; L of a label = t;
+    # a stance, spell or Blizzard category name = n; a colour code = v
+    "Code.4d1dc783": "f", "Code.cbdae8ef": "v", "Code.5d384ef2": "tt", "Code.d0474e09": "tt",
+    "Code.1eb84306": "n", "Code.eb3efcd6": "f", "Code.7e49a817": "tv", "Code.31a73288": "f", "Code.729c4edd": "f",
+    "Code.0fe00ff3": "f", "Code.9f2220df": "f", "Code.20a3fb5e": "nnn", "Code.1148dd4e": "n", "Code.2adb87b8": "t",
+    "Code.61b0316b": "n", "Code.c710ae80": "n", "Code.8dd19211": "n", "Code.810cd0a6": "n", "Code.80a54c80": "n",
+    "Code.3f2958d5": "n", "Code.53dde2a6": "n", "Code.c2e0107b": "n", "Code.581b605c": "t", "Code.11cee706": "t",
+    "Code.7bc26a93": "t", "Code.ec2231e0": "n", "Code.8c7d098b": "t", "Code.27b12608": "t", "Code.1673e8b2": "t",
+    "Code.b5ea2ebc": "t", "Code.2f14d83e": "t", "Code.10b9cc52": "t", "Code.f292f92c": "f", "Code.96a93759": "ff",
+    # O3 aura and buff reminders: a loadout or group name = f, a spell name = n, a number or token = v
+    "Code.de4e38d9": "f", "Code.ed6cd44e": "vn", "Code.70a15b99": "f", "Code.dfc3878d": "v", "Code.64c07f8d": "n",
+    "Code.37311c54": "vn",
+    # O4 quality of life, forever essentials, data bars, quickdraw, party mode: a menu or macro name = f, a key text or
+    # number = v, a binding or window name from the game = n, a duration the game writes = u
+    "Code.9bb4778f": "v", "Code.7c477f90": "n", "Code.ccf06081": "nn", "Code.bae08043": "f", "Code.505578a2": "f",
+    "Code.495f09bb": "f", "Code.621c66e4": "f", "Code.da0deb35": "f", "Code.cd4a7c40": "f",
+    "Code.4cda1dd3": "fvf", "Code.9821aa1a": "ff", "Code.7b9f1d58": "f", "Code.17a5e1f6": "vnn", "Code.9ea73970": "f",
+    "Code.0e7214fd": "f", "Code.0727612f": "f", "Code.ae1644b3": "f", "Code.c974ac9b": "ff",
+    "Code.27b0f0ef": "ttt", "Code.6309a546": "u", "Code.34eeeb36": "f", "Code.6ff1f54e": "f", "Code.511ce900": "nn",
+    # O5 Blizzard skin
+    "Code.f7a1a68f": "t",
+    # Looked at again 2026-12-07 (each call site in the pin): slots that hold a list joined with ", ", a module label
+    # glued with its styles or font, a preset owner, a backup label or a bar label with a raw key fallback are t.
+    # A t slot is filled only when its whole value is ours (all Cyrillic, or one text of ours); a value with any
+    # English in it (one part not ours, a player's own name, a raw key, a font's name) keeps the line English, so
+    # no half line. The search's count ("50+") and a backup's date are v.
+    "Code.b5520707": "vt", "Code.235b0f50": "t", "Code.098463a7": "t", "Code.9513c5f0": "t", "Code.6850e5b7": "t",
+    "Code.561c1023": "tv", "Code.b8bbdc8f": "vtv", "Code.73a4be2f": "t", "Code.672f99ef": "t", "Code.9da743af": "t",
+    "Code.a036dd45": "t", "Code.641dda70": "tt", "Code.e05ab5ae": "tt", "Code.1b5fc8c4": "t", "Code.5c2f5a06": "t",
+    "Code.ec15e47e": "tt", "Code.5d24161c": "tt", "Code.73b04a52": "t", "Code.a7a62b74": "t", "Code.762fd023": "t",
+    # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef
 }

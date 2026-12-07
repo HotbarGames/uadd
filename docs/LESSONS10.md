@@ -92,3 +92,40 @@ and the mark carries the addon's real walk hook. Fix: `UADD_DungeonJournal/Redra
 called by L.Light and by L.Redraw (Language.lua). Check: `flow_dj_maptip.py --prove` (in `flow_dj_module.py`),
 mutants `maptiplight`, `maptipredraw`, `maptipcombat`, `tipmade`, `tipmini`, `tipother`, `tipexec`, `tipmemo`,
 `tipgame`, `tiprunning`.
+
+**Lesson 42 again, a text the code glues from literals (EllesmereUI, 2026-12-07).** Its code splits some long texts
+into string literals joined with `..` and passes the whole to L. Lua joins them before L sees them, so L is asked
+for the joined text, while the extractor took each piece alone: a key the game never asks for, and no row for the
+text it does. Measured on the pin: 33 such chains, 21 of them in a compression library it leaves out, 11 shown UI
+texts. Rule: an extractor of code literals joins a chain that holds only literals (`"A" .. "B"`) into one row, keyed
+by the joined text; a chain with a name or a call in it stays pieces (the addon builds that line at runtime). Fix:
+`tools/eui_source.py` join_chains. Check: `tools/test_eui_text.py` test_rows (a two-line literal chain is one row;
+a chain with a name glued on gives none).
+
+**Lesson 56 again, a game name alone in a row, or in a slot, of a code-literal module (EllesmereUI, 2026-12-07).**
+Its options list buffs, items and places by their game name, as a whole row or in a `%s` of its Lf. A name in our
+data would be a name we wrote (lesson 9), and a slot filled with the English name made a half line. Rule: a row whose
+whole English is a name in the sources' tables (and has no Ukrainian of ours) is marked by kind at build
+(`data/names.lua`; `NO_NAME` in `tools/eui_rules.py` for a word in the UI's own sense, with why); at runtime
+U.NameText gives the source's Ukrainian, else the English stays. An `n` slot asks the same routes for its value: an
+answer fills it, none or a Latin answer keeps the whole line English, "wait" is never kept (asked again next time).
+Fix: `UADD_EllesmereUI/Engine.lua` Name and the `n` branch of Arg. Check: `tools/harness/flow_eui.py --prove` step
+14, mutants `name-slot` and `name-row`. The game-name check (lesson 9) reads this module's own words from all its
+literals, as it has no locale table (`tools/game_names_src2.py`); what it still flags was read
+(`tools/game_names_allow_eui.py`).
+
+## 80. Draft rows lost the spaces at their ends in an editor (code-literal modules, 2026-12-07)
+
+**What went wrong.** The Write and Edit tools strip the spaces at a line's ends. A fragment the code glues to a name
+("Wobble ", " Gizmo") lost its edge space in the draft's EN and UA. The row then matched nothing (translated, never
+built), or matched the key of the stripped text ("Wobble", a standalone button), so the fragment stayed English and
+the line was half English. In EllesmereUI's drafts a few translated rows were lost this way.
+
+**Rule.** A tool never depends on edge spaces surviving an editor. A row with a `[KEY]` goes to that key, and its EN
+must equal the key's English apart from edge spaces, else it is refused with a message, never guessed. A row with no
+key goes to its exact English first; else to the one row that differs only by edge spaces; two such rows: refused.
+The UA gets the leading and trailing spaces of the key's own English (`K.restore_edges`), at the draft fill, at
+`check FILE` and at build (a review file's UA too).
+
+**Check.** `tools/test_key_check.py` `EdgeSpaces` (made-up "Wobble " and " Gizmo" with the standalone keys beside
+them; fails with the old matching).

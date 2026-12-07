@@ -161,9 +161,9 @@ class Drafts(unittest.TestCase):
         self.assertEqual(fills[k[1]], "Два\nрядки")
         self.assertEqual(fills[k[2]], "Простий гвинтик")
         self.assertEqual(fills[k[3]], "Хиткий \\ гвинтик")     # a raw backslash in its EN still names the row
-        self.assertNotIn(k[4], fills)                           # exact only: the row has a trailing space
+        self.assertEqual(fills[k[4]], "Зігнутий гвинтик ")      # the one edge-space twin, its end from the key (lesson 80)
         self.assertNotIn(k[5], fills)                           # an empty UA fills nothing ...
-        self.assertEqual(unmatched, ["Bent gizmo", "Nowhere gizmo"])   # ... but names its row
+        self.assertEqual(unmatched, ["Nowhere gizmo"])          # ... and a draft line with no row is named
 
     def test_no_drafts(self):
         with tempfile.TemporaryDirectory() as d:
@@ -179,13 +179,13 @@ class Drafts(unittest.TestCase):
                 "EN: Plain gizmo\nUA: ", "EN: Plain gizmo\nUA: Мій гвинтик", 1))
             write(d, "draft_01.txt", self.DRAFT)
             sizes, gone, filled, unmatched = M.review(self.ROWS, d)
-            self.assertEqual((sizes, gone, filled), ({1: 2, 2: 4}, 0, 3))
+            self.assertEqual((sizes, gone, filled), ({1: 2, 2: 4}, 0, 4))   # the edge-space twin fills too (lesson 80)
             M.review(self.ROWS, d)
             rev = K.read_all(d)
             self.assertEqual(rev[self.ROWS[2][0]][1], "Мій гвинтик")   # the review's own UA wins
             self.assertEqual(rev[self.ROWS[1][0]][1], "Два\nрядки")
             entries, res = K.build(M.SPEC, self.ROWS, None, d)
-            self.assertEqual((res["done"], res["left"], res["bad"]), (4, 2, []))
+            self.assertEqual((res["done"], res["left"], res["bad"]), (5, 1, []))   # the twin builds too
             out = Path(d) / "data"
             K.write_data(M.SPEC, entries, "0", out, files=M.FILES)
             t, _ = data_entries(out)

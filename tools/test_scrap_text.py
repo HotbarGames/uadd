@@ -71,9 +71,9 @@ class Build(unittest.TestCase):
             entries, res = K.build(M.SPEC, self.ROWS, None, d)
             text = "\n".join(entries)
             self.assertIn('T["L.Wob"] = "Хиткий гвинтик"', text)
-            self.assertNotIn("L.Bent", text)
-            self.assertEqual((res["done"], res["left"]), (1, 1))
-            self.assertEqual([k for k, _ in res["bad"]], ["L.Bent"])
+            self.assertIn('T["L.Bent"] = "Зігнутий "', text)   # a lost edge space comes back from the key (lesson 80)
+            self.assertEqual((res["done"], res["left"]), (2, 1))
+            self.assertEqual(res["bad"], [])
             K.write_data(M.SPEC, entries, "0", d, files=M.FILES)
             self.assertTrue((Path(d) / f"text{M.FILES:02d}.lua").is_file())
 

@@ -71,6 +71,15 @@ def ends(line):
     return (len(line) - len(line.lstrip(WS)), len(line) - len(line.rstrip(WS)))
 
 
+def restore_edges(real, ua):
+    """`ua` with the leading and trailing spaces of `real` (the key's own English). Editors strip them from a
+    line's ends, and a fragment glued in code ("Wobble " + name) needs them. An empty UA stays empty."""
+    core = ua.strip(WS)
+    if not core or not real.strip(WS):
+        return ua
+    return real[:len(real) - len(real.lstrip(WS))] + core + real[len(real.rstrip(WS)):]
+
+
 def base_check(en, ua, letters):
     """What makes `ua` unfit as the Ukrainian of `en` (slots, codes, line ends, letters)."""
     if ua == en:
@@ -205,11 +214,14 @@ def build(spec, rows, glossary, folder=None):
     rev = read_all(folder or spec.LOCAL)
     entries, bad, left, done = [], [], 0, 0
     for key, en, *_ in rows:
-        ua = rev.get(key, ("", ""))[1]
+        r_en, ua = rev.get(key, ("", ""))
         if not ua.strip():
             left += 1
             continue
-        full, problems = expand(ua, glossary)
+        if r_en.strip(WS) != en.strip(WS):
+            bad.append((key, ["the review row's English differs from the key's English (beyond edge spaces)"]))
+            continue
+        full, problems = expand(restore_edges(en, ua), glossary)
         problems += spec.check(key, en, full)
         if problems:
             bad.append((key, problems))
@@ -259,6 +271,18 @@ def stats(spec, rows, folder=None):
     return out
 
 
+def refusal_kinds(spec, rows, folder=None):
+    """{problem with its numbers folded to N: number of refused rows that have it}, most first."""
+    rev = read_all(folder or spec.LOCAL)
+    kinds = {}
+    for key, en, *_ in rows:
+        ua = rev.get(key, ("", ""))[1]
+        if ua.strip():
+            for p in {re.sub(r"(?<![\d-])\d+(?![\d-])", "N", x) for x in spec.check(key, en, ua)}:
+                kinds[p] = kinds.get(p, 0) + 1
+    return dict(sorted(kinds.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def print_stats(spec, rows):
     tot = {"keys": 0, "done": 0, "left": 0, "refused": 0, "en_chars": 0}
     for b, s in sorted(stats(spec, rows).items()):
@@ -267,3 +291,5 @@ def print_stats(spec, rows):
             tot[k] += s[k]
     print(f"all: {tot['keys']} keys, done {tot['done']}, left {tot['left']}, refused {tot['refused']}; "
           f"English {tot['en_chars']} letters")
+    if tot["refused"]:
+        print("refused: " + "; ".join(f"{n} {p}" for p, n in refusal_kinds(spec, rows).items()))
