@@ -75,3 +75,15 @@ Split out of GLOSSARY.md on 2026-12-05 (size budget). Same form: `| English | me
 | Wipe, Frontal, Enrage Timer, Bench | "Вайп" (not `ui.wipe`), "Фронтальна атака", "Таймер шаленства", "Лава запасних" | `game.group_wipe`, `game.frontal`, `game.enrage_timer`, `game.bench` |
 | Transmog, Flask, Roster, Guild Notes | "Трансмог", "Флакон", "Склад", "Нотатки гільдії" | `game.transmog`, `game.flask`, `game.roster`, `ui.guild_notes` |
 | Order, Look | list order ("Порядок"), a craft order ("Замовлення"); how it looks ("Вигляд"), the ping ("Погляньте") | `ui.sort_order`, `ui.craft_order`, `ui.look_style`, `ui.ping_look` |
+| Spec Override, Stranded Override, Conditional Override, Promote | a setting for one spec ("Перевизначення для спеціалізації"), one whose spec is gone ("Осиротіле перевизначення"), "Умовне перевизначення", "Підвищити" | `ui.spec_override`, `ui.stranded_override`, `ui.conditional_override`, `ui.promote` |
+| Buff Manager, Debuff Manager, Blacklist | "Менеджер бафів", "Менеджер дебафів", "Чорний список" | `ui.buff_manager`, `ui.debuff_manager`, `ui.blacklist` |
+| Sidebar, Tab, Tile | "Бічна панель", "Вкладка", "Плитка" | `ui.sidebar`, `ui.tab`, `ui.tile` |
+| Chat Bubbles, Timestamps, Setup Wizard | "Бульбашки чату", "Мітки часу", "Майстер налаштування" | `ui.chat_bubbles`, `ui.timestamps`, `ui.setup_wizard` |
+| Fade, Gradient | "Згасання", "Градієнт" | `ui.fade`, `ui.gradient` |
+| Pinned Items, Recent Items, Redo, Alt List | "Закріплені предмети", "Нещодавні предмети", "Повторити", "Список альтів" | `ui.pinned_items`, `ui.recent_items`, `ui.redo`, `ui.alt_list` |
+| Match Mode, Quick Actions, Extra Buttons, Experimental, Grow | "Режим збігу", "Швидкі дії", "Додаткові кнопки", "Експериментальна", "Ріст" | `ui.match_mode`, `ui.quick_actions`, `ui.extra_buttons`, `ui.experimental`, `ui.grow` |
+| Applicant, Application, Delisted | "Заявник", "Заявка", "Знято з публікації" | `ui.applicant`, `ui.application`, `ui.delisted` |
+| Group Finder, Premade Groups, Playstyle, Rating | "Пошук групи", "Готові групи", "Стиль гри", "Рейтинг" | `ui.group_finder`, `ui.premade_groups`, `ui.playstyle`, `ui.rating` |
+| Indicator, Vehicle, Vigor, Skyriding | "Індикатор", "Транспорт", "Бадьорість", "Небесна їзда" (same word as Dragonriding) | `ui.indicator`, `game.vehicle`, `game.vigor`, `game.skyriding` |
+| Mythic+, Affix, Delve, Instance Lockouts, Diminishing Returns | "М+", "Афікс", "Вилазка", "Збереження підземель", "Спадна ефективність" | `game.mythic_plus`, `game.affix`, `game.delve`, `game.instance_lockouts`, `game.diminishing_returns` |
+| Combat Text, Edit Box, Speaker, Kick Tracker, Detached | "Текст бою", "Поле введення", "Мовець", "Трекер переривань", "Відкріплено" | `ui.combat_text`, `ui.edit_box`, `ui.speaker`, `ui.kick_tracker`, `ui.detached` |

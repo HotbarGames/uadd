@@ -33,6 +33,7 @@ glossary/gear.lua
 glossary/rts.lua
 glossary/ui2.lua
 glossary/ui3.lua
+glossary/ui4.lua
 FontObject.lua
 Font.lua
 Glue.lua

@@ -131,3 +131,38 @@ E{ id = "ui.sort_order", en = "Order", uk = "Порядок", note = "The order 
 E{ id = "ui.craft_order", en = "Order", uk = "Замовлення", note = "A crafting or trade order. EllesmereUI, 2026-12-06." }
 E{ id = "ui.look_style", en = "Look", uk = "Вигляд", note = "How something looks (a style). EllesmereUI, 2026-12-06." }
 E{ id = "ui.ping_look", en = "Look", uk = "Погляньте", note = "A ping type that asks others to look. EllesmereUI, 2026-12-06." }
+E{ id = "ui.spec_override", en = "Spec Override", uk = "Перевизначення для спеціалізації", note = "A setting kept for one spec instead of the shared one (ui.override = Перевизначення). EllesmereUI, 2026-12-07." }
+E{ id = "ui.stranded_override", en = "Stranded Override", uk = "Осиротіле перевизначення", note = "An override whose spec is gone from the character. EllesmereUI, 2026-12-07." }
+E{ id = "ui.conditional_override", en = "Conditional Override", uk = "Умовне перевизначення", note = "An override that applies only when a condition holds. EllesmereUI, 2026-12-07." }
+E{ id = "ui.promote", en = "Promote", uk = "Підвищити", note = "Make an override the profile's own setting. EllesmereUI, 2026-12-07." }
+E{ id = "ui.buff_manager", en = "Buff Manager", uk = "Менеджер бафів", note = "A tool that tracks buffs (Cooldown Manager = Менеджер перезарядження). EllesmereUI, 2026-12-07." }
+E{ id = "ui.debuff_manager", en = "Debuff Manager", uk = "Менеджер дебафів", note = "A tool that tracks debuffs. EllesmereUI, 2026-12-07." }
+E{ id = "ui.blacklist", en = "Blacklist", uk = "Чорний список", note = "Spells or items that never show. EllesmereUI, 2026-12-07." }
+E{ id = "ui.sidebar", en = "Sidebar", uk = "Бічна панель", note = "A side strip of a window with icons or tabs. EllesmereUI, 2026-12-07." }
+E{ id = "ui.tab", en = { "Tab", "Tabs" }, uk = "Вкладка", note = "A tab of a window (many: вкладки). EllesmereUI, 2026-12-07." }
+E{ id = "ui.tile", en = "Tile", uk = "Плитка", note = "A friends-list row drawn as a card. EllesmereUI, 2026-12-07." }
+E{ id = "ui.chat_bubbles", en = "Chat Bubbles", uk = "Бульбашки чату", note = "Speech bubbles above characters. EllesmereUI, 2026-12-07." }
+E{ id = "ui.timestamps", en = "Timestamps", uk = "Мітки часу", note = "The time in front of chat lines. EllesmereUI, 2026-12-07." }
+E{ id = "ui.setup_wizard", en = "Setup Wizard", uk = "Майстер налаштування", note = "A step-by-step first setup. EllesmereUI, 2026-12-07." }
+E{ id = "ui.fade", en = "Fade", uk = "Згасання", note = "Slowly becoming see-through (Idle Fade = Згасання в бездіяльності). EllesmereUI, 2026-12-07." }
+E{ id = "ui.gradient", en = "Gradient", uk = "Градієнт", note = "A colour that blends into another. EllesmereUI, 2026-12-07." }
+E{ id = "ui.pinned_items", en = "Pinned Items", uk = "Закріплені предмети", note = "Items kept at the top of the bag (ui.pin_item = Закріпити). EllesmereUI, 2026-12-07." }
+E{ id = "ui.recent_items", en = "Recent Items", uk = "Нещодавні предмети", note = "Items you got lately. EllesmereUI, 2026-12-07." }
+E{ id = "ui.redo", en = "Redo", uk = "Повторити", note = "Do an undone change again (ui.undo = Скасувати). EllesmereUI, 2026-12-07." }
+E{ id = "ui.alt_list", en = "Alt List", uk = "Список альтів", note = "Your other characters (game.alt = Альт). EllesmereUI, 2026-12-07." }
+E{ id = "ui.match_mode", en = "Match Mode", uk = "Режим збігу", note = "Whether all or any condition must match. EllesmereUI, 2026-12-07." }
+E{ id = "ui.quick_actions", en = "Quick Actions", uk = "Швидкі дії", note = "A menu of one-click actions. EllesmereUI, 2026-12-07." }
+E{ id = "ui.extra_buttons", en = "Extra Buttons", uk = "Додаткові кнопки", note = "Extra action buttons (zone abilities, quest items). EllesmereUI, 2026-12-07." }
+E{ id = "ui.experimental", en = "Experimental", uk = "Експериментальна", note = "A feature that may break (Experimental Feature = Експериментальна функція). EllesmereUI, 2026-12-07." }
+E{ id = "ui.grow", en = "Grow", uk = "Ріст", note = "Direction a list grows (Grow Down = ріст вниз; Menu Grow Direction stays Напрямок розгортання меню). EllesmereUI, 2026-12-07." }
+E{ id = "ui.applicant", en = "Applicant", uk = "Заявник", note = "A player who applied to your group. EllesmereUI, 2026-12-07." }
+E{ id = "ui.application", en = "Application", uk = "Заявка", note = "A request to join a group. EllesmereUI, 2026-12-07." }
+E{ id = "ui.delisted", en = "Delisted", uk = "Знято з публікації", note = "A group listing that was removed. EllesmereUI, 2026-12-07." }
+E{ id = "ui.group_finder", en = "Group Finder", uk = "Пошук групи", note = "Blizzard's LFG tool (Dungeon Finder = Пошук підземелля). EllesmereUI, 2026-12-07." }
+E{ id = "ui.premade_groups", en = "Premade Groups", uk = "Готові групи", note = "Player-made group listings. EllesmereUI, 2026-12-07." }
+E{ id = "ui.playstyle", en = "Playstyle", uk = "Стиль гри", note = "How a group wants to play. EllesmereUI, 2026-12-07." }
+E{ id = "ui.rating", en = "Rating", uk = "Рейтинг", note = "A score (Raider.IO, PvP). EllesmereUI, 2026-12-07." }
+E{ id = "ui.indicator", en = "Indicator", uk = "Індикатор", note = "A small icon that shows a state (Rested Indicator). EllesmereUI, 2026-12-07." }
+E{ id = "game.vehicle", en = "Vehicle", uk = "Транспорт", note = "A game vehicle you ride (a state). EllesmereUI, 2026-12-07." }
+E{ id = "game.vigor", en = "Vigor", uk = "Бадьорість", note = "The skyriding resource of charges. EllesmereUI, 2026-12-07." }
+E{ id = "game.skyriding", en = "Skyriding", uk = "Небесна їзда", note = "Dragon flight mode; same word as Dragonriding. EllesmereUI, 2026-12-07." }
