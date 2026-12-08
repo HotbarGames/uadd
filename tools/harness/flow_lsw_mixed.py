@@ -90,6 +90,8 @@ def dashed(check, M):
     kept, _ = make_lsw_data.collect()
     by_key = {hashtext.key(en): en for _, en in make_lsw_data.texts(kept)}
     dash, bad = "  -  ", []
+    if "8:ebb2717a" not in by_key:
+        return check(name, False, "the layer label is gone from the addon")
     label = halves.fill(by_key["8:ebb2717a"], lambda k, _: "C")
     row = label + dash + "6864-5"
     want = txt(M.uk(lua_str(label)) or "") + "  —  6864-5"
@@ -116,28 +118,37 @@ def dashed(check, M):
           (waited and txt(waited), got and txt(got), miss and txt(miss)))
 
 
-SWAPPED_HEADS, SWAPPED_TAILS = ("15:ccb422ab", "110:fc0998cc"), ("19:a377d412", "44:de0d3d28")
+# 1.14.80: LF fills one template with the layer's name, "" or "it is not the <name> you asked for", and (the
+# first) a tail. Templates by key, then the "asked for" piece and the tails.
+SWAPPED_HEADS, SWAPPED_MISSED = ("116:68ca1b74", "133:7a0ecce9"), "33:32cd3da1"
+SWAPPED_TAILS = ("19:a377d412", "44:de0d3d28", "66:9351f041")
 
 
 def swapped(check, M):
-    """The chat lines after a swap: a head, the layer's name and a tail glued on (docs/LESSONS.md, lesson 6)."""
+    """The chat lines after a swap: the layer's name, the "asked for" piece and a tail in one line
+    (docs/LESSONS.md, lesson 6)."""
     import make_lsw_data
     name = "the chat lines after a swap: whole Ukrainian, an unknown layer name whole English"
     if not make_lsw_data.have_addon():
         return check(f"{name} (LayerSwap not installed)", True, "")
     by_key = {hashtext.key(en): en for _, en in make_lsw_data.texts(make_lsw_data.collect()[0])}
+    gone = [k for k in SWAPPED_HEADS + SWAPPED_TAILS + (SWAPPED_MISSED, "8:ebb2717a") if k not in by_key]
+    if gone:
+        return check(name, False, f"gone from the addon: {gone}")
     label = halves.fill(by_key["8:ebb2717a"], lambda k, _: "D")
+    missed = halves.fill(by_key[SWAPPED_MISSED], lambda k, _: halves.fill(by_key["8:ebb2717a"], lambda k, _: "E"))
     ua, bad, n = txt(M.uk(lua_str(label)) or "no label"), [], 0
-    for en in by_key.values():
-        parts = en.split("%s")
-        if len(parts) != 2 or hashtext.key(parts[0]) not in SWAPPED_HEADS or hashtext.key(parts[1]) not in SWAPPED_TAILS:
-            continue
-        n += 1
-        got = txt(M.uk(lua_str(label.join(parts))) or "")
-        odd = M.uk(lua_str("Wobbly gizmo".join(parts)))
-        if ua not in got or _english_left(got.replace("LayerSwap", "")) or odd is not None:
-            bad.append((en, got, odd and txt(odd)))
-    check(name, n == 4 and not bad, (n, bad[:2]))
+    for head in SWAPPED_HEADS:
+        slots = by_key[head].count("%s")
+        for mid in ("", missed):
+            for tail in ([by_key[t] for t in SWAPPED_TAILS] if slots == 3 else [None]):
+                vals = [label, mid] + ([tail] if tail is not None else [])
+                n += 1
+                got = txt(M.uk(lua_str(halves.fill(by_key[head], lambda k, _: vals[k - 1]))) or "")
+                odd = M.uk(lua_str(halves.fill(by_key[head], lambda k, _: (["Wobbly gizmo"] + vals[1:])[k - 1])))
+                if ua not in got or _english_left(got.replace("LayerSwap", "")) or odd is not None:
+                    bad.append((head, mid[:20], got[:60], odd and txt(odd)[:40]))
+    check(f"{name} ({n})", n == 8 and not bad, bad[:2])
 
 
 # The panel's event card after a player moved you (paintEvent): its body and a tail glued on with no mark

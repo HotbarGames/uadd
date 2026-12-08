@@ -39,14 +39,23 @@ EXTRA = {
     "Scrap_Merchant": "flow_scrap.py loads it after login",
     "Mastercraft_Inbox": "copy_scan.py (all rights reserved)",
 }
+# Suites a tool reads by a folder pattern (lesson 81): every game folder that matches is pinned too. A tool that
+# globs addon folders by a name pattern has its pattern here (tools/test_addons_path.py SuitesPinned).
+SUITES = {
+    "EllesmereUI*": "eui_reach.py and eui_source.py read every EllesmereUI* folder (its sub-addons, EllesmereUILocales)",
+}
 MANIFEST = "manifest.json"
 
 
-def folders():
-    """Every addon folder the tools read, sorted."""
+def folders(live=None):
+    """Every addon folder the tools read, sorted: the modules' addons, copy_scan's lists, EXTRA, and each folder of
+    the game (live) that matches a SUITES pattern."""
     import copy_scan
     from drift_sources import MODULES
-    return sorted({m[0] for m in MODULES.values()} | set(copy_scan.RESTRICTED) | set(copy_scan.ALLOWED) | set(EXTRA))
+    names = {m[0] for m in MODULES.values()} | set(copy_scan.RESTRICTED) | set(copy_scan.ALLOWED) | set(EXTRA)
+    if live and os.path.isdir(live):
+        names |= {p.name for pat in SUITES for p in Path(live).glob(pat) if p.is_dir()}
+    return sorted(names)
 
 
 def kept(folder):
@@ -179,7 +188,7 @@ def main(argv=None):
     if not os.path.isdir(live):
         print(f"the game's AddOns folder is not here ({live}): nothing pinned")
         return 1
-    names = a.only or folders()
+    names = a.only or folders(live)
     pin.mkdir(parents=True, exist_ok=True)
     man = load(pin)
     done, missing, total = [], [], 0

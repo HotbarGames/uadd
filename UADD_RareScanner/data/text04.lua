@@ -1,4 +1,4 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.17. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
@@ -169,6 +169,10 @@ T["EXPLORER_CUSTOM"] = "Власні предмети"
 T["EXPLORER_SHOW_LOOT"] = "Показати список здобичі"
 T["EXPLORER_HIDE_LOOT"] = "Сховати список здобичі"
 T["EXPLORER_SCAN_REQUIRED"] = "Виявлено нову версію бази даних, потрібне нове сканування."
+T["MAP_MENU_SHOW_DESC"] = "Схований об'єкт не з'являється на карті світу, але ви й далі отримуєте сповіщення про нього."
+T["MAP_MENU_FILTER"] = "Фільтр:"
+T["MAP_MENU_FILTER_DESC"] = "Відфільтрований об'єкт зникає з карти світу, і сповіщень про нього більше немає."
+T["MAP_MENU_FILTER_ALL"] = "Зняти/вибрати все"
 T["MAP_MENU_RARE_NPCS"] = "Значки рідкісних НІП"
 T["MAP_MENU_SHOW_RARE_NPCS"] = "Показувати значки рідкісних НІП на карті"
 T["MAP_MENU_DISABLE_LAST_SEEN_FILTER"] = "Показувати рідкісних НІП, яких ви бачили давно і які можуть відродитися"
@@ -179,6 +183,3 @@ T["MAP_MENU_SHOW_FRIENDLY_RARE_NPCS"] = "Показувати значки др�
 T["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "Показувати значки групи власних НІП '%s' на карті."
 S["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "f"
 T["MAP_MENU_SHOW_ACHIEVEMENT_RARE_NPCS"] = "Показувати значки рідкісних НІП із невиконаних досягнень на карті"
-T["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "Показувати значки рідкісних НІП для професій на карті"
-T["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "Показувати значки інших рідкісних НІП на карті"
-T["MAP_MENU_SHOW_RENOWN_NPCS"] = "Показувати значки рідкісних НІП на карті, які потребують ще не здобутого рівня слави"

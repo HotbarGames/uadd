@@ -1,4 +1,4 @@
--- Made by tools/make_spf_text.py build from Shortest Path Forever 1.52.3. Do not edit: change the review files
+-- Made by tools/make_spf_text.py build from Shortest Path Forever 1.54.2. Do not edit: change the review files
 -- (local/spf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -58,8 +58,10 @@ T["Code.dd934bee"] = "Пошук послуг і товарів"
 T["Code.ad9b1335"] = "Послуг поблизу немає."
 T["Code.58cd2eee"] = "Позначка: тут немає дороги"
 T["Code.d21b4d9e"] = "Позначка: тут стіна"
-T["Code.521d14f9"] = "%s + правий клік по карті: скопіювати звіт або очистити позначки."
-S["Code.521d14f9"] = "f"
+T["Code.ea3f3c3c"] = "%s + правий клік по цій позначці: прибрати її, скопіювати звіт або очистити всі позначки."
+S["Code.ea3f3c3c"] = "f"
+T["Code.ca26a4b6"] = "Прибрати цю позначку"
+T["Code.e665a786"] = "Прибрати цю позначку з карти та зі звіту."
 T["Code.1c367673"] = "Збережіть це місце у звіті, щоб допомогти виправити карту пішохідних шляхів."
 T["Code.3efca113"] = "У цього місця немає світових координат. Виберіть інше місце."
 T["Code.9eee96e5"] = "Звіт доріг і стін"
@@ -166,6 +168,8 @@ T["Code.55e0a134"] = "За посібниками Zygor"
 T["Code.ebda84b0"] = "Планувати подорожі до поточного кроку посібника Zygor без TomTom чи додатка-моста. Власну стрілку Zygor лишає собі."
 T["Code.a91d8ee4"] = "За посібниками Mountbound"
 T["Code.e3198772"] = "Планувати подорожі до поточного кроку посібника Mountbound."
+T["Code.4f23c460"] = "Лівий клік: відкрити налаштування"
+T["Code.18f7efdf"] = "Shift + клік: відновити посібник RestedXP"
 T["Code.ee253f2b"] = "Ця подорож використовує його: швидше на %s."
 S["Code.ee253f2b"] = "v"
 T["Code.5ef50768"] = "Клацніть, щоб зберегти."
@@ -273,7 +277,3 @@ T["Code.8be39771"] = "Скинути оминуті рейси цього пер
 T["Code.60574f2a"] = "Телепорти класу"
 T["Code.0e1fdd18"] = "Мін. виграш телепорту"
 T["Code.8673c4f7"] = "Використовувати телепорт класу чи інженерний пристрій, лише якщо він заощаджує щонайменше стільки часу."
-T["Code.9427887f"] = "Інженерні телепорти"
-T["Code.ae2dbdf4"] = "Подорожі можуть починатися з інженерного телепорта у ваших сумках, з урахуванням перезарядки."
-T["Code.0b880763"] = "Карта"
-T["Code.0b701753"] = "Позначка лише в кінці кроку"

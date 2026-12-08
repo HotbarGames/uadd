@@ -163,6 +163,17 @@ OVERRIDE = {
     # (Fishing.lua LureWhy); a lure, its bonus and the lure you chose; a count (Num); an item and a count.
     "20:1c82e162": "T", "15:d2c5d02f": "NN", "34:8e970106": "NVV", "80:8c7ddf62": "NVN",
     "46:2c99415e": "V", "27:235b1857": "NV",
+    # Mastercraft 2.3.7 (2026-12-08). "Enchant: +N <profession>": FishWindow.lua passes the profession's name
+    # (a game name, N). The My Ledger texts (price alerts, craft/buy hint, guide, history, big stack, cheapest
+    # day) are built by ns.Ledger, whose code is NOT in the pin or the game copy: no call site to read. So only
+    # what the text and the other locales' wording make sure is V (money, a link); a guide or item name is N
+    # (lesson 52: never free); a slot we cannot tell (the alert's "your <limit>", the net's tail, the day and
+    # time of "cheapest on") is N, so the line stays English unless the runtime knows the whole name. Re-sort
+    # when Ledger's code is pinned.
+    "15:3ffff92c": "-N",
+    "59:fd9620eb": "NVN", "58:a8e985a9": "NVN", "68:4cea55ff": "V-", "70:d2061cbf": "V-",
+    "50:4080a35e": "N", "74:0bb299a5": "VV", "33:53a904d5": "-VVVN", "95:e7449219": "N-",
+    "70:5d9b8b75": "V", "44:32a561bf": "V--", "58:5027c0b7": "NNN--",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the

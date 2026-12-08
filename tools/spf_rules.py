@@ -34,7 +34,7 @@ SORTS = {
     "Code.2c6ced11": "nv", "Code.6dd0e5b2": "nv", "Code.da1d4b9f": "nv", "Code.a1868f01": "n",
     "Code.92fb0a43": "nv", "Code.4132859c": "f", "Code.babb8e05": "u", "Code.8d9573e4": "vvn",
     "Code.cb4a7bf1": "n", "Code.f5840ac6": "n", "Code.4fa50801": "nn", "Code.41eccc89": "f",
-    "Code.ad350b26": "f", "Code.ee253f2b": "v",
+    "Code.ad350b26": "f", "Code.ee253f2b": "v", "Code.ea3f3c3c": "f",
 }
 # Kept although they hold an n slot: Words.lua reads the slot through the names core (U.Shapes names, U.NameText:
 # ClassicUA first, then UALL Forever; one unknown name and the whole line stays English). Each slot is one place

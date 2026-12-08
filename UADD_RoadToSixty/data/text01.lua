@@ -1,4 +1,4 @@
--- Made by tools/make_rts_text.py build from Road to Sixty 1.23.1. Do not edit: change the review files
+-- Made by tools/make_rts_text.py build from Road to Sixty 1.24.0. Do not edit: change the review files
 -- (local/rts/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of Road to Sixty's code). S: what each
 -- slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -57,6 +57,7 @@ T["Code.25104c37"] = "Режим відтворення"
 T["Code.75a7718b"] = "Соло: звичайне відтворення однієї подорожі. Інші два відтворюють усіх відмічених персонажів одночасно."
 T["Code.182e03cf"] = "Реальний час: за справжнім часом подій, тож персонаж, який вийшов із гри, чекає на карті."
 T["Code.57b5a2d2"] = "Ігровий час: за награним часом, ніби всі грали без перерви з одного моменту."
+T["Code.4598ff50"] = "Автор: Hotdoghands  -  patreon.com/Hotdoghands"
 T["Code.7a4433f6"] = "Не вдалося завантажити карту світу на цьому клієнті."
 T["Code.fb33200b"] = ": Подорож"
 T["Code.48204ce8"] = "Подорож %s тут ще не збережено; увійдіть на %s один раз, щоб поділитися нею."
@@ -276,4 +277,3 @@ T["Code.6c0093d3"] = "Рейд, гравців: %d"
 S["Code.6c0093d3"] = "v"
 T["Code.7a31a7d7"] = "У групі з "
 T["Code.7c84255b"] = "Загибель"
-T["Code.ae22efb5"] = "Загибель: "

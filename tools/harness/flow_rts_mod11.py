@@ -6,6 +6,7 @@ a SKIP.
 """
 import os
 
+from flow_rts_mod12 import MUTANTS as MUTANTS12, put_people     # step 25: another player's tooltip
 from loader import lua_str
 
 DING = {"level": "c08d2fdd", "reached": "3ddb0d11", "in": "7c70689c", "link": "86ebf99e", "took": "f0142f83",
@@ -25,9 +26,11 @@ MUTANTS = {
     "dinglink": ("Ding.lua", 'if not n or Key(LINKAT .. "%d" .. sub(link, after)) ~= LINK then', "if not n then", 24),
     "dingwindow": ("Ding.lua", "Now() - st[2] > WINDOW or ", "", 24),
 }
+MUTANTS.update(MUTANTS12)
 
 
 def put_ding(c):
+    put_people(c)                           # step 25's input
     R = c.H.rtsmod
     try:
         import hashtext as HT

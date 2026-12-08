@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.10.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -95,7 +95,6 @@ T["Code.a323283b"] = "Більше спеціалізацій або власн�
 T["Code.e649fde7"] = "Рядок вашої поточної спеціалізації (тієї, яку використовує Планувальник спорядження) є завжди. Виберіть тут більше спеціалізацій або власні профілі ваг (Арсенал > Планувальник спорядження > Змінити власні ваги): кожна матиме свій рядок під ним. Для цього персонажа."
 T["Code.3bd56765"] = "Ваша поточна спеціалізація показується завжди."
 T["Code.80cea397"] = "Назва профілю"
-T["Code.def0bdd5"] = "Введіть назву й натисніть Enter."
 T["Code.c9a94fa1"] = "Видалити цей профіль"
 T["Code.1b81fd25"] = "Видалити профіль \"%s\"?"
 S["Code.1b81fd25"] = "f"
@@ -263,3 +262,5 @@ T["Code.780a6220"] = "Відкрити стіл"
 T["Code.d66dc91b"] = "Грати знову"
 T["Code.7c8bed1e"] = "Кинути"
 T["Code.0a457916"] = "Невеликі ігри з гільдійцями: Смертельний кидок, Більше / Менше, Хрестики-нулики."
+T["Code.eff6aa8f"] = "Ставка: %s"
+S["Code.eff6aa8f"] = "v"

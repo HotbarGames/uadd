@@ -52,7 +52,7 @@ OPT_NAME = [
      r"|^EUI_Style|^EUI_Appearance|^EUI_ResetUninstall", "O1"),
 ]
 PARENT_O0 = re.compile(r"^(EllesmereUI_(Panel|GlobalSearch|Presets|Profiles|ProfileSync|SpecOverrides|Conditions|"
-                       r"IconPicker|ClickToEdit|MenuFallbacks)|EUI_SpecOverrides_.*)\.lua$")
+                       r"IconPicker|ClickToEdit|MenuFallbacks|Communities)|EUI_SpecOverrides_.*)\.lua$")
 PARENT_S = [(r"EllesmereUI_(SetupWizard|FirstInstall|LayoutSets|StyleCards|StyleChoicePopup)", "S1"),
             (r"EllesmereUI_(Popups|Uninstall)\.lua$", "S2"), (r"EUI_UnlockMode", "S3")]
 

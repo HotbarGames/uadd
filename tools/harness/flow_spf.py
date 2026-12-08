@@ -8,7 +8,7 @@ page, a print with its prefix, and an arrow whose text is set again every frame.
 Steps: 1 panel is ours, Cyrillic font, no box  2 hold key  3 off: English, font and print too; on: ours  4 rows made
 later  5 print with its prefix  6 tooltips  7 Map Filter menu rows  8 settings page  9 arrow set every frame (cheap)
 10 glued lines: whole Ukrainian or whole English  11 off and on x100  12 combat  13 game names (UADD.UALL routes)  14 settings sub-pages' names (flow_spf3.lua)  16 a row whose NPC name is Cyrillic already (flow_spf3.lua)
-15 5 errors turn the module off (run last: ORDER).
+20 its launcher's tooltip (its own UI/Broker.lua, flow_spf5)  15 5 errors turn the module off (run last: ORDER).
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its half-translation check
 (halves_spf.py; it runs once halves_mods.spf and COVERED know the module, else it is a SKIP).
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -18,6 +18,7 @@ import gc
 import os
 import sys
 
+import flow_spf5
 import halves_mods
 import session
 from loader import Addon, Client, lua_str, read_text, txt
@@ -28,7 +29,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_ShortestPathForever", "ShortestPathForever"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "spf", TARGET), session.FLAVOR)
-ORDER = list(range(1, 15)) + [16, 17, 18, 19, 15]     # 15 turns the module off for good: it runs last
+ORDER = list(range(1, 15)) + [16, 17, 18, 19, 20, 15]     # 15 turns the module off for good: it runs last
 
 
 def upto(step):
@@ -98,7 +99,7 @@ MUTANTS = {
     "capital": ("Words.lua", "Whole(one) or Capital(one)", "Whole(one)", 19),
     # the tooltip gate no longer lets a middle-dot line through
     "dotgate": ("Words.lua", "    if find(s, DOT, 1, true) then return true end\n", "", 19),
-}
+} | flow_spf5.MUTANTS     # step 20
 
 
 NAME_KEYS = {"zone": "Code.ec30decc", "item": "Code.3a7e2f4a"}     # Words.lua NAMES: a zone's text, an item's text
@@ -147,7 +148,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_spf2.lua")))
     nm = names_en()
     c.lua.execute(read_text(os.path.join(HERE, "flow_spf3.lua")))
-    c.lua.execute(read_text(os.path.join(HERE, "flow_spf4.lua")))     # steps 17 (key-name tooltip lines), 18 (search hint)
+    flow_spf5.load(c)     # steps 17-19 (flow_spf4.lua), 20 (its UI/Broker.lua, flow_spf5.lua)
     if nm:
         c.H.spf.names = c.lua.table(zone=lua_str(nm["zone"]), item=lua_str(nm["item"]),
                                     pages=c.lua.table(*[lua_str(x) for x in nm["pages"]]))

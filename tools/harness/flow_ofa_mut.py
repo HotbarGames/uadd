@@ -149,7 +149,7 @@ MUTANTS = {
     "whoglue": ("Readers.lua", "local okg, glue = pcall(G.Swap, dot)", "local okg, glue = true, dot", 20),
     "prof": ("Joined.lua", "or Zone(core) or Prof(core)", "or Zone(core)", 20),
     # a Gear Planner row's item name never asked of the Item route (lesson 56)
-    "rowitem": ("Screen.lua", "        local item = ns.Words.RowItem(fs, s)", "        local item = nil", 20),
+    "rowitem": ("Screen.lua", "if item == nil then item = ns.Words.RowItem(fs, s) end", "", 20),
     # a row known by its words, not by its entry: the same name on a label that is no row would take it
     # its Talent Trees' class list (6.5.0): the glossary's class word on a side-list button's label only
     "navclass": ("Screen.lua", "        if item == nil then item = ns.Words.NavClass(fs, s) end", "", 20),
@@ -255,4 +255,6 @@ MUTANTS = {
     "extrasskill": ("Extras.lua", '"^Herbalism %d+$", "^Mining %d+$" }', "}", 26),
     "dockroot": ("Screen.lua", '"OneForAllDockTimer", ', "", 26),
 }
+from flow_ofa_mut_sets import MUTANTS as _SETS  # noqa: E402  step 27 (6.11 gear sets, Reals)
+MUTANTS.update(_SETS)
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

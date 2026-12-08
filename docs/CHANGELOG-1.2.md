@@ -1,7 +1,81 @@
-# Changelog: 1.2.1 to 1.2.2
+# Changelog: 1.2.1 to 1.2.3
 
 Older notes. 1.0.0 to 1.2.0 are in docs/CHANGELOG-1.0.0.md and docs/CHANGELOG-1.1.md; newer releases are in
 UADD/CHANGELOG.md.
+
+## 1.2.3
+
+- Fixed: in battlegrounds and dungeons, UADD could make the game show many Lua errors, because chat lines there
+  are protected. UADD now leaves the chat alone there, and waits until a fight ends to change a window.
+  Виправлено: на полях бою та в підземеллях UADD міг спричиняти багато помилок Lua, бо рядки чату там захищені.
+  Тепер UADD там не чіпає чат, а вікна змінює, лише коли бій скінчився.
+- Fixed: with the TomTom module, the game menu could give a "SetFont is disallowed" error.
+  Виправлено: з модулем TomTom меню гри могло давати помилку «SetFont is disallowed».
+- Fixed: Questie's tracker showed a box instead of a letter in a dungeon quest's level ("[40?]").
+  Виправлено: трекер Questie показував квадратик замість літери в рівні завдання підземелля («[40?]»).
+- The addons' own pop-up windows have their Accept, Cancel, Yes, No and Okay buttons in Ukrainian.
+  Кнопки «Прийняти», «Скасувати», «Так», «Ні» та «Гаразд» у спливних вікнах аддонів українською.
+- New module UADD_DeleteCheapestItem: DeleteCheapestItem Reloaded's window, its ignored-items window, its settings page, profiles, tooltips and the minimap button's tooltip are in Ukrainian.
+  Новий модуль UADD_DeleteCheapestItem: вікно DeleteCheapestItem Reloaded, вікно ігнорованих предметів, сторінка налаштувань, профілі, підказки й підказка кнопки біля мінімапи українською.
+- New module UADD_LootTriage: LootTriage's settings window, its row in the game's AddOns settings, tooltip lines, chat messages, the loot window's Delete button and its What's New window are in Ukrainian.
+  Новий модуль UADD_LootTriage: вікно налаштувань LootTriage, його рядок у налаштуваннях аддонів гри, рядки підказок, повідомлення в чаті, кнопка видалення у вікні здобичі та вікно «Що нового» українською.
+- New module UADD_WhatTheWhisper: WhatTheWhisper's messenger window, settings, dialogs, emoji tabs, key bindings, weekday stamps, notes, the profile panel and the minimap button's place are in Ukrainian.
+  Новий модуль UADD_WhatTheWhisper: вікно месенджера WhatTheWhisper, його налаштування, діалоги, вкладки емодзі, назви клавіш, дні тижня, нотатки, панель профілю й положення кнопки біля мінікарти українською.
+- Game names (zones, NPCs, items, quests) now come from ClassicUA too. With both installed, UADD takes
+  ClassicUA's name first and UALL Forever's where ClassicUA has none. Either one works, and so do both.
+  Назви з гри (зони, НІП, предмети, завдання) тепер беруться й з ClassicUA. Коли встановлено обидва, UADD
+  спершу бере назву з ClassicUA, а з UALL Forever — там, де в ClassicUA її немає. Підійде будь-який із них або обидва.
+- The show-original key works with UALL Forever, ClassicUA or both: UADD follows UALL Forever's key, or
+  ClassicUA's when only ClassicUA is on. The chat names the key once, and again when you add or remove one of
+  them; `/uadd` shows it too.
+  Клавіша оригіналу працює з UALL Forever, ClassicUA чи обома: UADD бере клавішу UALL Forever, а коли ввімкнено
+  лише ClassicUA — клавішу ClassicUA. Чат називає клавішу один раз і знову, коли ви додаєте чи прибираєте одне з
+  них; `/uadd` теж її показує.
+- New module UADD_WaypointUI: Waypoint UI's settings, its pop-up windows, and the distance and arrival time to
+  the waypoint are in Ukrainian.
+  Новий модуль UADD_WaypointUI: налаштування Waypoint UI, його спливні вікна, відстань і час прибуття до точки
+  маршруту українською.
+- New module UADD_ForeverQuestPins: Forever Quest Pins' settings, its World Map menu, the setup and the
+  breadcrumb notice are in Ukrainian.
+  Новий модуль UADD_ForeverQuestPins: налаштування Forever Quest Pins, його меню на карті світу, налаштування
+  при першому запуску і сповіщення про вступне завдання українською.
+- New module UADD_LiteMount: LiteMount's settings, rules, mount lists, menus and dialogs are in Ukrainian.
+  Новий модуль UADD_LiteMount: налаштування LiteMount, його правила, списки маунтів, меню й діалоги українською.
+- LayerSwap: updated for 1.14.45; its new texts are in Ukrainian.
+  LayerSwap: оновлено для 1.14.45; його нові тексти українською.
+- Questie: updated for 12.12.0; its new texts are in Ukrainian.
+  Questie: оновлено для 12.12.0; його нові тексти українською.
+- Forever Quest Pins: updated for v1.1.3; its new texts are in Ukrainian (the World Map filter button's list and
+  its tooltip).
+  Forever Quest Pins: оновлено для v1.1.3; його нові тексти українською (список кнопки фільтра на карті світу та
+  її підказка).
+- ForeverXP Bar: updated for 0.9.5; its new texts are in Ukrainian.
+  ForeverXP Bar: оновлено для 0.9.5; його нові тексти українською.
+- Auto Potion: updated for 4.1.1; its new texts are in Ukrainian.
+  Auto Potion: оновлено для 4.1.1; його нові тексти українською.
+- Dungeon Journal: updated for 2.1.3; its new texts are in Ukrainian (also the «Маунт» loot type).
+  Dungeon Journal: оновлено для 2.1.3; його нові тексти українською (і тип здобичі «Маунт»).
+- Mastercraft: updated for 2.0.9; its new texts are in Ukrainian.
+  Mastercraft: оновлено для 2.0.9; його нові тексти українською.
+- OpenMap: updated for v0.8.12; its new texts are in Ukrainian. With ClassicUA, the zone name on the World Map
+  now shows in English while you hold the show-original key.
+  OpenMap: оновлено для v0.8.12; його нові тексти українською. З ClassicUA назва зони на карті світу тепер
+  показується англійською, поки ви тримаєте клавішу оригіналу.
+- Mastercraft: «Українська» is in its own language menu (the globe button). Pick it to read Mastercraft in
+  Ukrainian; pick another language and that language shows whole.
+  Mastercraft: «Українська» є в його власному меню мов (кнопка з глобусом). Оберіть її, щоб читати Mastercraft
+  українською; оберіть іншу мову, і вона показується ціла.
+- Mastercraft: more lines are in Ukrainian: the zone under your name, the materials lists, the next steps, item
+  and fish names, the cooking vendor line and the skill rank, when UALL Forever or ClassicUA has every name in
+  them.
+  Mastercraft: більше рядків українською: зона під ім'ям, списки матеріалів, наступні кроки, назви предметів і
+  риби, рядок продавця в кулінарії та ранг навички, коли UALL Forever або ClassicUA має всі назви в них.
+- Mastercraft: the guide's step names on the Professions page ("<recipe> x51") are in Ukrainian when UALL Forever
+  or ClassicUA knows the recipe.
+  Mastercraft: назви кроків посібника на сторінці професій («<рецепт> x51») українською, коли UALL Forever або
+  ClassicUA знає рецепт.
+- What's Training?: the section headers ("Available now", "Missing requirements" and the like) are in Ukrainian.
+  What's Training?: заголовки розділів («Доступно зараз», «Доступно, але бракує вимог» тощо) українською.
 
 ## 1.2.2
 

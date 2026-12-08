@@ -43,6 +43,8 @@ Rares.lua
 Readers.lua
 Gear.lua
 Bis.lua
+Sets.lua
+Reals.lua
 Fit.lua
 Cards.lua
 Caps.lua

@@ -79,11 +79,12 @@ UNFIT = {
     "UADD_ForeverXPBar": {
         "18:e82f8f8b": "no Ukrainian for it yet: its slot holds a whole message the addon sends to chat, "
                        "joined from parts at run time, so there is no fixed text to translate",
-        **{k: "no Ukrainian on purpose: a line of the /fxpb camp dump debug print (aura ids, stack counts, "
-              "names the game gives); the player never needs it, so it stays English"
-           for k in ("28:b5912e3c", "113:3df693df", "53:50d1e8ba")},
+        **{k: "no Ukrainian on purpose: a line of the /fxpb camp dump debug print (aura ids, stack counts, names the game gives); the player never needs it, so it stays English"
+           for k in ("28:b5912e3c", "113:3df693df", "16:76bb241f", "37:28386184", "32:d565699b", "46:21dc7d60", "21:78255399")},
+        "36:e83c3354": "no Ukrainian for the template, and the food buff's name in its first slot ('Well Fed') has no word of ours, so the whole line stays English",
     },
     "UADD_LayerSwap": {
+        "9:7dfdebfb": "stays English on purpose: the game's channel name with its number glued on (a game name, lesson 9)",
         "25:2288ecc9": "no Ukrainian for it on purpose: its name in front of a chat line; Chat.lua keeps the "
                        "name and translates the line after it",
     },
@@ -111,8 +112,7 @@ UNFIT = {
            "198:5f528334": "a real gap: its Quest Finder's Loremaster tooltip holds a game title no source "
                            "(ClassicUA, UALL Forever) gives yet, so Finder.lua leaves it English"}),
     "UADD_RoadToSixty": dict(
-        {k: "stays English on purpose: a slot holds a duration in the addon's English units (sort u in ns.SORT)"
-         for k in ("Code.205f37f2",)},
+        {"Code.205f37f2": "stays English on purpose: a slot holds a duration in the addon's English units (sort u in ns.SORT)"},
         **{k: "no Ukrainian on purpose: a line of the map's performance debug print (Map.lua), full of "
               "counters and English units; the player never needs it, so it stays English"
            for k in ("Code.679365d2", "Code.458565ce")},
@@ -123,7 +123,8 @@ UNFIT = {
            "Code.3e8e05f0": "a real gap: its t slot holds how the item came, a small-letter word the addon "
                             "builds that our table lacks, so the whole line stays English",
            "Code.15605f45": "whole-line path leaves it English on purpose: only Journal.lua's History row reads "
-                            "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"}),
+                            "it, the killer through the Npc route (rts_rules2.ROUTED; flow_rts_mod 'killed')"},
+        **{k: "stays English on purpose: the 0.2.x note on a journey another character left (Core.lua) fills its slots with English the addon writes itself (a fallback for the name, a sentence not in its table)" for k in ("Code.ede1ed4e", "Code.d4d1ac61")}),
     "UADD_OneForAll": dict(
         {"Code." + k: "a real gap: its t slot holds a capitalised text of ours (a profession, a filter), and Words.lua "
                       "Ours takes only small letters there, so the whole line stays English"
@@ -143,9 +144,8 @@ UNFIT = {
            "Code.24423d3c": "stays English: two value slots glued with no gap between, which the sample values do not fit",
            "Code.7cd10afd": "stays English: an ability text with five value slots that the sample values do not fit"}),
     "UADD_Mastercraft": {
-        "21:c3a7c5ff": "a real gap: two slots side by side (a guide step's title, then a crafts count the code "
-                       "glues on, or nothing); Words.lua gives the first nothing, so it fits only with no count, "
-                       "and a line with a count stays whole English",
+        "21:c3a7c5ff": "a real gap: two slots side by side (a guide step's title, then a crafts count the code glues on, or nothing); Words.lua gives the first nothing, so it fits only with no count, and a line with a count stays whole English",
+        "33:53a904d5": "stays English on purpose (2.3.7): the ledger net line ends in two slots side by side (money, then a tail sorted N: Ledger code not in the pin); sample values do not fit; re-sort when pinned",
     },
 }
 DUI_KINDS = ("name", "quest", "npc", "item", "list", "addon", "player", "key")

@@ -54,6 +54,7 @@ data/names.lua
 Words.lua
 Format.lua
 Engine.lua
+Typed.lua
 Wrappers.lua
 Fonts.lua
 Screen.lua

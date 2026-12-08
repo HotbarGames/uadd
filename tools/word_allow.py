@@ -66,9 +66,10 @@ ALLOW = {
     ("ForeverXPBar", "7c9d3c80", "перегони"): ("SENSE", "a race (a contest), not a character's race"),
     ("GearQuestForever", "39036101", "копіювати назву"): ("SENSE", "an item's name"),
     ("WhatTheWhisper", "39036101", "копіювати ім'я"): ("SENSE", "a player's name"),
-    ("LayerSwap", "7c9ebd07", "введіть"): ("SENSE", "type a command (a verb), not a kind"),
     ("LiteMount", "1b7b18ae", "пора року"): ("SENSE", "a season of the year, not a game season"),
     ("Mastercraft", "7c9a7f68", "пошта"): ("SENSE", "the mail (letters); the glossary's word is the armour kind"),
+    ("Mastercraft", "0b885ec4", "попросити"): ("SENSE", "a button that asks a crafter for a craft (a request); "
+                                                         "EllesmereUI's «Питати» is a setting: prompt each time"),
     ("ShortestPathForever", "34e4be30", "ваш порядок"): ("SENSE", "a sort order"),
     ("Questie", "0b889d4c", "шпилька"): ("SENSE", "a map pin (a noun)"),
     ("WhatTheWhisper", "0b889d4c", "закріпити"): ("SENSE", "pin a chat in place (a verb)"),

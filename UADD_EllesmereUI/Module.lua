@@ -96,6 +96,7 @@ local function Begin()
     if not ns.On() then return end
     if type(InCombatLockdown) == "function" and InCombatLockdown() then waited = true end
     U.SafeCall(Fonts.Install)
+    U.SafeCall(ns.Typed.Install)                 -- before our L: the player's community names are known first
     U.SafeCall(Engine.Install)
     U.SafeCall(Chat.Install)
     U.SafeCall(Screen.Install)
@@ -131,6 +132,7 @@ end)
 -- Off (db.enabled is false by now): everything of ours out.
 local function End()
     U.SafeCall(Engine.Remove)
+    U.SafeCall(ns.Typed.Remove)
     U.SafeCall(Chat.Remove)
     U.SafeCall(Screen.Remove)
     W.Forget()

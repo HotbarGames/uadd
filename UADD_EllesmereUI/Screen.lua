@@ -83,9 +83,14 @@ local function Text(fs, mode, E)
     local ok, t = pcall(fs.GetText, fs)
     t = ok and U.Plain(t)                        -- the secret test first: a compare on a secret text throws (lesson 35)
     if not t or t == "" then return end
+    -- a name the player typed, known by source (Typed.lua): on its picker's own labels only; the same text on any
+    -- other label is the addon's, so hold and off still give its English back (lesson 13 again)
+    local typed = ns.Typed and ns.Typed.Row(fs, t)
     if mode == "ours" then
         local r, uk = swapped[fs], nil
-        if r and r[1] == t then uk = r[2] else uk = E.Ours(t) end
+        if r and r[1] == t then uk = r[2]               -- this label we turned English: ours back
+        elseif typed then return
+        else uk = E.Ours(t) end
         -- drawn in English while ours were off (a window it draws once): our word for that exact key, no slots;
         -- E.Tr keeps its English, so hold and off find it again
         if not uk and E.Slots(t) == 0 then uk = E.Tr(t) end
@@ -97,7 +102,7 @@ local function Text(fs, mode, E)
         end
         return
     end
-    local en = E.English(t)
+    local en = not typed and E.English(t)       -- a typed name keeps its text (only the font below, never boxes)
     if en then
         swapped[fs] = { en, t }
         pcall(fs.SetText, fs, en)

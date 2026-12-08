@@ -1,13 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.10.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.0b883c42"] = "Ви"
-T["Code.30691306"] = "Ціль:"
-T["Code.0f597a68"] = "Запрошення до групи від"
 T["Code.e1205c18"] = "Приймає запрошення до групи від гравців, яких ви оберете."
 T["Code.133725ea"] = "Вимкнено: OneForAll нічого не робить із запрошеннями."
 T["Code.99dfa560"] = "Запрошення за ключовим словом від"
@@ -221,10 +218,10 @@ T["Code.b5632380"] = "З контролером карта не перемика
 T["Code.86798557"] = "Здати: %s"
 S["Code.86798557"] = "n"
 T["Code.7c88a343"] = "Здобич"
-T["Code.c1d5149b"] = "Сховати завдання для інших класів"
+T["Code.7da892f7"] = "Сховати завдання для інших класів або професій"
 T["Code.79f4ee64"] = "Показати всі завдання"
-T["Code.8907d7dc"] = "%d {завдання|завдання|завдань} для інших класів сховано."
-S["Code.8907d7dc"] = "v"
+T["Code.6bfdb858"] = "Сховано завдань для інших класів або професій: %d."
+S["Code.6bfdb858"] = "v"
 T["Code.51d1bdbb"] = "Ще вивчається: хто видає це завдання і які за нього нагороди, поки невідомо."
 T["Code.6ab368af"] = "Shift + клік: відкрити в OFA"
 T["Code.8984ce14"] = "Лівий клік: відкрити / закрити"

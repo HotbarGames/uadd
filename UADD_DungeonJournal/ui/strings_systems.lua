@@ -58,6 +58,34 @@ local S = {
     PAD_CLOSE = G"ui.close",
     MAP_PAD_MARKED = "%s позначено на карті. Відкрийте карту, щоб побачити.",
 
+    -- 3.0.3: the quest arrow. A place, an item or an NPC name in %s always stands after a colon.
+    ARROW_NEXT_SPAWN = "Не знайшли? Наступна точка (%d/%d)",
+    ARROW_USE_ITEM = "Щоб почати завдання, скористайтеся предметом із сумок: %s",
+    ARROW_DISTANCE = "%d ярдів",
+    ARROW_TIP_MOVE = "Перетягніть, щоб перемістити.",
+    ARROW_TIP_HIDE = "Shift + правий клік, щоб сховати стрілку.",
+    ARROW_BOAT = "Сідайте на корабель: %s",
+    ARROW_ZEPPELIN = "Сідайте на дирижабль: %s",
+    ARROW_FLY = "Летіть: %s",
+    ARROW_FLY_FROM = "Політ звідки: %s, куди: %s",
+    ARROW_TALK_TO = "Поговоріть із персонажем: %s",
+    ARROW_DIVE_DOWN = "Пірніть прямо вниз",
+    ARROW_PICK_UP_BOTTOM = "Підберіть його на дні",
+    ARROW_SWIM_UNDER = "Пливіть під водою",
+    ARROW_PICK_UP = "Підберіть його",
+    ARROW_GET_TO = "Дістаньтеся: %s",
+    ARROW_FLYING = "Політ: %s",
+    ARROW_BELOW = "Під землею: знайдіть шлях униз",
+    ARROW_ABOVE = "Нагорі: знайдіть шлях угору",
+    ARROW_TIP_MAP = "Клацніть, щоб показати на карті.",
+    ARROW_PORTAL = "Скористайтеся порталом: %s",
+    ARROW_HEARTH = "Повернення додому: %s",
+    ARROW_ELEVATOR = "Їдьте ліфтом нагору",
+    ARROW_SKIP_NOW = "Пропустити поки що",
+    ARROW_SKIP_NOW_TIP = "Залишає це завдання поза маршрутом поки що й веде до наступного. Якщо знову ввімкнути маршрут, завдання повернеться.",
+    ARROW_DIE_LAVA = "Помріть у лаві біля ланцюга",
+    ARROW_TALK_GHOST = "Поговоріть із персонажем у вигляді привида: %s",
+
     -- Systems/MapMarkers.lua: the arrow that leads to a quest spot. A place or an item name in %s
     -- always stands after a colon, so it needs no case ending.
 

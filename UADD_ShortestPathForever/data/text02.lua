@@ -1,10 +1,14 @@
--- Made by tools/make_spf_text.py build from Shortest Path Forever 1.52.3. Do not edit: change the review files
+-- Made by tools/make_spf_text.py build from Shortest Path Forever 1.54.2. Do not edit: change the review files
 -- (local/spf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.SPF or {}; ns.SPF = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.9427887f"] = "Інженерні телепорти"
+T["Code.ae2dbdf4"] = "Подорожі можуть починатися з інженерного телепорта у ваших сумках, з урахуванням перезарядки."
+T["Code.0b880763"] = "Карта"
+T["Code.0b701753"] = "Позначка лише в кінці кроку"
 T["Code.9f3068bc"] = "Посібник ставить позначку там, де закінчується кожен крок, а не на кожному повороті шляху. Напрямок стрілки налаштовується окремо."
 T["Code.4acfec6d"] = "Показувати політ"
 T["Code.f4546225"] = "Наступний політ вашої подорожі малюється на карті майстра польотів, а пункт призначення підсвічується."
@@ -67,6 +71,7 @@ T["Code.7dfcb225"] = "Використання: /path menutest map, nearby, both
 T["Code.6e8b3100"] = "Статистика подорожей ще не готова."
 T["Code.26b0a6e0"] = "Місцевий журнал подорожей — приблизно пройдено ярдів: %d; подорожей: %d; поїздок транспортом: %d; польотів: %d; відрізків порталами: %d."
 S["Code.26b0a6e0"] = "vvvvv"
+T["Code.5b3e4ebc"] = "/path clear - завершити поточну подорож"
 T["Code.65e20502"] = "/path farm - вибрати записані місця збору"
 T["Code.47d8aabb"] = "/path report - показати звіт, який можна скопіювати до повідомлення про помилку"
 T["Code.bd6688b9"] = "/path issue - повідомити про помилку або запросити функцію через готове посилання на GitHub"
@@ -127,7 +132,6 @@ T["Code.a8f203a3"] = "Невідкрита вами точка польотів 
 T["Code.50dae54c"] = "Подорож до: %s"
 S["Code.50dae54c"] = "n"
 T["Code.4fc60e80"] = "Правий клік, щоб очистити"
-T["Code.a2ab9c81"] = "Визначаємо ваш поверх: пройдіть кілька кроків або наведіть курсор на найближчого НІП."
 T["Code.96939958"] = "Шукаю найшвидший шлях…"
 T["Code.6ef06791"] = "Звідси туди дороги немає."
 T["Code.82c0dd71"] = "до цього місця подорож спланувати не можна."

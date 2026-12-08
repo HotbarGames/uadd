@@ -114,6 +114,16 @@ Fix: `UADD_EllesmereUI/Engine.lua` Name and the `n` branch of Arg. Check: `tools
 literals, as it has no locale table (`tools/game_names_src2.py`); what it still flags was read
 (`tools/game_names_allow_eui.py`).
 
+**Lesson 13 again, the player's community names went through its own L (EllesmereUI 10.0.8, 2026-12-08).** Its new
+Shown Communities picker (Chat and Minimap options) lists the player's communities as rows of its checkbox dropdown,
+and that dropdown draws every row label, and the summary, through EllesmereUI.L. A community named like a text of
+ours would show our Ukrainian, and every other name was noted as missed. Rule: a module that wraps an addon's own L
+knows the player's names that reach it by their source, never by words, and gives them back as typed (no miss, no
+swap in the walk). Fix: `UADD_EllesmereUI/Typed.lua` notes the names its `Communities.List` returns (installed only
+while on, its own function back on off only while ours is on top, lesson 37); `Wrappers.lua` Ours and `Screen.lua`
+Text pass such a name as it is. Check: `tools/harness/flow_eui.py --prove` step 15 (`flow_eui7.lua`: the pinned
+`EllesmereUI_Communities.lua` loaded before UADD, made-up names, one named like a text of ours), mutant `typed`.
+
 ## 80. Draft rows lost the spaces at their ends in an editor (code-literal modules, 2026-12-07)
 
 **What went wrong.** The Write and Edit tools strip the spaces at a line's ends. A fragment the code glues to a name
@@ -129,3 +139,36 @@ The UA gets the leading and trailing spaces of the key's own English (`K.restore
 
 **Check.** `tools/test_key_check.py` `EdgeSpaces` (made-up "Wobble " and " Gizmo" with the standalone keys beside
 them; fails with the old matching).
+
+## 81. The pin missed the folders a tool finds by a name pattern (EllesmereUI, 2026-12-08)
+
+**What went wrong.** `tools/pin_addons.py` pinned the folders named in the modules' list, copy_scan's lists and
+EXTRA. EllesmereUI is a suite: its tools read every `EllesmereUI*` folder next to the parent (the sub-addons, the
+locale folder). Those 22 folders were pinned once by hand and never again, so on an update the parent was 10.0.8
+while its sub-addons stayed 10.0.7 in the pin. drift saw 41 new texts instead of 157; the rest would have stayed
+English with every check green.
+
+**Rule.** A tool that finds addon folders by a name pattern has that pattern in `SUITES` of `tools/pin_addons.py`;
+a full pin takes every game folder that matches it, beside the named ones.
+
+**Check.** `tools/test_addons_path.py`: `SuitesPinned` (every `.glob("<Name>*")` of an addon folder in tools/ is in
+SUITES) and `test_suite_folders_are_pinned` (a full pin copies a made-up `EllesmereUIWobble`; fails without SUITES).
+
+## 82. The addon wrapped its texts in its own fill call with {1} slots (LayerSwap, 2026-12-08)
+
+**What went wrong.** LayerSwap 1.14.80 added locale files and moved its words into two calls of its own: `L(text)`
+and `LF(text, ...)`, which puts each value in a `{1}`, `{2}` slot. On an English client the locale files do nothing,
+so the screen still shows "5 min". But our extractor read `"{1} min"` as a fixed text with the braces in it, so no
+shown line matched it: 170 texts went dark at once, and the glue recipes for its plural and after-swap lines broke
+too. All checks stayed green until the data was rebuilt.
+
+**Rule.** When an addon gets a new call around its texts, the extractor reads through it the way the client runs
+it (lesson 42 again). LayerSwap: `tools/lsw_scan.py` reads `L("x"[, n])` as x, sent where L's result goes, and
+each text `LF` fills (also both sides of `a and "x" or "y"`, and an `L` inside it) as a template: `{n}` becomes
+`%s`, a real `%` becomes `%%`. Review rows written in the `{n}` form move onto the new English (`%k$s` when the
+Ukrainian puts the slots in another order). A line the addon now builds whole in one call needs no glue recipe;
+one that ends in two or more slots in a row gets a "fill" recipe per real form (`lsw_rules.JOINED`).
+
+**Check.** `tools/test_lsw_strings.py` `Fixture.test_own_l_and_lf` (made-up L/LF lines; fails without each part
+of the reading). `tools/harness/flow_lsw_lf.py` runs the pinned `L`, `LF` and locale files in the harness: every
+line `LF` shows must be a text we find, and our words turn it whole Ukrainian or leave it whole English.

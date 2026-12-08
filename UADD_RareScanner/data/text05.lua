@@ -1,19 +1,20 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.17. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "Показувати значки рідкісних НІП для професій на карті"
+T["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "Показувати значки інших рідкісних НІП на карті"
+T["MAP_MENU_SHOW_RENOWN_NPCS"] = "Показувати значки рідкісних НІП на карті, які потребують ще не здобутого рівня слави"
 T["MAP_MENU_ROUTES_TITLE"] = "Маршрути:"
 T["MAP_MENU_REFRESH_ROUTE"] = "Перерахувати маршрут до рідкісних НІП"
 T["MAP_MENU_START_ROUTE"] = "Показати маршрут до рідкісних НІП"
 T["MAP_MENU_CANCEL_ROUTE"] = "Скасувати маршрут"
-T["MAP_MENU_FILTER"] = "Фільтр:"
 T["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "Фільтрувати рідкісних НІП, які сьогодні не дають репутації"
 T["MAP_MENU_FILTER_NPCS"] = "НІП на цій карті"
 T["MAP_MENU_FILTER_DESELECT"] = "Зніміть позначку, щоб відфільтрувати:"
-T["MAP_MENU_FILTER_ALL"] = "Зняти/вибрати все"
 T["MAP_MENU_FILTER_ALL_GROUP"] = "Зняти/вибрати все в групі '%s'."
 S["MAP_MENU_FILTER_ALL_GROUP"] = "f"
 T["MAP_MENU_CONTAINERS"] = "Значки скарбів"
@@ -217,6 +218,7 @@ T["CLICK_TARGET"] = "Натисніть, щоб вибрати НІП ціллю
 T["NOT_TARGETEABLE"] = "Не можна вибрати ціллю"
 T["BLACKMAW_HOLD_INSIDE"] = "{area:16554} - Усередині"
 T["DEADMINES_ENTRANCE"] = "{area:1581} - Вхід"
+T["MARAUDON_ENTRANCE"] = "{area:2100} - Вхід"
 T["WAILING_CAVERNS_ENTRANCE"] = "{area:718} - Вхід"
 T["SUNKEN_TEMPLE_ENTRANCE"] = "{area:1417} - Вхід"
 T["BLACKROCK_DEPTHS_ENTRANCE"] = "{area:1584} - Вхід"

@@ -1,7 +1,8 @@
 -- UADD - LayerSwap: start-up, the status line and "/uadd layerswap ...".
 --
 -- LayerSwap's own words (its panel, small bar, menus, options, tooltips and chat lines) in Ukrainian.
--- LayerSwap has no locale table, so nothing of it is changed:
+-- LayerSwap has no English locale table (since 1.14.80 its L/LF give the English back on an English client;
+-- we never set its LayerSwapLocale), so nothing of it is changed:
 --   * data/words.lua (made by tools/make_lsw_data.py) has hashes of its English texts and our Ukrainian.
 --     Words.lua turns a shown English text into Ukrainian.
 --   * Screen.lua finds its FontStrings and buttons; Texts.lua hooks each one's SetText and keeps its

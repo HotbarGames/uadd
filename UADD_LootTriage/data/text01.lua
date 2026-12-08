@@ -1,4 +1,4 @@
--- Made by tools/make_lt_text.py build from LootTriage 1.2.2. Do not edit: change the review files
+-- Made by tools/make_lt_text.py build from LootTriage 1.2.4. Do not edit: change the review files
 -- (local/loottriage/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of LootTriage's code). S: what each
 -- slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -150,6 +150,7 @@ T["Code.ebd7888c"] = "сумка або сагайдак"
 T["Code.7c941e6f"] = "набої"
 T["Code.4cea81eb"] = "не можна продати"
 T["Code.1470e2ef"] = "у наборі спорядження"
+T["Code.f072fb15"] = "не вдалося створити панель налаштувань: "
 T["Code.5edf9c20"] = "Завдання %d"
 S["Code.5edf9c20"] = "v"
 T["Code.adde7058"] = "Видалити"

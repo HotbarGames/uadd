@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 import loader  # noqa: E402
 import flow_dj_chooser  # noqa: E402
 import flow_dj_cua  # noqa: E402
+import flow_dj_district  # noqa: E402
 import flow_dj_head  # noqa: E402
 import flow_dj_intro  # noqa: E402
 import flow_dj_maptip  # noqa: E402
@@ -114,7 +115,7 @@ def run():
     # the Tier sets page's class names; a world map mark's tooltip on hold, off and on (lesson 15)
     for extra in (flow_dj_cua.run, flow_dj_readback.run, flow_dj_chooser.run, flow_dj_pvp.run,
                   flow_dj_pvp_dots.run, flow_dj_pvp_member.run, flow_dj_intro.run, flow_dj_stale.run,
-                  flow_dj_chain.run, flow_dj_tier.run, flow_dj_maptip.run):
+                  flow_dj_chain.run, flow_dj_tier.run, flow_dj_maptip.run, flow_dj_district.run):
         extra(check, facts)
         gc.collect()
     flow_openmap_dots.run(om_check, facts)     # OpenMap's middle dot in our file (lesson 51)

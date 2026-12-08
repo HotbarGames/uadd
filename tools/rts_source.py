@@ -21,7 +21,9 @@ import rts_rules as R  # noqa: E402
 
 FOLDER, TOC = "RoadToSixty", "RoadToSixty.toc"
 # The v1 files in TOC order. Journal and FriendsPanel only inside INCLUDE.
-V1 = ["Core.lua", "Map.lua", "Panel.lua", "Options.lua", "MinimapButton.lua", "WhatsNew.lua", "Screens.lua",
+# PeopleTip.lua (1.24.0, another player's tooltip) first: its glued rows' shared pieces (a space, a colour's end) are
+# then placed at its lines, so those rows land in its batch.
+V1 = ["PeopleTip.lua", "Core.lua", "Map.lua", "Panel.lua", "Options.lua", "MinimapButton.lua", "WhatsNew.lua", "Screens.lua",
       "Style.lua", "StatsScreen.lua", "Range.lua", "RangeBar.lua", "LevelShot.lua", "Journal.lua", "LevelChat.lua",
       "FriendsPanel.lua", "Parties.lua", "Deaths.lua", "Gathering.lua", "GearScreen.lua", "SocialScreen.lua",
       "Friends.lua", "Health.lua", "Recorder.lua"]
@@ -68,7 +70,9 @@ SHOWN = {"Code.678b1b88",                       # FriendsPanel: the auto sync la
          "Code.f741ddc0", "Code.12fc61f0", "Code.0d33a8ba", "Code.0cfd4e42",
          # 1.23.1 (2026-12-05): two days with a short word between (the Social and Stats summaries); its slots are
          # values (rts_rules2.SORTS), so a line with other English in them stays English
-         "Code.88b5f338"}
+         "Code.88b5f338",
+         # 1.24.0, PeopleTip.lua: the list's word for a single time (UADD_RoadToSixty/People.lua reads the list)
+         "Code.7c9bceaa"}
 # Lines the code glues as head .. <character's name> .. tail (lesson 7: a JOINED recipe): each pair gives one row more,
 # the two pieces' English around a %s (sort f in rts_rules2.SORTS), so the whole line is ours with the name kept as
 # it is (Words.lua NameSlot); the pieces side by side would read badly. (head key, tail key) -> the joined key.
@@ -102,6 +106,14 @@ GLUED = {
     "Code.0d9f887f": ("Code.0b880587", "%s"), "Code.b77ea842": ("Code.7c86588a", "%s"),
     # 1.23.1: the Social screen's death row, its cause glued to the killer's level (a value)
     "Code.facfab9e": ("Code.369ba4e2", "Code.9c2ce381"),
+    # 1.24.0, PeopleTip.lua (UADD_RoadToSixty/People.lua): another player's tooltip, a head and its list in one colour
+    # (t: the list, read part by part); the list's counts (v): times, and a dungeon and a raid run with the English
+    # plural letter the code adds after them (People.lua takes it off)
+    "Code.e585be8a": ("Code.debda8e4", "%s", "Code.00597ab3"),
+    "Code.dc16df9d": ("Code.f8bb3877", "%s", "Code.00597ab3"),
+    "Code.88b3f8bf": ("%s", "Code.5af2a447"),
+    "Code.d202446d": ("%s", "Code.0002b5c5", "Code.2e6ba935"),
+    "Code.ee51da92": ("%s", "Code.0002b5c5", "Code.d7e7d85a"),
 }
 # GLUED rows whose pieces are templates themselves (their own %d slots go into the row).
 GLUED_FORMATS = {"Code.516ba2db", "Code.d770a0ad", "Code.facfab9e"}
@@ -169,7 +181,7 @@ def glued(seen, why):
             why["glued: a piece changed"] = why.get("glued: a piece changed", 0) + 1
             continue
         first = seen[pieces[0]]
-        out.append([key, en, first[1], list(first[2]), "glued in code from pieces: one line"])
+        out.append([key, en, first[1], list(first[2]), R.NOTES.get(key) or "glued in code from pieces: one line"])
     return out
 
 

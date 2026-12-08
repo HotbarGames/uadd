@@ -81,8 +81,9 @@ local function Typed(name)
     end
     return false
 end
+W.GearTyped = Typed                                -- for Sets.lua: such a name on its Gear Sets page stays as typed
 
-local function Spec(name)                          -- a spec name of its own set (Data/GearWeights.lua)
+local function Spec(name)                        -- a spec name of its own set (Data/GearWeights.lua)
     local F = rawget(_G, "OneForAll")
     local all = type(F) == "table" and rawget(F, "GEAR_WEIGHTS")
     if type(all) ~= "table" then return false end
@@ -107,8 +108,9 @@ local function Label(name)
     if name == "Custom weights" then return P.Exact(name) end   -- its own name while no profile is made
     return nil
 end
+W.GearLabel = Label                                -- for Sets.lua: the Gear Planner's set choice names the same specs
 
-local function Arrow(b)                            -- "|A...|a" or "|T...|t" at its start: its end, or nil
+local function Arrow(b)                           -- "|A...|a" or "|T...|t" at its start: its end, or nil
     local two = sub(b, 1, 2)
     local e = (two == "|A" and find(b, "|a", 3, true)) or (two == "|T" and find(b, "|t", 3, true)) or nil
     return e and e + 1 or nil
@@ -137,11 +139,11 @@ end
 local function Head(s)
     if #s > 200 or not find(s, "^|c%x%x%x%x%x%x%x%x") then return nil end
     local e = find(s, ":|r ", 11, true)
-    if not e or e > 75 then return nil end
+    if not e or e > 140 then return nil end          -- 6.11: a gear set's grey note may follow the label
     local v = Value(sub(s, e + 4))
     if v == nil then return nil end
     local name = sub(s, 11, e - 1)
-    local lab = v and Label(name)
+    local lab = v and (Label(name) or (W.SetPair and W.SetPair(name, Label)))   -- Sets.lua
     if not lab then return false end
     return sub(s, 1, 10) .. lab .. ":|r " .. v
 end
@@ -215,7 +217,7 @@ local function Gated(s)
     local c = sub(s, 1, 2)
     if c == "  " then return sub(s, 1, #NOTE) == NOTE or sub(s, 1, #SET) == SET end
     if c ~= "|c" then return false end
-    local e = find(sub(s, 1, 80), ":|r ", 11, true)
+    local e = find(sub(s, 1, 144), ":|r ", 11, true)
     if not e then return false end
     local n = sub(s, e + 4, e + 5)
     return n == "|A" or n == "|T" or sub(s, e + 4) == SAME

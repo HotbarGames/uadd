@@ -100,6 +100,7 @@ function L.Install()
     ns.Whole.Install(fdj)               -- free-text lines whole (Whole.lua)
     ns.Map.Install(fdj)                 -- the dungeon map's boss-icon and hide-quests boxes (Map.lua)
     ns.PvP.Install(fdj)                 -- battleground names (PvP.lua)
+    ns.Districts.Install(fdj)           -- the quest arrow's city districts (Districts.lua)
     L.TipInstall()                      -- who made GameTooltip's owner (Redraw.lua)
     fdj.Locales[L.LOCALE] = ns.Content.Strings()
     if type(fdj.ContentLocales) == "table" then fdj.ContentLocales[L.LOCALE] = ns.Content.Build() end
@@ -122,6 +123,7 @@ function L.Uninstall()
     ns.Whole.Uninstall(fdj)
     ns.Map.Uninstall(fdj)               -- also the boxes' English back
     ns.PvP.Uninstall(fdj)
+    ns.Districts.Uninstall(fdj)
     L.Forget()
     if entry then L.ShowEntry(false) end
 end

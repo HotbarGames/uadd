@@ -5,7 +5,8 @@ row, chat lines through say()). The expected Ukrainian is data/words.lua's own w
   * Game A (English client): the panel's heading, layer line (a template) and button label, the
     button's font after its own shrink, the lazy layer menu (a template age column) and settings menu,
     a tooltip over its row, its chat lines (an unknown one and another addon's stay), then
-    flow_lsw_mini.py: its minimap button's LibDBIcon tooltip; flow_lsw_mixed.py: no half-translated line, the hold key, combat, "/uadd layerswap off" and "on".
+    flow_lsw_mini.py: its minimap button's LibDBIcon tooltip; flow_lsw_mixed.py: no half-translated line, the hold key, combat, "/uadd layerswap off" and "on";
+    flow_lsw_lf.py: the pinned addon's own L, LF and locale files as the English client runs them.
   * Game B: no LayerSwap (the module stays idle).
 """
 import collections
@@ -13,6 +14,7 @@ import gc
 import os
 import sys
 
+import flow_lsw_lf
 import flow_lsw_mini
 import flow_lsw_mixed
 import session
@@ -127,6 +129,7 @@ def game_a(check, facts):
     _eq(check, "chat: a line without its name stays", M.lastChat(), EN["nobody"])
     flow_lsw_mini.checks(check, _eq, M, Cyr)
     flow_lsw_mixed.checks(check, _eq, M, EN, UK, Cyr, c)
+    flow_lsw_lf.checks(check, c, M)
     _errors(c, check, "game A")
 
 
@@ -160,5 +163,9 @@ def run_checks():
     return checks, facts
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py [--prove] (tiphand.py)
-    tiphand.main(run_checks, MODULE, flow_lsw_mini.proofs())
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py [--prove] (tiphand.py, flow_lsw_lf.py)
+    bad = flow_lsw_lf.prove(run_checks) if "--prove" in sys.argv else 0
+    try:
+        tiphand.main(run_checks, MODULE, flow_lsw_mini.proofs())
+    except SystemExit as e:
+        sys.exit(e.code or bad)

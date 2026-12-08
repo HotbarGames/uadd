@@ -17,6 +17,7 @@ import gc
 import os
 import sys
 
+import flow_fxpb_bag
 import flow_fxpb_mixed
 import flow_fxpb_off
 import flow_fxpb_words
@@ -243,6 +244,7 @@ def game_a(check, facts):
     M.combat(False)
     M.wait(0.1)
     _eq(check, "after combat: Ukrainian", M.text("underLeft"), want(M, 5000, "uk")[1])
+    flow_fxpb_bag.checks(check, _eq, c, M, Cyr)   # sleeping bag and Well Fed: warnings, the bag icon's text
     flow_fxpb_off.checks(check, _eq, c, M, Cyr, want, REL, S)   # off, on again, off while held
     _errors(c, check, "game A")
 

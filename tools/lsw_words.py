@@ -17,8 +17,9 @@ _spec.loader.exec_module(_W)
 # Slots that hold an English plural ending or a plural-only word (" player" / " players", "is" / "are"):
 # our Ukrainian keeps the slot (so the slots still match) and Words.lua fills it with "". Our Ukrainian
 # picks its own form with a {one|few|many} mark (UADD_LayerSwap/Words.lua). Template key -> slot numbers.
-BLANK = {"27:2b29e09b": [2], "41:d966f4b3": [2], "60:9b650cba": [2], "62:cb90be94": [2], "74:7c7d5474": [2],
-    "75:5ee10f42": [2]}
+# None since 1.14.80: it picks "player" or "players" inside its own LF call, so each form is a whole
+# template of its own (tools/lsw_scan.py).
+BLANK = {}
 # Slots that hold a name the player or the game made (a player, a guild, a zone): Words.lua keeps any
 # English there. Every other %s must hold a number, a time or one of the addon's own texts.
 # Never a slot that only holds a colour code or a clock (IsValue takes those): a free slot at the start

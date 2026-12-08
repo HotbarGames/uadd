@@ -1,5 +1,6 @@
 -- uk_4.lua: Ukrainian for en_4.lua (Dungeon Journal long texts).
 return {
+  ["145e8dae"] = "Якщо загубите кайдани, їх можна отримати в НІП, якому здаєте завдання.",
   ["107dd487"] = "Поверніться до НІП «{npc:Sully McCleary}» у локації «{zone:Dustwallow Marsh}».",
   ["3540a053"] = "Зустріньтеся з НІП «{npc:Sully McCleary}» у локації «{zone:Dustwallow Marsh}» і дізнайтеся більше про своє завдання.",
   ["d432088b"] = "Знайдіть командира всередині підземелля «{zone:Alcaz Prison}».",

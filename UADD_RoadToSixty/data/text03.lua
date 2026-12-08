@@ -1,10 +1,25 @@
--- Made by tools/make_rts_text.py build from Road to Sixty 1.23.1. Do not edit: change the review files
+-- Made by tools/make_rts_text.py build from Road to Sixty 1.24.0. Do not edit: change the review files
 -- (local/rts/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of Road to Sixty's code). S: what each
 -- slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.RTS or {}; ns.RTS = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.97291952"] = "|cff999999%s честі|r"
+S["Code.97291952"] = "v"
+T["Code.9ca86adc"] = "|cff999999%d {вбивство|вбивства|вбивств}|r"
+S["Code.9ca86adc"] = "v"
+T["Code.29eec211"] = ", до моменту повтору"
+T["Code.0e1e39f4"] = "Статистика"
+T["Code.916a321a"] = "поділитися з другом і синхронізувати його подорож: /rts friend <name>"
+T["Code.fe2edd1b"] = "ще раз синхронізувати подорож друга: /rts sync <name>"
+T["Code.55663731"] = "автоматична синхронізація з друзями онлайн за таймером: /rts autosync <5, 15, 30 або off>"
+T["Code.1cbaeb4e"] = "перевірити, чи працює запис"
+T["Code.c8fbc136"] = "показати поточну позицію так, як її бачить запис"
+T["Code.7c9bceaa"] = "один раз"
+T["Code.b375bf93"] = "З: "
+T["Code.7c8cff22"] = "До: "
+T["Code.fcee81f7"] = "гравці з вашої групи"
 T["Code.6ce3228a"] = "вперше зустрінуті"
 T["Code.f0b4f06a"] = "у групі"
 T["Code.82d45a90"] = "проходження підземель і рейдів"
@@ -34,3 +49,13 @@ S["Code.0ab4f926"] = "v"
 T["Code.0b3243fd"] = "рівень "
 T["Code.facfab9e"] = "удар в ближньому бою, рівень %s"
 S["Code.facfab9e"] = "v"
+T["Code.e585be8a"] = "Разом у групі: |cffffffff%s|r"
+S["Code.e585be8a"] = "t"
+T["Code.dc16df9d"] = "Разом у рейді: |cffffffff%s|r"
+S["Code.dc16df9d"] = "t"
+T["Code.88b3f8bf"] = "%s {раз|рази|разів}"
+S["Code.88b3f8bf"] = "v"
+T["Code.d202446d"] = "%s {підземелля|підземелля|підземель}"
+S["Code.d202446d"] = "v"
+T["Code.ee51da92"] = "%s {рейд|рейди|рейдів}"
+S["Code.ee51da92"] = "v"

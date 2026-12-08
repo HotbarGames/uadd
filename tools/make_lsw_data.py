@@ -1,8 +1,8 @@
 """LayerSwap's texts for UADD_LayerSwap: read from the installed addon, its English never kept in the repo.
 
-LayerSwap has no licence (all rights reserved) and no locale table, so the module finds its texts on
-screen by hash (UADD/Hash.lua). This tool reads the addon's Lua file (tools/fxpb_scan.py finds the texts
-it shows, tools/lsw_rules.py says what is left out and why) and writes
+LayerSwap has no licence (all rights reserved) and no locale table for English, so the module finds its
+texts on screen by hash (UADD/Hash.lua). This tool reads the addon's Lua file (tools/lsw_scan.py finds the
+texts it shows, through its own L/LF calls; tools/lsw_rules.py says what is left out and why) and writes
   * local/layerswap.txt (git-ignored): every text's English (EN) and our Ukrainian (UA), by screen area;
   * UADD_LayerSwap/data/words.lua (tracked): hashes of the English and our Ukrainian (tools/lsw_words.py).
 
@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import addons_path as AP  # noqa: E402
 import lsw_rules as R  # noqa: E402
-import fxpb_scan as S  # noqa: E402
+import lsw_scan as S  # noqa: E402  (fxpb_scan plus LayerSwap's L/LF, 1.14.80+)
 import lsw_words as W  # noqa: E402
 import glossary  # noqa: E402
 import hashtext as H  # noqa: E402
@@ -142,8 +142,11 @@ def utf8(s):
         return s
 
 
-def joined(recipe, lits):
-    """A JOINED recipe as text (its keys looked up in the addon's string literals), or None."""
+def joined(recipe, lits, tmpls=None):
+    """A JOINED recipe as text (its keys looked up in the addon's string literals), or None (a "fill"
+    recipe: lsw_scan.fill_recipe)."""
+    if recipe and recipe[0] == "fill":
+        return S.fill_recipe(recipe, lits, tmpls or {}, W.KEY)
     parts = [lits.get(p) if W.KEY.fullmatch(p) else p for p in recipe]
     return None if None in parts else "".join(parts)
 
@@ -175,8 +178,9 @@ def collect(src_dir=None):
             else:
                 seen[(item.kind, item.text)] = [item.kind, item.text, [where]]
                 kept[area_of(fname, item.line)].append(seen[(item.kind, item.text)])
+    tmpls = {H.key(t): t for (k, t) in seen if k == "format"}
     for n, recipe in enumerate(R.JOINED, 1):
-        text = joined(recipe, lits)
+        text = joined(recipe, lits, tmpls)
         if text is None:
             skipped.append(("gone", S.Text("format", repr(recipe), 0, "joined"), f"JOINED #{n}"))
         elif ("format", text) not in seen:
@@ -229,7 +233,7 @@ def read_review(text):
 def ukrainian(kept, fresh=False):
     """Our Ukrainian by English: the review file's, else data/words.lua's."""
     if REVIEW.exists() and not fresh:
-        return read_review(REVIEW.read_text(encoding="utf-8"))
+        return S.review_ukrainian(read_review(REVIEW.read_text(encoding="utf-8")), texts(kept))
     return W.ukrainian(texts(kept), DATA.read_text(encoding="utf-8") if DATA.exists() else "")
 
 

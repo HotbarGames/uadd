@@ -1,10 +1,22 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.0.7. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.0.8. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.f8b43727"] = "Усі відмовилися від %s"
+S["Code.f8b43727"] = "v"
+T["Code.d2236547"] = "Мечі"
+T["Code.691b52d7"] = "Стрічка здобичі"
+T["Code.16c27511"] = "Поплавок знайдено: %s підсікає"
+S["Code.16c27511"] = "v"
+T["Code.a980c179"] = "Поплавок не знайдено: тримайте його на екрані, закиньте знову або клацніть по ньому правою кнопкою, щоб підсікти."
+T["Code.0d75bacd"] = "Риболовля"
+T["Code.beb7fd4e"] = "Індикатор поплавка"
+T["Code.acb936e6"] = "Рівень предмета:"
+T["Code.ce532484"] = "Цілиться в:"
+T["Code.12bb5833"] = "Рейтинг М+:"
 T["Code.c396e892"] = "Маунт:"
 T["Code.bde1def2"] = "Вікна Blizzard"
 T["Code.ca484f6a"] = "Фіксована позиція"
@@ -118,7 +130,6 @@ T["Code.28e562d8"] = "\nВиберіть самоцвіт зі списку, щ�
 T["Code.74e6b6de"] = "Попередні гнізда"
 T["Code.b4805ec0"] = "Наступні гнізда"
 T["Code.5e53d3d0"] = "У сумках немає самоцвітів."
-T["Code.b6f08df2"] = "Відкрийте цю функцію, щоб користуватися цим ярликом."
 T["Code.6f0e2958"] = "|cffff0000Помилка:|r EllesmereUI не знайдено! Тематичне вікно огляду потребує EllesmereUI."
 T["Code.9ef61e34"] = "Оновити"
 T["Code.ce5354cc"] = "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!"
@@ -266,14 +277,3 @@ T["Code.b0d2d48f"] = "Енергія"
 T["Code.e385ded9"] = "Мальстрем"
 T["Code.0159c214"] = "Божевілля"
 T["Code.7c8572eb"] = "Лють"
-T["Code.7c8a986d"] = "Біль"
-T["Code.b168f651"] = "Пробуджувач"
-T["Code.b855f19b"] = "Мисливець"
-T["Code.7c88f2ff"] = "Маг"
-T["Code.7c892f7a"] = "Монах"
-T["Code.fc103d3e"] = "Паладин"
-T["Code.175de20b"] = "Воїн"
-T["Code.0e0ce332"] = "Руни"
-T["Code.0b87ddb9"] = "Чі"
-T["Code.d7cd830b"] = "Сутність"
-T["Code.8b0028d4"] = "секунди"

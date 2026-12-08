@@ -113,5 +113,9 @@ SORTS = {
     "Code.561c1023": "tv", "Code.b8bbdc8f": "vtv", "Code.73a4be2f": "t", "Code.672f99ef": "t", "Code.9da743af": "t",
     "Code.a036dd45": "t", "Code.641dda70": "tt", "Code.e05ab5ae": "tt", "Code.1b5fc8c4": "t", "Code.5c2f5a06": "t",
     "Code.ec15e47e": "tt", "Code.5d24161c": "tt", "Code.73b04a52": "t", "Code.a7a62b74": "t", "Code.762fd023": "t",
-    # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef
+    # 10.0.8 (2026-12-08): the junk-sell warning's first slot is the game's own button label and the protected
+    # item's choice is the game's No (n: the line stays English); a Syndicator character's name; a menu entry's number.
+    "Code.7cdc7eff": "nv", "Code.3cde11b4": "vn", "Code.10c59c59": "f", "Code.6add6e70": "v",
+    # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef;
+    # an action menu's name, which falls back to an English "<menu> <n>" when the player gave none: ddfab9d2
 }

@@ -181,7 +181,9 @@ def write(data, version):
     for k in sorted(data["exact"]):
         out.append("        [%s] = %s," % (H.lua_str(k), data["exact"][k]))
     out += ["    },", "    templates = {"]
-    out += ["        %s," % _rec(r) for r in data["templates"]]
+    # Two templates that differ only in a slot's format ("%.0f" / "%.1f" before the same words) hash the same and give
+    # the same record: write it once (read() keys records by their hashes; a second, different record still fails).
+    out += ["        %s," % rec for rec in dict.fromkeys(_rec(r) for r in data["templates"])]
     out += ["    },", "    known = {"]
     keys = sorted(data["known"])
     for i in range(0, len(keys), PER_LINE):

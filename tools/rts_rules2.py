@@ -37,6 +37,9 @@ STAY = {
     "Code.e05483e2": "English plural suffix slot: Life.lua reads it",
     # 1.23.1, the Social screen: a piece read only inside its glued row (rts_source.GLUED)
     "Code.9c2ce381": "a piece of glued rows",
+    # 1.24.0, PeopleTip.lua: pieces read only inside their glued rows (rts_source.GLUED; People.lua)
+    "Code.debda8e4": "a piece of glued rows", "Code.f8bb3877": "a piece of glued rows",
+    "Code.5af2a447": "a piece of glued rows", "Code.d7e7d85a": "a piece of glued rows",
 }
 # Single lowercase words that ARE shown (the rest of such words are code values and are left out).
 WORDS = {"on", "off", "enabled", "disabled", "hidden.", "shown.", "quests", "yourself", "pet",
@@ -78,6 +81,8 @@ SORTS = {
     # 1.23.1 the Social screen: the summary's two short days (UADD.DateUk reads them as values); a gift row (how,
     # then the giver's name as it is); a person card's level counts; the death row's glued cause and level
     "Code.88b5f338": "vv", "Code.3e8e05f0": "tf", "Code.d26d22f4": "vv", "Code.0ab4f926": "v", "Code.facfab9e": "v",
+    # 1.24.0 another player's tooltip (rts_source.GLUED, People.lua): a head and its list (t); the list's counts
+    "Code.e585be8a": "t", "Code.dc16df9d": "t", "Code.88b3f8bf": "v", "Code.d202446d": "v", "Code.ee51da92": "v",
     # Map FormatTime and StatsScreen Day print English month names (%b): u, so those lines stay English.
 }
 NOTES = {
@@ -169,11 +174,18 @@ LONG = {
     "Code.7c8c7982": 14,
     "Code.b375bf93": 8, "Code.7c8cff22": 8, "Code.d18be600": 11, "Code.b5cb1185": 14, "Code.5975e307": 14,
     "Code.7c8c06ed": 14, "Code.2badff55": 14,
+    # 1.24.0, another player's tooltip (People.lua): "<head>: <list>", the list joined by ", " in one colour
+    "Code.e585be8a": "a head before a list (keep its colour codes; the list: a count, a time, runs)",
+    "Code.dc16df9d": "a head before a list (keep its colour codes; the list: a count, a time, runs)",
+    "Code.7c9bceaa": "a list part: how often (a single time); short, lowercase",
+    "Code.88b3f8bf": "a list part, never 1: write %s {one|few|many}; short, lowercase",
+    "Code.d202446d": "a list part: write %s {one|few|many} (the code adds an English plural letter; UADD reads both)",
+    "Code.ee51da92": "a list part: write %s {one|few|many} (the code adds an English plural letter; UADD reads both)",
 }
 # A file's first batch; split() cuts a group into batches of at most MAX_BATCH rows.
 BATCH_FILES = {"Map.lua": 1, "Screens.lua": 1, "Range.lua": 1, "LevelShot.lua": 1,
                "Panel.lua": 2, "Style.lua": 2, "MinimapButton.lua": 2, "WhatsNew.lua": 2,
                "Options.lua": 3, "Core.lua": 3, "Journal.lua": 3, "LevelChat.lua": 3, "FriendsPanel.lua": 3,
                "StatsScreen.lua": 4, "Parties.lua": 2, "Deaths.lua": 2, "Gathering.lua": 2, "GearScreen.lua": 1,
-               "RangeBar.lua": 5, "SocialScreen.lua": 5}
+               "RangeBar.lua": 5, "SocialScreen.lua": 5, "PeopleTip.lua": 5}
 BATCHES = [(n, f"batch {n} of Road to Sixty's v1 texts", lambda k, sec: True) for n in range(1, 6)]

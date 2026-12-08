@@ -58,6 +58,7 @@ end
 local function Ours(name, s, ...)
     if not U.Plain(s) or s == "" then return nil end                       -- the secret test first (lesson 35)
     if not Wanted() then return nil end
+    if name == "L" and ns.Typed and ns.Typed.Is(s) then return nil end   -- a name the player typed: as typed, no miss
     local uk
     if name == "L" then
         uk = E.Tr(s)

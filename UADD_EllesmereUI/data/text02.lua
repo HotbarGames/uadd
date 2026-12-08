@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.0.7. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.0.8. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -214,6 +214,8 @@ T["Code.b7dcbf73"] = "Рамки групи"
 T["Code.7d637a09"] = "Показ мани цілителів"
 T["Code.a0a4337f"] = "Мітка групи гравця"
 T["Code.1c5eea16"] = "квадрат"
+T["Code.7c959ff3"] = "мертвий"
+T["Code.59a0eec8"] = "не в мережі"
 T["Code.ea57b089"] = "Перегляд накладки"
 T["Code.2344dd27"] = "Попередній перегляд"
 T["Code.61b087a1"] = "СТИЛЬ РАМОК"
@@ -275,5 +277,3 @@ T["Code.389b327c"] = "Рамки рейду й групи EUI"
 T["Code.28e8b8e5"] = "НАЛАШТУВАННЯ ДЛЯ ЗАКЛЯТЬ"
 T["Code.0e1c1865"] = "Закляття"
 T["Code.0da743f7"] = "Макрос"
-T["Code.7c871214"] = "Предмет"
-T["Code.a6bf38e3"] = "Дія"

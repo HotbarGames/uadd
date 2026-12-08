@@ -28,6 +28,7 @@ import fxpb_scan as S  # noqa: E402
 import glossary  # noqa: E402
 import hashtext as H  # noqa: E402
 import luatok  # noqa: E402
+import lsw_scan as LS  # noqa: E402
 import lsw_words as W  # noqa: E402
 import make_lsw_data as M  # noqa: E402
 from coverage import compatible, escape_counts  # noqa: E402
@@ -196,6 +197,18 @@ if cmd == "debug" then
     say("gear dump " .. tostring(id))
 end
 '''
+LF_FIXTURE = r'''
+local function say(m) print(m) end
+label:SetText(L("Shiny Knob"))
+label:SetText(L("Shiny Knob", 2))
+say(LF("{1} gears turned", n))
+say(LF(n == 1 and "{1} knob, {2} left" or "{1} knobs, {2} left", n, m))
+note:SetText(LF(L("Moved off {1}, not {2}.", 2), a, b))
+tip:AddLine(LF("only {2} here", a, b))
+say(LF("{1}% oiled", p))
+say(string.format(L("%d cogs, %.1f%% wet"), n, p))
+say(L("Wheel ") .. tostring(n))
+'''
 
 
 class Fixture(unittest.TestCase):
@@ -210,6 +223,24 @@ class Fixture(unittest.TestCase):
         self.assertEqual(reasons["gear dump %s"], "debug")
         self.assertEqual(reasons["quiet"], "code")
         self.assertEqual(reasons["GROUP_ROSTER_UPDATE"], "code")
+
+    def test_own_l_and_lf(self):
+        """1.14.80+: L("x"[, n]) is x sent where L's result goes; LF's text is a template ({n} -> %s, % -> %%),
+        each side of `a and "x" or "y"` and an L inside it too; old review rows ({n}) land on the new English."""
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / M.MAIN).write_text(LF_FIXTURE, encoding="utf-8")
+            kept, _ = M.collect(d)
+        got = {(k, t) for a, rows in kept.items() if a != "joined" for k, t, _ in rows}
+        self.assertEqual(got, {("exact", "Shiny Knob"), ("format", "%s gears turned"), ("format", "%s knob, %s left"),
+                               ("format", "%s knobs, %s left"), ("format", "Moved off %s, not %s."),
+                               ("format", "only %s here"), ("format", "%s%% oiled"), ("format", "%d cogs, %.1f%% wet"),
+                               ("format", "Wheel %s")})
+        self.assertFalse([it for it in LS.scan(LF_FIXTURE) if re.match(r"call:LF?#", it.sink)])
+        uk = {"{1} gears turned": '"{1} шестерень"', "only {2} here": '"тут лише {2}"',
+              "{1} knob, {2} left": '"лишилось {2}, ручок {1}"', "{1}% oiled": '""'}
+        out = LS.review_ukrainian(uk, sorted(got))
+        self.assertEqual((out["%s gears turned"], out["only %s here"], out["%s knob, %s left"]),
+                         ('"%s шестерень"', '"тут лише %s"', '"лишилось %2$s, ручок %1$s"'))
 
     def test_data_round_trip(self):
         texts = [("exact", "Shiny Knob"), ("format", "%d gears, %.1f%% oiled"), ("format", "knob turned %s times.")]

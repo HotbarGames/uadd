@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.10.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -75,7 +75,6 @@ S["Code.5e114910"] = "v"
 T["Code.49dd7fd6"] = "Висота вікна"
 T["Code.40f1464d"] = "Перетягніть вгору або вниз, щоб зробити вікно вищим і показати більше рядків. /ofa scale скидає його."
 T["Code.53069b40"] = "Повідомити про помилку"
-T["Code.1c513795"] = "Долучайтеся до Discord OneForAll: новини, запитання та ідеї."
 T["Code.ad2c818d"] = "створив Smoergi"
 T["Code.d3b8d42b"] = "Версія"
 T["Code.0b880c2f"] = "Нове"
@@ -85,8 +84,6 @@ T["Code.ab41f40b"] = "Скасувати"
 T["Code.0cf88a3b"] = "Закрити"
 T["Code.65b34174"] = "Повідомити про помилку чи ідею"
 T["Code.11bd0928"] = "Будь ласка, додайте"
-T["Code.5a96126c"] = "OneForAll у Discord"
-T["Code.75ce0fb8"] = "Новини, запитання та ідеї. Скопіюйте посилання (Ctrl+C) і відкрийте його у браузері."
 T["Code.6e96cea6"] = "Заблоковано в бою: знову доступно після бою."
 T["Code.ee102429"] = "Профілі не можна перемикати в бою."
 T["Code.df57a77c"] = "Перемкнути цього персонажа на профіль %s?\nІнтерфейс перезавантажиться."
@@ -275,3 +272,6 @@ T["Code.0f19d87b"] = "Перша допомога"
 T["Code.0d75bacd"] = "Риболовля"
 T["Code.1e363afc"] = "Травництво"
 T["Code.c3266907"] = "Гірнича справа"
+T["Code.3e950406"] = "Білування"
+T["Code.9b35260f"] = "Усі рецепти з джерелами й реагентами, хто їх знає, Прихильність Крамаря та об'єкти табору."
+T["Code.d3466e3c"] = "Огляд"

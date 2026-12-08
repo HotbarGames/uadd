@@ -42,7 +42,8 @@ STAY = {"10:b5edbda6", "12:5308eb38", "12:a591ba3b", "12:b382e5d0", "13:57b5d71b
 # Some texts that must be found: three labels and three templates (race code, flight time, error line).
 MUST_HAVE = {("exact", "13:31708c51"), ("exact", "21:e6303353"), ("exact", "8:ee507a83"),
              ("format", "22:1cb05d92"), ("format", "35:8eeefe7c"), ("format", "57:e6ae55c5"),
-             ("format", "34:4aa60a0e"), ("format", "54:f5d93950"), ("exact", "25:74d6d2b7")}   # Gold Farm bottom-right line, glued from a local variable (JOINED)
+             ("format", "34:4aa60a0e"), ("format", "54:f5d93950"), ("exact", "25:74d6d2b7"),   # Gold Farm bottom-right line, glued from a local variable (JOINED)
+             ("format", "58:790355a8"), ("format", "59:15fb015d")}   # sleeping bag warnings, red and orange (JOINED)
 
 
 @unittest.skipUnless(HAVE_ADDON, f"ForeverXP Bar not found in {M.addon_dir()} (set FXPB_DIR)")

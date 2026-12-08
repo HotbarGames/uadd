@@ -163,7 +163,9 @@ local W = U.Walk({
         local s = U.Plain(en)
         if not s or ProfileName(s) then return nil, false end
         if Typed(s) then return nil, false end
-        local item = ns.Words.RowItem(fs, s)        -- a Gear Planner row's item name (Readers.lua, lesson 56)
+        local item = ns.Words.SetText(fs, s)        -- its Gear Sets page: the player's names as typed (Sets.lua)
+        if item == nil then item = ns.Words.RealsName(fs, s) end -- its Reals token's name (Reals.lua)
+        if item == nil then item = ns.Words.RowItem(fs, s) end   -- a Gear Planner row's item name (Readers.lua, lesson 56)
         if item == nil then item = ns.Words.NavClass(fs, s) end   -- its Talent Trees' class list (Readers.lua)
         if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
         if item == nil then item = ns.Words.TrainedBare(fs, s) end -- its trainer window's spell row, a name alone

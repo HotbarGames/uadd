@@ -1,12 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.10.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.eff6aa8f"] = "Ставка: %s"
-S["Code.eff6aa8f"] = "v"
 T["Code.0e1e39b3"] = "Почати"
 T["Code.e71cdc3e"] = "Спершу ввімкніть \"Грати з гільдійцями\" у Зручності > Гільдія."
 T["Code.7d4745e1"] = "Кидайте по черзі. Перший кидок від 1 до 1000, кожен наступний від 1 до попереднього результату. Хто викине 1, програє.\nСтавка: програвший платить її переможцю (якщо гравців більше двох: тому, хто кидав перед ним)."
@@ -277,3 +275,4 @@ S["Code.9edcbe62"] = "v"
 T["Code.8f898696"] = "Спершу виготовте %dx %s"
 S["Code.8f898696"] = "vn"
 T["Code.5dc127bf"] = "Купити готове чи виготовити"
+T["Code.9100eaf7"] = "Позначено: куплено готове замість виготовлення. Праворуч: наскільки це дорожче (+) або дешевше (-) за виготовлення. Натисніть, щоб перемкнути."

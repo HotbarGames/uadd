@@ -18,6 +18,7 @@ Words.lua
 Gate.lua
 JournalParts.lua
 Tips.lua
+People.lua
 Journal.lua
 Life.lua
 Bare.lua

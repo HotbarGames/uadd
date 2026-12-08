@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.5. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.7. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -6,6 +6,18 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["L.063a9490"] = "Створити GearQuest сьогодні, мабуть, легше, ніж було 5 років тому, але код коштує дорого, і я ціную будь-яку підтримку. Пожертви дають змогу робити ще більше, зокрема додавати нові круті можливості, які, сподіваюся, зроблять вашу гру зручнішою :)\n\nБудемо дуже вдячні за будь-які пожертви, дякую!"
+T["L.ad93570f"] = "Кинджал"
+T["L.0e201a54"] = "Меч"
+T["L.7c88f27b"] = "Булава"
+T["L.0b87d743"] = "Сокира"
+T["L.7c853ffb"] = "Кулачна"
+T["L.1cba9bf5"] = "Древкова зброя"
+T["L.0e1e3819"] = "Посох"
+T["L.0b87da6d"] = "Лук"
+T["L.0b87f06f"] = "Рушниця"
+T["L.a3ab6dd7"] = "Арбалет"
+T["L.d1a2e1c2"] = "Трекер GearQuest"
 T["L.ffd267ed"] = "Ваші найкращі предмети від цього моба:"
 T["L.ffd2f8b0"] = "Ваші найкращі предмети від цього персонажа:"
 T["X.f3d9d81d"] = "Вітаю, шукачу пригод!\n\nУсе життя я мандрую світом і знайшов чимало чудового спорядження! кхм.. Я готовий поділитися з тобою одним-двома полюваннями.. а, байдуже.. поділюся всіма!\n\nТож ти готовий вирушити в похід по спорядження? стривай.. щось не так прозвучало, спробуймо ще раз.\n\n|cff000000ЧИ ГОТОВИЙ ТИ ВИРУШИТИ В GEAR QUEST?|r"

@@ -121,6 +121,10 @@ JOINED = [
     ["|cff9aa3b5", "14:15aabe9e", " (%s", "3:0b8743ae", ")|r"],
     ["|cff9aa3b5", "14:15aabe9e", " (%s", "3:0b8743ae", ", %s", "16:a1e22e03", ")|r"],
     ["|cff9aa3b5", "13:acfc4a99", "|r"],
+    # Sleeping bag warnings (0.9.73+): buff name, time left, then the red or the orange sentence behind an
+    # `and ... or`. The scanned "%s ... %s%s" cannot split the time from the sentence, so each is whole here.
+    ["%s", "12:12442bfc", "%s", "42:c4c72541"],
+    ["%s", "12:12442bfc", "%s", "43:da38c416"],
 ] + [["+%s ", k] for k in (          # camp buff tooltip: a bonus and the label of what it adds to
     "11:0c4f6f60", "9:fe140a4d", "10:b3f4782d", "7:0e909452", "6:d1a17020", "9:82be15c9", "8:07bcb034",
     "7:87357718", "15:39b72622", "12:093b99ea", "11:5a56c272", "5:0cd79a86", "5:0d4d0dba", "12:2d8f64a8")]

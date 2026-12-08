@@ -66,6 +66,11 @@ ALLOW = {
     },
     "UADD_LayerSwap": {
         "66:9351f041": "107:3afd6b7c",   # the addon's own option name (auto-leave), not a game name
+        "186:3b4185d8": "303:b395327a",  # the addon's own option (auto-leave) in a sentence, no game name
+        "20:321c330a": "36:4a0f3909",    # a plain settings page label (languages and chat), no game name
+        "19:99cc0f0f": "39:9b494c19",    # the addon's own option (auto-leave), no game name
+        "178:236e5000": "290:8442e00d",  # the addon's own option (auto-leave) in a sentence, no game name
+        "211:8321a37c": "342:5e44d51d",  # the addon's own option (auto-leave) in a sentence, no game name
     },
     "UADD_Mastercraft": {   # reviewed 2026-11-19
         "103:8808fe5b": "174:1ef37597",  # the auction window, glossary auction.house (2026-12-05)

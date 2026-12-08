@@ -16,6 +16,11 @@ drawn in, as the real refresh re-fonts nothing, so ours must bring UADD's font o
 13 a half line (its own English template around our word) in a slot of ours: the whole line English (flow_eui5.lua).
 14 game names (lesson 56 again): an `n` slot and a whole-name row (data/names.lua) ask U.NameText; a source's name is
 ours; none, a wait or Latin left: the whole line English; a wait asked again (flow_eui6.lua).
+15 its pinned EllesmereUI_Communities.lua (10.0.8) loaded after the stand-in: the Shown Communities picker's empty
+row ours in a Cyrillic font, English held and off; the player's community names as typed, never missed (lesson 13
+again, Typed.lua); off gives its C.List back (flow_eui7.lua). 16 the review of Typed.lua (flow_eui8.lua): another
+addon's wrapper left over ours across off and on (no loop); communities named like our word and like its English
+(the label outside the picker English held and off, the rows as typed); a community left is forgotten.
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -35,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 14
+LAST = 16
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -89,6 +94,15 @@ MUTANTS = {
     # game names (lesson 56 again): an n slot that never asks the names core; a whole-name row that never asks it
     "name-slot": ("Engine.lua", "local uk = U.NameText(x, KINDS)", "local uk = nil", 14),
     "name-row": ("Engine.lua", "if uk == nil and ns.EUI_NAMES and ns.EUI_NAMES[k] then return Name(k, s) end", "", 14),
+    # the player's community names through its own L (lesson 13 again, Typed.lua): ours on a name, noted as missed
+    "typed": ("Wrappers.lua", 'if name == "L" and ns.Typed and ns.Typed.Is(s) then return nil end', "", 15),
+    # the review of Typed.lua (flow_eui8.lua): no re-entry guard (a wrapper pair loops); the player's names known by
+    # words, not by the picker (a label named like a community keeps ours held and off); a left community kept
+    "typed-loop": ("Typed.lua", 'if depth[name] > 1 or type(fn) ~= "function" or isMine[fn] then fn = orig[name] end',
+                   'if type(fn) ~= "function" or isMine[fn] then fn = orig[name] end', 16),
+    "typed-source": ("Screen.lua", "local typed = ns.Typed and ns.Typed.Row(fs, t)",
+                     "local typed = ns.Typed and ns.Typed.Is(t)", 16),
+    "typed-forget": ("Typed.lua", "    old, cur = cur, fresh\n", "    for k in pairs(fresh) do cur[k] = true end\n", 16),
 }
 
 
@@ -107,9 +121,29 @@ def module_addon():
     return _addon(MODULE)
 
 
+PINNED = ("EllesmereUI_MailContacts.lua", "EllesmereUI_Communities.lua")     # its TOC order; step 15 (flow_eui7.lua)
+
+
+class EuiClient(Client):
+    """After the stand-in's files: its pinned parent files of 10.0.8 (read only, as the client loads them before UADD)."""
+
+    def run_addon_files(self, a):
+        super().run_addon_files(a)
+        if a.name != TARGET:
+            return
+        import eui_source as S
+        base = S.addon_dir()
+        if not all((base / f).is_file() for f in PINNED):
+            return                                   # step 15 names the skip
+        self.lua.execute("HARNESS.eui.commPrep()")
+        for f in PINNED:
+            self.H.runFile(TARGET, f, read_text(str(base / f)))
+        self.lua.execute("HARNESS.eui.commLoaded()")
+
+
 def game(saved=None, cut=None):
     """The stand-in, UADD and the module, started; saved: its saved data as Lua. Returns (c, M, cut box)."""
-    c = Client([STAND_IN, _addon("UADD"), module_addon(), OPTIONS], {TARGET: saved} if saved else None, "enUS")
+    c = EuiClient([STAND_IN, _addon("UADD"), module_addon(), OPTIONS], {TARGET: saved} if saved else None, "enUS")
     c.lua.execute(CUT_LUA)
     box = c.H.euicut
     if cut:
@@ -120,6 +154,8 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui4.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui5.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui6.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui7.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui8.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box

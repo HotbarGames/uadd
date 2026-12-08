@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.5. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.4.7. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -6,6 +6,18 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["L.0cfd9315"] = "Фільтр*"
+T["L.b2d1618b"] = "Фільтр"
+T["L.b17d951c"] = "Немає полювань на професії"
+T["L.b667ab07"] = "Зняти все"
+T["L.481898d1"] = "Застосувати фільтр"
+T["L.73e8513e"] = "Вибрати все"
+T["L.9e83d990"] = "На цьому рівні немає полювань на босів"
+T["L.e9da9009"] = "Доступно з 9 грудня"
+T["L.78e5d63b"] = "На цьому рівні немає полювань на звичайних ворогів"
+T["L.2c46f6f3"] = "Класи"
+T["L.4f72f65b"] = "Виберіть клас ліворуч, потім укажіть фракцію, спеціалізацію та рівень. Симулюйте, щоб переглянути покращення цього персонажа в журналі."
+T["L.e2d796ec"] = "Ви вже бачите свого персонажа без симуляції."
 T["L.b370734c"] = "Мову збережено. Перезавантажити інтерфейс, щоб застосувати?"
 T["L.d230a5a9"] = "Мова"
 T["L.eef726ed"] = "Оцінка GearQuest у підказках"
@@ -265,15 +277,3 @@ T["L.3f09ea16"] = "Опір"
 T["L.b7e6b89e"] = "Вправність"
 T["L.335be6be"] = "Шкода зброї ближнього бою за сек."
 T["L.f27b698a"] = " |cffFFD200Нове|r"
-T["L.063a9490"] = "Створити GearQuest сьогодні, мабуть, легше, ніж було 5 років тому, але код коштує дорого, і я ціную будь-яку підтримку. Пожертви дають змогу робити ще більше, зокрема додавати нові круті можливості, які, сподіваюся, зроблять вашу гру зручнішою :)\n\nБудемо дуже вдячні за будь-які пожертви, дякую!"
-T["L.ad93570f"] = "Кинджал"
-T["L.0e201a54"] = "Меч"
-T["L.7c88f27b"] = "Булава"
-T["L.0b87d743"] = "Сокира"
-T["L.7c853ffb"] = "Кулачна"
-T["L.1cba9bf5"] = "Древкова зброя"
-T["L.0e1e3819"] = "Посох"
-T["L.0b87da6d"] = "Лук"
-T["L.0b87f06f"] = "Рушниця"
-T["L.a3ab6dd7"] = "Арбалет"
-T["L.d1a2e1c2"] = "Трекер GearQuest"

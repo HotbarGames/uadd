@@ -1,10 +1,12 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.0.7. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.0.8. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.7c871214"] = "Предмет"
+T["Code.a6bf38e3"] = "Дія"
 T["Code.cac3f978"] = "Набір налаштувань"
 T["Code.856d90cb"] = "Клавіша"
 T["Code.de50abc2"] = "Увімкнути динамічне воскресіння"
@@ -16,6 +18,7 @@ T["Code.7c8c7982"] = "Соло"
 T["Code.3943d953"] = "Активно, поки ви не в групі."
 T["Code.e4995282"] = "Діє в PvE-групі."
 T["Code.8af26032"] = "Діє в PvE-рейді."
+T["Code.0b8816bb"] = "ПвП"
 T["Code.0c10dc71"] = "Діє на полях бою та аренах."
 T["Code.13e3198d"] = "Застосовувати на"
 T["Code.ae17666a"] = "Під курсором"
@@ -274,6 +277,3 @@ T["Code.b2a1f6dd"] = "Покращення спорядження"
 T["Code.b9815645"] = "Закріплені предмети"
 T["Code.df154e88"] = "Нещодавні предмети"
 T["Code.960a76d1"] = "Товари для ремесел"
-T["Code.7c9e9300"] = "Професії"
-T["Code.d481ca35"] = "Сумка реагентів"
-T["Code.ddd245d9"] = "Різне"

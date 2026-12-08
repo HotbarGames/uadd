@@ -28,6 +28,7 @@ STAY = {
     "Imported": "the default name of an imported profile: saved in the player's data (lesson 13, 14)",
     "OneForAll": "the addon's own name",
     "Discord": "a product's name (its pins' and help texts' link to the Discord server)",
+    "Set %d": "the default name of a new gear set: saved in the player's data (lesson 13, 14)",
 }
 # A text OneForAll writes into its saved data or matches by name (never change, OneForAll.md): by English.
 STAY_PREFIX = ()
@@ -124,14 +125,13 @@ SORTS = {
     "Code.5a25c8d1": "n",     # 6.8.1 demon trainer title: the zone
     "Code.84f7f816": "n",     # 6.8.1 demon trainer: the NPC's name
     "Code.19d447ba": "nv",    # 6.8.1 grimoire tip: the pet's name, the level
-    "Code.e3d363a4": "n",     # 6.8.1 grimoire tip: the vendor's name
-    "Code.19922ddc": "n",     # 6.8.1 summon hint: the pet's name
-    "Code.d24d253b": "n",     # 6.8.1 summon hint: the pet's name
-    "Code.323722f0": "n",     # 6.8.1 faction name
-    "Code.a84faafc": "v",     # 6.8.1 cooldown time
-    "Code.e6f7c3b9": "f",     # 6.8.1 another addon's button name
+    "Code.e3d363a4": "n", "Code.19922ddc": "n", "Code.d24d253b": "n",  # 6.8.1 grimoire tip vendor; summon hint pets
+    "Code.323722f0": "n", "Code.a84faafc": "v", "Code.e6f7c3b9": "f",  # 6.8.1 faction; cooldown; another addon's button
     "Code.32a051dc": "v", "Code.5495bb56": "vv", "Code.494dd34e": "fn", "Code.7564be0e": "n", "Code.f2ef0794": "v",
     "Code.26081fb0": "v", "Code.cd524bda": "f", "Code.0c607178": "f",  # 6.9/6.10 (draft_94, upd1206)
+    # 6.11 gear sets: a set's name as typed (tip note, delete box, macro, /ofa set, chat list); planner's slot word
+    "Code.8c156563": "f", "Code.472b1bff": "f", "Code.85d75b60": "f", "Code.f1603fb0": "f", "Code.980fd4a0": "f",
+    "Code.34fd3f8d": "t",
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)

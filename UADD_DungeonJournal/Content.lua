@@ -57,8 +57,8 @@ end
 
 -- The type line under a loot item, word by word ("Two-Hand, Axe"): the glossary's gear.* and item.*
 -- entries, and prof.* for the recipes' professions. "Ring" -> "Каблучка". Plus game.mount (journal 2.1.3
--- types a mount's loot "Mount"; the owner's word «Маунт»).
-local SLOT_IDS = { ["game.mount"] = true }
+-- types a mount's loot "Mount"; the owner's word «Маунт»), and game.pet for a pet's loot "Pet" («Вихованець»).
+local SLOT_IDS = { ["game.mount"] = true, ["game.pet"] = true }
 local function SlotParts()
     local t = {}
     local G = UADD.Glossary
@@ -109,6 +109,7 @@ function K.PlaceNames()
         end
     end
     for _, en in ipairs(ns.PvP and ns.PvP.Names() or {}) do out[#out + 1] = en end   -- PvP.lua's game names
+    for _, en in ipairs(ns.Districts and ns.Districts.Names() or {}) do out[#out + 1] = en end   -- the arrow's districts
     return out
 end
 

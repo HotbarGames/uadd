@@ -29,6 +29,9 @@ WHEN_T = {"Code.1ca21ec9", "Code.e2fa1c2e", "Code.7308e22f"}
 # in ns.SORT, so the shapes reader leaves it) fed a made-up date in the map's form.
 DATE_U, MAPDATE = {"Code.83a6ef2d", "Code.667eca79", "Code.16a2068b"}, "05 Nov 2026, 14:07"
 ITEM, ITEM_UK = "Zorp Ore", "Зорпова руда"
+# Another player's tooltip (UADD_RoadToSixty/People.lua): a head whose t slot holds a list the addon builds of its own
+# parts; fed a real one, made from the installed addon's count row ("<n> <times word>" with 3), never kept.
+PEOPLE_T, PEOPLE_PART = {"Code.e585be8a", "Code.dc16df9d"}, "Code.88b3f8bf"
 STUB = """function(item, uk)
     local UA = UADD.UALL
     local old = UA.Item
@@ -64,6 +67,8 @@ def templates(sorts):
     rows, why = rts_source.source(addon) if addon else ([], "not installed")
     low = chart_word(addon) if addon else None
     when = when_text() if addon else None
+    part = next((en for key, en, *_ in rows if key == PEOPLE_PART), None)
+    people = part.replace("%s", "3", 1) if part else None
     tps = []
     for key, en, *_ in rows:
         if not hashtext.is_template(en):
@@ -71,6 +76,7 @@ def templates(sorts):
         s = sorts.get(key) or ""
         free = {i: halves_mods.NAME for i, c in enumerate(s, 1) if c == "f"}
         t = low if key in LOWERED and low else when if key in WHEN_T and when else LINK
+        t = people if key in PEOPLE_T and people else t
         good = {i: t for i, c in enumerate(s, 1) if c == "t"}
         if key in WHEN_T:
             good.update({i: ITEM for i, c in enumerate(s, 1) if c == "n"})

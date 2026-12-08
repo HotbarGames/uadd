@@ -86,6 +86,11 @@ TRAINER = [("%s   |cff9d9d9dRank 3|r", {1: ABILITY}),
 
 
 NPC_SLOT = {"Code.7564be0e"}             # templates whose one n slot is an NPC's name (Extras.lua Fly)
+# Its 6.11 gear sets (Sets.lua Named): a slot holds only a set the player has (SETS_STUB makes the free name one),
+# its macro note "/ofa set <set>", its chat list the sets joined with ", ".
+SETS_STUB = ('OneForAllCharDB = OneForAllCharDB or {} '
+             'OneForAllCharDB.gearSets = { { name = "' + halves_mods.NAME + '" } }').encode("utf-8")
+SET_MACRO, SET_LIST = "Code.85d75b60", "Code.980fd4a0"
 
 
 def trainer():
@@ -122,7 +127,9 @@ def templates(sorts, ours=()):
             good.update({1: CLASS})
         if key in NPC_SLOT:                # its flight reminder: the flight master (Extras.lua, the Npc route: BOSS)
             good.update({1: BOSS})
-        tps.append(halves_mods.tpl(key, en, free, good, sorts=s))
+        if key == SET_MACRO:
+            free = {1: "/ofa set " + halves_mods.NAME}
+        tps.append(halves_mods.tpl(key, en, free, good, sorts=s, **({"lists": {1: ", "}} if key == SET_LIST else {})))
     return tps, why
 
 
@@ -141,6 +148,7 @@ def run_checks():
     c.lua.execute(spell_stub(tps))
     c.lua.execute(DROPS_STUB)
     c.lua.execute(SHARE_STUB)
+    c.lua.execute(SETS_STUB)
     ns.Words.Forget()
     if tps:
         tps += drops() + share() + trainer()

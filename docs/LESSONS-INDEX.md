@@ -1,12 +1,11 @@
 # Lessons index
 
-Full: `docs/LESSONS*.md` (1-11, "Before a new addon": `LESSONS.md`). Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+` (more cases):
-`grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
+Full: `docs/LESSONS*.md` ("Before a new addon": `LESSONS.md`). Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; `+`: `grep -n -A14 'Lesson 18 again' docs/LESSONS*.md`.
 
 **Must read.** Module Lua: all ten in full, again after compaction. Harness, flows: 2, 18, 21, 32, 45. Words: 4, 5, 7, 9. Else: group's `*`, `+`.
 A: checked in all modules; P: some/once; N: none.
 
-New kind: lesson (newest file with room), check, line here; one commit.
+New kind: lesson, check, index line; one commit.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, `L.` copies.
@@ -18,30 +17,30 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 44* P Hand-set font label: our font object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Line "- Name": keep.
 - 45*+ A Cyrillic: Cyrillic font. Back: English, then old font (U.CyrFix/CyrUnfix) by addon's setter. Checks see flows; stand-ins: real fonts.
 - 46*+ A Button state fonts (hover, press, grey): Cyrillic in all (U.ButtonCyr/ButtonBack) or none; protected: English. BoxGuard: U.BoxGiveUp.
-- 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box's record loops.
-- 51+ A Mark our file lacks (· • ×): U.Glue swaps it where drawn, exact text back on off; we join with « — ». Check: boxes.lua.
+- 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box record loops.
+- 51+ A Mark our file lacks (· • ×): U.Glue swaps it, exact text back on off; we join with « — ». Check: boxes.lua.
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
 - 70 P Others' frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once).
 - 75 P Boxes: each char in drawn file (U.BoxChars). Oracle blames setter; new_module.py seeds risks; missed.py first.
 - 76 A Char our file lacks: look-alike, other font, else drop a mark; letter kept (U.CharFix).
 
 ## Hooks and game-wide state
-- 12*+ A Hook on all chat, tips, frames: cheap test first. Per-frame: keep last English, Ukrainian.
+- 12*+ A Hook on all chat, tips, frames: cheap test first. Per frame: last English, UA.
 - 53+ A Refilled tip: keep answers by text (U.TextMemo) or EXEMPT why.
 - 16 A Never CreateFrame an EditBox, variable kind, or shown throwaway: U.WidgetMethods(kind).
 - 19*+ A Hooks under U.Safe (5 errors: off); game-wide state: core helpers. English-back hook after off: pcall, U.ReportError, U.Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe, same commit; odd values, off/on x100, combat, own errors. No geterrorhandler().
-- 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py time limits. Reader: step budget.
+- 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py limits. Reader: step budget.
 - 23*+ P Off: English back only while ours. Drawn text keeps its key (keys may share Ukrainian).
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: English to its string.
 - 28* P Other UA addon hooks text: held, addon's last English, whole, in their call. UADD off: leave their line.
 - 35*+ A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString. U.Plain first; U.GameMade: leave. No combat scan; hash gate; off in instances.
 - 36 P Redraw, walk, popups: never in combat; core Tell or U.AfterCombat, once, last state.
 - 37+ P Install only if ns.On(); test: off restores its function.
-- 39+ P Box/dead-key guards: always, on or off; error: addon's output. Beware code taking Cyrillic first byte.
+- 39+ P Box/dead-key guards: always, on or off; error: addon's output. Mind code taking Cyrillic first byte.
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow.
 - 49+ P Library-lent frame (LibQTip): no HookScript; hook library call, look next frame. Post-hooks: U.SafeCall.
-- 57 P Secure child protects window (2nd return false): walk it; skip by U.WalkFrames.Protected.
+- 57 P Secure child protects window (2nd return false): walk it; skip: U.WalkFrames.Protected.
 - 59 P ScrollBox row method in closure: hook before first show; missed rows: GetElementData; swap in pcall.
 - 61 P List with nil holes: no `#`, keep count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title.
@@ -79,23 +78,25 @@ New kind: lesson (newest file with room), check, line here; one commit.
 - 40*+ A Name cache: ProviderSig() sign, sources per kind; save no partial; wait for ClassicUA. Objectives: U.UALL.Item, else as is.
 - 62 A Glued words: BANNED regex.
 - 79 A One glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why.
-- 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: open button, 1-line notice (news_texts KEEP).
+- 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: button, 1-line notice (news_texts KEEP).
 
 ## Generator, checks, records
 - 10 A Checks read untracked files too; local-only: ignore.
 - 11 A addon_versions.json: each record a version (VERSION_FROM). Owner checks only what the client shows.
 - 29 A New Lua file: in TOC, same change (path-reading test).
-- 41+ A Faster check: same checks and order; dead job = FAIL + repro; keep old code to compare.
+- 41+ A Faster check: same checks, order; dead job = FAIL + repro; old code to compare.
 - 42*+ P --update-versions never hides new texts (--module: only English-on-purpose). Extractor: each place shown, keys as shown (\n, \\).
-- 58 A Tools read addons via addons_path.py (pin, pin_addons.py), never live; game newer: drift note.
+- 58 A Tools read addons via addons_path.py (pin_addons.py pin), never live; game newer: drift note.
 - 60+ P Update fails flow: new lines from pinned code, not memory; shown/hidden vs UADD off.
 - 63+ A Missing addon: named skip or FAIL. Ignore pin/main input. Cheap --prove: test_prove. Read all spec forms.
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why.
 - 65 A Land only by tools/land.py.
 - 68 A Installed UADD's facts (version, guardLast): live folder, not pin.
-- 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (modules.py ALIAS).
-- 74 P Client probe: read at our load, before addons' login; mark it; unmarked mismatch: named skip.
-- 80 A Draft rows lose edge spaces: by [KEY], exact, then the one edge-space twin; ends from key's EN.
+- 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (ALIAS).
+- 74 P Client probe: read at load, before addons' login; mark it; unmarked mismatch: named skip.
+- 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN.
+- 81 A Globbed addon folders: in pin_addons SUITES.
+- 82 P Addon fill call (`{1} min`): extractor reads through; harness runs it pinned.
 
 ## New addon and release
 - Before a new addon*: that list first.

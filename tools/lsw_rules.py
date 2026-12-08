@@ -57,37 +57,23 @@ CODE_KEYS = {"18:61e92f0c", "31:ac9f1aa4", "10:24e3843b", "10:709c04e0", "11:27d
              "7:9bcf242d", "11:39029c8d", "10:f09dc4cf", "8:b29349b4", "7:3aee27b5", "13:54b9829c",
              "19:eee0f0bd", "23:216aa1ae", "33:1b61178b", "14:8df3e1cd", "9:56aa4319",
              # 1.14.67: a unit token ("nameplate" .. i) and the invite log's state word, never shown
-             "11:40ba1194", "10:be872956"}
+             "11:40ba1194", "10:be872956",
+             # 1.14.80: a group log entry's words (e.e, the kick state it logs) and Host.quietWhile's two
+             # timer keys (key .. suffix), never shown
+             "10:e2953edd", "6:fce78e56", "14:c5f0caa4", "14:0f2cfdf4", "4:7c734b92", "9:27f10de6"}
 TEXT_CALLS = F.TEXT_CALLS | {"say", "setNotice", "setButtonText", "addText", "makeButton", "addCheckbox", "check"}
 TEXT_FIELDS = F.TEXT_FIELDS
 # Whole texts glued at run time from pieces (see tools/fxpb_rules.py JOINED): "<bytes>:<hash>" keys of
 # the addon's own literals and glue with no words.
+# 1.14.80 builds its plural, "who answered" and after-swap chat lines whole with LF (tools/lsw_scan.py
+# reads them as templates), so the recipes for those glued pieces went with 1.14.71.
 JOINED = [
-    ["%s", "7:b0229352"],
-    ["%s", "8:b474fe05"],
-    ["%s", "7:b0229352", "%s"],
-    ["%s", "8:b474fe05", "%s"],
-    [", %s", "13:48315fe0", "13:3bfbb2d4"],
-    ["%s", "8:54e59d81", ", %s", "19:8bad343b"],
-    ["%s", "8:54e59d81", ", %s", "9:592d9b44"],
-    ["%s", "8:54e59d81", ", %s", "13:2e32c9eb"],
-    ["%s", "8:54e59d81", ", %s", "13:2e32c9eb", ", %s", "19:8bad343b"],
-    ["%s", "8:54e59d81", ", %s", "13:2e32c9eb", ", %s", "9:592d9b44"],
-    ["12:bf3cc071", ", %s", "19:8bad343b"],
-    ["12:bf3cc071", ", %s", "9:592d9b44"],
-    ["12:bf3cc071", ", %s", "13:2e32c9eb"],
-    ["12:bf3cc071", ", %s", "13:2e32c9eb", ", %s", "19:8bad343b"],
-    ["12:bf3cc071", ", %s", "13:2e32c9eb", ", %s", "9:592d9b44"],
-    ["3:0b881142", "%s", "4:7c70689c", "%s", "58:85ca696e"],
-    ["3:0b881142", "%s", "4:7c70689c", "%s", "35:577c0e02"],
-    ["%s", "27:d2eb3cf7", "%s."],
-    ["%s", "28:9ad6e16a", "%s."],
     ["%s", "22:80b4f84d"],     # minimap tooltip: the layer's name, the wide gap, its host mark (lesson 7)
-    # Chat after a swap: the layer's name, then a tail that starts with the dash itself.
-    ["15:ccb422ab", "%s", "19:a377d412"],
-    ["15:ccb422ab", "%s", "44:de0d3d28"],
-    ["110:fc0998cc", "%s", "19:a377d412"],
-    ["110:fc0998cc", "%s", "44:de0d3d28"],
+    # Chat after a swap (1.14.80, LF): one template takes the layer's name, "" or the "not the one you asked
+    # for" piece, and (the first) a tail, glued with no mark between; each whole form as its own text.
+    *[("fill", "116:68ca1b74", ["%s", mid, tail]) for mid in ("", "33:32cd3da1")
+      for tail in ("19:a377d412", "44:de0d3d28", "66:9351f041")],
+    *[("fill", "133:7a0ecce9", ["%s", mid]) for mid in ("", "33:32cd3da1")],
     # The panel's event card: its body, then a tail that starts with a space (paintEvent, e.leaving).
     ["%s", "43:4d06ef5c"],
     ["%s", "36:a2b0867d"],

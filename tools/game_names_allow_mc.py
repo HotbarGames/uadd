@@ -35,4 +35,7 @@ MC_ALLOW_2111 = {
     "198:27604b48": "347:664eb108",
     "198:10903f68": "407:248c3063",
     "14:025892de": "38:b666f325",
+    # The addon's own page and tab words (a market page, a ledger): plain words, no game name.
+    "38:bb1a7d9f": "82:82038285",
+    "9:fe94129e": "30:bb175540",
 }

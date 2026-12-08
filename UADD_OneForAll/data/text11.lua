@@ -1,11 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.10.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.9100eaf7"] = "Позначено: куплено готове замість виготовлення. Праворуч: наскільки це дорожче (+) або дешевше (-) за виготовлення. Натисніть, щоб перемкнути."
 T["Code.21a5c0dc"] = "Готове: %s за штуку. Виготовлене: %s за штуку (його матеріали)."
 S["Code.21a5c0dc"] = "vv"
 T["Code.744fae47"] = "Купити готове: %dx %s"
@@ -248,3 +247,11 @@ T["Code.26c9c7a5"] = "Золота лінія показує головний ш
 T["Code.47c08788"] = "Шлях цього підземелля приблизний."
 T["Code.4ce5b225"] = "Персонажі"
 T["Code.c8a07fde"] = "Зараз у мережі"
+T["Code.975edfa9"] = "%d хв тому"
+S["Code.975edfa9"] = "v"
+T["Code.050908ed"] = "%d год тому"
+S["Code.050908ed"] = "v"
+T["Code.c2cdb3cb"] = "1 день тому"
+T["Code.ec7b64d6"] = "%d {день|дні|днів} тому"
+S["Code.ec7b64d6"] = "v"
+T["Code.b341078c"] = "Забути"
