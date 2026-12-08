@@ -84,6 +84,16 @@ class Fake(unittest.TestCase):
         # a command followed by prose is still prose
         self.assertTrue(C.meaningful("/gq class hunter sets the class you preview"))
 
+    def test_code_and_paths_are_not_prose(self):
+        # Lua code in a string and file paths (owner, 2026-12-08): anyone writes them
+        for t in ("local found = false", "function() return true end", "return function() return",
+                  "World of Warcraft/_retail_/Interface"):
+            self.assertFalse(C.meaningful(t), t)
+        # a real sentence around a path or a code word is still prose
+        for t in ("Place the texture inside /WoW Install Folder/_retail_/Interface/",
+                  "If the target is not found, then the window shows nothing", "The price has increased a lot today"):
+            self.assertTrue(C.meaningful(t), t)
+
     def test_hits_over_and_under_budget(self):
         self.repo("UADD_Auctionator/ui/locale.lua",
                   'ns.UA = {\n    SEARCH_HELP = "Шукайте тут", -- Search for the cheapest items here\n}\n')

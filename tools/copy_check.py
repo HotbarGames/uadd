@@ -37,13 +37,15 @@ HARNESS_TOTAL = 20
 # (UADD/glossary/journal.lua). Those two are big because their labels are mostly the game's own names (quests,
 # items, stats) that our glossary and data use too. Limit: about 40% over the worst file, rounded up to 5,
 # at least 20. A bulk copy is still hundreds (they have 200 to 8,000 labels each).
+# Details 155 (owner, 2026-12-08): 109 labels in UADD/glossary/meter.lua, common damage-meter words; short words
+# and phrases we translate are not protected text, only longer texts are.
 LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar": 20,
                "ForeverDungeonJournal": 115, "LayerSwap": 20, "AutoPotion": 20,
                "Bagnon": 20, "BagBrother": 20, "Mastercraft": 20, "Mastercraft_Inbox": 20,
                "TomTom": 20, "RareScanner": 20, "Pawn": 20, "GatherMate2": 20, "Scrap": 20,
                "SpeedyAutoLoot": 20, "WaypointUI": 20, "WhatTheWhisper": 20, "LootTriage": 20,
                "DeleteCheapestItem": 20, "WowheadQuickLink": 20, "BugSack": 20, "RoadToSixty": 20, "GearQuestForever": 20,
-               "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20, "EllesmereUI": 20}
+               "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20, "EllesmereUI": 20, "Details": 155}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)

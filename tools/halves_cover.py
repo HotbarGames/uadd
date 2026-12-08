@@ -55,6 +55,7 @@ COVERED = {
     "UADD_Questie": ("flow_questie_coords.py", "questie"),
     "UADD_ShortestPathForever": ("flow_spf.py", "spf"),
     "UADD_EllesmereUI": ("flow_eui.py", "eui"),
+    "UADD_Details": ("flow_dt.py", "dt"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "
@@ -289,7 +290,6 @@ def _bgn():
 
 
 def marks():
-    """module -> (problems, note)."""
     out = {}
     for mod, fn in (("UADD_ForeverXPBar", _fxpb), ("UADD_DialogueUI", _dui), ("UADD_Auctionator", _auc),
                     ("UADD_Attune", _att), ("UADD_OpenMap", _openmap), ("UADD_LayerSwap", _lsw),

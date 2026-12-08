@@ -127,6 +127,7 @@ def run_all(cache=None):
     import flow_ls
     import flow_spf
     import flow_eui
+    import flow_dt
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
@@ -159,7 +160,7 @@ def run_all(cache=None):
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
-        ("spf", flow_spf), ("eui", flow_eui), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
+        ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),

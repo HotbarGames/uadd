@@ -183,6 +183,11 @@ def _eui():
     return F.shown() if F.module_there() else None
 
 
+def _dt():
+    import flow_dt as F
+    return F.shown() if F.module_there() else None
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -222,6 +227,7 @@ RECIPES = [
     ("UADD_LeatrixSounds", "Leatrix_Sounds", _ls),
     ("UADD_ShortestPathForever", "ShortestPathForever", _spf),
     ("UADD_EllesmereUI", "EllesmereUI", _eui),
+    ("UADD_Details", "Details", _dt),
 ]
 
 

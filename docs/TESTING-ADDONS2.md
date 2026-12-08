@@ -117,3 +117,17 @@ Only in the real client: popups and wizard frames with no name that were made be
 next draw); the cost of the one scan of its frames and of the walks on hold in a full UI; that off gives EllesmereUI's
 own font back on every text; a font a player picked in its options with no Ukrainian letters; texts in a game font
 with no Ukrainian letters. Its options pages are still English in this version.
+
+### Details! Damage Meter
+
+181. Log in with Details! Damage Meter on. `/uadd` lists "Details! Damage Meter". Its window title and the toolbar
+     menus (mode, segment, display, report, reset) are Ukrainian, with letters, not boxes; point at a bar: the
+     tooltip is Ukrainian or whole English, never a mix. Player names and numbers on the bars stay as they are.
+182. Open a player's breakdown, the report window and its options (each section): labels fit and read whole. Send
+     a report to /say: the chat copy is English. Answer the erase question: the window is Ukrainian.
+183. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd dt off`: English, in Details' own font;
+     `/uadd dt on`: Ukrainian. Do it once in combat (it waits for the fight to end) and once after.
+
+Only in the real client: which breakdown window Forever opens; the options tab names; the font call the shared
+tooltip (Cooltip) uses for its lines; that bars, reports and saved settings stay English; the cost of the walks
+while Details redraws its bars in a long fight.

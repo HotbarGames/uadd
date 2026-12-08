@@ -26,6 +26,7 @@ flowchart LR
   - `rares.lua` – RareScanner: rares, treasures, the explorer, collections, its filters.
   - `gear.lua` – Pawn: scales, stat weights, upgrades, gems and sockets, more item stats; GearQuest Forever: spec, guide, hunt, log, simulator, score.
   - `rts.lua` – Road to Sixty: history, gear bar, Social screen, range bar, level-up chat lines.
+  - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings (Segment, Healing Done, Uptime, Row, Title Bar, ...).
 - `tools/glossary.py` – the checker.
 
 ## One entry
@@ -134,6 +135,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Swipe | the sweep over a cooling icon ("Анімація", "анімація перезарядки") | `ui.cooldown_swipe` |
 | Hash Line | a mark line on a bar ("Лінія-позначка"; pips are «поділки») | `ui.hash_line` |
 | More UI terms (Spark, Tick, Gap, Ring, Pass, Talking Head, ...) | more rows in `docs/GLOSSARY-UI2.md` (same meaning rules) | `UADD/glossary/ui2.lua` |
+| Meter terms (Segment, Healing Done, Uptime, Row, Title Bar, ...) | Details! Damage Meter words | `UADD/glossary/meter.lua` |
 | Equipment Slot | where one piece of gear is worn ("Слот спорядження"; a bag's place is «комірка») | `gear.equipment_slot` |
 | Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |
 | Drag to move | "Перетягніть, щоб перемістити" | `ui.drag_to_move` |

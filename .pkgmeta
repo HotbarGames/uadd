@@ -43,6 +43,7 @@ move-folders:
   UADD/UADD_LeatrixSounds: UADD_LeatrixSounds
   UADD/UADD_ShortestPathForever: UADD_ShortestPathForever
   UADD/UADD_EllesmereUI: UADD_EllesmereUI
+  UADD/UADD_Details: UADD_Details
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

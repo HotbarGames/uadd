@@ -1,0 +1,27 @@
+## Interface: 16001, 16000
+## Title: UADD - Details! Damage Meter
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Details! Damage Meter українською: заголовок вікна, меню, підказки, налаштування, звіт, повідомлення. Частина UADD.
+## Author: HotbarGames
+## Version: 1.4.1
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, Details
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+data/text02.lua
+data/text03.lua
+data/text04.lua
+data/text05.lua
+data/text06.lua
+data/text07.lua
+data/text08.lua
+data/text09.lua
+data/text10.lua
+Words.lua
+Screen.lua
+Cooltip.lua
+Chat.lua
+Module.lua

@@ -21,11 +21,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import addons_path as AP  # noqa: E402
+import addons_path as AP, copy_code as CC  # noqa: E402,E401
 CACHE = os.environ.get("UADD_COPY_CACHE", os.path.join(HERE, ".cache", "copy_check.json"))   # "" = no cache
 # folder name -> why it may not be copied
 RESTRICTED = {
-    "Auctionator": "All Rights Reserved in its LICENSE", "EllesmereUI": "All Rights Reserved in its TOC",
+    "Auctionator": "All Rights Reserved in its LICENSE", "EllesmereUI": "All Rights Reserved in its TOC", "Details": "All Rights Reserved in its TOC",
     "Mastercraft": "all rights reserved in its LICENSE.txt", "Mastercraft_Inbox": "all rights reserved (Mastercraft's licence)", "DeleteCheapestItem": "All Rights Reserved in its TOC", "BugSack": "All Rights Reserved in its TOC",
     "Pawn": "Creative Commons BY-NC-ND 3.0 (no derivatives)", "GatherMate2": "ARR in its TOC (its LICENSE.txt says GPL; until settled, ARR)","TomTom": "All Rights Reserved in its TOC", "RareScanner": "All Rights Reserved in its TOC", "Bagnon": "All Rights Reserved in its TOC", "BagBrother": "All Rights Reserved in its TOC (Bagnon's texts)", "Scrap": "All Rights Reserved in its TOC",
     **dict.fromkeys(("Attune", "DialogueUI", "ForeverXPbar", "ForeverDungeonJournal", "LayerSwap", "AutoPotion", "SpeedyAutoLoot", "WaypointUI", "WhatTheWhisper", "LootTriage", "WowheadQuickLink", "RoadToSixty", "GearQuestForever", "Leatrix_Plus", "Leatrix_Maps", "Leatrix_Sounds"),
@@ -82,7 +82,8 @@ def addons_dir():
 
 
 def meaningful(piece):
-    if len(piece) < MIN_LEN or " " not in piece or sum(c.isascii() and c.isalpha() for c in piece) < MIN_LETTERS:
+    if (len(piece) < MIN_LEN or " " not in piece or sum(c.isascii() and c.isalpha() for c in piece) < MIN_LETTERS
+            or CC.code_or_path(piece, WORD, MIN_WORDS)):   # Lua code or a file path: not prose (tools/copy_code.py)
         return False
     words = WORD.findall(piece)
     return (sum(len(w) >= 2 for w in words) >= MIN_WORDS and not SLASH_COMMAND.fullmatch(piece.strip())
@@ -228,8 +229,8 @@ def scan_addon(folder, restricted, pool=None, files=None):
 
 
 def source_stamp():
-    with open(os.path.abspath(__file__), "rb") as f:
-        return hashlib.sha1(f.read()).hexdigest()
+    parts = (os.path.abspath(__file__), os.path.join(HERE, "copy_code.py"))   # both decide what counts
+    return hashlib.sha1(b"".join(open(p, "rb").read() for p in parts)).hexdigest()
 
 
 def load_cache(path):
