@@ -10,7 +10,10 @@ Under the landing lock (tools/land_lock.py; a second lander waits and says for w
 3. check the would-be commit's tree in a temporary index (never the real one): every UADD_* that install.bat MODS,
    tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS name is a folder in it, and no file in it holds
    new_module's skeleton mark;
-4. git add + git commit --only of just those paths (TZ=UTC), then git push origin main (the pre-push hook runs the
+4. precheck: the fast tests in PRECHECK (about 30 s) on that same would-be tree, exported the way the pre-push
+   hook exports a commit (never the working tree, so other sessions' unfinished files do not count); one fails:
+   refuse before any commit. It saves a 5-7 min hook run on a failure these catch; it never replaces the hook;
+5. git add + git commit --only of just those paths (TZ=UTC), then git push origin main (the pre-push hook runs the
    full check, ~5-7 min, and installs into the game). A failed push: git reset --soft HEAD~1, so nothing stays
    unpushed; the changes stay staged.
 Never stash, never --no-verify, never a whole-tree add. Lesson 65; tests: tools/test_land.py.
@@ -20,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from pathlib import Path
@@ -31,6 +35,11 @@ import land_lock  # noqa: E402
 ROOT = HERE.parent
 MARK = "TODO(" + "new_module)"          # in two parts, so this file does not hold the mark
 GLOB = re.compile(r"[*?\[\]]")
+# Fast tests that failed pushes in the hook (2 of 7 update runs): run before the commit, in the hook's own order
+# (sorted, as unittest discover runs them). Lesson 41: the same checks as the hook, never instead of it.
+PRECHECK = ["test_banned_words", "test_game_names", "test_game_names_cover", "test_lessons_index",
+            "test_uall_routes", "test_word_consistency"]
+PRECHECK_TIMEOUT = 600
 
 
 class Refuse(Exception):
@@ -127,13 +136,69 @@ def consistency(root, env):
 
 
 def would_be(root, paths):
-    """(problems, changed?) of HEAD plus these paths, in a throwaway index; the real index is not touched."""
+    """(problems, changed?, tree id) of HEAD plus these paths, in a throwaway index; the real index is not touched."""
     with tempfile.TemporaryDirectory() as d:
         env = {"GIT_INDEX_FILE": str(Path(d) / "index")}
         must(git(root, "read-tree", "HEAD", env=env), "git read-tree HEAD (temporary index)")
         must(git(root, "add", "--all", "--", *paths, env=env), "git add (temporary index, named paths only)")
         changed = git(root, "diff", "--cached", "--quiet", "HEAD", env=env).returncode != 0
-        return consistency(root, env), changed
+        problems = consistency(root, env)
+        tree = must(git(root, "write-tree", env=env), "git write-tree (temporary index)").strip()
+        return problems, changed, tree
+
+
+def run_tests(cwd, modules, env):
+    """(exit code, output) of python3 -m unittest tools.<module>... in cwd. Tests replace it."""
+    try:
+        r = subprocess.run([sys.executable, "-m", "unittest", *("tools." + m for m in modules)], cwd=str(cwd),
+                           env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False,
+                           timeout=PRECHECK_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return 124, f"timed out after {PRECHECK_TIMEOUT} s"
+    return r.returncode, r.stdout + r.stderr
+
+
+def precheck(root, tree, say):
+    """Run PRECHECK on the would-be tree, exported as the pre-push hook exports a commit: git archive into a temp
+    folder, a git repo there whose objects borrow ours (alternates, so tools/addons_path.py finds our addon pin) and
+    whose index is that tree. CI=true and no GIT_* of ours, as in the hook. The folder is always deleted."""
+    start = time.monotonic()
+    root = Path(root).resolve()
+    objects = Path(must(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+                        "git rev-parse --git-common-dir").strip()) / "objects"
+    local = set(git(root, "rev-parse", "--local-env-vars").stdout.split())
+    env = {k: v for k, v in os.environ.items() if k not in local}
+    env.update(CI="true", GIT_AUTHOR_NAME="land precheck", GIT_AUTHOR_EMAIL="precheck@localhost",
+               GIT_COMMITTER_NAME="land precheck", GIT_COMMITTER_EMAIL="precheck@localhost")
+    with tempfile.TemporaryDirectory(prefix="uadd-precheck.") as d:
+        w = Path(d) / "tree"
+        w.mkdir()
+        tar = Path(d) / "tree.tar"
+        must(git(root, "archive", "--format=tar", "-o", str(tar), tree), "git archive (precheck)")
+        with tarfile.open(tar) as t:
+            t.extractall(w, **({"filter": "fully_trusted"} if hasattr(tarfile, "fully_trusted_filter") else {}))
+        tar.unlink()
+
+        def wgit(*args):
+            r = subprocess.run(["git", "-C", str(w), *args], capture_output=True, text=True, check=False, env=env)
+            return must(r, "git " + args[0] + " (precheck copy)")
+        wgit("init", "-q")
+        (w / ".git" / "objects" / "info" / "alternates").write_text(str(objects) + "\n", encoding="utf-8")
+        commit = wgit("commit-tree", tree, "-m", "land precheck").strip()
+        wgit("update-ref", "--no-deref", "HEAD", commit)
+        wgit("read-tree", "HEAD")
+        subprocess.run(["git", "-C", str(w), "update-index", "-q", "--refresh"], capture_output=True, check=False,
+                       env=env)
+        rc, out = run_tests(w, PRECHECK, env)
+    secs = time.monotonic() - start
+    if rc:
+        lines = out.rstrip().split("\n")
+        fails = [x for x in lines if re.match(r"(FAIL|ERROR): ", x)][:15]
+        raise Refuse(f"precheck failed (exit {rc}, {secs:.0f} s; the hook would fail the same way). "
+                     f"Failing tests:\n  " + "\n  ".join(fails or ["(none named)"]) +
+                     "\nLast lines:\n" + "\n".join(lines[-30:]))
+    ran = re.findall(r"^Ran (\d+) tests?", out, re.M)
+    say(f"precheck: {ran[-1] if ran else '?'} tests ({len(PRECHECK)} modules), {secs:.1f} s, ok")
 
 
 def push(root, say):
@@ -165,11 +230,12 @@ def land(root, paths, msg, say=print):
     bad = swept(root, paths)
     if bad:
         raise Refuse("\n".join(bad[:12] + ([f"... and {len(bad) - 12} more"] if len(bad) > 12 else [])))
-    bad, changed = would_be(root, paths)
+    bad, changed, tree = would_be(root, paths)
     if bad:
         raise Refuse("the would-be commit is not whole:\n" + "\n".join(bad))
     if not changed:
         raise Refuse("nothing to commit in those paths")
+    precheck(root, tree, say)
     # a path already staged as a deletion (a retry after a failed push) is gone from index and tree: add would refuse it
     live = [p for p in paths if git(root, "ls-files", "-c", "-o", "--exclude-standard", "--", p).stdout.strip()]
     if live:

@@ -48,6 +48,20 @@ class Land(unittest.TestCase):
         self.start = self.head()
         self.msg = self.tmp / "msg.txt"
         self.msg.write_text("land it\n", encoding="utf-8")
+        # the precheck's export runs for real; its test run is replaced (the throwaway repo has no tools/test_*.py)
+        self.ran = []
+        self.precheck_result = (0, "Ran 3 tests\n\nOK\n")
+        real = land.run_tests
+
+        def fake(cwd, modules, env):
+            self.ran.append({"modules": list(modules), "ci": env.get("CI"),
+                             "files": {str(p.relative_to(cwd)).replace("\\", "/"): p.read_text(encoding="utf-8")
+                                       for p in Path(cwd).rglob("*") if p.is_file() and ".git" not in p.parts},
+                             "ls": subprocess.run(["git", "-C", str(cwd), "ls-files"], capture_output=True,
+                                                  text=True, check=False).stdout.split()})
+            return self.precheck_result
+        land.run_tests = fake
+        self.addCleanup(setattr, land, "run_tests", real)
 
     def run_git(self, where, *args):
         r = subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True, check=False)
@@ -160,6 +174,39 @@ class Land(unittest.TestCase):
         self.assertEqual(self.head("origin/main"), self.head())
         self.assertIn("D\tUADD_A/b.lua", self.git("show", "--name-status", "--format=", "HEAD"))
         self.assertEqual(self.git("ls-tree", "-r", "--name-only", "HEAD", "--", "UADD_A/b.lua"), "")
+
+    def test_precheck_runs_on_the_would_be_tree(self):
+        self.hook('[ "$UADD_LAND_LOCK_HELD" = 1 ] || exit 1')
+        self.put("UADD_A/a.lua", "-- a2\n")
+        self.put("UADD_C/c.lua", "-- c2, another session's\n")
+        self.put("UADD_B/b.lua", "-- b, another session's untracked\n")
+        rc, out = self.land("UADD_A")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("precheck: 3 tests (6 modules)", out)
+        self.assertEqual(len(self.ran), 1)
+        got = self.ran[0]
+        self.assertEqual(got["modules"], land.PRECHECK)
+        self.assertEqual(got["ci"], "true")
+        self.assertEqual(got["files"]["UADD_A/a.lua"], "-- a2\n")       # ours, from the working tree
+        self.assertEqual(got["files"]["UADD_C/c.lua"], "-- c\n")        # theirs, as HEAD has it
+        self.assertNotIn("UADD_B/b.lua", got["files"])
+        self.assertIn("UADD_A/a.lua", got["ls"])                          # its index is the tree (repo guards)
+
+    def test_failed_precheck_refuses_before_any_commit(self):
+        self.hook("exit 1")
+        self.precheck_result = (1, "FAIL: test_index_matches_the_lessons (tools.test_lessons_index.LessonsIndex)\n"
+                                   "AssertionError: the index has 9001 characters\n\nFAILED (failures=1)\n")
+        self.put("UADD_A/a.lua", "-- a2\n")
+        rc, out = self.land("UADD_A")
+        self.assert_refused(rc, out, "precheck failed", "FAIL: test_index_matches_the_lessons",
+                            "the index has 9001 characters")
+        self.assertIn("UADD_A/a.lua", self.git("status", "--short"))     # the change stays, unstaged
+
+    def test_precheck_names_real_tests_in_hook_order(self):
+        for m in land.PRECHECK:
+            self.assertTrue((TOOLS / (m + ".py")).is_file(), f"PRECHECK names {m}, but tools/{m}.py is missing")
+        self.assertEqual(land.PRECHECK, sorted(land.PRECHECK), "the hook runs them sorted (unittest discover)")
+        self.assertEqual(len(land.PRECHECK), len(set(land.PRECHECK)))
 
     def test_typo_still_refused(self):
         self.assert_refused(*self.land("UADD_A/nope.lua"), "matches nothing")
