@@ -45,6 +45,8 @@ def gq(check, c, note=""): run(check, "UADD_GearQuestForever", *__import__("halv
 
 def eui(check, c, note=""): run(check, "UADD_EllesmereUI", *__import__("halves_eui").parts(c, note))  # noqa: E704,E501  EllesmereUI: each template through EllesmereUI.Lf with its values, on the stand-in engine (halves_eui.py); c None: not installed
 
+def tmw(check, c, note=""): run(check, "UADD_TellMeWhen", *__import__("halves_tmw").parts(c, note))  # noqa: E704,E501  TellMeWhen: its templates (tmw_source, tmw_rules.SORTS) through the addon's own L[key]:format on the client (halves_tmw.py); c None: not installed
+
 def dt(check, c, note=""): run(check, "UADD_Details", *__import__("halves_dt").parts(c, note))  # noqa: E704,E501  Details! Damage Meter: its templates (dt_source, dt_rules.SORTS) through the module's Words.Translate (halves_dt.py); c None: not installed
 
 def lm(check, c, note=""): run(check, "UADD_LeatrixMaps", *__import__("halves_lm").parts(c, note))  # noqa: E704,E501  Leatrix Maps: its templates (lm_source, lm_rules.SORTS) through the module's Words.Translate (halves_lm.py); c None: not installed

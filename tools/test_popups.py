@@ -35,6 +35,10 @@ ALLOW = {
     "DeleteCheapestItem:DCI_RELOADED_DELETE_ITEM": "its body is the game's DELETE_ITEM global and an item, none of "
         "our words, as in the game's own delete question; YES and NO then follow the game's language with it, so "
         "our buttons under an English body would mix two languages in one question",
+    "TellMeWhen:TMW_CCR": "hardcoded English body TMW marks not localizable; our button under an English body would "
+        "mix languages",
+    "TellMeWhen:TMW_MISSINGLIB": "hardcoded English body TMW marks not localizable; our button under an English body "
+        "would mix languages",
 }
 
 ENTRY = re.compile(r"StaticPopupDialogs\s*\[([^\]]+)\]\s*(?:=\s*(?:StaticPopupDialogs\s*\[[^\]]+\]\s*or\s*)?\{"

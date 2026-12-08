@@ -1,7 +1,7 @@
 # Third-party notices
 
 UADD translates other addons. Most of them do not allow copying (see "Rules for contributors" in `README.md`).
-Seven do, under these licences. Where this repo copies from them, these notices go with the copies.
+Eight do, under these licences. Where this repo copies from them, these notices go with the copies.
 
 UADD also ships one font, which is not an addon's: see "Fonts" right below. The addons' notices follow it.
 
@@ -111,3 +111,11 @@ https://www.curseforge.com/wow/addons/shortest-path-forever
 Shortest Path Forever is by cjber (its TOC). It is shared under the GNU General Public License, version 3 or later
 (its TOC says GPL-3.0-or-later; its `LICENSE` holds the terms). UADD_ShortestPathForever keeps its English texts
 only as hashes, each with our Ukrainian. UADD is GPL-3.0 too; the full licence text is in `LICENSE`.
+
+## TellMeWhen (GPL-3.0)
+
+https://www.curseforge.com/wow/addons/tellmewhen
+
+TellMeWhen is by Cybeloras of Aerie Peak (its TOC). It is shared under the GNU General Public License, version 3 (its
+`LICENSE.txt`). UADD_TellMeWhen keeps its texts only as locale-key hashes, each with our Ukrainian. UADD is GPL-3.0
+too; the full licence text is in `LICENSE`.

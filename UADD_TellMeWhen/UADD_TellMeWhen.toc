@@ -1,0 +1,31 @@
+## Interface: 16001, 16000
+## Title: UADD - TellMeWhen
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: TellMeWhen's own words in Ukrainian: its icon editor, conditions, menus, help and chat lines. Part of UADD. Type /uadd tmw.
+## Author: HotbarGames
+## Version: 1.4.1
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, TellMeWhen
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each TellMeWhen locale key, then the code.
+data/text01.lua
+data/text02.lua
+data/text03.lua
+data/text04.lua
+data/text05.lua
+data/text06.lua
+data/text07.lua
+data/text08.lua
+data/text09.lua
+data/text10.lua
+data/text11.lua
+data/text12.lua
+Swap.lua
+Static.lua
+Copies.lua
+Fonts.lua
+Redraw.lua
+Popup.lua
+Module.lua

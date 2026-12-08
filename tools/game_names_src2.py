@@ -101,3 +101,37 @@ def _eui_own(S, rows):
             if w[0].isupper() and parts and w not in names and all(T._known(p, small) or p.isupper() for p in parts):
                 own.add(w)
     return own
+
+
+def tellmewhen():
+    """(rows, own words) for UADD_TellMeWhen, or None without TellMeWhen. Keyed L.<hash of its locale key>
+    (tools/tmw_source.py); our Ukrainian: data/text*.lua, T["L.<hash>"] = "...". The spell names of its
+    StaticFormats lines come from UADD.UALL.Spell at runtime (UADD_TellMeWhen/Static.lua), never from our rows."""
+    import tmw_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_TellMeWhen" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(L\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"TellMeWhen", "TMW"} | _ranks()
+
+
+def _tmw_own(rows):
+    """TellMeWhen's labels are in Title Case ("Border Thickness", "Unit Reaction"): each word of a short label with
+    every word capital is its own word, never a one-word name of UALL Forever's. Measured 2026-12-08 on the pin:
+    136 findings, 49 left after this; those were read (ALLOW, tools/game_names_allow_tmw.py)."""
+    import test_game_names as T
+    from game_names_src import uallf_names
+    names = uallf_names() or {}
+    own = set()
+    for _, en, _ in rows:
+        ws = T.WORD.findall(T.COLOR.sub("", en))
+        if ws and len(ws) <= T.LONGEST and not re.search(r"[.!?:]\s|[.!?:]$", T.COLOR.sub("", en)) \
+                and all(w[0].isupper() or not w[0].isalpha() for w in ws):
+            own |= {w for w in ws if w not in names}
+    return own

@@ -131,3 +131,20 @@ with no Ukrainian letters. Its options pages are still English in this version.
 Only in the real client: which breakdown window Forever opens; the options tab names; the font call the shared
 tooltip (Cooltip) uses for its lines; that bars, reports and saved settings stay English; the cost of the walks
 while Details redraws its bars in a long fight.
+
+### TellMeWhen
+
+184. Log in with TellMeWhen on. `/uadd` lists "TellMeWhen". Type `/tmw`: the chat lines are Ukrainian. Open the
+     Interface > AddOns panel and point at its minimap/LDB button: Ukrainian, with letters, not boxes.
+185. `/tmw` to unlock, right-click an icon: the Icon Editor. Walk its tabs (Main, Events with Sound, Animation,
+     Announcement, Counter, Timer; Conditions; Help), the icon type dropdown and the condition dropdowns: labels
+     fit and read whole, tooltips are Ukrainian or whole English, never a mix. Spell and item names stay as the game
+     gives them.
+186. Open the group and main tabs (groups, profiles, Snippets, Text Layouts), Import/Export, the colour picker and a
+     confirm dialog (delete a group): Ukrainian. Key Bindings > TellMeWhen: Ukrainian.
+187. With the editor open, hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd tmw off`: English, in
+     TellMeWhen's own font; `/uadd tmw on`: Ukrainian. Do it once in combat (it waits for the fight to end).
+
+Only in the real client: the fonts TellMeWhen's options set on its own widgets; the Loss of Control type list and
+other tables the options copy at load; that profiles, saved text layouts and chat commands stay English; the cost of
+the frame walk when the editor opens a big profile.

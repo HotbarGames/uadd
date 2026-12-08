@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: TellMeWhen
+## Notes: Harness stand-in, not TellMeWhen. Its AceLocale table, the registries it copies words into, its StaticFormats rewrite, print and Options load, with made-up English.
+## Version: 0
+
+Libs.lua
+Stand.lua
