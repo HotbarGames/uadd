@@ -4,8 +4,9 @@
 
 @docs/LESSONS-INDEX.md
 
-Before you write or review module code (Lua of `UADD/` or `UADD_*/`, not only words), read all ten
-`docs/LESSONS*.md` files (not the index) in full.
+Before you write module code (Lua of `UADD/` or `UADD_*/`, not only words), read the index, then in full
+every lesson of the index groups your change touches. Reviewers of module code read all `docs/LESSONS*.md`
+files (not the index) in full.
 
 ## Translation skills
 

@@ -2,7 +2,7 @@
 
 Lesson 18 in full: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; +: `grep -nA14 'Lesson 18 again' docs/LESSONS*.md`. "Before a new addon": LESSONS.md.
 
-**Must read.** Module Lua: all ten, full, again after compaction. Harness/flows: 2 18 21 32 45. Words: 4 5 7 9. Else: group's * +.
+**Must read.** Module Lua: its groups' lessons in full, again after compaction (reviewers: all files). Harness/flows: 2 18 21 32 45. Words: 4 5 7 9. Else: group's * +.
 A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian. New kind: lesson, check, index line; one commit.
 
 ## Fonts and drawing
