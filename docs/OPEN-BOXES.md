@@ -14,33 +14,11 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- CLOSED 2026-12-04 (found by the offline render oracle; no in-game look needed, rule of 2026-12-02): OpenMap,
-  World Map zone label after `/uadd openmap off`. Not a UADD bug: the harness stand-in gave the label a hand-set
-  Latin file, which the real label never has (its texts are on WorldMapTextFont and SubZoneTextFont, game
-  families with a Cyrillic member; OpenMap, UALL Forever and ClassicUA only set its text), so U.FontBack rightly
-  gave that file back by path. The stand-in now uses the families (tools/harness/openmap/Label.lua). Check:
-  `flow_openmap_hold.py --prove` step "map label after /uadd openmap off" (mutant `pathback`: font back by path).
-- CLOSED 2026-12-04 by the owner's in-game check (no error in chat, BugGrabber or UADD's saved data). Was:
-  2026-12-03 (owner's shot, ~19:3x local): stack overflow in core UADD/NameNet.lua (f44e475, not in 1.4.1).
-  Dungeon Journal, a quest's «Показати на карті» button, then a click on the pin it puts on the World Map: chat
-  shows "UADD помилка: UADD NameNet: stack overflow". To see it: open a quest in Dungeon Journal, press
-  «Показати на карті», click the map pin. Fixed in UADD/NameNet.lua (lesson 73: each call on another addon's
-  frame or tooltip under its own pcall, one that throws is skipped, lists counted and capped, a step never runs
-  inside another), check `python3 -m unittest tools.test_name_net` (test_odd_frames, test_reentry;
-  test_mutants_odd: each cut fails); waits for the owner's look.
-- CLOSED 2026-12-04 by the owner's in-game check (no error in chat, BugGrabber or UADD's saved data). Was:
-  2026-12-03 (owner's shots 20:02-20:09 local, saved data): Road to Sixty, stack overflow in the rts module
-  (5 errors, module turned itself off at 19:43; chat "UADD помилка: stack overflow"). The shots show the owner
-  hovering Road to Sixty's World Map pins (a dungeon pin, a "New mount" history pin, a player pin) just before.
-  Cause: its map draws each step of a journey as one line on a layer frame (old lines kept as spares), so the
-  owner's long journey put thousands of regions on one frame; the core walker listed it with U.Regions
-  (`{ f:GetRegions() }`, no count), and past about 8000 values the client's list call throws a bare "stack
-  overflow". Each walk of the map (on show, on each new frame, as when hovering pins) was one error. Fixed in
-  UADD/Guard.lua (lesson 73 again): U.Regions and U.Children read the count first, give an empty list over 4000
-  (U.MAX_KIDS) or on a throw, and list under pcall; the texts on such a frame stay English. Check
-  `python3 -m unittest tools.test_walk_overflow` (mutants: old regions, old children, no count, cap edge, count
-  pcall, list pcall each fail; the old lists give "rts: stack overflow") and the chaos rts recipe (a map layer of
-  9000 lines); waits for the owner's look.
+Closed 2026-12-04: OpenMap World Map zone label after `/uadd openmap off` (a harness stand-in fault, found by
+the render oracle; check `flow_openmap_hold.py --prove`, mutant `pathback`), and both stack overflows of
+2026-12-03, closed by the owner's in-game check (233cdca): core NameNet on a Dungeon Journal map pin (lesson 73;
+`tools.test_name_net`) and Road to Sixty's map with thousands of regions (UADD/Guard.lua U.Regions/U.Children
+count first, cap 4000; `tools.test_walk_overflow` and the chaos rts recipe).
 
 Closed 2026-12-03 by the owner's in-game check (Questie options page titles, no box): Questie (owner's shots
 2026-12-02 14:3x local): the options window's page titles showed a box for «і» (U+0456) in the header font, e.g.
