@@ -30,6 +30,8 @@ local en = {
     ERROR_MISSINGFILE_OPT = "Gizmo %s wants a full wobble first:\n\n%s did not plonk.",
     ERROR_MISSINGFILE_OPT_NOREQ = "Gizmo %s may want a full wobble:\n\n%s did not plonk.",
     ERROR_MISSINGFILE_REQFILE = "A needed gizmo file",
+    CONDITIONS = "Wobble rules", CONDITIONPANEL_MAX = "Top", ICONMENU_FOCUS = "Focus",
+    ICONMENU_BUFFDEBUFF = "Wobble/Unwobble", ICONMENU_BUFFDEBUFF_RESTRICTED = "(plonk locked)",
     -- Words it saves or compares (they stay English)
     CMD_ENABLE = "enable", GCD = "GCD", CHANGELOG = "Changelog", CHANGELOG_DESC = "What changed lately",
 }
@@ -45,7 +47,9 @@ S.KEYS = {
     print = "ERROR_NOGROUP", printf = "ERROR_NOGROUP_NAMED", unitDesc = "ICONMENU_UNIT_DESC", reactDesc = "ICONMENU_REACTIVE_DESC",
     lcType = "LOSECONTROL_TYPE_SCHOOLLOCK", lcDesc = "LOSECONTROL_TYPE_DESC_USEUNKNOWN",
     pop = "ERROR_MISSINGFILE_OPT", popNo = "ERROR_MISSINGFILE_OPT_NOREQ", req = "ERROR_MISSINGFILE_REQFILE",
-    stay = { "CMD_ENABLE", "GCD", "CHANGELOG", "CHANGELOG_DESC" },
+    cond = "CONDITIONS", max = "CONDITIONPANEL_MAX", focusUnit = "ICONMENU_FOCUS", bd = "ICONMENU_BUFFDEBUFF",
+    bdr = "ICONMENU_BUFFDEBUFF_RESTRICTED",
+    stay ={ "CMD_ENABLE", "GCD", "CHANGELOG", "CHANGELOG_DESC" },
 }
 
 -- Its callbacks (TMW:RegisterCallback / TMW:Fire)
@@ -63,6 +67,9 @@ end
 -- ── StaticFormats.lua: rewritten at load, formatted English (the player's name, spell names) ─────
 
 HEALTH, MANA = HEALTH or "Health", MANA or "Mana"           -- game globals glued into condition lines
+FOCUS, STAT_BLOCK = rawget(_G, "FOCUS") or "Focus", rawget(_G, "STAT_BLOCK") or "Block"   -- a resource, a stat
+COMBAT, NONE, PRIMARY = rawget(_G, "COMBAT") or "Combat", rawget(_G, "NONE") or "None", rawget(_G, "PRIMARY") or "Primary"
+OKAY, MUSIC_VOLUME = rawget(_G, "OKAY") or "Okay", rawget(_G, "MUSIC_VOLUME") or "Music"   -- on its option frames
 S.SPELLS = { [5308] = "Quixbolt", [24275] = "Zorp Strike" }  -- made-up names: nothing knows them in Ukrainian
 if not rawget(_G, "C_Spell") then C_Spell = {} end
 local spellInfo = C_Spell.GetSpellInfo
@@ -92,9 +99,17 @@ local cat = CNDT:GetCategory("RESOURCES", 3, L["CNDTCAT_RESOURCES"])
 CNDT:RegisterCondition(1, "HEALTH", { text = HEALTH .. " - " .. L["CONDITIONPANEL_PERCENT"], tooltip = L["CNDT_HEALTH_DESC"], category = cat })
 CNDT:RegisterCondition(2, "MANA", { text = HEALTH .. " - " .. L["CONDITIONPANEL_ABSOLUTE"], tooltip = L["CNDT_HEALTH_DESC"], category = cat })
 CNDT:RegisterCondition(3, "ALIVE", { text = L["CNDT_ALIVE"], tooltip = L["CNDT_ALIVE_DESC"], category = cat })
+-- The resource FOCUS glued to a word (a key with the same English, the focus unit, means another thing), a stat
+-- alone, the focus unit alone.
+CNDT:RegisterCondition(4, "FOCUS", { text = FOCUS .. " - " .. L["CONDITIONPANEL_MAX"], tooltip = L["CNDT_HEALTH_DESC"], category = cat })
+CNDT:RegisterCondition(5, "BLOCK", { text = STAT_BLOCK, tooltip = L["CNDT_HEALTH_DESC"], category = cat })
+CNDT:RegisterCondition(6, "UNITFOCUS", { text = L["ICONMENU_FOCUS"], tooltip = L["CNDT_HEALTH_DESC"], category = cat })
+-- A condition set (CNDT:RegisterConditionSet): its tab word, and defaults for the player's settings (never ours).
+CNDT.ConditionSets = { Icon = { tabText = L["CONDITIONS"], parentDefaults = { text = L["CNDT_ALIVE"] } } }
 
 TMW.Types = { buff = { type = "buff", name = L["ICONMENU_BUFF"], desc = L["ICONMENU_BUFF_DESC"] },
-    reactive = { type = "reactive", name = L["ICONMENU_REACTIVE"], desc = L["ICONMENU_REACTIVE_DESC"] } }
+    reactive = { type = "reactive", name = L["ICONMENU_REACTIVE"], desc = L["ICONMENU_REACTIVE_DESC"] },
+    buffdebuff = { type = "buffdebuff", name = L["ICONMENU_BUFFDEBUFF"] .. " " .. L["ICONMENU_BUFFDEBUFF_RESTRICTED"] } }
 local handlers = { Announcements = { handlerName = L["ANN_TAB"] } }
 TMW.C = { EventHandler = { instancesByName = handlers } }
 
@@ -130,6 +145,7 @@ function S.Snap()
     for id, c in pairs(CNDT.CategoriesByID) do out["K:" .. id] = c.name end
     for id, t in pairs(TMW.Types) do out["T:" .. id .. ".name"], out["T:" .. id .. ".desc"] = t.name, t.desc end
     for id, h in pairs(handlers) do out["E:" .. id] = h.handlerName end
+    for id, s in pairs(CNDT.ConditionSets) do out["S:" .. id .. ".tab"], out["S:" .. id .. ".default"] = s.tabText, s.parentDefaults.text end
     return out
 end
 
@@ -164,8 +180,34 @@ local function BuildOptions(hidden)
     o.button:SetNormalFontObject("GameFontNormal")
     o.button:SetText(L["ICONMENU_REACTIVE"])
     f.__title, f.__text = L["ICONMENU_CHOOSENAME"], L["ICONMENU_CHOOSENAME_DESC"]   -- TMW:TT(frame, title, text), kept once
+    -- Game globals on it, each at its spot in TMW's code: a panel's Header (SetTitle(COMBAT)), a dropdown's shown pick
+    -- it sets again at each reload (CDMViewerDropdown.Text: NONE), the layout direction box's Header (its
+    -- SetTexts(PRIMARY, ...)), the sound channel dropdown (SoundChannel); a condition tab (the set's tabText .. ": 0").
+    local function Part(parent, key, fsKey, font, text)
+        local p = CreateFrame("Frame", nil, parent)
+        p:SetSize(120, 20)
+        p:SetPoint("TOPLEFT")
+        p:Show()
+        if key then parent[key] = p end
+        if fsKey then
+            p[fsKey] = p:CreateFontString(nil, "OVERLAY", font)
+            p[fsKey]:SetPoint("LEFT")
+            p[fsKey]:SetText(text)
+        end
+        return p
+    end
+    o.panel = Part(f, nil, "Header", "GameFontNormal", COMBAT)
+    o.header = o.panel.Header
+    o.pick = Part(o.panel, "CDMViewerDropdown", "Text", "GameFontHighlight", NONE).Text
+    o.dir = Part(f, "Primary", "Header", "GameFontHighlight", PRIMARY)
+    o.channel = Part(Part(f), "SoundChannel")
+    o.tab = CreateFrame("Button", nil, f)
+    o.tab:SetSize(120, 22)
+    o.tab:SetPoint("BOTTOMLEFT")
+    o.tab:SetNormalFontObject("GameFontNormal")
+    o.tab:SetText(CNDT.ConditionSets.Icon.tabText .. ": 0")
     o.reloads = 0
-    f.RequestReload = function() o.reloads = o.reloads + 1 end
+    f.RequestReload = function() o.reloads = o.reloads + 1 o.pick:SetText(NONE) end
     if hidden then f:Hide() else f:Show() end
     S.options[#S.options + 1] = o
     S.page = f
@@ -193,10 +235,29 @@ function S.OptCopy()                                -- what its dropdown would s
 end
 function S.LoadOptions(hidden)
     BuildOptionCopies()
+    if not IE.OkayButton then                       -- its editor's Okay button (text="OKAY" in its XML)
+        IE.OkayButton = CreateFrame("Button", nil, IE)
+        IE.OkayButton:SetSize(60, 15)
+        IE.OkayButton:SetPoint("BOTTOMRIGHT")
+        IE.OkayButton:SetNormalFontObject("GameFontNormal")
+        IE.OkayButton:SetText(OKAY)
+    end
     local o = BuildOptions(hidden)
     if H then H.fire("ADDON_LOADED", "TellMeWhen_Options") end
     TMW:Fire("TMW_OPTIONS_LOADED")
     return o
+end
+-- Names the player typed, on a page: a group's button in its group list with its tip (GroupConfig.lua:
+-- TMW:TT(self, group:GetGroupName(1))), and a list row's Name (GroupPosition's f.Name:SetText(name)).
+function S.Names(o, group, row)
+    o.group = o.group or CreateFrame("Button", nil, o.frame)
+    o.group:SetSize(120, 22)
+    o.group:SetNormalFontObject("GameFontNormal")
+    o.group:SetText(group)
+    o.group.__title = group
+    o.row = o.row or CreateFrame("Frame", nil, o.frame)
+    o.row.Name = o.row.Name or o.row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    o.row.Name:SetText(row)
 end
 function S.Tip(o)                                   -- the tooltip of the editor's name box (the stored texts)
     GameTooltip:SetOwner(UIParent)
@@ -211,7 +272,9 @@ local ROW = "GameFontHighlightSmallLeft"
 if not rawget(_G, ROW) then CreateFont(ROW):SetFont("Fonts\\FRIZQT__.TTF", 10, "") end
 S.rows = {}
 local LISTS = CreateFrame("Frame", "TMWDropDowns", UIParent)     -- the real lists' parent
-function S.OpenMenu(list)
+function S.OpenMenu(list, owner)                   -- owner: the dropdown it opens from (TMW.DD.OPEN_MENU)
+    TMW.DD = TMW.DD or {}
+    TMW.DD.OPEN_MENU = owner
     for i, text in ipairs(list) do
         local b = S.rows[i]
         if not b then

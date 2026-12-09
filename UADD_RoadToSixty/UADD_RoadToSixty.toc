@@ -22,6 +22,8 @@ People.lua
 Journal.lua
 Life.lua
 Bare.lua
+Stats.lua
+StatsCells.lua
 Screen.lua
 Ding.lua
 Chat.lua

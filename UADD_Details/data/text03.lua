@@ -1,10 +1,36 @@
--- Made by tools/make_dt_text.py build from Details! Damage Meter 20261206.15465.172. Do not edit: change the review files
+-- Made by tools/make_dt_text.py build from Details! Damage Meter 20261207.15467.172. Do not edit: change the review files
 -- (local/dt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DT or {}; ns.DT = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.ecf02a86"] = "Автоматизація"
+T["Code.a212ac29"] = "Профілі"
+T["Code.0e196bcd"] = "Скіни"
+T["Code.6c9dd943"] = "Підказки"
+T["Code.2e2f5253"] = "Стрічка даних"
+T["Code.edcb1bf6"] = "Рейдові інструменти"
+T["Code.3743ea30"] = "Перейменування заклять"
+T["Code.30ef7a8b"] = "Дані для діаграм"
+T["Code.afd17796"] = "Конструктор"
+T["Code.630f4fce"] = "Яке вікно редагується."
+T["Code.7891dc3b"] = "Редагується вікно:"
+T["Code.d1e25a12"] = "Якщо позначено, змінюються також усі вікна групи."
+T["Code.7a3f47a1"] = "Тестові смуги"
+T["Code.36776cd4"] = "Список змін"
+T["Code.e11cc360"] = "Для стримерів"
+T["Code.86a70943"] = "Міфічні підземелля"
+T["Code.8938a84d"] = "Результати пошуку"
+T["Code.c0c41d9d"] = "Журнал бою"
+T["Code.992706f0"] = "Редагується група:"
+T["Code.e23601d1"] = "Приклад"
+T["Code.5b5bc448"] = "У K, варіант I, великі"
+T["Code.9d5e36d1"] = "У K, варіант II, великі"
+T["Code.4454a64a"] = "У M, варіант I, великі"
+T["Code.5ab87925"] = "У K, варіант I, малі"
+T["Code.9cbaebae"] = "У K, варіант II, малі"
+T["Code.43b15b27"] = "У M, варіант I, малі"
 T["Code.820108b0"] = "Східна Азія"
 T["Code.20c5a52d"] = "Західна"
 T["Code.bf650988"] = "Вручну"
@@ -143,9 +169,6 @@ T["Code.90308d01"] = "Остаточно видаляє вікно.\nПід ча
 T["Code.ea7bae5d"] = "Мікропанелі вгорі"
 T["Code.bb9a7394"] = "Розміщує мікропанелі вгорі вікна або внизу."
 T["Code.4f30d482"] = "Мікропанелі:"
-T["Code.7c887790"] = "Ліворуч"
-T["Code.ab8a9e66"] = "По центру"
-T["Code.0e063143"] = "Праворуч"
 T["Code.1d1f37b4"] = "|cFFFFFF00Примітка|r: мікропанелі не можна показати, бо\nвони прикріплені знизу,\nа рядок стану вимкнено."
 T["Code.8ed07319"] = "Виберіть мікропанель, яку хочете показати з цього боку."
 T["Code.39213d09"] = "Показати або сховати цю мікропанель"
@@ -178,12 +201,6 @@ T["Code.84d2639e"] = "Завжди збільшено"
 T["Code.47e1c210"] = "Лише блок Shift"
 T["Code.9214c2e7"] = "Лише блок Ctrl"
 T["Code.112b97f3"] = "Лише блок Alt"
-T["Code.0b8826f8"] = "Угорі"
-T["Code.a9edb65a"] = "Унизу"
-T["Code.697dba23"] = "Угорі ліворуч"
-T["Code.454e36c5"] = "Унизу ліворуч"
-T["Code.99a3c636"] = "Угорі праворуч"
-T["Code.ef83d718"] = "Унизу праворуч"
 T["Code.fdc1b875"] = "Рядок вікна"
 T["Code.4493bb4c"] = "Точка на екрані"
 T["Code.d337ce77"] = "Тексти:"
@@ -223,6 +240,3 @@ T["Code.862d5443"] = "Показати або сховати значок на �
 T["Code.c7289908"] = "Після клацання"
 T["Code.0616b37a"] = "Виберіть дію після клацання лівою кнопкою миші по значку на мінікарті."
 T["Code.4c183ade"] = "Стрічка даних:"
-T["Code.1c520990"] = "|cFFFFFF00{dmg}|r: завдана шкода гравця.\n\n|cFFFFFF00{dps}|r: ефективна шкода гравця за секунду.\n\n|cFFFFFF00{rdps}|r: ефективна шкода рейду за секунду.\n\n|cFFFFFF00{dpos}|r: місце серед учасників рейду чи групи за шкодою.\n\n|cFFFFFF00{ddiff}|r: різниця шкоди між вами та гравцем на першому місці.\n\n|cFFF" ..
-	"FFF00{heal}|r: вихідне зцілення гравця.\n\n|cFFFFFF00{hps}|r: ефективне зцілення гравця за секунду.\n\n|cFFFFFF00{rhps}|r: ефективне зцілення рейду за секунду.\n\n|cFFFFFF00{hpos}|r: місце серед учасників рейду чи групи за зціленням.\n\n|cFFFFFF00{hdiff}|r: різниця зцілення між вами та гравцем на першому мі" ..
-	"сці.\n\n|cFFFFFF00{time}|r: час бою, що минув."

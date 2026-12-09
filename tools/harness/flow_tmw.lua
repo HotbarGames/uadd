@@ -47,7 +47,8 @@ local UK = { type = "Хитка підсвітка", typeDesc = "Стежить 
     unitDesc = "Цілі для стеження. Ви: %s.", reactDesc = "Показує %s і %s, коли світяться.",
     lcType = "Школу хитання замкнено", lcDesc = "Стежить за невідомим хитанням.",
     pop = "Гаджету %s спершу потрібне повне хитання:\n\n%s не плонкнуло.",
-    popNo = "Гаджету %s може знадобитися повне хитання:\n\n%s не плонкнуло.", req = "Потрібний файл гаджета" }
+    popNo = "Гаджету %s може знадобитися повне хитання:\n\n%s не плонкнуло.", req = "Потрібний файл гаджета",
+    cond = "Хиткі правила", max = "Верх", focusUnit = "Ціль-фокус", bd = "Хит/Розхит", bdr = "(плонк замкнено)" }
 local SORT = { unitDesc = "f", reactDesc = "nn", printf = "f" }
 local STAY_UK = { CMD_ENABLE = "увімкнути", GCD = "ГКД", CHANGELOG = "Зміни", CHANGELOG_DESC = "Що змінилось нещодавно" }
 M.UK = UK
@@ -113,7 +114,16 @@ function M.want()
     for k, v in pairs(e) do w[k] = v end
     local function L(role) return "L:" .. K[role] end
     for _, role in ipairs({ "type", "typeDesc", "cat", "handler", "percent", "alive", "aliveDesc", "healthDesc", "label",
-        "tip", "row", "print", "printf", "lcType", "lcDesc", "pop", "popNo", "req" }) do w[L(role)] = UK[role] end
+        "tip", "row", "print", "printf", "lcType", "lcDesc", "pop", "popNo", "req", "cond", "max", "focusUnit", "bd", "bdr" }) do
+        w[L(role)] = UK[role]
+    end
+    -- Game globals in copied lines (Game.lua): the resource glued with a word in the resource's sense (not the key
+    -- of the same English: the focus unit, which a whole "Focus" stays), a stat alone; a glued type name, the tab word.
+    local G = UADD.Glossary
+    w["C:FOCUS.text"] = G.Text("game.focus_resource") .. " - " .. UK.max
+    w["C:BLOCK.text"], w["C:UNITFOCUS.text"] = G.Text("stat.block"), UK.focusUnit
+    w["C:FOCUS.tooltip"], w["C:BLOCK.tooltip"], w["C:UNITFOCUS.tooltip"] = UK.healthDesc, UK.healthDesc, UK.healthDesc
+    w["T:buffdebuff.name"], w["S:Icon.tab"] = UK.bd .. " " .. UK.bdr, UK.cond
     w[L("unitDesc")] = UK.unitDesc:format(UnitName("player"))     -- the player's name: a free slot
     -- reactDesc holds two spell names nothing knows in Ukrainian: the whole line stays English
     w["C:HEALTH.tooltip"], w["C:MANA.tooltip"], w["C:ALIVE.text"], w["C:ALIVE.tooltip"] = UK.healthDesc, UK.healthDesc, UK.alive, UK.aliveDesc
@@ -145,7 +155,11 @@ function M.labels()
         out["opt" .. i .. ".label"] = Fonts(o.label, "GameFontNormal")
         out["opt" .. i .. ".big"] = Fonts(o.big, "GameFontHighlight")
         out["opt" .. i .. ".button"] = Fonts(o.button:GetFontString(), "GameFontNormal")
+        out["opt" .. i .. ".header"] = Fonts(o.header, "GameFontNormal")
+        out["opt" .. i .. ".pick"] = Fonts(o.pick, "GameFontHighlight")
+        out["opt" .. i .. ".tab"] = Fonts(o.tab:GetFontString(), "GameFontNormal")
     end
+    if S.IE.OkayButton then out.okay = Fonts(S.IE.OkayButton:GetFontString(), "GameFontNormal") end
     for i, b in ipairs(S.rows) do out["row" .. i] = Fonts(b.text, "GameFontHighlightSmallLeft") end
     return out
 end

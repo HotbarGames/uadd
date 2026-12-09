@@ -78,3 +78,5 @@ NameNetText.lua
 SelfTestWalk.lua
 SelfTestKey.lua
 SelfTest.lua
+TestWindow.lua
+TestSymbols.lua

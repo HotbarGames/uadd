@@ -24,9 +24,12 @@ local ROOTS = {
     "DetailsAllAttributesFrame", "DetailsCDTrackerWindow", "DetailsClassColorManager", "DetailsEventTrackerOptions",
     "DetailsCurrentRealDPSOptions", "DetailsSpellBreakdownOptionsPanel", "DetailsCopyValueFrame",
     "DetailsWindowOptionsBarTextEditor", "DetailsWindowOptionsBrokerTextEditor", "DetailsWaitForPluginFrame",
+    "DetailsPluginContainerWindow", "DetailsDLC12TooltipFrame",   -- the tools window (sidebar, pages); a bar's tooltip
 }
 local INDEXED = { "DetailsBaseFrame", "DetailsBreakdownMidnightMainPanel" }      -- one per window: 1, 2, ...
 local MAXINDEX = 16
+-- Its detached windows (the options preview among them) take numbers 90 to 120.
+local DETACHED_FIRST, DETACHED_LAST = 90, 120
 -- Names a new frame may start with to start a walk (no lookup): the roots, and the title label of a window.
 local PREFIX = { "DetailsAttributeStringInstance" }
 for _, n in ipairs(ROOTS) do PREFIX[#PREFIX + 1] = n end
@@ -44,6 +47,10 @@ local function Roots()
             if type(f) == "table" then list[#list + 1] = f end
         end
     end
+    for i = DETACHED_FIRST, DETACHED_LAST do
+        local f = rawget(_G, INDEXED[1] .. i)
+        if type(f) == "table" then list[#list + 1] = f end
+    end
     return list
 end
 
@@ -55,6 +62,7 @@ local function Fighting() return type(InCombatLockdown) == "function" and InComb
 -- A text of its windows we have no Ukrainian for: noted for the owner (U.Missed: off by default), never in a fight.
 function S.Miss(en, fs)
     if Fighting() or type(U.Missed) ~= "function" then return end
+    if type(en) == "string" and find(en, "^%$%a+$") then return end   -- a Cooltip mark (a divider line), never drawn
     pcall(U.Missed, "dt", en, fs)
 end
 
@@ -82,6 +90,11 @@ local function Skip(f, name)
     name = U.Plain(name)
     if not name then return false end
     if find(name, "^DetailsNewsWindow") then return true end
+    -- In the tools window: the statistics page (it reads its labels back into a report, lesson 14), the spell list
+    -- and the API page (developer pages: spell names and code words).
+    if find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsForgePanel") or find(name, "^DetailsAPI2Frame") then
+        return true
+    end
     if find(name, "^DetailsOptionsWindowTab%d+$") and not Shown(f) then
         if not pages[f] then
             pages[f] = true
@@ -107,6 +120,36 @@ local function PlayerLabel(fs)
     return false
 end
 
+-- Its own font file set by hand after our text (box case of 2026-12-09): the title label gets SetFont with the
+-- player's font file (Accidental Presidency, no Cyrillic) right after its text, and again a second later; so do
+-- its bars, menus and the options preview. The walker hooks only SetFontObject, and the core's font hook skips a
+-- file the glyph table does not know. So each text we answered gets our own SetFont post-hook: while ours shows
+-- and the new file is not Cyrillic, the walker puts ours on again (its font object, else our file at its size, read
+-- back: lessons 44, 45) or the English back. The addon's new font is the walker's record, so off gives it back
+-- (lesson 32). Never on UADD's own font calls (a flag; U.Hooks.Busy). Cooltip.lua does the same for its lines.
+local fontHooked, refixing = setmetatable({}, { __mode = "k" }), false
+local function Refont(fs)
+    if refixing or not W.Ours(fs) or (U.Hooks and U.Hooks.Busy()) then return end
+    local ok, path = pcall(fs.GetFont, fs)
+    if ok and U.IsCyrFont(path) then return end
+    refixing = true
+    local okA, err = pcall(W.Apply, fs)
+    refixing = false
+    if not okA then error(err, 0) end
+end
+local function OnFont(fs)
+    local ok, err = pcall(Refont, fs)
+    if ok then return end
+    pcall(U.ReportError, tostring(err))
+    pcall(U.Fault, "dt", tostring(err))
+end
+local function HookFont(fs)
+    if fontHooked[fs] or not ns.On() or type(fs) ~= "table" or type(fs.SetFont) ~= "function" or U.Locked(fs) then return end
+    fontHooked[fs] = true
+    hooksecurefunc(fs, "SetFont", OnFont)
+end
+S.Refont = Refont
+
 W = U.Walk({
     key = "dt",
     title = "Details! Damage Meter",
@@ -118,8 +161,10 @@ W = U.Walk({
         if type(fs) == "table" and PlayerLabel(fs) then return nil, false end
         local uk = ns.Words.Translate(en)
         if not uk then S.Miss(en, fs) end
+        if uk then pcall(HookFont, fs) end
         return uk
     end,
+    hints = true,
     prefix = PREFIX,
     font = true,
 })

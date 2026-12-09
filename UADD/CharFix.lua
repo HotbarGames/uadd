@@ -40,6 +40,13 @@ local LOOK = {
 }
 CF.LOOK = LOOK
 
+-- (b)'s symbols: ones the sources and addons put in texts (lesson 76: Σ □ ☠ from UALL Forever) that our main file
+-- (CYR) lacks, so (b) draws them in another of our files. Nothing here changes a text: /uadd test (TestSymbols.lua)
+-- shows each, with LOOK's keys, U.Glue.SWAPS and the glyph probe's marks; flow_testwin.py checks CYR lacks each
+-- and UADD Sans draws each.
+CF.SYMBOLS = { 0x3A3, 0x25A1, 0x2620, 0x2713, 0x2717, 0x2605, 0x2665, 0x25A0, 0x25CF, 0x25B2, 0x25BC,
+    0x2265, 0x2264, 0x221E }
+
 local function Decode(c)
     local a, n = c:byte(1), #c
     if n == 1 then return a end

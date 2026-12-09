@@ -7,7 +7,8 @@ label, dropdown, slider and tip, a report window and builder that sends lines by
 with extra empty values (as Details:Msg). Each drawn text must be whole Ukrainian or whole English, in a font that has
 its letters; the addon's own font is back on off (lessons 18, 32, 45).
 Steps: 1 the walk is ours, in a Cyrillic font  2 the hold key gives the English, ours on release  3 off: English, every
-font and a print; on: ours  4 a window made later  5 a print with its prefix  6 a tooltip line from its files, Cooltip
+font and a print; on: ours  4 a window made later; its own font file (no Cyrillic) set by hand after our text,
+now and a second later, on the title and a detached window (box case of 2026-12-09)  5 a print with its prefix  6 a tooltip line from its files, Cooltip
 lines refilled at hover, held and off  7 options built at the first open, hidden pages shown later, dropdown rows,
 slider, tip  8 options: held, released, off, on  9 report: a sent line stays English (on, held, off)  10 combat: secret
 values, on in a fight  11 box cases  12 5 errors turn the module off, the English back.  13 (a fresh game) options and
@@ -55,6 +56,8 @@ MUTANTS = {
     "cool_host": ("Cooltip.lua", "        if not Ours() then return nil, false end\n", "", 6),
     "cool_font": ("Cooltip.lua", "        if uk then pcall(HookFont, fs) end\n", "", 10),
     "page": ("Screen.lua", 'U.HookScript(f, "OnShow", ns.Guard(function(page) PageShown(page) end))', "", 7),
+    "setfont": ("Screen.lua", "        if uk then pcall(HookFont, fs) end\n", "", 4),
+    "glue": ("Words.lua", "return Part(s) or Glued(s, 1)", "return Part(s)", 11),
     "bars": ("Screen.lua", '"DetailsOptionsWindow", "DetailsReportWindow",', '"DetailsOptionsWindow", "DetailsRowFrame1", "DetailsReportWindow",', 1),
 }
 

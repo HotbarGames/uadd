@@ -207,7 +207,7 @@ def load(c):
     from flow_rts_hints import put_hints   # step 18's input
     for f in ("flow_rts_mod.lua", "flow_rts_mod2.lua", "flow_rts_mod3.lua", "flow_rts_mod4.lua", "flow_rts_mod5.lua",
               "flow_rts_mod6.lua", "flow_rts_mod7.lua", "flow_rts_mod8.lua", "flow_rts_mod9.lua",
-              "flow_rts_mod10.lua", "flow_rts_mod11.lua", "flow_rts_mod12.lua"):
+              "flow_rts_mod10.lua", "flow_rts_mod11.lua", "flow_rts_mod12.lua", "flow_rts_mod13.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     put_pieces(c)
     put_extra(c)
@@ -217,14 +217,14 @@ def load(c):
 
 
 # Steps 14 to 19 run before step 13: step 13 ends with the module off for errors.
-ORDER = list(range(1, 13)) + list(range(14, 26)) + [13]
+ORDER = list(range(1, 13)) + list(range(14, 27)) + [13]
 
 
 def module_check(n, check, c, M):
     if n == 1:
         load(c)
     if n == 13:
-        for k in range(14, 26):
+        for k in range(14, 27):
             module_check(k, check, c, M)
     try:
         res = results(c, n)

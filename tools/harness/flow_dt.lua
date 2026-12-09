@@ -173,7 +173,27 @@ end
 R[4] = function()
     local fs = S.Late()
     M.wait(0.3)
-    return Res({}, "a window made later (its name prefix) is ours, in a Cyrillic font", fs:GetText() == UK.late and CyrFont(fs), fs:GetText())
+    local out = Res({}, "a window made later (its name prefix) is ours, in a Cyrillic font", fs:GetText() == UK.late and CyrFont(fs), fs:GetText())
+    -- Box case of 2026-12-09: its title gets the player's font file (no Cyrillic) by hand after its text, and again a
+    -- second later; a detached window (number 90, as its options preview) the same. Ours stays, in a Cyrillic font.
+    S.TitleFont()
+    local det = S.Detached()
+    M.wait(0.3)                                         -- a new window is walked on the next frame
+    local now = { S.title:GetText(), CyrFont(S.title), det:GetText(), CyrFont(det) }
+    M.wait(1)
+    local later = { S.title:GetText(), CyrFont(S.title), det:GetText(), CyrFont(det) }
+    local function Fine(v) return v[1] == UK.title and v[2] and v[3] == UK.late and v[4] end
+    local function Say(v) return table.concat({ tostring(v[1]), tostring(v[2]), tostring(v[3]), tostring(v[4]) }, " | ") end
+    Res(out, "its own font file set after our text: ours stays, in a Cyrillic font", Fine(now), Say(now))
+    Res(out, "the same file again a second later: ours stays, in a Cyrillic font", Fine(later), Say(later))
+    Uadd("off")
+    local off = { S.title:GetText(), S.title:GetFont(), det:GetText(), det:GetFont() }
+    Res(out, "off: English and the addon's own font file back on both", off[1] == T.title and off[2] == S.MAIN
+        and off[3] == T.late and off[4] == S.MAIN, Say(off))
+    Uadd("on")
+    later = { S.title:GetText(), CyrFont(S.title), det:GetText(), CyrFont(det) }
+    Res(out, "on: ours again, in a Cyrillic font", Fine(later), Say(later))
+    return out
 end
 
 R[5] = function()

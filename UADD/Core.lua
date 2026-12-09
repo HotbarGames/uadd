@@ -154,6 +154,7 @@ local function ListModules()
     U.Print("  /uadd combat on|off — чи діє клавіша оригіналу в бою (типово ні)")
     U.Print("  /uadd missed — скільки написів лишилося англійською (on|off|clear)")
     U.Print("  /uadd selftest — UADD сам відкриває вікна модулів і шукає квадратики та англійську")
+    U.Print("  /uadd test — вікно перевірки: усі знаки в усіх шрифтах одразу")
     KeyLines()
     if U.HealthLines then for _, line in ipairs(U.HealthLines()) do U.Print(line) end end
 end
@@ -199,6 +200,8 @@ SlashCmdList.UADD = function(msg)
         U.MissedCommand(rest)
     elseif first == "selftest" and not spec and U.SelfTestCommand then
         U.SafeCall(U.SelfTestCommand, rest)
+    elseif first == "test" and not spec and U.TestCommand then
+        U.SafeCall(U.TestCommand, rest)             -- the check window (TestWindow.lua)
     elseif first == "all" and not spec and U.AllCommand then
         U.SafeCall(U.AllCommand, rest)              -- every module off or on (AllModules.lua)
     elseif spec and type(spec.Command) == "function" then

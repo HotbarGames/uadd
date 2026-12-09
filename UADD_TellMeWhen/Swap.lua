@@ -108,6 +108,10 @@ function W.Back(ua)
 end
 W.Pair = Pair
 
+-- Lines it glues from two keys with a space at its load (the Buff/Debuff icon type's name where auras are secret:
+-- "<type> (combat restricted)"): the pair whole, only when both are ours (lesson 6).
+local GLUE = { { "ICONMENU_BUFFDEBUFF", "ICONMENU_BUFFDEBUFF_RESTRICTED" } }
+
 local built = false
 local function Learn(L)
     for k, v in pairs(L) do
@@ -121,6 +125,10 @@ local function Learn(L)
     for k, en in pairs(orig) do
         if W.Stay(k) or EnglishSlot(k) then Pair(en, false)
         elseif not (ns.Static and ns.Static.Owns(k)) then Pair(en, W.Ours(k)) end
+    end
+    for _, g in ipairs(GLUE) do
+        local a, b, ua, ub = orig[g[1]], orig[g[2]], W.Ours(g[1]), W.Ours(g[2])
+        if a and b and ua and ub then Pair(a .. " " .. b, ua .. " " .. ub) end
     end
 end
 

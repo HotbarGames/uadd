@@ -7,6 +7,7 @@ time, never written down. Unreadable: R.PEOPLEwhy, the step is a SKIP.
 """
 import os
 
+from flow_rts_mod13 import MUTANTS as MUTANTS13, put_stats     # step 26: the Stats and Social screens' lines
 from loader import lua_str
 
 PEOPLE = {"grouped": "debda8e4", "raided": "f8bb3877", "close": "00597ab3", "once": "7c9bceaa", "times": "5af2a447",
@@ -20,9 +21,11 @@ MUTANTS = {
     "peoplegate": ("People.lua", "    if k and ns.RTS[k] ~= nil then return true end\n", "", 25),
     "peopleplural": ("People.lua", 'and sub(tail, -1) == "s" then', "and false then", 25),
 }
+MUTANTS.update(MUTANTS13)
 
 
 def put_people(c):
+    put_stats(c)                            # step 26's input
     R = c.H.rtsmod
     try:
         import hashtext as HT

@@ -20,6 +20,8 @@ local function Read(s)
     local JP = ns.JournalParts
     local uk = JP and JP.Dur(s)
     if uk then return uk end
+    local h = s:match("^(%d+)h$")                    -- a chart axis mark in whole hours
+    if h then return h .. " год" end
     uk = U.DateUk(s)
     if type(uk) ~= "string" or uk == s or not find(uk, "[\208-\210]") or find(uk, "%a") then return nil end
     return uk

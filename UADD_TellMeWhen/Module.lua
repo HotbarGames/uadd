@@ -4,6 +4,7 @@
 --   * Swap.lua: ours into that table; all it reads later (its options, prints, help) is ours.
 --   * Static.lua: the keys it filled once at its load, built again from our templates.
 --   * Copies.lua: the texts it copied out of the table at its load (conditions, icon types, handlers, DogTag docs).
+--   * Game.lua: the game globals it shows (MANA, the stats, its Okay button), with their glossary words.
 --   * Fonts.lua: a Cyrillic font wherever its windows show our words.
 --   * Popup.lua: its restart question in the game's StaticPopup (U.Popups).
 -- Its prints (AceConsole) read L when they print, so they are ours with no chat hook; while held or off, English.
@@ -121,7 +122,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) or not Swap.Locale() then return end
     ready = true
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
-        test = function(t) return Copies.Translate(t) ~= nil end })
+        test = function(t) return Copies.Translate(t) ~= nil or ns.Game.Label(t) ~= nil end })
     Begin()
 end
 

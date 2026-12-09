@@ -1,10 +1,13 @@
--- Made by tools/make_dt_text.py build from Details! Damage Meter 20261206.15465.172. Do not edit: change the review files
+-- Made by tools/make_dt_text.py build from Details! Damage Meter 20261207.15467.172. Do not edit: change the review files
 -- (local/dt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DT or {}; ns.DT = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.1c520990"] = "|cFFFFFF00{dmg}|r: завдана шкода гравця.\n\n|cFFFFFF00{dps}|r: ефективна шкода гравця за секунду.\n\n|cFFFFFF00{rdps}|r: ефективна шкода рейду за секунду.\n\n|cFFFFFF00{dpos}|r: місце серед учасників рейду чи групи за шкодою.\n\n|cFFFFFF00{ddiff}|r: різниця шкоди між вами та гравцем на першому місці.\n\n|cFFF" ..
+	"FFF00{heal}|r: вихідне зцілення гравця.\n\n|cFFFFFF00{hps}|r: ефективне зцілення гравця за секунду.\n\n|cFFFFFF00{rhps}|r: ефективне зцілення рейду за секунду.\n\n|cFFFFFF00{hpos}|r: місце серед учасників рейду чи групи за зціленням.\n\n|cFFFFFF00{hdiff}|r: різниця зцілення між вами та гравцем на першому мі" ..
+	"сці.\n\n|cFFFFFF00{time}|r: час бою, що минув."
 T["Code.657d2f08"] = "Відкрити редактор тексту стрічки даних"
 T["Code.1f427292"] = "Відстеження рівня предметів:"
 T["Code.013a7c80"] = "Якщо ввімкнено й ви поза боєм, аддон опитує та відстежує рівень предметів гравців у рейді.\n\nЯкщо вимкнено, він усе одно зчитує рівень предметів із запитів інших аддонів або коли ви самі оглядаєте іншого гравця."
@@ -241,17 +244,3 @@ T["Code.880dd86d"] = "Об'єднувати критичні зцілення"
 T["Code.b640b33c"] = "Записувати ухилення танків"
 T["Code.f581e599"] = "Записувати ухилення танків, ці дані використовуються у відображенні ухилення для танків."
 T["Code.18076569"] = "Записувати ресурси енергії"
-T["Code.0e1abafc"] = "Ресурси енергії - це мана, лють, енергія, руничні сили та інші."
-T["Code.2e11f51a"] = "Зсув тексту %d"
-S["Code.2e11f51a"] = "v"
-T["Code.760bb87c"] = "Зсув від правого краю"
-T["Code.d79e6f93"] = "без роздільника"
-T["Code.8532979e"] = "без дужок"
-T["Code.11f52708"] = "Відносно загальної суми"
-T["Code.28e73144"] = "Відносно найкращого гравця"
-T["Code.05d62cd0"] = "Зверху вниз"
-T["Code.2f936e50"] = "Знизу вгору"
-T["Code.17855339"] = "За спаданням"
-T["Code.5fa58db1"] = "За зростанням"
-T["Code.da79ea3d"] = "Вікно"
-T["Code.7f44c9b9"] = "Колір скіна"

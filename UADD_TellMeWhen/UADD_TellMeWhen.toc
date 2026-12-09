@@ -24,6 +24,7 @@ data/text11.lua
 data/text12.lua
 Swap.lua
 Static.lua
+Game.lua
 Copies.lua
 Fonts.lua
 Redraw.lua

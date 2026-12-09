@@ -130,3 +130,18 @@ E{ id = "game.silenced", en = "Silenced", uk = "Мовчання", note = "The s
 E{ id = "game.damage_shield", en = "Damage Shield", uk = "Щит шкоди", note = "A combat log event. TellMeWhen, 2026-12-08." }
 E{ id = "game.spell_cast", en = "Spell Cast", uk = "Вимова закляття", note = "A cast event. TellMeWhen, 2026-12-08." }
 E{ id = "game.aura_stack", en = "Aura Stack", uk = "Стак аури", note = "Number of stacks of an aura. TellMeWhen, 2026-12-08." }
+-- Game globals TellMeWhen shows (UALL Forever's words), 2026-12-09.
+E{ id = "game.mana", en = "Mana", uk = "Мана", note = "The mana resource. UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "game.energy", en = "Energy", uk = "Енергія", note = "The rogue's energy resource. UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "game.rage", en = "Rage", uk = "Лють", note = "The warrior's rage resource. UALL Forever's and ClassicUA's word. TellMeWhen, 2026-12-09." }
+E{ id = "game.runic_power", en = "Runic Power", uk = "Сила рун", note = "The death knight's resource. UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "stat.combat_regen", en = "Combat Regen", uk = "Відновлення в бою", note = "Mana back over time in combat. UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "stat.block", en = "Block", uk = "Блок", note = "Character stat: the block chance. Not chat.block (Заблокувати). UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "ui.role", en = "Role", uk = "Роль", note = "A group role (tank, healer, damage), a settings header. TellMeWhen, 2026-12-09." }
+E{ id = "game.specialization", en = "Specialization", uk = "Спеціалізація", note = "Talent spec, a header (game.spec in a sentence). TellMeWhen, 2026-12-09." }
+E{ id = "ui.dir_primary", en = "Primary", uk = "Основний", note = "The first layout direction of icons in a group. TellMeWhen, 2026-12-09." }
+E{ id = "ui.dir_secondary", en = "Secondary", uk = "Другорядний", note = "The second layout direction of icons in a group. TellMeWhen, 2026-12-09." }
+E{ id = "ui.none", en = "None", uk = "Немає", note = "Nothing picked in a dropdown. UALL Forever's word. TellMeWhen, 2026-12-09." }
+E{ id = "ui.sound_effects", en = "Effects", uk = "Ефекти", note = "The game's sound effects channel (a sound setting). TellMeWhen, 2026-12-09." }
+E{ id = "ui.music", en = "Music", uk = "Музика", note = "The game's music channel (a sound setting). TellMeWhen, 2026-12-09." }
+E{ id = "ui.dialog_channel", en = "Dialog", uk = "Діалог", note = "The game's dialog sound channel (a sound setting). TellMeWhen, 2026-12-09." }

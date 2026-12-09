@@ -116,6 +116,9 @@ local W = U.Walk({
     skip = SKIP,
     Lookup = function(en, fs)
         if type(fs) == "table" and NameLabel(fs) then return nil, false end
+        -- a Social summary cell's label, its plural by the number above it (Stats.lua): never kept
+        local cell = ns.Stats and ns.Stats.Cell(en, fs)
+        if cell then return cell, false end
         -- a glued line of its History, Characters or map (Journal.lua); a game name not ready: not kept
         local uk, waited = ns.Journal.Read(en, fs)
         if uk then return uk end
@@ -126,6 +129,12 @@ local W = U.Walk({
         if not uk and ns.Life then uk = ns.Life.Read(en, fs) end
         -- a bare duration or day alone in a label (the Social screen's cells and tiles, its day heads: Bare.lua)
         if not uk and ns.Bare then uk = ns.Bare.Read(en) end
+        -- the Stats and Social screens' glued lines; a bare game name in a row's field (Stats.lua); a wait: not kept
+        if not uk and ns.Stats then
+            uk, waited = ns.Stats.Read(en)
+            if not uk and not waited then uk, waited = ns.Stats.Name(en, fs) end
+            if not uk and waited then return nil, false end
+        end
         -- English kept: noted for "/uadd missed" (the walker never notes; lesson 57), never in a fight
         if not uk and type(en) == "string" and ns.WordsWanted() and en:find("%a%a%a")
             and not (type(InCombatLockdown) == "function" and InCombatLockdown()) then

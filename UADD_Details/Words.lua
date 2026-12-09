@@ -5,7 +5,9 @@
 --   1. whole (U.Shapes' Exact);
 --   2. as a template with its slots filled (U.Shapes: values, dates, links, names through UALL Forever or ClassicUA),
 --      then the plural marks {one|few|many} after its last number (U.Plural);
---   3. a text of several lines: each line as above; one line with English words left: the whole text stays English.
+--   3. a text of several lines: each line as above; one line with English words left: the whole text stays English;
+--   4. glued around texts of ours (a clock, a window or segment number, its name, " - ", a key hint's head): each
+--      part as above, one part not ours: the whole text stays English.
 -- Anything else: nil, the English stays (no half lines, lesson 27).
 -- Texts it glues from pieces (the window title: a display's name and a segment word; a menu row: a name and a
 -- count) come as templates from the generator (tools/make_dt_text.py): each slot's mark in ns.SORT says what it may
@@ -105,10 +107,55 @@ local function Lines(s)
     return any and table.concat(out, "\n") or nil
 end
 
-local function Look(s)
+local function Part(s)
+    if s == "" or not find(s, "%a") then return nil end
     local uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
     return uk
+end
+
+-- 4. Glued by the addon around whole texts of ours (lessons 6, 7): each part ours, else the whole line English.
+--   a value before or after: a clock ("12:05 ", "[12:05] ": its title in a fight), a window number ("#2 "), a
+--   segment number (" [3]"); its own name with its mark before (the options title); an icon (|T...|t) before; a
+--   colon after (a label it glues one to);
+--   two texts of ours joined by " - " (a window's display and sub-display);
+--   a key hint: a head of ours that ends with ": " (colour codes inside), then a text of ours.
+local PRE = { "^%[%d+:%d%d%] ", "^%d+:%d%d ", "^#%d+ ", "^Details! ", "^|T[^|]*|t" }
+local POST = { " %[%d+%]$", ":$" }
+local Glued
+local function Any(s, depth) return Part(s) or Glued(s, depth + 1) end
+Glued = function(s, depth)
+    if depth > 3 or #s < 3 then return nil end
+    for _, p in ipairs(PRE) do
+        local _, b = find(s, p)
+        if b then
+            local uk = Any(sub(s, b + 1), depth)
+            return uk and sub(s, 1, b) .. uk or nil
+        end
+    end
+    for _, p in ipairs(POST) do
+        local a = find(s, p)
+        if a then
+            local uk = Any(sub(s, 1, a - 1), depth)
+            return uk and uk .. sub(s, a) or nil
+        end
+    end
+    local a, b = find(s, " - ", 1, true)
+    if a then
+        local x, y = Any(sub(s, 1, a - 1), depth), Any(sub(s, b + 1), depth)
+        return x and y and x .. " - " .. y or nil
+    end
+    a, b = find(s, ": ", 1, true)
+    if a then
+        local head = P.Exact(sub(s, 1, b))
+        local tail = head and Any(sub(s, b + 1), depth)
+        return tail and head .. tail or nil
+    end
+    return nil
+end
+
+local function Look(s)
+    return Part(s) or Glued(s, 1)
 end
 
 -- Our Ukrainian for one whole English text, or nil.

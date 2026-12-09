@@ -47,6 +47,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian. New 
 - 72 P ModifyMenu in client order: post-hook Menu.PopulateDescription by root tag; 1 initializer a row; stop at divider.
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 - 77 P One core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow.
+- 83 P Addon's own font file after our text: module SetFont post-hook redoes ours; later windows are roots.
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups.Register, SushiPopups.

@@ -32,17 +32,30 @@ local function Visible(f)
     return ok and v and true or false
 end
 
--- The text the words of now want, or nil (leave it).
-local function Want(s, ours)
+-- A condition tab's "<its word>: N" (CNDT:GetTabText; the count may be coloured): the word and the count.
+local function Count(s)
+    local at = s:find(": |c%x%x%x%x%x%x%x%x%d+$") or s:find(": %d+$")
+    if not at or at == 1 then return nil end
+    return s:sub(1, at - 1), s:sub(at)
+end
+
+-- The text the words of now want, or nil (leave it). Exact (a trailing ":" or a tab's count kept); a game global
+-- on its frames (Game.lua: a header, its Okay button) too, only on fs at that global's own spot (never on a tip or a
+-- name the player typed: lesson 13).
+local function Want(s, ours, fs)
     if type(s) ~= "string" or s == "" then return nil end
     local head, tail = s, ""
-    if s:sub(-1) == ":" then head, tail = s:sub(1, -2), ":" end
+    if s:sub(-1) == ":" then head, tail = s:sub(1, -2), ":"
+    else
+        local h, t = Count(s)
+        if h then head, tail = h, t end
+    end
     local cyr = head:find("[\208\209]") ~= nil
     local to
     if ours and not cyr then
-        to = ns.Swap.Translate(head) or ns.Copies.Translate(head)
+        to = ns.Swap.Translate(head) or ns.Copies.Translate(head) or (fs and ns.Game.LabelAt(fs, head))
     elseif not ours and cyr then
-        to = ns.Swap.Back(head) or ns.Copies.Back(head)
+        to = ns.Swap.Back(head) or ns.Copies.Back(head) or ns.Game.Back(head) or (fs and ns.Game.BackAt(fs, head))
     end
     if type(to) ~= "string" or to == head then return nil end
     return to .. tail
@@ -51,7 +64,7 @@ end
 local function Label(fs, ours)
     local ok, t = pcall(fs.GetText, fs)
     if not ok then return end
-    local to = Want(t, ours)
+    local to = Want(t, ours, fs)
     if not to then return end
     if pcall(fs.SetText, fs, to) then count = count + 1 end
 end
@@ -131,6 +144,7 @@ end
 -- The words of now on what is shown, then its own refresh. Callers keep it out of combat.
 function R.Run()
     gen = gen + 1
+    ns.Game.Refresh()
     R.Install()
     local ours = ns.WordsWanted()
     local before = count

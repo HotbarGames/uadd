@@ -14,6 +14,13 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-09, found by UADD's box detector (no in-game look, rule of 2026-12-02): Details! Damage Meter,
+the title of its options preview window (DetailsAttributeStringInstance90, «Завдана шкода») drawn in its own
+Accidental Presidency.ttf, which has no Cyrillic. Cause: the addon sets its font file by hand (SetFont) after its
+text, and again a second later; the walker hooked only SetFontObject, and the core's font hook skips a file the
+glyph table does not know. Fixed in UADD_Details/Screen.lua (a SetFont post-hook on each text we answered, as its
+Cooltip has; detached windows 90-120 are roots); check `flow_dt.py --prove` step 4 (mutant `setfont`).
+
 Closed 2026-12-04: OpenMap World Map zone label after `/uadd openmap off` (a harness stand-in fault, found by
 the render oracle; check `flow_openmap_hold.py --prove`, mutant `pathback`), and both stack overflows of
 2026-12-03, closed by the owner's in-game check (233cdca): core NameNet on a Dungeon Journal map pin (lesson 73;

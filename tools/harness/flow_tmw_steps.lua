@@ -1,4 +1,4 @@
--- Steps 4-13 of flow_tmw.py (helpers and steps 1-3 are in flow_tmw.lua; they are read through H.tmw).
+-- Steps 4-12 and 14 of flow_tmw.py (13: flow_tmw_game.lua) (helpers and steps 1-3 are in flow_tmw.lua; they are read through H.tmw).
 local H = HARNESS
 local M = H.tmw
 local R, UK = M.R, M.UK
@@ -267,8 +267,9 @@ R[12] = function()
     return out
 end
 
--- 13 (last): five errors turn the module off: English back everywhere.
-R[13] = function()
+-- 13 and 14 are in flow_tmw_game.lua.
+-- 15 (last): five errors turn the module off: English back everywhere.
+R[15] = function()
     local S, out, ns, U = TellMeWhenStandIn, {}, H.ns.UADD_TellMeWhen, UADD
     for i = 1, 6 do pcall(U.Fault, "tmw", "planted error " .. i) end
     M.wait(0.3)

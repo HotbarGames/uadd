@@ -37,6 +37,7 @@ local FILES = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", "Interface\\AddO
     "Fonts\\FRIZQT__.TTF",
     "Interface\\AddOns\\ClassicUA\\assets\\FRIZQT_UA.ttf" }
 local MARKS = { 0xD7, 0xF7, 0x2116, 0x2039, 0x203A, 0x2022, 0xB7 }   -- × ÷ № ‹ › • ·
+U.GLYPH_MARKS = MARKS                                                -- /uadd test shows them (TestSymbols.lua)
 local holder, fs, set, run, busy = nil, nil, nil, nil, false
 
 local function Utf8(cp)

@@ -116,6 +116,21 @@ R[11] = function()
     end
     Res(out, "box cases (marks, one long text) in the title, a Cooltip line and a label: whole Ukrainian, a Cyrillic font", #bad == 0, Show(bad))
     S.Redraw() S.Cool:Reset()
+    -- Texts it glues around ours (its title with a clock or a segment number, a window list row, a key hint, a label
+    -- with a colon): ours inside, the glue kept; one part not ours: the whole line English.
+    local tr, wrong = ns.Words.Translate, {}
+    local glued = {
+        { "00:32 " .. T.title, "00:32 " .. UK.title }, { "[01:25] " .. T.title, "[01:25] " .. UK.title },
+        { T.title .. " [2]", UK.title .. " [2]" }, { "#1 " .. T.title .. " - " .. T.tab, "#1 " .. UK.title .. " - " .. UK.tab },
+        { "Details! " .. T.title, "Details! " .. UK.title }, { T.title .. ":", UK.title .. ":" },
+        { "|Tx:12|t" .. T.title, "|Tx:12|t" .. UK.title },
+        { "00:32 wobbly gizmo nonsense", nil }, { T.title .. " - wobbly nonsense", nil },
+    }
+    for _, c in ipairs(glued) do
+        local got = tr(c[1])
+        if got ~= c[2] then wrong[#wrong + 1] = c[1] .. " -> " .. tostring(got) end
+    end
+    Res(out, "glued texts: ours inside, the glue kept; one part not ours: English", #wrong == 0, Show(wrong))
     return out
 end
 

@@ -10,7 +10,11 @@ font  3 list rows (font set at each open)  4 the hold key: whole English, ours o
 its own font  6 Options built while off, and after on  7 TMW:Print (no hook: held and off give English by themselves)
 8 on in a fight (no build or walk until it ends)  9 ns.Apply  10 an open Options page redrawn (on, hold, release, off,
 on; pages shown late, lesson 71)  11 a copy the Options made from L after our swap, keyed by its word (held and off:
-English)  12 its restart question in the game's StaticPopup (U.Popups)  13 5 errors turn it off (after the box cases).
+English)  12 its restart question in the game's StaticPopup (U.Popups)  13 game globals on its frames (Game.lua: a header,
+a pick set again at each reload, a direction header, Okay, a condition tab with its count)  14 the same words as names
+the player typed (a group "Combat", rows "None"): as typed, on, held, off (lesson 13)  15 5 errors turn it off (after the
+box cases). Step 1 also has the game globals in copied lines (a resource glued in its own sense, a stat), a type name
+glued from two keys, a condition set's tab word (its defaults never walked).
 Then the real thing (game R: the installed addon's enUS file and StaticFormats, the module's real data): every key with a
 row of ours is ours, or is a STAY / game-name / StaticFormats key; then its half-translation check (halves_tmw.py).
 Boxes: boxes.py watches every step. mutants(check) cuts one fix out of the module in memory and wants its step to fail;
@@ -32,7 +36,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_TellMeWhen", "TellMeWhen"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "tmw", TARGET), session.FLAVOR)
-LAST = 13                       # step 13 (errors turn the module off) runs last, after the box cases
+LAST = 15                       # step 15 (errors turn the module off) runs last, after the box cases
 REAL_FILES = ("Localization/TellMeWhen-enUS.lua",)
 AFTER_STAND = ("Localization/StaticFormats.lua",)
 
@@ -67,6 +71,20 @@ MUTANTS = {
     "crlf": ("Copies.lua", "local OUT = { [\"\\13\\10\\13\\10\"] = \"\\n\\n\" }", "local OUT = {}", 1),
     "popup": ("Popup.lua", "names = { [NAME] = true }", "names = {}", 12),
     "onnew": ("Fonts.lua", "local OnNew = ns.Guard(function(_, name, parent)", "local OnNew = ns.Guard(function(parent, name)", 3),
+    # 2026-12-09 in-game check: game globals in copied lines and on its frames, the glued type name, the tab word
+    "gameword": ("Copies.lua", "local function Global(part) return ns.Game.Word(part) end", "local function Global(part) return nil end", 1),
+    "partsense": ("Copies.lua", "if part then ua = Global(s) or ns.Swap.Translate(s) else", "if false then else", 1),
+    "condsets": ("Copies.lua", "        Add(rawget(CNDT, \"ConditionSets\"), DEPTH - 1)\n", "", 1),
+    "typeglue": ("Swap.lua", "if a and b and ua and ub then Pair(a .. \" \" .. b, ua .. \" \" .. ub) end", "", 1),
+    "labelback": ("Redraw.lua", " or (fs and ns.Game.BackAt(fs, head))", "", 13),
+    # (Redraw.lua's LabelAt has no mutant: Fonts.Sync's Live gives every hooked label ours after it, so a cut passes.)
+    # review 2026-12-09 (lesson 13): a game word only at its global's own spot, never on a name the player typed
+    "spot": ("Game.lua", "    if not ua or not spots[en] or Gm.At(fs) ~= spots[en] then return nil end",
+             "    if not ua then return nil end", 14),
+    "spotback": ("Game.lua", "    if not en or not spots[en] or Gm.At(fs) ~= spots[en] then return nil end",
+                 "    if not en then return nil end", 14),
+    "live": ("Fonts.lua", "    local ok, err = pcall(Live, fs)", "    local ok, err = true, nil", 13),
+    "tabcount": ("Redraw.lua", "        local h, t = Count(s)\n        if h then head, tail = h, t end\n", "", 13),
 }
 
 
@@ -122,6 +140,7 @@ def game(saved=None, cut=None, real=False, module=True):
         c.lua.execute("TellMeWhenStandInReal = true")
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw_steps.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_tmw_game.lua")))
     if real:
         c.H.tmw.real = True
     c.start()

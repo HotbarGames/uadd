@@ -38,12 +38,16 @@ FILES_OUT = {
     "frames/window_benchmark.lua": "developer window", "frames/window_api.lua": "developer window (API docs)",
     "frames/window_transcriptor.lua": "developer window", "frames/window_pro_file.lua": "developer window",
     "frames/window_forge.lua": "developer window", "frames/window_wa.lua": "aura export (technical text)",
-    "frames/window_plater.lua": "Plater export (technical text)", "functions/warcraftlogs.lua": "data, no window",
+"functions/warcraftlogs.lua": "data, no window",
     "core/plugins_raid.lua": "announcements sent to other players (Loc stays English; a spell name in each)",
     "functions/api2.lua": "API notes (no window)", "indent.lua": "code tool", "luaserver.lua": "code tool", "Definitions.lua": "type notes", "API.lua": "API notes",
 }
 # library files whose texts show in Details' windows: file -> the contexts kept (dt_source all shows the rest)
-LIB_PICKS = {"Libs/DF/slider.lua": {"have_tooltip="}, "Libs/DF/cooltip.lua": {"AddLine"}}
+LIB_PICKS = {"Libs/DF/slider.lua": {"have_tooltip="}, "Libs/DF/cooltip.lua": {"AddLine"},
+             # only the literals of dt_rules.PICKED: the tools window's scale bar and close hint, the code editor's
+             # buttons, a search box's hint
+             "Libs/DF/panel.lua": set(), "Libs/DF/tabcontainer.lua": set(), "Libs/DF/editor.lua": set(),
+             "Libs/DF/textentry.lua": set()}
 # file -> [(first line's code, last line's code)]: only literals between them are kept (anchored by code, lesson 60)
 KEEP_RANGES = {"functions/slash.lua": [('command == "erasesegment"', 'msg == "tr"')]}
 LOC_GET = re.compile(r'^\s*local\s+(\w+)\s*=.*GetLocale\s*\(\s*"Details"\s*[,)]', re.M)
@@ -125,6 +129,8 @@ def places(addon):
                 why = "slash command outside the player's (developer output)"
             if not why and f in LIB_PICKS and ctx not in LIB_PICKS[f]:
                 why = "library, not shown by Details"
+            if "Code." + H.djb2(en) in R.PICKED:     # picked by hand where it shows (dt_rules.PICKED)
+                why = ""
             out.append((f, line, en, "Code." + H.djb2(en), why, ctx, "lit"))
     return out
 

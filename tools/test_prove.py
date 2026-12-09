@@ -48,6 +48,7 @@ EVIDENCE = {
     "flow_mc_hold": [PASSED],
     "flow_mc_glue": [PASSED],
     "flow_spfdots": [CUTS],
+    "flow_testwin": [CUTS],
     "flow_mc_recipe": [PASSED],
     "flow_openmap_hold": [PROOF],
     "flow_openmap_pills": [PROOF],

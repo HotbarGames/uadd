@@ -1,5 +1,6 @@
 -- Fonts for our words in TellMeWhen's windows. TellMeWhen sets the texts itself, from L (ours since Swap.lua),
--- so here only the font follows the text (lesson 45): a line that shows Cyrillic gets UADD's Cyrillic font
+-- so here the font follows the text (lesson 45); only a label it sets to a game global again and again (Game.lua
+-- LABELS) gets our word here too. A line that shows Cyrillic gets UADD's Cyrillic font
 -- (U.CyrFix: its own font saved first, read back: lessons 2, 18, 32), any other its own font back (U.CyrUnfix).
 --   * Labels in its options (GameFont* objects without Ukrainian letters on Forever) and its buttons
 --     (TellMeWhen_ButtonTemplate: every state of the button, U.ButtonCyr / U.ButtonBack, lesson 46).
@@ -36,15 +37,35 @@ end
 
 -- One line as the text asks now. Off: only give back, and only once its English is back: a line that still shows
 -- ours (an off in combat, where the redraw waits for the fight's end) keeps our font until then (lesson 45).
+-- A game global it sets again on each refresh (a dropdown's shown pick: NONE, a sound channel): ours at once, while
+-- our words are wanted, only at that global's own spot (Game.lua: never a name the player typed, lesson 13). Held and
+-- off it sets its English itself; Redraw.lua gives back what is shown. A line we swapped here that still shows ours
+-- gets its English back here too while held or off, also a hidden one Redraw.lua does not walk (lesson 23: only ours).
+local swapped = setmetatable({}, { __mode = "k" })  -- FontString -> the label of ours put there by Live
+local function Live(fs)
+    local ok, t = pcall(fs.GetText, fs)
+    if not ok then return end
+    if not ns.WordsWanted() then
+        local en = swapped[fs] and swapped[fs] == t and ns.Game.BackAt(fs, t)
+        swapped[fs] = nil
+        if en then pcall(fs.SetText, fs, en) end
+        return
+    end
+    local ua = ns.Game.LabelAt(fs, t)
+    if ua and pcall(fs.SetText, fs, ua) then swapped[fs] = ua end
+end
+
 local function Follow(fs)
     if busy then return end
     busy = true
+    local ok, err = pcall(Live, fs)                  -- an error there must not leave busy set (no line followed again)
     if Shows(fs) then
         if ns.On() then pcall(U.CyrFix, fs, kept) end
     else
         pcall(U.CyrUnfix, fs, kept)
     end
     busy = false
+    if not ok then error(err, 0) end                 -- still counted by ns.Guard
 end
 
 local function FollowButton(b)

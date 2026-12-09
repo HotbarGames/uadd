@@ -160,6 +160,9 @@ BOX = {
     # 1.23.1: the end buttons' heads, the Social tab, a person card's tile labels
     "Code.b375bf93", "Code.7c8cff22", "Code.d18be600", "Code.b5cb1185", "Code.5975e307", "Code.7c8c06ed",
     "Code.2badff55",
+    # 1.24.0 (the owner's check, 2026-12-09): the level table's note (right-aligned over the chart) and the Life
+    # panel's grouped head (cut): ours no wider than the English, measured in Friz Quadrata (Cyrillic) 10
+    "Code.a5db3123", "Code.c19f2036", "Code.f13b8b8e",
 }
 LONG = {
     "Code.0b880763": 8, "Code.a770e2f7": 12, "Code.4ce5b225": 14, "Code.21bda250": 12,
@@ -174,6 +177,7 @@ LONG = {
     "Code.7c8c7982": 14,
     "Code.b375bf93": 8, "Code.7c8cff22": 8, "Code.d18be600": 11, "Code.b5cb1185": 14, "Code.5975e307": 14,
     "Code.7c8c06ed": 14, "Code.2badff55": 14,
+    "Code.a5db3123": 17, "Code.c19f2036": 16, "Code.f13b8b8e": 18,
     # 1.24.0, another player's tooltip (People.lua): "<head>: <list>", the list joined by ", " in one colour
     "Code.e585be8a": "a head before a list (keep its colour codes; the list: a count, a time, runs)",
     "Code.dc16df9d": "a head before a list (keep its colour codes; the list: a count, a time, runs)",

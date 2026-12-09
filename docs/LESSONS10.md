@@ -172,3 +172,20 @@ one that ends in two or more slots in a row gets a "fill" recipe per real form (
 **Check.** `tools/test_lsw_strings.py` `Fixture.test_own_l_and_lf` (made-up L/LF lines; fails without each part
 of the reading). `tools/harness/flow_lsw_lf.py` runs the pinned `L`, `LF` and locale files in the harness: every
 line `LF` shows must be a text we find, and our words turn it whole Ukrainian or leave it whole English.
+
+## 83. The addon set its own font file after our text, a file the core did not know (Details, 2026-12-09)
+
+**What went wrong.** Details! Damage Meter sets the player's font file by hand after a text is drawn: it reads the
+size back and calls SetFont with its file, and again a second later from a timer. Its options preview is a window
+numbered 90, made later. Our walker had put Ukrainian in its title, then the file came in. The core SetFont repair
+(lesson 77) fixes only files the glyph table knows, and this file was not one of them, so the title drew boxes.
+UADD's box detector found it; the harness did not, because its stand-in never set a font after the text.
+
+**Rule.** A module whose addon sets its own font files puts a SetFont post-hook on each text it answered (as its
+Cooltip lines already had): when the new file has no Cyrillic and the text is ours, the text is redone, which gives
+our font again and saves the addon's file for off. Windows the addon makes later (numbered ones) are roots of the
+walk. A stand-in that copies such an addon sets its font after the text, and again later, as the addon does.
+
+**Check.** `tools/harness/flow_dt.py --prove`, step 4: the title and a window numbered 90 get a font file with no
+Cyrillic after our text, now and a second later; ours stays, in a Cyrillic font, and off gives back the English and
+the addon's file. Mutant `setfont` (the hook taken out of `UADD_Details/Screen.lua`) fails it.

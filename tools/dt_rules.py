@@ -52,6 +52,25 @@ STAY_LOC = {
     # news (lesson 43): the What's New text and its popup line
     "STRING_VERSION_LOG": "news (lesson 43)", "STRING_VERSION_UPDATE": "news (lesson 43)",
 }
+# literals kept wherever they are (an out file, a library, a place the rules above do not see as shown), by hash ->
+# where each shows (read at each place, 2026-12-09)
+PICKED = {
+    **{k: "an options section name (window_options2.lua's section table)" for k in (
+        "Code.e11cc360", "Code.86a70943", "Code.8938a84d", "Code.c0c41d9d")},
+    **{k: "a section head of the Plater page (window_plater.lua: a label's text function)" for k in (
+        "Code.9b62a71d", "Code.f355b150", "Code.1ed9d28d")},
+    **{k: "a side in the Plater page's anchor menu (window_plater.lua)" for k in (
+        "Code.697dba23", "Code.7c887790", "Code.454e36c5", "Code.a9edb65a", "Code.ef83d718", "Code.0e063143",
+        "Code.99a3c636", "Code.0b8826f8", "Code.ab8a9e66", "Code.5987d0cc", "Code.8af0b1ff", "Code.b52348b4",
+        "Code.c4284e96")},
+    "Code.8ff0b78e": "a tool's name in the tools window's sidebar (its page is a developer one)",
+    "Code.d0b1b447": "the tools window's scale bar (Libs/DF/panel.lua)",
+    "Code.8a0b74a2": "a close hint (Libs/DF/panel.lua, tabcontainer.lua)",
+    "Code.fe658b66": "the code editor's button (Libs/DF/editor.lua)", "Code.57ba2659": "the code editor's button",
+    "Code.1b7b12db": "a search box's hint (Libs/DF/textentry.lua)",
+    "Code.37899585": "a resize hint's head (window_main.lua), joined to a resize text",
+    "Code.3dda2070": "a resize hint's head with a key (window_main.lua), joined to a resize text",
+}
 STAY = {}           # key (Code.<hash>) -> why a literal stays English
 WORDS = set()       # one lower-case word literals that are shown
 NOTES = {}          # key -> where it shows
@@ -156,6 +175,10 @@ def keep(key, en, ctx="", kind="lit", file=""):
         return False, "stays English: " + STAY_LOC[ctx[4:]]
     if key in STAY:
         return False, "stays English: " + STAY[key]
+    if key in PICKED and en.strip():
+        NOTES.setdefault(key, PICKED[key])
+        box_of(key, ctx, file)
+        return True, ""
     if kind == "lit" and ctx not in SHOWN_CALLS and ctx not in SHOWN_FIELDS:
         return False, f"not a shown place ({ctx or 'bare'})"
     if not en.strip():
@@ -168,7 +191,8 @@ def keep(key, en, ctx="", kind="lit", file=""):
             return False, "format piece"
         if re.fullmatch(r"[a-z_]+", en) and en not in WORDS:
             return False, "machine word"
-        if re.fullmatch(r"/\S+|\S*[:=]|\S+\.\S+|Interface\\.*|\w+_\w+", en):
+        if (re.fullmatch(r"/\S+|\S*[:=]|\S+\.\S+|Interface\\.*|\w+_\w+", en)
+                and not re.fullmatch(r"[A-Z][a-z]+:", en)):        # a label: one capitalised word and a colon
             return False, "command, path or key"
         if DEV.search(en) or ctx == "Msg" and DEV_MSG.search(en):
             return False, "developer output"

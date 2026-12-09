@@ -3,7 +3,8 @@
 -- registries, so they are found there, by where they are (the registry and the field), never by walking frames.
 --   * A field is ours when its whole text is the English of one key (Swap.W.Translate; two keys with two words:
 --     English), or a glued line whose every part is: TellMeWhen joins parts with " - " and blank lines. A part may
---     be a game global (HEALTH, PET) with its glossary word, only while that global is English (lesson 15).
+--     be a game global (HEALTH, MANA, a stat: Game.lua) with its glossary word, only while that global is English
+--     (lesson 15); in a glued line the global's sense wins over a key of the same English.
 --     One unknown part: the whole line stays English (lesson 6).
 --   * Each field keeps its English and ours; off and held give the English back only while ours is still there
 --     (lesson 23). Its saved profile (TMW.db) is never walked.
@@ -29,25 +30,13 @@ local FIELDS = {
 -- TellMeWhen's blank line is CR LF twice (written as byte escapes: never in our own texts); ours joins with "\n\n".
 local SEPS = { "\13\10\13\10", " - " }    -- widest first (lesson 7)
 local OUT = { ["\13\10\13\10"] = "\n\n" }  -- sep -> our joiner, where it differs
--- Game globals TellMeWhen glues to its words, with their glossary meaning.
-local GLOBALS = { HEALTH = "game.health", PET = "game.pet" }
+-- Game globals TellMeWhen puts in its lines (HEALTH, MANA, the stats), with their glossary meaning: Game.lua.
 local DEPTH, MAX = 4, 30000
 
 local rec = setmetatable({}, { __mode = "k" })   -- table -> { field -> { en, ua } }
 local find = string.find
 
-local function Global(part)
-    for name, id in pairs(GLOBALS) do
-        local g = rawget(_G, name)
-        if g == part and not find(g, "[\208\209]") then
-            local G = U.Glossary
-            local ua = G and type(G.Text) == "function" and G.Text(id)
-            if type(ua) == "string" and ua ~= "" and ua ~= part then return ua end
-            return nil
-        end
-    end
-    return nil
-end
+local function Global(part) return ns.Game.Word(part) end
 
 local function Split(s, sep)
     local out, at = {}, 1
@@ -60,15 +49,18 @@ local function Split(s, sep)
     return out
 end
 
-local function Glued(s, level)
-    local ua = ns.Swap.Translate(s) or Global(s)
+-- part: one piece of a glued line. There a game global comes first: "Focus - Max" is the resource (FOCUS), while
+-- a whole "Focus" is its own word (the focus unit, ICONMENU_FOCUS).
+local function Glued(s, level, part)
+    local ua
+    if part then ua = Global(s) or ns.Swap.Translate(s) else ua = ns.Swap.Translate(s) or Global(s) end
     if ua then return ua end
     local sep = SEPS[level]
     if not sep then return nil end
-    if not find(s, sep, 1, true) then return Glued(s, level + 1) end
+    if not find(s, sep, 1, true) then return Glued(s, level + 1, part) end
     local parts = Split(s, sep)
     for i = 1, #parts do
-        local one = parts[i] ~= "" and Glued(parts[i], level + 1)
+        local one = parts[i] ~= "" and Glued(parts[i], level + 1, true)
         if not one then return nil end
         parts[i] = one
     end
@@ -134,6 +126,8 @@ local function Roots()
     if type(CNDT) == "table" then
         Add(CNDT.ConditionsByType)
         Add(CNDT.CategoriesByID)
+        -- Its condition sets (the "Conditions: N" tab reads tabText): their own fields only, never their defaults.
+        Add(rawget(CNDT, "ConditionSets"), DEPTH - 1)
     end
     Add(TMW.Types)
     Add(TMW.Views)
@@ -236,6 +230,7 @@ end
 
 function C.Fix()
     if not ns.WordsWanted() then return end
+    ns.Game.Refresh()
     Walk(Fix, Key)
     for t, keys in pairs(keyrec) do for ua, en in pairs(keys) do Move(t, en, ua) end end
 end
