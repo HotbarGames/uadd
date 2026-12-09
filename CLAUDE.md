@@ -22,6 +22,9 @@ They live outside this repo, in the workspace folder above it (`../.claude/skill
 ## Other addons' texts
 
 **Rule.** Never commit another addon's text or code in bulk unless its licence allows it.
+The words and short phrases we translate are fine for any addon (owner, 2026-12-08: "we only take specific
+words/phrases to translate so it should be green"): a licence only adds the addon to a list below, it is never
+a question or news for the owner.
 
 - Not allowed (all rights reserved): Auctionator (LICENSE: All Rights Reserved), Bagnon and BagBrother
   (TOC: All Rights Reserved; Bagnon's texts are in BagBrother), Mastercraft and Mastercraft_Inbox
