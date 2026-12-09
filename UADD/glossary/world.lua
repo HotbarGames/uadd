@@ -103,3 +103,9 @@ E{ id = "prof.cooldowns", en = "Profession cooldowns", uk = "Перезаряд�
 E{ id = "item.patterns", en = "Patterns", uk = "Викрійки", note = "Recipe items for tailoring and leatherworking. UALL Forever's «Викрійка: ...»." }
 E{ id = "gear.feral_ap", en = "Feral Attack Power", uk = "Сила атаки в подобі звіра", note = "Druid stat. «подоба» as ClassicUA's «Подоба ведмедя»." }
 E{ id = "gear.avg_item_level", en = "Average Item Level", uk = "Середній рівень предметів", note = "Mean item level of the gear worn." }
+
+-- Resting and teleport words, Liminal Passage (lead 2026-12-10)
+E{ id = "game.inn", en = { "Inn", "Inns" }, uk = "Таверна", note = "A town's inn (place to rest): ClassicUA's word (UALL Forever: корчма). Innkeeper the NPC title stays UALL Forever's." }
+E{ id = "game.resting", en = "Resting", uk = "Відпочинок", note = "The game's rested state, in an inn or a city (він відпочиває)." }
+E{ id = "game.teleport_host", en = "Host", uk = "Господар", note = "The player a mage teleports to with the Scroll of Liminal Passage; the same word as rare.host." }
+E{ id = "chat.whisper_noun", en = "Whisper", uk = "Шепіт", note = "A private message (the noun); the button is chat.whisper_verb «Шепнути»." }

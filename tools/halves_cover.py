@@ -1,9 +1,8 @@
 """Which modules the half-translation check covers, and checks of their free-slot marks.
 
-A half translation is a template that matched while one of its slots kept English ("Рівень card theme").
-tools/harness/halves.py fills every slot with made-up English and runs the text through the module.
-This file needs no Lua: tools/test_halves.py uses it to make sure every UADD_* module is either covered
-or listed as filling no slots, and that every free-slot mark points to a real slot.
+A half translation: a template matched while a slot kept English ("Рівень card theme"); harness/halves.py
+fills every slot with made-up English. tools/test_halves.py uses this file (no Lua) to check each UADD_*
+module is covered or listed as filling no slots, and that every free-slot mark points to a real slot.
 
   COVERED      module -> (the harness flow file that runs its check, the halves_mods.py function)
   NO_SLOTS     module -> why it fills no template slot from text on screen
@@ -57,6 +56,7 @@ COVERED = {
     "UADD_EllesmereUI": ("flow_eui.py", "eui"),
     "UADD_Details": ("flow_dt.py", "dt"),
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
+    "UADD_LiminalPassage": ("flow_lim.py", "lim"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

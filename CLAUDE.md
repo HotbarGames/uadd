@@ -32,7 +32,7 @@ a question or news for the owner.
   ForeverXPbar, ForeverDungeonJournal, LayerSwap, AutoPotion (no licence file), TomTom and RareScanner (TOC:
   All Rights Reserved), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (TOC: ARR, while its
   LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI and Details! Damage Meter (TOC: All Rights Reserved),
-  Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps and Leatrix Sounds (no licence file).
+  Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds and Liminal Passage (no licence file).
 - Allowed: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), OpenMap (MIT; its notice must go with copies), What's Training? (MIT; its
   notice must go with copies). See `THIRD-PARTY-NOTICES.md`.
 

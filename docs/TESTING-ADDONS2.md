@@ -148,3 +148,19 @@ while Details redraws its bars in a long fight.
 Only in the real client: the fonts TellMeWhen's options set on its own widgets; the Loss of Control type list and
 other tables the options copy at load; that profiles, saved text layouts and chat commands stay English; the cost of
 the frame walk when the editor opens a big profile.
+
+### Liminal Passage
+
+188. Log in with Liminal Passage on. `/uadd` lists "Liminal Passage"; its login line in chat is Ukrainian, with "/lp"
+     and "Liminal Passage" kept. Type `/lp`: the planner. Pick a destination, search, open a host row's tooltip and
+     the footer status tooltip: Ukrainian or whole English, player and zone names as the game gives them.
+189. Click "Compact mode" and back: the zone title, the "Not resting" warning and the status line fit their rows.
+     Open the whisper template window: labels Ukrainian; the template text itself and the whisper sent stay English.
+190. World Map: the Liminal Passage button and a pin's tooltip; the minimap button's tooltip: Ukrainian. On a
+     non-mage character the chip reads "Requires a mage" in Ukrainian; on a mage, the scroll count reads right for 0, 1 and 5.
+191. Hold Shift over the planner: English, in UADD's font; let go: Ukrainian. `/uadd lim off`: English, in the
+     addon's own font; `/uadd lim on`: Ukrainian.
+
+Only in the real client: the /who answers (classes and areas come from the game), the one-second status redraw's
+cost while the window is open, the fonts the addon sets on its own labels, and that the whisper to a host goes out
+in English.

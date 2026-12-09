@@ -65,6 +65,7 @@ SHOWS = {
     "UADD_EllesmereUI": {"Spell", "Item", "Npc", "Zone", "Quest"},  # n slots of its Lf (Engine.lua, Words.lua);
                                                        # whole-name rows of data/names.lua (Engine.lua Name)
     "UADD_TellMeWhen": {"Spell"},                      # spell names in its StaticFormats lines (Static.lua)
+    "UADD_LiminalPassage": {"Zone", "Npc", "Text"},    # destination, /who area and class, inn names (Words.lua NameText)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

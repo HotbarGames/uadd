@@ -135,3 +135,21 @@ def _tmw_own(rows):
                 and all(w[0].isupper() or not w[0].isalpha() for w in ws):
             own |= {w for w in ws if w not in names}
     return own
+
+
+def liminalpassage():
+    """(rows, own words) for UADD_LiminalPassage, or None without Liminal Passage. Keyed Code.<hash of one code
+    literal> (tools/lim_source.py); our Ukrainian: data/text*.lua, T["Code.<hash>"] = "...". Zone, area, class and
+    inn names come from U.NameText (UALL Forever / ClassicUA routes) at runtime, never from our rows."""
+    import lim_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_LiminalPassage" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, {"Liminal", "Passage", "WoW", "Forever"} | _ranks()

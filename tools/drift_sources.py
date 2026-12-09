@@ -205,6 +205,7 @@ MODULES = {
     "UADD_EllesmereUI": ("EllesmereUI", lambda p: __import__("drift_eui").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only
     "UADD_Details": ("Details", lambda p: __import__("drift_dt").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only
     "UADD_TellMeWhen": ("TellMeWhen", lambda p: __import__("drift_tmw").extract(p), None, ()),   # GPL-3.0; our data is keyed by hashes, no tracked English
+    "UADD_LiminalPassage": ("LiminalPassage", lambda p: __import__("drift_lim").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }
 

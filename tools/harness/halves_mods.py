@@ -266,6 +266,7 @@ def wp(check, M, tps, note=""): run(check, "UADD_WaypointUI", tps, M and (lambda
 def fqp(check, M, tps, note=""): run(check, "UADD_ForeverQuestPins", tps, M and (lambda tp, t: _t(M.half(lua_str(tp.get("path", tp["id"])), lua_str(t)))), note, glue=True)  # noqa: E704,E501 each text as Forever Quest Pins builds it (M.half in flow_fqp.lua); tps: flow_fqp_steps.templates()
 def litemount(check, M, tps, note=""): run(check, "UADD_LiteMount", tps, M and (lambda tp, t: [_t(x) for x in (lambda v: v if isinstance(v, tuple) else (v,))(M.half(lua_str(tp["id"]), lua_str(t)))]), note)  # noqa: E704,E501 each text as LiteMount builds it from L (M.half in flow_litemount.lua; "Not %s" both ways); tps: flow_litemount_steps.templates()
 def spf(check, c, note=""): run(check, "UADD_ShortestPathForever", *__import__("halves_spf").parts(c, note), glue=True)  # noqa: E704,E501  Shortest Path Forever: halves_spf.py; c None: not installed
+def lim(check, c, note=""): run(check, "UADD_LiminalPassage", *__import__("halves_lim").parts(c, note))  # noqa: E704,E501  Liminal Passage: its templates (lim_source, lim_rules.SORTS) through the module's Words.Translate (halves_lim.py); c None: not installed
 def ls(check, c, note=""): run(check, "UADD_LeatrixSounds", *__import__("halves_ls").parts(c, note))  # noqa: E704,E501  Leatrix Sounds: halves_ls.py; c None: not installed
 
 

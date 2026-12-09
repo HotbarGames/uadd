@@ -147,6 +147,8 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Roleplay | a setting or realm kind ("Рольова гра": UALL Forever; the realm tag is «РП») | `ui.roleplay`, `realm.rp` |
 | Abilities | what a unit can do ("Здібності": UALL Forever); a pet's one ability stays «Вміння» | `game.abilities`, `game.pet_ability` |
 | Waypoints | "Точки маршруту" (not «маршрути») | `map.waypoints`, `map.waypoint` |
+| Whisper | the private message ("Шепіт"), not the button ("Шепнути") | `chat.whisper_noun`, `chat.whisper_verb` |
+| Inn, Host | "Таверна" (ClassicUA; not UALL Forever's «корчма»), "Господар": a rare's finder or a teleport's target player | `game.inn`, `rare.host`, `game.teleport_host` |
 | Ammo | arrows and bullets ("Набої"; not «боєприпаси») | `vendor.ammo`, `gear.projectile` |
 | Not known | "Невідомо" | `ui.unknown` |
 | Stripes | a texture pattern, EllesmereUI ("Смужки"; lead's choice 2026-12-04), not a bar that fills («Смуга») | `ui.stripes`, not `ui.status_bar` |

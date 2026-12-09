@@ -1,0 +1,5 @@
+## Interface: 16001, 16000
+## Title: LimApi
+## Notes: Harness only (not an addon): the game calls the real Liminal Passage needs and the harness stubs lack.
+
+Api.lua

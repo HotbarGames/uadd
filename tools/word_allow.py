@@ -76,7 +76,6 @@ ALLOW = {
     ("RareScanner", "0f3b7ecb", "клік"): ("SENSE", "a click (a noun, a key binding's name); the glossary's word is the verb"),
     ("RoadToSixty", "7c9c525b", "відтворити"): ("SENSE", "play a sound; not play the game"),
     ("WaypointUI", "c28c7547", "прослухати"): ("SENSE", "listen to a sound first; not look at a picture"),
-    ("WhatTheWhisper", "c65762e7", "шепіт"): ("SENSE", "a whisper (a noun, a chat message kind); the glossary's word is the verb"),
     # Glossary agent 2 (2026-12-05): the glossary's entry for this English is another meaning
     ("Auctionator", "46bd1758", "аукціон"): ("SENSE", "a tooltip line: the auction house's price; the glossary's word is one listing"),
     ("Auctionator", "7c9e7799", "ранг"): ("SENSE", "a crafting reagent's quality tier; the glossary's word is a raid gear tier"),
@@ -129,4 +128,7 @@ ALLOW = {
     ("TellMeWhen", "36df69bd", "рівень юніта"): ("SENSE", "a condition on a unit slot (ui.unit «Юніт»), not a creature on a frame"),
     ("TellMeWhen", "570009c6", "назва юніта"): ("SENSE", "a condition on a unit slot (ui.unit «Юніт»), not a creature on a frame"),
     ("LeatrixSounds", "aad14930", "заклинання"): ("SENSE", "a group of sounds to mute (all spellcasting sounds), not one cast event (game.spell_cast)"),
+    ("DBM", "0b889089", "хв"): ("SENSE", "the minutes unit after a number on a timer, not the glossary's label «Мін.» (minimum)"),
+    ("DBM", "0fa33d61", "позначки"): ("SENSE", "raid target marks put on players (glossary raid.target_icon), not interface icons"),
+    ("DBM", "fe132c43", "вікна"): ("SENSE", "separate windows the range check shows, not a frame border or layout"),
 }

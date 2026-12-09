@@ -1,0 +1,17 @@
+## Interface: 16001, 16000
+## Title: UADD - Liminal Passage
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Liminal Passage українською: вікно пошуку, вікно шаблону, підказки мапи й мінікарти, повідомлення. Частина UADD.
+## Author: HotbarGames
+## Version: 1.4.1
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, LiminalPassage
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+Words.lua
+Screen.lua
+Chat.lua
+Module.lua

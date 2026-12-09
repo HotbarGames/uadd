@@ -1739,6 +1739,26 @@
    "ids": "971385bb911ac339eaa354c97fdf91d2c3dce631",
    "code": "a0c6f0ebb9595333f207fe79ce991295d17d76e6"
   },
+  "UADD_LiminalPassage": {
+   "addon": "LiminalPassage",
+   "version": "0.1.17",
+   "interface": "16001",
+   "files": [
+    "Core.lua",
+    "Data.lua",
+    "Logic.lua",
+    "Map.lua",
+    "Minimap.lua",
+    "Pins.xml",
+    "UI.lua"
+   ],
+   "count": 170,
+   "tags": {
+    "C": 170
+   },
+   "ids": "814c9ee69dcb14e0ffcad2575ecd670370ff222f",
+   "code": "731422658a12852f13badc429356a92f2ab83ef4"
+  },
   "UADD_LiteMount": {
    "addon": "LiteMount",
    "version": "12.1.7-1",

@@ -42,6 +42,7 @@ from game_names_src import MODULES, uallf_names  # noqa: E402
 from game_names_allow_eui import EUI_ALLOW  # noqa: E402
 from game_names_allow_mc import MC_ALLOW_2111  # noqa: E402
 from game_names_allow_tmw import TMW_ALLOW  # noqa: E402
+from game_names_allow_lim import LIM_ALLOW  # noqa: E402
 
 WORD = re.compile(r"[A-Za-z][A-Za-z'’-]*")
 COLOR = re.compile(r"\|c[0-9a-fA-F]{8}|\|r")
@@ -88,7 +89,7 @@ ALLOW = {
 }
 ALLOW["UADD_Mastercraft"].update(MC_ALLOW_2111)   # reviewed 2026-11-23 (2.1.1)
 ALLOW["UADD_EllesmereUI"] = dict(EUI_ALLOW)        # read 2026-12-07 on the pin
-ALLOW["UADD_TellMeWhen"] = dict(TMW_ALLOW)         # read 2026-12-08 on the pin
+ALLOW["UADD_TellMeWhen"], ALLOW["UADD_LiminalPassage"] = dict(TMW_ALLOW), dict(LIM_ALLOW)  # read on the pin (12-08, 12-10)
 
 
 # ── The check ────────────────────────────────────────────────────────────────────────────────────

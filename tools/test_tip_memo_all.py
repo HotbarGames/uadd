@@ -34,6 +34,10 @@ EXEMPT = {
     "UADD_Auctionator/Tooltip.lua":
         "its AddDoubleLine hook (OnDouble) does match per line, but only on its own price lines and by a lookup "
         "by key (LABEL[label]), so kept answers by text would buy little",
+    "UADD_LiminalPassage/Chat.lua":
+        "its Maybe also reads the tooltip's owner (RowTitle: a line equal to the hovered row's title, a game name): "
+        "kept by text, a zone name once seen on a row would be tried on every other tooltip, or one seen elsewhere "
+        "first would stay English on the row",
 }
 
 MENTION = re.compile(r"TipLines")
