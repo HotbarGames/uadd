@@ -39,6 +39,7 @@ EVIDENCE = {
     "flow_auc_people": [PROOF],
     "flow_all": [PROOF],
     "flow_selftest": [PROOF, CUTS, PASSED],
+    "flow_keyjudge": [PROOF, CUTS, PASSED],
     "flow_tomtom_arrow": [PROOF],
     "flow_wql": [CUTS],
     "flow_whatstraining": [CUTS],

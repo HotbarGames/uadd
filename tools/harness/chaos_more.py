@@ -7,7 +7,11 @@
   * U.SafeCall flooded with 1000 errors of changing text and 1000 places: the report table stays bounded;
   * the UALL Forever probe: another addon's spy on the game's zone text never sees the probe as the game's;
   * BugSack's text area (an edit box) shaken with odd font objects, off/on and the hold key: no client crash
-    (a font object that inherits from itself, LESSONS4.md lesson 47).
+    (a font object that inherits from itself, LESSONS4.md lesson 47);
+  * the key judge (UADD/KeyJudge.lua) shaken: 300 random presses, fights, odd and throwing labels, recording
+    off/on, a broken record (flow_keyjudge.shake): no error, the record bounded, the key let go;
+  * the passive watch (UADD/Watch.lua) shaken: 120 odd texts, 60 rounds of key, off/on and clear (chaos_watch.shake):
+    no error out, the name net on, the record bounded, each noted text whole, the key let go.
 """
 import os
 import re
@@ -221,12 +225,28 @@ def run(check, notes, spied, seed, only, hooks=None):
     cases = [("SafeCall flood", lambda: safecall_flood(check)), ("UALLF probe", lambda: uallf_probe(check)),
              ("locale compares", lambda: locale_compares(check)),
              ("addon missing or late", lambda: missing_and_late(check, seed, only)),
-             ("BugSack font records", lambda: bugsack_fonts(check, seed, only))]
+             ("BugSack font records", lambda: bugsack_fonts(check, seed, only)),
+             ("key judge", lambda: _keyjudge(check, seed, only)),
+             ("watch", lambda: _watch(check, seed, only))]
     for name, fn in cases:
         _case(check, name, fn, seed)
     if hooks is not None:
         partway(check, spied, hooks, seed, only)
         notes.append(covers(hooks))
+
+
+def _keyjudge(check, seed, only):
+    if only and only != "UADD_OneForAll":
+        return
+    import flow_keyjudge
+    flow_keyjudge.shake(check, seed)
+
+
+def _watch(check, seed, only):
+    if only:                       # a core part: the whole run only
+        return
+    import chaos_watch
+    chaos_watch.shake(check, seed)
 
 
 def partway(check, spied, hooks, seed, only):

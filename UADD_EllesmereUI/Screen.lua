@@ -195,5 +195,19 @@ function S.Install()
     end
 end
 function S.Remove() end                         -- the hooks look at Mode() each time: nothing to take off
+-- For U.MissedModule's roots (the name net): its top frames (a named frame whose parent is not one of its own).
+function S.Top()
+    Scan()
+    local out = {}
+    for name in pairs(roots) do
+        local f = rawget(_G, name)
+        if type(f) == "table" and type(f.GetParent) == "function" then
+            local ok, p = pcall(f.GetParent, f)
+            local pn = ok and type(p) == "table" and type(p.GetName) == "function" and select(2, pcall(p.GetName, p)) or nil
+            if type(pn) ~= "string" or not Its(pn) then out[#out + 1] = f end
+        end
+    end
+    return out
+end
 function S.Count() return nroots end
 function S.Kept() local n = 0 for _ in pairs(kept) do n = n + 1 end return n end

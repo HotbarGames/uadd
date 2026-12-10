@@ -72,6 +72,7 @@ local function Ready()
     -- Its L values with no Ukrainian at all are noted when shown in English (UADD/Missed.lua); a
     -- false one stays English on purpose, and other texts on its frames are not ours to translate.
     U.SafeCall(U.MissedModule, "dialogueui", { addon = "DialogueUI", keep = ns.NotOurs,
+        roots = function() return ns.Screen and ns.Screen.RootList() end,
         test = function(t) return ns.Words.Text(t) end })
     Begin()
 end

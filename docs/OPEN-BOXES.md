@@ -14,6 +14,11 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Not a case, 2026-12-10 (cause known, a false alarm): the selftest (`/uadd test` → «Самоперевірка вікон») flagged
+13 OneForAll texts as boxes at «Ч» (U+0427). The font draws «Ч» (run 172.27 vs runbox 184.00; fontTools:
+afii10041.001). Cause: UADD/SelfTestWalk.lua T.Glyphs takes Glyphs.lua's raw `rec.boxes`, width ties included,
+instead of the run-settled set (UADD/BoxChars.lua Real()). Fixed with the selftest redesign.
+
 Closed 2026-12-09, found by UADD's box detector (no in-game look, rule of 2026-12-02): Details! Damage Meter,
 the title of its options preview window (DetailsAttributeStringInstance90, «Завдана шкода») drawn in its own
 Accidental Presidency.ttf, which has no Cyrillic. Cause: the addon sets its font file by hand (SetFont) after its

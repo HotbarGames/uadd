@@ -48,6 +48,8 @@ local function Roots()
     return roots
 end
 
+S.Roots = Roots                                  -- for U.MissedModule's roots (the name net)
+
 -- A template's text as a Lua pattern: magic letters escaped, each slot a capture ("%%" is one "%"; a number slot
 -- takes only digits, so "%d%s" splits where the digits end).
 local pats = {}

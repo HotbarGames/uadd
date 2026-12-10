@@ -19,6 +19,9 @@ T["Always show AQ war effort pins"] = "Завжди показувати зна�
 T["Repeatable quest"] = "Повторювані завдання"
 T["Collectible book quest"] = "Завдання колекційних книг"
 T["Click pins to track quest starts"] = "Клік по значку відстежує початок завдання"
+-- Since 1.5.1 (shown in the same menu, and its tip in the settings panel)
+T["Quest chain in pin tooltips"] = "Ланцюжок завдань у підказках"
+T["Hold Shift while hovering a quest pin to see its prerequisites and the quests that follow it."] = "Утримуйте Shift, наводячи курсор на значок завдання, щоб побачити, що треба виконати раніше і які завдання йдуть після нього."
 
 -- Settings panel
 T["Quest starts on your world map. Click a marker to track its location."] = "Початки завдань на вашій карті світу. Клацніть значок, щоб відстежити місце."

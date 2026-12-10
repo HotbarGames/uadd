@@ -20,7 +20,7 @@ ns.Menu = M
 local KEY = "foreverquestpins"
 local TAG = "MENU_WORLD_MAP_TRACKING"
 local TITLE = "Forever Quest Pins"
-local AFTER = 20                                  -- its 15 checkboxes; elements of others may come after
+local AFTER = 20                                  -- its 16 checkboxes (1.5.1); elements of others may come after
 local done = false
 
 local function GetText(d)

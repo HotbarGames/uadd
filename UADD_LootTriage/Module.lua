@@ -97,6 +97,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
     U.SafeCall(U.MissedModule, "lt", { addon = TARGET, keep = Keep,
+        roots = function() local w = ns.Screen and ns.Screen.Window() return w and { w } or {} end,   -- its window has no name
         test = function(t) return W.Translate(t) ~= nil end })
     Begin()
 end

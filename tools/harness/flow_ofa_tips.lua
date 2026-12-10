@@ -42,7 +42,7 @@ R.tips = function()
     local OFA, UP = "|cffc8961eOFA|r ", "|TInterface\\Plonk\\icon_arrow_up:16:16:0:0|t "
     local ours = {
         "Killed after 12:34", "Left-click: target and mark with a skull", "Loot rolls",
-        "Click: who rolled what on the loot of this run", "Quests in your log: 1 of 4", "On your wishlist: Sprocket Hat",
+        "Click: who rolled what on the loot of this run", "In your log: 1 / 4", "On your wishlist: Sprocket Hat",
         "Coordinates: 12.3, 45.6", "Last scan here: 26 |4Min:Min; ago", "Ready again in about 26 |4Min:Min;.",
         "Sort by Level", "Object: Sprocket Hat", "Territory: Neutral", "Flight time: about 2:05", "Flight time: 12:40",
         OFA .. "|TInterface\\Plonk\\star:14:14|t Wishlist",

@@ -8,7 +8,10 @@ word known only to the Text route give nothing. Combat and instances defer; each
 budget. Lesson 73: an odd frame or text (a read that throws "stack overflow", a frame of 8000 children the client
 cannot list, a field that throws) is skipped and the net goes on; a hook that calls the step again never nests a
 step; an error outside one frame, or too many odd ones, turns only the net off. U.Missed keeps a name a route
-knows (it used to drop it).
+knows (it used to drop it). Lent frames: a StaticPopup whose `which` a module registered (by name or name start),
+a DropDownList and the game menu opened from a module's window, and a tooltip owned by one of their rows, are
+read as that module's; another's popup or list is not; odd ones (a throwing IsVisible or menu manager, a table
+`which`, counts past MAX_LENT) are skipped; off, the menu manager is not hooked.
 Mutants take each fix out (in memory) and want the check to fail. The last test prints the cost per FontString.
 tools/missed.py's section and scan_addon's name sites: tools/test_name_net_tools.py.
 
@@ -19,8 +22,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from name_net_world import (LUA, SOURCES, budget_problems, combat_problems, found_problems,  # noqa: E402
-                            game, odd_problems, reentry_problems, world)
+from name_net_world import (LUA, SOURCES, combat_problems, found_problems, game, odd_problems,  # noqa: E402
+                            reentry_problems, world)
+from name_net_more import LENT_PRE, LENT_SCREEN, budget_problems, lent_problems  # noqa: E402
 
 
 def fn_roots_problems(over=None):
@@ -154,9 +158,62 @@ class NameNet(unittest.TestCase):
         for field in ("texts", "names", "game"):
             self.assertEqual(L.eval("type")(mod[field]), "table")
 
+    # ── Lent frames: popups and menus a module's window opened (NameNet.lua Lent) ──
+    LENT_ODD = (
+        # a popup whose IsVisible throws, a `which` that is a table, a list whose dropdown is a broken table
+        'StaticPopup4 = Frame("StaticPopup4", { "Hidden Thing" }) function StaticPopup4:IsVisible() error("stack overflow", 0) end '
+        'StaticPopup3.which = {} DropDownList3 = Frame("DropDownList3", { "Hidden Thing" }) '
+        'DropDownList3.dropdown = setmetatable({}, { __index = function() error("odd") end })',
+        # counts past the cap: StaticPopup9 (one of ours, shown) is past MAX_LENT = 8 and is never looked at
+        'STATICPOPUP_NUMDIALOGS, UIDROPDOWNMENU_MAXLEVELS = 20, "odd" '
+        'for i = 5, 8 do Frame("StaticPopup" .. i, {}) end '
+        'Frame("StaticPopup9", { "Hidden Thing" }).which = "LENT_CONFIRM"',
+        # the menu manager throws on GetOpenMenu: the menu is skipped, popups and lists still read
+        'MGR.GetOpenMenu = function() error("stack overflow", 0) end',
+    )
+
+    def test_lent(self):
+        self.assertEqual(lent_problems(), [])
+        for odd in self.LENT_ODD[:2]:
+            self.assertEqual(lent_problems(odd=odd), [], odd)
+        got = lent_problems(odd=self.LENT_ODD[2])
+        self.assertEqual(got, ["not noted: Bork the Small"])
+
+    def test_lent_off_installs_nothing(self):
+        L = world(on=False, screen=False, pre=LENT_PRE)
+        L.execute(LENT_SCREEN + " RUN(20)")
+        g = L.globals()
+        self.assertEqual((g.STATS.gets, g.HOOKS), (0, None))        # nothing read, the menu not hooked
+        L.execute("UADD.MissedCommand('on') MGR:OpenMenu(LentRoot.btn) RUN(40)")   # a menu opened since "on"
+        self.assertEqual(g.HOOKS, 2)                                 # on: both open calls, once
+        self.assertIn("Bork the Small", game(L, "lent"))
+
+    def test_lent_mutants(self):
+        cuts = (
+            ("    if N.Lent then N.Lent() end\n", "\n", "not noted: Wobbly Cloth"),
+            ("if lent[o] then return lent[o] end", "", "not noted: The Wobbly Hunt (a popup row's tooltip)"),
+            ("pcall(N.HookMenu)", "", "not noted: Bork the Small"),
+            ("(s.prefix and sub(which, 1, #s.prefix):upper() == s.prefix)", "false",
+             "not noted: Quux Vale (a popup by name start)"),
+            ("if key and not Off(key) then lent[d] = key end", "lent[d] = next(popWhich)",
+             "noted, but another's: Hidden Thing"),
+        )
+        for old, new, want in cuts:
+            self.assertIn(want, lent_problems(self.mutant(old, new)), old)
+        cap = self.mutant("return n > N.MAX_LENT and N.MAX_LENT or n", "return tonumber(n) or 3")
+        self.assertIn("noted, but another's: Hidden Thing", lent_problems(cap, odd=self.LENT_ODD[1]))
+        old, new = "local ok, err = pcall(MenuOf)", "local ok, err = true, MenuOf()"
+        self.assertTrue(any(p.startswith("the net turned off") for p in
+                            lent_problems(self.mutant(old, new), odd=self.LENT_ODD[2])))
+
     # ── Mutants: each fix taken out must fail its check ──
-    def mutant(self, old, new, src="NameNet.lua"):
-        """{src: its source with `old` taken out}, for world(over=...)."""
+    def mutant(self, old, new, src=None):
+        """{src: its source with `old` taken out}, for world(over=...). No src: the one core file holding `old`
+        (NameNet.lua or NameNetLent.lua, split for the 300-line limit)."""
+        if src is None:
+            holders = [name for name in ("NameNet.lua", "NameNetLent.lua") if old in SOURCES[name]]
+            self.assertEqual(len(holders), 1, (old, holders))
+            src = holders[0]
         text = SOURCES[src]
         self.assertIn(old, text)
         return {src: text.replace(old, new, 1)}

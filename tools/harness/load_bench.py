@@ -15,6 +15,9 @@ sit on one game path together. Here each scenario is one second of busy play, as
   idle      10 s of frames with 3000 shown texts in our font that the box guard watches, divided by 10
             (Guard's and BoxGuard's tickers, one 10 s BoxGuard sweep, the modules' screen tickers)
   hold      the show-original key pressed, held past its wait, let go (low priority: once in a while)
+  keyjudge  the same key held 1.5 s and let go with /uadd missed on (UADD/KeyJudge.lua looks before, held, after),
+            2.5 s after; also counted: hooks that start in KeyJudge.lua or KeyJudgePress.lua (judge) and the
+            lines of all three KeyJudge*.lua files (own)
   walk      a module's window of 4000 frames walked from its root, as its OnShow asks; counted frame by frame,
             the result is the walker's dearest frame (a stutter is one frame's work), the sum in the note
   auction   one busy second of Auctionator (60 frames): a bag item's tooltip refilled 5 times with its price lines,
@@ -46,7 +49,7 @@ import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 P = 50                      # one sample per P VM steps
-SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk", "auction")
+SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk", "auction", "keyjudge")
 LIVE = 3000                 # live texts on screen for the idle second
 WALK_FRAMES, WALK_PUMP = 4000, 60   # the walk: a window of 4000 frames, then 60 frames pumped (one counted at a time)
 # Deeper stand-ins (tools/harness/<dir>/<Addon>/) that flow_focus does not load; not these two:
@@ -91,6 +94,7 @@ REAL_LOADERS = (("flow_att_game", "AttClient"), ("flow_bagnon", "BgnClient"), ("
 
 
 # The Lua each flow runs before its game starts (what its stand-in needs: globals, stubs, method tables).
+SCENARIOS += ("watch",)     # the passive watch with the name net, its lent popup too (load_bench_watch.lua)
 HELPERS = ("flow_mastercraft.lua", "flow_whatstraining.lua", "flow_att.lua", "flow_att_ui.lua", "flow_bagnon.lua",
            "flow_gm.lua", "flow_pawn.lua", "flow_rarescanner.lua", "flow_scrap.lua", "flow_sal.lua", "flow_wql.lua",
            "flow_wtw.lua", "flow_rts.lua")
@@ -133,7 +137,7 @@ class Bench:
                 c.lua.execute(read_text(os.path.join(HERE, lua)))
             except Exception as e:      # a stand-in without its helper loads as it can; the bench still counts
                 self.notes.append(f"{lua} not run: {str(e)[:100]}")
-        for lua in ("load_bench.lua", "load_bench_walk.lua", "load_bench_auc.lua"):
+        for lua in ("load_bench.lua", "load_bench_walk.lua", "load_bench_auc.lua", "load_bench_watch.lua"):
             c.lua.execute(read_text(os.path.join(HERE, lua)))
         c.start()
         c.H.pump(120)
@@ -192,6 +196,18 @@ class Bench:
             shown, hooked = LB.ourShown()
             self.notes.append(f"hold: {shown} hooked texts show Ukrainian ({hooked} SetText hooks of UADD)")
             self.count("hold", LB.hold)
+        if "keyjudge" in want:
+            r = self.count("keyjudge", LB.keyjudge)
+            r["judge"] = sum(n for k, n in r["hooks"]
+                             if k.startswith(("UADD/KeyJudge.lua:", "UADD/KeyJudgePress.lua:")))
+            r["own"] = sum(dict(r["files"]).get(f, 0) for f in ("UADD/KeyJudge.lua", "UADD/KeyJudgeLook.lua",
+                                                                 "UADD/KeyJudgePress.lua"))
+            kj = c.lua.globals().UADD_DB.health
+            kj = kj and kj.keyjudge
+            self.notes.append(f"keyjudge: hooks that start in KeyJudge.lua {r['judge']} steps, its own lines "
+                              f"{r['own']}; record: "
+                              + (f"presses {kj.presses}, texts looked at {kj.looked}, held {kj.held}, back {kj.back}"
+                                 if kj else "none"))
         if "walk" in want:
             self.walk()
         if "auction" in want:
@@ -205,6 +221,13 @@ class Bench:
                                   f"the sale's 120 texts alone {r['sale']} steps")
             else:
                 self.notes.append("auction: the Auctionator stand-in is not loaded: not counted")
+        if "watch" in want:             # 10 s with /uadd missed on, divided by 10 (load_bench_watch.lua)
+            r = self.count("watch", LB.watch, per=10)
+            r["own"] = sum(n for k, n in r["files"] if k.endswith("/Watch.lua"))
+            looks, judged, notes, popup = LB.watchStats()
+            r["popup"] = bool(popup)
+            self.notes.append(f"watch: {looks} looks, {judged} judged, {notes} noted; the popup's text read: {popup}; "
+                              f"Watch.lua's own steps a second {r['own']}")
         return self.results
 
     def walk(self):

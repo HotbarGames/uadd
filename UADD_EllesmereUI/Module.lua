@@ -155,6 +155,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
+        roots = function() return Screen.Top() end,
         test = function(t) return Engine.Tr(t) ~= nil or W.Translate(t) ~= nil end })
     Begin()
 end

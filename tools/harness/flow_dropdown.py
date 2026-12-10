@@ -23,6 +23,7 @@ from loader import txt
 
 OLD_WINDOW = "Modules/Options/QuestieOptions.lua"
 ACE_CONFIG = "Libs/AceConfig-3.0/AceConfig-3.0.xml"
+ACE_GUI = "Libs/AceGUI-3.0/AceGUI-3.0.xml"
 
 
 def _questie(c):
@@ -34,12 +35,19 @@ def _old_window(c):
 
 
 def _ace_config(c):
-    """Loads AceConfig-3.0 from another installed addon, as Questie's library. Returns its folder."""
+    """Loads AceConfig-3.0 from another installed addon, as Questie's library. Returns its folder.
+    AceConfigDialog needs AceGUI-3.0. Questie 12.19 no longer carries AceGUI, so the donor's own AceGUI goes in
+    first, as its embeds.xml loads it (Attune: AceGUI-3.0.xml, then AceConfig-3.0.xml)."""
     if c.ev('LibStub("AceConfigDialog-3.0", true) ~= nil'):
         return "loaded"
     for xml in sorted(glob.glob(os.path.join(session.addons_dir(), "*", *ACE_CONFIG.split("/")))):
         folder = os.path.dirname(os.path.dirname(os.path.dirname(xml)))
-        c.run_xml(types.SimpleNamespace(name="Questie", folder=folder), ACE_CONFIG)
+        donor = types.SimpleNamespace(name="Questie", folder=folder)
+        if not c.ev('LibStub("AceGUI-3.0", true) ~= nil'):
+            if not os.path.isfile(os.path.join(folder, *ACE_GUI.split("/"))):
+                continue
+            c.run_xml(donor, ACE_GUI)
+        c.run_xml(donor, ACE_CONFIG)
         if c.ev('LibStub("AceConfigDialog-3.0", true) ~= nil'):
             return os.path.basename(folder)
     return None

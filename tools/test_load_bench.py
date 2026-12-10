@@ -46,10 +46,17 @@ except ImportError:
 # UADD 1684522 -> 1526889 run alone on a fresh bench (1249206 after the fixes in the full run); the tooltip's Show calls 10 -> 5 for 5 fills (only Auctionator's own); fonts
 # put on texts 168 -> 28; UADD_Auctionator's steps 502838 -> 370538; the sale's 120 texts alone 29k -> 9702.
 # Budgets x1.2; the Show calls exact.
+# Keyjudge (the key held 1.5 s, let go, 2.5 s more, with /uadd missed on; 2026-12-10, full run): UADD 2023602 (the
+# hold scenario's press alone 1676045); hooks that start in KeyJudge.lua 316736 (the roots, 69k, kept 30 s after);
+# KeyJudge.lua's own lines 117061 (a second look at the switch: 204526). Budgets x1.2. After the review's fixes
+# (2026-12-10, keyjudge and watch run alone): UADD 1958628; judge (KeyJudge.lua and KeyJudgePress.lua) 286846; own
+# (now the lines of all three KeyJudge*.lua: the tabs no longer read 200 children's shown flags) 115493, a second look
+# at the switch 206976. Budgets kept.
 BUDGET = {"hold": 2000000, "frames": 505000, "module": 1110000, "tooltip": 775000, "chat": 425000,
-          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000}
+          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2430000}
 # A scenario's other counts (results[scenario][key]): their budgets.
-MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000}
+MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000,
+        ("keyjudge", "judge"): 380000, ("keyjudge", "own"): 140000}
 # (scenario, cuts): (addon, file, text, its mutant); each must be found once.
 FRAME_LOOP = ("    for i = 1, #onFrame do\n        local ok, err = pcall(onFrame[i], kind, name, parent)\n"
               "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
@@ -79,13 +86,26 @@ MUTANTS = {
         ("UADD_Auctionator", "Tooltip.lua", "if not t.dirty or not tip:IsVisible() then return end",
          "if not tip:IsVisible() then return end"),
     ]),
+    "key judge, one look": ("keyjudge.own", [     # the look before the switch made again at the switch
+        ("UADD", "KeyJudgePress.lua", "        if not Fresh() then", "        if true then"),
+    ]),
     "auc empty cell": ("auction.fonts", [     # an empty pooled cell gives its font back, the next fill ours again
         ("UADD_Auctionator", "Texts.lua", '                if orig[fs] == "" then return end\n', ""),
+    ]),
+    "watch every look": ("watch.own", [      # the passive watch judges each look, not once per text and text
+        ("UADD", "Watch.lua", "    if seen[fs] == t then return end\n", ""),
+        ("UADD", "Watch.lua", "    if pend[fs] ~= t then pend[fs] = t return end\n", ""),
     ]),
     "auc same English": ("auction.sale", [    # the same English again looked up, its font given back again
         ("UADD_Auctionator", "Texts.lua", "    if p ~= nil and not U.originalShown", "    if false and p ~= nil"),
     ]),
 }
+
+
+# Watch (10 s with /uadd missed on, a 150-text window and a lent popup, per second; 2026-12-10): UADD 714361 (the
+# name net's step 623696), Watch.lua's own lines 20114; 3593 looks, 757 judged. Budgets x1.2.
+BUDGET["watch"] = 860000
+MORE[("watch", "own")] = 24200
 
 
 def value(results, key):
@@ -121,6 +141,9 @@ class LoadBench(unittest.TestCase):
 
     def test_under_budget(self):
         self.assertEqual(over(self.results), [], "\n" + self.bench.table(5) + "\n" + "\n".join(self.bench.notes))
+
+    def test_watch_reads_the_lent_popup(self):
+        self.assertTrue(self.results["watch"]["popup"], "the net did not read the module's popup (a lent root)")
 
     def test_walk_finishes(self):
         done, want = self.bench.walk_done          # spread over frames, the walk still gives every word of ours

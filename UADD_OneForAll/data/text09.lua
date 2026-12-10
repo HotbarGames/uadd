@@ -1,21 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.0da060f7"] = "Приманка:"
-T["Code.6cd97e0c"] = "Звірі рівня %s"
-S["Code.6cd97e0c"] = "v"
-T["Code.867aae40"] = "Кулінарія %d-%d: %s"
-S["Code.867aae40"] = "vvn"
-T["Code.88372487"] = "Клік: показати рецепт у Кулінарії"
-T["Code.0b5986f9"] = "Плавка попутно"
-T["Code.cbdc9046"] = "%s - близько %d {плавки|плавок|плавок}"
-S["Code.cbdc9046"] = "nv"
-T["Code.af73314e"] = "Ваша навичка: %d / %d"
-S["Code.af73314e"] = "vv"
 T["Code.594142c3"] = "Ще не вивчено"
 T["Code.34a702a5"] = "На вашому рівні вона може сягнути %d."
 S["Code.34a702a5"] = "v"
@@ -264,3 +253,5 @@ T["Code.7c8bed1e"] = "Кинути"
 T["Code.0a457916"] = "Невеликі ігри з гільдійцями: Смертельний кидок, Більше / Менше, Хрестики-нулики."
 T["Code.eff6aa8f"] = "Ставка: %s"
 S["Code.eff6aa8f"] = "v"
+T["Code.0e1e39b3"] = "Почати"
+T["Code.e71cdc3e"] = "Спершу ввімкніть \"Грати з гільдійцями\" у Зручності > Гільдія."

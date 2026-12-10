@@ -56,10 +56,14 @@ end
 -- says: "off" only with the module off, "hold" only while the key is held, "both" with either, "never" (the
 -- player's own text). `late`: it turns that many seconds after its cause began (texts put back over frames). Off,
 -- its English goes in a Latin file (the addon's own font back); held, it stays in UADD's file. Polls till M.gen moves.
-function M.Driven(parent, uk, en, by, late)
+-- `how`: "lose" (held, its English goes in a Latin file too: UADD's font lost), "family" (never a file of ours: the
+-- game family object draws it, as OneForAll's own copies).
+function M.Driven(parent, uk, en, by, late, how)
     local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     local cyr, gen, since, english = U.CyrFontPath(), M.gen, nil, false
-    fs:SetFont(cyr, 12, "")
+    local SetFont = fs.SetFont
+    if how == "family" then SetFont = function() end fs:SetFontObject(GameTooltipText) end  -- a family: Cyrillic member
+    SetFont(fs, cyr, 12, "")
     fs:SetText(uk)
     local function Poll()
         if gen ~= M.gen then return end
@@ -71,9 +75,9 @@ function M.Driven(parent, uk, en, by, late)
             english = want
             if want then
                 fs:SetText(en)
-                if off then fs:SetFont("Fonts\\FRIZQT__.TTF", 12, "") end
+                if off or how == "lose" then SetFont(fs, "Fonts\\FRIZQT__.TTF", 12, "") end
             else
-                fs:SetFont(cyr, 12, "")
+                SetFont(fs, cyr, 12, "")
                 fs:SetText(uk)
             end
         end
@@ -137,7 +141,12 @@ R[2] = function()
     H.boxQuiet = true                                                    -- these boxes are wanted (lesson 45)
     local cyr = U.CyrFontPath()
     UADD_DB.health = UADD_DB.health or {}
-    UADD_DB.health.glyphs = { done = true, fonts = { [cyr] = { boxes = "183" } } }    -- our file lacks "·"
+    -- The glyph record as Glyphs.lua writes it: "·" (183) box-wide alone and as a run of 12, so our file lacks it;
+    -- «Ч» (1063) box-wide alone, a width tie, but its run of 12 is not (the client's FRIZQT___CYR.TTF, 2026-12-10),
+    -- so a real letter. The raw `boxes` list names both, as Glyphs.lua's does.
+    UADD_DB.health.glyphs = { done = true, fonts = { [cyr] = { boxes = "183 1063", box = "15.33", runbox = "184.00",
+        w = "183:15.33 1063:15.33", run = "183:184.00 1063:172.27" } } }
+    U.BoxCharsForget()
     local f = CreateFrame("Frame", "OneForAllMapPin2", OneForAllFrame)
     f:SetSize(200, 100)
     f:Show()
@@ -149,13 +158,27 @@ R[2] = function()
     end
     Label("Гаджет · плонк", cyr)
     Label("Широкий гаджет", "Fonts\\FRIZQT__.TTF")                        -- Cyrillic in a Latin file: boxes
-    local cut = Label("Обрізаний гаджет", cyr)
-    rawset(cut, "IsTruncated", function() return true end)
+    Label("Чистий гаджет", cyr)                                          -- a tied «Ч»: a real letter, no box
+    -- Cut labels: each turns English with the key (and off). The client cuts ours only; or both (a cell the addon
+    -- made too small: not ours); or both, ours clearly wider (ours).
+    local function Cuts(fs, cut, twin)
+        local uk = fs:GetText()
+        rawset(fs, "IsTruncated", function(self) return cut == "both" or self:GetText() == uk end)
+        if twin then                                                     -- its English as wide as ours
+            local base, w = fs.GetUnboundedStringWidth, fs:GetUnboundedStringWidth()
+            rawset(fs, "GetUnboundedStringWidth", function(self) if self:GetText() == uk then return base(self) end return w end)
+        end
+    end
+    Cuts(M.Driven(f, "Обрізаний гаджет", "Cut gizmo", "both"), "ours")
+    Cuts(M.Driven(f, "Обрізаний близнюк", "Cut twin gizmo", "both"), "both", true)
+    Cuts(M.Driven(f, "Ширший обрізаний", "Cut", "both"), "both")               -- ours far wider than "Cut"
     Label(S.T.button, "Fonts\\FRIZQT__.TTF")                             -- English the module has Ukrainian for
     M.Driven(f, "Тихий гаджет", "Quiet gizmo", "off")                    -- ours, but the key leaves it
     M.Driven(f, "Сонний гаджет", "Sleepy gizmo", "hold")                 -- ours, but off leaves it
     M.Driven(f, "Власний гаджет", "", "never")                           -- the player's own: neither turns it
     M.Driven(f, "Повільний гаджет", "Slow gizmo", "both", 1.0)           -- ours, put back 1 s late
+    M.Driven(f, "Втрачений гаджет", "Lost gizmo", "both", nil, "lose")   -- ours before the key, held in a Latin file
+    M.Driven(f, "Родинний гаджет", "Family gizmo", "both", nil, "family") -- the family object draws it: never ours
     local rec = Run("oneforall")
     M.gen = M.gen + 1
     local m = rec.modules.oneforall or {}
@@ -165,8 +188,12 @@ R[2] = function()
     Res(out, "st 2 boxes: a glyph our file lacks (U+00B7)", boxes:find("Гаджет · плонк [U+00B7]", 1, true) ~= nil, boxes)
     Res(out, "st 2 boxes: Cyrillic drawn in a Latin file (by width)", boxes:find("Широкий гаджет", 1, true) ~= nil
         and Count(m, "boxes") == 2, boxes)
-    Res(out, "st 2 cut: a cut Ukrainian label", Count(m, "cut") == 1 and Lines(m.cut):find("Обрізаний", 1, true) ~= nil,
-        Lines(m.cut))
+    Res(out, "st 2 boxes: a tied «Ч» (a real letter) is no box", boxes:find("Чистий", 1, true) == nil, boxes)
+    local cuts = Lines(m.cut)
+    Res(out, "st 2 cut: a cut Ukrainian label", cuts:find("Обрізаний гаджет", 1, true) ~= nil, cuts)
+    Res(out, "st 2 cut: a twin its English cut too is not ours", cuts:find("близнюк", 1, true) == nil, cuts)
+    Res(out, "st 2 cut: ours clearly wider than its cut English", cuts:find("Ширший обрізаний [", 1, true) ~= nil
+        and cuts:find("px cut too]", 1, true) ~= nil and Count(m, "cut") == 2, cuts)
     Res(out, "st 2 English: an English label the module has Ukrainian for", Count(m, "english") == 1
         and Lines(m.english):find(S.T.button, 1, true) ~= nil, Lines(m.english))
     local h, o = m.hold or {}, m.offon or {}
@@ -174,6 +201,11 @@ R[2] = function()
         and Lines(h.lines):find("held, still ours: OneForAllMapPin2: Тихий", 1, true) ~= nil, Lines(h.lines))
     Res(out, "st 2 off/on: a label still Ukrainian while off fails the check", o.result == "fail"
         and Lines(o.lines):find("off, still ours: OneForAllMapPin2: Сонний", 1, true) ~= nil, Lines(o.lines))
+    Res(out, "st 2 hold: UADD's font lost while held fails, with the fonts before and held", Lines(h.lines):find(
+        "held, English not in UADD's font: OneForAllMapPin2: Lost gizmo [before " .. cyr:match("([^\\/]+)$")
+        .. "/GameFontNormal, held FRIZQT__.TTF/GameFontNormal]", 1, true) ~= nil, Lines(h.lines))
+    Res(out, "st 2 hold: a text UADD never fonted is counted, no failure", (h.never or 0) >= 1
+        and Lines(h.lines):find("Family", 1, true) == nil, tostring(h.never) .. " " .. Lines(h.lines))
     local both = Lines(h.lines) .. " / " .. Lines(o.lines)
     Res(out, "st 2 a text neither turns (the player's own) is no failure", both:find("Власний", 1, true) == nil
         and (h.kept or 0) >= 1, tostring(h.kept) .. " " .. both)
@@ -183,6 +215,7 @@ R[2] = function()
     Res(out, "st 2 back: the module on, the window hidden", ns.On() and not OneForAllFrame:IsShown(), "")
     f:Hide()
     UADD_DB.health.glyphs = nil
+    U.BoxCharsForget()
     H.step(0.016)
     H.boxQuiet = quiet
     return out

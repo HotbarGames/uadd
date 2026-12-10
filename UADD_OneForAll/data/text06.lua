@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -168,9 +168,6 @@ T["Code.b18d8a45"] = "Розгорнути"
 T["Code.b534ef58"] = "Згорнути"
 T["Code.08baa4ae"] = "Спірна"
 T["Code.7c832812"] = "Обидві"
-T["Code.d77cebf2"] = "Територія Альянсу"
-T["Code.23c250ab"] = "Територія Орди"
-T["Code.df685828"] = "Спірна територія: відкрита для обох фракцій"
 T["Code.d22280ec"] = "Неповні дані"
 T["Code.1110c770"] = "Ще не відкрито: є лише боси, здобич і завдання ще невідомі."
 T["Code.eff9f70a"] = "Лише боси: здобич і завдання ще не записано."
@@ -277,3 +274,6 @@ T["Code.27bfc4ab"] = "Необов'язково"
 T["Code.979b1a66"] = "Обов'язково"
 T["Code.e39f3245"] = "Кроки для: %s  |  зелений рядок = виконано, зелений текст = у журналі завдань"
 S["Code.e39f3245"] = "t"
+T["Code.e726cea9"] = "обидві фракції"
+T["Code.aa6cc66b"] = "Потрібно, щоб увійти"
+T["Code.1ad17c87"] = "Необов'язковий скорочений шлях"

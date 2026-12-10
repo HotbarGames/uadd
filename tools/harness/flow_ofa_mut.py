@@ -45,7 +45,7 @@ MUTANTS = {
     "gearsense": ("Gear.lua", "if SENSE[en] then return Gloss(SENSE[en]) end", "", 13),
     "gearnote": ("Gear.lua", 'if c == "  " then return Note(s) or Bonus(s) end', 'if c == "  " then return Bonus(s) end', 13),
     "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: ",', "TO, BOOK,", 13),
-    "plannerhead": ("Routed.lua", '"Sources: ", "Suggested: ", "Cheap Upgrades: " }', "}", 13),
+    "plannerhead": ("Routed.lua", '"Sources: ", "Suggested: ", "Cheap Upgrades: ", ', "", 13),
     "dash": ("Joined.lua", "return Zone(p) or Zone(dash) or Text(p) or Text(dash)", "return Zone(p) or Text(p)", 13),
     "placetext": ("Joined.lua", "and (Zone(p) or Text(p)) or nil", "and Zone(p) or nil", 13),
     "age": ("Joined.lua", " or Age(s) or Spot(s) end", " or Spot(s) end", 13),
@@ -267,4 +267,6 @@ MUTANTS = {
 }
 from flow_ofa_mut_sets import MUTANTS as _SETS  # noqa: E402  step 27 (6.11 gear sets, Reals)
 MUTANTS.update(_SETS)
+from flow_ofa_mut_books import MUTANTS as _BOOKS  # noqa: E402  step 28 (6.13.0 books, quest prep)
+MUTANTS.update(_BOOKS)
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder

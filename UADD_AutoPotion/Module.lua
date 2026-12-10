@@ -64,6 +64,7 @@ local function Ready()
     ready = true
     U.SafeCall(ns.Words.Build)
     U.SafeCall(U.MissedModule, "autopotion", { addon = TARGET, keep = Keep,
+        roots = function() return ns.Screen and ns.Screen.ROOT_NAMES end,
         test = function(t) return ns.Words.Text(t) or ns.Words.Bare(t) end,
         index = function() return ns.Words.Index() end })
     Begin()

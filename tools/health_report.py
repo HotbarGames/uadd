@@ -107,6 +107,8 @@ def game_health(parsed):
     n += report(*collect(parsed), current=current, dated=installed_dates(a))
     health_boxes.box_look(parsed, installed=installed_dates(a, "BoxChars.lua", "boxlook"))
     health_boxes.char_fixes(parsed)     # quiet: each was fixed in the game, not a problem
+    import health_watch     # the passive watch's notes (UADD/Watch.lua, only while /uadd missed on)
+    n += health_watch.watch(parsed, current=current) + health_watch.keyjudge(parsed)
     return n + selftest(parsed)
 
 

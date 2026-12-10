@@ -25,6 +25,12 @@ T["Quest giver NPC "] = "НІП, що видає завдання, "
 T["%d possible spawn locations"] = "Можливих місць появи: %d"
 T["Click to track this quest start."] = "Клацніть, щоб відстежувати початок цього завдання."
 T["Shift-click to hide this marker."] = "Shift+клік, щоб сховати цей значок."
+-- Since 1.5.1: quest chain in a pin's tooltip (QuestChain.lua); the quest titles under these lines are game names.
+T["Hold Shift to see the quest chain."] = "Утримуйте Shift, щоб побачити ланцюжок завдань."
+T["Requires:"] = "Потрібно:"
+T["Requires one of:"] = "Потрібне одне з:"
+T["Quest chain:"] = "Ланцюжок завдань:"
+T["  (more quests not shown)"] = "  (решту завдань не показано)"
 T["|cffffd100Forever Quest Pins:|r Hid %d quest(s). Use Reset hidden quest pins in options or /fqp unhide to restore."] = "|cffffd100Forever Quest Pins:|r Сховано завдань: %d. Щоб відновити, скористайтеся «Скинути сховані значки завдань» у налаштуваннях або /fqp unhide."
 
 -- Waypoints.lua

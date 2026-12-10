@@ -24,7 +24,7 @@ local ROOTS = { "OneForAllFrame", "OneForAllAlertTargetButton", "OneForAllBuffRe
     "OneForAllCopyChat", "OneForAllDiscord", "OneForAllDockTimer", "OneForAllFlightTimer", "OneForAllGuildGames",
     "OneForAllGuildGamesInvite", "OneForAllGuildGamesTurn", "OneForAllLibraryInfoPopup", "OneForAllLootFeed",
     "OneForAllLowRank", "OneForAllNearbyAlert", "OneForAllPreviewFrame", "OneForAllProfilePopup",
-    "OneForAllQuestChain", "OneForAllQuestSharePopup", "OneForAllRunTracker", "OneForAllSkillUpGuide",
+    "OneForAllQuestChain", "OneForAllQuestPrep", "OneForAllQuestSharePopup", "OneForAllRunTracker", "OneForAllSkillUpGuide",
     "OneForAllTalentCode", "OneForAllTrainerSpells", "OneForAllWeightEditor", "OneForAllWelcome" }
 -- Frames of its prefix the walker leaves alone: map pins show game names; the scan tooltip is never shown; its
 -- "Noteworthy changes" window and that window's screenshot stay English (lesson 43: never its news).
@@ -166,6 +166,8 @@ local W = U.Walk({
         local item = ns.Words.SetText(fs, s)        -- its Gear Sets page: the player's names as typed (Sets.lua)
         if item == nil then item = ns.Words.RealsName(fs, s) end -- its Reals token's name (Reals.lua)
         if item == nil then item = ns.Words.RowItem(fs, s) end   -- a Gear Planner row's item name (Readers.lua, lesson 56)
+        if item == nil then item = ns.Words.BookRow(fs, s) end    -- a Library Books row's name (Books.lua, lesson 56)
+        if item == nil then item = ns.Words.PrepZone(fs, s) end   -- its quest prep window's zone headers (Books.lua)
         if item == nil then item = ns.Words.NavClass(fs, s) end   -- its Talent Trees' class list (Readers.lua)
         if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
         if item == nil then item = ns.Words.TrainedBare(fs, s) end -- its trainer window's spell row, a name alone

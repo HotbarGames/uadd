@@ -179,7 +179,9 @@ N.Check = Check
 -- One shown text (a region or a tooltip line; NameNet.lua calls it under pcall).
 function N.Look(key, fs, tip)
     local t = U.Plain(fs:GetText())
-    if not t or t == "" or last[fs] == t then return end
+    if not t or t == "" then return end
+    if N.Watch then N.Watch(key, fs, t) end           -- the passive watch (Watch.lua): boxes, English, cut, halves
+    if last[fs] == t then return end
     stats.strings = stats.strings + 1
     if Check(key, t, fs, tip) then last[fs] = t end
 end

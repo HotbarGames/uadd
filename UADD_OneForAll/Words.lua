@@ -254,6 +254,10 @@ local function Lines(s)
 end
 
 local function Look(s)
+    if W.Tracked then                             -- its quest tracker's coloured lines, one or two lines (Books.lua)
+        local t = W.Tracked(s)
+        if t ~= nil then return t or nil end
+    end
     if find(s, "\n", 1, true) then return Whole(s) or Moneyed(s) or NameSlot(s) or Lines(s) end
     return Line(s)
 end

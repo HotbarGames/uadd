@@ -8,7 +8,7 @@
 -- S.Press()       each button off and on, the mouse over it and away
 -- S.W             the window's parts (made on the first BugSack:OpenSack)
 local addonName = "BugSack"
-local F = BugSackStandInFeed or { L = {}, role = {}, win = {}, tips = { session = {}, wipe = {} }, opts = {}, rows = {} }
+local F = BugSackStandInFeed or { L = {}, role = {}, win = {}, tips = { send = "", session = {}, wipe = {} }, opts = {}, rows = {} }
 local A = {}
 _G.BugSack = A
 local L = {}
@@ -101,7 +101,14 @@ local function Build()
     box:ClearFocus()
     W.filter = box
 
-    for i, name in ipairs({ "next", "prev", "send", "wipe" }) do
+    -- Its send icon in the title bar: no label, only a one-line tooltip.
+    local si = CreateFrame("Button", "BugSackSendButton", w)
+    si:SetPoint("TOPRIGHT")
+    si:SetScript("OnEnter", function(self) Tip(self, { L[F.tips.send] }) end)
+    si:SetScript("OnLeave", Leave)
+    W.sendIcon = si
+
+    for i, name in ipairs({ "next", "prev", "highlight", "wipe" }) do
         local b = CreateFrame("Button", "BugSack" .. name:sub(1, 1):upper() .. name:sub(2) .. "Button", w)
         b:SetPoint("BOTTOM")
         States(b, GameFontNormal, GameFontHighlight, GameFontDisable)

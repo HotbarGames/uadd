@@ -290,6 +290,7 @@ end
 
 -- For Routed.lua (W.Routed, W.Headed), loaded after this file.
 W.Pieces = { Class = Class, Npc = Npc, Spell = Spell, Slot = Slot, TAG = TAG, Zone = Zone,
-    Text = Text }                                 -- Text: a UI word of the game ("Cat"), an object ("Library Book")
+    Text = Text,                                  -- Text: a UI word of the game ("Cat"), an object ("Library Book")
+    Place = Place }                               -- Place: a dungeon of its list or a wing (Books.lua)
 
 function W.Joined(s) return Named(s) or Tag(s) or Slash(s) or Joined(s) or Age(s) or Spot(s) end

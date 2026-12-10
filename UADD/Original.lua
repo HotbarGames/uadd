@@ -166,6 +166,7 @@ local function Locked()
 end
 
 local function Run(show)
+    if U.KeyJudge then U.SafeCall(U.KeyJudge, show) end    -- KeyJudge.lua: the key's texts looked at before the switch
     U.originalShown = show
     local clock = type(debugprofilestop) == "function" and debugprofilestop
     for i, fn in ipairs(listeners) do

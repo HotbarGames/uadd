@@ -909,7 +909,7 @@
   },
   "UADD_BugSack": {
    "addon": "BugSack",
-   "version": "v12.1.10",
+   "version": "v12.1.11",
    "interface": "11508, 11509, 16001, 20505, 20506, 30405, 38002, 40402, 50503, 50504, 120200, 120105, 120107",
    "files": [
     "config.lua",
@@ -921,12 +921,12 @@
     "retail.lua",
     "sack.lua"
    ],
-   "count": 42,
+   "count": 43,
    "tags": {
-    "L": 42
+    "L": 43
    },
-   "ids": "a6bdb98f6d971c010277a39cdd3a784b6adc1a06",
-   "code": "b969c193a01e2f71713517bb3eb3c6141776e915"
+   "ids": "1c670170d7987fc69667715e9bd0cc932a01300f",
+   "code": "949a64f56f74bfce830acd5f49d133d6d3e3e312"
   },
   "UADD_DBM": {
    "addon": "DBM-Core",
@@ -1569,7 +1569,7 @@
   },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
-   "version": "v1.4.3",
+   "version": "v1.5.1",
    "interface": "16001",
    "files": [
     "AutoQuests.lua",
@@ -1595,6 +1595,7 @@
     "MinimapButton.lua",
     "NPCTooltips.lua",
     "Nameplates.lua",
+    "QuestChain.lua",
     "QuestFinder.lua",
     "QuestItemKeybind.lua",
     "QuestLinks.lua",
@@ -1606,12 +1607,12 @@
     "Waypoints.lua",
     "WhatsNew.lua"
    ],
-   "count": 341,
+   "count": 348,
    "tags": {
-    "L": 341
+    "L": 348
    },
-   "ids": "4a16aa43c15827092b9798664c3b9282356c466a",
-   "code": "5e64b07f2d2a2c90dff911b3b04d87a1aa1d07c5"
+   "ids": "b223ec6e36ccce652c28f73319238e34e1750dc8",
+   "code": "f93762bd8a0bb21452d427c3db0da4342c5c453c"
   },
   "UADD_ForeverXPBar": {
    "addon": "ForeverXPbar",
@@ -2112,7 +2113,7 @@
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.11.0",
+   "version": "6.13.0",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -2280,23 +2281,27 @@
     "UI/Profiles.lua",
     "UI/ProfitUI.lua",
     "UI/QoL.lua",
+    "UI/QuestPrep.lua",
     "UI/QuestShare.lua",
     "UI/RunHistory.lua",
     "UI/RunTracker.lua",
+    "UI/Search.lua",
     "UI/Settings.lua",
     "UI/SkillUpUI.lua",
+    "UI/TrackerDock.lua",
+    "UI/TrackerQuests.lua",
     "UI/TrainerSpells.lua",
     "UI/VersionCheck.lua",
     "UI/Welcome.lua",
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 3077,
+   "count": 3128,
    "tags": {
-    "L": 3077
+    "L": 3128
    },
-   "ids": "6e05510224162e890f7265cc5686b0718b6ebfba",
-   "code": "71c06f95e5030686346d050995b8f51bb1f11126"
+   "ids": "f6e37a708a9ce83ac01a2ea43fa4e9cce4d1e728",
+   "code": "310573b8b51f4a631389c17f713bbea3854cadb7"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",

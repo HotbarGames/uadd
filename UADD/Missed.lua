@@ -237,6 +237,10 @@ function U.MissedSpec(key) return mods[key] end
 -- The name net: every module's spec by key. Read only.
 function U.MissedSpecs() return mods end
 
+-- Records of play kept beside the missed texts (KeyJudge.lua, Watch.lua) wiped with them: fn(module key or "").
+local clearers = {}
+function U.OnMissedClear(fn) if type(fn) == "function" then clearers[#clearers + 1] = fn end end
+
 -- /uadd missed [on|off|clear [module]]
 function U.MissedCommand(arg)
     local word, which = (arg or ""):lower():match("^(%S*)%s*(%S*)")
@@ -249,6 +253,7 @@ function U.MissedCommand(arg)
     elseif word == "clear" and m and type(m.mods) == "table" then
         if which ~= "" then m.mods[which] = nil else wipe(m.mods) end
     end
+    if word == "clear" then for _, fn in ipairs(clearers) do pcall(fn, which) end end
     on = m ~= nil and m.on == true
     if U.PerfFollow then U.PerfFollow(on) end
     wipe(sess) sessSize, total, gameTotal = 0, nil, nil

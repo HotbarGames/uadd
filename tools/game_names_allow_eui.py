@@ -101,6 +101,7 @@ EUI_ALLOW = {
     "Code.296ddff7": "18:e188a145", "Code.577b31da": "27:2afeb32c",
     # A frame fading out of sight, not the spell of that word.
     "Code.14d64b5c": "23:27a98d24", "Code.69f498f8": "34:cf417e3f", "Code.938cb3a7": "68:0ee61f9d",
+    "Code.6f260c1a": "65:09a121be",             # opacity out of line of sight: the plain word, not the spell
     # A colour, not the item of that word.
     "Code.4176e4e0": "33:dc6e782a", "Code.f85b92ce": "126:9523afa0",
     # Raid buffs as a kind (the glossary's «баф»), not the spell of that name.
@@ -108,8 +109,7 @@ EUI_ALLOW = {
     # Two paladin spells of a later expansion, said in our own words (the paladin's beacons) without their names.
     "Code.225f0c03": "94:500fa1f6",
     # The warband bank (the addon's own bank tab word, «банк ватаги») and "unflagged" (not marked for PvP): plain words.
-    "Code.a7f834c6": "45:90863e02", "Code.7e20aa29": "37:055da027", "Code.c815c06e": "45:641c38aa",
-    "Code.c66d1c92": "51:50bb10da", "Code.c028574c": "45:b421e88d", "Code.ca33af4e": "51:885fdcf2",
+    "Code.c028574c": "45:b421e88d", "Code.ca33af4e": "51:885fdcf2",
     # Game names in ClassicUA's word, where UALL Forever's differs (ClassicUA first, lesson 25).
     "Code.f4815e96": "72:274a4709", "Code.4703bc39": "297:c621fcca", "Code.5e251c32": "29:177bcd0e",
 }

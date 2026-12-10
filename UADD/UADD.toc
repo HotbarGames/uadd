@@ -79,7 +79,12 @@ uall_cua.lua
 Names.lua
 NameCells.lua
 NameNet.lua
+NameNetLent.lua
 NameNetText.lua
+Watch.lua
+KeyJudgeLook.lua
+KeyJudge.lua
+KeyJudgePress.lua
 SelfTestWalk.lua
 SelfTestKey.lua
 SelfTest.lua

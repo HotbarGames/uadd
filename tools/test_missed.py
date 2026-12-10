@@ -161,7 +161,10 @@ class Report(unittest.TestCase):
     def test_nothing(self):
         code, out = self.run_main(b"UADD_DB = { [\"missed\"] = { [\"mods\"] = {} } }")
         self.assertEqual(code, 0)
-        self.assertEqual(out.splitlines(), ["Read: account 1", "nothing missed."])
+        self.assertEqual(out.splitlines(), ["Read: account 1",       # no record told from "0 found" (lesson 63)
+                                            "Watch: no record (it records only while /uadd missed on)",
+                                            "Key judge: no record (it records only while /uadd missed on)",
+                                            "nothing missed."])
         self.assertEqual(os.listdir(self.out), [])
 
     def test_boxes_on_top(self):

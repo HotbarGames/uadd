@@ -12,7 +12,7 @@
 
 Свіжі версії:
 
-- Attune, Auctionator, Bagnon, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
 
 Полагодили:
 
@@ -28,6 +28,7 @@
 - OneForAll: сторінка комплектів спорядження (назви ваших комплектів лишаються вашими) і рядок нагород за жетони. Dungeon Journal: стрілка до завдання в столиці каже район українською. LayerSwap і Mastercraft: нові рядки їхніх свіжих версій.
 - Details!: заголовок лічильника більше не з квадратиків, а розбивка, сторінка Plater і макроси тепер українською. TellMeWhen: умови, ресурси, характеристики й кнопка «Гаразд». Road to Sixty: статистика й соціальний екран, і тепер «589 гравців», а не «589 гравці». Mastercraft: кнопка точок на карті вкоротилась і більше не налазить на сусідів.
 - Нова команда `/uadd test`: вікно з усіма символами в усіх шрифтах гри, щоб квадратикам не було де сховатись.
+- Для тих, хто допомагає з перекладом: з `/uadd missed on` UADD ще й перевіряє клавішу оригіналу при кожному натисканні та помічає квадратики, англійські й обрізані рядки у вікнах, поки ви граєте. Без цієї команди нічого не записується.
 
 ---
 
@@ -41,7 +42,7 @@ New:
 
 Fresh versions:
 
-- Attune, Auctionator, Bagnon, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
 
 Fixed:
 
@@ -57,6 +58,7 @@ Fixed:
 - OneForAll: the gear sets page (your sets keep the names you gave them) and the token rewards line. Dungeon Journal: the quest arrow in a capital names the district in Ukrainian. LayerSwap and Mastercraft: the new lines of their fresh versions.
 - Details!: the meter's title is no longer made of boxes, and the breakdown, the Plater page and macros are in Ukrainian now. TellMeWhen: conditions, resources, stats and the Okay button. Road to Sixty: the stats and social screens, with plural forms that finally count right. Mastercraft: the map's nodes button got shorter and stops elbowing its neighbours.
 - New command `/uadd test`: a window with every symbol in every game font, so boxes have nowhere to hide.
+- For those who help with the translation: with `/uadd missed on`, UADD also checks the original-text key on every press and notes boxes, English and cut lines in windows while you play. Without that command nothing is recorded.
 
 ## 1.4.1
 

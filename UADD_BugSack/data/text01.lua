@@ -1,4 +1,4 @@
--- Made by tools/make_bs_text.py build from BugSack v12.1.9. Do not edit: change the review files
+-- Made by tools/make_bs_text.py build from BugSack v12.1.11. Do not edit: change the review files
 -- (local/bs/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: <kind>.<hash> (UADD.Hash of the English) = Ukrainian. S: what each slot of a template holds, in order:
 -- f a player's name (kept as it is), t our word, v a number.
@@ -13,21 +13,22 @@ T["L.c0ff70a9"] = "Не вдалося прочитати дані від %s."
 S["L.c0ff70a9"] = "f"
 T["L.251484ff"] = "Отримано помилок: %d, від %s."
 S["L.251484ff"] = "vf"
-T["L.45e5f276"] = "Надіслати всі помилки сесії, яку ти бачиш (%d), гравцю, вказаному нижче."
-S["L.45e5f276"] = "v"
-T["L.7c8c4f2f"] = "Надіслати"
 T["L.3034da1b"] = "Від %s (%s)"
 S["L.3034da1b"] = "ft"
 T["L.71531c39"] = "Твоя (%s)"
 S["L.71531c39"] = "t"
 T["L.0e2d9ee6"] = "Сьогодні"
 T["L.60fc61d4"] = "Помилок немає, ура!"
+T["L.7c8c4f2f"] = "Надіслати"
+T["L.45e5f276"] = "Надіслати всі помилки сесії, яку ти бачиш (%d), гравцю, вказаному нижче."
+S["L.45e5f276"] = "v"
+T["L.ebb2f140"] = "Надіслати помилки"
 T["L.ea03812d"] = "|cff44ff44Подвійний клік|r: пошук у звітах. Після пошуку вибери вкладку внизу, щоб знову бачити всі помилки."
 T["L.2e78e82a"] = "|cff44ff44Лівий клік|r і тягни, щоб рухати вікно."
 T["L.b2d1618b"] = "Фільтр"
 T["L.c538d002"] = "Далі >"
 T["L.c7e365de"] = "< Назад"
-T["L.ebb2f140"] = "Надіслати помилки"
+T["L.8f41447d"] = "Підсвітка"
 T["L.3da8907e"] = "Стерти всі помилки"
 T["L.d752ad71"] = "Стирає всі збережені помилки з бази."
 T["L.f063e92f"] = "Усі помилки"

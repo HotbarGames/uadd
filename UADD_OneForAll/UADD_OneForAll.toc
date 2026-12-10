@@ -41,6 +41,7 @@ Extras.lua
 Pets.lua
 Rares.lua
 Readers.lua
+Books.lua
 Gear.lua
 Bis.lua
 Sets.lua

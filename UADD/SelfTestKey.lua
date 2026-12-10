@@ -39,20 +39,25 @@ local function Settle(list, uk)
 end
 T.Settle = Settle
 
-local function Line(r, why, fs)
+-- A failed text: the sample (SAMPLE bytes), then `extra` (the fonts before and after) in brackets.
+local function Line(r, why, fs, extra)
     r.bad = r.bad + 1
-    if #r.lines < LINES then r.lines[#r.lines + 1] = Cut(why .. ": " .. U.BoxSample(fs), SAMPLE) end
+    if #r.lines < LINES then
+        local s = Cut(why .. ": " .. U.BoxSample(fs), SAMPLE)
+        if extra then s = s .. " [" .. extra .. "]" end
+        r.lines[#r.lines + 1] = s
+    end
 end
 
--- Reads each text of `list` now: state[fs] = Uk(fs); want(fs) -> why, for a text that shows (Uk not nil).
+-- Reads each text of `list` now: state[fs] = Uk(fs); want(fs) -> why, extra, for a text that shows (Uk not nil).
 local function Read(r, list, state, want)
     for _, fs in ipairs(list) do
         local v = Uk(fs)
         if state then state[fs] = v end
         if v ~= nil and want then
-            local ok, why = pcall(want, fs, v)
-            if not ok then why = "error: " .. Cut(why, 60) end
-            if why then Line(r, why, fs) end
+            local ok, why, extra = pcall(want, fs, v)
+            if not ok then why, extra = "error: " .. Cut(why, 60), nil end
+            if why then Line(r, why, fs, extra) end
         end
         Step()
     end
@@ -61,6 +66,64 @@ end
 local function Ours(fs)
     local ok, yes = pcall(U.FontOursOn, fs)
     return ok and yes and true or false
+end
+
+-- The file and the font object a text is drawn with, short: "FRIZQT___CYR.TTF/UADD_CyrFont12" ("-": none). A menu
+-- row's object is never read (lesson 38).
+local function Face(fs)
+    local ok, s = pcall(function()
+        local p = fs:GetFont()
+        local n
+        if not (U.Locked and U.Locked(fs)) and fs.GetFontObject then
+            local o = fs:GetFontObject()
+            n = type(o) == "table" and o.GetName and o:GetName() or nil
+        end
+        return (type(p) == "string" and (p:match("([^\\/]+)$") or p) or "-") .. "/" .. (type(n) == "string" and n or "-")
+    end)
+    return ok and s or "?"
+end
+T.Face = Face
+
+local function Width(fs)
+    local ok, w = pcall(function() return fs:GetUnboundedStringWidth() end)
+    return ok and type(w) == "number" and w or nil
+end
+
+-- Each text of `list` before a change: was[fs] = UADD's font on it, face[fs] = Face(fs); a cut candidate (T.cuts)
+-- also keeps its sample and width, for the English after it.
+local function Before(list)
+    local b = { was = {}, face = {}, wide = {}, sample = {} }
+    for _, fs in ipairs(list) do
+        b.was[fs], b.face[fs] = Ours(fs), Face(fs)
+        if T.cuts[fs] then b.wide[fs], b.sample[fs] = Width(fs), U.BoxSample(fs) end
+        Step()
+    end
+    return b
+end
+
+local WIDER = 4                -- px: ours clearly wider than the English in the same place
+
+-- Held, its English shown in the same place: a cut Ukrainian text is ours to fix only when the English is not cut,
+-- or ours is clearly wider (a cell the addon made too small cuts its English too: not ours).
+local function CutJudge(fs, b)
+    local m = T.cuts[fs]
+    if not m then return end
+    T.cuts[fs] = nil
+    local okT, enCut = pcall(function() return fs:IsTruncated() end)
+    local ours, en = b.wide[fs], Width(fs)
+    local wider = ours and en and ours > en + WIDER
+    if (okT and not enCut) or wider then
+        T.Note(m, "cut", fs, ("%s px, English %s px%s"):format(ours and ("%.0f"):format(ours) or "?",
+            en and ("%.0f"):format(en) or "?", enCut and " cut too" or ""), b.sample[fs])
+    end
+end
+
+-- Cut candidates the hold could not settle (not on the page held, or not turned English): counted, never failed.
+local function CutsOpen()
+    for fs, m in pairs(T.cuts) do
+        T.cuts[fs] = nil
+        if type(m) == "table" and type(m.counts) == "table" then m.counts.cutOpen = (m.counts.cutOpen or 0) + 1 end
+    end
 end
 
 -- The module's own command, as /uadd runs it (FontObject.lua: each font given back really goes back), quiet.
@@ -88,19 +151,31 @@ function T.On(key, recipe)
     return not (type(m) == "table" and m.enabled == false)
 end
 
--- Held: each text that turned English is in UADD's font (FontsKept); let go: Ukrainian again. Returns the result and
--- each text's state while held (frames: kept out of the saved record).
+-- Held: each text that turned English and had UADD's font before the key keeps it (FontsKept); one UADD never fonted
+-- (a game family's Cyrillic member drew it) has nothing to keep: counted in `never`, no failure. Let go: Ukrainian
+-- again. Cut candidates are settled against the English while held (CutJudge). Returns the result and each text's
+-- state while held (frames: kept out of the saved record).
 function T.Hold(st, list)
-    local r, held = { texts = #list, bad = 0, lines = {} }, {}
-    if #list == 0 then r.result = "none" return r, held end
+    local r, held = { texts = #list, bad = 0, lines = {}, never = 0 }, {}
+    if #list == 0 then r.result = "none" CutsOpen() return r, held end
+    local b = Before(list)
     st.held = true
     U.OriginalSet(true)
     Settle(list, false)
-    Read(r, list, held, function(fs, uk) if not uk and not Ours(fs) then return "held, English not in UADD's font" end end)
+    Read(r, list, held, function(fs, uk)
+        if uk then return end
+        CutJudge(fs, b)
+        if Ours(fs) then return end
+        if not b.was[fs] then r.never = r.never + 1 return end
+        return "held, English not in UADD's font", "before " .. b.face[fs] .. ", held " .. Face(fs)
+    end)
+    CutsOpen()
     U.OriginalSet(false)
     st.held = false
     Settle(list, true)
-    Read(r, list, nil, function(fs, uk) if held[fs] == false and not uk then return "let go, English stays" end end)
+    Read(r, list, nil, function(fs, uk)
+        if held[fs] == false and not uk then return "let go, English stays", "before " .. b.face[fs] .. ", now " .. Face(fs) end
+    end)
     return r, held
 end
 
@@ -109,19 +184,24 @@ end
 function T.OffOn(st, key, recipe, list)
     local r, off = { texts = #list, bad = 0, lines = {} }, {}
     if #list == 0 then r.result = "none" return r, off end
+    local b = Before(list)
     st.off = key
     if type(st.rec) == "table" then st.rec.restore = key end
     local ok, err = Command(key, "off")
     if not ok then r.bad = r.bad + 1 r.lines[#r.lines + 1] = Cut("off: " .. tostring(err), SAMPLE) end
     Settle(list, false)
-    Read(r, list, off, function(fs, uk) if not uk and Ours(fs) then return "off, UADD's font stays" end end)
+    Read(r, list, off, function(fs, uk)
+        if not uk and Ours(fs) then return "off, UADD's font stays", "before " .. b.face[fs] .. ", off " .. Face(fs) end
+    end)
     ok, err = Command(key, "on")
     st.off = nil
     if not ok then r.bad = r.bad + 1 r.lines[#r.lines + 1] = Cut("on: " .. tostring(err), SAMPLE)
     elseif type(st.rec) == "table" then st.rec.restore = nil end
     Settle(list, true)
     if not T.On(key, recipe) then r.bad = r.bad + 1 r.lines[#r.lines + 1] = "on: the module is not on again" end
-    Read(r, list, nil, function(fs, uk) if off[fs] == false and not uk then return "on, English stays" end end)
+    Read(r, list, nil, function(fs, uk)
+        if off[fs] == false and not uk then return "on, English stays", "before " .. b.face[fs] .. ", now " .. Face(fs) end
+    end)
     return r, off
 end
 

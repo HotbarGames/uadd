@@ -18,8 +18,8 @@ an input that changes by itself.
 - Tools read the other addons only through `tools/addons_path.py`: `$UADD_ADDONS_DIR`, else the pin
   (`local/addons-pinned/`), else the live game with a note (a fresh clone). No other file names the game's
   AddOns folder. `live_dir()` is only for copying into the pin and comparing with it.
-- The pin is refreshed on purpose, at the start of an update: `python3 tools/pin_addons.py` (the
-  update-translations skill, step 1), then `python3 tools/drift.py`. `--only <Folder>` pins one addon.
+- The pin is refreshed on purpose, at the start of an update, only for its addons: `pin_addons.py --only <Folder>`
+  (update-translations step 1), then `drift.py`; a bare run moved all on 2026-12-10 and blocked every land.
 - An addon newer in the game than the pin is information: a line in `drift.py` ("game vs pin") and one note
   in `check_repo.py`. Never a failure.
 - A new tool or test that reads another addon folder adds it to `pin_addons.py` (MODULES, copy_scan's lists or

@@ -1,13 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.e726cea9"] = "обидві фракції"
-T["Code.aa6cc66b"] = "Потрібно, щоб увійти"
-T["Code.1ad17c87"] = "Необов'язковий скорочений шлях"
 T["Code.a40b4ab9"] = "Немає у ваших сумках"
 T["Code.796c1b33"] = "Завдання, рівень %s"
 S["Code.796c1b33"] = "v"
@@ -276,3 +273,7 @@ T["Code.c6865ab7"] = "Збільшує швидкість руху на %s%% н�
 S["Code.c6865ab7"] = "vv"
 T["Code.9942b4bb"] = "Вражає одного ворога, завдаючи від %s до %s шкоди, і знижує силу атаки в ближньому бою всіх ворогів у зоні ближнього бою на %s. Ефект триває %s сек."
 S["Code.9942b4bb"] = "vvvv"
+T["Code.b26208b5"] = "Люто кусає кінцівки ворога, завдаючи від %s до %s шкоди і знижуючи ефективність будь-якого лікування на %s%% на %s сек."
+S["Code.b26208b5"] = "vvvv"
+T["Code.ab4db27b"] = "Ваш довгоніг здіймає їдку хмару пилу, знижуючи броню цілі на %s на %s сек."
+S["Code.ab4db27b"] = "vv"

@@ -1,6 +1,7 @@
 """The small Lua world for the name net's checks (tools/test_name_net.py): the real WalkFrames.lua, Missed.lua,
 MissedText.lua, NameNet.lua and NameNetText.lua with made-up names (no addon's text), a screen of made-up
-frames, and the checks the mutants must fail (found, combat, budget).
+frames, and the checks the mutants must fail (found, combat, odd, re-entry; the budget and the lent frames:
+tools/name_net_more.py).
 """
 import sys
 from pathlib import Path
@@ -138,15 +139,19 @@ def read(path):
 
 
 # In the core TOC's order (UADD/UADD.toc).
-FILES = ("WalkFrames.lua", "Missed.lua", "MissedText.lua", "NameNet.lua", "NameNetText.lua")
+FILES = ("WalkFrames.lua", "Missed.lua", "MissedText.lua", "NameNet.lua", "NameNetLent.lua",
+         "NameNetText.lua")
 SOURCES = {name: read(CORE / name) for name in FILES}
 
 
-def world(on=True, over=None, screen=True):
-    """A Lua world with the real core files; over: {file name: source} to load instead (a mutant)."""
+def world(on=True, over=None, screen=True, pre=None):
+    """A Lua world with the real core files; over: {file name: source} to load instead (a mutant); pre: Lua run
+    before the core files load (game parts the net looks for at load or on its first "on": U.Popups, Menu)."""
     over = over or {}
     L = LUA.LuaRuntime(unpack_returned_tuples=True)
     L.execute(WORLD)
+    if pre:
+        L.execute(pre)
     if on:
         L.execute("UADD_DB.missed = { on = true }")
     for name in FILES:
@@ -275,26 +280,4 @@ def reentry_problems(over=None):
         out.append("re-entry skipped %d frames or texts: %s" % (g.UADD.NameNet.stats.odd, g.UADD.NameNet.stats.why))
     if "Wobbly Cloth" not in game(L, "loop"):
         out.append("not noted under a re-entrant hook: Wobbly Cloth")
-    return out
-
-
-def budget_problems(over=None):
-    """Each GetText costs 0.25 ms on the clock: a 2 ms step reads a few, never the whole window at once."""
-    L = world(over=over, screen=False)
-    L.execute(r'''
-        local kids = {}
-        for i = 1, 200 do kids[i] = Frame(nil, { "Row text " .. i }) end
-        Frame("BigRoot", {}, kids)
-        UADD.MissedModule("big", { addon = "BigAddon", roots = { "BigRoot" } })
-        COST = 0.25
-        PER = {}
-        RUN(1)                                     -- the start timer: the first step
-        for i = 1, 200 do local was = STATS.gets RUN(1) PER[#PER + 1] = STATS.gets - was end
-    ''')
-    per = list(L.globals().PER.values())
-    out = []
-    if max(per) > 10:
-        out.append("one step read %d texts (budget 2 ms = about 8)" % max(per))
-    if sum(per) < 200:
-        out.append("the pass did not finish over many frames: %d of 200" % sum(per))
     return out

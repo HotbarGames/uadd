@@ -211,6 +211,18 @@ function LB.hold()
     H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", 0)
     H.pump(5, function() return false end, 1 / 60)
 end
+-- One key press while /uadd missed on (the key judge, UADD/KeyJudge.lua, looks before, held and after): the same
+-- key held 1.5 s (its held look comes 0.65 s in), then 2.5 s for its release look. Recording off again after.
+function LB.keyjudge()
+    SlashCmdList.UADD("missed on")
+    H.keys.SHIFT = true
+    H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
+    H.pump(90, function() return false end, 1 / 60)
+    H.keys.SHIFT = false
+    H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", 0)
+    H.pump(150, function() return false end, 1 / 60)
+    SlashCmdList.UADD("missed off")
+end
 -- Font strings that UADD hooked (by a per-object SetText hook) and that show Ukrainian now.
 function LB.ourShown()
     local n, seen = 0, {}

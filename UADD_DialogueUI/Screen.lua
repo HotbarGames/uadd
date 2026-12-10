@@ -252,6 +252,15 @@ function S.Stop()
     events:UnregisterAllEvents()
 end
 
+-- For U.MissedModule's roots (the name net): its three windows by name, its tooltips and its options page.
+function S.RootList()
+    local out = {}
+    for _, name in ipairs(NAMED) do out[#out + 1] = name end
+    for _, t in ipairs(tips) do out[#out + 1] = t end
+    if canvas then out[#out + 1] = canvas end
+    return out
+end
+
 -- For the checks: the tooltips found so far, and DialogueUI's options page once found.
 function S.Tips() return tips end
 function S.Canvas() return canvas end

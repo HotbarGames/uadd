@@ -124,6 +124,7 @@ local function Ready()
     if ready or not db or not Loaded(TARGET) or not ns.Loc.Addon() then return end
     ready = true
     U.SafeCall(U.MissedModule, "gq", { addon = TARGET, keep = Keep,
+        roots = function() return ns.Screen and ns.Screen.Roots() end,
         test = function(t) return ns.Loc.Text(t) ~= nil end })
     -- Its font calls are wrapped also while off: the texts it pins then are known, so "on" later puts our face on
     -- them (no boxes). While off the wraps only take note.

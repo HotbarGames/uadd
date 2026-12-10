@@ -131,7 +131,7 @@ SORTS = {
     "Code.26081fb0": "v", "Code.cd524bda": "f", "Code.0c607178": "f",  # 6.9/6.10 (draft_94, upd1206)
     # 6.11 gear sets: a set's name as typed (tip note, delete box, macro, /ofa set, chat list); planner's slot word
     "Code.8c156563": "f", "Code.472b1bff": "f", "Code.85d75b60": "f", "Code.f1603fb0": "f", "Code.980fd4a0": "f",
-    "Code.34fd3f8d": "t",
+    "Code.34fd3f8d": "t", **__import__("ofa_rules_613").SORTS,   # 6.13.0's slot sorts (tools/ofa_rules_613.py)
 }
 # Fixed-width boxes (OneForAll-design.md): English -> letters. Filled as the review finds them.
 # 6.2.16: the dungeon tracker's columns (x 10, 96, 164), its settings popup (196 px wide, its check texts from x 32)

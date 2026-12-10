@@ -38,7 +38,7 @@ def feed():
             win.append(key)
         if f == "sack.lua" and kind == "tip" and key in en:
             tips.append(key)
-    assert len(win) == 8 and len(tips) == 4, (len(win), len(tips))
+    assert len(win) == 8 and len(tips) == 5, (len(win), len(tips))
     lines = {}
     for key, kind, f, line in used:
         if f == "config.lua" and kind in ("option", "tip") and key in en:
@@ -51,6 +51,6 @@ def feed():
     assert djb2(word) == WORD
     body = ",".join("[%s]=%s" % (_q(k), _q(v)) for k, v in en.items())
     return ("BugSackStandInFeed = { L = {%s}, role = {%s}, win = { filter = %s, buttons = %s, tabs = %s }, "
-            "tips = { session = %s, wipe = %s }, opts = {%s}, rows = %s, word = %s }") % (
+            "tips = { send = %s, session = %s, wipe = %s }, opts = {%s}, rows = %s, word = %s }") % (
         body, ",".join("%s=%s" % (r, _q(k)) for r, k in role.items()), _q(win[0]), _list(win[1:5]),
-        _list(win[5:8]), _list(tips[:2]), _list(tips[2:]), ",".join(_list(p) for p in opts), _list(rows), _q(word))
+        _list(win[5:8]), _q(tips[0]), _list(tips[1:3]), _list(tips[3:]), ",".join(_list(p) for p in opts), _list(rows), _q(word))

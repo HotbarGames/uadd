@@ -31,7 +31,7 @@ MAIN, ICONS = "Leatrix_Maps.lua", "Leatrix_Maps_Icons.lua"
 # Leatrix_Maps.xml holds two templates with no text; Changelog.txt stays English (lesson 43).
 FILES_OUT = ("Libs/", "libs/", "Leatrix_Maps_Locale.lua", "Leatrix_Maps_Library.lua", "Leatrix_Maps_Reveal.lua",
              "Leatrix_Maps_Discovery.lua")
-# Line ranges of Leatrix_Maps.lua (1.60.39, the pin) left out, each with why. Checked again on each update
+# Line ranges of Leatrix_Maps.lua (1.60.41, the pin) left out, each with why. Checked again on each update
 # (tools/test_lm_text.py Rules: PIN, and each range's anchor).
 EXCLUDE = {MAIN: R.EXCLUDE}
 

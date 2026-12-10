@@ -119,6 +119,7 @@ function M.snap()
     for k, b in pairs(W.buttons) do out["W:" .. k] = b:GetText() end
     for i, t in ipairs(W.tabs) do out["W:tab" .. i] = t.Text:GetText() end
     for j, t in ipairs(Hover(W.buttons.wipe)) do out["WT:" .. j] = t end
+    for j, t in ipairs(Hover(W.sendIcon)) do out["ST:" .. j] = t end
     out["X:text"] = W.text:GetText()
     for i, c in ipairs(W.checks) do
         out["O:" .. i] = c.Text:GetText()

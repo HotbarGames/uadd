@@ -22,6 +22,7 @@ if type(UADD) == "table" then UADD.AutoPotionScreen = S end   -- for the checks 
 local TARGET = "AutoPotion"
 local NAMED = { TARGET, TARGET .. "Heal", TARGET .. "ManaPotion", TARGET .. "Food", TARGET .. "Drink",
     TARGET .. "FoodDrink", TARGET .. "Bandage" }
+S.ROOT_NAMES = NAMED                                 -- for U.MissedModule's roots (the name net)
 local BUTTON_PAD, BUTTON_MIN = 20, 120   -- Auto Potion's own numbers for its Reset button
 local ICON_REACH = 6 * 2 + 28            -- gap, icon, gap: before the label of an icon check box
 

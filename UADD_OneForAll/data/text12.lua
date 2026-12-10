@@ -1,21 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.9f5e1053"] = "Прибирає персонажа з цього списку (і зі списку золота). Він повернеться, щойно ви зайдете ним знову."
-T["Code.f4642623"] = "Забути %s?"
-S["Code.f4642623"] = "f"
-T["Code.37a87307"] = "відпочиває в таверні чи місті"
-T["Code.c599a61d"] = "десь у світі"
-T["Code.224c81f4"] = "Досвід відпочинку"
-T["Code.b1834ea4"] = "Востаннє в грі"
-T["Code.a139948a"] = "Ще не записано - зайдіть цим персонажем хоча б раз."
-T["Code.bc360aaa"] = "Перезарядка"
-T["Code.27a761a9"] = "Станом на останній візит до банку (%s)."
-S["Code.27a761a9"] = "t"
 T["Code.76c513c9"] = "Відкрийте банк цим персонажем хоча б раз, щоб бачити його тут."
 T["Code.224c7b84"] = "Відпочинок %s"
 S["Code.224c7b84"] = "v"
@@ -259,3 +248,6 @@ S["Code.2ffecb9d"] = "v"
 T["Code.472b1bff"] = "Видалити набір спорядження \"%s\"?"
 S["Code.472b1bff"] = "f"
 T["Code.7c9477e1"] = "банк"
+T["Code.9f85625f"] = "Ще немає спеціалізації"
+T["Code.980921a2"] = "Виберіть спеціалізацію..."
+T["Code.691cb055"] = "Ваші власні набори спорядження зі спеціалізацією: рядки підказок і сині стрілки порівнюють із цим набором."

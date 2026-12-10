@@ -1,6 +1,6 @@
 # Lessons index
 
-Lesson 18 in full: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; +: `grep -nA14 'Lesson 18 again' docs/LESSONS*.md`. "Before a new addon": LESSONS.md.
+Lesson 18: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; +: `grep -nA14 'Lesson 18 again' docs/LESSONS*.md`. "Before a new addon": LESSONS.md.
 
 **Must read.** Module Lua: its groups' lessons in full, again after compaction. Harness/flows: 2 18 21 32 45. Words: 4 5 7 9. Else: group's * +.
 A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
@@ -19,14 +19,14 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — ». Check: boxes.lua.
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch even if "already Cyrillic"; new rows: same frame.
 - 70 P Others' frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once).
-- 75 P Boxes: each char in drawn file (U.BoxChars). Oracle blames setter; new_module.py seeds risks; missed.py 1st.
+- 75+ P Boxes: each char in drawn file (U.BoxChars). Oracle blames setter; new_module.py seeds risks; missed.py 1st.
 - 76 A Char our file lacks: look-alike, other font, else drop a mark; letter kept (U.CharFix).
 
 ## Hooks and game-wide state
 - 12*+ A Hook on all chat, tips, frames: cheap test 1st. Per frame: last EN, UA.
 - 53+ A Refilled tip: answers by text (U.TextMemo) or EXEMPT why.
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods(kind).
-- 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core helpers. EN-back hook after off: pcall, U.ReportError, U.Fault, ns.On().
+- 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core helpers. EN-back hook after off: pcall, U.ReportError/Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe in its commit: odd values, off/on x100, combat, own errors. No geterrorhandler().
 - 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py limits. Reader: step budget.
 - 23*+ P Off: EN back only while ours. Drawn text keeps its key (keys may share UA): by its drawn object (row arg1/arg2).
@@ -42,7 +42,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 59 P ScrollBox row method in closure: hook before 1st show; missed rows: GetElementData; swap in pcall.
 - 61 P List with nil holes: no #, keep count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title.
-- 67 P Hold/on-off redraw: words; refresh shown tabs.
+- 67+ P Hold/on-off redraw: words; refresh shown tabs.
 - 71 P Page built while held: on release fix frames, items (tips), read font back; format keys stay.
 - 72 P ModifyMenu in client order: post-hook Menu.PopulateDescription by root tag; 1 initializer a row; stop at divider.
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.

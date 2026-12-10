@@ -41,6 +41,8 @@ dock times (its window a root: held, off, on again), a node's skill, the plugins
 27 (flow_ofa_sets.lua, lessons 6, 13, 20, 56) its 6.11 gear sets: a slot tip's better item (Item route), the gear tip's
 set line (the set as typed, only one the player has), the delete box and macro note, its Gear Sets page (a set's name,
 a weight profile as typed by their place; its words ours): held, off, on again.
+28 (flow_ofa_books.lua, lessons 6, 9, 12, 56) its 6.13.0 lines: the book tooltip's "<zone> - <subzone>" and server
+flag, a book row's name (by its row's book, Item route), the quest prep window (a root) and its dungeon lines.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -109,6 +111,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_trainer.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_extras.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_sets.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_books.lua")))
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -123,7 +126,8 @@ def results(M, n):
         else M.R.pets2 if n == 18 else M.R.rares if n == 19 \
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
         else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
-        else M.R.extras if n == 26 else M.R.sets if n == 27 else M.R[n]
+        else M.R.extras if n == 26 else M.R.sets if n == 27 \
+        else M.R.books if n == 28 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -186,7 +190,7 @@ def steps(check):
     bis_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

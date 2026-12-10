@@ -48,7 +48,17 @@ local function Chat()
     return chat
 end
 
-local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W, memo = W,
+-- Its tooltip's words: W, and after it its book tooltip's name and zone-alone lines (Books.lua W.BookTip; on its
+-- windows such a name is known by its row only, lesson 56).
+local function TipTranslate(s)
+    local uk = W.Translate(s)
+    if uk == nil and W.BookTip then uk = W.BookTip(s) end
+    return uk
+end
+local TW = { Translate = TipTranslate, Maybe = W.Maybe, Waited = W.Waited }   -- what U.TipLines reads of its words
+C.TipTranslate = TipTranslate                     -- for the checks
+
+local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = TW, memo = W,
     wanted = function() return ns.WordsWanted() end, missed = KEY })
 
 function C.Install()

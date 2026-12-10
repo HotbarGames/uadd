@@ -50,3 +50,37 @@ steps before, 0.68M after; every word done at the end), mutant `one frame`; `too
 off on the open page, so `onwalk` still fails without OpenPages.
 
 **Lesson 84 again (2026-12-10).** UADD's CPU record runs only with `/uadd missed on`: `tools/test_perf_optin.py`.
+
+**Lesson 75 again, a second detector without the tie rule, a cut without the English (selftest, 2026-12-10).** The
+selftest (`/uadd test`) flagged 13 OneForAll texts as boxes at «Ч», which the font draws: it read Glyphs.lua's raw
+`rec.boxes`, where the width ties (# Ç Ч ы) still stand. It flagged 13 trainer rows as cut, but their English is cut
+in the same cell too, so the cell is the addon's. And 94 texts failed the hold as "English not in UADD's font",
+most of them never in UADD's font before the key (a game family's Cyrillic member drew them). Rule: a box verdict
+comes only from U.BoxChars (or BoxGuard), never from a glyph list read again; a cut is ours only when the English in
+the same place is not cut, or ours is clearly wider (4 px); the hold fails a text only when UADD's font was on it
+before the key, and each failed sample names the font file and object before and after. Fix:
+`UADD/SelfTestWalk.lua` (Look, Found), `UADD/SelfTestKey.lua` (Before, CutJudge, Face). Check:
+`tools/harness/flow_selftest.py --prove` step 2, mutants `tie rule`, `BoxChars`, `cut English`, `cut wider`,
+`hold before`, `hold font`.
+
+**Lesson 84 again, a selftest that runs only when asked (core passive watch, 2026-12-10).** `/uadd test` looked
+only when the owner ran it, so a box, an English text we have words for, or a Ukrainian text cut in a window shown
+once in normal play reached nobody's list. Rule: while `/uadd missed on` (opt-in, owner 2026-12-10), the name net's
+2-second pass hands each text it reads to the watch (`UADD/Watch.lua`): a box (U.BoxChars, the one judge), English
+the module's own test translates (its keep texts left out), a Ukrainian text cut whose English on the same string is
+not cut (read 0.5 s after the original-text key goes down), and a lower-case English word in Ukrainian (maybe, its
+own cap of 10). A text is judged once, on its 2nd look with the same text, never while the key is held; at most 60
+places kept; `/uadd missed clear` wipes them; 5 own errors turn only the watch off. It only reads.
+`tools/health_watch.py` prints it with «перевірив». Check: `python3 -m unittest tools.test_watch
+tools.test_health_watch` (mutants hook, second look, English cut too, held, keep, shared cap, clear);
+`tools/test_load_bench.py` "watch" (budget, the lent popup read; mutant `watch every look`); chaos `watch`
+(`tools/harness/chaos_watch.py`: odd texts, key, off/on, clear; a mutant without the watch's own pcall fails it).
+
+**Lesson 67 again, hold faults that reached the game unseen (core key judge, 2026-12-10).** 7 of 64 in-game finds
+were hold faults the selftest never saw: a text left Ukrainian while the key was held, English drawn in a Latin
+file, English left after the release, a tab that jumped (Pawn). Rule: while `/uadd missed on`, the key judge
+(`UADD/KeyJudge.lua`, `KeyJudgePress.lua`, `KeyJudgeLook.lua`) judges every real press over module windows and their
+tooltips, by text (held: the same English in UADD's font; back: the same Ukrainian; the open tab kept), skips taps,
+typing, clicks during the press and combat, keeps a text only when a module has words for it (never chat or unit
+frames), and records `health.keyjudge` (`/uadd missed clear` wipes it). Check: `tools/harness/flow_keyjudge.py
+--prove` (kj 1-12, 23 cuts), chaos `key judge`, load_bench `keyjudge` (mutant `key judge, one look`).

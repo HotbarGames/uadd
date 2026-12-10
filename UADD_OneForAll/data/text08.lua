@@ -1,14 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.11.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.b26208b5"] = "Люто кусає кінцівки ворога, завдаючи від %s до %s шкоди і знижуючи ефективність будь-якого лікування на %s%% на %s сек."
-S["Code.b26208b5"] = "vvvv"
-T["Code.ab4db27b"] = "Ваш довгоніг здіймає їдку хмару пилу, знижуючи броню цілі на %s на %s сек."
-S["Code.ab4db27b"] = "vv"
 T["Code.f6ee75fa"] = "Збільшує опір вогню на %s."
 S["Code.f6ee75fa"] = "v"
 T["Code.90a621e2"] = "Збільшує опір морозу на %s."
@@ -250,7 +246,6 @@ T["Code.d796430f"] = "Різне"
 T["Code.15ccf0ec"] = "Куди повідомляти про помилки та ідеї (наш Discord), з вашими останніми помилками для копіювання."
 T["Code.cd53a0a5"] = "Скопіюйте посилання (Ctrl+C) і відкрийте його в браузері: допис у #bug-reports або #suggestions на нашому Discord. Скріншот дуже допомагає."
 T["Code.7bbb71b0"] = "Подобається OneForAll чи маєте ідею? Пишіть на нашому Discord (кнопка помилок у заголовку вікна) - відгуки та пропозиції завжди вітаються."
-T["Code.4dda5305"] = "Продовження першого завдання з такою самою назвою."
 T["Code.4c407699"] = "Трави швидко з'являються знову в початкових зонах - збирайте все, повз що проходите."
 T["Code.e1b2db4e"] = "Вивчіть Ремісника на 200, перш ніж іти - в жодній із двох зон немає вчителя."
 T["Code.3bae5e8f"] = "Після кожного кола виплавляйте свою мідь у найближчій кузні - виплавка теж підвищує навичку."
@@ -268,3 +263,14 @@ T["Code.2d0bc167"] = "Потрібно у ваших сумках:"
 T["Code.e0e8b7c3"] = "Що можна зібрати"
 T["Code.4f3b0d86"] = "Число - це навичка, потрібна для точки збору; колір показує, наскільки ймовірно, що вона підвищить вашу (оранжевий, жовтий, зелений, сірий)."
 T["Code.09b0fa1b"] = "Де прокачувати"
+T["Code.0da060f7"] = "Приманка:"
+T["Code.6cd97e0c"] = "Звірі рівня %s"
+S["Code.6cd97e0c"] = "v"
+T["Code.867aae40"] = "Кулінарія %d-%d: %s"
+S["Code.867aae40"] = "vvn"
+T["Code.88372487"] = "Клік: показати рецепт у Кулінарії"
+T["Code.0b5986f9"] = "Плавка попутно"
+T["Code.cbdc9046"] = "%s - близько %d {плавки|плавок|плавок}"
+S["Code.cbdc9046"] = "nv"
+T["Code.af73314e"] = "Ваша навичка: %d / %d"
+S["Code.af73314e"] = "vv"

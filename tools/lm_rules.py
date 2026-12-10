@@ -24,7 +24,7 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.39"
+PIN = "1.60.41"
 SORTS = {}          # key -> one letter per %s slot (no shown template has a %s slot: the three "%d places" are v)
 STAY = {            # key -> why it stays English (lesson 14 and lead decision 6)
     "Code.b127e98f": "the addon's own name (TOC Title, minimap button, panel title, help header)",
@@ -95,26 +95,27 @@ CAPS = {            # fixed caps by key (lesson 5, lead decision 8)
 PX = 6.5            # px per letter of UADD's Cyrillic font at the panels' size (a guess on the safe side; measure in game)
 MAX_BATCH = 150
 ICONS = "Leatrix_Maps_Icons.lua"
-EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.39) left out (lead decision 6)
+EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.41) left out (lead decision 6)
     (21, 34, "wrong-version check: its chat line stays English"),
-    (1671, 4411, "the opt-in games theme: console, boot screen, puzzle game, help; hand-set fonts, fixed sizes"),
-    (5662, 5699, "dungeon map level names: game names (lesson 9)"),
-    (5706, 6305, "dungeon pins: entrance, level and boss names: game names"),
-    (7118, 7154, "/ltm dun preview list: developer command"),
-    (7182, 7207, "/ltm duncheck: developer debug prints"),
-    (7210, 7245, "dungeon names the code compares with pin data (lesson 14)"),
-    (7301, 7337, "/ltm dun preview prints: developer command"),
-    (11765, 11811, "memory usage readout: dead code"),
-    (11817, 11863, "the game Settings canvas: brand, author, web address"),
-    (13313, 13917, "/ltm developer and admin commands, with the arrow tool"),
+    (454, 3218, "the opt-in gem game (Gemfall): its board, hint, scores and help; hand-set fonts, fixed sizes"),
+    (4493, 4972, "the opt-in Handheld map theme: the console's power and boot screens and its gem board; hand-set fonts"),
+    (6224, 6261, "dungeon map level names: game names (lesson 9)"),
+    (6268, 6867, "dungeon pins: entrance, level and boss names: game names"),
+    (7701, 7737, "/ltm dun preview list: developer command"),
+    (7765, 7790, "/ltm duncheck: developer debug prints"),
+    (7793, 7828, "dungeon names the code compares with pin data (lesson 14)"),
+    (7884, 7920, "/ltm dun preview prints: developer command"),
+    (12729, 12775, "memory usage readout: dead code"),
+    (12781, 12827, "the game Settings canvas: brand, author, web address"),
+    (14278, 14889, "/ltm developer and admin commands (nosave to admin), with the arrow tool"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Maps.lua; the Icons file goes to batch 2
-    (1, 10336, 1, "world map features and their panels"),
-    (10337, 99999, 2, "discovery, main panel, chat, map pins"),
+    (1, 11103, 1, "world map features and their panels"),
+    (11104, 99999, 2, "discovery, main panel, chat, map pins"),
 ]
 BATCHES = [         # batch number -> what it covers (split() cuts an area over MAX_BATCH into equal parts)
-    (1, "world map features and their settings panels (Leatrix_Maps.lua 1-10336)"),
-    (2, "discovery, main panel, chat lines (10337-) and the map pin words"),
+    (1, "world map features and their settings panels (Leatrix_Maps.lua 1-11103)"),
+    (2, "discovery, main panel, chat lines (11104-) and the map pin words"),
 ]
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark

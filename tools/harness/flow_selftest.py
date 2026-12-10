@@ -6,8 +6,10 @@ flow_selftest.lua, run in order in one game:
         off/on fine; then all back (the window hidden, the tab, its saved last tab, the module on, the key not shown);
         a module with no recipe listed so; one chat line; in combat the command refuses.
   st 2  problems put in (under the module's map pin prefix, so they stay): a glyph our file lacks, Cyrillic in a Latin
-        file, a cut label, English the module has Ukrainian for, each found; labels of the test's own that turn
-        English only off, only held, never (the player's own: no failure, lessons 13, 28), or both 1 s late (waited for).
+        file, each found, a width-tied «Ч» (a real letter, lesson 75) not; a cut label found only when its English is
+        not cut or ours is clearly wider; English the module has Ukrainian for; labels of the test's own that turn
+        English only off, only held, never (the player's own: no failure, lessons 13, 28), or both 1 s late (waited
+        for); held, one that loses UADD's font fails with its fonts before and held, one UADD never fonted does not.
   st 3  a fight in the middle of the off check: the window closes at once, the module stays off till the fight ends
         and is on again after it; the report says "combat".
   st 4  Recover: a module selftest left off (a logout in a fight) is on again at the next login, and the window's
@@ -35,14 +37,28 @@ STEPS = 7
 
 # name: (file under the repo, its fix, the fix cut, the check that must fail)
 CUTS = {
-    "glyph test": ("UADD/SelfTestWalk.lua", 'if cp then boxed = ("U+%04X"):format(cp) end', "",
-                   "st 2 boxes: a glyph"),
+    "BoxChars": ("UADD/SelfTestWalk.lua", "pcall(U.BoxChars, fs, plain)", "pcall(function() return 0 end)",
+                 "st 2 boxes: a glyph"),
+    # the old detector: Glyphs.lua's raw `rec.boxes`, width ties included (the 13 false «Ч» of 2026-12-10)
+    "tie rule": ("UADD/SelfTestWalk.lua", "pcall(U.BoxChars, fs, plain)",
+                 r'pcall(function() local g = UADD_DB.health.glyphs and UADD_DB.health.glyphs.fonts[fs:GetFont()] '
+                 r'local n = 0 for ch in plain:gmatch("[\194-\244][\128-\191]*") do local a, b = ch:byte(1, 2) '
+                 r'if #ch == 2 and g and (" " .. g.boxes .. " "):find(" " .. ((a % 32) * 64 + b % 64) .. " ", 1, true) '
+                 r'then n = n + 1 end end return n end)', "st 2 boxes: a tied"),
+    "cut English": ("UADD/SelfTestKey.lua", "if (okT and not enCut) or wider then", "if okT or wider then",
+                    "st 2 cut: a twin"),
+    "cut wider": ("UADD/SelfTestKey.lua", "if (okT and not enCut) or wider then", "if okT and not enCut then",
+                  "st 2 cut: ours clearly wider"),
+    "hold before": ("UADD/SelfTestKey.lua", "if not b.was[fs] then r.never = r.never + 1 return end", "",
+                    "st 2 hold: a text UADD never fonted"),
+    "hold font": ("UADD/SelfTestKey.lua", "if Ours(fs) then return end", "do return end",
+                  "st 2 hold: UADD's font lost"),
     "BoxesNow": ("UADD/SelfTestWalk.lua", "local boxed = U.BoxesNow and U.BoxesNow(fs) or false",
                  "local boxed = false", "st 2 boxes: Cyrillic drawn in a Latin file"),
     "sample letter": ("UADD/BoxGuard.lua", 'if b and b >= 128 and b < 192 then t = t:gsub("[\\192-\\255][\\128-\\191]*$", "") end',
                       't = t:gsub("[\\192-\\255][\\128-\\191]*$", "")', "st 2 boxes: a glyph"),
-    "IsTruncated": ("UADD/SelfTestWalk.lua", 'if fs.IsTruncated and fs:IsTruncated() then Note(m, "cut", fs) end',
-                    "", "st 2 cut"),
+    "IsTruncated": ("UADD/SelfTestWalk.lua", "if fs.IsTruncated and fs:IsTruncated() then T.cuts[fs] = m end",
+                    "", "st 2 cut: a cut Ukrainian"),
     "English test": ("UADD/SelfTestWalk.lua",
                      'if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) end', "",
                      "st 2 English"),

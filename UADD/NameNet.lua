@@ -23,6 +23,7 @@
 --     the client's C call overflows. A step never runs inside another (a call leading back to it returns at once).
 --   * Any other error, or over MAX_ODD skipped ones, turns the net off for the session (reported once); the game
 --     and the modules go on as before. Asking a text and noting its names: NameNetText.lua.
+--   * Lent frames (popups, lists and the game menu a module's window opened): NameNetLent.lua fills `lent` each pass.
 
 local U = UADD
 local F = U.WalkFrames
@@ -42,6 +43,7 @@ N.TIP_LINES = 30
 N.MAX_KIDS = 4000        -- regions or children of one frame listed at most (lesson 73); a frame with more: not listed
 N.MAX_ODD = 100          -- frames and texts skipped for an error, a session; one more turns the net off (reported)
 N.KINDS = { "Item", "Npc", "Zone", "Spell", "Text" }   -- ask order; "Text" also holds quest titles
+N.MAX_LENT = 8           -- StaticPopups and DropDownLists looked at a pass, at most each
 
 local sub, gsub, lower = string.sub, string.gsub, string.lower
 local SIDES = { "Left", "Right" }
@@ -146,12 +148,15 @@ local function RootsOf(key, spec)
     return out
 end
 
--- ── The walk (N.Look, asking a text and noting its names: NameNetText.lua) ──────────────────────
-
+local lent = setmetatable({}, { __mode = "k" })     -- popup, list or menu frame -> module key, this pass (N.Lent)
 local function Visible(f)
     local ok, yes = pcall(function() return f.IsVisible and f:IsVisible() end)
     return ok and yes and true or false
 end
+
+-- ── The walk (N.Look, asking a text and noting its names: NameNetText.lua) ──────────────────────
+-- A pass: each module's roots (module on), then the lent frames (NameNetLent.lua), at depth 0. Visit reads a frame's
+-- shown regions, pushes its children; Visible (above, under pcall) goes before any other call.
 
 local function Push(f, key, d)
     qn = qn + 1
@@ -194,16 +199,22 @@ local function Fill()
             for i = #roots, 1, -1 do Push(roots[i], key, 0) end
         end
     end
+    if N.Lent then N.Lent() end
+    for f, key in pairs(lent) do Push(f, key, 0) end
 end
 
--- The module whose window owns the tooltip (its owner or a parent of it is a root), or nil.
+-- The module whose window owns `o` (it, or a parent of it, is a root or a lent frame this pass), or nil.
 local function OwnerKey(o)
     for _ = 1, 10 do
         if type(o) ~= "table" then return nil end
         if rootOf[o] then return rootOf[o] end
+        if lent[o] then return lent[o] end
         o = N.Parent(o)
     end
 end
+
+-- For NameNetLent.lua (loaded right after this file): the pass's lent table and the walk's guards.
+N.lentIn = { lent = lent, odd = odd, stats = stats, Skip = Skip, Text = Text, Visible = Visible, OwnerKey = OwnerKey }
 
 -- The module key, the owner and the lines to read (each call under the pcall in Tip).
 local function TipHead(tip)
@@ -274,6 +285,7 @@ end
 function N.Sync()
     if running or broken or not (U.MissedOn and U.MissedOn()) then return end
     if not (C_Timer and C_Timer.After and type(debugprofilestop) == "function") then return end
+    if N.HookMenu then pcall(N.HookMenu) end        -- the game menu's owner (NameNetLent.lua)
     running = true
     C_Timer.After(1, Step)
 end
