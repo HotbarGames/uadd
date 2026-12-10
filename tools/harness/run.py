@@ -50,7 +50,8 @@ box has the keyboard, docs/LESSONS2.md lesson 16) runs next.
 The core's button fonts and box guard alone (flow_button.py: a button's state objects get our Cyrillic copies and
 back, the box guard finds and repairs boxes by width, lesson 46; `--prove` cuts each fix) run next, and Shortest
 Path Forever's middle dot on a game font family (flow_spfdots.py, lesson 70, a stand-in panel, core only), and
-/uadd test's check window (flow_testwin.py: every symbol the core fixes in every font, red when bad, core only).
+/uadd test fonts' check window (flow_testwin.py: every symbol the core fixes in every font, red when bad, core only),
+and /uadd test's tester window (flow_testpanel.py: recording, the clear confirm, the checks, save, the aliases).
 The safeguards (flow_safe.py: a failing module falls back to English, the guard puts game-wide breakage
 right, lesson 19) run next; `python3 tools/harness/flow_safe.py --prove` shows each step fail without its fix.
 The tooltip line that waits for a game name (flow_core_tipwait.py: no miss in combat or with the key held, ours
@@ -120,6 +121,7 @@ def run_all(cache=None):
     import flow_button
     import flow_spfdots
     import flow_testwin
+    import flow_testpanel
     import flow_gq
     import flow_rts
     import flow_rts_halves
@@ -170,7 +172,7 @@ def run_all(cache=None):
         ("dbm", flow_dbm), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
-        ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
+        ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
         ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's

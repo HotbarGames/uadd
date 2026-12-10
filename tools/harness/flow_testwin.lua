@@ -1,4 +1,4 @@
--- /uadd test's window (UADD/TestWindow.lua, TestSymbols.lua) in the offline client, for flow_testwin.py.
+-- /uadd test fonts' window (UADD/TestWindow.lua, TestSymbols.lua) in the offline client, for flow_testwin.py.
 -- Loaded before UADD: the cut (H.twcut) must be in before UADD's files run; the game's font objects the harness
 -- lacks are made here as the client has them (file, size, flags), so each column of the window is there.
 local H = HARNESS
@@ -95,7 +95,7 @@ end
 
 -- 1: rows render, the summary counts every cell, it fits the screen, Esc closes it.
 function M.step1()
-    M.slash("test")
+    M.slash("test fonts")
     local g, bad = T() and T().Grid(), {}
     if not Shown() or not g then return false, "window not shown" end
     if #g.rows < 30 or #g.cols < 7 then bad[#bad + 1] = ("only %d rows, %d columns"):format(#g.rows, #g.cols) end
@@ -147,8 +147,8 @@ end
 function M.step3()
     local g = T().Grid()
     local n, cell = g.n, g.cells[1][1]
-    M.slash("test")
-    M.slash("test")
+    M.slash("test fonts")
+    M.slash("test fonts")
     local g2 = T().Grid()
     local ok = Shown() and g2 == g and g2.n == n and g2.cells[1][1] == cell and g2.bad == 0
     return ok, ("shown %s same %s n %s/%s bad %s"):format(tostring(Shown()), tostring(g2 == g), tostring(g2 and g2.n), n, tostring(g2 and g2.bad))
@@ -158,7 +158,7 @@ end
 function M.step4()
     Win():Hide()
     H.combat = true
-    M.slash("test")
+    M.slash("test fonts")
     local during = Shown()
     H.combat = false
     H.fire("PLAYER_REGEN_ENABLED")
@@ -166,13 +166,13 @@ function M.step4()
     return not during and after, ("in combat shown %s, after %s"):format(tostring(during), tostring(after))
 end
 
--- 5: UADD off with it open, then /uadd test, then on: no error, shown.
+-- 5: UADD off with it open, then /uadd test fonts, then on: no error, shown.
 function M.step5()
     M.slash("all off")
-    M.slash("test")
+    M.slash("test fonts")
     local off = Shown()
     M.slash("all on")
-    M.slash("test")
+    M.slash("test fonts")
     return off and Shown(), ("shown while off %s, after on %s"):format(tostring(off), tostring(Shown()))
 end
 
@@ -180,10 +180,10 @@ end
 function M.step7()
     local watch = UADD.Hooks.Watch
     UADD.Hooks.Watch = function() error("testwin boom") end
-    M.slash("test")
+    M.slash("test fonts")
     UADD.Hooks.Watch = watch
     local closed = not Shown()
-    M.slash("test")
+    M.slash("test fonts")
     local g = T().Grid()
     return closed and Shown() and g and g.bad == 0, ("closed %s, again shown %s bad %s"):format(tostring(closed), tostring(Shown()), tostring(g and g.bad))
 end
@@ -195,7 +195,7 @@ function M.step9()
     UADD.CharFix.Fix = function(t) return t end
     local g = T().Grid()
     for r = 1, #g.rows do for c = 1, #g.cols do g.cells[r][c]:SetText("") end end   -- the core hook fixes anew
-    M.slash("test")
+    M.slash("test fonts")
     UADD.CharFix.Fix = fix
     local _, res = Cell(g, 0x2620, "GameFontNormal")
     local sum = Win().summary:GetText() or ""

@@ -1,4 +1,5 @@
--- /uadd test: a window that shows at once what an in-game check would otherwise hunt for in play.
+-- /uadd test fonts (the «Символи у шрифтах» button of /uadd test, TestPanel.lua): a window that shows at once
+-- what an in-game check would otherwise hunt for in play.
 -- Sections (T.Section; today «Символи», TestSymbols.lua) each give a grid of samples: FontStrings of this window, set
 -- by the section through the core path a real addon line takes, then judged (red, a short reason below, when bad).
 -- The summary on top counts every sample, on every page. Safe by design (lessons 19, 36, 39): only frames and texts
@@ -60,53 +61,16 @@ local function Restore(s)
     if moved and U.BoxCharsForget then U.BoxCharsForget() end   -- its count of saved keys starts again
 end
 
--- ── the window's own texts ────────────────────────────────────────────────────────────────────────────────────
-local function Text(parent, obj)
-    local fs = parent:CreateFontString(nil, "OVERLAY")
-    if not U.SetFontObject(fs, rawget(_G, obj) or rawget(_G, "GameFontNormal")) then error("no font " .. obj, 0) end
-    return fs
-end
-
--- Our Ukrainian: a Cyrillic font first, read back (lesson 45); none took: an error, so the window closes.
-local function Say(fs, s)
-    if not U.CyrFix(fs, kept) then error("no Cyrillic font for the window", 0) end
-    fs:SetText(s)
-end
-
--- A plain button; its label is the window's text over it (never the button's own label: lesson 46).
-local function Button(label, w, fn)
-    local b = CreateFrame("Button", nil, win)
-    b:SetSize(w, 22)
-    local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.22, 0.22, 0.3, 0.95)
-    local fs = Text(b, "GameFontNormal")
-    fs:SetPoint("CENTER", b, "CENTER")
-    Say(fs, label)
-    b.label = fs
-    b:SetScript("OnClick", function() local ok, err = pcall(fn) if not ok then T.Fail(err) end end)
-    return b
-end
+-- ── the window's own texts (UADD/WinKit.lua: the look and font path of UADD's own windows) ───────────────────────
+local K = U.WinKit
+local Text = K.Text
+local function Fail(err) T.Fail(err) end
+local function Say(fs, s) K.Say(fs, s, kept) end
+local function Button(label, w, fn) return K.Button(win, label, w, 22, fn, Fail, kept) end
 
 local function Make()
-    win = CreateFrame("Frame", NAME, UIParent)
-    win:Hide()
-    win:SetFrameStrata("DIALOG")
-    win:SetClampedToScreen(true)
-    win:SetMovable(true)
-    win:EnableMouse(true)
-    win:RegisterForDrag("LeftButton")
-    win:SetScript("OnDragStart", function(self) self:StartMoving() end)
-    win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+    win = K.Shell(NAME, "Символи у шрифтах", kept, Fail)
     win:SetPoint("CENTER", UIParent, "CENTER")
-    local bg = win:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.04, 0.04, 0.07, 0.93)
-    win.title = Text(win, "GameFontNormal")
-    win.title:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -PAD)
-    Say(win.title, "Перевірка UADD")
-    win.x = Button("X", 24, function() win:Hide() end)
-    win.x:SetPoint("TOPRIGHT", win, "TOPRIGHT", -6, -6)
     win.tabs = {}
     for i, s in ipairs(sections) do
         local b = Button(s.title, 110, function() T.Open(i) end)
@@ -133,12 +97,6 @@ local function Make()
     win.close:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -PAD, 8)
     win.next:SetPoint("RIGHT", win.close, "LEFT", -12, 0)
     win.prev:SetPoint("RIGHT", win.next, "LEFT", -6, 0)
-    local sf = rawget(_G, "UISpecialFrames")                     -- Esc closes it, as any addon window
-    if type(sf) == "table" then
-        local there = false
-        for _, n in ipairs(sf) do there = there or n == NAME end
-        if not there then table.insert(sf, NAME) end
-    end
     win.done = true
 end
 
@@ -285,7 +243,7 @@ ev:SetScript("OnEvent", function(self)
     if waiting then waiting = false T.Open() end
 end)
 
--- /uadd test: opens the window (again: judged anew); in a fight it opens once the fight ends.
+-- /uadd test fonts: opens the window (again: judged anew); in a fight it opens once the fight ends.
 function U.TestCommand()
     if InCombat() then
         if not waiting then waiting = true ev:RegisterEvent("PLAYER_REGEN_ENABLED") end

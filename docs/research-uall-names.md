@@ -99,9 +99,9 @@ Ukrainian, misses are not saved.
 - **Not used:** the minimap (`MinimapZoneText`). It is only hooked if `world.minimap` is on, and
   that is off by default (`ZoneHooks.lua:65-68`, `Settings.lua:136`). The world map labels
   (`MapHooks.lua:27-29`) mix zone and interface words and are on screen while the map is open.
-- **In-game test:** run `/uadd test`. Expect "zone: 10/10" or close. Then open Questie's
+- **In-game test:** run `/run UADD.UALL.SelfTest()`. Expect "zone: 10/10" or close. Then open Questie's
   tooltip for a quest in Elwynn Forest and check that the zone is in Ukrainian. Next, walk into
-  a new zone and run `/uadd test` while the zone banner is still on screen. The banner must not
+  a new zone and run `/run UADD.UALL.SelfTest()` while the zone banner is still on screen. The banner must not
   flicker or change.
 
 ## NPC
@@ -118,7 +118,7 @@ Ukrainian, misses are not saved.
 - **Not used:**
   - Unit tooltips (`NpcHooks.lua:134-156`): they are limited to `GameTooltip` by name (line 137).
   - The target and focus frames (`NpcHooks.lua:217-237`): these are on screen.
-- **In-game test:** `/uadd test` shows "npc: 7/8" or so ("Magni Bronzebeard" is not in UALLF's
+- **In-game test:** `/run UADD.UALL.SelfTest()` shows "npc: 7/8" or so ("Magni Bronzebeard" is not in UALLF's
   list). Then talk to a quest giver: the window title must still show that NPC's name.
 
 ## Item
@@ -137,7 +137,7 @@ Ukrainian, misses are not saved.
     and `ShoppingTooltip1/2` are translated. These are checked by name.
   - The loot window rows: they are pooled and only exist while it is open.
   - Lootified's table (`LootifiedHooks.lua:98-102`): Lootified is not installed.
-- **In-game test:** `/uadd test` shows "item: 8/8". Check `/dump GroupLootFrame1 ~= nil` prints
+- **In-game test:** `/run UADD.UALL.SelfTest()` shows "item: 8/8". Check `/dump GroupLootFrame1 ~= nil` prints
   `true`. During a real group roll, the roll frame must show the right item.
 
 ## Quest title
@@ -182,7 +182,7 @@ A hidden tooltip of our own does **not** work, because UALLF checks the tooltip'
   - If the caller gives only an ID, we ask the game for the English title
     (`C_QuestLog.GetTitleForQuestID`). That works without the quest being in the quest log, but
     only if the game has the quest cached.
-- **In-game test:** `/uadd test` shows "quest: 7/8" ("Your Place In The World" is not in UALLF's
+- **In-game test:** `/run UADD.UALL.SelfTest()` shows "quest: 7/8" ("Your Place In The World" is not in UALLF's
   title list). Open your bags: the bag title must still be right.
 - **Spelling variants** (`QuestVariants.lua`): when the exact title misses, we ask again with a
   few other spellings: one space instead of two, small words like "in" and "the" in lower case,
@@ -191,7 +191,7 @@ A hidden tooltip of our own does **not** work, because UALLF checks the tooltip'
   is one we cannot check because that route is off or not answering (no waiting then). When two
   spellings give Ukrainian that differs only in letter case, marks, quotes or dashes, we take the
   one whose English is closest to ours; when the words differ, there is no answer. This finds 11 more quests (4746 → 4757 of
-  5233), and each one matches UALLF's own by-ID title. `/uadd test` asks the exact title only, so
+  5233), and each one matches UALLF's own by-ID title. `/run UADD.UALL.SelfTest()` asks the exact title only, so
   it still says 7/8. The full list is in `research-quest-variants.md`.
 
 ## Things that are not routes
@@ -210,7 +210,7 @@ A hidden tooltip of our own does **not** work, because UALLF checks the tooltip'
   bulk pass while the player holds it. Ask again later.
 - **After login only.** The NPC route does not exist before `PLAYER_LOGIN`.
 - **Cost per lookup:** three `SetText` calls on a hidden label, plus UALLF's table lookup. We
-  expect a few microseconds each. `/uadd test` prints the real number. For thousands of names,
+  expect a few microseconds each. `/run UADD.UALL.SelfTest()` prints the real number. For thousands of names,
   split the work over several frames to be safe.
 - **No quest log needed.** None of the routes read the quest log.
 - **Caching:** answers and misses are saved for the session. They are cleared when a UALLF setting

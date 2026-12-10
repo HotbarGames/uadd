@@ -1,16 +1,17 @@
-"""/uadd test's check window (UADD/TestWindow.lua, section «Символи» in UADD/TestSymbols.lua), core only.
+"""/uadd test fonts' check window (UADD/TestWindow.lua, section «Символи» in UADD/TestSymbols.lua), core only.
 
 The owner checks in the game that UADD's fonts draw each symbol the core fixes (lessons 51, 75, 76, 77); the window
-shows them all at once. In the offline client (flow_testwin.lua adds the game's font objects the harness lacks):
-  1 /uadd test: shown; every cell holds its sample in a Cyrillic font, none red; the summary counts every cell;
+shows them all at once. It opens from /uadd test's «Символи у шрифтах» button (TestPanel.lua, flow_testpanel.py) or
+alone by /uadd test fonts. In the offline client (flow_testwin.lua adds the game's font objects the harness lacks):
+  1 /uadd test fonts: shown; every cell holds its sample in a Cyrillic font, none red; the summary counts every cell;
     it fits a 1365x768 screen; Esc closes it (UISpecialFrames)
   2 a char the font lacks is fixed through the core hook: ☠ in GameFontNormal drawn by UADD Sans and kept, " · "
     swapped; each U.CharFix.SYMBOLS lacked by our main file, drawn by UADD Sans, and a row of the window
   3 opened twice more: the same grid and count, nothing red
   4 in combat: not shown; shown once the fight ends (PLAYER_REGEN_ENABLED)
-  5 /uadd all off with it open, /uadd test, /uadd all on: shown, no error
+  5 /uadd all off with it open, /uadd test fonts, /uadd all on: shown, no error
   6 the samples leave no trace in UADD's health record (charfix, boxchars); after /reload (saved variables
-    written and read back) /uadd test works
+    written and read back) /uadd test fonts works
   7 an error inside (the core hook throws): the window closes, UADD reports it; it opens again after
   8 no Lua errors, no boxes.lua hit
   9 a real fault is found: CharFix cut, ☠ in GameFontNormal red, «Проблем: K», K the red cells
@@ -47,7 +48,7 @@ MUTANTS = {
     # the health record not put back
     "health": ("TestWindow.lua", "    Restore(snap)\n", "", 6),
     # Esc does not close it
-    "esc": ("TestWindow.lua", "        if not there then table.insert(sf, NAME) end\n", "", 1),
+    "esc": ("WinKit.lua", "        if not there then table.insert(sf, name) end\n", "", 1),
 }
 
 
@@ -75,7 +76,7 @@ def steps(c, cut=None):
              2: "a char the font lacks is fixed through the core hook; SYMBOLS drawn by UADD Sans",
              3: "opened twice more: same grid and count",
              4: "combat: not shown; shown after the fight",
-             5: "UADD off with it open, /uadd test, on: shown, no error"}
+             5: "UADD off with it open, /uadd test fonts, on: shown, no error"}
     before = txt(M.healthKeys())
     for n in sorted(names):
         ok, detail = M[f"step{n}"]()
@@ -84,7 +85,7 @@ def steps(c, cut=None):
     after = txt(M.healthKeys())
     saved = c.dump_saved()
     c2 = game(cut, saved)
-    c2.slash("test")
+    c2.slash("test fonts")
     shown = bool(c2.lua.eval("UADD.TestWindow.Frame() and UADD.TestWindow.Frame():IsShown()"))
     errs2 = [txt(m) for _, m, _ in c2.errors()]
     yield 6, "no trace in health; after /reload it works", before == after and shown and not errs2, \

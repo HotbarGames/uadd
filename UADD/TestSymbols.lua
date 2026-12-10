@@ -1,4 +1,4 @@
--- /uadd test, section «Символи»: every character UADD's core swaps or fixes, in every font a text may meet.
+-- /uadd test fonts, section «Символи»: every character UADD's core swaps or fixes, in every font a text may meet.
 -- Rows: the characters of the core's own tables, read at open (no list here to drift): U.CharFix.LOOK's keys (a),
 -- U.CharFix.SYMBOLS (b), the glue swaps' characters (U.Glue.SWAPS), the glyph probe's marks (U.GLYPH_MARKS) and
 -- U.GLYPH_CHARS. Columns: the game's font objects (those the client has) and UADD Sans, our own file.

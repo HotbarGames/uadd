@@ -264,7 +264,7 @@ answer from another addon's hook, no ask for refused text, UALL Forever's answer
 first letter, and ClassicUA in every TOC next to UALLF. Its mutant tests take each fix out and want it to fail.
 `python3 tools/harness/run.py`, the "cua:" steps (`tools/harness/flow_classicua.py`): ClassicUA's real glossary
 through a stand-in zone hook, with UALL Forever, without it, and a stand-in that throws. Manual, in the game: the
-real ClassicUA hook answers, and `/uadd test` says "ClassicUA first: ..." with a Ukrainian name.
+real ClassicUA hook answers, and `/run UADD.UALL.SelfTest()` says "ClassicUA first: ..." with a Ukrainian name.
 
 ## 26. The addon's own SetText that fails after it drew our text
 

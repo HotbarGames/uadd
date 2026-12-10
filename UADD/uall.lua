@@ -335,6 +335,6 @@ function U.Quest(questId, englishTitle)
     return ok and ua or nil, ok and wait or nil
 end
 
--- For /uadd test (uall_test.lua): the probe without the cache.
+-- For UADD.UALL.SelfTest() (uall_test.lua): the probe without the cache.
 U.probe = { Settings = Settings, KeyHeld = KeyHeld, KINDS = KINDS, Widget = Widget, Raw = Raw,
             Clean = Clean, HasCyrillic = HasCyrillic }

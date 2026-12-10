@@ -128,7 +128,7 @@ class Original:
         f.check(f"{step}: combat change checks the key", F.toldText() == "TF" and not held(), F.toldText())
 
     def perf(self, c, step):
-        """/uadd perf prints the last key down and up time of each module; /uadd lists it."""
+        """/uadd perf prints the last key down and up time of each module; /uadd lists /uadd test in its place."""
         F = c.F
         F.key("SHIFT", True)
         F.wait(HELD)
@@ -141,7 +141,9 @@ class Original:
         self.f.check(f"{step}: /uadd perf prints each module's down / up time", ok, str(out[:4]))
         before = len(c.chat())
         c.slash("")
-        self.f.check(f"{step}: /uadd lists /uadd perf", any("/uadd perf" in x for x in c.chat()[before:]))
+        listed = c.chat()[before:]          # testing is one window now; /uadd perf works, unlisted (TestPanel.lua)
+        self.f.check(f"{step}: /uadd lists /uadd test, not /uadd perf",
+                     any("/uadd test" in x for x in listed) and not any("/uadd perf" in x for x in listed))
 
     def pin(self, c, step):
         down, up = txt(c.F.pinTooltip(True)), txt(c.F.pinTooltip(False))

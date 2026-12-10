@@ -277,7 +277,7 @@ pcall(function()
     end)
 end)
 
--- For /uadd test and the harness: the probe without the cache, and the state. Ask gives
+-- For UADD.UALL.SelfTest() and the harness: the probe without the cache, and the state. Ask gives
 -- (Ukrainian or nil, why there is none: "not ready yet", "in combat", or nil).
 local function TestAsk(en)
     if not ready then return nil, "not ready yet" end

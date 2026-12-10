@@ -137,10 +137,14 @@ local function KeyLines()
     for _, line in ipairs(lines) do U.Print(line) end
 end
 
+-- Testing: one window (TestPanel.lua). perf, cpu, missed, selftest and "test fonts" still work, unlisted.
+local function TestLine() U.Print("  /uadd test — вікно перевірки для тестувальників: запис, перевірки, збереження") end
+
 local function ListModules()
     U.Print("версія " .. U.version .. ". Модулі:")
     if #U.order == 0 then
         U.Print("  жодного. Увімкніть, наприклад, UADD - Questie у списку аддонів.")
+        TestLine()
         KeyLines()
         return
     end
@@ -150,12 +154,8 @@ local function ListModules()
     end
     U.Print("Більше: /uadd <модуль>, наприклад /uadd " .. U.order[1])
     if U.AllHelp then U.Print("  " .. U.AllHelp) end
-    U.Print("  /uadd perf — скільки мс забрав останній показ оригіналу (клавіша вниз / вгору)")
-    U.Print("  /uadd cpu — скільки часу процесора беруть UADD і найбільші аддони")
     U.Print("  /uadd combat on|off — чи діє клавіша оригіналу в бою (типово ні)")
-    U.Print("  /uadd missed — скільки написів лишилося англійською (on|off|clear)")
-    U.Print("  /uadd selftest — UADD сам відкриває вікна модулів і шукає квадратики та англійську")
-    U.Print("  /uadd test — вікно перевірки: усі знаки в усіх шрифтах одразу")
+    TestLine()
     KeyLines()
     if U.HealthLines then for _, line in ipairs(U.HealthLines()) do U.Print(line) end end
 end
@@ -201,10 +201,13 @@ SlashCmdList.UADD = function(msg)
         CombatKey(rest)
     elseif first == "missed" and not spec and U.MissedCommand then
         U.MissedCommand(rest)
+        if U.TestPanel then U.SafeCall(U.TestPanel.Sync) end    -- an open /uadd test window shows the new state
     elseif first == "selftest" and not spec and U.SelfTestCommand then
         U.SafeCall(U.SelfTestCommand, rest)
-    elseif first == "test" and not spec and U.TestCommand then
-        U.SafeCall(U.TestCommand, rest)             -- the check window (TestWindow.lua)
+    elseif first == "test" and not spec and (rest or ""):lower() == "fonts" and U.TestCommand then
+        U.SafeCall(U.TestCommand, "")               -- the glyph window alone (TestWindow.lua), unlisted
+    elseif first == "test" and not spec and U.TestPanelCommand then
+        U.SafeCall(U.TestPanelCommand)              -- the tester's window (TestPanel.lua)
     elseif first == "all" and not spec and U.AllCommand then
         U.SafeCall(U.AllCommand, rest)              -- every module off or on (AllModules.lua)
     elseif spec and type(spec.Command) == "function" then

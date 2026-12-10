@@ -1,4 +1,4 @@
--- UADD core: /uadd test for the UALL Forever routes (uall.lua). Per kind, how many sample names
+-- UADD core: /run UADD.UALL.SelfTest() for the UALL Forever routes (uall.lua). Per kind, how many sample names
 -- UALL Forever answered and how long the probes took.
 
 local U = UADD.UALL
