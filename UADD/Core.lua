@@ -151,6 +151,7 @@ local function ListModules()
     U.Print("Більше: /uadd <модуль>, наприклад /uadd " .. U.order[1])
     if U.AllHelp then U.Print("  " .. U.AllHelp) end
     U.Print("  /uadd perf — скільки мс забрав останній показ оригіналу (клавіша вниз / вгору)")
+    U.Print("  /uadd cpu — скільки часу процесора беруть UADD і найбільші аддони")
     U.Print("  /uadd combat on|off — чи діє клавіша оригіналу в бою (типово ні)")
     U.Print("  /uadd missed — скільки написів лишилося англійською (on|off|clear)")
     U.Print("  /uadd selftest — UADD сам відкриває вікна модулів і шукає квадратики та англійську")
@@ -194,6 +195,8 @@ SlashCmdList.UADD = function(msg)
     local spec = U.modules[first]
     if first == "perf" and not spec then
         Perf()
+    elseif first == "cpu" and not spec and U.CpuCommand then
+        U.SafeCall(U.CpuCommand)                    -- UADD's share of the addons' CPU time (Perf.lua)
     elseif first == "combat" and not spec then
         CombatKey(rest)
     elseif first == "missed" and not spec and U.MissedCommand then

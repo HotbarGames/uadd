@@ -20,7 +20,7 @@
 -- Translate or its cache (lesson 12).
 
 local U = UADD
-local CYR = "[\208-\210]"
+local CYR, C = "[\208-\210]", U.PerfN or {}  -- C: call counts for /uadd cpu (UADD/Perf.lua)
 
 local From = U.CalledFrom                   -- UADD/TipWait.lua: the first addon file up the stack decides
 
@@ -126,6 +126,7 @@ function U.TipLines(o)
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
         local function Add(self, a, b)
+            C.tip = (C.tip or 0) + 1
             if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
             U.SafeCall(Redo, self, a, b)
         end
@@ -201,7 +202,7 @@ local function Pick(msg)
     end
 end
 
-local function Wrapped(self, msg, ...)
+local function Wrapped(self, msg, ...) C.chat = (C.chat or 0) + 1
     if self == chat and nLive > 0 and not inside and not busy and type(msg) == "string" then
         busy = true
         local ok, out = pcall(Pick, msg)

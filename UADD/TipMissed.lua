@@ -12,6 +12,7 @@
 -- kept by text (U.SourceMemo). U.TipFills(tip): the fills' post-hooks, once a tooltip, shared by every module.
 
 local U = UADD
+local C = U.PerfN or {}                              -- call counts for /uadd cpu (UADD/Perf.lua)
 
 local FILLS = { "SetSpellByID", "SetItemByID", "SetHyperlink", "SetBagItem", "SetInventoryItem", "SetAction",
     "SetMerchantItem", "SetLootItem", "SetQuestItem", "SetQuestLogItem", "SetTradeSkillItem", "SetCraftItem",
@@ -44,6 +45,7 @@ local function Hold(tip, key, text, sure)
 end
 
 local function Filled(tip)
+    C.fill = (C.fill or 0) + 1
     local list = held[tip]
     if list then held[tip], heldN = nil, heldN - #list / 2 end
 end

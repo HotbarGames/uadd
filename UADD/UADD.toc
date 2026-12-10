@@ -11,6 +11,7 @@
 ## X-Curse-Project-ID: 1807250
 
 Core.lua
+Perf.lua
 Safe.lua
 AllModules.lua
 Widgets.lua

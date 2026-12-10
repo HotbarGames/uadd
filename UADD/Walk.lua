@@ -25,7 +25,7 @@
 --   depth, maxFrames, title   walk depth (12), frames one walk visits at most (4000), the name for /uadd perf
 
 local U = UADD
-local find = string.find
+local find, C, Timed = string.find, U.PerfN or {}, U.Timed or function(_, fn) fn() end   -- counts: UADD/Perf.lua
 local F = U.WalkFrames                       -- WalkFrames.lua: the frame questions, each under a pcall
 local CYR, Forbidden, Label, Name, Kind = F.CYR, F.Forbidden, F.Label, F.Name, F.Kind
 
@@ -166,6 +166,7 @@ function U.Walk(spec)
     end
 
     local OnSet = Guard(function(fs)
+        C.set = (C.set or 0) + 1
         if busy or GL.Busy() or (not rec[fs] and not fonted[fs] and not Wanted()) then return end
         Apply(fs)
     end)
@@ -238,7 +239,7 @@ function U.Walk(spec)
             end
         end
     end
-    local SafeWalk = Guard(WalkAll)
+    local SafeWalk = Guard(function() Timed("walkMs", WalkAll) end)
 
     local function Run()
         if U.AfterCombat(Run) then return end

@@ -6,6 +6,7 @@
 -- has (the chat edit box). Other kinds are made once, hidden at once, and kept.
 
 local U = UADD
+local C = U.PerfN or {}                 -- call counts for /uadd cpu (UADD/Perf.lua)
 
 local cache = {}
 local EXISTING = { EditBox = { "ChatFrame1EditBox", "ChatFrame2EditBox", "ChatFrame3EditBox" } }
@@ -49,9 +50,11 @@ local onFrame, onFont, fontHooked = {}, {}, {}
 local FONT_KINDS = { "Frame", "Button", "CheckButton", "StatusBar", "ScrollFrame", "Slider", "EditBox" }
 
 local function RunFrame(kind, name, parent)
+    C.frame = (C.frame or 0) + 1
     for i = 1, #onFrame do U.SafeCall(onFrame[i], kind, name, parent) end
 end
 local function RunFont(self)
+    C.font = (C.font or 0) + 1
     for i = 1, #onFont do U.SafeCall(onFont[i], self) end
 end
 U.NewFrameRun, U.NewFontRun = RunFrame, RunFont                   -- for the checks
