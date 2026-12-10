@@ -87,6 +87,7 @@ KeyJudge.lua
 KeyJudgePress.lua
 SelfTestWalk.lua
 SelfTestKey.lua
+SelfTestSweep.lua
 SelfTest.lua
 WinKit.lua
 TestWindow.lua

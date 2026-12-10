@@ -4,7 +4,7 @@ flow_selftest.lua, run in order in one game:
 
   st 1  a clean run: both pages the player sees (never the tab they hid), no boxes, cut or English, the hold key and
         off/on fine; then all back (the window hidden, the tab, its saved last tab, the module on, the key not shown);
-        a module with no recipe listed so; one chat line; in combat the command refuses.
+        a module with no recipe and nothing shown listed "not shown"; one chat line; in combat the command refuses.
   st 2  problems put in (under the module's map pin prefix, so they stay): a glyph our file lacks, Cyrillic in a Latin
         file, each found, a width-tied «Ч» (a real letter, lesson 75) not; a cut label found only when its English is
         not cut or ours is clearly wider; English the module has Ukrainian for; labels of the test's own that turn
@@ -17,9 +17,18 @@ flow_selftest.lua, run in order in one game:
   st 5  (flow_selftest2.lua) the key and off/on run on the page with the most Ukrainian, not the last one visited.
   st 6  mid-run the record names the module while it is off and keeps the window's saved tab; at the end, neither.
   st 7  a new run first puts back what a run cut short left (its module off), then checks the module.
+  st 8  (flow_selftest3.lua) modules with no recipe are swept (UADD/SelfTestSweep.lua): boxes in a window and in the
+        list it opened, English it has words for (shown windows only), held and off faults; a text whose held English
+        the module does not know is another's (no failure); a hidden window is "not shown", never turned off; a
+        window found by its addon's name is swept.
+  st 9  opt-in: no record saved without /uadd missed on, one saved with it; the name net reads nothing during a
+        run; at login a cut-short run not opted in is put back and its record dropped.
+  st 10 (flow_selftest4.lua) an "on" that throws is tried once more, else named in chat and kept for the next
+        login; not opted in, the saved file holds only a mark mid-run, and a run cut short with nothing off is gone.
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
+shake(check, seed): the chaos recipe (chaos_more.py "selftest sweep")
 """
 import gc
 import os
@@ -33,7 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = 7
+STEPS = 10
 
 # name: (file under the repo, its fix, the fix cut, the check that must fail)
 CUTS = {
@@ -83,7 +92,7 @@ CUTS = {
                           'if type(key) == "string" and Visible(UI, key) then out[#out + 1] = key end',
                           'if type(key) == "string" then out[#out + 1] = key end', "st 1 pages"),
     "on after the fight": ("UADD/SelfTest.lua",
-                           'if Command(key, "on") and type(st.rec) == "table" then st.rec.restore = nil end', "",
+                           'local ok = Command(key, "on") or Command(key, "on")', "local ok = false",
                            "st 3 the module on again"),
     "combat abort": ("UADD/SelfTest.lua",
                      'if not run.stopping then run.rec.stopped = "combat" end\n            pcall(Finish)',
@@ -92,6 +101,33 @@ CUTS = {
                 "st 4 Recover: the module"),
     "Recover back": ("UADD/SelfTest.lua", "if r and type(r.recover) == \"function\" then pcall(r.recover, back.data) end",
                      "", "st 4 Recover: the window"),
+    # piece 7: the sweep of modules with no recipe (UADD/SelfTestSweep.lua)
+    "sweep": ("UADD/SelfTest.lua", "if recipe then Module(r.st, key, recipe, m) else T.Sweep(r.st, key, m) end",
+              "if recipe then Module(r.st, key, recipe, m) end", "st 8 a module with no recipe is swept"),
+    "sweep lent": ("UADD/SelfTestSweep.lua", "if k == key then Add(f) end", "", "st 8 sweep: boxes"),
+    "sweep shown roots": ("UADD/SelfTestSweep.lua", "not U.WalkFrames.Forbidden(f) and Shown(f) then",
+                          "not U.WalkFrames.Forbidden(f) then", "st 8 a module whose only window is hidden"),
+    "sweep by name": ("UADD/SelfTestSweep.lua", "pcall(I.ByName, U.MissedSpecs())", "pcall(type, nil)",
+                      "st 8 a window found by its addon's name"),
+    "sweep mine": ("UADD/SelfTestKey.lua", "if mine then okM, yes = pcall(mine, fs) end", "",
+                   "st 8 sweep: a text whose held English"),
+    "sweep held English": ("UADD/SelfTestKey.lua", "T.heldEn[fs] = U.Plain(fs:GetText())", "",
+                           "st 8 sweep: off leaves a text"),
+    "opt-in": ("UADD/SelfTest.lua", "db.health.selftest = notOn and { at = r.rec.at, done = true, restore = notOn } or nil",
+               "db.health.selftest = r.rec", "st 9 without /uadd missed on"),
+    "opt-in at login": ("UADD/SelfTest.lua", "if not Saving() then Drop(rec) end", "", "st 9 at login"),
+    "net waits": ("UADD/NameNet.lua", "U.originalShown or (U.SelfTestBusy and U.SelfTestBusy())", "U.originalShown",
+                  "st 9 the name net reads nothing"),
+    # piece 7's review: an "on" that throws; no samples saved without opt-in
+    "off kept": ("UADD/SelfTestKey.lua", "if ok then st.off = nil end", "st.off = nil",
+                 "st 10 an \"on\" that throws twice"),
+    "on retry": ("UADD/SelfTest.lua", "local ok = Command(key, \"on\") or Command(key, \"on\")",
+                 "local ok = Command(key, \"on\")", "st 10 an \"on\" that throws twice"),
+    "not on named": ("UADD/SelfTest.lua", "else st.notOn = key end", "end", "st 10 an \"on\" that keeps throwing"),
+    "mark only": ("UADD/SelfTest.lua", "local mark = Saving() and rec or { at = rec.at, done = false }",
+                  "local mark = rec", "st 10 not opted in: mid-run"),
+    "cut-short drop": ("UADD/SelfTest.lua", "if not Saving() and rec.done ~= true then Drop(rec) end", "",
+                       "st 10 at login a run cut short with nothing off"),
 }
 
 
@@ -114,18 +150,24 @@ def _source(name):
         return f.read()
 
 
+def _game(cut=None):
+    """The OneForAll game with the three step files loaded; cut boxes stay quiet."""
+    import flow_ofa
+    c, _, _ = flow_ofa.game(widths=True)
+    if cut:
+        c.H.boxQuiet = True              # a mutant's boxes are wanted (its step fails), not in the segment's check
+    for name in ("flow_selftest.lua", "flow_selftest2.lua", "flow_selftest3.lua", "flow_selftest4.lua"):
+        c.lua.execute(read_text(os.path.join(HERE, name)))
+    return c
+
+
 def play(check, cut=None):
     """One game, the steps in order. cut: (file, old, new) taken out in memory."""
-    import flow_ofa
     plain = None
     if cut:
         plain, loader.read_text = _reader({cut[0]: _source(cut[0]).replace(cut[1], cut[2])})
     try:
-        c, _, _ = flow_ofa.game(widths=True)
-        if cut:
-            c.H.boxQuiet = True          # a mutant's boxes are wanted (its step fails), not in the segment's check
-        c.lua.execute(read_text(os.path.join(HERE, "flow_selftest.lua")))
-        c.lua.execute(read_text(os.path.join(HERE, "flow_selftest2.lua")))
+        c = _game(cut)
         M = c.H.st
         M.setup()
         for n in range(1, STEPS + 1):
@@ -141,6 +183,20 @@ def play(check, cut=None):
     finally:
         if plain:
             loader.read_text = plain
+
+
+def shake(check, seed):
+    """The chaos recipe (lesson 21): odd modules, texts and frames, fights mid-run (flow_selftest3.lua M.shake)."""
+    if not module_there():
+        return
+    c = _game()
+    c.H.st.setup()
+    bad = c.H.st.shake(seed)
+    errs = c.errors()
+    check(f"chaos: selftest sweep, odd modules and windows, fights mid-run: all back (seed {seed})",
+          bad is None and not errs, (txt(bad) if bad is not None else "") + "; ".join(m for _, m, _ in errs)[:300])
+    del c
+    gc.collect()
 
 
 def module_there():

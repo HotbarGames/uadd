@@ -54,7 +54,8 @@ R[6] = function()
     Res(out, "st 6 open: the record keeps the window's saved last tab", type(back) == "table"
         and back.key == "oneforall" and type(back.data) == "table" and back.data.last == "beta",
         type(back) == "table" and tostring(back.key) or tostring(back))
-    Res(out, "st 6 the end: nothing left to put back", rec.done == true and rec.restore == nil and rec.back == nil
+    local done = (U.SelfTestLast() or {}).done                              -- rec: the saved mark (missed off)
+    Res(out, "st 6 the end: nothing left to put back", done == true and rec.restore == nil and rec.back == nil
         and ns.On() and OneForAllCharDB.lastTab == "beta", tostring(rec.restore) .. " " .. tostring(rec.back))
     return out
 end
@@ -65,7 +66,7 @@ R[7] = function()
     SlashCmdList.UADD("oneforall off")
     O.wait(0.3)
     local off = ns.db.enabled == false
-    UADD_DB.health.selftest.restore = "oneforall"
+    UADD_DB.health.selftest = { restore = "oneforall" }
     local rec = M.Run("oneforall")
     local m = rec.modules.oneforall or {}
     Res(out, "st 7 a new run puts the cut-short one back first, then checks the module", off and m.skip == nil

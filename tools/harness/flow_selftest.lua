@@ -38,7 +38,7 @@ function M.setup()
         M.ShowPage()
         if not OneForAllFrame:IsShown() then OneForAllFrame:Show() end
     end
-    -- a module with no recipe
+    -- a module with no recipe and no window: the sweep finds nothing shown
     U.RegisterModule("stdummy", { title = "stdummy", Status = function() return "on" end, Command = function() end })
     O.inject()
     F:ToggleUI()                                                         -- the window closed, as after login
@@ -58,7 +58,7 @@ end
 -- its English goes in a Latin file (the addon's own font back); held, it stays in UADD's file. Polls till M.gen moves.
 -- `how`: "lose" (held, its English goes in a Latin file too: UADD's font lost), "family" (never a file of ours: the
 -- game family object draws it, as OneForAll's own copies).
-function M.Driven(parent, uk, en, by, late, how)
+function M.Driven(parent, uk, en, by, late, how, isOn)
     local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     local cyr, gen, since, english = U.CyrFontPath(), M.gen, nil, false
     local SetFont = fs.SetFont
@@ -67,7 +67,7 @@ function M.Driven(parent, uk, en, by, late, how)
     fs:SetText(uk)
     local function Poll()
         if gen ~= M.gen then return end
-        local off = not ns.On()
+        local off = not (isOn or ns.On)()
         local cause = by ~= "never" and ((by ~= "hold" and off) or (by ~= "off" and U.originalShown))
         if cause then since = since or GetTime() else since = nil end
         local want = since ~= nil and GetTime() - since >= (late or 0)
@@ -90,7 +90,7 @@ end
 local function Run(arg)
     SlashCmdList.UADD("selftest" .. (arg and (" " .. arg) or ""))
     H.pump(4000, function() return not U.SelfTestBusy() end, 0.05)
-    return UADD_DB.health.selftest
+    return U.SelfTestLast()                     -- saved only with /uadd missed on (off here; st 10 turns it on)
 end
 M.Run, M.Lines = Run, Lines
 
@@ -119,18 +119,18 @@ R[1] = function()
     Res(out, "st 1 back: the hidden tab still hidden", OneForAllCharDB.tabs.gamma == false, "")
     Res(out, "st 1 back: the module on, the key not shown, the title ours", ns.On() and not U.originalShown
         and Cyr(S.title:GetText()) and CyrFont(S.title), tostring(S.title:GetText()))
-    Res(out, "st 1 a module with no recipe is listed so", type(rec.modules.stdummy) == "table"
-        and rec.modules.stdummy.skip == "no recipe" and t.none == 1 and t.mods == 1, "")
+    Res(out, "st 1 a module with no recipe and nothing shown is listed so", type(rec.modules.stdummy) == "table"
+        and rec.modules.stdummy.skip == "not shown" and t.none == 1 and t.mods == 1, "")
     local said = Chat(from)
     Res(out, "st 1 one closing chat line with the totals", said:find("модулів 1, написів", 1, true) ~= nil
-        and said:find("без рецепта: 1", 1, true) ~= nil and not rec.restore and rec.back == nil, said)
+        and said:find("не на екрані: 1", 1, true) ~= nil and not rec.restore and rec.back == nil, said)
     from = #H.chat
     H.combat = true
     SlashCmdList.UADD("selftest")
     local busy = U.SelfTestBusy()
     H.combat = false
     said = Chat(from)
-    Res(out, "st 1 in combat it refuses, with a chat line", not busy and UADD_DB.health.selftest == rec
+    Res(out, "st 1 in combat it refuses, with a chat line", not busy and U.SelfTestLast() == rec
         and said:find("не працює в бою", 1, true) ~= nil, said)
     return out
 end
@@ -243,8 +243,9 @@ R[3] = function()
     Res(out, "st 3 the module stays off in the fight, kept for the next login", stillOff and restore == "oneforall",
         tostring(restore))
     Res(out, "st 3 the module on again after the fight", ns.On() and Cyr(S.title:GetText()), tostring(S.title:GetText()))
-    Res(out, "st 3 the report: stopped by the fight, nothing left to restore", rec.stopped == "combat"
-        and not rec.done and rec.restore == nil and not U.SelfTestBusy(), tostring(rec.stopped))
+    local full = U.SelfTestLast() or {}                                     -- rec: the saved mark (missed off)
+    Res(out, "st 3 the report: stopped by the fight, nothing left to restore", full.stopped == "combat"
+        and not full.done and rec.restore == nil and not U.SelfTestBusy(), tostring(full.stopped))
     Res(out, "st 3 back: the saved last tab, the hidden tab", OneForAllCharDB.lastTab == "beta"
         and OneForAllCharDB.tabs.gamma == false, tostring(OneForAllCharDB.lastTab))
     local said = Chat(from)
@@ -258,14 +259,14 @@ R[4] = function()
     SlashCmdList.UADD("oneforall off")
     O.wait(0.3)
     local off = ns.db.enabled == false
-    UADD_DB.health.selftest.restore = "oneforall"
     OneForAllCharDB.lastTab = "alpha"                                    -- a page the walk opened, saved by OneForAll
-    UADD_DB.health.selftest.back = { key = "oneforall", data = { last = "beta" } }
+    UADD_DB.health.selftest = { restore = "oneforall", back = { key = "oneforall", data = { last = "beta" } } }
     H.fire("PLAYER_LOGIN")
     O.wait(6)
+    local left = UADD_DB.health.selftest or {}                           -- not opted in: the record is gone too
     Res(out, "st 4 Recover: the module off by selftest is on again at login", off and ns.On()
-        and UADD_DB.health.selftest.restore == nil, tostring(UADD_DB.health.selftest.restore))
+        and left.restore == nil, tostring(left.restore))
     Res(out, "st 4 Recover: the window's saved last tab back at login", OneForAllCharDB.lastTab == "beta"
-        and UADD_DB.health.selftest.back == nil, tostring(OneForAllCharDB.lastTab))
+        and left.back == nil, tostring(OneForAllCharDB.lastTab))
     return out
 end

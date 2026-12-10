@@ -118,6 +118,9 @@ local function CutJudge(fs, b)
     end
 end
 
+-- The English each text showed while held (fs -> text): a module with no recipe judges "off, still ours" by it.
+T.heldEn = setmetatable({}, { __mode = "k" })
+
 -- Cut candidates the hold could not settle (not on the page held, or not turned English): counted, never failed.
 local function CutsOpen()
     for fs, m in pairs(T.cuts) do
@@ -164,6 +167,7 @@ function T.Hold(st, list)
     Settle(list, false)
     Read(r, list, held, function(fs, uk)
         if uk then return end
+        T.heldEn[fs] = U.Plain(fs:GetText())
         CutJudge(fs, b)
         if Ours(fs) then return end
         if not b.was[fs] then r.never = r.never + 1 return end
@@ -194,7 +198,7 @@ function T.OffOn(st, key, recipe, list)
         if not uk and Ours(fs) then return "off, UADD's font stays", "before " .. b.face[fs] .. ", off " .. Face(fs) end
     end)
     ok, err = Command(key, "on")
-    st.off = nil
+    if ok then st.off = nil end                                   -- else kept: Restore tries again
     if not ok then r.bad = r.bad + 1 r.lines[#r.lines + 1] = Cut("on: " .. tostring(err), SAMPLE)
     elseif type(st.rec) == "table" then st.rec.restore = nil end
     Settle(list, true)
@@ -206,12 +210,17 @@ function T.OffOn(st, key, recipe, list)
 end
 
 -- Each check against the other: Ukrainian while held but English while off (or the other way) is ours and failed.
-function T.Judge(hold, held, offon, off, list)
+-- `mine(fs)` (a module with no recipe, SelfTestSweep.lua): English held but Ukrainian off fails only when it says the
+-- text is the module's; else it is another's (a sibling's window, another module's text), counted in offon.other.
+function T.Judge(hold, held, offon, off, list, mine)
     local kept = 0
     for _, fs in ipairs(list) do
         local h, o = held[fs], off[fs]
         if h == true and o == false then Line(hold, "held, still ours", fs)
-        elseif o == true and h == false then Line(offon, "off, still ours", fs)
+        elseif o == true and h == false then
+            local okM, yes = true, true
+            if mine then okM, yes = pcall(mine, fs) end
+            if okM and yes then Line(offon, "off, still ours", fs) else offon.other = (offon.other or 0) + 1 end
         elseif h == true and o == true then kept = kept + 1 end
     end
     for _, r in ipairs({ hold, offon }) do

@@ -84,3 +84,22 @@ tooltips, by text (held: the same English in UADD's font; back: the same Ukraini
 typing, clicks during the press and combat, keeps a text only when a module has words for it (never chat or unit
 frames), and records `health.keyjudge` (`/uadd missed clear` wipes it). Check: `tools/harness/flow_keyjudge.py
 --prove` (kj 1-12, 23 cuts), chaos `key judge`, load_bench `keyjudge` (mutant `key judge, one look`).
+
+**Lesson 63 again, a selftest that checked 1 module of 37 (core selftest, 2026-12-10).** `/uadd selftest` ran only
+modules with a recipe (OneForAll); the other 36 were listed "no recipe", a skip nobody reads, and the selftest
+caught 5 of 64 real bugs. Rule: a module with no recipe is swept: what it shows now, under its walker or name-net
+roots and the lists and popups it opened (lent roots), shown windows only; a hidden one is "not shown", and the
+module is never turned off for it. The same judges as a recipe (boxes by U.BoxChars, cut only when wider than its
+English, English the module has words for, the key, off/on). A text still Ukrainian while the module is off fails
+only when the module's test knows its held English; else it is another's (a sibling addon's window found by name,
+UALL Forever's) and is counted, not failed. The name net (so the watch) waits while a run goes, or the off phase
+would be noted as missed English. Opt-in: the record is saved only with `/uadd missed on` (its samples may hold a
+whisper); without it the saved file holds only a mark (what a /reload needs to put back), gone at the end and at
+login, also after a run cut short with nothing off. A module whose "on" throws is tried once more, else named in
+chat («не ввімкнувся») and kept for the next login. It runs only on the command, sliced, never in combat: no busy
+path, so no load_bench budget. Fix: `UADD/SelfTestSweep.lua` (new), `UADD/SelfTest.lua` (NextModule, Finish,
+Recover, SelfTestLast), `UADD/SelfTestKey.lua` (heldEn, Judge `mine`), `UADD/NameNet.lua` (Work waits),
+`tools/health_report.py` ("(swept)"). Check: `tools/harness/flow_selftest.py --prove` steps 8-10 (mutants `sweep`,
+`sweep lent`, `sweep shown roots`, `sweep by name`, `sweep mine`, `sweep held English`, `opt-in`, `opt-in at login`,
+`net waits`, `off kept`, `on retry`, `not on named`, `mark only`, `cut-short drop`); chaos `selftest sweep`;
+`tools/test_health_report.py` test_swept_module.

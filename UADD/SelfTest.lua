@@ -1,26 +1,32 @@
 -- /uadd selftest: UADD looks over each module's windows by itself, so the owner's in-game check is one command.
--- For each module that is on and has a recipe (U.SelfTestRecipe, in the module's own SelfTest.lua) it opens the
--- module's windows and pages with the addon's own calls and looks over every shown text (SelfTestWalk.lua: boxes,
--- cut, English it has Ukrainian for). Then the hold key and the module off and on (SelfTestKey.lua).
+-- Each module that is on: with a recipe (U.SelfTestRecipe, in the module's own SelfTest.lua) it opens the module's
+-- windows and pages with the addon's own calls; without one it sweeps what the module shows now. It looks over every
+-- shown text (SelfTestWalk.lua: boxes, cut, English it has Ukrainian for), then the hold key and the module off and
+-- on (SelfTestKey.lua).
 -- Safe by design: reads only, never in combat (a fight stops it and puts all back; what needs the fight's end waits
 -- for it), every frame budgeted (as Glyphs.lua), every call under pcall. Each module runs in a coroutine of its own
 -- (no yield inside a pcall: Lua 5.1), so its error ends only its part, kept in the report.
 -- Fonts, keyboard and game frames only through the core (Original.lua, FontObject.lua, Guard.lua); a window it
 -- opened is closed by the recipe, the module turned on again, the key's state told again. A module with no recipe
--- is listed as "no recipe".
+-- (all but OneForAll) is swept: what it shows now, no window opened (SelfTestSweep.lua); none shown: "not shown".
 -- Report: UADD_DB.health.selftest = { version, build, client, at, done, stopped, err, only, modules = { [key] = {
---   checked, pages, counts = { boxes, cut, english, errors }, boxes = {...}, cut = {...}, english = {...},
---   page, hold = { result, texts, bad, lines, kept }, offon = { result, texts, bad, lines }, skip, err } },
---   restore, back } (lists capped; restore and back only while something waits to be put back).
--- tools/health_report.py prints it.
+--   how ("sweep" or nil: a recipe), roots, checked, pages, counts = { boxes, cut, english, errors }, boxes = {...},
+--   cut = {...}, english = {...}, page, hold = { result, texts, bad, lines, kept }, offon = { result, texts, bad,
+--   lines, other }, skip, err } }, restore, back, notOn } (lists capped; restore and back only while something waits
+--   to be put back). Opt-in (owner, 2026-12-10; samples may hold a whisper): the record is saved only with /uadd
+--   missed on. Without it the saved file holds only a mark { at, done, restore, back } while the run goes (what a
+--   /reload needs), gone at the end; the run says its totals in chat (U.SelfTestLast keeps the record for the checks).
+--   tools/health_report.py prints it.
 
 local U = UADD
 local T = U.SelfTestKit
-local Cut, Wait, Walk, Roots, Command, On = T.Cut, T.Wait, T.Walk, T.Roots, T.Command, T.On
+local Cut, Wait, Roots, Command, On = T.Cut, T.Wait, T.Roots, T.Command, T.On
+local Saving, Drop = T.Saving, T.Drop                -- opt-in (SelfTestSweep.lua)
 local OPEN_WAIT, SETTLE, RECOVER, MAX_PAGES = 3, 0.5, 5, 20
 
 local recipes = {}            -- key -> recipe (see U.SelfTestRecipe)
 local run = nil               -- the walk now: { rec, st, keys, i, co, m, glyphs, only, fight, stopping }
+local last = nil              -- the last run's record, saved or not (U.SelfTestLast)
 local ev = CreateFrame("Frame")
 
 -- A module's recipe: how its windows open and close. All fields are functions, all but open and frames optional:
@@ -38,6 +44,7 @@ function U.SelfTestRecipe(key, recipe)
 end
 function U.SelfTestRecipes() return recipes end          -- for the checks
 function U.SelfTestBusy() return run ~= nil end
+function U.SelfTestLast() return run and run.rec or last end
 
 local function Say(msg) U.Print("самоперевірка: " .. msg) end
 
@@ -48,18 +55,8 @@ end
 
 -- One module's part, in its own coroutine.
 local function Module(st, key, recipe, m)
-    local ms = U.MissedSpec and U.MissedSpec(key)
-    local ctx = { seen = setmetatable({}, { __mode = "k" }), glyphs = run.glyphs,
-                  test = recipe.test or (type(ms) == "table" and ms.test) or nil,
-                  keep = recipe.keep or (type(ms) == "table" and ms.keep) or nil }
-    local function Over(roots)                        -- returns how many shown texts read Ukrainian
-        local n = 0
-        Walk(roots, function(fs)
-            if not pcall(T.Look, m, fs, ctx) then m.counts.errors = (m.counts.errors or 0) + 1 end
-            if T.Uk(fs) then n = n + 1 end
-        end)
-        return n
-    end
+    local ctx = T.Ctx(key, recipe)
+    local function Over(roots) return T.Over(m, ctx, roots) end   -- how many shown texts read Ukrainian
     local function Page(id, state)
         local okG, readyP = pcall(recipe.page, id, state)
         if not okG then error("page " .. tostring(id) .. ": " .. tostring(readyP), 0) end
@@ -111,8 +108,11 @@ local function Restore(st, final)
     local locked = InCombat()
     if st.off and not locked and not (run and run.fight) then
         local key = st.off
-        st.off = nil
-        if Command(key, "on") and type(st.rec) == "table" then st.rec.restore = nil end
+        local ok = Command(key, "on") or Command(key, "on")   -- once more: an "on" that threw left it off
+        st.off = nil                                        -- tried: the walk goes on either way
+        if ok then
+            if type(st.rec) == "table" then st.rec.restore = nil end
+        else st.notOn = key end                             -- rec.restore kept: Recover tries at the next login
     end
     if st.opened and not locked then
         st.opened = false
@@ -125,7 +125,7 @@ end
 local function Totals(rec)
     local t = { mods = 0, texts = 0, boxes = 0, cut = 0, english = 0, hold = 0, offon = 0, none = 0, errs = 0 }
     for _, m in pairs(rec.modules) do
-        if m.skip == "no recipe" then t.none = t.none + 1
+        if m.skip == "not shown" then t.none = t.none + 1
         elseif not m.skip then
             t.mods = t.mods + 1
             t.texts = t.texts + (m.checked or 0)
@@ -149,7 +149,9 @@ local function Told(rec)
     Say(head .. ("модулів %d, написів %d. Квадратики: %d, обрізані: %d, англійська: %d, клавіша: %s, вимк./увімк.: %s")
         :format(t.mods, t.texts, t.boxes, t.cut, t.english, Fails(t.hold), Fails(t.offon))
         .. (t.errs > 0 and (", помилки: " .. t.errs) or "")
-        .. (t.none > 0 and ("; без рецепта: " .. t.none) or "") .. ". Звіт запишеться після /reload.")
+        .. (t.none > 0 and ("; не на екрані: " .. t.none) or "")
+        .. (rec.notOn and ("; не ввімкнувся: %s (/uadd %s on)"):format(tostring(rec.notOn), tostring(rec.notOn)) or "")
+        .. (rec.saved and ". Звіт запишеться після /reload." or ". Звіт не записано: він пишеться лише з /uadd missed on."))
 end
 
 -- The walk is over (done, an error, a fight): all back, then the chat line. What waits for the fight's end comes
@@ -159,18 +161,29 @@ local function Finish()
     if not r then return end
     r.stopping = true
     pcall(U.OriginalSet, nil)                         -- what the key and the reverse setting say (Tell waits in combat)
+    local mark = r.st.rec                             -- what the saved file holds now: the record, or the mark
     if not Restore(r.st, true) then
-        r.rec.restore = r.st.off                      -- a logout before the fight ends: on again at the next login
+        mark.restore = r.st.off                       -- a logout before the fight ends: on again at the next login
         pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
         return
     end
-    r.rec.restore = nil
-    run = nil
+    local notOn = r.st.notOn                          -- an "on" that failed twice: Recover tries again at login
+    r.rec.notOn, mark.restore = notOn, nil
+    run, last = nil, r.rec
+    local db = U.DB()
+    if type(db.health) ~= "table" then db.health = {} end
+    if Saving() then
+        r.rec.saved, r.rec.restore = true, notOn
+        db.health.selftest = r.rec
+    elseif db.health.selftest == mark then           -- not opted in: only what the next login puts back, no samples
+        db.health.selftest = notOn and { at = r.rec.at, done = true, restore = notOn } or nil
+    end
     pcall(ev.UnregisterEvent, ev, "PLAYER_REGEN_DISABLED")
     pcall(Told, r.rec)
 end
 
--- The next module with a recipe that is on (the others are noted as skipped); false when none is left.
+-- The next module that is on: its recipe, else the sweep of what it shows (SelfTestSweep.lua); a module off is noted
+-- as skipped. False when none is left.
 local function NextModule(r)
     while true do
         r.i = r.i + 1
@@ -180,13 +193,13 @@ local function NextModule(r)
             local recipe = recipes[key]
             local m = { checked = 0, counts = {}, boxes = {}, cut = {}, english = {} }
             r.rec.modules[key] = m
-            if not recipe then
-                m.skip = "no recipe"
-            elseif not On(key, recipe) then
+            if not On(key, recipe or {}) then
                 m.skip = "off"
             else
                 r.m = m
-                r.co = coroutine.create(function() Module(r.st, key, recipe, m) end)
+                r.co = coroutine.create(function()
+                    if recipe then Module(r.st, key, recipe, m) else T.Sweep(r.st, key, m) end
+                end)
                 return true
             end
         end
@@ -228,12 +241,16 @@ local function Recover()
     local rec = type(db) == "table" and type(db.health) == "table" and db.health.selftest
     if type(rec) ~= "table" or run then return end
     local key, back = rec.restore, rec.back
-    if type(key) ~= "string" and type(back) ~= "table" then return end
+    if type(key) ~= "string" and type(back) ~= "table" then  -- a run cut short with nothing off: not opted in, gone
+        if not Saving() and rec.done ~= true then Drop(rec) end
+        return
+    end
     if InCombat() then return pcall(C_Timer.After, RECOVER, function() pcall(Recover) end) end
     rec.restore, rec.back = nil, nil
     if type(key) == "string" and U.modules[key] then Command(key, "on") end
     local r = type(back) == "table" and type(back.key) == "string" and recipes[back.key]
     if r and type(r.recover) == "function" then pcall(r.recover, back.data) end
+    if not Saving() then Drop(rec) end                -- a cut-short run's record, not opted in: all back, now gone
 end
 
 -- /uadd selftest [module]
@@ -248,10 +265,12 @@ function U.SelfTestCommand(arg)
     local iface, client = Build()
     local rec = { version = U.version, build = iface, client = client, at = time(), done = false, only = only,
                   modules = {} }
-    db.health.selftest = rec
+    local mark = Saving() and rec or { at = rec.at, done = false }   -- not opted in: no samples in the saved file
+    db.health.selftest = mark
     local keys = {}
     for _, key in ipairs(U.order or {}) do keys[#keys + 1] = key end
-    run = { rec = rec, st = { rec = rec }, keys = keys, i = 0, glyphs = T.Glyphs(), only = only }
+    run = { rec = rec, st = { rec = mark }, keys = keys, i = 0, glyphs = T.Glyphs(), only = only }
+    T.SweepStart()
     Say("відкриваю вікна модулів, кілька секунд. Не тисніть клавішу оригіналу.")
     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
     pcall(U.OriginalSet, false)                       -- ours shown for the walk, also in reverse mode

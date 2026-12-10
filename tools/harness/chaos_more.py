@@ -227,7 +227,8 @@ def run(check, notes, spied, seed, only, hooks=None):
              ("addon missing or late", lambda: missing_and_late(check, seed, only)),
              ("BugSack font records", lambda: bugsack_fonts(check, seed, only)),
              ("key judge", lambda: _keyjudge(check, seed, only)),
-             ("watch", lambda: _watch(check, seed, only))]
+             ("watch", lambda: _watch(check, seed, only)),
+             ("selftest sweep", lambda: _selftest(check, seed, only))]
     for name, fn in cases:
         _case(check, name, fn, seed)
     if hooks is not None:
@@ -247,6 +248,13 @@ def _watch(check, seed, only):
         return
     import chaos_watch
     chaos_watch.shake(check, seed)
+
+
+def _selftest(check, seed, only):
+    if only and only != "UADD_OneForAll":
+        return
+    import flow_selftest
+    flow_selftest.shake(check, seed)
 
 
 def partway(check, spied, hooks, seed, only):

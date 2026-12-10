@@ -46,8 +46,7 @@ N.KINDS = { "Item", "Npc", "Zone", "Spell", "Text" }   -- ask order; "Text" also
 N.MAX_LENT = 8           -- StaticPopups and DropDownLists looked at a pass, at most each
 
 local sub, gsub, lower = string.sub, string.gsub, string.lower
-local SIDES = { "Left", "Right" }
-local NONE = {}                                     -- an empty list, never written
+local SIDES, NONE = { "Left", "Right" }, {}         -- NONE: an empty list, never written
 
 local running, broken, busy = false, false, false   -- busy: a step runs now
 local odd, failed = setmetatable({}, { __mode = "k" }), nil   -- frame or text -> true: a call on it threw
@@ -214,7 +213,8 @@ local function OwnerKey(o)
 end
 
 -- For NameNetLent.lua (loaded right after this file): the pass's lent table and the walk's guards.
-N.lentIn = { lent = lent, odd = odd, stats = stats, Skip = Skip, Text = Text, Visible = Visible, OwnerKey = OwnerKey }
+N.lentIn = { lent = lent, odd = odd, stats = stats, Skip = Skip, Text = Text, Visible = Visible, OwnerKey = OwnerKey,
+             RootsOf = RootsOf, ByName = ByName }      -- the last two: /uadd selftest's sweep (SelfTestSweep.lua)
 
 -- The module key, the owner and the lines to read (each call under the pcall in Tip).
 local function TipHead(tip)
@@ -245,7 +245,7 @@ end
 local function Work()
     if InCombatLockdown and InCombatLockdown() then return N.WAIT end
     if IsInInstance and IsInInstance() then qn = 0 return N.WAIT end
-    if U.originalShown then return N.WAIT end                     -- the key shows the English on purpose
+    if U.originalShown or (U.SelfTestBusy and U.SelfTestBusy()) then return N.WAIT end   -- English on purpose: the key, selftest's off
     local start = debugprofilestop()
     local stop = start + N.BUDGET_MS
     stats.steps = stats.steps + 1

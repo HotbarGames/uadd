@@ -203,9 +203,13 @@ def selftest(saved_dbs):
         err = _text(m.get("err"), 300)
         bad = sum(n.values()) + sum(r == "fail" for r in res.values()) + (1 if err else 0)
         problems += bad
-        out.append("  %s%s: %d texts, %d pages; boxes %d, cut %d, English %d, errors %d, key %s, off/on %s"
-                   % ("!!! " if bad else "", key, _num(m.get("checked")), _num(m.get("pages")), n["boxes"], n["cut"],
-                      n["english"], n["errors"], res["hold"], res["offon"]))
+        sweep = m.get("how") == "sweep"             # no recipe: what it showed (UADD/SelfTestSweep.lua)
+        other = _num(_dict(m.get("offon")).get("other"))
+        out.append("  %s%s%s: %d texts, %s; boxes %d, cut %d, English %d, errors %d, key %s, off/on %s%s"
+                   % ("!!! " if bad else "", key, " (swept)" if sweep else "", _num(m.get("checked")),
+                      ("%d windows shown" % _num(m.get("roots"))) if sweep else ("%d pages" % _num(m.get("pages"))),
+                      n["boxes"], n["cut"], n["english"], n["errors"], res["hold"], res["offon"],
+                      (" (%d another's)" % other) if other else ""))
         for kind, word in ST_KINDS:
             out += ["    %s: %s" % (word, s) for s in map(lambda v: _text(v, SAMPLE), _list(m.get(kind))[:ST_CAP]) if s]
         for kind, word in ST_CHECKS:

@@ -214,6 +214,18 @@ class SelfTest(unittest.TestCase):
         self.assertEqual(n, 1)
         self.assertIn("English: Row: Plain words", text)
 
+    def test_swept_module(self):
+        # Piece 7: a module with no recipe is swept (UADD/SelfTestSweep.lua); another's text under off is no problem.
+        rec = {"at": 1764300000, "done": True, "modules": {
+            "pawn": {"how": "sweep", "roots": 2, "checked": 9, "counts": {}, "hold": {"result": "ok"},
+                     "offon": {"result": "ok", "other": 2, "lines": []}},
+            "questie": {"how": "sweep", "skip": "not shown"}}}
+        n, text = selftest_out(db({"selftest": rec}))
+        self.assertEqual(n, 0)
+        self.assertIn("  pawn (swept): 9 texts, 2 windows shown; boxes 0, cut 0, English 0, errors 0, key ok, "
+                      "off/on ok (2 another's)", text)
+        self.assertIn("  not shown: questie", text)
+
 
 if __name__ == "__main__":
     unittest.main()
