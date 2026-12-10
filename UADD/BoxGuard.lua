@@ -208,7 +208,7 @@ local function Hook(fs)
 end
 
 local function Check(fs)
-    awake[fs], C.bgCheck = nil, (C.bgCheck or 0) + 1
+    awake[fs] = nil if C.on then C.bgCheck = (C.bgCheck or 0) + 1 end
     if bad[fs] then live[fs] = nil return false end
     local t, w = Drawn(fs)
     if t == false then
@@ -284,13 +284,13 @@ local function Tick()
         sweep[at], at, n = nil, at + 1, n + 1
         if live[fs] and Check(fs) then m = m + 1 end
     end
-    if beat == 0 then C.bgSweep = (C.bgSweep or 0) + 1 end   -- a sweep began in this tick (beat set 0 above)
+    if C.on and beat == 0 then C.bgSweep = (C.bgSweep or 0) + 1 end   -- a sweep began in this tick (beat set 0 above)
 end
 
 -- Once a second (Guard.lua's ticker).
 function U.BoxTick()
     if fixing or Fighting() then return end
-    fixing, C.bgTick = true, (C.bgTick or 0) + 1
+    fixing = true if C.on then C.bgTick = (C.bgTick or 0) + 1 end
     if not pcall(Timed, "bgMs", Tick) then sweep, at, total = {}, 1, 0 end
     fixing = false
 end

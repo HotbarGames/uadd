@@ -48,3 +48,5 @@ steps before, 0.68M after; every word done at the end), mutant `one frame`; `too
 (mutants `one frame`, `shown first`, `combat`, `again`, `known`); `tools/test_perf.py` test_slowest_named (mutants
 `no name`, `no early mark`, `no peak30`, `strings not saved`); `flow_ofa.py` step 16 now adds a text made while
 off on the open page, so `onwalk` still fails without OpenPages.
+
+**Lesson 84 again (2026-12-10).** UADD's CPU record runs only with `/uadd missed on`: `tools/test_perf_optin.py`.

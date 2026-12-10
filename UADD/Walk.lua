@@ -168,7 +168,7 @@ function U.Walk(spec)
     end
 
     local OnSet = Guard(function(fs)
-        C.set = (C.set or 0) + 1
+        if C.on then C.set = (C.set or 0) + 1 end
         if busy or GL.Busy() or (not rec[fs] and not fonted[fs] and not Wanted()) then return end
         Apply(fs)
     end)
@@ -216,7 +216,8 @@ function U.Walk(spec)
         if not On() then J.Drop() for fs in pairs(hooked) do Apply(fs) end return end
         J.Start()
     end
-    local SafeWalk = Guard(function() Timed("walkMs", WalkAll, On() and LABEL or LABEL .. " off") end)
+    local OFF = LABEL .. " off"                         -- built once: no string per walk (Perf.lua)
+    local SafeWalk = Guard(function() Timed("walkMs", WalkAll, On() and LABEL or OFF) end)
 
     local function Run()
         if U.AfterCombat(Run) then return end

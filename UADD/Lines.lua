@@ -126,7 +126,7 @@ function U.TipLines(o)
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
         local function Add(self, a, b)
-            C.tip = (C.tip or 0) + 1
+            if C.on then C.tip = (C.tip or 0) + 1 end
             if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
             U.SafeCall(Redo, self, a, b)
         end
@@ -202,7 +202,7 @@ local function Pick(msg)
     end
 end
 
-local function Wrapped(self, msg, ...) C.chat = (C.chat or 0) + 1
+local function Wrapped(self, msg, ...) if C.on then C.chat = (C.chat or 0) + 1 end
     if self == chat and nLive > 0 and not inside and not busy and type(msg) == "string" then
         busy = true
         local ok, out = pcall(Pick, msg)

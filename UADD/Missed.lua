@@ -24,6 +24,7 @@
 --   * An addon update does not clear a module's entries: each keeps the addon version it was seen with,
 --     and an entry the module translates now is removed when the module starts (U.MissedModule).
 --   * "/uadd missed": counts per module; "/uadd missed on|off|clear [module]".
+--   * UADD's CPU record (Perf.lua) runs only while this is on: each change goes to U.PerfFollow.
 
 local U = UADD
 local T = {}                     -- reading one text (Strip, Mask, NameLike, UallKind, Short, Shape, Worth):
@@ -227,6 +228,7 @@ function U.MissedModule(key, spec)
     sess[key] = nil
     local m = Saved()
     on = m ~= nil and m.on == true
+    if U.PerfFollow then U.PerfFollow(on) end     -- the CPU record runs only with this recorder (Perf.lua)
     if on then Prune(key, spec) Net() end
 end
 
@@ -248,6 +250,7 @@ function U.MissedCommand(arg)
         if which ~= "" then m.mods[which] = nil else wipe(m.mods) end
     end
     on = m ~= nil and m.on == true
+    if U.PerfFollow then U.PerfFollow(on) end
     wipe(sess) sessSize, total, gameTotal = 0, nil, nil
     wipe(gameSeen) gameN = 0
     wipe(sizes)

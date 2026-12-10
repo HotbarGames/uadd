@@ -1,5 +1,7 @@
 """UADD's CPU record from normal play (UADD/Perf.lua, UADD_DB.perf): per saved session, all addons' average and
 peak, UADD's sum and its share, each UADD folder, the top addons, and UADD's call counts as per-second rates.
+The record is kept only for a session in which the tester switch "/uadd missed on" was on (owner, 2026-12-10); counts
+are per second of that switch being on (cs), old records per second of the session (s).
 
 python3 tools/perf.py [UADD.lua ...]   (no file: WTF/Account/*/SavedVariables/UADD.lua, as tools/missed.py;
                                         $UADD_WTF_DIR: another WTF folder)
@@ -79,7 +81,9 @@ def session_lines(s):
     for row in items(s.get("top"))[:TOP]:
         out.append(row_line(row))
     cnt = s.get("cnt") if isinstance(s.get("cnt"), dict) else {}
-    rates = ["%s %.1f" % (label, (num(cnt.get(k)) or 0) / max(secs, 1)) for k, label in COUNTS if num(cnt.get(k))]
+    csecs = num(s.get("cs"))          # seconds the recorder was on (from UADD 1.4.2); older records: the session
+    csecs = secs if csecs is None else csecs
+    rates = ["%s %.1f" % (label, (num(cnt.get(k)) or 0) / max(csecs, 1)) for k, label in COUNTS if num(cnt.get(k))]
     out.append("    per second: " + ("; ".join(rates) if rates else "no counts"))
     slow = []
     for k, label in SLOWEST:
@@ -111,7 +115,8 @@ def report(files):
         db = saved.get("UADD_DB") if isinstance(saved, dict) else None
         sessions = items(db.get("perf")) if isinstance(db, dict) else []
         if not sessions:
-            lines.append("%s: no CPU record yet (log out or /reload after a session of a minute or more)" % label)
+            lines.append("%s: no CPU record yet. It is kept only with the tester switch on: turn on /uadd missed on "
+                         "in the game, play a minute or more, then log out or /reload" % label)
             continue
         for i, s in enumerate(sessions, 1):
             lines.append("%s, session %d of %d:" % (label, i, len(sessions)))

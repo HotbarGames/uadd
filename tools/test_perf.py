@@ -1,6 +1,7 @@
 """UADD's CPU record: tools/perf.py on a made-up saved file, and UADD/Perf.lua in a real Lua 5.1 VM (lupa) with a
 stand-in profiler. No profiler, one that is off, or one that throws: nothing saved, no error. A session under a minute
 is not kept; the last 5 are; the counts and the slowest pass go with it; /uadd cpu prints UADD's sum and the top rows.
+The record runs only with the missed recorder (UADD/Missed.lua loaded too): tools/test_perf_optin.py.
 Alone: python3 -m unittest tools.test_perf
 """
 import contextlib
@@ -14,6 +15,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import perf  # noqa: E402
+
+
+def src_of(name):
+    with open(os.path.join(HERE, "..", "UADD", name), encoding="utf-8") as f:
+        return f.read()
+
 
 SAVED = rb"""
 UADD_DB = {
@@ -62,11 +69,14 @@ class PerfPy(unittest.TestCase):
         self.assertIn("slowest: BoxGuard tick 1.250 ms", out)
         self.assertIn("session 2 of 2", out)                                      # odd values: no crash
         self.assertNotIn(tempfile.gettempdir(), out)                             # no path printed
+        code, out = self.run_on(SAVED.replace(b'["s"] = 3600,', b'["s"] = 3600, ["cs"] = 1800,'))
+        self.assertIn("tooltip lines (Lines.lua) 20.0", out)                     # counted while on: 36000 / 1800 s
 
     def test_empty_and_broken(self):
         code, out = self.run_on(b"UADD_DB = { [\"modules\"] = {}, }")
         self.assertEqual(code, 1)
         self.assertIn("no CPU record yet", out)
+        self.assertIn("turn on /uadd missed on", out)
         code, out = self.run_on(b"UADD_DB = { oops")
         self.assertEqual(code, 2)
         self.assertIn("cannot read", out)
@@ -77,7 +87,9 @@ NOW, EVENTS, PRINTS = 1000, {}, {}
 GetTime = function() return NOW end
 date = function() return "2026-12-10 21:00" end
 local clockv = 0
-debugprofilestop = function() clockv = clockv + 2.5 return clockv end
+CLOCKS = 0
+debugprofilestop = function() CLOCKS = CLOCKS + 1 clockv = clockv + 2.5 return clockv end
+wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 CreateFrame = function()
     return { RegisterEvent = function(_, e) EVENTS[e] = true end, SetScript = function(self, _, fn) LOGOUT = fn end }
 end
@@ -112,12 +124,15 @@ function U.Print(m) PRINTS[#PRINTS + 1] = m end
 
 @unittest.skipIf(importlib.util.find_spec("lupa") is None, "lupa is not installed")
 class PerfLua(unittest.TestCase):
-    def lua(self):
+    def lua(self, on=True, perf_src=None, missed_src=None):
+        """Perf.lua, then Missed.lua (as in the TOC); `on`: "/uadd missed on" typed. *_src: a mutant's text."""
         from lupa import lua51
         L = lua51.LuaRuntime(unpack_returned_tuples=True)
         L.execute(WORLD)
-        with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
-            L.execute(f.read())
+        L.execute(perf_src if perf_src is not None else src_of("Perf.lua"))
+        L.execute(missed_src if missed_src is not None else src_of("Missed.lua"))
+        if on:
+            L.execute("UADD.MissedCommand('on')")
         return L
 
     def session(self, L, mode, secs=120):
@@ -164,16 +179,17 @@ class PerfLua(unittest.TestCase):
         from lupa import lua51
         L = lua51.LuaRuntime(unpack_returned_tuples=True)
         L.execute(WORLD + "\nC_Timer = { After = function(_, fn) LATER = fn end }")
-        if src is None:
-            with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
-                src = f.read()
-        L.execute(src)
+        L.execute(src_of("Perf.lua") if src is None else src)
+        L.execute("UADD_DB = { missed = { on = true } } LOGOUT(nil, 'ADDON_LOADED', 'Other')")   # not ours: no read
+        L.execute("UADD.Timed('walkMs', function() end, 'Not ours')")
+        L.execute("LOGOUT(nil, 'ADDON_LOADED', 'UADD')")             # the saved switch, read at load
         L.execute("Profiler('on') LOGOUT(nil, 'PLAYER_LOGIN') LATER()")
         L.execute("UADD.Timed('walkMs', function() end, 'Login walk')")
         first = L.eval("UADD.PerfN.walkMsOf")
         L.execute("NOW = NOW + 600 UADD.Timed('walkMs', function() end, 'Quick walk')")   # 2.5 ms: not the slowest
         L.execute("UADD.Timed('walkMs', function() debugprofilestop() end, 'Play walk')")  # 5 ms, 10 min in
-        self.session(L, "on")
+        if self.session(L, "on") is None:
+            return None                                              # nothing saved
         s = L.eval("UADD_DB.perf[1]")
         return s.cnt.walkMs, s.cnt.walkMsOf, s.cnt.peak30, first
 
@@ -187,6 +203,8 @@ class PerfLua(unittest.TestCase):
             "no early mark": ('Now() - started < 30 and', 'false and'),
             "no peak30": ("C.peak30 = Num(", "C.peak31 = Num("),
             "strings not saved": ('k:sub(-2) == "Of" then', 'false then'),
+            "load switch not read": ('if name == "UADD" then', 'if false then'),
+            "any addon's load": ('if name == "UADD" then', 'if true then'),
         }
         for name, (old, new) in mutants.items():
             with self.subTest(name):
@@ -221,6 +239,7 @@ class PerfLua(unittest.TestCase):
         self.assertIn("UADD (2 папок): 0.800 / 1.200 — 40.0% від усіх аддонів", text)
         self.assertIn("1. BigAddon: 1.000 / 1.500", text)
         self.assertIn("Виклики UADD за секунду", text)
+        self.assertNotIn("/uadd missed on", prints[-1])
         self.assertTrue(L.eval("EVENTS.PLAYER_LOGOUT"))
 
 

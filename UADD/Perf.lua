@@ -1,13 +1,20 @@
 -- UADD's share of the game's addon CPU time, from the client's own addon profiler (C_AddOnProfiler, the retail-style
 -- one WoW Forever has), and cheap call counts in the core's busy paths. Read by tools/perf.py and /uadd cpu.
+--   * Only for players who opted in (owner, 2026-12-10): the record runs with the missed recorder, the tester switch
+--     "/uadd missed on" (Missed.lua, off by default, saved). Missed.lua tells us each change (U.PerfFollow), and the
+--     saved switch is read at ADDON_LOADED, so the load is counted too. U.PerfN.on is the flag: while it is false the
+--     counters and U.Timed do one table test and nothing else (no string, no clock). A session is saved only when the
+--     recorder was on at some point in it; a player who never turns it on gets no `perf` key, and old records stay.
+--   * /uadd cpu works on or off: the profiler's live numbers, read when asked.
 --   * At PLAYER_LOGOUT (also on /reload) one session goes into UADD_DB.perf, the last KEEP kept, oldest first: its
 --     date (d), length in seconds (s), UADD's version (v), all addons (all) and the game itself (app), the TOP addons by
 --     session average (top) and every loaded folder whose name starts with "UADD" (uadd). A row is { n = folder,
 --     a = session average, r = recent average, p = peak, e = encounter average }, in ms, 4 digits. A session under
 --     SHORT seconds (a quick /reload) is not kept: it would push a real one out.
 --   * U.PerfN: call counts (one n = n + 1 in Lines.lua, TipMissed.lua, Walk.lua, Widgets.lua, BoxGuard.lua; no string
---     built) and the slowest whole pass in ms (U.Timed, around a whole BoxGuard tick or Walk pass, never per call).
---     Saved with the session as cnt; per second = count / s. The slowest pass's owner goes too (walkMsOf: a walker's
+--     built; each behind `if C.on`) and the slowest whole pass in ms (U.Timed, around a whole BoxGuard tick or Walk
+--     pass, never per call). Saved with the session as cnt, and cs: the seconds the recorder was on (the counts'
+--     time); per second = count / cs (old records: / s). The slowest pass's owner goes too (walkMsOf: a walker's
 --     title, "(first 30 s)" at load), and the UADD folder's peak 30 s after login (peak30): equal to the session's
 --     peak, that peak was load work.
 --   * No profiler, or it is off: nothing is read and nothing is saved. Every call to it is guarded.
@@ -25,11 +32,23 @@ local function Now()
     return ok and type(t) == "number" and t or 0
 end
 local started = Now()
+C.on = false
+local ever, onAt, onSecs = false, nil, 0          -- on at some point; since when; seconds on before that
 
--- U.Timed(key, fn, what): fn() as before (an error goes on up); its time in ms kept in U.PerfN[key] when the slowest
--- yet, and then `what` (whose pass: a walker's title) in U.PerfN[key .. "Of"], "(first 30 s)" added while UADD loaded
--- under 30 s ago (load and login). One string a new record, none else.
+-- The missed recorder is on (true) or off: Missed.lua calls this on each change, Perf.lua at ADDON_LOADED.
+function U.PerfFollow(on)
+    on = on == true
+    if on == C.on then return end
+    local t = Now()
+    if on then ever, onAt = true, t else onSecs, onAt = onSecs + (t - (onAt or t)), nil end
+    C.on = on
+end
+
+-- U.Timed(key, fn, what): fn() as before (an error goes on up). Recorder off: only that. On: its time in ms kept in
+-- U.PerfN[key] when the slowest yet, and then `what` (whose pass: a walker's title) in U.PerfN[key .. "Of"], "(first
+-- 30 s)" added while UADD loaded under 30 s ago (load and login). One string a new record, none else.
 function U.Timed(key, fn, what)
+    if not C.on then return fn() end
     local clock = rawget(_G, "debugprofilestop")
     if type(clock) ~= "function" then return fn() end
     local t0 = clock()
@@ -118,7 +137,9 @@ local function Ours(r) return r.n:sub(1, 4) == "UADD" end
 local function Session()
     local P, E = Profiler()
     if not P then return nil end
-    local s = { s = math.floor(Now() - started), v = U.version, top = {}, uadd = {}, cnt = {} }
+    local now = Now()
+    local s = { s = math.floor(now - started), v = U.version, top = {}, uadd = {}, cnt = {},
+                cs = math.floor(onSecs + (onAt and now - onAt or 0)) }
     local okD, d = pcall(rawget(_G, "date"), "%Y-%m-%d %H:%M")
     s.d = okD and type(d) == "string" and d or nil
     s.all, s.app = Row(E, P.GetOverallMetric), Row(E, P.GetApplicationMetric)
@@ -135,6 +156,7 @@ local function Session()
 end
 
 local function Save()
+    if not ever then return end                      -- the recorder was never on: no record, no profiler read
     local s = Session()
     if not s or s.s < SHORT then return end
     local db, list, n = U.DB(), {}, 0
@@ -151,6 +173,7 @@ end
 -- UADD's own folder's peak as it stood 30 s after login (cnt.peak30): the same as the session's peak, the peak was
 -- load or login work (the profiler's peak has no time of its own).
 local function Peak30()
+    if not C.on then return end
     local P, E = Profiler()
     if P and E.PeakTime ~= nil then C.peak30 = Num(P.GetAddOnMetric("UADD", E.PeakTime)) end
 end
@@ -159,9 +182,17 @@ do
     local f = CreateFrame("Frame")
     f:RegisterEvent("PLAYER_LOGOUT")
     f:RegisterEvent("PLAYER_LOGIN")
-    f:SetScript("OnEvent", function(_, event)
+    f:RegisterEvent("ADDON_LOADED")
+    f:SetScript("OnEvent", function(_, event, name)
         if event == "PLAYER_LOGIN" then
             if C_Timer and C_Timer.After then C_Timer.After(30, function() pcall(Peak30) end) end
+            return
+        elseif event == "ADDON_LOADED" then         -- the saved switch (Missed.lua's UADD_DB.missed.on), at load
+            if name == "UADD" then
+                local db = rawget(_G, "UADD_DB")
+                local m = type(db) == "table" and db.missed
+                U.PerfFollow(type(m) == "table" and m.on == true)
+            end
             return
         end
         pcall(Save)
@@ -194,7 +225,11 @@ function U.CpuCommand()
         local name = Ours(x) and ("|cff4fc3f7%s|r"):format(x.n) or x.n
         U.Print(("  %d. %s: %s / %s"):format(i, name, Ms(x.r), Ms(x.p)))
     end
-    local secs = Now() - started
+    if not C.on then
+        U.Print("Запис сесії для tools/perf.py ведеться лише з /uadd missed on")
+        return
+    end
+    local secs = onSecs + Now() - (onAt or Now())     -- the counts' time: while the recorder was on
     U.Print(("Виклики UADD за секунду: підказки %s, чат %s, тексти %s, нові рамки %s, нові написи %s"):format(
         Rate("tip", secs), Rate("chat", secs), Rate("set", secs), Rate("frame", secs), Rate("font", secs)))
 end

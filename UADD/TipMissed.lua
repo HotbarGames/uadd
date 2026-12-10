@@ -45,7 +45,7 @@ local function Hold(tip, key, text, sure)
 end
 
 local function Filled(tip)
-    C.fill = (C.fill or 0) + 1
+    if C.on then C.fill = (C.fill or 0) + 1 end
     local list = held[tip]
     if list then held[tip], heldN = nil, heldN - #list / 2 end
 end

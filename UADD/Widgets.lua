@@ -55,7 +55,7 @@ local FONT_KINDS = { "Frame", "Button", "CheckButton", "StatusBar", "ScrollFrame
 local function Throw(err) error(err, 0) end
 local Busy, busy = nil, setmetatable({}, { __mode = "k" })
 local function RunFrame(kind, name, parent)
-    C.frame = (C.frame or 0) + 1
+    if C.on then C.frame = (C.frame or 0) + 1 end
     if type(name) == "string" and Busy(name) then return end
     for i = 1, #onFrame do
         local ok, err = pcall(onFrame[i], kind, name, parent)
@@ -63,7 +63,7 @@ local function RunFrame(kind, name, parent)
     end
 end
 local function RunFont(self)
-    C.font = (C.font or 0) + 1
+    if C.on then C.font = (C.font or 0) + 1 end
     if type(self) == "table" then
         local b = busy[self]
         if b == nil then
