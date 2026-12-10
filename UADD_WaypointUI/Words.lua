@@ -99,6 +99,7 @@ local function Tracked()
     if not t or t == "" or #t > 200 then return nil end
     return id, t
 end
+function ns.TrackedID() return (Tracked()) end    -- Screen.lua Later: another quest, the tries start again
 
 -- Is en the tracked quest's title? Then true, and its Ukrainian or nil (none: the whole text stays English);
 -- nil, true as the 2nd and 3rd values: not known yet (ask again later, do not keep the answer).
@@ -141,6 +142,57 @@ function ns.PlaceMaps()
     return tostring(ok and type(w) == "table" and w.uiMapID) .. ":" .. tostring(ok2 and p) .. ":" .. tostring(q)
 end
 
+-- ── Objectives: a quest's pinpoint lists the tracked quest's unfinished objectives, one a line ──────────────
+-- Waypoint UI joins C_QuestLog.GetQuestObjectives texts with "\n" (English on Forever). We tell them by that source:
+-- each line must be an objective text of the tracked quest. Each goes through UADD.UALL.Objective; one line with
+-- no Ukrainian keeps the whole text English (lesson 6). Returns false when en is not that list; else true, the
+-- Ukrainian or nil, and "not known yet" (ask again later, do not keep the answer).
+local MAX_LINES = 12
+
+local function Lines(id)
+    if type(C_QuestLog) ~= "table" or type(C_QuestLog.GetQuestObjectives) ~= "function" then return nil end
+    local ok, list = pcall(C_QuestLog.GetQuestObjectives, id)
+    if not ok or type(list) ~= "table" then return nil end
+    local set = {}
+    for i = 1, MAX_LINES do
+        local o = list[i]
+        if type(o) ~= "table" then break end
+        if type(o.text) == "string" and o.text ~= "" then set[o.text] = true end
+    end
+    return set
+end
+
+function ns.Objectives(en)
+    local id = Tracked()
+    if not id or not U.HasLatin(en) then return false end
+    local set = Lines(id)
+    if not set then return false end
+    local parts, from = {}, 1
+    while from <= #en + 1 and #parts <= MAX_LINES do
+        local nl = en:find("\n", from, true)
+        local part = en:sub(from, (nl or #en + 1) - 1)
+        if not set[part] then return false end
+        parts[#parts + 1] = part
+        if not nl then break end
+        from = nl + 1
+    end
+    if #parts > MAX_LINES then return false end
+    local route = U.UALL and U.UALL.Objective
+    if type(route) ~= "function" then return true, nil end
+    local wait
+    for i, part in ipairs(parts) do
+        local ok, uk, w = pcall(route, part, id)
+        if not ok or type(uk) ~= "string" or uk == "" or uk == part then
+            wait = wait or (ok and w and true or nil)
+            uk = nil
+        end
+        if not uk and not wait then return true, nil end
+        parts[i] = uk or part
+    end
+    if wait then return true, nil, true end
+    return true, table.concat(parts, "\n")
+end
+
 -- Pinpoint: "<pin name>" or "<pin name>\n<grey line>". The name is the player's or a game name (lesson 13):
 -- kept as it is, unless it is the tracked quest's title (Quest) or its map's name (Place). A quest's title with
 -- no Ukrainian keeps the whole text English. The grey line: one of our texts whole, or a line with no English
@@ -148,6 +200,8 @@ end
 function ns.Pinpoint(en)
     en = U.Plain(en)
     if not en then return nil end
+    local isObj, ouk, owait = ns.Objectives(en)
+    if isObj then return ouk, owait end
     local name, rest = en:match("^([^\n]*)\n(.*)$")
     if not rest then
         local uk, wait = Name(en)

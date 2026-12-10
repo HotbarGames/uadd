@@ -44,16 +44,23 @@ local function Put(f, text)
     return ok or TextOf(f) == text
 end
 
--- A map's name that ClassicUA or UALL Forever does not know yet (Words.lua Place: "wait"): ask again a few
--- times, a few seconds apart; the answer is not kept meanwhile. Then it stays English.
-local tries, later = 0, false
-local function Later()
+-- A name or objective line that ClassicUA or UALL Forever does not know yet (Words.lua Place, Quest, Objectives:
+-- "wait"): ask again a few times, 3 s apart; the answer is not kept meanwhile. Then it stays English. The 10 tries
+-- start again with a new text from the addon or another tracked quest. In a fight the next try waits for its end
+-- (U.AfterCombat, lesson 36): one try for the whole fight, and the texts are redrawn once after it.
+local tries, later, triesFor = 0, false, nil
+local Retry
+Retry = Guard(function()
+    if U.AfterCombat(Retry) then return end
+    later = false
+    if ns.On() then S.Apply() end
+end)
+local function Later(fresh)
+    local q = ns.TrackedID()
+    if fresh or q ~= triesFor then tries, triesFor = 0, q end
     if later or tries >= 10 or not (C_Timer and C_Timer.After) then return end
     later, tries = true, tries + 1
-    C_Timer.After(3, Guard(function()
-        later = false
-        if ns.On() then S.Apply() end
-    end))
+    C_Timer.After(3, Retry)
 end
 
 local function Changed(f, text)
@@ -62,6 +69,7 @@ local function Changed(f, text)
     if not st then return end
     text = U.Plain(text) or TextOf(f)
     if text == nil or text == st.uk then return end
+    local fresh = text ~= st.en                 -- a new text from the addon, not our ask again (Later)
     st.en, st.uk, st.wait = text, nil, nil
     if not ns.WordsWanted() or not ns.Fonts.CanDraw(f) then return end
     local uk, wait          -- each frame keeps its last answer: the footer sets two lines on every tick (lesson
@@ -73,7 +81,7 @@ local function Changed(f, text)
         uk, wait = st.look(text)
         if not wait then st.ken, st.kuk, st.klook, st.kmaps = text, uk, st.look, maps end
     end
-    if wait then st.wait = true Later() end
+    if wait then st.wait = true Later(fresh) end
     if uk and uk ~= text and Put(f, uk) then
         st.uk = uk
     elseif not uk and not wait and st.look ~= ns.Units and st.look ~= ns.Pinpoint and st.look ~= ns.Info

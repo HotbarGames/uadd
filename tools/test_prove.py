@@ -57,6 +57,8 @@ EVIDENCE = {
     "flow_openmap_nodes": [PROOF],
     "flow_pawn_scales": [CUTS],
     "flow_lm": [CUTS],
+    "flow_wp_obj": [PROOF],
+    "flow_wp_obj2": [PROOF],
 }
 
 LEFT_OUT = {

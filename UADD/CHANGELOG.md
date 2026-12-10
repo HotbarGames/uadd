@@ -28,6 +28,7 @@
 - Road to Sixty: підказка гравця каже українською, скільки разів ви були разом у групі чи рейді. EllesmereUI: список спільнот у чаті, а назви ваших спільнот лишаються такими, як ви їх написали. Shortest Path Forever: підказка кнопки на панелі даних. ForeverXP Bar: попередження про спальний мішок тепер цілі.
 - OneForAll: сторінка комплектів спорядження (назви ваших комплектів лишаються вашими) і рядок нагород за жетони. Dungeon Journal: стрілка до завдання в столиці каже район українською. LayerSwap і Mastercraft: нові рядки їхніх свіжих версій.
 - Details!: заголовок лічильника більше не з квадратиків, а розбивка, сторінка Plater і макроси тепер українською. TellMeWhen: умови, ресурси, характеристики й кнопка «Гаразд». Road to Sixty: статистика й соціальний екран, і тепер «589 гравців», а не «589 гравці». Mastercraft: кнопка точок на карті вкоротилась і більше не налазить на сусідів.
+- Waypoint UI: цілі завдання на мітці тепер українською (через UALL Forever, назви речей і через ClassicUA). Мітка чесно каже, скільки кабанів ще лишилось.
 - Нова команда `/uadd test`: вікно з усіма символами в усіх шрифтах гри, щоб квадратикам не було де сховатись.
 - Для тих, хто допомагає з перекладом: з `/uadd missed on` UADD ще й перевіряє клавішу оригіналу при кожному натисканні та помічає квадратики, англійські й обрізані рядки у вікнах, поки ви граєте. Без цієї команди нічого не записується.
 
@@ -59,6 +60,7 @@ Fixed:
 - Road to Sixty: a player's tooltip says in Ukrainian how often you grouped or raided together. EllesmereUI: the communities list in chat, with your communities' names kept just as you typed them. Shortest Path Forever: its data-bar button's tooltip. ForeverXP Bar: the sleeping bag warnings are whole now.
 - OneForAll: the gear sets page (your sets keep the names you gave them) and the token rewards line. Dungeon Journal: the quest arrow in a capital names the district in Ukrainian. LayerSwap and Mastercraft: the new lines of their fresh versions.
 - Details!: the meter's title is no longer made of boxes, and the breakdown, the Plater page and macros are in Ukrainian now. TellMeWhen: conditions, resources, stats and the Okay button. Road to Sixty: the stats and social screens, with plural forms that finally count right. Mastercraft: the map's nodes button got shorter and stops elbowing its neighbours.
+- Waypoint UI: the quest goals on its marker are in Ukrainian now (through UALL Forever, item names through ClassicUA too). The marker tells you honestly how many boars are left.
 - New command `/uadd test`: a window with every symbol in every game font, so boxes have nowhere to hide.
 - For those who help with the translation: with `/uadd missed on`, UADD also checks the original-text key on every press and notes boxes, English and cut lines in windows while you play. Without that command nothing is recorded.
 

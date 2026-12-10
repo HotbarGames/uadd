@@ -76,6 +76,7 @@ QuestVariants.lua
 Routes.lua
 Collector.lua
 uall_cua.lua
+uall_obj.lua
 Names.lua
 NameCells.lua
 NameNet.lua

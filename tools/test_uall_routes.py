@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import luatok  # noqa: E402
 from test_ukrainian_letters import shipped_lua  # noqa: E402
 
-ROUTES = {"Text", "Zone", "Npc", "Item", "Spell", "Class", "Quest"}
+ROUTES = {"Text", "Zone", "Npc", "Item", "Spell", "Class", "Quest", "Objective"}
 CORE_WORDS = "UADD/Words.lua"
 CODE_TEXT = "UADD/CodeText.lua"
 NAMES_CORE = "UADD/Names.lua"
@@ -49,7 +49,7 @@ SHOWS = {
     "UADD_WhatsTraining": {"Text", "Zone", "Npc", "Item", "Spell"},   # n slots with spells, spell rows
     "UADD_Mastercraft": {"Text", "Zone", "Npc", "Item"},   # n slots, its own Words.lua Name
     "UADD_ForeverQuestPins": {"Quest", "Zone"},        # breadcrumb dialog and abandoned line (Breadcrumb.lua)
-    "UADD_WaypointUI": {"Zone", "Quest"},              # a pin named after its map or its quest (Words.lua)
+    "UADD_WaypointUI": {"Zone", "Quest", "Objective"},   # a pin named after its map or quest; its objectives
     "UADD_LootTriage": {"Item", "Quest"},              # item and quest links, quest titles (Slots.lua, Words.lua)
     "UADD_WhatTheWhisper": {"Zone"},                  # zone alert (Lines.lua)
     "UADD_OneForAll": {"Npc", "Spell", "Text", "Zone"},   # n slots of tooltip lines (Joined.lua, Words.lua);

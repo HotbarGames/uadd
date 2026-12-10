@@ -103,3 +103,21 @@ Recover, SelfTestLast), `UADD/SelfTestKey.lua` (heldEn, Judge `mine`), `UADD/Nam
 `sweep lent`, `sweep shown roots`, `sweep by name`, `sweep mine`, `sweep held English`, `opt-in`, `opt-in at login`,
 `net waits`, `off kept`, `on retry`, `not on named`, `mark only`, `cut-short drop`); chaos `selftest sweep`;
 `tools/test_health_report.py` test_swept_module.
+
+**Lesson 34 again, in Waypoint UI's objectives (2026-12-10).** Over a quest, Waypoint UI's pinpoint lists the tracked
+quest's unfinished objectives, one a line ("1/2 <NPC> slain"), all English (the owner's shot). It joins the quest API's
+objective texts (`C_QuestLog.GetQuestObjectives`) with line breaks, so no locale table held them and only the title had
+a route. UALL Forever translates objective lines only in its own windows; ClassicUA on Forever walks its tracker after
+the layout, with no hook we can call. Rule: an objective line is a game text: tell the list by its source (each line is
+an objective text of the tracked quest) and ask each line through `UADD.UALL.Objective` (`UADD/uall_obj.lua`): it
+calls the SetText hook UALL Forever puts on its tracker lines, on a hidden string of ours whose parent's id is 0 (no
+quest, so never a quest's summary), and keeps only a whole Cyrillic answer with no Latin letter, memoized by text,
+never a "wait". UALL Forever off, its `quests.tracker` or `quests.objectives` off: English. With ClassicUA active an
+item line ("1/8 <item>") comes from the Item route first (ClassicUA's word); a kill line only from UALL Forever. One
+line with no answer keeps the whole pinpoint English. Only a quest block's objective line lends its hook (a number id
+on a near parent, never a header: no other hook is called on our string). A "wait" is asked again 10 times; a new text
+or quest starts the tries again, and in a fight the next try waits for its end (U.AfterCombat). Check: `python3
+tools/harness/flow_wp_obj.py --prove` (obj 1-12, 11 cuts: the look, half lines, a half answer, off, held, UALLF off,
+its setting, not loaded, memo, wait kept, decoy); `flow_wp_obj2.py --prove` (obj 13 a 40 s fight, 14 tries again,
+15 headers; 4 cuts); chaos `objective route`; `tools.test_uall_routes` (WaypointUI asks Objective). Manual, in the game: that UALL Forever has
+pinned a tracker line (a quest in the tracker) and answers through it.

@@ -106,6 +106,8 @@ def run_all(cache=None):
     import flow_tomtom_place
     import flow_tomtom_menu
     import flow_wp
+    import flow_wp_obj
+    import flow_wp_obj2
     import flow_fqp
     import flow_rarescanner
     import flow_pawn
@@ -164,7 +166,8 @@ def run_all(cache=None):
         ("dialogueui", flow_dialogueui), ("fxpb", flow_fxpb), ("auc", flow_auc), ("aucpop", flow_auc_popup),
         ("att", flow_att), ("lsw", flow_lsw), ("ap", flow_autopotion), ("bgn", flow_bagnon), ("mc", flow_mastercraft),
         ("mcl", flow_mc_lang), ("wt", flow_whatstraining), ("tt", flow_tomtom), ("tta", flow_tomtom_arrow),
-        ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("fqp", flow_fqp),
+        ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("wpobj", flow_wp_obj), ("wpobj2", flow_wp_obj2),
+        ("fqp", flow_fqp),
         ("rs", flow_rarescanner), ("pawn", flow_pawn), ("gm", flow_gm), ("scrap", flow_scrap),
         ("sushipop", flow_sushi_popup), ("sal", flow_sal), ("litemount", flow_litemount), ("wtw", flow_wtw),
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
