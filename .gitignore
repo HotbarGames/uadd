@@ -11,7 +11,9 @@ local/
 .claude/ledger.tsv
 # the CurseForge page text and its pictures: they go on CurseForge, never in this repo
 docs/curseforge-listing.md
-docs/media/
+docs/media/*
+# except the promo picture (owner, 2026-12-10)
+!docs/media/promo-game-and-addons.png
 # Road to Sixty's English (all rights reserved): drafts and review files
 local/rts/
 # Liminal Passage's English (all rights reserved): drafts and review files
