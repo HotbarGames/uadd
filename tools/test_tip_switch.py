@@ -27,6 +27,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.join(HERE, "harness")
 HASH = os.path.join(HERE, "..", "UADD", "Hash.lua")
+HASH_KEYS = os.path.join(HERE, "..", "UADD", "HashKeys.lua")
 sys.path.insert(0, HERE)
 sys.path.insert(0, HARNESS)
 
@@ -41,15 +42,18 @@ CUTS = {
     "prefixes": ("    if S == PS then return end\n", ""),
     "last hash": ("    if s == lastS then return lastH end\n", ""),
     "roll": ("(not roll or (base + r) % M == H)", "true"),
+    "keys": ("    if rec.kL and not Has(S, SN, rec.kL, rec.kH, POW) then return false end\n", ""),
 }
-# Hash.lua's work in a cold switch, in samples (one per 100 VM steps): about 940 now (missed off; about 40 with
-# missed on, where the game's own lines leave by their source first), about 1900 without the rolled hash.
-STEPS_BOUND = 1400
+HASH_FILES = "UADD/Hash"         # Hash.lua and HashKeys.lua (the key pieces, lesson 84)
+# Hash.lua and HashKeys.lua's work in a cold switch, in samples (one per 100 VM steps): 536 on 2026-12-10, with
+# the key pieces (940 before them; missed on: about 30, the game's own lines leave by their source first), about
+# 1960 without the rolled hash and the keys.
+STEPS_BOUND = 700
 # The whole hover: samples (one per 100 VM steps) in all UADD files per switch, all 20 modules of the bench, DCI
-# and LootTriage too, in this order on a fresh bench. Measured 2026-11-30: missed off cold 1304, warm 324; missed
-# on cold 1066, warm 345 (cold on is lower: the item lines that repeat are kept from the cold off run). Without
-# the kept answers (U.MemoMaybe and Mastercraft's memo): 2307, 2202, 2380, 2230. Bounds: about x1.3.
-TOTAL = {("off", "cold"): 1700, ("off", "warm"): 420, ("on", "cold"): 1390, ("on", "warm"): 450}
+# and LootTriage too, in this order on a fresh bench. Measured 2026-12-10: missed off cold 952, warm 356; missed
+# on cold 927, warm 391 (cold on is lower: the item lines that repeat are kept from the cold off run). Without
+# the kept answers (U.MemoMaybe and Mastercraft's memo): 1642, 1606, 1895, 1669. Bounds: about x1.2-1.3.
+TOTAL = {("off", "cold"): 1240, ("off", "warm"): 450, ("on", "cold"): 1210, ("on", "warm"): 480}
 # Cuts for the whole-hover mutant: (addon, file, text, the same without it); each must be found once.
 WHOLE_CUTS = {
     "kept answers": [
@@ -57,10 +61,13 @@ WHOLE_CUTS = {
         ("UADD_Mastercraft", "Tooltip.lua", "    local v = memo.Get(s)\n    if v ~= nil then return v end\n", ""),
     ],
 }
+# The rolled hash cut: the key pieces (HashKeys.lua) would spare most tries it slows, so they go too.
+WHOLE_CUTS["roll"] = [("UADD", "Hash.lua") + CUTS["roll"], ("UADD", "Hash.lua") + CUTS["keys"]]
 
 
-def bare(cut=None):
-    """A Lua 5.1 with only UADD/Hash.lua (every text plain), and a VM step counter."""
+def bare(cut=None, keys=False):
+    """A Lua 5.1 with only UADD/Hash.lua (every text plain), and a VM step counter. keys: UADD/HashKeys.lua loads
+    first, as in the game (without it every template is tried)."""
     with open(HASH, "rb") as f:
         src = f.read().decode("utf-8")
     if cut:
@@ -69,6 +76,9 @@ def bare(cut=None):
         src = src.replace(old, new, 1)
     L = lua51.LuaRuntime(unpack_returned_tuples=True, encoding=None)
     L.execute(b"UADD = { Plain = function(v) if type(v) == 'string' then return v end end }")
+    if keys:
+        with open(HASH_KEYS, "rb") as f:
+            L.execute(f.read())
     L.execute(src.encode("utf-8"))
     L.execute(rb"""
     function STEPS(fn, ...)
@@ -92,6 +102,9 @@ def bare(cut=None):
     B = UADD.TextIndex({ templates = { TPL({ "zzzzzz", "" }, { "s" }) } })    -- no piece fits: the prefixes only
     PRE = UADD.TextIndex({ templates = { TPL({ "wobbly", "" }, { "s" }) } })
     LOOSE = UADD.TextIndex({ templates = { TPL({ "", "!!", "" }, { "s", "s" }) } })
+    local many = {}       -- 30 loose templates, middle pieces of 5 and 6 bytes that a long text does not hold
+    for i = 1, 30 do many[i] = TPL({ "", "qq" .. i .. "zz", "" }, { "s", "s" }) end
+    MANY = UADD.TextIndex({ templates = many })
     """)
     return L
 
@@ -185,6 +198,17 @@ class HashWork(unittest.TestCase):
                      "local id2, c2 = LOOSE:Match('ab!!cd') return id, caps[1], id2, c2[1], c2[2] end")()
         self.assertEqual(got, (b"wob_zz", b"ble ", b"_!!_", b"ab", b"cd"))
 
+    def test_5_key_pieces(self):
+        """Loose templates whose middle piece the text lacks are never tried (HashKeys.lua): one window pass per
+        piece length, not one scan per template; the answers stay the same."""
+        L = bare(keys=True)
+        keyed = L.eval("function() return STEPS(MANY.Match, MANY, LONG .. 'k') end")()
+        tried = bare().eval("function() return STEPS(MANY.Match, MANY, LONG .. 'k') end")()
+        self.assertLess(keyed * 4, tried, "the key pieces did not spare the tries")
+        got = L.eval("function() local id, caps = A:Match('wobble zz') local id2, c2 = LOOSE:Match('ab!!cd') "
+                     "local id3, c3 = MANY:Match('a qq17zz b') return id, caps[1], id2, c2[1], c2[2], id3, c3[2] end")()
+        self.assertEqual(got, (b"wob_zz", b"ble ", b"_!!_", b"ab", b"cd", b"_qq17zz_", b" b"))
+
 
 @unittest.skipUnless(HAVE_LUPA, "lupa is not installed (pip install lupa)")
 class Bench(unittest.TestCase):
@@ -202,7 +226,7 @@ class Bench(unittest.TestCase):
     def test_1_hash_share(self):
         for mode in ("off", "on"):
             self.c.slash("missed " + mode)
-            mine, all_ = self.B.share(60, "UADD/Hash.lua")
+            mine, all_ = self.B.share(60, HASH_FILES)
             self.assertLess(mine, STEPS_BOUND, f"Hash.lua's work in a cold switch, missed {mode} (of {all_})")
         self.c.slash("missed off")
 
@@ -241,11 +265,17 @@ class Mutants(unittest.TestCase):
 
     def test_roll_cut_bench(self):
         c, B, ours, _ = bench("roll")
-        self.assertEqual(c.H.tipcut, 1, "cut roll: its text is not in Hash.lua any more")
+        self.assertEqual(c.H.tipcut, 2, "cut roll: its text is not in Hash.lua any more")
         if not ours:
             self.skipTest("Mastercraft is not installed")
-        mine, all_ = B.share(60, "UADD/Hash.lua")
+        mine, all_ = B.share(60, HASH_FILES)
         self.assertGreaterEqual(mine, STEPS_BOUND)
+
+    def test_keys_cut(self):
+        L = bare("keys", keys=True)
+        keyed = L.eval("function() return STEPS(MANY.Match, MANY, LONG .. 'k') end")()
+        tried = bare().eval("function() return STEPS(MANY.Match, MANY, LONG .. 'k') end")()
+        self.assertGreaterEqual(keyed * 4, tried)
 
     def test_kept_answers_cut_bench(self):
         c, B, ours, _ = bench("kept answers")

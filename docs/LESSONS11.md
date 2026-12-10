@@ -21,3 +21,11 @@ the VM steps UADD adds to scripted seconds of play (tooltip, module text, plain 
 original-text key), ranked by file, hook and module. `tools/test_load_bench.py` holds a budget per scenario (about
 20% over the 2026-12-10 counts); mutants `fan-out twice` (Widgets.lua's fan-out run twice) and `kept answers`
 (Memo.lua and Mastercraft's memo cut out) break it. A fix that makes a path cheaper lowers its budget there.
+
+**Fixed the same day.** Hash.lua tried every template whose first piece fit, and every loose one, on each new
+tooltip line and chat line; now each template has a key piece and is tried only when the text holds it
+(`UADD/HashKeys.lua`, docs/HASH.md "Speed"). The CreateFrame and CreateFontString fan-out now leaves at once for
+the game's busy families (U.GameMade, by name) and calls each fn under a plain pcall. Frames 969k to 420k steps,
+tooltip 906k to 646k, chat 453k to 352k. Mutants `busy gate` and `key pieces` cut each out and break the budget;
+`tools.test_tip_switch` test_keys_cut cuts the key test in a bare Hash.lua. Attune's module scenario stays: about
+3/4 of it is the harness's own SetText (its box oracle) under Attune's Put, which the client does in C.

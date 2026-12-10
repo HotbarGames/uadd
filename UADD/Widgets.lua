@@ -49,13 +49,34 @@ end
 local onFrame, onFont, fontHooked = {}, {}, {}
 local FONT_KINDS = { "Frame", "Button", "CheckButton", "StatusBar", "ScrollFrame", "Slider", "EditBox" }
 
+-- Cheap on a busy path (lesson 84): each fn under a plain pcall, and an error goes to U.SafeCall (reported and
+-- counted for its module, as a U.SafeCall of fn would). A frame of the game's busy families (U.GameMade, by its
+-- own name) reaches no fn: each one left at once for it; for font strings that answer is kept per frame (weak).
+local function Throw(err) error(err, 0) end
+local Busy, busy = nil, setmetatable({}, { __mode = "k" })
 local function RunFrame(kind, name, parent)
     C.frame = (C.frame or 0) + 1
-    for i = 1, #onFrame do U.SafeCall(onFrame[i], kind, name, parent) end
+    if type(name) == "string" and Busy(name) then return end
+    for i = 1, #onFrame do
+        local ok, err = pcall(onFrame[i], kind, name, parent)
+        if not ok then U.SafeCall(Throw, err) end
+    end
 end
 local function RunFont(self)
     C.font = (C.font or 0) + 1
-    for i = 1, #onFont do U.SafeCall(onFont[i], self) end
+    if type(self) == "table" then
+        local b = busy[self]
+        if b == nil then
+            local ok, g = pcall(U.GameMade, self)      -- an odd table (its look-up throws): not the game's
+            b = ok and g == true
+            busy[self] = b
+        end
+        if b then return end
+    end
+    for i = 1, #onFont do
+        local ok, err = pcall(onFont[i], self)
+        if not ok then U.SafeCall(Throw, err) end
+    end
 end
 U.NewFrameRun, U.NewFontRun = RunFrame, RunFont                   -- for the checks
 
@@ -72,16 +93,19 @@ end
 -- A frame of the game's busy families (nameplates, raid, party and arena frames: a BG makes them by the
 -- hundred), told by its own name only: no parent walk. A module's CreateFontString hook leaves at once then.
 local GAME = { "NamePlate", "CompactRaid", "CompactParty", "CompactArena", "CompactUnitFrame" }
-function U.GameMade(f)
-    local get = type(f) == "table" and f.GetName
-    if type(get) ~= "function" then return false end
-    local ok, name = pcall(get, f)
-    if not ok or not U.Plain(name) then return false end
+Busy = function(name)                               -- a busy family's name (name: a string, maybe secret)
+    if not U.Plain(name) then return false end
     for i = 1, #GAME do
         local g = GAME[i]
         if name:sub(1, #g) == g then return true end
     end
     return false
+end
+function U.GameMade(f)
+    local get = type(f) == "table" and f.GetName
+    if type(get) ~= "function" then return false end
+    local ok, name = pcall(get, f)
+    return ok and type(name) == "string" and Busy(name)
 end
 
 -- Wait while the player is in combat (nothing of ours is worth a hitch then): true when fn was put off.

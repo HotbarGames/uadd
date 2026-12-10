@@ -9,9 +9,11 @@ The counts are fixed for a fresh bench in this order (two runs: the same, but ho
 scenario run again on a warm bench costs less (the tooltip: about 2/3), so a budget holds only for a fresh one.
 
 Mutants (cut as the file loads, the file on disk unchanged): the new-text fan-out of UADD/Widgets.lua run twice
-(as a second hook on CreateFontString would), and the kept answers of UADD/Memo.lua and Mastercraft's tooltip cut
-out; each must break its scenario's budget. A fix that makes a path cheaper lowers its budget here (new number,
-date), so the next rise shows; a fix that rewrites a cut's line moves the cut with it.
+(as a second hook on CreateFontString would), its busy-family gate cut, the kept answers of UADD/Memo.lua and
+Mastercraft's tooltip cut out, and the key-piece test of UADD/Hash.lua cut out; each must break its scenario's
+budget. (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) A
+fix that makes a path cheaper lowers its budget here (new number, date), so the next rise shows; a fix that
+rewrites a cut's line moves the cut with it.
 
 Needs lupa and the installed addons whose flows read their libraries (read at test time, never kept here).
 python3 -m unittest tools.test_load_bench
@@ -31,18 +33,28 @@ except ImportError:
     HAVE_LUPA = False
 
 # UADD's VM steps per scenario, measured 2026-12-10 (35 modules): hold 1655808, frames 969024, module 922964,
-# tooltip 906010, chat 453348, idle 56227, plain 0. Budgets: about x1.2 (plain: zero today, a step a set at most).
-BUDGET = {"hold": 2000000, "frames": 1170000, "module": 1110000, "tooltip": 1090000, "chat": 545000,
+# tooltip 906010, chat 453348, idle 56227, plain 0. The same day, after the key pieces and kept prefixes of
+# UADD/Hash.lua (HashKeys.lua) and the busy-family gate and plain pcall of Widgets.lua's fan-out: frames 420273,
+# tooltip 645673, chat 352065 (the rest as before). Module: about 3/4 of it is the harness's own SetText (its box
+# oracle) run under Attune's Put, which the client does in C. Budgets: about x1.2 (plain: zero, a step a set at most).
+BUDGET = {"hold": 2000000, "frames": 505000, "module": 1110000, "tooltip": 775000, "chat": 425000,
           "idle": 68000, "plain": 1000}
 # (scenario, cuts): (addon, file, text, its mutant); each must be found once.
+FRAME_LOOP = ("    for i = 1, #onFrame do\n        local ok, err = pcall(onFrame[i], kind, name, parent)\n"
+              "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
+FONT_LOOP = ("    for i = 1, #onFont do\n        local ok, err = pcall(onFont[i], self)\n"
+             "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
 MUTANTS = {
     "fan-out twice": ("frames", [
-        ("UADD", "Widgets.lua", "    for i = 1, #onFrame do U.SafeCall(onFrame[i], kind, name, parent) end\n",
-         "    for i = 1, #onFrame do U.SafeCall(onFrame[i], kind, name, parent) end\n"
-         "    for i = 1, #onFrame do U.SafeCall(onFrame[i], kind, name, parent) end\n"),
-        ("UADD", "Widgets.lua", "    for i = 1, #onFont do U.SafeCall(onFont[i], self) end\n",
-         "    for i = 1, #onFont do U.SafeCall(onFont[i], self) end\n"
-         "    for i = 1, #onFont do U.SafeCall(onFont[i], self) end\n"),
+        ("UADD", "Widgets.lua", FRAME_LOOP, FRAME_LOOP * 2),
+        ("UADD", "Widgets.lua", FONT_LOOP, FONT_LOOP * 2),
+    ]),
+    "busy gate": ("frames", [        # the game's busy families reach every module's fn again
+        ("UADD", "Widgets.lua", '    if type(name) == "string" and Busy(name) then return end\n', ""),
+        ("UADD", "Widgets.lua", "        if b then return end\n", ""),
+    ]),
+    "key pieces": ("tooltip", [      # every template tried again (UADD/HashKeys.lua's test cut out of Hash.lua)
+        ("UADD", "Hash.lua", "    if rec.kL and not Has(S, SN, rec.kL, rec.kH, POW) then return false end\n", ""),
     ]),
     "kept answers": ("tooltip", [
         ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),

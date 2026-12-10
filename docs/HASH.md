@@ -38,5 +38,12 @@ These run in SetText and tooltip hooks, where one line passes the indexes of man
   has a length and hash the text has.
 - A middle piece is looked for at each place it could start. Its hash is rolled on from the place
   before (a few sums, no 64-bit multiply), and the full check runs only where the hash fits.
-- The last text hashed and its hash are kept, for `Exact` and `UADD.Hash` of the same text.
-- A miss makes no tables and no strings; a hit makes one table and a string per slot.
+- The last text hashed and its hash are kept, for `Exact` and `UADD.Hash` of the same text. Its prefix
+  hashes are kept on the way, so `Exact` then `Match` of one text walk it once.
+- Key pieces (`UADD/HashKeys.lua`, lesson 84). Each template with a middle piece keeps one of them as its
+  key: of 3 bytes or more when it has one, of the length most middle pieces share. For a text, the hashes
+  of all its windows of that length are made once, for every index. A template whose key hash is not
+  among them is never tried. This is the compare Try makes itself, so the answers stay the same. It cut
+  the cold tooltip in the load bench from about 906k steps to 646k.
+- A miss makes no tables and no strings; a hit makes one table and a string per slot. The key pieces'
+  tables are used again for each text; one that has seen 4096 new windows is dropped.

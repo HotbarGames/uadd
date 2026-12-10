@@ -10,16 +10,19 @@ local byte, floor, format = string.byte, math.floor, string.format
 local M = 4294967296          -- 2^32: the hash is kept below it
 local MAX_LEN = 1000          -- a longer text is never matched against templates
 
--- The last text hashed (only a U.Plain one gets here) and its hash: a tooltip line asks many modules in turn.
-local lastS, lastH = nil, nil
+-- P[i]: the hash of PS's first i bytes; Q[L]: the sum of its last L bytes (byte * 33^k < 2^40), QN of them. The last
+-- text hashed (lastS: a line asks many modules in turn), its hash, and its prefixes in P2 (for P2S), which Match
+-- takes for the same text, so Exact then Match hash a text once; U.Hash of other texts leaves P alone (lesson 84).
+local P, PS, Q, QN, P2, P2S, lastS, lastH = { [0] = 5381 }, nil, { [0] = 0 }, 0, { [0] = 5381 }, nil, nil, nil
 local function HashNum(s)
     if s == lastS then return lastH end
-    local h = 5381
-    for i = 1, #s do h = (h * 33 + byte(s, i)) % M end    -- below 2^38: a double holds it exactly
+    local h, n, p = 5381, #s, P2
+    if s == PS then h = P[n]
+    elseif n > MAX_LEN then for i = 1, n do h = (h * 33 + byte(s, i)) % M end    -- below 2^38: a double holds it
+    else for i = 1, n do h = (h * 33 + byte(s, i)) % M p[i] = h end P2S = s end
     lastS, lastH = s, h
     return h
 end
-
 -- Two halves: some clients' %x cannot print a number past 2^31.
 local function Hex(h) return format("%04x%04x", floor(h / 65536), h % 65536) end
 
@@ -34,21 +37,16 @@ local function MulMod(a, b)
     local ah, bh = (a - al) / 65536, (b - bl) / 65536
     return ((ah * bl + al * bh) % 65536 * 65536 + al * bl) % M
 end
-
-local POW = { [0] = 1 }       -- 33^i % 2^32
+local POW = { [0] = 1 }       -- 33^i % 2^32, for i up to MAX_LEN (the longest text matched)
 for i = 1, MAX_LEN do POW[i] = POW[i - 1] * 33 % M end
-
 -- ── Matching ─────────────────────────────────────────────────────────────────────────────────
--- Scratch shared by every index (Match never calls out while it uses them): the text, its length,
--- P[i] = the hash of its first i bytes, the slot bounds of the try in progress (CS/CE) and of the
--- best match so far (BS/BE), and the template being tried (T, with N slots).
-local S, SN, P, CS, CE, BS, BE = "", 0, {}, {}, {}, {}, {}
-local T, N
-
--- PS: the text P, Q were made for (kept for the next index). Q[L]: the last L bytes' sum (byte * 33^k < 2^40).
-local PS, Q, QN = nil, { [0] = 0 }, 0
+-- Scratch shared by every index (Match never calls out while it uses them): the text, its length, the slot bounds
+-- of the try in progress (CS/CE) and of the best match so far (BS/BE), the template being tried (T, with N slots).
+-- P and Q (above) are made for the text PS and kept for the next index.
+local S, SN, CS, CE, BS, BE, T, N = "", 0, {}, {}, {}, {}, nil, nil
 local function Prefixes(n)
     if S == PS then return end
+    if S == P2S then P, P2, PS, P2S, QN = P2, P, P2S, PS, 0 return end    -- hashed by Exact just now
     local h = 5381
     P[0] = h
     for i = 1, n do h = (h * 33 + byte(S, i)) % M P[i] = h end
@@ -131,12 +129,14 @@ Try = function(i, cur)
     return false
 end
 
+local Has = U.HashHas         -- UADD/HashKeys.lua: the template's key piece is in the text (lesson 84)
 local function Whole(rec)
     if SN < rec.tail[1] then return false end
     T, N = rec, rec.N
     local L1, Lz = rec.L[1], rec.L[N + 1]
     if L1 > 0 and P[L1] ~= rec.H[1] then return false end
     if Lz > 0 and Suf(Lz) ~= rec.H[N + 1] then return false end
+    if rec.kL and not Has(S, SN, rec.kL, rec.kH, POW) then return false end
     return Try(1, L1 + 1)
 end
 
@@ -205,6 +205,7 @@ function U.TextIndex(data)
         recs[#recs + 1] = Record(d, pos)
     end
     table.sort(recs, function(a, b) return a.lit > b.lit or (a.lit == b.lit and a.pos < b.pos) end)
+    if Has then U.HashKeys(recs) end                    -- no HashKeys.lua (a check of Hash.lua alone): no keys
     for rank, rec in ipairs(recs) do
         rec.rank = rank
         if self.byId[rec.id] == nil then self.byId[rec.id] = rec end
