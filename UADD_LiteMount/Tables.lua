@@ -8,7 +8,6 @@
 local _, ns = ...
 local U = UADD
 local Lc = ns.Locale
-local Guard = Lc.Guard                                -- kept at load (Locale.lua)
 local T = {}
 ns.Tables = T
 
@@ -217,77 +216,21 @@ local function Fields(want)
     end
 end
 
--- Its "add a spell or item" box: a dropdown built in its OnShow from a file-local list; its one word of ours
--- (LM_EQUIPMENT_SLOT) is swapped as the menu is built, through a stand-in for the menu it fills.
-local SLOT = "LM_EQUIPMENT_SLOT"
-local theirs, ours, broken = nil, nil, false
-
-local function Stand(root)
-    return setmetatable({}, { __index = function(_, k)
-        local v = root[k]
-        if k == "CreateRadio" and type(v) == "function" then
-            return function(_, text, ...)
-                if Want() and text == Lc.En(SLOT) and Lc.Word(SLOT) then text = Lc.Word(SLOT) end
-                return v(root, text, ...)
-            end
-        end
-        if type(v) == "function" then return function(_, ...) return v(root, ...) end end
-        return v
-    end })
-end
-
-local function Dropdown()
-    local f = rawget(_G, "LiteMountFallingAdd")
-    local dd = type(f) == "table" and f.Dropdown
-    if type(dd) == "table" and type(dd.SetupMenu) == "function" then return dd end
-    return nil
-end
-
-function T.Falling()
-    if broken or not Lc.Word(SLOT) then return end
-    local dd = Dropdown()
-    local g = dd and rawget(dd, "menuGenerator")
-    if type(g) ~= "function" then return end
-    if g ~= ours then
-        theirs = g
-        ours = function(owner, root)
-            if not Want() then return theirs(owner, root) end
-            local ok = pcall(theirs, owner, Stand(root))
-            if not ok then broken = true end
-        end
-    end
-    if Want() then dd:SetupMenu(ours) elseif g == ours then dd:SetupMenu(theirs) end
-    if broken then dd:SetupMenu(theirs) end
-end
-
-local function FallingBack()
-    local dd = Dropdown()
-    if dd and theirs and rawget(dd, "menuGenerator") == ours then dd:SetupMenu(theirs) end
-end
-
-local hooked = false
-local function Hook()
-    if hooked then return end
-    local f = rawget(_G, "LiteMountFallingAdd")
-    if type(f) ~= "table" or type(f.HookScript) ~= "function" then return end
-    hooked = true
-    f:HookScript("OnShow", Guard(function() if Want() then T.Falling() end end))
-end
-
+-- Its "add a spell or item" box (its Falling page): Falling.lua.
 function T.Sync()
+    local F = ns.Falling
     if ns.On() then
         U.SafeCall(Install)
-        U.SafeCall(Hook)
+        U.SafeCall(F.Hook)
     end
     local want = Want()
     U.SafeCall(Fields, want)
-    local f = rawget(_G, "LiteMountFallingAdd")
-    if type(f) == "table" and f.IsShown and f:IsShown() then U.SafeCall(T.Falling) end
+    U.SafeCall(F.Sync)
     if not want then pcall(Lc.SetNot, false) end
 end
 
 function T.Restore()
     pcall(Unwrap)
     U.SafeCall(Fields, false)
-    pcall(FallingBack)
+    pcall(ns.Falling.Back)
 end

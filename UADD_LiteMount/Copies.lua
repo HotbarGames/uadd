@@ -1,6 +1,6 @@
 -- UADD_LiteMount: five more places where LiteMount keeps a copy of its words, switched both ways (lesson 15).
 -- 1. Its Mounts panel's filter menu (LiteMountFilter.FilterDropdown): a file-local list copies four of L's words
---    at load; the menu is built from it each time it opens. As with the Falling dropdown (Tables.lua), our
+--    at load; the menu is built from it each time it opens. As with the Falling dropdown (Falling.lua), our
 --    generator builds it through a stand-in for the menu root that swaps only those four words, and only when
 --    the text is exactly their English. Group, type and flag names sit in the submenus, which the stand-in
 --    never touches (lesson 13). The menu's order stays LiteMount's (sorted by its English). Each opening is
@@ -58,27 +58,53 @@ local function FilterDropdown()
     return nil
 end
 
+-- Another addon may wrap the generator over ours (lesson 85): off leaves its wrap, and ours stays in its chain. So
+-- "on" again leaves the field to that wrap and takes no new function under ours (that wrap calls ours: a loop); only
+-- its own generator, put back, is taken again. A call that comes back into ours while ours runs goes to the function
+-- under ours once, never deeper: a loop from any other cause ends, never a stack overflow.
+local inChain = false                          -- ours went in and was not taken out (maybe under another's wrap)
+local depth = 0                                -- ours running now
+
+local function FilterBuild(owner, root)
+    if broken or not Want() then return theirs(owner, root) end
+    -- All or nothing: a dry run first, so a generator that throws part-way builds the menu whole English.
+    if not pcall(theirs, owner, Stand(DRY, FilterWord)) then broken = true return theirs(owner, root) end
+    local ok = pcall(theirs, owner, Stand(root, FilterWord))
+    if not ok then broken = true end
+end
+
+local function FilterOurs(owner, root)
+    if depth > 0 then                          -- back into ours while ours runs: under ours once (lesson 85)
+        if depth == 1 then
+            depth = 2
+            Lc.Guard(theirs)(owner, root)
+            depth = 1
+        end
+        return
+    end
+    depth = 1
+    local ok, err = pcall(FilterBuild, owner, root)
+    depth = 0
+    if not ok then error(err, 0) end           -- its own generator's error on its English, as it threw
+end
+
 local function Filter()
     if broken then return end
     local dd = FilterDropdown()
     local g = dd and rawget(dd, "menuGenerator")
-    if type(g) ~= "function" then return end
-    if g ~= ours then
-        theirs = g
-        ours = function(owner, root)
-            if broken or not Want() then return theirs(owner, root) end
-            -- All or nothing: a dry run first, so a generator that throws part-way builds the menu whole English.
-            if not pcall(theirs, owner, Stand(DRY, FilterWord)) then broken = true return theirs(owner, root) end
-            local ok = pcall(theirs, owner, Stand(root, FilterWord))
-            if not ok then broken = true end
-        end
-        dd:SetupMenu(ours)
-    end
+    if type(g) ~= "function" or g == ours then return end
+    if inChain and g ~= theirs then return end -- another addon's wrap over ours calls ours: ours is in (lesson 85)
+    theirs, ours = g, FilterOurs
+    inChain = true                             -- first: a SetupMenu that throws may have put ours in already
+    dd:SetupMenu(ours)
 end
 
 local function FilterBack()
     local dd = FilterDropdown()
-    if dd and theirs and rawget(dd, "menuGenerator") == ours then dd:SetupMenu(theirs) end
+    if dd and theirs and rawget(dd, "menuGenerator") == ours then
+        dd:SetupMenu(theirs)
+        inChain = false
+    end
 end
 
 -- ── 2. The General page ─────────────────────────────────────────────────────────────────────────

@@ -95,6 +95,11 @@ the names core does not keep (no source yet, a route that threw) is not kept for
 **Check.** `tools/harness/flow_eui.py --prove` step 18 (`flow_eui9.lua`): a wrap over ours, off and on x3, ours
 through it, its wrap still the field; a stale wrap that calls ours, put under ours: no overflow; a wrap over its
 font pick: one call runs it once. Mutants `plate-chain`, `plate-loop`, `font-chain`; also `plate-sync` (each
-plate writes once on "on") and, step 17, `plate-nokeep`. Same shape, not fixed yet (local/backlog.md): LiteMount's
-menu generators in `Copies.lua` (Filter) and `Tables.lua` (T.Falling) take the current generator again into one
-shared `theirs`.
+plate writes once on "on") and, step 17, `plate-nokeep`.
+
+**Again in LiteMount (2026-12-10).** Its menu generators in `Copies.lua` (the Mounts filter menu) and `Tables.lua`
+(the Falling dropdown) took the current generator again into one shared `theirs`: the same loop. Fixed the same way;
+its own generator put back (the Falling box's OnShow does that on each show) is taken again. Check:
+`tools/harness/flow_litemount.py --prove` steps "chain-filter" and "chain-falling": a wrap over ours, off and on x3,
+the menu built each time; a stale wrap of ours under ours runs at most twice per pass. Mutants `filter-chain`,
+`filter-loop`, `falling-chain`, `falling-loop`.

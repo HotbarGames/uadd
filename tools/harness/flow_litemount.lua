@@ -19,7 +19,7 @@ local CUTS = {
     restore = { "Screen.lua", "    Run(false)\n    U.SafeCall(ns.Fonts.Restore)\n", "" },
     hold = { "Module.lua", '        U.SafeCall(ns.Screen.Apply)\n        U.SafeCall(ns.Rows.Sync)\n    end, "LiteMount")',
              '    end, "LiteMount")' },
-    falling = { "Tables.lua",
+    falling = { "Falling.lua",
                 "                if Want() and text == Lc.En(SLOT) and Lc.Word(SLOT) then text = Lc.Word(SLOT) end\n", "" },
     fields = { "Tables.lua", "            if want and d[p[2]] == en then d[p[2]] = uk\n", "            if false then\n" },
     keep = { "Locale.lua", "now == uk or (Lc.DYNAMIC[k] and now == EN[k])", "true" },
@@ -28,8 +28,7 @@ local CUTS = {
     walk = { "Screen.lua", "    local skip = Theirs(f)\n", "    local skip = {}\n" },
     default = { "Locale.lua", "rawset(L, k, Cyr(g) and uk or EN[k])", "rawset(L, k, now)" },
     counts = { "Locale.lua", ', LM_USABLE = { "TOTAL", "COLLECTED" }', "" },
-    whole = { "Copies.lua", "            if not pcall(theirs, owner, Stand(DRY, FilterWord)) then broken = true return theirs(owner, root) end\n", "" },
-    announce = { "Copies.lua", "        pcall(Labels, list)\n", "" }, uidebug = { "Copies.lua", "                if ok then msg = t end\n", "" },
+    whole = { "Copies.lua", "    if not pcall(theirs, owner, Stand(DRY, FilterWord)) then broken = true return theirs(owner, root) end\n", "" },    announce = { "Copies.lua", "        pcall(Labels, list)\n", "" }, uidebug = { "Copies.lua", "                if ok then msg = t end\n", "" },
 }                                -- the hold key's font cuts: flow_litemount_hold.lua
 M.cut, M.wasCut, M.bad = nil, false, nil
 M.tests = {}                     -- key -> a test word, used only where the real data has none

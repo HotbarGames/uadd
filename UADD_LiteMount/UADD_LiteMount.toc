@@ -12,6 +12,7 @@
 # Our Ukrainian only (keyed by its locale keys), then the code.
 data/uk.lua
 Locale.lua
+Falling.lua
 Tables.lua
 Copies.lua
 Fonts.lua

@@ -8,6 +8,8 @@ Localization.lua; when LiteMount is not installed every check is skipped. Lua he
     Mounts filter menu, the General page's names and the rule errors, each both ways (lesson 15); lines glued
     to a game global (DEFAULT, MOUNT, OPTIONS_MENU, KEY_BUTTON1, the counts' TOTAL+COLLECTED; "Announce via" with CHAT; uidebug with
     BUG_CATEGORY5): whole English while that global is English. A filter menu whose generator throws: whole English.
+    The filter menu and the Falling dropdown under another addon's wrap of ours, off and on x3, and a stale wrap
+    of ours under ours: no stack overflow, English off, ours on (lesson 85).
     4 hold key: texts English, kept in our font with their records (owner, 2026-11-27); off, also while held, gives
     each its own font and leaves no record; the forced give-backs while held (Hd). 6 the player's names stay as typed, also on a rule's argument button and a Name label (lesson 13). 7 status. 8 off and on. 5 never English over a
     text LiteMount changed since (lesson 23). No half line (halves_mods.litemount). 10 five errors turn it off.
@@ -21,6 +23,7 @@ import gc
 import os
 import sys
 
+import flow_litemount_chain as Ch
 import flow_litemount_globals as G
 import flow_litemount_hold as Hd
 import flow_litemount_shots as Sh
@@ -50,6 +53,7 @@ def _game(cut=None, bad=False, locale="enUS", noL=False):
     G.load(c)
     Sh.load(c)
     Hd.load(c)
+    Ch.load(c)
     M = c.H.litemount
     M.feed(None if noL else lua_str(read_text(os.path.join(root(), "Localization.lua"))), noL or None)
     for k, w in S.TESTS.items():
@@ -166,6 +170,7 @@ def game_a(check):
     S.status(check, c, M)
     S.off(check, c, M)
     S.changed(check, M)
+    Ch.steps(check, M)              # lesson 85: another addon's wrap over ours (flow_litemount_chain.py)
     whole(check, M)                 # last of the filter menu checks: it leaves the menu English for the session
     halves_mods.litemount(check, M, S.templates(M))
     _errors(c, check, "game A before the errors")
@@ -209,6 +214,7 @@ MUTANTS = {
 MUTANTS.update(G.MUTANTS)
 MUTANTS.update(Sh.MUTANTS)
 MUTANTS.update(Hd.MUTANTS)
+MUTANTS.update(Ch.MUTANTS)
 
 
 def mutants(check):
