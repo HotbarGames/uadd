@@ -1,0 +1,6 @@
+## Interface: 16001, 16000
+## Title: Deadly Boss Mods
+## Notes: Harness stand-in, not Deadly Boss Mods. It draws a few frames shaped as that addon's, with made-up English.
+## Version: 0
+
+Stand.lua

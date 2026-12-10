@@ -4,6 +4,7 @@
 
 Нові:
 
+- **Deadly Boss Mods**: попередження, смуги таймерів і вікно налаштувань українською. Тепер аддон кричить «тікай з вогню» рідною мовою, а вайпи, як і раніше, наша спільна справа. Те, що він шле в чат рейду, лишається англійською, щоб зрозуміли всі.
 - **Liminal Passage**: вікно пошуку господаря для телепорту, пошук таверн, шаблон шепоту, кнопки на карті й мінікарті та рядки в чаті. Сам шепіт господарю йде англійською, щоб ніхто не загубився в перекладі.
 - **TellMeWhen**: редактор значків з усіма вкладками, умови, події зі звуком, анімацією й оголошеннями, групи, профілі, імпорт і підказки. Тепер TellMeWhen каже вам, коли, українською.
 - **Details! Damage Meter**: заголовок і меню вікна, підказки смуг, розбивка по заклинаннях, вікно звіту, налаштування й повідомлення в чаті. Звіт у чат іде англійською, як і раніше: щоб його зрозуміли всі в рейді.
@@ -32,6 +33,7 @@
 
 New:
 
+- **Deadly Boss Mods**: warnings, timer bars and the options window in Ukrainian. The addon now yells "get out of the fire" in your own language, and wipes are still a team effort. What it sends to raid chat stays English, so everyone can read it.
 - **Liminal Passage**: the host finder for the teleport, the inn search, the whisper template, the map and minimap buttons and its chat lines. The whisper itself goes to your host in English, so nothing gets lost in translation.
 - **TellMeWhen**: the icon editor with all its tabs, conditions, events with sound, animation and announcements, groups, profiles, import and tooltips. Now TellMeWhen tells you when, in Ukrainian.
 - **Details! Damage Meter**: the window title and menus, bar tooltips, the spell breakdown, the report window, its options and chat messages. Reports sent to chat stay English, so the whole raid can read them.

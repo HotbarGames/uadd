@@ -98,8 +98,8 @@ def box_lua(risks):
 
 def words(root, target, short, licence, name=None, key=None, title=None, risks=None):
     """{placeholder: text} for the templates."""
-    if not re.fullmatch(r"\w+", target, re.A):
-        raise SystemExit(f"{target}: a folder name with other letters than A-Z 0-9 _ is not made here")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", target):
+        raise SystemExit(f"{target}: a folder name with other letters than A-Z 0-9 _ - is not made here")
     if not SHORT.fullmatch(short):
         raise SystemExit("--short: 2 to 8 small letters or digits, a letter first")
     title = title or addon_title(target) or target
@@ -113,7 +113,9 @@ def words(root, target, short, licence, name=None, key=None, title=None, risks=N
     core = (Path(root) / "UADD" / "UADD.toc").read_text(encoding="utf-8")
     iface = re.search(r"^## Interface:\s*(.+?)\s*$", core, re.M).group(1)
     ver = re.search(r"^## Version:\s*(.+?)\s*$", core, re.M).group(1)
-    return {"F": "UADD_" + name, "T": target, "TITLE": title, "x": short, "X": short.upper(), "key": key or short,
+    # TID: the folder as a Lua name (DBM-Core: DBM_Core); TPAT: as a Lua pattern ("-" is a quantifier there)
+    return {"F": "UADD_" + name, "T": target, "TID": target.replace("-", "_"), "TPAT": target.replace("-", "%-"),
+            "TITLE": title, "x": short, "X": short.upper(), "key": key or short,
             "VER": ver, "IFACE": iface, "TODO": MARK, "L": licence, "LIC": LIC[licence].format(t=title),
             "PREFIX": f"|cff33ff99{title}|r: ", "BOXES": box_lua(risks or [])}
 

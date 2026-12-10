@@ -164,3 +164,18 @@ the frame walk when the editor opens a big profile.
 Only in the real client: the /who answers (classes and areas come from the game), the one-second status redraw's
 cost while the window is open, the fonts the addon sets on its own labels, and that the whisper to a host goes out
 in English.
+
+### Deadly Boss Mods
+
+192. Log in with Deadly Boss Mods on. `/uadd` lists "Deadly Boss Mods". Type `/dbm`: the options window opens; walk
+     its tabs and a boss mod's page: labels and check boxes are Ukrainian, with letters, not boxes, and fit their rows.
+193. Pull a test: `/dbm pull 10` and `/dbm test`: the warnings, the special warnings and the timer bars are Ukrainian
+     or whole English, never a mix; boss and spell names come from the game's translations or stay English. Open the
+     range check and the info frame: Ukrainian.
+194. Shift+click a timer bar to send it to chat: the sent text is English. Raid warnings and whispers the addon sends
+     stay English. Its chat lines on your screen are Ukrainian.
+195. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd dbm off`: English, in the addon's own font;
+     `/uadd dbm on`: Ukrainian. Do it once in combat (it waits for the fight to end) and once after.
+
+Only in the real client: the fonts the options set on their own labels, the height of wrapped check box labels, that a
+sent bar text is English, that warnings fade with our font, and the cost while a fight draws many bars.

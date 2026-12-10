@@ -268,6 +268,7 @@ def litemount(check, M, tps, note=""): run(check, "UADD_LiteMount", tps, M and (
 def spf(check, c, note=""): run(check, "UADD_ShortestPathForever", *__import__("halves_spf").parts(c, note), glue=True)  # noqa: E704,E501  Shortest Path Forever: halves_spf.py; c None: not installed
 def lim(check, c, note=""): run(check, "UADD_LiminalPassage", *__import__("halves_lim").parts(c, note))  # noqa: E704,E501  Liminal Passage: its templates (lim_source, lim_rules.SORTS) through the module's Words.Translate (halves_lim.py); c None: not installed
 def ls(check, c, note=""): run(check, "UADD_LeatrixSounds", *__import__("halves_ls").parts(c, note))  # noqa: E704,E501  Leatrix Sounds: halves_ls.py; c None: not installed
+def dbm(check, c, note=""): run(check, "UADD_DBM", *__import__("halves_dbm").parts(c, note), glue=True)  # noqa: E704,E501  Deadly Boss Mods: halves_dbm.py; c None: not installed
 
 
 # Questie's map coordinates line (QuestieCoordinates.lua WriteCoords; Questie is GPL-3.0, so its English may be here).

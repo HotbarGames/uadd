@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 rem Copies UADD, UADD_Questie, UADD_DungeonJournal, UADD_OpenMap, UADD_DialogueUI, UADD_ForeverXPBar, UADD_Auctionator, UADD_Attune, UADD_LayerSwap, UADD_AutoPotion, UADD_Bagnon, UADD_Mastercraft, UADD_WhatsTraining, UADD_TomTom, UADD_RareScanner, UADD_Pawn, UADD_GatherMate2, UADD_Scrap, UADD_SpeedyAutoLoot, UADD_WaypointUI
 rem UADD_ForeverQuestPins, UADD_LiteMount, UADD_WhatTheWhisper, UADD_LootTriage, UADD_DeleteCheapestItem, UADD_WowheadQuickLink, UADD_BugSack, UADD_RoadToSixty, UADD_OneForAll, UADD_GearQuestForever, UADD_LeatrixPlus, UADD_LeatrixMaps, UADD_LeatrixSounds, UADD_ShortestPathForever, UADD_EllesmereUI,
-rem UADD_Details, UADD_TellMeWhen and UADD_LiminalPassage into the WoW Forever AddOns folder. See docs\TESTING.md.
+rem UADD_Details, UADD_TellMeWhen, UADD_LiminalPassage and UADD_DBM into the WoW Forever AddOns folder. See docs\TESTING.md.
 rem
 rem   install.bat            -> _forever_
 rem
@@ -26,7 +26,7 @@ if not exist "%ADDONS%" mkdir "%ADDONS%"
 
 set "MODS=UADD UADD_Questie UADD_DungeonJournal UADD_OpenMap UADD_DialogueUI UADD_ForeverXPBar UADD_Auctionator UADD_Attune UADD_LayerSwap UADD_AutoPotion UADD_Bagnon UADD_Mastercraft UADD_WhatsTraining UADD_TomTom UADD_RareScanner UADD_Pawn UADD_GatherMate2 UADD_Scrap"
 set "MODS=%MODS% UADD_SpeedyAutoLoot UADD_WaypointUI UADD_ForeverQuestPins UADD_LiteMount UADD_WhatTheWhisper UADD_LootTriage UADD_DeleteCheapestItem UADD_WowheadQuickLink UADD_BugSack UADD_RoadToSixty UADD_OneForAll UADD_GearQuestForever UADD_LeatrixPlus UADD_LeatrixMaps UADD_LeatrixSounds UADD_ShortestPathForever UADD_EllesmereUI UADD_Details"
-set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage"
+set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage UADD_DBM"
 for %%A in (%MODS%) do (
     echo Installing %%A ...
     robocopy "%~dp0%%A" "%ADDONS%\%%A" /MIR /NFL /NDL /NJH /NJS /NP /R:1 /W:1
@@ -226,6 +226,11 @@ if exist "%ADDONS%\LiminalPassage\" (
     echo   ok       LiminalPassage ^(for UADD_LiminalPassage^)
 ) else (
     echo   optional LiminalPassage not installed: the Liminal Passage module stays off
+)
+if exist "%ADDONS%\DBM-Core\" (
+    echo   ok       DBM-Core ^(for UADD_DBM^)
+) else (
+    echo   optional DBM-Core not installed: the Deadly Boss Mods module stays off
 )
 echo.
 echo Done: %ADDONS%

@@ -156,11 +156,13 @@ class Skeleton(unittest.TestCase):
         self.assertEqual(N.box_risks("NoSuchAddon"), [])
 
     def test_refusals(self):
-        for kw in ({"target": "Gizmo-Board"}, {"short": "Gz"}, {"short": "x"}, {"title": 'a "b"'},
+        for kw in ({"target": "Gizmo Board"}, {"target": "Gizmo/Board"}, {"short": "Gz"}, {"short": "x"}, {"title": 'a "b"'},
                     {"name": "a b"}, {"name": "x/y"}, {"key": "Gz"}, {"key": "g-z"}):
             args = {"target": "GizmoBoard", "short": "gz", "licence": "none", **kw}
             with self.assertRaises(SystemExit):
                 N.words(ROOT, **args)
+        w = N.words(ROOT, target="Gizmo-Board", short="gz", licence="none")  # a hyphen is fine (DBM-Core)
+        self.assertEqual((w["TID"], w["TPAT"]), ("Gizmo_Board", "Gizmo%-Board"))
         self.assertIn("is there already", N.taken(ROOT, dict(self.words(), x="bs")))
         self.assertEqual(N.taken(ROOT, self.words()), "")
 

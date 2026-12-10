@@ -11,8 +11,7 @@ Texts and labels that Questie (GPL-3.0), OpenMap or What's Training? (MIT) also 
 The scan is cached in tools/.cache/copy_check.json (git-ignored; $UADD_COPY_CACHE: another path, empty = none)
 until a file it reads (path, size, time) or this file changes; delete it for a fresh scan. Standard library only.
 """
-import hashlib
-import html
+import hashlib, html  # noqa: E401
 import json
 import os
 import re
@@ -26,6 +25,7 @@ CACHE = os.environ.get("UADD_COPY_CACHE", os.path.join(HERE, ".cache", "copy_che
 # folder name -> why it may not be copied
 RESTRICTED = {
     "Auctionator": "All Rights Reserved in its LICENSE", "EllesmereUI": "All Rights Reserved in its TOC", "Details": "All Rights Reserved in its TOC",
+    "DBM-Core": "All Rights Reserved in its LICENSE", "DBM-GUI": "All Rights Reserved (DBM's LICENSE)", "DBM-StatusBarTimers": "All Rights Reserved (DBM's LICENSE)", "DBM-Party-Vanilla": "All Rights Reserved (DBM's LICENSE)", "DBM-Party-Forever": "All Rights Reserved (DBM's LICENSE)",
     "Mastercraft": "all rights reserved in its LICENSE.txt", "Mastercraft_Inbox": "all rights reserved (Mastercraft's licence)", "DeleteCheapestItem": "All Rights Reserved in its TOC", "BugSack": "All Rights Reserved in its TOC",
     "Pawn": "Creative Commons BY-NC-ND 3.0 (no derivatives)", "GatherMate2": "ARR in its TOC (its LICENSE.txt says GPL; until settled, ARR)","TomTom": "All Rights Reserved in its TOC", "RareScanner": "All Rights Reserved in its TOC", "Bagnon": "All Rights Reserved in its TOC", "BagBrother": "All Rights Reserved in its TOC (Bagnon's texts)", "Scrap": "All Rights Reserved in its TOC",
     **dict.fromkeys(("Attune", "DialogueUI", "ForeverXPbar", "ForeverDungeonJournal", "LayerSwap", "AutoPotion", "SpeedyAutoLoot", "WaypointUI", "WhatTheWhisper", "LootTriage", "WowheadQuickLink", "RoadToSixty", "GearQuestForever", "Leatrix_Plus", "Leatrix_Maps", "Leatrix_Sounds", "LiminalPassage"),

@@ -136,3 +136,28 @@ def _rts():
 def _ls():
     import flow_ls as F
     return F.shown() if F.module_there() else None
+
+ODD_DBM = '''
+local H = HARNESS
+local S = H.dbm.S
+local long = string.rep("Plonk wobbly ", 24):sub(1, 300)
+local odd = { "|cffff0000Plonk|r |T136116:0|t |Hspell:9001|h|r", "|", "||c12345678||r", "|cff", "|n|n|cFFFFFFFFZorp",
+              "|Hspell:0|h|h", long, "|c" .. long .. "|r", "" }
+for _, text in ipairs(odd) do
+    pcall(S.Warn, text) pcall(S.Special, text) pcall(S.NewBar, "odd" .. #text, text) pcall(S.Say, text)
+end
+H.Secret(true)
+pcall(S.Warn, "Plonk secret") pcall(S.NewBar, "oddsecret", "Plonk secret")
+H.Secret(false)
+H.step(0.2)
+'''
+
+
+def _dbm():
+    """Deadly Boss Mods: warnings, bars and chat lines with |-codes, a 300-character text and a secret value."""
+    import flow_dbm as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute(ODD_DBM)
+    return c

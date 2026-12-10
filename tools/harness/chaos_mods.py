@@ -9,7 +9,7 @@ The builders from RareScanner on are in chaos_mods2.py; OneForAll and the Leatri
 import os
 
 import session
-from chaos_mods2 import _att, _bs, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
+from chaos_mods2 import _att, _bs, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
 from chaos_mods3 import _lmaps, _lp, _ofa     # OneForAll, Leatrix Plus, Leatrix Maps
 from chaos_rs import _rs       # with a shake of its wanted-rare wrap first (Wanted.lua)
 
@@ -240,6 +240,7 @@ RECIPES = [
     ("UADD_Details", "Details", _dt),
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
+    ("UADD_DBM", "DBM-Core", _dbm),
 ]
 
 

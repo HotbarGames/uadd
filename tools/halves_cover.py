@@ -11,8 +11,7 @@ module is covered or listed as filling no slots, and that every free-slot mark p
   marks()      module -> (problems, note): each module's free-slot marks against the real English
                (read from the installed addon; note says "skipped" when it is not installed)
 """
-import re
-import sys
+import re, sys  # noqa: E401
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +56,7 @@ COVERED = {
     "UADD_Details": ("flow_dt.py", "dt"),
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
+    "UADD_DBM": ("flow_dbm.py", "dbm"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "
@@ -147,6 +147,9 @@ UNFIT = {
         "21:c3a7c5ff": "a real gap: two slots side by side (a guide step's title, then a crafts count the code glues on, or nothing); Words.lua gives the first nothing, so it fits only with no count, and a line with a count stays whole English",
         "33:53a904d5": "stays English on purpose (2.3.7): the ledger net line ends in two slots side by side (money, then a tail sorted N: Ledger code not in the pin); sample values do not fit; re-sort when pinned",
     },
+    "UADD_DBM": dict({"Code." + k: "a real gap: a word slot (a boss, a difficulty, a time, a sender, a mod package, a tab name) beside another slot; U.Shapes finds a word slot only alone at an end, so the whole line stays English" for k in (
+        "66f5567b 1bcfa818 b92b331a 66ce6bd3 6be9e160 23872303 cd5f9821 39ed0c9d 9acddf8d f553a57b 92858e44 2b35359f af6ce6a5 d58df7f8 1687fd3f ed60ff1f a6fc1f1c 5dc030d6 ddc2b858").split()},
+        **{"Code.bfedfa93": "a real gap: its one word slot (a tab name of ours) is mid-sentence, where U.Shapes finds none", "Code.2bde375f": "stays English: the sentence's own numbers read as value slots, so it never matches its template", "Code.0f612e42": "nothing to translate: its one word (ID) stays as it is"}),
 }
 DUI_KINDS = ("name", "quest", "npc", "item", "list", "addon", "player", "key")
 SKIP = "skipped: the addon is not installed"
@@ -162,8 +165,7 @@ def s_slot(en, i):
     return 1 <= i <= len(k) and k[i - 1] == "s"
 
 
-def _src(rel):
-    return (REPO / rel).read_text(encoding="utf-8")
+def _src(rel): return (REPO / rel).read_text(encoding="utf-8")  # noqa: E704
 
 
 def _block(text, start):
@@ -187,9 +189,7 @@ def dui_slots():
     return dict(re.findall(r'\["([^"]+)"\] = "(\w+)"', block))
 
 
-def _unlua(lit):
-    import make_dui_data
-    return make_dui_data.unlua(lit)
+def _unlua(lit): return __import__("make_dui_data").unlua(lit)  # noqa: E704
 
 
 def openmap_free():

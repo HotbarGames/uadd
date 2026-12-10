@@ -2,7 +2,7 @@
 -- Run before the game starts (it gives the harness a tooltip that keeps its lines); the steps look the module up when
 -- they run. HARNESS.@x@: inject() puts made-up Ukrainian for the stand-in's made-up English into ns.@X@ by
 -- "Code."..UADD.Hash(en), as the real data is keyed; R[n]() runs step n and returns a list of {name, ok, detail}.
--- No English of @TITLE@ here: the stand-in's texts are read from @T@StandIn.T.
+-- No English of @TITLE@ here: the stand-in's texts are read from @TID@StandIn.T.
 local H = HARNESS
 local M, R = {}, {}
 H.@x@, M.R = M, R
@@ -40,7 +40,7 @@ function M.key(down)
     H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", down and 1 or 0)
     M.wait(0.4)
 end
-function M.say(msg) local n = #H.chat @T@StandIn.Say(msg) return H.chat[n + 1] end
+function M.say(msg) local n = #H.chat @TID@StandIn.Say(msg) return H.chat[n + 1] end
 function M.print(line) local n = #H.chat print(line) return H.chat[n + 1] end
 
 local UK = { title = "Хитка дошка гаджетів", tab = "Вкладка плонку", button = "Плонкнути гаджет",
@@ -59,7 +59,7 @@ end
 local function Show(list) return table.concat(list, " | ") end
 
 function M.inject()
-    S, U, ns = @T@StandIn, UADD, H.ns.@F@
+    S, U, ns = @TID@StandIn, UADD, H.ns.@F@
     T, PRE = S.T, S.PREFIX
     for k, uk in pairs(UK) do ns.@X@[Key(T[k])] = uk end
     ns.Words.Forget()

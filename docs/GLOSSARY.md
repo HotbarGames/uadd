@@ -27,6 +27,7 @@ flowchart LR
   - `gear.lua` – Pawn: scales, stat weights, upgrades, gems and sockets, more item stats; GearQuest Forever: spec, guide, hunt, log, simulator, score.
   - `rts.lua` – Road to Sixty: history, gear bar, Social screen, range bar, level-up chat lines.
   - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings (Segment, Healing Done, Uptime, Row, Title Bar, ...).
+  - `raid.lua` – Deadly Boss Mods: boss-fight alerts, adds, phases, timers, raid checks.
 - `tools/glossary.py` – the checker.
 
 ## One entry

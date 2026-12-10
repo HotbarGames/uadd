@@ -66,6 +66,7 @@ SHOWS = {
                                                        # whole-name rows of data/names.lua (Engine.lua Name)
     "UADD_TellMeWhen": {"Spell"},                      # spell names in its StaticFormats lines (Static.lua)
     "UADD_LiminalPassage": {"Zone", "Npc", "Text"},    # destination, /who area and class, inn names (Words.lua NameText)
+    "UADD_DBM": {"Spell", "Npc", "Item", "Zone"},      # n slots of warnings, bars and option lines (Words.lua, Lead.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

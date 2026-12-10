@@ -46,6 +46,7 @@ move-folders:
   UADD/UADD_Details: UADD_Details
   UADD/UADD_TellMeWhen: UADD_TellMeWhen
   UADD/UADD_LiminalPassage: UADD_LiminalPassage
+  UADD/UADD_DBM: UADD_DBM
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

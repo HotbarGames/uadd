@@ -42,6 +42,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - Details! Damage Meter
 - TellMeWhen
 - Liminal Passage
+- Deadly Boss Mods
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -59,7 +60,7 @@ Each module needs its addon. UALL Forever and ClassicUA are optional.
 Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_DialogueUI`, `UADD_ForeverXPBar`,
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
-`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen` and `UADD_LiminalPassage` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage` and `UADD_DBM` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -149,6 +150,8 @@ Questie builds that list only once, when it starts.
 | `/uadd tmw on` / `off` | Turns the TellMeWhen translation on or off, at once. Off gives TellMeWhen back as it is without UADD. |
 | `/uadd lim` | Shows the Liminal Passage module's status and commands. |
 | `/uadd lim on` / `off` | Turns the Liminal Passage translation on or off, at once. Off gives Liminal Passage back as it is without UADD. |
+| `/uadd dbm` | Shows the Deadly Boss Mods module's status and commands. |
+| `/uadd dbm on` / `off` | Turns the Deadly Boss Mods translation on or off, at once. Off gives Deadly Boss Mods back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -175,7 +178,7 @@ Two tools tell you what needs work. They need no network.
 
 Do not copy another addon's text or code into this repo in bulk, unless its licence allows it.
 
-- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI and Details! Damage Meter (their TOCs say so), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (its TOC says all rights reserved,
+- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter and Deadly Boss Mods (their TOCs say so), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (its TOC says all rights reserved,
   its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,
   ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds and Liminal Passage (no licence, so all rights are reserved).

@@ -153,3 +153,21 @@ def liminalpassage():
                 uk[m.group(1)] = FW.unlua(m.group(2))
     rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
     return rows, {"Liminal", "Passage", "WoW", "Forever"} | _ranks()
+
+
+def dbm():
+    """(rows, own words) for UADD_DBM, or None without Deadly Boss Mods. Keyed Code.<hash of the text as DBM draws it>
+    (tools/dbm_source.py); our Ukrainian: data/text*.lua, T["Code.<hash>"] = "...". Spell, boss, zone and item names
+    come from the UADD.UALL routes at runtime, never from our rows."""
+    import dbm_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_DBM" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"DBM", "Deadly", "Boss", "Mods", "WoW", "Forever"} | _ranks()   # Title Case labels, as TMW's
