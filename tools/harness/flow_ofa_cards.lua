@@ -133,6 +133,28 @@ R.cards = function()
     local area = CreateFrame("Frame", nil, bar)      -- its place line (a bar.dest), a stop known as its area
     area.dest = Dest("Sprocket Cross", area)
     local stopDest = area.dest
+    -- MapLandmarks.lua:495-529 its dock window "OneForAllDockTimer" (250 wide), each line GameFontHighlight from 14 to
+    -- -14 (222), one line; :542 L["To %s"] with its data's "<stop>, <zone>" (Data/MapLandmarks.lua). UALL Forever alone
+    -- has no "Grom'gol", only the taxi's whole "Grom'gol, Stranglethorn" (the owner's shot, 2026-12-10)
+    ZONES["Sprocket Vale"], ZONES["Stranglethorn Vale"] = "Зубчики", "Долина Стренглторну"
+    ZONES["Grom'gol, Stranglethorn"] = "Ґром'ґол, Стренглторн"
+    local dock = CreateFrame("Frame", "OneForAllDockTimer", UIParent)
+    dock:SetSize(250, 60)
+    local function Dock(text)
+        local l = dock:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        l:SetPoint("TOPLEFT", 14, -14) l:SetPoint("RIGHT", -14, 0) l:SetWidth(222)
+        l:SetJustifyH("LEFT") l:SetWordWrap(false)
+        l:SetText(text)
+        return l
+    end
+    local TOT = O("To %s")
+    local docks = { Dock("To Plonk Point, Sprocket Vale"),      -- a stop and its zone, each known
+        Dock("To Grom'gol, Stranglethorn Vale"),                   -- the stop known only in the taxi's whole name
+        Dock("To Wobbly Gizmo, Sprocket Vale"),                    -- a stop no source has: English
+        Dock("To Wobble Point, Sprocket Vale"),                    -- ours wider than its 222 and its English: English
+        Dock("To Sprocket Vale") }                                 -- a zone alone, as before
+    local dockWant = { Fill(TOT, "Мис плонку, Зубчики"), Fill(TOT, "Ґром'ґол, Стренглторн"),
+        "To Wobbly Gizmo, Sprocket Vale", "To Wobble Point, Sprocket Vale", Fill(TOT, "Зубчики") }
 
     local en = {}
     local labels = {}
@@ -142,6 +164,7 @@ R.cards = function()
     labels[#labels + 1], labels[#labels + 2] = loose, wobbly.dest
     for _, fs in ipairs(nexts) do labels[#labels + 1] = fs end
     labels[#labels + 1] = stopDest
+    for _, fs in ipairs(docks) do labels[#labels + 1] = fs end
     for i, fs in ipairs(labels) do en[i] = fs:GetText() end
     local want = {
         "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. "  " .. O("run out"),
@@ -159,6 +182,7 @@ R.cards = function()
     }
     for _, t in ipairs(nextWant) do want[#want + 1] = t end
     want[#want + 1] = "Хрест зубчиків"
+    for _, t in ipairs(dockWant) do want[#want + 1] = t end
     local NAMES = { "title: a spell", "sub: empty", "title: an unknown spell", "sub: empty", "title: a weapon's item",
         "sub: main hand, run out", "title: an off-hand item", "sub: off hand, running out, its charges",
         "title: ours wider than its card", "sub: empty", "title: item", "sub: a state unknown", "title: item",
@@ -171,7 +195,9 @@ R.cards = function()
         "a loose label with a spell's name", "flight: an unknown place",
         "flight next: a stop the sources know as its area", "flight next: a stop of the Zone route",
         "flight next: a stop no source has", "flight next: landing at a stop only the UI words know as its area",
-        "flight next: the destination's zone alone", "flight: its place, known as its area" }
+        "flight next: the destination's zone alone", "flight: its place, known as its area",
+        "dock: to a stop and its zone", "dock: to a stop UALL Forever knows only in its taxi name",
+        "dock: to a stop no source has: English", "dock: ours wider than its 222: English", "dock: to a zone alone" }
     local function Texts(list)
         local t = {}
         for i, fs in ipairs(labels) do
@@ -219,7 +245,21 @@ R.cards = function()
         tostring(node))
     node = ns.Words.Translate("Wobbly Gizmo, The Wobble Wastes")
     Res(out, "flight tooltip: a stop no source has: English", node == nil, tostring(node))
-    holder:Hide() feed:Hide() bar:Hide()
+    node = ns.Words.Translate("Grom'gol, Stranglethorn")
+    Res(out, "flight tooltip: a node UALL Forever knows only whole", node == "Ґром'ґол, Стренглторн", tostring(node))
+    -- its map pin's tooltip (MapLandmarks.lua:281), the same line; with ClassicUA (its "Grom'gol" and its zone word)
+    -- its parts come first, the taxi name never
+    node = ns.Words.Translate("To Grom'gol, Stranglethorn Vale")
+    Res(out, "pin tooltip: to a stop UALL Forever knows only in its taxi name", node == Fill(TOT, "Ґром'ґол, Стренглторн"),
+        tostring(node))
+    ZONES["Grom'gol"], ZONES["Stranglethorn Vale"] = "Ґром'ґол", "Терниста долина"
+    ns.Words.Forget()
+    node = ns.Words.Translate("To Grom'gol, Stranglethorn Vale")
+    Res(out, "pin tooltip: with ClassicUA, its stop and its zone", node == Fill(TOT, "Ґром'ґол, Терниста долина"),
+        tostring(node))
+    node = ns.Words.Translate("To Grom'gol, Wobbly Gizmo")
+    Res(out, "pin tooltip: a zone no source has: English", node == nil, tostring(node))
+    holder:Hide() feed:Hide() bar:Hide() dock:Hide()
     A.Spell, A.Item, A.Zone, A.Text = spell, item, zone, text
     ns.Words.Forget()
     return out

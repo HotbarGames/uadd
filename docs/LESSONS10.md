@@ -199,3 +199,15 @@ taxi name says "Crossroads". Rule: a line the addon formats around a game name g
 (`W.FlightNext`); a stop the routes miss is asked again as "The <stop>" (`J.Stop`, `UADD_OneForAll/Cards.lua`; also
 the tooltip's `Node` and `bar.dest`). Check: `flow_ofa.py --prove` step 24 (`flow_ofa_cards.lua`: the bar's next
 line in each form, a place and a tooltip line known as their area), mutants `flightnext`, `stopthe`.
+
+**Lesson 50 again, a transport stop with its zone (OneForAll, 2026-12-10).** The owner's shot: its zeppelin window
+showed «Напрямок: Оргріммар», then "To Grom'gol, Stranglethorn Vale" in English. Its data names a zeppelin's or ship's
+stop as "<stop>, <zone>", and the "To %s" reader (`To`, `UADD_OneForAll/Routed.lua`) took only a zone without a comma,
+so every ship and zeppelin line with a stop stayed English. And UALL Forever has no "Grom'gol" alone, only the taxi's
+whole "Grom'gol, Stranglethorn" (ClassicUA has "Grom'gol"). Rule: a "<stop>, <zone>" asks each part (ClassicUA first),
+else the whole text, else the exact taxi name of the same stop (`Place2`, `AS_TAXI`: exact names, never a guess; a
+name no source has stays English). Its dock window cuts a long line with "..." (222 px, one line): «Напрямок: » is
+about 60 px longer than "To ", so a "To" line on a fixed one-line label is ours only within its room, else no wider
+than its English (`Fit.lua`; of the 16 real stops, measured with PIL, 10 fit with UALL Forever's words, 8 with ClassicUA's). Check:
+`flow_ofa.py --prove` step 24 (`flow_ofa_cards.lua`: the dock lines, a node known only whole, the pin tooltip with
+UALL Forever alone and with ClassicUA), mutants `tostop`, `placewhole`, `astaxi`, `tofit`.

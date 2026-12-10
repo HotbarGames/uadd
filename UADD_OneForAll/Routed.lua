@@ -199,14 +199,30 @@ local function Beasts(s)
     return tail and (table.concat(out, ", ") .. tail) or false
 end
 
--- Its map pins (MapLandmarks.lua), the 2026-11-29 log. A transport's "To <zone>" (L["To %s"], the zone from its
--- data or the map API): the Zone route only. A book's "Library Book" and "Library Book (<container>)": both
--- objects of the game, through the Text route (ClassicUA's objects first); one unknown: the whole line English.
+-- Its map pins (MapLandmarks.lua), the 2026-11-29 log. A transport's "To <zone>" or "To <stop>, <zone>" (L["To %s"]:
+-- its dock window, pin tooltip, search): a zone through the Zone route, a stop and zone through Place2. A book's
+-- "Library Book" and "Library Book (<container>)": both objects of the game, through the Text route (ClassicUA's
+-- objects first); one unknown: the whole line English.
 local TO, BOOK = "To ", "Library Book"
-local function To(s)
-    if sub(s, 1, #TO) ~= TO or not find(s, "^To %u[%a' %-]*%a$") then return nil end
-    return Decide(s, #TO + 1, #s, J.Zone)
+-- "<stop>, <zone>" (its transport data, a taxi name): each part through the Zone route (the stop by J.Stop, also as
+-- its area); else the whole text (UALL Forever knows some taxi names only whole); else the exact taxi name of the same
+-- stop (AS_TAXI: its data "Stranglethorn Vale", the taxi "Stranglethorn"; UALL Forever has no "Grom'gol" alone: English
+-- in the owner's shot, 2026-12-10). Exact names, never a guess; no source: English (lessons 9, 25, 50).
+local AS_TAXI = { ["Grom'gol, Stranglethorn Vale"] = "Grom'gol, Stranglethorn" }
+local function Place2(x)
+    local c = find(x, ", ", 1, true)
+    if not c then return nil end
+    local a, b = (J.Stop or J.Zone)(sub(x, 1, c - 1)), J.Zone(sub(x, c + 2))
+    if a and b then return a .. ", " .. b end
+    return J.Zone(x) or (AS_TAXI[x] and J.Zone(AS_TAXI[x])) or nil
 end
+local function To(s)
+    if sub(s, 1, #TO) ~= TO or not (find(s, "^To %u[%a' %-]*%a$") or find(s, "^To %u[%a' %-]*%a, %u[%a' %-]*%a$")) then
+        return nil
+    end
+    return Decide(s, #TO + 1, #s, function(x) return find(x, ",", 1, true) and Place2(x) or J.Zone(x) end)
+end
+function W.IsTo(s) return type(s) == "string" and sub(s, 1, #TO) == TO end
 local function Book(s)
     if sub(s, 1, #BOOK) ~= BOOK then return nil end
     local box = s:match("^Library Book %((%u[%a' %-]*%a)%)$")
@@ -216,14 +232,12 @@ local function Book(s)
     return box and (uk .. " (" .. inner .. ")") or uk
 end
 -- A flight master's node ("Camp Mojache, Feralas": its flight bar's tooltip, from the game's taxi names): a place
--- and its zone, each through the Zone route (the place also as its area, "The <place>": J.Stop, Cards.lua); one
--- unknown: nil (the line stays English).
+-- and its zone, each through the Zone route (the place also as its area, "The <place>": J.Stop, Cards.lua), else the
+-- whole node (Place2); one unknown: nil (the line stays English).
 local NODE = "^%u[%a' %-]+, %u[%a' %-]+$"
 local function Node(s)
     if #s > 80 or not find(s, NODE) then return nil end
-    local c = find(s, ", ", 1, true)
-    local a, b = (J.Stop or J.Zone)(sub(s, 1, c - 1)), J.Zone(sub(s, c + 2))
-    return a and b and (a .. ", " .. b) or nil
+    return Place2(s)
 end
 
 -- Ours, false (its template, a name no source knows: the whole line English), or nil (none of these lines).

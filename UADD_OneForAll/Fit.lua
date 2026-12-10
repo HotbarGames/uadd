@@ -97,6 +97,15 @@ function F.Label(fs, s, uk)
         if not (w and en) then return true end
         return w <= box + PX or not F.Wider(w, en)
     end
+    -- "To <stop>, <zone>" on a one-line label of a fixed width (its dock window, 222 wide: MapLandmarks.lua dockLine;
+    -- its search rows): «Напрямок: ...» is about 60 px longer than "To ", so ours within its room, else no wider
+    -- than its English (cut with "..." otherwise); measured in the client's Cyrillic font, 2026-12-10
+    if W.IsTo and W.IsTo(s) then
+        if type(fs.CanWordWrap) ~= "function" or fs:CanWordWrap() ~= false then return true end
+        local box = tonumber(fs:GetWidth())
+        if not box or box <= 0 then return true end
+        return F.Room(fs, s, uk, box)
+    end
     if not (W.IsPetZone and W.IsPetZone(s)) then return true end
     if type(fs.CanWordWrap) ~= "function" or fs:CanWordWrap() ~= false then return true end
     local box = tonumber(fs:GetWidth())

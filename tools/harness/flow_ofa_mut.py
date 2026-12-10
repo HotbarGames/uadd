@@ -219,6 +219,12 @@ MUTANTS = {
     # the owner's shot of 2026-12-10: its flight bar's "Next: <stop>" line, and a stop the sources know as "The <stop>"
     "flightnext": ("Cards.lua", "    if uk == nil then uk = W.FlightNext(fs, s) end\n", "", 24),
     "stopthe": ("Cards.lua", "    return J.Zone(THE .. p) or J.Text(THE .. p)\n", "    return nil\n", 24),
+    # its zeppelin / ship lines "To <stop>, <zone>" (the owner's shot, 2026-12-10): the reader takes the form, the
+    # whole taxi name, the exact taxi alias, and the dock window's fit
+    "tostop": ("Routed.lua", ' or find(s, "^To %u[%a\' %-]*%a, %u[%a\' %-]*%a$")', "", 24),
+    "placewhole": ("Routed.lua", "    return J.Zone(x) or (AS_TAXI", "    return (AS_TAXI", 24),
+    "astaxi": ("Routed.lua", " or (AS_TAXI[x] and J.Zone(AS_TAXI[x]))", "", 24),
+    "tofit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n", "        return true\n", 24),
     "cardextra":("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),
     # "Target: <pet or player>" kept by the tooltip's unit (lesson 13), never by its words
     "targetkept": ("Joined.lua", "        local kind = Kept(x)\n", "        local kind = nil\n", 13),
