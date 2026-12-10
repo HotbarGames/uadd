@@ -31,7 +31,8 @@ local MAXINDEX = 16
 -- Its detached windows (the options preview among them) take numbers 90 to 120.
 local DETACHED_FIRST, DETACHED_LAST = 90, 120
 -- Names a new frame may start with to start a walk (no lookup): the roots, and the title label of a window.
-local PREFIX = { "DetailsAttributeStringInstance" }
+-- The Spell List's pages (DetailsForge<page>FilterPanel, ...FillPanel) are made at the first click on their button.
+local PREFIX = { "DetailsAttributeStringInstance", "DetailsForge" }
 for _, n in ipairs(ROOTS) do PREFIX[#PREFIX + 1] = n end
 for _, n in ipairs(INDEXED) do PREFIX[#PREFIX + 1] = n end
 
@@ -90,9 +91,9 @@ local function Skip(f, name)
     name = U.Plain(name)
     if not name then return false end
     if find(name, "^DetailsNewsWindow") then return true end
-    -- In the tools window: the statistics page (it reads its labels back into a report, lesson 14), the spell list
-    -- and the API page (developer pages: spell names and code words).
-    if find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsForgePanel") or find(name, "^DetailsAPI2Frame") then
+    -- In the tools window: the statistics page (it reads its labels back into a report, lesson 14) and the API page
+    -- (a developer page: code words). The Spell List is walked: its rows are text boxes (skipped), its heads ours.
+    if find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsAPI2Frame") then
         return true
     end
     if find(name, "^DetailsOptionsWindowTab%d+$") and not Shown(f) then

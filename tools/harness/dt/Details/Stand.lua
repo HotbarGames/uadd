@@ -6,6 +6,8 @@
 --   report        DetailsReportWindow, and a builder that sends lines (built from Loc, never from a frame) by the
 --                 global SendChatMessage, read at call time
 --   chat          S.Say: print(prefix .. text, "", "", ...) as Details:Msg does (extra empty values)
+--   tools window  DetailsPluginContainerWindow: its Spell List (DetailsForgePanel, a list page made at a click) and
+--                 its status bar (S.Forge, S.ForgePage in Tools.lua)
 -- S.T        the made-up texts by role (the flow reads them; real English is fed at run time by flow_dt.py)
 -- S.Orig     each font string's face as the addon set it (the flow compares after off)
 local S = {}

@@ -49,8 +49,12 @@ local UK = { title = "Хитка дошка гаджетів", tab = "Вклад
     total = "Підсумок плонку", sec1 = "Хитке відображення", sec2 = "Рядки плонку", sec3 = "Смуги гаджетів",
     toggle = "Плонкати вібли", dropdown = "Режим гаджета", modeA = "Швидкий плонк", modeB = "Повільний плонк",
     slider = "Розмір гаджета", desc = "Робить кожен гаджет хиткішим", tipHead = "Розбір гаджета", tipLine = "Плонків",
-    report = "Звіт про гаджети дошки", send = "Надіслати звіт", count = "Плонкнуто гаджетів: %d" }
+    report = "Звіт про гаджети дошки", send = "Надіслати звіт", count = "Плонкнуто гаджетів: %d",
+    forgeTitle = "Хиткий список гаджетів", forgeHead = "Гніздо гаджета", forgeButton = "Усі гаджети",
+    chanLabel = "Вобблочат: " }
 local SORT = { count = "v" }
+-- Lines the code glues around a text of its own (dt_rules.GLUED): the whole line is the key, its slot holds a name.
+local GLUED = { authorBy = { "%s|cFFFFFFFF%%s|r", "Гаджет від: |cFFFFFFFF%s|r", "f" } }
 local S, U, ns, T, PRE, Loc
 
 local function CyrFont(fs) local p = fs and fs:GetFont() return p and U.IsCyrFont(p) and true or false end
@@ -67,6 +71,10 @@ function M.inject()
     for k, uk in pairs(UK) do
         ns.DT[Key(T[k])] = uk
         if SORT[k] then ns.SORT[Key(T[k])] = SORT[k] end
+    end
+    for k, g in pairs(GLUED) do
+        local en = g[1]:format(T[k])
+        ns.DT[Key(en)], ns.SORT[Key(en)] = g[2], g[3]
     end
     ns.Words.Forget()
     ns.Screen.W.Forget()          -- the walker keeps each text's last answer (none before the made-up data)

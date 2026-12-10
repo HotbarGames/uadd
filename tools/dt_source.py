@@ -37,7 +37,7 @@ FILES_OUT = {
     "frames/window_runcode.lua": "developer window", "frames/window_profiler.lua": "developer window",
     "frames/window_benchmark.lua": "developer window", "frames/window_api.lua": "developer window (API docs)",
     "frames/window_transcriptor.lua": "developer window", "frames/window_pro_file.lua": "developer window",
-    "frames/window_forge.lua": "developer window", "frames/window_wa.lua": "aura export (technical text)",
+    "frames/window_wa.lua": "aura export (technical text)",
 "functions/warcraftlogs.lua": "data, no window",
     "core/plugins_raid.lua": "announcements sent to other players (Loc stays English; a spell name in each)",
     "functions/api2.lua": "API notes (no window)", "indent.lua": "code tool", "luaserver.lua": "code tool", "Definitions.lua": "type notes", "API.lua": "API notes",
@@ -132,7 +132,18 @@ def places(addon):
             if "Code." + H.djb2(en) in R.PICKED:     # picked by hand where it shows (dt_rules.PICKED)
                 why = ""
             out.append((f, line, en, "Code." + H.djb2(en), why, ctx, "lit"))
+            if "Code." + H.djb2(en) in R.GLUED:      # the line the code glues around it (dt_rules.GLUED)
+                out.append(glued(f, line, en))
     return out
+
+
+def glued(f, line, en):
+    """The place of the whole line the code glues around literal `en` (dt_rules.GLUED): its own key and slot sorts."""
+    shape, letters = R.GLUED["Code." + H.djb2(en)]
+    whole = shape.replace("{}", en)
+    key = "Code." + H.djb2(whole)
+    R.SORTS[key] = letters
+    return (f, line, whole, key, "", "glued", "lit")
 
 
 def source(addon):

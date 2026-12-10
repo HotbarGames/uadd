@@ -70,17 +70,32 @@ PICKED = {
     "Code.1b7b12db": "a search box's hint (Libs/DF/textentry.lua)",
     "Code.37899585": "a resize hint's head (window_main.lua), joined to a resize text",
     "Code.3dda2070": "a resize hint's head with a key (window_main.lua), joined to a resize text",
+    "Code.4d9bb447": "the tools window's status bar label before its link box (Libs/DF/panel.lua author info)",
+    "Code.0dc190d3": "the Spell List's npc page column head (window_forge.lua), a literal",
 }
-STAY = {}           # key (Code.<hash>) -> why a literal stays English
+# literal -> (the whole line its code glues around it: "{}" the literal, %s a slot; its slot letters). The literal
+# alone is never drawn; the glued line is a row of its own, keyed by its hash (dt_source.glued).
+GLUED = {
+    "Code.1ef996d5": ("{}|cFFFFFFFF%s|r", "f"),   # the tools window's author line: the slot holds the author's name
+}
+STAY = {           # key (Code.<hash>) -> why a literal stays English
+    "Code.7c8571ae": "a Spell List column head: a game id word, the same in Ukrainian",
+    "Code.005973f2": "a Spell List column head: a game id word, the same in Ukrainian",
+}
 WORDS = set()       # one lower-case word literals that are shown
 NOTES = {}          # key -> where it shows
 BOX = set()         # keys in a fixed box (filled by box_of from the place)
-LONG = {}           # key -> its own letter limit
+LONG = {            # key -> its own letter limit
+    "Code.7c8aaae1": 12,   # a Spell List button 140 wide (an icon in it) and a breakdown text; 56 px of it measured
+}
 MAXLEN = 34         # a fixed box: the UA at most this long unless in LONG
 # calls whose text sits in a fixed box (a tab, a button, a column head): the UA no longer than the English (lesson 5)
 BOX_CALLS = {"NewButton", "CreateButton", "CreateMenuButton", "CreatePlayerDetailsTab", "CreateSectionScroll"}
 BOX_FILES = {"frames/window2/header_data.lua", "frames/window_headers.lua"}   # column heads (their text= fields)
 BOX_LOC = {"STRING_SPELLS", "STRING_OPTIONS_TESTBARS"}   # the breakdown's first tab; the options' test bars button
+# the Spell List (window_forge.lua): its column heads (40 to 230 wide) and its list buttons (140 wide, an icon in)
+BOX_LOC_HEADS = ("STRING_FORGE_HEADER_", "STRING_FORGE_BUTTON_")
+BOX_FILE_CTX = {("frames/window_forge.lua", "name=")}    # its column heads and list buttons written as literals
 
 # templates: key -> one letter per %s slot (filled by hand from each call site; dt_source.py sorts lists the rest)
 SORTS = {
@@ -119,6 +134,7 @@ LIT_OUT = {
     ("classes/class_instance_detached.lua", "name="): "made-up names on test bars",
     ("core/parser_nocleu1.lua", "name="): "names of made-up actors",
     ("functions/spells.lua", "name="): "a spell name (game name, lesson 9)",
+    ("frames/window_forge.lua", "text="): "an aura's text handed to its aura maker (never drawn in its windows)",
 }
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark
@@ -164,8 +180,9 @@ def note(key, file, ctx, en=""):
 
 def box_of(key, ctx, file=""):
     """Mark a key whose place is a fixed box."""
-    if (ctx in BOX_CALLS or (ctx or "").startswith("Loc:") and ctx[4:] in BOX_LOC
-            or file in BOX_FILES and ctx == "text="):
+    loc = ctx[4:] if (ctx or "").startswith("Loc:") else ""
+    if (ctx in BOX_CALLS or loc in BOX_LOC or loc.startswith(BOX_LOC_HEADS) and not loc.endswith("_DESC")
+            or file in BOX_FILES and ctx == "text=" or (file, ctx) in BOX_FILE_CTX):
         BOX.add(key)
 
 
@@ -175,8 +192,8 @@ def keep(key, en, ctx="", kind="lit", file=""):
         return False, "stays English: " + STAY_LOC[ctx[4:]]
     if key in STAY:
         return False, "stays English: " + STAY[key]
-    if key in PICKED and en.strip():
-        NOTES.setdefault(key, PICKED[key])
+    if key in PICKED and en.strip() or ctx == "glued":
+        NOTES.setdefault(key, PICKED.get(key, "a line its code glues around a literal (GLUED)"))
         box_of(key, ctx, file)
         return True, ""
     if kind == "lit" and ctx not in SHOWN_CALLS and ctx not in SHOWN_FIELDS:

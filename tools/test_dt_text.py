@@ -129,6 +129,65 @@ class Real(unittest.TestCase):
         loose = [r[0] for r in rows if None in R.sorts(r[0], r[1])]
         self.assertEqual(loose, [], "add their letters to dt_rules.SORTS (read each call site)")
 
+    def rows(self):
+        a = S.addon_dir()
+        if not (Path(a) / S.TOC).is_file():
+            self.skipTest("Details not found (pin or UADD_ADDONS_DIR)")
+        return a, {r[0]: r for r in S.source(a)[0]}
+
+    def test_glued_lines(self):
+        """A line the code glues around a literal (dt_rules.GLUED) is a row of its own, its slot sorted, and ours;
+        the tools window's status bar label is a row too (2026-12-10: both stayed English)."""
+        _, rows = self.rows()
+        data = shipped()
+        whole = [k for k in rows if R.NOTES.get(k, "").endswith("(GLUED)")]
+        self.assertEqual(len(whole), len(R.GLUED), "one row for each glued line")
+        self.assertTrue([k for k in whole if rows[k][1].endswith("|cFFFFFFFF%s|r")], "the author line is a row")
+        for k in whole:
+            self.assertIn(k, data, "the glued line has our Ukrainian")
+            self.assertNotIn(None, R.sorts(k, rows[k][1]))
+            self.assertIn("f", R.sorts(k, rows[k][1]), "its slot holds a name as it is (lesson 7)")
+        self.assertIn("Code.4d9bb447", rows)
+        self.assertIn("Code.4d9bb447", data)
+
+    def test_spell_list_fits(self):
+        """The Spell List's column heads and list buttons (window_forge.lua) fit their real widths at size 12
+        (lesson 5): a head (its label 2 px into its column, no width of its own) ends 2 px before the next head's
+        label, so within its narrowest column less 1 px; a button within 140 less its 30 px icon."""
+        try:
+            from PIL import ImageFont
+            from test_ofa_widths import FONT
+            font = ImageFont.truetype(str(FONT), 12)
+        except Exception as e:  # noqa: BLE001
+            self.skipTest(f"no font to measure ({type(e).__name__})")
+        a, rows = self.rows()
+        code_ = (Path(a) / "frames/window_forge.lua").read_text(encoding="utf-8", errors="replace")
+        loc = dict(re.findall(r'L\["(\w+)"\]\s*=\s*"((?:[^"\\]|\\.)*)"', (Path(a) / S.LOCALE).read_text(encoding="utf-8")))
+        widths = {}
+        for name, lit, w in re.findall(r'^\s*\{name = (?:L\["(\w+)"\]|"([^"]+)"), width = (\d+)', code_, re.M):
+            en = loc.get(name) if name else lit
+            if en:
+                widths[code(en)] = min(widths.get(code(en), 9999), int(w) - 1)
+        for m in re.finditer(r'name = L\["(STRING_FORGE_BUTTON_\w+?)"\]', code_):
+            if not m.group(1).endswith("_DESC") and m.group(1) in loc:
+                widths[code(loc[m.group(1)])] = 140 - 30
+        self.assertGreater(len(widths), 20, "the Spell List's heads and buttons are read")
+        data = shipped()
+        wide = {k: (data[k], round(font.getlength(data[k])), w) for k, w in widths.items()
+                if k in data and font.getlength(data[k]) > w}
+        self.assertEqual(wide, {}, "shorter words (lesson 5)")
+        self.assertEqual([k for k in widths if k not in R.STAY and (k not in rows or k not in data)], [],
+                         "every head and button is a row with our Ukrainian (the page is not dropped)")
+
+
+def shipped():
+    """{key: UA} of UADD_Details/data."""
+    out = {}
+    for p in (MOD / "data").glob("*.lua"):
+        for k, v in re.findall(r'^[TS]\["(Code\.[0-9a-f]{8})"\] = "((?:[^"\\]|\\.)*)"', p.read_text(encoding="utf-8"), re.M):
+            out[k] = v.replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\")
+    return out
+
 
 class Files(unittest.TestCase):
     def test_toc(self):

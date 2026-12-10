@@ -1,4 +1,4 @@
--- Steps 7, 8, 9, 11, 13, 14 of flow_dt.py (options window, report window, box cases, dropdown rows), added to
+-- Steps 7, 8, 9, 11, 13, 14, 15 of flow_dt.py (options window, report window, box cases, dropdown rows), added to
 -- HARNESS.dt of flow_dt.lua (run after it). The helpers come from M.h, the stand-in and module from M.S, M.T ... (set by inject).
 local H = HARNESS
 local M = H.dt
@@ -162,5 +162,29 @@ R[14] = function()
     S.opt.drop:Open() M.wait(0.4)
     Res(out, "dropdown rows made at the open are ours, in a Cyrillic font", S.opt.drop.rows[1]:GetText() == UK.modeA
         and S.opt.drop.rows[2]:GetText() == UK.modeB and CyrFont(S.opt.drop.rows[1]), tostring(S.opt.drop.rows[1]:GetText()))
+    return out
+end
+
+-- Run on a fresh game: the tools window's Spell List (its list page made at a click) and its status bar lines.
+R[15] = function()
+    M.inject() Ctx()
+    local out = {}
+    local fo = S.Forge() M.wait(0.4)
+    local pg = S.ForgePage() M.wait(0.4)
+    local function Got() return { fo.title:GetText(), fo.button:GetText(), pg.head:GetText() } end
+    local want = { UK.forgeTitle, UK.forgeButton, UK.forgeHead }
+    Res(out, "the Spell List: its title, a list button and a column head made later are ours, in a Cyrillic font",
+        Same(Got(), want) and CyrFont(fo.title) and CyrFont(pg.head), Show(Got()))
+    Res(out, "the Spell List: a row's text box keeps its English", pg.box:GetText() == T.forgeHead, tostring(pg.box:GetText()))
+    local by, chan = fo.by:GetText(), fo.chan:GetText()
+    local byWant = "Гаджет від: |cFFFFFFFF" .. S.NAME .. "|r"
+    Res(out, "the status bar: the author line ours with the name as it was; the label before the link ours",
+        by == byWant and chan == UK.chanLabel and CyrFont(fo.by) and CyrFont(fo.chan), tostring(by) .. " | " .. tostring(chan))
+    Uadd("off")
+    local off = { fo.title:GetText(), pg.head:GetText(), fo.by:GetText(), fo.chan:GetText() }
+    Res(out, "off: the Spell List and the status bar in English", Same(off, { T.forgeTitle, T.forgeHead,
+        T.authorBy .. "|cFFFFFFFF" .. S.NAME .. "|r", T.chanLabel }), Show(off))
+    Uadd("on")
+    Res(out, "on: ours again", Same(Got(), want) and fo.by:GetText() == byWant, Show(Got()))
     return out
 end

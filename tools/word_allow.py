@@ -114,6 +114,7 @@ ALLOW = {
     ("BugSack", "7c9ad5e0", "без звуку"): ("SHORT", "mute checkbox beside fixed buttons: the glossary's verb phrase is 4 letters longer and was cut"),
     ("Details", "560e4db9", "скинути параметри"): ("SHORT", "breakdown options button: box fits 18 letters, the glossary's phrase has 20"),
     ("Details", "5b794b7b", "надлишок"): ("SHORT", "breakdown spell column header: box fits 12 letters, the glossary's word has 19"),
+    ("Details", "106d8b86", "час"): ("SHORT", "Spell List timer column head, 40 px: fits 5 letters, the glossary's word has 6 and runs into the next head"),
     ("Details", "0b88a991", "набір"): ("SENSE", "a numbered toolbar icon set (Set 1, Set 2), not a gear set"),
     ("Details", "2519f769", "без цілі"): ("SENSE", "a custom display option: no target unit chosen; Attune's line is the error that you have none"),
     ("EllesmereUI", "0fdccbc0", "лінії"): ("SENSE", "a glow style drawn as lines around a button, not rows of text (Details' report lines)"),

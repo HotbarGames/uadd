@@ -12,7 +12,8 @@ now and a second later, on the title and a detached window (box case of 2026-12-
 lines refilled at hover, held and off  7 options built at the first open, hidden pages shown later, dropdown rows,
 slider, tip  8 options: held, released, off, on  9 report: a sent line stays English (on, held, off)  10 combat: secret
 values, on in a fight  11 box cases  12 5 errors turn the module off, the English back.  13 (a fresh game) options and
-report built while the key is held (lesson 71). Then up to 5 real texts of the installed addon (read at run time, never
+report built while the key is held (lesson 71)  15 (a fresh game) the tools window: its Spell List (a list page made at a
+click, its text boxes left alone) and its status bar (an author line glued around a name, a label). Then up to 5 real texts of the installed addon (read at run time, never
 written down) and its half-translation check (halves_dt.py). Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
@@ -31,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_Details", "Details"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "dt", TARGET), session.FLAVOR)
 LAST = 12
-FRESH = (13, 14)                # each runs first on a game of its own
+FRESH = (13, 14, 15)            # each runs first on a game of its own
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -59,6 +60,9 @@ MUTANTS = {
     "setfont": ("Screen.lua", "        if uk then pcall(HookFont, fs) end\n", "", 4),
     "glue": ("Words.lua", "return Part(s) or Glued(s, 1)", "return Part(s)", 11),
     "bars": ("Screen.lua", '"DetailsOptionsWindow", "DetailsReportWindow",', '"DetailsOptionsWindow", "DetailsRowFrame1", "DetailsReportWindow",', 1),
+    "forge": ("Screen.lua", 'find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsAPI2Frame")',
+              'find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsForgePanel") or find(name, "^DetailsAPI2Frame")', 15),
+    "forge_page": ("Screen.lua", '"DetailsAttributeStringInstance", "DetailsForge" }', '"DetailsAttributeStringInstance" }', 15),
 }
 
 
@@ -151,7 +155,7 @@ def reach(step, cut=None):
     c, M, box = game(None, cut)
     bad = []
     try:
-        for n in range(1, step + 1):
+        for n in ([step] if step in FRESH else range(1, step + 1)):
             got = [f"{n} {name}" for name, ok, _ in results(M, n) if ok is False]
             bad = got if n == step else bad
     except Exception as e:  # noqa: BLE001
