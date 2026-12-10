@@ -21,6 +21,7 @@ data/text08.lua
 data/text09.lua
 data/text10.lua
 Words.lua
+Names.lua
 Screen.lua
 Cooltip.lua
 Chat.lua

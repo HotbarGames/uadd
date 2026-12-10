@@ -13,7 +13,9 @@ lines refilled at hover, held and off  7 options built at the first open, hidden
 slider, tip  8 options: held, released, off, on  9 report: a sent line stays English (on, held, off)  10 combat: secret
 values, on in a fight  11 box cases  12 5 errors turn the module off, the English back.  13 (a fresh game) options and
 report built while the key is held (lesson 71)  15 (a fresh game) the tools window: its Spell List (a list page made at a
-click, its text boxes left alone) and its status bar (an author line glued around a name, a label). Then up to 5 real texts of the installed addon (read at run time, never
+click, its text boxes left alone) and its status bar (an author line glued around a name, a label)  16 (a fresh game)
+game names in its rows (flow_dt_names.lua): the bar tooltip's spell and target rows, the breakdown's sections, the
+segments menu, by each row's source; a pet's and a player's name as typed; held, off, a "not now". Then up to 5 real texts of the installed addon (read at run time, never
 written down) and its half-translation check (halves_dt.py). Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
@@ -32,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_Details", "Details"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "dt", TARGET), session.FLAVOR)
 LAST = 12
-FRESH = (13, 14, 15)            # each runs first on a game of its own
+FRESH = (13, 14, 15, 16)        # each runs first on a game of its own
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -63,6 +65,12 @@ MUTANTS = {
     "forge": ("Screen.lua", 'find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsAPI2Frame")',
               'find(name, "^DetailsRaidHistoryWindow") or find(name, "^DetailsForgePanel") or find(name, "^DetailsAPI2Frame")', 15),
     "forge_page": ("Screen.lua", '"DetailsAttributeStringInstance", "DetailsForge" }', '"DetailsAttributeStringInstance" }', 15),
+    "names_row": ("Screen.lua", "if not uk then uk, wait = ns.Names.Row(en, fs) end", "", 16),
+    "names_session": ("Cooltip.lua", "if not uk then uk = ns.Names.Session(en) end", "", 16),
+    "names_kind": ("Names.lua", 'return row.data ~= nil and "npc" or "spell"', 'return { "spell", "npc" }', 16),
+    "names_mob": ("Names.lua", "return d.isMob == true end", "return true end", 16),
+    "names_tail": ("Names.lua", "if find(tail, p) then return pre, name, tail end", "if find(tail, p) then return pre, en, \"\" end", 16),
+    "names_wait": ("Screen.lua", "return uk, not wait ", "return uk ", 16),
 }
 
 
@@ -83,6 +91,7 @@ def game(saved=None, cut=None):
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
     c.lua.execute(read_text(os.path.join(HERE, "flow_dt.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_dt_ui.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_dt_names.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.dt, box

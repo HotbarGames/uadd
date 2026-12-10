@@ -9,6 +9,7 @@
 --     reads them back), its news windows (lesson 43), the statistics window (it compares its own label texts).
 --   * Hidden options pages (21 built at first open, kept): skipped while hidden, walked when one shows (lesson 48).
 --   * The player's own text is never changed: the walker skips text boxes and any text that already has Cyrillic.
+--   * Spell and NPC names in the rows of its bar tooltip and breakdown: by the row's own data (Names.lua Row).
 -- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
 local _, ns = ...
@@ -160,10 +161,11 @@ W = U.Walk({
     skip = Skip,
     Lookup = function(en, fs)
         if type(fs) == "table" and PlayerLabel(fs) then return nil, false end
-        local uk = ns.Words.Translate(en)
+        local uk, wait = ns.Words.Translate(en), nil
+        if not uk then uk, wait = ns.Names.Row(en, fs) end       -- a game name in a row (Names.lua)
         if not uk then S.Miss(en, fs) end
         if uk then pcall(HookFont, fs) end
-        return uk
+        return uk, not wait                                      -- "not now": never kept (lessons 34, 40)
     end,
     hints = true,
     prefix = PREFIX,

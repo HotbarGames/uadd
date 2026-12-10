@@ -10,6 +10,7 @@
 --   * The cooltip is the framework's, shared by every addon built on it: a line is ours only while the cooltip's
 --     host is a frame of Details (its name, or a frame its windows' walker knows). No answer is kept per line, so
 --     a line another addon fills with the same English keeps it (lesson 1).
+--   * A segments menu line that names a combat session: its NPC or zone through the routes (Names.lua Session).
 --   * Lines it makes for a new menu: post-hooks on the library calls ShowCooltip and ShowSub (lesson 49: never a
 --     HookScript on a library frame) walk the two frames, never in a fight (lesson 36: its lines already known keep
 --     working by their own hooks). Each post-hook body runs under U.SafeCall.
@@ -88,6 +89,7 @@ W = U.Walk({
     Lookup = function(en, fs)
         if not Ours() then return nil, false end
         local uk = ns.Words.Translate(en)
+        if not uk then uk = ns.Names.Session(en) end             -- a session's NPC or zone (Names.lua)
         if not uk then ns.Screen.Miss(en, fs) end
         if uk then pcall(HookFont, fs) end
         return uk, false

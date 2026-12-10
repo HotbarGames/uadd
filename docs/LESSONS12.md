@@ -22,3 +22,14 @@ slot sorts (`GLUED` in `tools/dt_rules.py`; `dt_source.glued`). Fix: `UADD_Detai
 `tools/dt_source.py`, `tools/dt_rules.py`. Check: `python3 -m unittest tools.test_dt_text` (`Real.test_glued_lines`,
 `Real.test_spell_list_fits`: every head and button a row with ours, each within its real column width);
 `tools/harness/flow_dt.py` step 15, mutants `forge`, `forge_page`.
+
+**Lesson 56 again, game names in a meter's rows (Details, 2026-12-10).** Details draws spell and NPC names in its
+bar tooltip, its breakdown window and its segments menu. The module had no route to the names, so the owner saw
+them all in English. A name alone can't say what it is: a spell, a mob and a player can share one. Rule: know each
+name by the row that holds it, never by its words: the row's data and the list it sits in (a spell list, a
+targets list with the game's own "is a mob" flag, a session list from the client), then ask that one route
+through U.NameText. A player's or a pet's name stays as typed; a shape the reader does not know stays English;
+a "not now" answer is never kept. Fix: `UADD_Details/Names.lua` (Row, Session), called from Screen.lua and
+Cooltip.lua. Check: `tools/harness/flow_dt.py` step 16 (`flow_dt_names.lua`; stand-in rows `dt/Details/Rows.lua`);
+mutants `names_row`, `names_session`, `names_kind`, `names_mob`, `names_tail`, `names_wait`; `test_uall_routes`
+(SHOWS), `test_game_names` (reader `details`, `tools/game_names_allow_dt.py`).
