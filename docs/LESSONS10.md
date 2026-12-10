@@ -208,6 +208,9 @@ whole "Grom'gol, Stranglethorn" (ClassicUA has "Grom'gol"). Rule: a "<stop>, <zo
 else the whole text, else the exact taxi name of the same stop (`Place2`, `AS_TAXI`: exact names, never a guess; a
 name no source has stays English). Its dock window cuts a long line with "..." (222 px, one line): «Напрямок: » is
 about 60 px longer than "To ", so a "To" line on a fixed one-line label is ours only within its room, else no wider
-than its English (`Fit.lua`; of the 16 real stops, measured with PIL, 10 fit with UALL Forever's words, 8 with ClassicUA's). Check:
-`flow_ofa.py --prove` step 24 (`flow_ofa_cards.lua`: the dock lines, a node known only whole, the pin tooltip with
-UALL Forever alone and with ClassicUA), mutants `tostop`, `placewhole`, `astaxi`, `tofit`.
+than its English (`Fit.lua`). Its dock rows take the glossary's short «Рейс: %s» (`W.DockTo`, `Cards.lua`;
+`map.transport_to_short`): of the 16 real stops, measured with PIL, 15 fit with UALL Forever's words and 14 with
+ClassicUA's (with «Напрямок: » 10 and 8). The shared "To %s" keeps «Напрямок: %s»: its pins also mark zone borders.
+Check: `flow_ofa.py --prove` step 24 (`flow_ofa_cards.lua`: the dock rows, another label of that window, a node known
+only whole, the pin tooltip with UALL Forever alone and with ClassicUA), mutants `tostop`, `placewhole`, `astaxi`,
+`tofit`, `dockto`, `dockrow`.

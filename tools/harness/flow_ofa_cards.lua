@@ -135,26 +135,34 @@ R.cards = function()
     local stopDest = area.dest
     -- MapLandmarks.lua:495-529 its dock window "OneForAllDockTimer" (250 wide), each line GameFontHighlight from 14 to
     -- -14 (222), one line; :542 L["To %s"] with its data's "<stop>, <zone>" (Data/MapLandmarks.lua). UALL Forever alone
-    -- has no "Grom'gol", only the taxi's whole "Grom'gol, Stranglethorn" (the owner's shot, 2026-12-10)
-    ZONES["Sprocket Vale"], ZONES["Stranglethorn Vale"] = "Зубчики", "Долина Стренглторну"
+    -- has no "Grom'gol", only the taxi's whole "Grom'gol, Stranglethorn" (the owner's shot, 2026-12-10). Its rows (its
+    -- f.lines) take the glossary's short word «Рейс: %s» (Cards.lua W.DockTo); row 1 fits only with it. Another label
+    -- of that window keeps the shared «Напрямок: %s».
+    ZONES["Sprocket Vale"], ZONES["Stranglethorn Vale"] = "Долина зубчиків", "Долина Стренглторну"
     ZONES["Grom'gol, Stranglethorn"] = "Ґром'ґол, Стренглторн"
     local dock = CreateFrame("Frame", "OneForAllDockTimer", UIParent)
     dock:SetSize(250, 60)
+    dock.lines = {}
     local function Dock(text)
         local l = dock:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         l:SetPoint("TOPLEFT", 14, -14) l:SetPoint("RIGHT", -14, 0) l:SetWidth(222)
         l:SetJustifyH("LEFT") l:SetWordWrap(false)
         l:SetText(text)
+        dock.lines[#dock.lines + 1] = l
         return l
     end
-    local TOT = O("To %s")
+    local TOT, SHORT = O("To %s"), UADD.Glossary.Text("map.transport_to_short")
     local docks = { Dock("To Plonk Point, Sprocket Vale"),      -- a stop and its zone, each known
         Dock("To Grom'gol, Stranglethorn Vale"),                   -- the stop known only in the taxi's whole name
         Dock("To Wobbly Gizmo, Sprocket Vale"),                    -- a stop no source has: English
         Dock("To Wobble Point, Sprocket Vale"),                    -- ours wider than its 222 and its English: English
         Dock("To Sprocket Vale") }                                 -- a zone alone, as before
-    local dockWant = { Fill(TOT, "Мис плонку, Зубчики"), Fill(TOT, "Ґром'ґол, Стренглторн"),
-        "To Wobbly Gizmo, Sprocket Vale", "To Wobble Point, Sprocket Vale", Fill(TOT, "Зубчики") }
+    local loose2 = dock:CreateFontString(nil, "OVERLAY", "GameFontHighlight")   -- not one of its rows
+    loose2:SetText("To Sprocket Vale")
+    docks[#docks + 1] = loose2
+    local dockWant = { Fill(SHORT, "Мис плонку, Долина зубчиків"), Fill(SHORT, "Ґром'ґол, Стренглторн"),
+        "To Wobbly Gizmo, Sprocket Vale", "To Wobble Point, Sprocket Vale", Fill(SHORT, "Долина зубчиків"),
+        Fill(TOT, "Долина зубчиків") }
 
     local en = {}
     local labels = {}
@@ -197,7 +205,8 @@ R.cards = function()
         "flight next: a stop no source has", "flight next: landing at a stop only the UI words know as its area",
         "flight next: the destination's zone alone", "flight: its place, known as its area",
         "dock: to a stop and its zone", "dock: to a stop UALL Forever knows only in its taxi name",
-        "dock: to a stop no source has: English", "dock: ours wider than its 222: English", "dock: to a zone alone" }
+        "dock: to a stop no source has: English", "dock: ours wider than its 222: English", "dock: to a zone alone",
+        "dock: a label that is not one of its rows keeps the shared word" }
     local function Texts(list)
         local t = {}
         for i, fs in ipairs(labels) do

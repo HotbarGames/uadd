@@ -202,8 +202,41 @@ function W.FlightNext(fs, s)
     return ns.Fit.Room(fs, s, out, Width(fs)) and out or false
 end
 
+-- Its dock window's rows (MapLandmarks.lua dockLine: "OneForAllDockTimer" .lines, 222 wide, one line): "To <stop>,
+-- <zone>" with the glossary's short word (map.transport_to_short «Рейс: %s»): of its 16 rows «Напрямок: » fits 10 (UALL
+-- Forever's words; 8 with ClassicUA's), «Рейс: » 15 (14) (PIL, 2026-12-10). Its shared "To %s" keeps «Напрямок: %s» (also its zone border pins: not a voyage).
+-- Only where the full line is ours (Translate), so a row is ours exactly when it was; no short word: the full one.
+-- Fit.lua still measures it (W.IsTo).
+local DOCK = "OneForAllDockTimer"
+local function DockRow(fs)
+    local okp, c = pcall(fs.GetParent, fs)
+    if not okp or type(c) ~= "table" or not Named(c, DOCK) then return false end
+    local lines = rawget(c, "lines")
+    if type(lines) ~= "table" then return false end
+    for i = 1, 40 do                               -- a few rows (two per stop); never a long walk
+        local l = lines[i]
+        if l == nil then return false end
+        if l == fs then return true end
+    end
+    return false
+end
+function W.DockTo(fs, s)
+    if sub(s, 1, 3) ~= "To " or not DockRow(fs) then return nil end
+    local full = W.Translate(s)
+    if not full then return false end
+    local G = U.Glossary
+    local ok, short = pcall(G and G.Text, "map.transport_to_short")
+    local place = W.ToPlace and W.ToPlace(sub(s, 4))
+    if not ok or type(short) ~= "string" or not find(short, "%s", 1, true) or not Good(place, sub(s, 4)) then
+        return full
+    end
+    local okf, out = pcall(string.format, short, place)
+    return okf and out or full
+end
+
 function W.Cards(fs, s)
-    local uk = W.BuffTitle(fs, s)
+    local uk = W.DockTo(fs, s)
+    if uk == nil then uk = W.BuffTitle(fs, s) end
     if uk == nil then uk = W.BuffSub(fs, s) end
     if uk == nil then uk = W.FeedSkill(fs, s) end
     if uk == nil then uk = W.FlightDest(fs, s) end

@@ -220,8 +220,9 @@ local function To(s)
     if sub(s, 1, #TO) ~= TO or not (find(s, "^To %u[%a' %-]*%a$") or find(s, "^To %u[%a' %-]*%a, %u[%a' %-]*%a$")) then
         return nil
     end
-    return Decide(s, #TO + 1, #s, function(x) return find(x, ",", 1, true) and Place2(x) or J.Zone(x) end)
+    return Decide(s, #TO + 1, #s, W.ToPlace)
 end
+function W.ToPlace(x) return find(x, ",", 1, true) and Place2(x) or J.Zone(x) end   -- also its dock rows (Cards.lua)
 function W.IsTo(s) return type(s) == "string" and sub(s, 1, #TO) == TO end
 local function Book(s)
     if sub(s, 1, #BOOK) ~= BOOK then return nil end

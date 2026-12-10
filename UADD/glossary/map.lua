@@ -22,6 +22,7 @@ E{ id = "map.zeppelins", en = { "Zeppelins", "Airships" }, uk = "Дирижаб�
 E{ id = "map.zeppelin", en = { "Zeppelin", "Airship" }, uk = "Дирижабль", note = "one airship. Owner's choice 2026-12-05 (was «цепелін»)." }
 E{ id = "map.waypoints", en = "Waypoints", uk = "Точки маршруту", note = "plural of map.waypoint. Lead 2026-12-05 (not «маршрути», which are routes)." }
 E{ id = "map.transport_to", en = "To %s", uk = "Напрямок: %s", note = "a boat or zeppelin pin: where it goes (OneForAll, 2026-11-29); not «До %s», which reads as «until»" }
+E{ id = "map.transport_to_short", en = "To %s", uk = "Рейс: %s", note = "Short form of map.transport_to for OneForAll's dock window rows only (222 px, one line: of its 16 rows «Напрямок: » fits 10 with UALL Forever's words and 8 with ClassicUA's, «Рейс: » 15 and 14; 2026-12-10). Pins keep the full form: they also mark zone borders." }
 E{ id = "map.quill", en = "Quill", uk = "Перо", note = "OpenMap's drawing tool as a whole; its Pen tool is «Олівець»" }
 E{ id = "map.line_width", en = "Width", uk = "Товщина", note = "the quill's line width (a stroke is thick or thin); a frame's size across is ui.width «Ширина»" }
 E{ id = "map.notes", en = "Map notes", uk = "Нотатки на карті", note = "painted areas with a text note" }
