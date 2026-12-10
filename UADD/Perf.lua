@@ -7,7 +7,9 @@
 --     SHORT seconds (a quick /reload) is not kept: it would push a real one out.
 --   * U.PerfN: call counts (one n = n + 1 in Lines.lua, TipMissed.lua, Walk.lua, Widgets.lua, BoxGuard.lua; no string
 --     built) and the slowest whole pass in ms (U.Timed, around a whole BoxGuard tick or Walk pass, never per call).
---     Saved with the session as cnt; per second = count / s.
+--     Saved with the session as cnt; per second = count / s. The slowest pass's owner goes too (walkMsOf: a walker's
+--     title, "(first 30 s)" at load), and the UADD folder's peak 30 s after login (peak30): equal to the session's
+--     peak, that peak was load work.
 --   * No profiler, or it is off: nothing is read and nothing is saved. Every call to it is guarded.
 -- Loads right after Core.lua (TOC), so U.PerfN and U.Timed are there before any file that counts.
 
@@ -24,14 +26,19 @@ local function Now()
 end
 local started = Now()
 
--- U.Timed(key, fn): fn() as before (an error goes on up); its time in ms kept in U.PerfN[key] when the slowest yet.
-function U.Timed(key, fn)
+-- U.Timed(key, fn, what): fn() as before (an error goes on up); its time in ms kept in U.PerfN[key] when the slowest
+-- yet, and then `what` (whose pass: a walker's title) in U.PerfN[key .. "Of"], "(first 30 s)" added while UADD loaded
+-- under 30 s ago (load and login). One string a new record, none else.
+function U.Timed(key, fn, what)
     local clock = rawget(_G, "debugprofilestop")
     if type(clock) ~= "function" then return fn() end
     local t0 = clock()
     fn()
     local ms = clock() - t0
-    if ms > (C[key] or 0) then C[key] = ms end
+    if ms > (C[key] or 0) then
+        C[key] = ms
+        if what then C[key .. "Of"] = Now() - started < 30 and what .. " (first 30 s)" or what end
+    end
 end
 
 -- The profiler and its metric ids, or nil: missing, or switched off.
@@ -122,6 +129,7 @@ local function Session()
     end
     for k, v in pairs(C) do
         if type(k) == "string" and type(v) == "number" then s.cnt[k] = Num(v) end
+        if type(k) == "string" and type(v) == "string" and k:sub(-2) == "Of" then s.cnt[k] = v:sub(1, 80) end
     end
     return s
 end
@@ -140,10 +148,24 @@ local function Save()
     db.perf = list
 end
 
+-- UADD's own folder's peak as it stood 30 s after login (cnt.peak30): the same as the session's peak, the peak was
+-- load or login work (the profiler's peak has no time of its own).
+local function Peak30()
+    local P, E = Profiler()
+    if P and E.PeakTime ~= nil then C.peak30 = Num(P.GetAddOnMetric("UADD", E.PeakTime)) end
+end
+
 do
     local f = CreateFrame("Frame")
     f:RegisterEvent("PLAYER_LOGOUT")
-    f:SetScript("OnEvent", function() pcall(Save) end)
+    f:RegisterEvent("PLAYER_LOGIN")
+    f:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_LOGIN" then
+            if C_Timer and C_Timer.After then C_Timer.After(30, function() pcall(Peak30) end) end
+            return
+        end
+        pcall(Save)
+    end)
 end
 
 -- ── /uadd cpu: now, in chat ────────────────────────────────────────────────────────────────────

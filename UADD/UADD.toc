@@ -69,6 +69,7 @@ CodeText.lua
 Dates.lua
 Shapes.lua
 WalkFrames.lua
+WalkJob.lua
 Walk.lua
 Print.lua
 QuestVariants.lua

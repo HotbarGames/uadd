@@ -19,7 +19,7 @@ ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from test_walk_shapes import CORE, LUA, WALK_WORLD, raw, read_text  # noqa: E402
 
-FILES = ["Guard.lua", "FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "Walk.lua"]   # TOC order
+FILES = ["Guard.lua", "FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "WalkJob.lua", "Walk.lua"]   # TOC order
 SCREEN = ROOT / "UADD_RoadToSixty" / "Screen.lua"
 
 WORLD = r'''

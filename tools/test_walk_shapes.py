@@ -1,5 +1,5 @@
 """UADD/Walk.lua (with WalkFrames.lua, ButtonFont.lua, FontObject.lua): the real files in a small Lua world with made-up words.
-UADD/Shapes.lua: tools/test_shapes.py (it uses run and caught from here).
+UADD/Shapes.lua: tools/test_shapes.py; WalkJob.lua's slices: tools/test_walk_spread.py (both use run and caught).
 
 Walk: install, a text the font cannot draw, text boxes and skipped frames, a button label whose states the client
 switches itself (SetEnabled, the mouse, a state object set later: lessons 32 and 46, ButtonFont.lua loaded for real),
@@ -18,6 +18,7 @@ from loader import lua_runtime, read_text  # noqa: E402
 
 LUA = lua_runtime()
 CORE = ROOT / "UADD"
+WALK_FILES = ["FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "WalkJob.lua", "Walk.lua"]   # TOC order
 
 
 def raw(s):
@@ -246,8 +247,7 @@ def run(world, files, scenario, srcs=None):
 
 
 def walk(srcs=None):
-    return run(WALK_WORLD, ["FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "Walk.lua"], WALK_SCENARIO,
-               srcs)   # TOC order
+    return run(WALK_WORLD, WALK_FILES, WALK_SCENARIO, srcs)
 
 
 def caught(fn, name, old, new):

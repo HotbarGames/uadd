@@ -158,6 +158,50 @@ class PerfLua(unittest.TestCase):
         ok = L.eval("(pcall(UADD.Timed, 'walkMs', function() error('inner') end))")
         self.assertFalse(ok)                                          # an error goes on up, as before
 
+    def slowest_of(self, src=None):
+        """Whose walk was the slowest, and the UADD folder's peak 30 s after login, as saved (Perf.lua `what`,
+        Peak30). `src`: Perf.lua's text to load instead (a mutant)."""
+        from lupa import lua51
+        L = lua51.LuaRuntime(unpack_returned_tuples=True)
+        L.execute(WORLD + "\nC_Timer = { After = function(_, fn) LATER = fn end }")
+        if src is None:
+            with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
+                src = f.read()
+        L.execute(src)
+        L.execute("Profiler('on') LOGOUT(nil, 'PLAYER_LOGIN') LATER()")
+        L.execute("UADD.Timed('walkMs', function() end, 'Login walk')")
+        first = L.eval("UADD.PerfN.walkMsOf")
+        L.execute("NOW = NOW + 600 UADD.Timed('walkMs', function() end, 'Quick walk')")   # 2.5 ms: not the slowest
+        L.execute("UADD.Timed('walkMs', function() debugprofilestop() end, 'Play walk')")  # 5 ms, 10 min in
+        self.session(L, "on")
+        s = L.eval("UADD_DB.perf[1]")
+        return s.cnt.walkMs, s.cnt.walkMsOf, s.cnt.peak30, first
+
+    def test_slowest_named(self):
+        want = (5, "Play walk", 0.3, "Login walk (first 30 s)")              # peak: UADD 0.1 x PeakTime id 3
+        self.assertEqual(self.slowest_of(), want)
+        with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
+            src = f.read()
+        mutants = {
+            "no name": ('if what then C[key .. "Of"]', 'if false then C[key .. "Of"]'),
+            "no early mark": ('Now() - started < 30 and', 'false and'),
+            "no peak30": ("C.peak30 = Num(", "C.peak31 = Num("),
+            "strings not saved": ('k:sub(-2) == "Of" then', 'false then'),
+        }
+        for name, (old, new) in mutants.items():
+            with self.subTest(name):
+                self.assertIn(old, src)
+                self.assertNotEqual(self.slowest_of(src.replace(old, new, 1)), want)
+
+    def test_report_names_the_walk(self):
+        data = SAVED.replace(b'["bgMs"] = 1.25,', b'["bgMs"] = 1.25, ["walkMs"] = 72.45, '
+                             b'["walkMsOf"] = "OneForAll", ["peak30"] = 2.0,')
+        code, out = PerfPy.run_on(self, data)
+        self.assertIn("Walk pass 72.450 ms (OneForAll)", out)
+        self.assertIn("UADD folder peak 30 s after login: 2.000 ms = the session's: load or login work", out)
+        code, out = PerfPy.run_on(self, data.replace(b'["peak30"] = 2.0', b'["peak30"] = 1.0'))
+        self.assertIn("(session 2.000: the peak came later, in play)", out)
+
     def test_short_and_keep(self):
         L = self.lua()
         self.assertIsNone(self.session(L, "on", secs=30))            # a quick /reload: not kept

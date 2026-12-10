@@ -81,9 +81,19 @@ def session_lines(s):
     cnt = s.get("cnt") if isinstance(s.get("cnt"), dict) else {}
     rates = ["%s %.1f" % (label, (num(cnt.get(k)) or 0) / max(secs, 1)) for k, label in COUNTS if num(cnt.get(k))]
     out.append("    per second: " + ("; ".join(rates) if rates else "no counts"))
-    slow = ["%s %s ms" % (label, ms(num(cnt.get(k)))) for k, label in SLOWEST if num(cnt.get(k)) is not None]
+    slow = []
+    for k, label in SLOWEST:
+        if num(cnt.get(k)) is not None:
+            who = cnt.get(k + "Of")         # whose pass (Perf.lua U.Timed's `what`), from UADD 1.4.2
+            slow.append("%s %s ms%s" % (label, ms(num(cnt.get(k))), " (%s)" % who if isinstance(who, str) else ""))
     if slow:
         out.append("    slowest: " + "; ".join(slow))
+    p30 = num(cnt.get("peak30"))
+    if p30 is not None:
+        core = next((num(r.get("p")) for r in uadd if r.get("n") == "UADD"), None)
+        when = "" if core is None else (" = the session's: load or login work" if abs(core - p30) < 0.01
+                                         else " (session %s: the peak came later, in play)" % ms(core))
+        out.append("    UADD folder peak 30 s after login: %s ms%s" % (ms(p30), when))
     return out
 
 

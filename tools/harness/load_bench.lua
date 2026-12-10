@@ -220,6 +220,8 @@ function LB.ourShown()
     return n, #LB.hooked
 end
 
+-- g) a walk of a module's big window: load_bench_walk.lua.
+
 -- ── The counter ────────────────────────────────────────────────────────────────────────────────────
 LB.P = 50
 local P, samples, files, entries, mods, ours

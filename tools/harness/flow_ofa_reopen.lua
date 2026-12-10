@@ -47,9 +47,14 @@ R.reopen = function()
     Uadd("off")
     Res(out, "off with the page open: English", deep:GetText() == EN and shown:GetText() == EN2,
         tostring(deep:GetText()) .. " | " .. tostring(shown:GetText()))
+    -- a text the page made while off (never hooked: the walker's "on" gives known texts ours at once, not new ones)
+    local fresh = Chain(page, 15):CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    fresh:SetText(EN)
     Uadd("on")
     Res(out, "on with the page still open: its text ours again, by the module's own on",
         deep:GetText() == UK and CyrFont(deep), tostring(deep:GetText()))
+    Res(out, "on with the page still open: a text it made while off, ours (the open page walked)",
+        fresh:GetText() == UK and CyrFont(fresh), tostring(fresh:GetText()))
     Res(out, "on: the view built shown ours again", shown:GetText() == UK2 and CyrFont(shown), tostring(shown:GetText()))
     -- off and on in combat: no walk of the page then, ours once combat ends
     Uadd("off")

@@ -33,3 +33,18 @@ a "not now" answer is never kept. Fix: `UADD_Details/Names.lua` (Row, Session), 
 Cooltip.lua. Check: `tools/harness/flow_dt.py` step 16 (`flow_dt_names.lua`; stand-in rows `dt/Details/Rows.lua`);
 mutants `names_row`, `names_session`, `names_kind`, `names_mob`, `names_tail`, `names_wait`; `test_uall_routes`
 (SHOWS), `test_game_names` (reader `details`, `tools/game_names_allow_dt.py`).
+
+**Lesson 84 again, a walk cheap in a second, all of it in one frame (core walker, 2026-12-10).** The owner's 90 minutes
+(`tools/perf.py`): UADD at 7.2% of all addon CPU, but its slowest walk pass took 72 ms, a visible stutter. A walk
+from the roots (a window's OnShow, a new frame of the addon, "on") visited up to 4000 frames in one frame; the bench
+counted it per second, so it looked cheap. The core folder's 653 ms peak is most likely the load (no play path
+comes near it; all addons' peak 6024 ms is the loading screen), but the record could not tell, nor whose walk. Rule: a walk from the roots does at most 400 units a
+frame (a frame visited, a text hooked), shown frames first, the rest on the next frame, never in combat; one asked
+for mid-walk runs after it; off drops it; "on" gives each known text ours at once first (as the key's release), so
+only new texts wait. The record names the slowest pass's walker ("(first 30 s)" at load) and the core folder's peak
+30 s after login. Fix: `UADD/WalkJob.lua` (new: the frame side, Visit, Work, Slice), `UADD/Walk.lua` (Known), `UADD/Perf.lua` (U.Timed `what`, Peak30),
+`tools/perf.py`. Check: `tools/test_load_bench.py` "walk" (a 4000-frame window: the walker's dearest frame, 19.2M
+steps before, 0.68M after; every word done at the end), mutant `one frame`; `tools/test_walk_spread.py`
+(mutants `one frame`, `shown first`, `combat`, `again`, `known`); `tools/test_perf.py` test_slowest_named (mutants
+`no name`, `no early mark`, `no peak30`, `strings not saved`); `flow_ofa.py` step 16 now adds a text made while
+off on the open page, so `onwalk` still fails without OpenPages.

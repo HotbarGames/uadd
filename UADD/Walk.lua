@@ -10,6 +10,8 @@
 --   * Our font: UADD's Cyrillic font object (U.CyrOnLocked), read back (lesson 2); the label's own font is saved
 --     first (U.SaveFont, never while ours is on: lesson 32) and put back with U.FontBack (lesson 18). A text whose
 --     font cannot be made Cyrillic keeps its English.
+--   * A walk from the roots is spread over frames, shown frames first (WalkJob.lua, lesson 84 again). "On" gives
+--     each known text ours at once first.
 --   * No walk in combat (lesson 36); none into text boxes, tooltips, forbidden or protected frames, menu rows
 --     (U.Locked, lesson 38). Hooks run under a pcall that reports and counts (U.Fault: lesson 19), so they work
 --     again after an "on". Any error leaves the English as it was.
@@ -23,18 +25,19 @@
 --   font      true: put UADD's Cyrillic font on each text of ours (false: the addon's font draws Cyrillic)
 --   hints     true: in a text box, its hint FontStrings only (a placeholder the addon sets), never the typed text
 --   depth, maxFrames, title   walk depth (12), frames one walk visits at most (4000), the name for /uadd perf
+--   perFrame  units a roots' walk does a frame (WalkJob.lua: 400)
 
 local U = UADD
 local find, C, Timed = string.find, U.PerfN or {}, U.Timed or function(_, fn) fn() end   -- counts: UADD/Perf.lua
 local F = U.WalkFrames                       -- WalkFrames.lua: the frame questions, each under a pcall
-local CYR, Forbidden, Label, Name, Kind = F.CYR, F.Forbidden, F.Label, F.Name, F.Kind
+local CYR, Forbidden, Label = F.CYR, F.Forbidden, F.Label
 
 function U.Walk(spec)
     local W = {}
     local key, On = spec.key, spec.On
     local Wanted = spec.Wanted or function() return On() and not U.originalShown end
     local GL = U.Glue or { Real = function(_, t) return t end, Busy = function() end, Watch = function() end }   -- Glue.lua
-    local DEPTH, MAX = spec.depth or 12, spec.maxFrames or 4000
+    local LABEL = tostring(spec.title or key or "?")   -- /uadd perf: whose walk was the slowest (Perf.lua)
     local weak = { __mode = "k" }
     local rec = setmetatable({}, weak)       -- FontString -> { en, uk } while it shows ours
     local last = setmetatable({}, weak)      -- FontString -> { en, uk or false }: its last lookup
@@ -43,8 +46,7 @@ function U.Walk(spec)
     local known = setmetatable({}, weak)     -- frames met on a walk
     local saved = setmetatable({}, weak)     -- FontString -> its own font (U.SaveFont)
     local fonted = setmetatable({}, weak)    -- FontStrings with our font on
-    local shown = {}                          -- roots with our OnShow hook
-    local busy, fixing, pending, capped, frameHook, origHook, count = false, false, false, false, false, false, 0
+    local busy, fixing, pending, frameHook, origHook, count = false, false, false, false, false, 0
 
     local function Fault(err)
         pcall(U.ReportError, tostring(err))
@@ -202,44 +204,19 @@ function U.Walk(spec)
         if b.SetFormattedText then hooksecurefunc(b, "SetFormattedText", OnButton) end
     end
 
-    local function Walk(f, depth, seen)
-        if depth > DEPTH or Forbidden(f) then return end
-        if seen.n >= MAX then
-            if not capped and U.debug then U.Print((spec.title or key or "?") .. ": обхід вікна зупинився на " .. MAX .. " рамках") end
-            capped = true
-            return
-        end
-        seen.n = seen.n + 1
-        if F.Skip(spec, f, Name(f)) or F.Protected(f) then return end
-        local kind = Kind(f)
-        if kind == "EditBox" and spec.hints then for _, r in ipairs(F.Hints(f, hooked)) do Hook(r) end return end
-        if kind == "EditBox" or type(f.AddLine) == "function" then return end   -- a text box; a tooltip (U.TipLines)
-        known[f] = true
-        if kind == "Button" or kind == "CheckButton" then
-            HookButton(f)
-            OnButton(f)
-        end
-        for _, r in ipairs(U.Regions(f)) do
-            if not Forbidden(r) and Kind(r) == "FontString" then Hook(r) end
-        end
-        for _, c in ipairs(U.Children(f)) do Walk(c, depth + 1, seen) end
-    end
+    -- The frames a walk visits, the roots' walk a slice a frame (WalkJob.lua).
+    local J = U.WalkJob({ spec = spec, label = LABEL, known = known, On = On, Fault = Fault, Text = Hook,
+        Button = function(b) HookButton(b) OnButton(b) end,
+        Hints = function(box) local n = 0 for _, r in ipairs(F.Hints(box, hooked)) do Hook(r) n = n + 1 end return n end,
+        OnShow = Guard(function() if On() then W.Later() end end), Again = function() W.Later() end,
+        Slice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL) end) end })
 
     -- Off walks only the texts it already knows: it never hooks anything new.
     local function WalkAll()
-        if not On() then for fs in pairs(hooked) do Apply(fs) end return end
-        local seen = { n = 0 }
-        for _, f in ipairs(F.Roots(spec)) do
-            if not Forbidden(f) then
-                if not shown[f] and f.HookScript then
-                    shown[f] = true
-                    pcall(f.HookScript, f, "OnShow", Guard(function() if On() then W.Later() end end))
-                end
-                Walk(f, 0, seen)
-            end
-        end
+        if not On() then J.Drop() for fs in pairs(hooked) do Apply(fs) end return end
+        J.Start()
     end
-    local SafeWalk = Guard(function() Timed("walkMs", WalkAll) end)
+    local SafeWalk = Guard(function() Timed("walkMs", WalkAll, On() and LABEL or LABEL .. " off") end)
 
     local function Run()
         if U.AfterCombat(Run) then return end
@@ -282,14 +259,33 @@ function U.Walk(spec)
         Run()
     end
     -- On: walk again; off: the English back where ours shows, then the fonts.
+    -- On: each text already known gets ours at once (as the hold key's release), after combat, so a spread walk
+    -- only adds new ones.
+    local Known
+    Known = Guard(function()
+        if U.AfterCombat(Known) then return end
+        for fs in pairs(hooked) do Apply(fs) end
+    end)
     function W.Sync()
-        if On() then W.Install() else SafeWalk() end
+        if On() then
+            Known()
+            W.Install()
+        else
+            SafeWalk()
+        end
     end
     function W.Remove()
         for fs in pairs(rec) do U.SafeCall(Apply, fs) end
         for fs in pairs(fonted) do U.SafeCall(Unfont, fs) end
     end
-    function W.Walk(f) if On() then local g = Guard(Walk) g(f, 0, { n = 0 }) end end
+    -- A module's own walk of one frame's subtree (a page shown): whole, now.
+    local PART = LABEL .. " part"
+    local WalkPart = Guard(function(f)
+        local j = J.New()
+        J.Push(j, f, 0, false)
+        Timed("walkMs", function() J.Work(j, math.huge) end, PART)
+    end)
+    function W.Walk(f) if On() then WalkPart(f) end end
     function W.Forget() for fs in pairs(last) do last[fs] = nil end end
     function W.Count() return count end
     function W.Shown() local n = 0 for _ in pairs(rec) do n = n + 1 end return n end

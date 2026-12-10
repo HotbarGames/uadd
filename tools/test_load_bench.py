@@ -3,7 +3,8 @@
 tools/harness/load_bench.py loads every UADD module with the core and the stand-ins in one English game and counts
 the Lua VM steps UADD adds to each scripted second of play (a tooltip refilled 5 times, a module's text set 1000
 times, another addon's text set 1000 times, 400 frames made, 50 chat lines, an idle second with 3000 live texts,
-the show-original key). Steps, not ms: the same on any PC. Each scenario has a budget about 20% above the steps
+the show-original key; a 4000-frame window walked: its dearest frame, and every word of ours done at the end). Steps,
+not ms: the same on any PC. Each scenario has a budget about 20% above the steps
 measured on 2026-12-10, so a change that makes a busy game path dearer fails here, with the table of who spent it.
 The counts are fixed for a fresh bench in this order (two runs: the same, but hold and idle within 0.1%); the same
 scenario run again on a warm bench costs less (the tooltip: about 2/3), so a budget holds only for a fresh one.
@@ -37,8 +38,10 @@ except ImportError:
 # UADD/Hash.lua (HashKeys.lua) and the busy-family gate and plain pcall of Widgets.lua's fan-out: frames 420273,
 # tooltip 645673, chat 352065 (the rest as before). Module: about 3/4 of it is the harness's own SetText (its box
 # oracle) run under Attune's Put, which the client does in C. Budgets: about x1.2 (plain: zero, a step a set at most).
+# Walk (the walker's dearest frame of a 4000-frame window's walk, 2026-12-10): 19218094 in one frame before the walk
+# was spread, 682129 after (30 frames, 19678106 in all). Budget x1.2.
 BUDGET = {"hold": 2000000, "frames": 505000, "module": 1110000, "tooltip": 775000, "chat": 425000,
-          "idle": 68000, "plain": 1000}
+          "idle": 68000, "plain": 1000, "walk": 820000}
 # (scenario, cuts): (addon, file, text, its mutant); each must be found once.
 FRAME_LOOP = ("    for i = 1, #onFrame do\n        local ok, err = pcall(onFrame[i], kind, name, parent)\n"
               "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
@@ -55,6 +58,9 @@ MUTANTS = {
     ]),
     "key pieces": ("tooltip", [      # every template tried again (UADD/HashKeys.lua's test cut out of Hash.lua)
         ("UADD", "Hash.lua", "    if rec.kL and not Has(S, SN, rec.kL, rec.kH, POW) then return false end\n", ""),
+    ]),
+    "one frame": ("walk", [          # the whole walk in one frame again (UADD/WalkJob.lua's per-frame budget cut)
+        ("UADD", "WalkJob.lua", "if not J.Work(j, STEP) then", "if not J.Work(j, math.huge) then"),
     ]),
     "kept answers": ("tooltip", [
         ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),
@@ -87,6 +93,11 @@ class LoadBench(unittest.TestCase):
 
     def test_under_budget(self):
         self.assertEqual(over(self.results), [], "\n" + self.bench.table(5) + "\n" + "\n".join(self.bench.notes))
+
+    def test_walk_finishes(self):
+        done, want = self.bench.walk_done          # spread over frames, the walk still gives every word of ours
+        self.assertGreater(want, 0)
+        self.assertEqual(done, want)
 
     def test_mutants_break_the_budget(self):
         for name, (scenario, cuts) in MUTANTS.items():

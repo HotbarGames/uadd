@@ -15,6 +15,8 @@ sit on one game path together. Here each scenario is one second of busy play, as
   idle      10 s of frames with 3000 shown texts in our font that the box guard watches, divided by 10
             (Guard's and BoxGuard's tickers, one 10 s BoxGuard sweep, the modules' screen tickers)
   hold      the show-original key pressed, held past its wait, let go (low priority: once in a while)
+  walk      a module's window of 4000 frames walked from its root, as its OnShow asks; counted frame by frame,
+            the result is the walker's dearest frame (a stutter is one frame's work), the sum in the note
 
 A sample is taken every P VM steps; a sample with a UADD file on the stack is UADD's (a stand-in's work that
 UADD called counts as UADD's, as the client's C work for that call would). Steps = samples x (P - 1).
@@ -40,8 +42,9 @@ import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 P = 50                      # one sample per P VM steps
-SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold")
+SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk")
 LIVE = 3000                 # live texts on screen for the idle second
+WALK_FRAMES, WALK_PUMP = 4000, 60   # the walk: a window of 4000 frames, then 60 frames pumped (one counted at a time)
 # Deeper stand-ins (tools/harness/<dir>/<Addon>/) that flow_focus does not load; not these two:
 SKIP_DEEP = ("eui/ref", "qoverride")
 
@@ -126,7 +129,8 @@ class Bench:
                 c.lua.execute(read_text(os.path.join(HERE, lua)))
             except Exception as e:      # a stand-in without its helper loads as it can; the bench still counts
                 self.notes.append(f"{lua} not run: {str(e)[:100]}")
-        c.lua.execute(read_text(os.path.join(HERE, "load_bench.lua")))
+        for lua in ("load_bench.lua", "load_bench_walk.lua"):
+            c.lua.execute(read_text(os.path.join(HERE, lua)))
         c.start()
         c.H.pump(120)
         self.cuts_made = made()
@@ -184,7 +188,31 @@ class Bench:
             shown, hooked = LB.ourShown()
             self.notes.append(f"hold: {shown} hooked texts show Ukrainian ({hooked} SetText hooks of UADD)")
             self.count("hold", LB.hold)
+        if "walk" in want:
+            self.walk()
         return self.results
+
+    def walk(self):
+        """One walk of a WALK_FRAMES window: counted frame by frame; its result is the dearest frame (a spike is
+        one frame's work, not the walk's sum)."""
+        LB, H = self.LB, self.c.H
+        made = LB.walkSetup(WALK_FRAMES)
+        worst, total, busy = None, 0, 0
+        for _ in range(WALK_PUMP):
+            r = dict(self.count("walk", H.step, 1 / 60))
+            # the walker's own share: hooks that start in Walk.lua or WalkJob.lua (other modules' timers aside)
+            r["frame"], r["uadd"] = r["uadd"], sum(n for k, n in r["hooks"]
+                                                   if k.startswith(("UADD/Walk.lua:", "UADD/WalkJob.lua:")))
+            total += r["uadd"]
+            busy += 1 if r["uadd"] else 0
+            if worst is None or r["uadd"] > worst["uadd"]:
+                worst = r
+        done, want = LB.walkDone()
+        self.walk_done = (int(done), int(want))
+        self.results["walk"] = worst
+        self.notes.append(f"walk: {made} frames; {done} of {want} words of ours Ukrainian after {WALK_PUMP} frames; "
+                          f"the walker worked in {busy} frames, {total} steps in all, the dearest frame "
+                          f"{worst['uadd']} (all UADD in that frame {worst['frame']})")
 
     def table(self, top=3):
         out = [f"{'scenario':9} {'UADD steps':>11} {'all steps':>11} {'debugstack':>10}  top UADD files (steps)"]
