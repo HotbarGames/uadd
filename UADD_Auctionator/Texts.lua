@@ -28,6 +28,10 @@ local hookCalls = 0             -- for the checks: how often the SetText hook ra
 local only = {}                -- FontString -> { [English] = true }: only these change on it
 local by = {}                  -- FontString -> its own translate function (T.Hook's third argument)
 local quiet = {}               -- FontString -> true: its texts are names, never noted as missed
+-- FontString -> the English it showed last that has no Ukrainian (its own font already back). The sell tab sets
+-- its price texts on every frame; the same English again costs one compare (lesson 84 again). Not with `by`:
+-- an item's name can come later.
+local plain = {}
 
 local function Put(fs, text)
     guard = true
@@ -49,6 +53,7 @@ end
 -- combat: a cheap look only (Words.Quick: memo, exact, hint), so known texts stay Ukrainian.
 function T.Apply(fs, quick, combat)
     local now = UADD.Plain(fs:GetText())   -- nil for a secret text (combat): nothing of it is kept
+    plain[fs] = nil
     if mine[fs] == nil or now ~= mine[fs] then   -- its own text (new, or set again)
         local en = now ~= nil and (lastUk[fs] == now and lastEn[fs] or back[now])
         if en then orig[fs], mine[fs] = en, now
@@ -62,6 +67,10 @@ function T.Apply(fs, quick, combat)
             if only[fs] and not only[fs][orig[fs] or ""] then uk = nil end
             if not uk then                                  -- an English text: its own font again
                 if not combat and not quiet[fs] and not only[fs] then U.Missed("auctionator", orig[fs], fs) end
+                -- An empty cell draws nothing: ours stays until it shows English (a pooled row cell
+                -- flipped its font on every scroll step; lesson 84 again). Off and held: Restore, Back.
+                if orig[fs] == "" then return end
+                if not combat and not by[fs] and orig[fs] and not orig[fs]:find("[\208-\210]") then plain[fs] = orig[fs] end
                 return ns.Fonts.Back(fs)
             end
             Put(fs, uk)
@@ -81,6 +90,8 @@ local function OnText(fs)
     hookCalls = hookCalls + 1
     mine[fs] = nil
     if not ns.On() then return end
+    local p = plain[fs]
+    if p ~= nil and not U.originalShown and U.Plain(fs:GetText()) == p then orig[fs] = p return end
     -- In combat a cheap look only; after combat, a look puts the rest in.
     U.SafeCall(T.Apply, fs, false, ns.Screen.WaitCombat())
 end
@@ -91,6 +102,7 @@ function T.Hook(fs, set, fn, q)
     if set then only[fs] = set end
     if q then quiet[fs] = true end
     if fn then by[fs] = fn end
+    plain[fs] = nil
     if hooked[fs] then return end
     hooked[fs] = true
     hooksecurefunc(fs, "SetText", OnText)
@@ -114,7 +126,7 @@ function T.Restore()
             guard = false
         end
     end
-    wipe(mine) wipe(orig)
+    wipe(mine) wipe(orig) wipe(plain)
     wipe(lastUk) wipe(lastEn) wipe(back)
     backSize = 0
 end

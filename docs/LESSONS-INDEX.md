@@ -48,7 +48,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 - 77 P One core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow.
 - 83 P Addon's own font file after our text: module SetFont post-hook redoes ours; later windows are roots.
-- 84+ A Busy path: cost a second, all hooks; load_bench. Walk: sliced.
+- 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench. Walk: sliced.
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups.Register, SushiPopups.

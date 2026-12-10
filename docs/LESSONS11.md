@@ -58,3 +58,21 @@ the addon's is filled again its own way: a TMW:TT frame (`__ttHooked`) by TMW:TT
 while the mouse is on it), a row of its lists by `ExecuteFrameScript(row, "OnEnter")` while under the mouse; any
 other owner is left alone. Fix: `Redraw.lua` Tip. Check: step 15, mutants `tiprerun`, `rowtip`. Only the client
 shows that TMW:TT_Update's mouse test passes on 1.16.
+
+**Lesson 84 again, the work the steps do not see (Auctionator, 2026-12-10).** In the owner's 90-minute record
+UADD_Auctionator was UADD's dearest folder (0.077 ms a frame on average, about half of all 38), while the bench
+showed it cheap: its stand-in lines never matched, and VM steps do not count the client's C work. A busy second
+(`auction`: 5 item tooltips with its price lines, its list scrolled, its sell prices set every frame) showed three
+paths. (1) Each changed tooltip got a second Show one frame later, so every addon's Show hooks ran again and the
+tooltip was laid out again, on every item hovered, though Auctionator shows it itself right after its lines on
+Classic (10 Show calls for 5 fills). (2) An empty pooled row cell gave its font back, and the next scroll step put
+ours on again: 168 fonts set a second. (3) Its sell prices, set every frame with the same English, were looked up
+and their font given back each time (about 240 steps a set). Rule: count the client's dear calls too (Show, SetFont,
+SetFontObject) on a busy path, not only the steps; re-lay-out only when no Show came after our change; an empty text
+keeps whatever font it has; the same English as last time on the same text costs one compare. Fix: `Tooltip.lua`
+Layout (`t.dirty`, cleared by the Show hook) and its answers kept by text (U.TextMemo, lesson 53); `Texts.lua` the
+empty-cell exit and `plain` (not for `by` texts: an item's name can come later); `Module.lua` reads the locale once.
+After: 5 Show calls, 28 fonts, UADD_Auctionator 502,838 -> 370,538 steps, the sell texts 29k -> 9.7k. Check:
+`load_bench.py` `auction` and its other counts (`MORE` in `tools/test_load_bench.py`: shows, fonts, module, sale);
+mutants `auc layout`, `auc empty cell`, `auc same English`; `test_tip_memo_all.py` test_auc_memo_cut. Not done: the
+auction house's opening walks its roots 4 times in half a second (about 68k steps each in the bench), unsliced.

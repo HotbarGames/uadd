@@ -17,6 +17,10 @@ sit on one game path together. Here each scenario is one second of busy play, as
   hold      the show-original key pressed, held past its wait, let go (low priority: once in a while)
   walk      a module's window of 4000 frames walked from its root, as its OnShow asks; counted frame by frame,
             the result is the walker's dearest frame (a stutter is one frame's work), the sum in the note
+  auction   one busy second of Auctionator (60 frames): a bag item's tooltip refilled 5 times with its price lines,
+            its open shopping list scrolled 10 times (20 rows each), the Selling tab's prices set every frame
+            (load_bench_auc.lua); also counted: the tooltip's Show calls and the fonts put on texts (C work the
+            steps do not see), UADD_Auctionator's own steps, and the sale's texts alone
 
 A sample is taken every P VM steps; a sample with a UADD file on the stack is UADD's (a stand-in's work that
 UADD called counts as UADD's, as the client's C work for that call would). Steps = samples x (P - 1).
@@ -42,7 +46,7 @@ import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 P = 50                      # one sample per P VM steps
-SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk")
+SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk", "auction")
 LIVE = 3000                 # live texts on screen for the idle second
 WALK_FRAMES, WALK_PUMP = 4000, 60   # the walk: a window of 4000 frames, then 60 frames pumped (one counted at a time)
 # Deeper stand-ins (tools/harness/<dir>/<Addon>/) that flow_focus does not load; not these two:
@@ -129,7 +133,7 @@ class Bench:
                 c.lua.execute(read_text(os.path.join(HERE, lua)))
             except Exception as e:      # a stand-in without its helper loads as it can; the bench still counts
                 self.notes.append(f"{lua} not run: {str(e)[:100]}")
-        for lua in ("load_bench.lua", "load_bench_walk.lua"):
+        for lua in ("load_bench.lua", "load_bench_walk.lua", "load_bench_auc.lua"):
             c.lua.execute(read_text(os.path.join(HERE, lua)))
         c.start()
         c.H.pump(120)
@@ -190,6 +194,17 @@ class Bench:
             self.count("hold", LB.hold)
         if "walk" in want:
             self.walk()
+        if "auction" in want:
+            if LB.aucSetup():
+                r = self.count("auction", LB.auction)
+                r["shows"], r["fonts"] = int(LB.calls.show), int(LB.calls.font)
+                r["module"] = dict(r["mods"]).get("UADD_Auctionator", 0)
+                r["sale"] = int(LB.count(LB.aucSale)[1]) * (P - 1)
+                self.notes.append(f"auction: the tooltip laid out (Show) {r['shows']} times for 5 fills; "
+                                  f"{r['fonts']} fonts put on texts; UADD_Auctionator {r['module']} steps; "
+                                  f"the sale's 120 texts alone {r['sale']} steps")
+            else:
+                self.notes.append("auction: the Auctionator stand-in is not loaded: not counted")
         return self.results
 
     def walk(self):

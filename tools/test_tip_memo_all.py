@@ -31,9 +31,6 @@ EXEMPT = {
     "UADD_LootTriage/Module.lua":
         "its Maybe reads the tooltip's line count and its run of lines and updates them on every call: the same "
         "text means another thing in another place (flow_lt step 3 fails with memo, 2026-11-30)",
-    "UADD_Auctionator/Tooltip.lua":
-        "its AddDoubleLine hook (OnDouble) does match per line, but only on its own price lines and by a lookup "
-        "by key (LABEL[label]), so kept answers by text would buy little",
     "UADD_RoadToSixty/Chat.lua":
         "its words' gate is kept by text (U.MemoMaybe in the file), but its Maybe also reads the tooltip's owner "
         "(MapName: a game name alone in its map window's tooltip): kept by text, a zone seen first on another "
@@ -247,9 +244,9 @@ class Mutants(unittest.TestCase):
         f = "UADD_LootTriage/Module.lua"
         self.fails(exempt={k: v for k, v in EXEMPT.items() if k != f}, name=f)
 
-    def test_auc_exempt_dropped(self):
+    def test_auc_memo_cut(self):                 # kept since 2026-12-10 (docs/LESSONS11.md, lesson 84 again)
         f = "UADD_Auctionator/Tooltip.lua"
-        self.fails(exempt={k: v for k, v in EXEMPT.items() if k != f}, name=f)
+        self.fails(cut(f, "UADD.TextMemo()", "{}"), name=f)
 
     def snippet(self, lua, want):
         f, g = scan(COMMENT.sub("", lua))

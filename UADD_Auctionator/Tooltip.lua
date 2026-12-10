@@ -13,7 +13,8 @@
 --     inside one of them (Screen.Inside) and the tooltip shows no item, every line Words.lua knows
 --     changes when the tooltip shows. Not in combat.
 -- A changed line gets UADD's Cyrillic font (UADD/AceFont.lua, that one line only); the tooltip is
--- laid out again one frame later. The fonts go back exactly when the tooltip is cleared or hides.
+-- laid out again one frame later, unless it was shown again since. The fonts go back exactly when the tooltip
+-- is cleared or hides.
 -- The hold key puts the English back on a shown tooltip.
 
 local _, ns = ...
@@ -36,13 +37,18 @@ local function Each(tip, fn)
     end
 end
 
+-- Only when no Show came after our change (t.dirty: the Show hook clears it). On Classic Auctionator shows the
+-- tooltip itself right after its price lines, so a second Show here only ran every addon's Show hooks and laid
+-- the tooltip out again on each item hovered (docs/LESSONS12.md, lesson 84 again).
 local function Layout(tip)
     local t = tips[tip]
+    t.dirty = true
     if t.layout then return end
     t.layout = true
     C_Timer.After(0, function()
         t.layout = false
-        if not tip:IsVisible() then return end
+        if not t.dirty or not tip:IsVisible() then return end
+        t.dirty = false
         guard = true
         pcall(tip.Show, tip)
         guard = false
@@ -68,6 +74,23 @@ local function Right(r)
     return code and (code .. uk .. pad .. "|r") or (uk .. pad)
 end
 
+-- One double line's Ukrainian (left, right; nil where it stays), or nothing when it is not Auctionator's.
+local function Answer(l, r)
+    local label, rest = l:match("^(.-)(|[cA].*)$")
+    if not label then label, rest = l, "" end
+    local key = LABEL[label]
+    if not key then return ns.Words.Key("TOTAL_ITEMS_COLORED", l) end
+    local ukLabel = ns.Words.Key(key, label)
+    local ukRight = Right(r)
+    if not ukLabel and not ukRight then return end
+    if not (r:sub(1, 2) == "|c" or ukRight) then return end   -- not a price, "unknown" or days
+    return ukLabel and ukLabel .. rest, ukRight
+end
+
+-- Answers by the line's two texts (lesson 53): every item hovered adds the same price lines again, and every other
+-- addon's double line comes here too. Emptied when the words are built again (T.Install).
+local seen, NONE = UADD.TextMemo(), {}
+
 -- The line just added, if it is one of Auctionator's price lines.
 local function OnDouble(tip)
     if not ns.WordsWanted() or not tips[tip] then return end
@@ -77,21 +100,15 @@ local function OnDouble(tip)
     if type(left) ~= "table" or type(right) ~= "table" then return end
     local l, r = UADD.Plain(left:GetText()), UADD.Plain(right:GetText())
     if not l or not r then return end            -- no text, or a secret one (combat): leave it
-    local label, rest = l:match("^(.-)(|[cA].*)$")
-    if not label then label, rest = l, "" end
-    local key = LABEL[label]
-    if key then
-        local ukLabel = ns.Words.Key(key, label)
-        local ukRight = Right(r)
-        if not ukLabel and not ukRight then return end
-        if not (r:sub(1, 2) == "|c" or ukRight) then return end   -- not a price, "unknown" or days
-        if ukLabel then Put(tip, left, l, ukLabel .. rest) end
-        if ukRight then Put(tip, right, r, ukRight) end
-    else
-        local uk = ns.Words.Key("TOTAL_ITEMS_COLORED", l)
-        if not uk then return end
-        Put(tip, left, l, uk)
+    local k = l .. "\0" .. r
+    local a = seen.Get(k)
+    if not a then
+        local ul, ur = Answer(l, r)
+        a = seen.Put(k, (ul or ur) and { ul or false, ur or false } or NONE)
     end
+    if a == NONE then return end
+    if a[1] then Put(tip, left, l, a[1]) end
+    if a[2] then Put(tip, right, r, a[2]) end
     Layout(tip)
 end
 
@@ -162,6 +179,7 @@ end
 
 function T.Install()
     wipe(LABEL)
+    seen.Wipe()
     for _, key in ipairs(LABELS) do
         local en = ns.Words.English(key)
         if en then LABEL[en] = key end
@@ -172,7 +190,11 @@ function T.Install()
             hooked[tip] = true
             tips[tip] = { app = "AUCTip" .. i, lines = {}, layout = false }
             hooksecurefunc(tip, "AddDoubleLine", function(self) UADD.SafeCall(OnDouble, self) end)
-            hooksecurefunc(tip, "Show", function(self) UADD.SafeCall(OnShow, self) end)
+            hooksecurefunc(tip, "Show", function(self)
+                local t = tips[self]
+                if t and not guard then t.dirty = false end     -- laid out with what we put in
+                UADD.SafeCall(OnShow, self)
+            end)
             pcall(tip.HookScript, tip, "OnTooltipCleared", function(self) UADD.SafeCall(Clear, self) end)
             tip:HookScript("OnHide", function(self) UADD.SafeCall(Clear, self) end)
         end

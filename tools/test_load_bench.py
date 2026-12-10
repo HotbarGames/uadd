@@ -3,7 +3,8 @@
 tools/harness/load_bench.py loads every UADD module with the core and the stand-ins in one English game and counts
 the Lua VM steps UADD adds to each scripted second of play (a tooltip refilled 5 times, a module's text set 1000
 times, another addon's text set 1000 times, 400 frames made, 50 chat lines, an idle second with 3000 live texts,
-the show-original key; a 4000-frame window walked: its dearest frame, and every word of ours done at the end). Steps,
+the show-original key; a 4000-frame window walked: its dearest frame, and every word of ours done at the end; one busy
+second of Auctionator: its price lines in 5 tooltips, its list scrolled, its sell prices set every frame). Steps,
 not ms: the same on any PC. Each scenario has a budget about 20% above the steps
 measured on 2026-12-10, so a change that makes a busy game path dearer fails here, with the table of who spent it.
 The counts are fixed for a fresh bench in this order (two runs: the same, but hold and idle within 0.1%); the same
@@ -12,7 +13,8 @@ scenario run again on a warm bench costs less (the tooltip: about 2/3), so a bud
 Mutants (cut as the file loads, the file on disk unchanged): the new-text fan-out of UADD/Widgets.lua run twice
 (as a second hook on CreateFontString would), its busy-family gate cut, the kept answers of UADD/Memo.lua and
 Mastercraft's tooltip cut out, and the key-piece test of UADD/Hash.lua cut out; each must break its scenario's
-budget. (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) A
+budget; Auctionator's three (its tooltip shown again, an empty cell's font given back, the same English looked up
+again) each break one of the auction scenario's other counts (MORE: C work the steps do not see). (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) A
 fix that makes a path cheaper lowers its budget here (new number, date), so the next rise shows; a fix that
 rewrites a cut's line moves the cut with it.
 
@@ -40,8 +42,14 @@ except ImportError:
 # oracle) run under Attune's Put, which the client does in C. Budgets: about x1.2 (plain: zero, a step a set at most).
 # Walk (the walker's dearest frame of a 4000-frame window's walk, 2026-12-10): 19218094 in one frame before the walk
 # was spread, 682129 after (30 frames, 19678106 in all). Budget x1.2.
+# Auction (one busy second of Auctionator, 2026-12-10, before -> after the fixes of docs/LESSONS11.md, lesson 84 again):
+# UADD 1684522 -> 1526889 run alone on a fresh bench (1249206 after the fixes in the full run); the tooltip's Show calls 10 -> 5 for 5 fills (only Auctionator's own); fonts
+# put on texts 168 -> 28; UADD_Auctionator's steps 502838 -> 370538; the sale's 120 texts alone 29k -> 9702.
+# Budgets x1.2; the Show calls exact.
 BUDGET = {"hold": 2000000, "frames": 505000, "module": 1110000, "tooltip": 775000, "chat": 425000,
-          "idle": 68000, "plain": 1000, "walk": 820000}
+          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000}
+# A scenario's other counts (results[scenario][key]): their budgets.
+MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000}
 # (scenario, cuts): (addon, file, text, its mutant); each must be found once.
 FRAME_LOOP = ("    for i = 1, #onFrame do\n        local ok, err = pcall(onFrame[i], kind, name, parent)\n"
               "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
@@ -66,13 +74,33 @@ MUTANTS = {
         ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),
         ("UADD_Mastercraft", "Tooltip.lua", "    local v = memo.Get(s)\n    if v ~= nil then return v end\n", ""),
     ]),
+    # Auctionator (scenario.count: one of MORE): its tooltip shown again a frame later after its own Show
+    "auc layout": ("auction.shows", [
+        ("UADD_Auctionator", "Tooltip.lua", "if not t.dirty or not tip:IsVisible() then return end",
+         "if not tip:IsVisible() then return end"),
+    ]),
+    "auc empty cell": ("auction.fonts", [     # an empty pooled cell gives its font back, the next fill ours again
+        ("UADD_Auctionator", "Texts.lua", '                if orig[fs] == "" then return end\n', ""),
+    ]),
+    "auc same English": ("auction.sale", [    # the same English again looked up, its font given back again
+        ("UADD_Auctionator", "Texts.lua", "    if p ~= nil and not U.originalShown", "    if false and p ~= nil"),
+    ]),
 }
 
 
+def value(results, key):
+    """A scenario's UADD steps ("auction") or one of its other counts ("auction.shows"), and its budget."""
+    n, _, more = key.partition(".")
+    return (results[n][more], MORE[(n, more)]) if more else (results[n]["uadd"], BUDGET[n])
+
+
 def over(results):
-    """The scenarios over budget, as strings."""
-    return [f"{n}: {r['uadd']} UADD steps, budget {BUDGET[n]}" for n, r in sorted(results.items())
-            if r["uadd"] > BUDGET[n]]
+    """The scenarios (and their other counts) over budget, as strings."""
+    out = [f"{n}: {r['uadd']} UADD steps, budget {BUDGET[n]}" for n, r in sorted(results.items())
+           if r["uadd"] > BUDGET[n]]
+    out += [f"{n}.{k}: {results[n][k]}, budget {b}" for (n, k), b in sorted(MORE.items())
+            if n in results and results[n][k] > b]
+    return out
 
 
 @unittest.skipUnless(HAVE_LUPA, "needs lupa")
@@ -104,8 +132,8 @@ class LoadBench(unittest.TestCase):
             with self.subTest(mutant=name):
                 b = self.lb.Bench(cuts=cuts)
                 self.assertEqual(b.cuts_made, len(cuts), "a cut's text is gone: move the mutant with the code")
-                got = b.run(only=[scenario])[scenario]["uadd"]
-                self.assertGreater(got, BUDGET[scenario], f"mutant {name}: {scenario} {got} steps")
+                got, budget = value(b.run(only=[scenario.partition(".")[0]]), scenario)
+                self.assertGreater(got, budget, f"mutant {name}: {scenario} {got}")
 
 
 if __name__ == "__main__":

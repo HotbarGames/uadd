@@ -25,9 +25,14 @@ local RESULTS = { "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "COMMODITY_SEARCH_RESU
 
 local function Say(msg) U.Print("Auctionator: " .. msg) end
 
+-- Read once: the client's language does not change in a session, and ns.On() runs on every text Auctionator sets.
+local english
 local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
+    if english == nil then
+        local l = type(GetLocale) == "function" and GetLocale() or "enUS"
+        english = l == "enUS" or l == "enGB"
+    end
+    return english
 end
 
 local function Loaded(name)
