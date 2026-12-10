@@ -49,7 +49,7 @@ function R.Could(s)
         or s:find("^" .. COLOUR .. "Mastercraft|r  ") ~= nil or s:find(", level %d") ~= nil
         or s:find("^%a[%a ]*:  |c") ~= nil or s:find("^Drop: ") ~= nil or P.Count(s) ~= nil
         or #s < 300 and s:find(") - ", 1, true) ~= nil and s:find("%) %- [^:]+: ") ~= nil
-        or (s:sub(-3) == ")|r" and s:find(COLOUR .. " %([%d%-]+%)|r$") ~= nil)
+        or (s:sub(-3) == ")|r" and s:find(COLOUR .. " %([%d%-]+%)|r$") ~= nil) or ns.Where.Could(s)
 end
 
 -- H: One, Name, HasLatin, Translate(s), Lower1(s) (Glue.lua).
@@ -264,9 +264,12 @@ function R.New(H)
         return wide and (table.concat(out, ", ") .. more) or nil
     end
 
+    -- a source row "<who> - <zone>, <money>" and a list of professions (Where.lua)
+    local Where = ns.Where.New({ Translate = Translate, HasLatin = HasLatin, Zone = Zone, Npc = Npc })
+
     -- (Owner runs before any template: a slot would ask the player's name as a game name, lesson 13)
     return function(s)
         return Sold(s) or Vendor(s) or Drop(s) or Creature(s) or Marked(s) or Range(s) or Numbers(s) or Learn(s)
-            or Two(s) or Used(s) or Quest(s) or Zones(s) or Standing(s)
+            or Two(s) or Used(s) or Quest(s) or Where(s) or Zones(s) or Standing(s)
     end, Owner
 end

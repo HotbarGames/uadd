@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.7. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.3.9. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -6,6 +6,22 @@ local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil
 local M = ns.MC or { exact = {}, templates = {} }
 ns.MC = M
 local E, T = M.exact, M.templates
+T[#T + 1] = { id = "14:9a89c630", len = { 12, 0 }, hash = { "98b522f8", "00001505" }, kinds = { "s" }, uk = { "Відхилив: ", 1 }, sort = { "f" } }
+T[#T + 1] = { id = "14:a3f8b21d", len = { 12, 0 }, hash = { "ffae2fa5", "00001505" }, kinds = { "s" }, uk = { "Вивчити в: ", 1 }, sort = { "t" } }
+T[#T + 1] = { id = "14:a60cb29a", len = { 0, 12 }, hash = { "00001505", "ba4fe422" }, kinds = { "s" }, uk = { "Посібник ", 1, " потребує" }, sort = { "n" } }
+T[#T + 1] = { id = "14:b826d11e", len = { 12, 0 }, hash = { "58169a66", "00001505" }, kinds = { "s" }, uk = { "Найкращі місця: ", 1 }, sort = { "n" } }
+T[#T + 1] = { id = "14:bbed77a4", len = { 12, 0 }, hash = { "aed5e76c", "00001505" }, kinds = { "s" }, uk = { "Продати все торговцю  ", 1 }, sort = { "v" } }
+T[#T + 1] = { id = "14:bc3c6cec", len = { 0, 5, 5 }, hash = { "00001505", "0a7921f8", "0a7fbcd8" }, kinds = { "s", "d" }, uk = { 1, " та ще ", 2 }, sort = { "f", "v" } }
+T[#T + 1] = { id = "14:c3f1f8ca", len = { 0, 12 }, hash = { "00001505", "d8352a52" }, kinds = { "s" }, uk = { 1, " може це створити" }, sort = { "f" } }
+T[#T + 1] = { id = "14:cd3e66ba", len = { 4, 8 }, hash = { "7c9423ed", "f654435a" }, kinds = { "s" }, uk = { "будь-який наставник: ", 1 }, sort = { "n" } }
+T[#T + 1] = { id = "14:d6e9ead2", len = { 12, 0 }, hash = { "501fb71a", "00001505" }, kinds = { "s" }, uk = { "увійдіть персонажем ", 1 }, sort = { "f" } }
+T[#T + 1] = { id = "14:d991483f", len = { 11, 1 }, hash = { "48258279", "0002b5d3" }, kinds = { "s" }, uk = { "Зустрінемось тут: ", 1, "." }, sort = { "n" } }
+T[#T + 1] = { id = "14:ea7f7876", len = { 6, 1, 1, 0 }, hash = { "c08d2fdd", "0002b5c5", "0002b5c5", "00001505" }, kinds = { "d", "s", "s" }, uk = { "Рівень ", 1, " ", 2, " ", 3 }, sort = { "v", "n", "n" } }
+T[#T + 1] = { id = "14:f6cfdf68", len = { 11, 1 }, hash = { "17e468b6", "0002b5ce" }, kinds = { "d" }, uk = { "Виготовити все (", 1, ")" }, sort = { "v" } }
+T[#T + 1] = { id = "14:fd812856", len = { 12, 0 }, hash = { "069473ed", "00001505" }, kinds = { "d" }, uk = { "Ваше вміння: ", 1 }, sort = { "v" } }
+T[#T + 1] = { id = "15:072c6f7b", len = { 0, 11, 0 }, hash = { "00001505", "d5d61e0b", "00001505" }, kinds = { "s", "s" }, uk = { 1, ": готово через ", 2 }, sort = { "n", "v" } }
+T[#T + 1] = { id = "15:095f0cf1", len = { 0, 13 }, hash = { "00001505", "a6086f79" }, kinds = { "s" }, uk = { 1, " у рейді" }, sort = { "f" } }
+T[#T + 1] = { id = "15:16e0eca7", len = { 7, 6 }, hash = { "0a3b2e1f", "5ae19464" }, kinds = { "d" }, uk = { "потрібно +", 1, " вміння" }, sort = { "v" } }
 T[#T + 1] = { id = "15:1c9c74ad", len = { 8, 3, 0 }, hash = { "4a66542c", "0b874134", "00001505" }, kinds = { "d", "d" }, uk = { "Кількості ", 1, " / ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "15:1e6df1ed", len = { 5, 1, 2, 1 }, hash = { "0da76403", "0002b5c5", "00596e8d", "0002b5ce" }, kinds = { "d", "s", "s" }, uk = { "Виготовити ", 1, " ", 2, " (", 3, ")" }, sort = { "v", "n", "f" } }
 T[#T + 1] = { id = "15:2445346f", len = { 13, 0 }, hash = { "5ff1f577", "00001505" }, kinds = { "s" }, uk = { "Торгова дошка: ", 1 }, sort = { "n" } }
@@ -121,17 +137,3 @@ T[#T + 1] = { id = "19:d68addfb", len = { 0, 12, 3 }, hash = { "00001505", "e902
 T[#T + 1] = { id = "20:1c82e162", len = { 18, 0 }, hash = { "bae9c9aa", "00001505" }, kinds = { "s" }, uk = { "Вивчіть рецепт: ", 1 }, sort = { "t" } }
 T[#T + 1] = { id = "20:3a33451b", len = { 17, 1 }, hash = { "5c14bb24", "0002b5e4" }, kinds = { "s" }, uk = { "Привіт! Чи можете виготовити: ", 1, "?" }, sort = { "n" } }
 T[#T + 1] = { id = "20:4168b6cd", len = { 5, 10, 1 }, hash = { "0d854c6a", "2b96d388", "0002b5d3" }, kinds = { "d", "d" }, uk = { "Залиште ", 1, " для кроку ", 2, "." }, sort = { "v", "v" } }
-T[#T + 1] = { id = "20:493168f2", len = { 0, 4, 12 }, hash = { "00001505", "7c70811a", "1e4cf18b" }, kinds = { "d", "d" }, uk = { "Упіймано риб: ", 1, " з ", 2 }, sort = { "v", "v" } }
-T[#T + 1] = { id = "20:519d5e4c", len = { 18, 0 }, hash = { "7e8c0414", "00001505" }, kinds = { "s" }, uk = { "Рецепт для вашої професії: ", 1 }, sort = { "n" } }
-T[#T + 1] = { id = "20:5cc9dead", len = { 7, 11 }, hash = { "477b4de2", "b9037fe7" }, kinds = { "d" }, uk = { "...і ще ", 1, " {зона|зони|зон}" }, sort = { "v" } }
-T[#T + 1] = { id = "20:648ed34f", len = { 6, 8, 2 }, hash = { "c081e377", "0e5aa385", "00596fbc" }, kinds = { "s", "d" }, uk = { "Вивчіть ", 1, " (", 2, " рівень)." }, sort = { "n", "v" } }
-T[#T + 1] = { id = "20:6b8bd5b8", len = { 0, 2, 5, 5, 0 }, hash = { "00001505", "00596e85", "0a831ac1", "0a7acceb", "00001505" }, kinds = { "s", "d", "s", "s" }, uk = { 1, "  Виконано кроків: ", 2, 3, 4 }, sort = { "v", "v", "b", "t" } }
-T[#T + 1] = { id = "20:75e59d9c", len = { 6, 10, 0 }, hash = { "c08d2fdd", "c4214014", "00001505" }, kinds = { "s", "s" }, uk = { "Звірі, рівень ", 1, " - ", 2 }, sort = { "v", "n" } }
-T[#T + 1] = { id = "20:8f82288f", len = { 0, 18 }, hash = { "00001505", "54966017" }, kinds = { "s" }, uk = { "Гравець ", 1, " уже бачить ваш запит" }, sort = { "f" } }
-T[#T + 1] = { id = "20:b8770ed3", len = { 18, 0 }, hash = { "1861e6db", "00001505" }, kinds = { "s" }, uk = { "Продає рецепт: ", 1 }, sort = { "n" } }
-T[#T + 1] = { id = "20:bc2fb7ca", len = { 0, 16, 0 }, hash = { "00001505", "268589f8", "00001505" }, kinds = { "d", "d" }, uk = { "Ще ", 1, " {очко|очки|очок} до ", 2 }, sort = { "v", "v" } }
-T[#T + 1] = { id = "20:dd87557d", len = { 18, 0 }, hash = { "5d0f2b54", "00001505" }, kinds = { "d" }, uk = { "Маршрут закінчується на ", 1 }, sort = { "v" } }
-T[#T + 1] = { id = "20:e0a62c40", len = { 0, 15, 1 }, hash = { "00001505", "5ed398c7", "0002b5ce" }, kinds = { "s", "s" }, uk = { 1, " (на своєму альті ", 2, ")" }, sort = { "f", "f" } }
-T[#T + 1] = { id = "20:ea2b1cb8", len = { 9, 9 }, hash = { "14a04964", "4fd12041" }, kinds = { "s" }, uk = { "Зараз не можна: відкрито ", 1, "." }, sort = { "n" } }
-T[#T + 1] = { id = "20:efb911e4", len = { 8, 10 }, hash = { "f71f65f9", "aa348147" }, kinds = { "d" }, uk = { "без ", 1, " {матеріалу|матеріалів|матеріалів}" }, sort = { "v" } }
-T[#T + 1] = { id = "21:129e8f17", len = { 5, 14 }, hash = { "0da97df0", "b2f863b4" }, kinds = { "s" }, uk = { "Зустріч із ", 1, " у їхній зоні" }, sort = { "f" } }

@@ -17,7 +17,12 @@ KEYS = {"now": "3:0b880d79", "skill": "8:c6a9166d", "lost": "11:0b2215f1", "drop
         "lvl": "8:1898a046", "bags": "10:69c07182", "bank": "10:69c07261", "quest": "16:d2a8d766",
         "sold": "10:166ad36a", "vendor": "10:27784c65", "needs": "16:f39b25e1", "learn": "27:347a4657",
         "scan": "67:b7b36fd0", "profit": "53:f82331de", "starred": "7:addb0f7a", "ah": "32:25dd4c26",
-        "off": "36:d93097a4", "crafters": "8:82188fff", "orders": "12:358317c4", "lfc": "19:0850baa6"}  # 2.1.3 Modules.lua
+        "off": "36:d93097a4", "crafters": "8:82188fff", "orders": "12:358317c4", "lfc": "19:0850baa6",  # 2.1.3 Modules.lua
+        "vkind": "6:d7dc5f93", "tkind": "7:56de627a", "seen": "16:22d462c9"}    # 2.3.9 Places.lua, Tooltip.lua
+# a source row's money as GetMoneyString writes it, and the mark of a source one player saw (Mastercraft's SoloMark)
+COINS = "1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 50|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
+EYE = "|TInterface\\AddOns\\Mastercraft\\media\\eye:12:12:0:0|t "
+PROFS, PROFS_UK = "Leatherworking, Tailoring, First Aid", "Шкіряна справа, Кравецтво, Перша допомога"
 ZONE, ZONE_UK, ZONE2, ZONE2_UK = "Quixbury Hollow", "Квіксова Балка", "Wobble Fen", "Хитка Драговина"
 NPC, NPC_UK, NPC2, NPC2_UK = "Gobbix Quill", "Ґоббікс Перо", "Zim Quill", "Зім Перо"
 ITEM, ITEM_UK, QUEST, QUEST_UK = "Wobbly Vest", "Хиткий жилет", "The Wobbly Kid", "Хиткий малий"
@@ -30,7 +35,8 @@ NODE = "|cffff8026125|r  |cffffd933150|r"
 SLOW = (("sold by", "Sold by " + "a - " * 2560), ("vendor", "Vendor: " + "Aa / " * 2048), ("drop", "Drop: " + "a (" * 3400),
         ("creature", "a, level 2 - " + "b: " * 3400), ("zones", "Wobble Fen, " * 850), ("learn", "Learn " + " (1.1, " * 1400),
         ("colours", "|cffffffffa.|r " * 640), ("recipe, who", "a x1" + ("  " + GREY + "(") * 780),
-        ("marks", "> " * 5120 + "a"), ("numbers", "Aa " * 3400 + ":  |cff"))
+        ("marks", "> " * 5120 + "a"), ("numbers", "Aa " * 3400 + ":  |cff"),
+        ("source row", "Vendor - " + "a - " * 2560 + ", 20g"), ("professions", "Tailoring, " * 930))
 # name -> (file, the fix, what it was before, the step that must fail then)
 MUTANTS = {
     "credits slot": ("data/text11.lua", 'sort = { "f", "f", "e" }', 'sort = { "f", "f", "t" }', "a vendor UALL Forever lacks"),
@@ -52,6 +58,17 @@ MUTANTS = {
     "pickpocket both": ("Tooltip.lua", "if not (ok and both) then", "if false then", "no Cyrillic font on the right"),
     "pickpocket alone": ("Tooltip.lua", 'text == "" then return nil end', 'text == "" then return false, false end',
                          "the pickpocket label alone"),
+    # the source row "<who> - <zone>, <money>" and the list of professions (Where.lua, 2.3.9)
+    "source row": ("Rows.lua", "or Quest(s) or Where(s) or Zones(s)", "or Quest(s) or Zones(s)", "a vendor's kind, a zone"),
+    "source gate": ("Rows.lua", "or ns.Where.Could(s)", "or false", "tooltip: a vendor's kind, a zone"),
+    "source zone": ("Where.lua", 'rest ~= "" and Zone(rest)', 'rest ~= "" and (Zone(rest) or rest)',
+                    "a vendor's kind in an unknown zone"),
+    "source money": ("Where.lua", "if not Money(rest:sub(c + 2)) then return nil end", "", "English for money"),
+    "source tail": ("Where.lua", "if not u or HasLatin(u) then return nil end", "u = u or rest:sub(t + 3)",
+                    "a source row with English after it"),
+    "source npc": ("Where.lua", "head = Npc(who)", "head = Npc(who) or who", "a source row with an unknown NPC"),
+    "professions": ("Where.lua", "return Source(s) or Profs(s)", "return Source(s)", "a list of professions"),
+    "profession part": ("Where.lua", "if not uk then return nil end", "uk = uk or part", "a profession list with English"),
 }
 MUTANTS.update(flow_mc_blueprint.MUTANTS)          # the blueprint line's forms and a camping object's name
 # The pickpocket source row (its label a spell): flow_mc_pick.py, run from steps().
@@ -196,6 +213,22 @@ def steps(check, F, src, cut=None):
     tip("a node's skills", "Herbalism:  " + NODE, put("Herbalism") + ":  " + NODE)
     tip("a creature, levels, zone", f"{NPC}, level 21-22 - {ZONE}: 0.31%", f"{NPC_UK}, {low}21-22 - {ZONE_UK}: 0.31%")
     tip("a creature UALL Forever lacks", f"{NO_NPC}, level 21-22 - {ZONE}: 0.31%", "")
+    # a source row: an NPC with no name written as its kind, a zone, money; the professions that use an item
+    vk, tk, seen = want("vkind"), want("tkind"), want("seen")
+    ours("a vendor's kind, a zone and money", f"{E['vkind']} - {ZONE}, 20g", f"{vk} - {ZONE_UK}, 20g")
+    ours("a trainer's kind and a zone", f"{E['tkind']} - {ZONE2}", f"{tk} - {ZONE2_UK}")
+    ours("a vendor, a zone and coins", f"{NPC} (A) - {ZONE}, {COINS}", f"{NPC_UK} (А) - {ZONE_UK}, {COINS}")
+    ours("a source one player saw", f"{EYE}{E['vkind']} - {ZONE}, 1g 50s - {E['seen']}",
+         f"{EYE}{vk} - {ZONE_UK}, 1g 50s - {seen}")
+    same("a vendor's kind in an unknown zone", f"{E['vkind']} - {NO_ZONE}, 20g")
+    same("a vendor's kind and English for money", f"{E['vkind']} - {ZONE}, wobbly price")
+    same("a source row with English after it", f"{E['vkind']} - {ZONE}, 20g - wobbly stock")
+    same("a source row with an unknown NPC", f"{NO_NPC} - {ZONE}, 20g")
+    ours("a list of professions", PROFS, PROFS_UK)
+    same("a profession list with English", "Tailoring, Wobbling, First Aid")
+    tip("a vendor's kind, a zone and money", f"{E['vkind']} - {ZONE}, 20g", f"{vk} - {ZONE_UK}, 20g")
+    tip("a vendor's kind in an unknown zone", f"{E['vkind']} - {NO_ZONE}, 20g", "")
+    tip("a list of professions", PROFS, PROFS_UK)
     flow_mc_blueprint.run(check, F, C, en, E, fill, ours, same, tip)
     flow_mc_pick.pick_row(check, c, C)
     if not cut:

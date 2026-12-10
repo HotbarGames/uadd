@@ -1973,7 +1973,7 @@
   },
   "UADD_Mastercraft": {
    "addon": "Mastercraft",
-   "version": "2.3.7",
+   "version": "2.3.9",
    "interface": "16001",
    "files": [
     "AHPanel.lua",
@@ -2091,6 +2091,7 @@
     "Tabs/Settings.lua",
     "Tabs/Specs.lua",
     "Tabs/Suggestions.lua",
+    "TipFacts.lua",
     "Tooltip.lua",
     "Tracking.lua",
     "TradeWatch.lua",
@@ -2102,12 +2103,12 @@
     "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 3070,
+   "count": 3110,
    "tags": {
-    "X": 3070
+    "X": 3110
    },
-   "ids": "a50ecff8c15a7f62c9b2d9c17487711151a05768",
-   "code": "27370159be3feed5df67518dae6fa04fbbf8f8a9"
+   "ids": "b9528d8c1cf066ec137b7332cff11c0a5e62899a",
+   "code": "57f274e8d56e967c58530d97fec0a0aae8a585f5"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",

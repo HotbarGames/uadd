@@ -174,6 +174,14 @@ OVERRIDE = {
     "59:fd9620eb": "NVN", "58:a8e985a9": "NVN", "68:4cea55ff": "V-", "70:d2061cbf": "V-",
     "50:4080a35e": "N", "74:0bb299a5": "VV", "33:53a904d5": "-VVVN", "95:e7449219": "N-",
     "70:5d9b8b75": "V", "44:32a561bf": "V--", "58:5027c0b7": "NNN--",
+    # Mastercraft 2.3.9 (2026-12-10), read from the code that fills each slot. Unpriced mats joined with ", "
+    # (Tabs/ProfExtra.lua: items, N); Sell all (Tabs/Gold.lua): ns.Money, V; the loot keep line (Loot.lua): an
+    # alt (F) and its guide (N, lesson 52), and the guides list "<who>: <guide> <n>, ..." (N: whole English
+    # unless the runtime knows it); the trainer tile (Tabs/Professions.lua): the profession and "<npc> - <zone>"
+    # with coordinates (N N); the make-or-buy note (GuideRoute.lua MAKE_PRICE_NOTE): item, money, mats, money.
+    "29:74e4b581": "N", "77:0a93341a": "-V", "35:543e7fc1": "-V", "62:c8998cf5": "--V", "53:c2722c5e": "--V",
+    "61:ed8bbfd7": "-FN--", "64:12c40058": "-N--", "37:3f77213c": "N-", "28:11cdb3cb": "NN",
+    "42:bb6e26e1": "NVNV",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the

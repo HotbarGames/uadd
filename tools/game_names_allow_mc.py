@@ -23,9 +23,9 @@ MC_ALLOW_2111 = {
     # The crates said without their name; a vendor neither addon names said without it, places as ClassicUA has them.
     "42:86a30975": "93:64567ecc",  # Mooncloth: ClassicUA's «місячне полотно» (owner rule 2026-11-20)
     # Mastercraft 2.3.1 (2026-11-30): its own tab and page names, now only in capitals in its code (Suggestions,
-    # Gold > Loot Advisor): «Поради», «Порадник зі здобичі», no game name.
+    # Gold > Loot Advisor): «Поради», «Порадник зі здобичі», no game name. (Since the 2.3.9 pin the check no
+    # longer flags the specializations line, so it left this list.)
     "12:42a7f57b": "36:d5b2ca45",
-    "30:3df70e29": "44:196cf191",
     "39:78d0e59c": "97:51db9c79",
     "79:8ea804c9": "171:6188e52f",
     "68:be0d1ca4": "169:9eb4e893",

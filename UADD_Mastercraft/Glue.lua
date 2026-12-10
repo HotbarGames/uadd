@@ -187,24 +187,8 @@ function ns.Glue(H)
     -- its line on a player's tooltip (lesson 56): its name, then up to 3 "<profession> <skill>", joined with its dot.
     -- Each profession the glossary's word (UALL Forever's, lesson 17), its skill kept; its name kept as it is (an
     -- addon's name); ours joins with « — » (lesson 51). A part that is no profession of the glossary: whole English.
-    local DOT, PROFS = " \194\183 ", { "alchemy", "blacksmithing", "enchanting", "engineering", "leatherworking",
-        "tailoring", "jewelcrafting", "inscription", "mining", "herbalism", "skinning", "cooking", "first_aid", "fishing" }
-    local HEAD, byName = "Mastercraft" .. DOT, nil
-    local function Prof(name)
-        if not byName then
-            byName = {}
-            local G = UADD.Glossary
-            for _, id in ipairs(PROFS) do
-                local e = type(G) == "table" and type(G.entries) == "table" and G.entries["prof." .. id]
-                local en, uk = type(e) == "table" and e.en, type(e) == "table" and e.uk
-                if type(en) == "string" then en = { en } end   -- G.Add keeps en as a list
-                if type(en) == "table" and type(uk) == "string" and uk:find("[\208-\210]") then
-                    for _, w in ipairs(en) do if type(w) == "string" then byName[w] = uk end end
-                end
-            end
-        end
-        return byName[name]
-    end
+    local DOT = " \194\183 "
+    local HEAD, Prof = "Mastercraft" .. DOT, ns.Where.Prof       -- the glossary's profession words (Where.lua)
     local function NetTip(s)
         if #s > 160 or s:sub(1, #HEAD) ~= HEAD then return nil end
         local out, rest = { "Mastercraft" }, s:sub(#HEAD + 1)

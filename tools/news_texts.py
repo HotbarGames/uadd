@@ -34,7 +34,7 @@ MC_MIXED = ("Settings, What's new, error report, confirm",)    # a section of ma
 
 # Mastercraft 2.3.2: keys (hashtext.key) of the texts mc_news finds; regenerate with `mc-keys`. Keys only: its
 # English is all rights reserved and never goes in this repo. 2.3.2 added 14, all under its "What's New 2.3.2"
-# headings (the 2.3.2 news and its website / Instagram / Discord block). 2.3.7 added 4 (last line).
+# headings (the 2.3.2 news and its website / Instagram / Discord block). 2.3.7 added 4, 2.3.9 added 5 (the last two lines).
 MC_KEYS = """
     101:4558d96e 115:bef3be1b 119:051bd7d7 119:c01d4ad5 11:7b8d0ffd 12:08ad750a
     13:4e8b1348 13:94fee7c1 13:f57c1145 14:6a9ce763 14:71549482 14:c7c8fcd9
@@ -65,6 +65,7 @@ MC_KEYS = """
     78:9fad6eb9 97:7909dcc9
     18:cd40ce2c 8:c966558c 9:323722f0 9:4ec5280b
     11:3bfee4f9 14:f0616da2 253:3a60e219 58:fd7da1ed
+    11:c33df9a3 134:70501c0b 185:c136a63a 27:bc7ddba7 9:57f7a60b
 """
 
 TEXTS = {
