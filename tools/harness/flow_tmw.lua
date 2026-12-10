@@ -25,7 +25,7 @@ do
         for i = 1, 8 do _G[name .. "TextLeft" .. i]:SetText(nil) _G[name .. "TextRight" .. i]:SetText(nil) end
         n = 0
     end
-    tip.SetOwner = function(self) Clear(self) end
+    tip.SetOwner = function(self, owner) Clear(self) self.__owner = owner end
     tip.ClearLines = Clear
     tip.NumLines = function() return n end
     tip.AddLine = function(_, t) if n < 8 then n = n + 1 _G[name .. "TextLeft" .. n]:SetText(t) end end
@@ -48,9 +48,12 @@ local UK = { type = "Хитка підсвітка", typeDesc = "Стежить 
     lcType = "Школу хитання замкнено", lcDesc = "Стежить за невідомим хитанням.",
     pop = "Гаджету %s спершу потрібне повне хитання:\n\n%s не плонкнуло.",
     popNo = "Гаджету %s може знадобитися повне хитання:\n\n%s не плонкнуло.", req = "Потрібний файл гаджета",
-    cond = "Хиткі правила", max = "Верх", focusUnit = "Ціль-фокус", bd = "Хит/Розхит", bdr = "(плонк замкнено)" }
-local SORT = { unitDesc = "f", reactDesc = "nn", printf = "f" }
-local STAY_UK = { CMD_ENABLE = "увімкнути", GCD = "ГКД", CHANGELOG = "Зміни", CHANGELOG_DESC = "Що змінилось нещодавно" }
+    cond = "Хиткі правила", max = "Верх", focusUnit = "Ціль-фокус", bd = "Хит/Розхит", bdr = "(плонк замкнено)",
+    cdType = "Перезарядка зорпу", cdCond = "Перезарядка зорпу", dur = "Хитка тривалість", ttn = "Хитке число #%d",
+    worn = "Тип хиткого гаджета" }
+local SORT = { unitDesc = "f", reactDesc = "nn", printf = "f", ttn = "v" }
+local STAY_UK = { CMD_ENABLE = "увімкнути", GCD = "ГКД", CHANGELOG = "Зміни", CHANGELOG_DESC = "Що змінилось нещодавно",
+    TEXTLAYOUTS_DEFAULTS_DURATION = "Хитка тривалість" }
 M.UK = UK
 local S, U, ns
 
@@ -114,7 +117,8 @@ function M.want()
     for k, v in pairs(e) do w[k] = v end
     local function L(role) return "L:" .. K[role] end
     for _, role in ipairs({ "type", "typeDesc", "cat", "handler", "percent", "alive", "aliveDesc", "healthDesc", "label",
-        "tip", "row", "print", "printf", "lcType", "lcDesc", "pop", "popNo", "req", "cond", "max", "focusUnit", "bd", "bdr" }) do
+        "tip", "row", "print", "printf", "lcType", "lcDesc", "pop", "popNo", "req", "cond", "max", "focusUnit", "bd", "bdr",
+        "cdType", "cdCond", "dur", "ttn", "worn" }) do
         w[L(role)] = UK[role]
     end
     -- Game globals in copied lines (Game.lua): the resource glued with a word in the resource's sense (not the key
@@ -129,6 +133,11 @@ function M.want()
     w["C:HEALTH.tooltip"], w["C:MANA.tooltip"], w["C:ALIVE.text"], w["C:ALIVE.tooltip"] = UK.healthDesc, UK.healthDesc, UK.alive, UK.aliveDesc
     w["K:RESOURCES"], w["T:buff.name"], w["T:buff.desc"], w["T:reactive.name"] = UK.cat, UK.type, UK.typeDesc, UK.row
     w["E:Announcements"] = UK.handler
+    -- Lines glued in code (flow_tmw_held.lua): a word a STAY key shares, a number template, a weapon slot global.
+    w["C:BUFFDUR.text"] = UK.type .. " - " .. UK.dur
+    w["C:BUFFTT1.text"] = UK.type .. " - " .. UK.ttn:format(1)
+    w["C:WORNMH.text"] = UK.worn .. " - " .. G.Text("gear.main_hand")
+    w["C:SPELLCD.text"], w["T:cooldown.name"] = UK.cdCond, UK.cdType
     w["C:HEALTH.text"] = nil                                     -- the glued line: checked by its own step
     return w
 end

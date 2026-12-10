@@ -29,3 +29,32 @@ the game's busy families (U.GameMade, by name) and calls each fn under a plain p
 tooltip 906k to 646k, chat 453k to 352k. Mutants `busy gate` and `key pieces` cut each out and break the budget;
 `tools.test_tip_switch` test_keys_cut cuts the key test in a bare Hash.lua. Attune's module scenario stays: about
 3/4 of it is the harness's own SetText (its box oracle) under Attune's Put, which the client does in C.
+
+**Lesson 6 again, a part another key shares, a number filled in code, a game slot word (TellMeWhen, 2026-12-10).**
+The owner's shots showed "Buff - Duration", "Buff - Stacks", "Buff - Tooltip Number #1" and "Equipped item type -
+Main Hand" English. Three causes: "Duration" and "Stacks" are also the English of keys that stay English on purpose
+(STAY: text layout defaults), and the English -> ours map is poisoned for a text two keys give different answers,
+so the part had no word; "#1" comes from `L["TOOLTIPSCAN2"]:format(i)`, which no exact lookup matches; "Main Hand"
+is the game global INVTYPE_WEAPONMAINHAND, which had no glossary word. Rule: a glued part asks a map where a STAY
+key's English does not count (the whole text alone stays English); a template whose slots are all values (`v`)
+answers its filled form, numbers put back in their order; a game global the addon glues gets its glossary word
+(Game.lua WORDS), only while the global is English. Fix: `UADD_TellMeWhen/Swap.lua` W.Part, W.Number;
+`Copies.lua` Glued; `Game.lua` WORDS (weapon slots). Check: `tools/harness/flow_tmw.py --prove` step 15
+(`flow_tmw_held.lua`) and its real-locale line (the real glued lines are Cyrillic), mutants `partstay`, `number`,
+`invtype`.
+
+**Lesson 23 again, two English with one Ukrainian, held on an open list (TellMeWhen, 2026-12-10).** Holding the
+key over its icon type list kept «Перезарядка закляття»: the type name "Spell Cooldown" and the condition "Spell
+cooldown" (two keys) share our word, so ours -> English had no single answer and the row stayed ours. Rule: a drawn
+text finds its English through the object it was drawn from, not its words: a list row keeps its `arg1` / `arg2`
+(the type, the condition) and Copies keeps, per copied table, ours -> its English; the words-only maps come after.
+The row's own tip fields (`tooltipTitle`, `tooltipText`) follow the label. Fix: `Copies.lua` C.BackIn (`kept`),
+`Redraw.lua` RowData, DataBack, TIPS. Check: step 15, mutants `rowdata`, `kept`, `tipfields`.
+
+**Lesson 15 again, a tip shown while the key goes down (TellMeWhen, 2026-12-10).** The icon type dropdown's tip
+(TMW:TT: its title a function of the shown type's name) stayed Ukrainian while held. Rule as in the Dungeon Journal
+case: on hold, release, off and on (never in combat; Redraw.Run's callers keep it out) a shown tip whose owner is
+the addon's is filled again its own way: a TMW:TT frame (`__ttHooked`) by TMW:TT_Update (leave, enter again, only
+while the mouse is on it), a row of its lists by `ExecuteFrameScript(row, "OnEnter")` while under the mouse; any
+other owner is left alone. Fix: `Redraw.lua` Tip. Check: step 15, mutants `tiprerun`, `rowtip`. Only the client
+shows that TMW:TT_Update's mouse test passes on 1.16.

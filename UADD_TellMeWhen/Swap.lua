@@ -112,6 +112,31 @@ W.Pair = Pair
 -- "<type> (combat restricted)"): the pair whole, only when both are ours (lesson 6).
 local GLUE = { { "ICONMENU_BUFFDEBUFF", "ICONMENU_BUFFDEBUFF_RESTRICTED" } }
 
+-- Parts of a line it glues in code (ICONMENU_BUFF - DURATION, Copies.lua): a STAY key's English does not count there.
+-- A STAY key (a text layout's default name, TEXTLAYOUTS_DEFAULTS_DURATION) is kept English as a whole text it
+-- saves or compares (lesson 14); inside a glued line the same English is only a word, so it took the line English with it (lesson 6
+-- again, 2026-12-10). Two keys of other kinds with two words still give nothing.
+local part = {}        -- English -> ours, or false
+local function PartPair(en, ua)
+    if type(en) ~= "string" or en == "" then return end
+    local had = part[en]
+    if had == nil then part[en] = ua or false elseif had ~= ua then part[en] = false end
+end
+
+-- Templates whose only slots are numbers (TOOLTIPSCAN2), formatted in code and glued as a part: the
+-- English with each number as %d -> ours. Only one with no other % code and no other digit, in English and ours.
+local num = {}
+local function Numbered(k, en, ua)
+    if type(ua) ~= "string" or not en:find("%d", 1, true) then return end
+    local sort = ns.SORT[Row(k)]
+    if type(sort) == "string" and sort:find("[^v]") then return end
+    local eb, n = en:gsub("%%d", "")
+    local ub, m = ua:gsub("%%d", "")
+    if n ~= m or n > 4 or eb:find("[%%%d]") or ub:find("[%%%d]") then return end
+    local had = num[en]
+    if had == nil then num[en] = ua elseif had ~= ua then num[en] = false end
+end
+
 local built = false
 local function Learn(L)
     for k, v in pairs(L) do
@@ -124,7 +149,12 @@ local function Learn(L)
     built = true
     for k, en in pairs(orig) do
         if W.Stay(k) or EnglishSlot(k) then Pair(en, false)
-        elseif not (ns.Static and ns.Static.Owns(k)) then Pair(en, W.Ours(k)) end
+        elseif not (ns.Static and ns.Static.Owns(k)) then
+            local ua = W.Ours(k)
+            Pair(en, ua)
+            PartPair(en, ua)
+            Numbered(k, en, ua)
+        end
     end
     for _, g in ipairs(GLUE) do
         local a, b, ua, ub = orig[g[1]], orig[g[2]], W.Ours(g[1]), W.Ours(g[2])
@@ -136,6 +166,24 @@ end
 function W.Translate(en)
     local ua = type(en) == "string" and rev[en]
     return ua or nil
+end
+
+-- A filled number template ("... #1"): ours with the same numbers, or nil.
+function W.Number(en)
+    if type(en) ~= "string" or #en > 200 or not en:find("%d") then return nil end
+    local shape, n = en:gsub("%d+", "%%d")
+    local ua = n <= 4 and num[shape]
+    if not ua then return nil end
+    local nums = {}
+    for d in en:gmatch("%d+") do nums[#nums + 1] = tonumber(d) end
+    local ok, out = pcall(string.format, ua, (table.unpack or unpack)(nums))
+    return ok and out or nil
+end
+
+-- Ours for one part of a line it glued in code: exact, a STAY key's English not counted, or a number template.
+function W.Part(en)
+    if type(en) ~= "string" then return nil end
+    return rev[en] or part[en] or W.Number(en) or nil
 end
 
 function W.Apply()

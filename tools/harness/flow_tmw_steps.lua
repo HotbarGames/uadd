@@ -267,9 +267,9 @@ R[12] = function()
     return out
 end
 
--- 13 and 14 are in flow_tmw_game.lua.
--- 15 (last): five errors turn the module off: English back everywhere.
-R[15] = function()
+-- 13 and 14 are in flow_tmw_game.lua, 15 in flow_tmw_held.lua.
+-- 16 (last): five errors turn the module off: English back everywhere.
+R[16] = function()
     local S, out, ns, U = TellMeWhenStandIn, {}, H.ns.UADD_TellMeWhen, UADD
     for i = 1, 6 do pcall(U.Fault, "tmw", "planted error " .. i) end
     M.wait(0.3)

@@ -23,6 +23,8 @@ local WORDS = {
     STAT_ATTACK_POWER = "stat.attack_power", MELEE_ATTACK_POWER = "stat.attack_power", MANA_REGEN = "stat.mana_regen",
     MANA_REGEN_COMBAT = "stat.combat_regen", ARMOR = "stat.armor", STAT_DODGE = "stat.dodge", STAT_PARRY = "stat.parry",
     STAT_BLOCK = "stat.block", DEFENSE = "stat.defense", STAT_EXPERTISE = "stat.expertise",
+    -- the weapon slots it glues after a key (ITEMTYPEEQUIPPED - the slot, the swing timer, weapon imbues)
+    INVTYPE_WEAPONMAINHAND = "gear.main_hand", INVTYPE_WEAPONOFFHAND = "gear.off_hand", INVTYPE_RANGED = "gear.ranged",
 }
 local LABELS = {
     OKAY = "ui.ok", COMBAT = "meter.combat", ROLE = "ui.role", SPECIALIZATION = "game.specialization",

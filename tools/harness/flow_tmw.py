@@ -12,7 +12,9 @@ its own font  6 Options built while off, and after on  7 TMW:Print (no hook: hel
 on; pages shown late, lesson 71)  11 a copy the Options made from L after our swap, keyed by its word (held and off:
 English)  12 its restart question in the game's StaticPopup (U.Popups)  13 game globals on its frames (Game.lua: a header,
 a pick set again at each reload, a direction header, Okay, a condition tab with its count)  14 the same words as names
-the player typed (a group "Combat", rows "None"): as typed, on, held, off (lesson 13)  15 5 errors turn it off (after the
+the player typed (a group "Combat", rows "None"): as typed, on, held, off (lesson 13)  15 lines glued in code (a part a
+STAY key shares, a number template, a weapon slot global); an open list held (two English with one word of ours: each
+row back by its arg1/arg2) and a shown tip filled again (TMW:TT, a row's own)  16 5 errors turn it off (after the
 box cases). Step 1 also has the game globals in copied lines (a resource glued in its own sense, a stat), a type name
 glued from two keys, a condition set's tab word (its defaults never walked).
 Then the real thing (game R: the installed addon's enUS file and StaticFormats, the module's real data): every key with a
@@ -36,7 +38,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_TellMeWhen", "TellMeWhen"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "tmw", TARGET), session.FLAVOR)
-LAST = 15                       # step 15 (errors turn the module off) runs last, after the box cases
+LAST = 16                       # step 16 (errors turn the module off) runs last, after the box cases
 REAL_FILES = ("Localization/TellMeWhen-enUS.lua",)
 AFTER_STAND = ("Localization/StaticFormats.lua",)
 
@@ -73,7 +75,7 @@ MUTANTS = {
     "onnew": ("Fonts.lua", "local OnNew = ns.Guard(function(_, name, parent)", "local OnNew = ns.Guard(function(parent, name)", 3),
     # 2026-12-09 in-game check: game globals in copied lines and on its frames, the glued type name, the tab word
     "gameword": ("Copies.lua", "local function Global(part) return ns.Game.Word(part) end", "local function Global(part) return nil end", 1),
-    "partsense": ("Copies.lua", "if part then ua = Global(s) or ns.Swap.Translate(s) else", "if false then else", 1),
+    "partsense": ("Copies.lua", "if part then ua = Global(s) or ns.Swap.Part(s) else", "if false then else", 1),
     "condsets": ("Copies.lua", "        Add(rawget(CNDT, \"ConditionSets\"), DEPTH - 1)\n", "", 1),
     "typeglue": ("Swap.lua", "if a and b and ua and ub then Pair(a .. \" \" .. b, ua .. \" \" .. ub) end", "", 1),
     "labelback": ("Redraw.lua", " or (fs and ns.Game.BackAt(fs, head))", "", 13),
@@ -85,6 +87,16 @@ MUTANTS = {
                  "    if not en then return nil end", 14),
     "live": ("Fonts.lua", "    local ok, err = pcall(Live, fs)", "    local ok, err = true, nil", 13),
     "tabcount": ("Redraw.lua", "        local h, t = Count(s)\n        if h then head, tail = h, t end\n", "", 13),
+    # 2026-12-10 in-game check: glued parts (a STAY twin, a number template, weapon slots), rows held by their data, tips
+    "partstay": ("Swap.lua", "    return rev[en] or part[en] or W.Number(en) or nil", "    return rev[en] or W.Number(en) or nil", 15),
+    "number": ("Swap.lua", "    return rev[en] or part[en] or W.Number(en) or nil", "    return rev[en] or part[en] or nil", 15),
+    "invtype": ("Game.lua", "INVTYPE_WEAPONMAINHAND = \"gear.main_hand\", ", "", 15),
+    "rowdata": ("Redraw.lua", "to = DataBack(data, head) or ", "to = ", 15),
+    "kept": ("Copies.lua", "    if k[ua] == nil then k[ua] = en elseif k[ua] ~= en then k[ua] = false end\n", "", 15),
+    "tiprerun": ("Redraw.lua", "    Tip()\nend", "end", 15),
+    "rowtip": ("Redraw.lua", "then pcall(run, owner, \"OnEnter\") end", "then end", 15),
+    "tipfields": ("Redraw.lua", "local TIPS = { \"__title\", \"__text\", \"tooltipTitle\", \"tooltipText\" }",
+                  "local TIPS = { \"__title\", \"__text\" }", 15),
 }
 
 
@@ -119,6 +131,7 @@ class TmwClient(Client):
             for rel in REAL_FILES:
                 self.run_lua(real, rel)
             self.run_lua(a, "Stand.lua")
+            self.run_lua(a, "Lists.lua")
             for rel in AFTER_STAND:
                 self.run_lua(real, rel)
             self.H.addons[a.name].loading = False
@@ -141,6 +154,7 @@ def game(saved=None, cut=None, real=False, module=True):
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw_steps.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw_game.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_tmw_held.lua")))
     if real:
         c.H.tmw.real = True
     c.start()
@@ -183,6 +197,10 @@ def real_check(check):
     wrong = [k for k in odd if k.lstrip("!") not in allowed]
     check(name + f" ({int(n)} rows, {int(ours)} ours)", n and int(n) > 0 and not wrong,
           f"{len(wrong)} wrong, first: {wrong[:5]}" if wrong else (f"no rows of ours: the module has no data yet" if not n else ""))
+    n, bad = M.realglued()
+    bad = [txt(x) for x in bad.values()] if bad else []
+    check(f"R real locale: the lines it glues in code (buff/debuff duration, stacks, tooltip number, weapon slot) are ours"
+          f" ({int(n)} lines)", n and int(n) > 0 and not bad, f"{len(bad)} English, first: {bad[:3]}" if bad else "")
     halves_mods.tmw(check, c)
 
 

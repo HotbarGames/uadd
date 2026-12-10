@@ -5,7 +5,9 @@
 --     English), or a glued line whose every part is: TellMeWhen joins parts with " - " and blank lines. A part may
 --     be a game global (HEALTH, MANA, a stat: Game.lua) with its glossary word, only while that global is English
 --     (lesson 15); in a glued line the global's sense wins over a key of the same English.
---     One unknown part: the whole line stays English (lesson 6).
+--     A part is asked through Swap.Part: a STAY key of the same English does not count there, and a number
+--     template it formatted ("... #1") is ours with its number. One unknown part: the whole line stays English
+--     (lesson 6).
 --   * Each field keeps its English and ours; off and held give the English back only while ours is still there
 --     (lesson 23). Its saved profile (TMW.db) is never walked.
 -- Lists TellMeWhen keeps only in a local of a function (the aura filter list of the Buff icon type) are out of
@@ -53,7 +55,7 @@ end
 -- a whole "Focus" is its own word (the focus unit, ICONMENU_FOCUS).
 local function Glued(s, level, part)
     local ua
-    if part then ua = Global(s) or ns.Swap.Translate(s) else ua = ns.Swap.Translate(s) or Global(s) end
+    if part then ua = Global(s) or ns.Swap.Part(s) else ua = ns.Swap.Translate(s) or Global(s) end
     if ua then return ua end
     local sep = SEPS[level]
     if not sep then return nil end
@@ -187,6 +189,16 @@ function C.Back(ua)
     return en or nil
 end
 
+-- Per registry object, ours -> its English, kept after Restore (weak): a menu row TellMeWhen drew from that object
+-- (its arg1 / arg2) knows its English even where two English share our word (ICONMENU_SPELLCOOLDOWN, SPELLCOOLDOWN:
+-- lesson 23, a drawn text keeps its key). Two fields of one object with one word and two English: nothing.
+local kept = setmetatable({}, { __mode = "k" })
+function C.BackIn(t, ua)
+    local k = type(t) == "table" and type(ua) == "string" and kept[t]
+    local en = k and k[ua]
+    return en or nil
+end
+
 -- The one English of a text that is exactly ours (an options copy made after our swap), or nil.
 local function English(ua)
     if type(ua) ~= "string" or not find(ua, "[\208\209]") then return nil end
@@ -207,6 +219,9 @@ local function Fix(t, key, val)
     rec[t][key] = { en = en, ua = ua }
     local b = back[ua]
     if b == nil then back[ua] = en elseif b ~= en then back[ua] = false end
+    local k = kept[t] or {}
+    kept[t] = k
+    if k[ua] == nil then k[ua] = en elseif k[ua] ~= en then k[ua] = false end
     if ua ~= val then rawset(t, key, ua) end
 end
 

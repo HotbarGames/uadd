@@ -32,6 +32,10 @@ local en = {
     ERROR_MISSINGFILE_REQFILE = "A needed gizmo file",
     CONDITIONS = "Wobble rules", CONDITIONPANEL_MAX = "Top", ICONMENU_FOCUS = "Focus",
     ICONMENU_BUFFDEBUFF = "Wobble/Unwobble", ICONMENU_BUFFDEBUFF_RESTRICTED = "(plonk locked)",
+    -- Two keys whose English differs only in case, one word of ours; a word a STAY key shares; a number template;
+    -- a key glued to a game global (flow_tmw_held.lua)
+    ICONMENU_SPELLCOOLDOWN = "Zorp Recharge", SPELLCOOLDOWN = "Zorp recharge", DURATION = "Wobble span",
+    TEXTLAYOUTS_DEFAULTS_DURATION = "Wobble span", TOOLTIPSCAN2 = "Wobble Number #%d", ITEMTYPEEQUIPPED = "Worn gizmo kind",
     -- Words it saves or compares (they stay English)
     CMD_ENABLE = "enable", GCD = "GCD", CHANGELOG = "Changelog", CHANGELOG_DESC = "What changed lately",
 }
@@ -48,8 +52,9 @@ S.KEYS = {
     lcType = "LOSECONTROL_TYPE_SCHOOLLOCK", lcDesc = "LOSECONTROL_TYPE_DESC_USEUNKNOWN",
     pop = "ERROR_MISSINGFILE_OPT", popNo = "ERROR_MISSINGFILE_OPT_NOREQ", req = "ERROR_MISSINGFILE_REQFILE",
     cond = "CONDITIONS", max = "CONDITIONPANEL_MAX", focusUnit = "ICONMENU_FOCUS", bd = "ICONMENU_BUFFDEBUFF",
-    bdr = "ICONMENU_BUFFDEBUFF_RESTRICTED",
-    stay ={ "CMD_ENABLE", "GCD", "CHANGELOG", "CHANGELOG_DESC" },
+    bdr = "ICONMENU_BUFFDEBUFF_RESTRICTED", cdType = "ICONMENU_SPELLCOOLDOWN", cdCond = "SPELLCOOLDOWN", dur = "DURATION",
+    ttn = "TOOLTIPSCAN2", worn = "ITEMTYPEEQUIPPED",
+    stay ={ "CMD_ENABLE", "GCD", "CHANGELOG", "CHANGELOG_DESC", "TEXTLAYOUTS_DEFAULTS_DURATION" },
 }
 
 -- Its callbacks (TMW:RegisterCallback / TMW:Fire)
@@ -70,6 +75,7 @@ HEALTH, MANA = HEALTH or "Health", MANA or "Mana"           -- game globals glue
 FOCUS, STAT_BLOCK = rawget(_G, "FOCUS") or "Focus", rawget(_G, "STAT_BLOCK") or "Block"   -- a resource, a stat
 COMBAT, NONE, PRIMARY = rawget(_G, "COMBAT") or "Combat", rawget(_G, "NONE") or "None", rawget(_G, "PRIMARY") or "Primary"
 OKAY, MUSIC_VOLUME = rawget(_G, "OKAY") or "Okay", rawget(_G, "MUSIC_VOLUME") or "Music"   -- on its option frames
+INVTYPE_WEAPONMAINHAND = rawget(_G, "INVTYPE_WEAPONMAINHAND") or "Main Hand"                 -- a weapon slot it glues on
 S.SPELLS = { [5308] = "Quixbolt", [24275] = "Zorp Strike" }  -- made-up names: nothing knows them in Ukrainian
 if not rawget(_G, "C_Spell") then C_Spell = {} end
 local spellInfo = C_Spell.GetSpellInfo
@@ -106,8 +112,15 @@ CNDT:RegisterCondition(5, "BLOCK", { text = STAT_BLOCK, tooltip = L["CNDT_HEALTH
 CNDT:RegisterCondition(6, "UNITFOCUS", { text = L["ICONMENU_FOCUS"], tooltip = L["CNDT_HEALTH_DESC"], category = cat })
 -- A condition set (CNDT:RegisterConditionSet): its tab word, and defaults for the player's settings (never ours).
 CNDT.ConditionSets = { Icon = { tabText = L["CONDITIONS"], parentDefaults = { text = L["CNDT_ALIVE"] } } }
+-- Lines it glues in code as BuffsDebuffs.lua and Spells.lua do: "<type> - <duration>", "<type> - <number #1>",
+-- "<equipped type> - <weapon slot>"; and a condition named by a key whose English another key has in other case.
+CNDT:RegisterCondition(7, "BUFFDUR", { text = L["ICONMENU_BUFF"] .. " - " .. L["DURATION"], category = cat })
+CNDT:RegisterCondition(8, "BUFFTT1", { text = L["ICONMENU_BUFF"] .. " - " .. L["TOOLTIPSCAN2"]:format(1), category = cat })
+CNDT:RegisterCondition(9, "WORNMH", { text = L["ITEMTYPEEQUIPPED"] .. " - " .. INVTYPE_WEAPONMAINHAND, category = cat })
+CNDT:RegisterCondition(10, "SPELLCD", { text = L["SPELLCOOLDOWN"], category = cat })
 
 TMW.Types = { buff = { type = "buff", name = L["ICONMENU_BUFF"], desc = L["ICONMENU_BUFF_DESC"] },
+    cooldown = { type = "cooldown", name = L["ICONMENU_SPELLCOOLDOWN"] },
     reactive = { type = "reactive", name = L["ICONMENU_REACTIVE"], desc = L["ICONMENU_REACTIVE_DESC"] },
     buffdebuff = { type = "buffdebuff", name = L["ICONMENU_BUFFDEBUFF"] .. " " .. L["ICONMENU_BUFFDEBUFF_RESTRICTED"] } }
 local handlers = { Announcements = { handlerName = L["ANN_TAB"] } }
@@ -265,28 +278,3 @@ function S.Tip(o)                                   -- the tooltip of the editor
     GameTooltip:AddLine(o.frame.__text)
     GameTooltip:Show()
 end
-
--- ── TMWUIDropDownMenu: its own list, rows reused, each row's font set again at each open (real: file kept, size set) ──
-
-local ROW = "GameFontHighlightSmallLeft"
-if not rawget(_G, ROW) then CreateFont(ROW):SetFont("Fonts\\FRIZQT__.TTF", 10, "") end
-S.rows = {}
-local LISTS = CreateFrame("Frame", "TMWDropDowns", UIParent)     -- the real lists' parent
-function S.OpenMenu(list, owner)                   -- owner: the dropdown it opens from (TMW.DD.OPEN_MENU)
-    TMW.DD = TMW.DD or {}
-    TMW.DD.OPEN_MENU = owner
-    for i, text in ipairs(list) do
-        local b = S.rows[i]
-        if not b then
-            b = CreateFrame("Button", "TMWUIDropDownList1Button" .. i, LISTS, "UIPanelButtonTemplate")   -- the label comes with the template
-            b.text = b:GetFontString()
-            S.rows[i] = b
-        end
-        local path, size = _G[ROW]:GetFont()
-        b.text:SetFont(path, size, "")
-        b.text:SetText(text)
-        b:Show()
-    end
-    for i = #list + 1, #S.rows do S.rows[i]:Hide() end
-end
-function S.Close() for _, b in ipairs(S.rows) do b:Hide() end end
