@@ -216,6 +216,9 @@ MUTANTS = {
     "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
     "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
     "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),
+    # the owner's shot of 2026-12-10: its flight bar's "Next: <stop>" line, and a stop the sources know as "The <stop>"
+    "flightnext": ("Cards.lua", "    if uk == nil then uk = W.FlightNext(fs, s) end\n", "", 24),
+    "stopthe": ("Cards.lua", "    return J.Zone(THE .. p) or J.Text(THE .. p)\n", "    return nil\n", 24),
     "cardextra":("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),
     # "Target: <pet or player>" kept by the tooltip's unit (lesson 13), never by its words
     "targetkept": ("Joined.lua", "        local kind = Kept(x)\n", "        local kind = nil\n", 13),

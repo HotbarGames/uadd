@@ -216,12 +216,13 @@ local function Book(s)
     return box and (uk .. " (" .. inner .. ")") or uk
 end
 -- A flight master's node ("Camp Mojache, Feralas": its flight bar's tooltip, from the game's taxi names): a place
--- and its zone, each through the Zone route; one unknown: nil (the line stays English).
+-- and its zone, each through the Zone route (the place also as its area, "The <place>": J.Stop, Cards.lua); one
+-- unknown: nil (the line stays English).
 local NODE = "^%u[%a' %-]+, %u[%a' %-]+$"
 local function Node(s)
     if #s > 80 or not find(s, NODE) then return nil end
     local c = find(s, ", ", 1, true)
-    local a, b = J.Zone(sub(s, 1, c - 1)), J.Zone(sub(s, c + 2))
+    local a, b = (J.Stop or J.Zone)(sub(s, 1, c - 1)), J.Zone(sub(s, c + 2))
     return a and b and (a .. ", " .. b) or nil
 end
 

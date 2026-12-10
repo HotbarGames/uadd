@@ -9,6 +9,7 @@
 --                       "  |cffff6040none in bags|r"
 --   QoL.lua:3029-3033   a loot feed entry: e.text, 226 wide (FEED_W - 34), one line; QoL.lua:3127 name .. " " .. rank
 --   Flights.lua:173-174 bar.dest, one line; :225 bar.dest:SetText(short(f.to)); :239 bar.dest:SetWidth(room)
+--   Flights.lua:175-176, 229-235 bar.next ("Next: <stop in white>", "Landing at <stop>", the zone); :192-196 its tooltip
 -- All parts known: whole Ukrainian in our font; one unknown, or ours too wide: whole English. The same name on a
 -- label that is not that field stays English. Held, off: the English; on again: ours.
 local H = HARNESS
@@ -26,7 +27,12 @@ R.cards = function()
     local SPELLS = { ["Plonk Shield"] = "Щит плонку", ["Wobble Ward"] = LONG }
     A.Spell = function(n) return SPELLS[n] end
     A.Item = function(n) if n == "Sprocket Oil" then return "Олія зубчика" end return nil end
-    A.Zone = function(n) if n == "Plonk Point" then return "Мис плонку" elseif n == "Wobble Point" then return LONG end end
+    -- a stop the sources know only as its area, "The <stop>" (the Zone route, or only UALL Forever's UI words: Text)
+    local ZONES = { ["Plonk Point"] = "Мис плонку", ["Wobble Point"] = LONG, ["The Sprocket Cross"] = "Хрест зубчиків",
+        ["The Wobble Wastes"] = "Хиткі пустки" }
+    local text = A.Text
+    A.Zone = function(n) return ZONES[n] end
+    A.Text = function(n) if n == "The Gizmo Rest" then return "Привал гізмо" end return nil end
     ns.Words.Forget()
     local function O(en) return ns.OFA[Key(en)] end
     local mh = O("main hand")
@@ -103,6 +109,30 @@ R.cards = function()
     local wobbly = CreateFrame("Frame", nil, bar)
     wobbly.dest = wobbly:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     wobbly.dest:SetText("Wobbly Gizmo")
+    -- Flights.lua:175-176 bar.next (GameFontHighlightSmall, one line); :229-235 its line: L["Next: %s"] with the
+    -- stop's short name in white, L["Landing at %s"] with short(f.landAt), or zoneOf(f.to) alone; :239 its width
+    local WHITE = "|cffffffff"
+    local function Next(text)
+        local f = CreateFrame("Frame", nil, bar)
+        f.next = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        f.next:SetWordWrap(false) f.next:SetWidth(180)
+        f.next:SetText(text)
+        return f.next
+    end
+    local NEXT, LANDING = O("Next: %s"), O("Landing at %s")
+    local function Fill(t, x) return (t:gsub("%%s", function() return x end)) end
+    local nexts = {
+        Next(string.format("Next: %s", WHITE .. "Sprocket Cross|r")),   -- its area's name only: "The " + it
+        Next(string.format("Next: %s", WHITE .. "Plonk Point|r")),      -- the Zone route as it is
+        Next(string.format("Next: %s", WHITE .. "Wobbly Gizmo|r")),     -- no source: English
+        Next(string.format("Landing at %s", "Gizmo Rest")),             -- only UALL Forever's UI words, as its area
+        Next("The Wobble Wastes"),                                      -- the destination's zone alone
+    }
+    local nextWant = { Fill(NEXT, WHITE .. "Хрест зубчиків|r"), Fill(NEXT, WHITE .. "Мис плонку|r"),
+        nexts[3]:GetText(), Fill(LANDING, "Привал гізмо"), "Хиткі пустки" }
+    local area = CreateFrame("Frame", nil, bar)      -- its place line (a bar.dest), a stop known as its area
+    area.dest = Dest("Sprocket Cross", area)
+    local stopDest = area.dest
 
     local en = {}
     local labels = {}
@@ -110,6 +140,8 @@ R.cards = function()
     for _, fs in ipairs(feeds) do labels[#labels + 1] = fs end
     for _, fs in ipairs(dests) do labels[#labels + 1] = fs end
     labels[#labels + 1], labels[#labels + 2] = loose, wobbly.dest
+    for _, fs in ipairs(nexts) do labels[#labels + 1] = fs end
+    labels[#labels + 1] = stopDest
     for i, fs in ipairs(labels) do en[i] = fs:GetText() end
     local want = {
         "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. "  " .. O("run out"),
@@ -125,6 +157,8 @@ R.cards = function()
         tailor .. " 205", "Щит плонку 12", "Wobbly Gizmo 5", "Wobble Ward 7", "Мис плонку", "Plonk Point", "Wobble Point",
         "Plonk Shield", "Wobbly Gizmo",
     }
+    for _, t in ipairs(nextWant) do want[#want + 1] = t end
+    want[#want + 1] = "Хрест зубчиків"
     local NAMES = { "title: a spell", "sub: empty", "title: an unknown spell", "sub: empty", "title: a weapon's item",
         "sub: main hand, run out", "title: an off-hand item", "sub: off hand, running out, its charges",
         "title: ours wider than its card", "sub: empty", "title: item", "sub: a state unknown", "title: item",
@@ -134,7 +168,10 @@ R.cards = function()
         "feed: a profession and its rank",
         "feed: a skill the Spell route knows", "feed: a skill no source has", "feed: ours wider than its 226: English",
         "flight: its place", "flight: the same place on another label", "flight: ours wider than its 180: English",
-        "a loose label with a spell's name", "flight: an unknown place" }
+        "a loose label with a spell's name", "flight: an unknown place",
+        "flight next: a stop the sources know as its area", "flight next: a stop of the Zone route",
+        "flight next: a stop no source has", "flight next: landing at a stop only the UI words know as its area",
+        "flight next: the destination's zone alone", "flight: its place, known as its area" }
     local function Texts(list)
         local t = {}
         for i, fs in ipairs(labels) do
@@ -175,8 +212,15 @@ R.cards = function()
     local tick = UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  " .. O("Running out") .. "  "
         .. GOLD .. "12:04|r"
     Res(out, "a new second: ours again", cards[4].sub:GetText() == tick, Plain(cards[4].sub:GetText()))
+    -- its bar's tooltip (Flights.lua:192-196): each stop's taxi name "<stop>, <zone>" (Routed.lua Node), the stop known
+    -- only as its area; one unknown: English
+    local node = ns.Words.Translate("Sprocket Cross, The Wobble Wastes")
+    Res(out, "flight tooltip: a stop known as its area, and its zone", node == "Хрест зубчиків, Хиткі пустки",
+        tostring(node))
+    node = ns.Words.Translate("Wobbly Gizmo, The Wobble Wastes")
+    Res(out, "flight tooltip: a stop no source has: English", node == nil, tostring(node))
     holder:Hide() feed:Hide() bar:Hide()
-    A.Spell, A.Item, A.Zone = spell, item, zone
+    A.Spell, A.Item, A.Zone, A.Text = spell, item, zone, text
     ns.Words.Forget()
     return out
 end

@@ -6,7 +6,8 @@
 --     each part ours, the clock kept; one unknown: whole English
 --   its loot feed's skill-up line (QoL.SkillMessage): "<skill> <rank>": a profession from the glossary (UALL
 --     Forever's word, lesson 17), else the Spell route; the rank kept
---   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: the Zone route
+--   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: J.Stop (the Zone route)
+--   its flight bar's line below (`bar.next`): "Next: <stop>" in white, "Landing at <stop>", or the zone alone
 -- Each must fit (lesson 5, Fit.Room): within its room, else no wider than its English. A name no source has: English.
 
 local _, ns = ...
@@ -134,13 +135,71 @@ function W.FeedSkill(fs, s)
     return ns.Fit.Room(fs, s, line, Width(fs)) and line or false
 end
 
+-- A flight master's place, a part of its taxi name ("Crossroads" of "Crossroads, The Barrens": its flight bar and
+-- its tooltip, Flights.lua). The Zone route; then the place as the game names its area, "The " before it ("The
+-- Crossroads"): ClassicUA keeps both forms as one name, UALL Forever only the area's (in its zones, or only in its
+-- UI words), so with UALL Forever alone that stop stayed English (the owner's shot, 2026-12-10; lesson 50 again).
+-- Asked, never written (lessons 9, 20, 25); a miss stays English. Also Routed.lua's Node (J.Stop, called at run time).
+local THE = "The "
+local function Stop(p)
+    local uk = J.Zone(p)
+    if uk or sub(p, 1, #THE) == THE or #p > 50 or not find(p, "^%u[%a' %-]*%a$") then return uk end
+    return J.Zone(THE .. p) or J.Text(THE .. p)
+end
+J.Stop = Stop
+
 -- Flight bar: where the flight lands, a flight stop's name without its zone (Flights.lua `short`).
 function W.FlightDest(fs, s)
     if not Own(fs, "dest", "OneForAllFlightTimer") then return nil end
     if Bad(s) or find(s, ",", 1, true) then return false end
-    local uk = J.Zone(s)
+    local uk = J.Stop(s)
     if not Good(uk, s) then return false end
     return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false
+end
+
+-- Flight bar, its line below (Flights.lua `paint`, `bar.next`), one of: its next stop in white
+-- (string.format(L["Next: %s"], "|cffffffff" .. short(name) .. "|r")), where it lands after "Request stop"
+-- (L["Landing at %s"] with short(name); its "...the next flight master" is a whole text: Translate), or the
+-- destination's zone alone (zoneOf). Its template is known by hash only (no English here): our text of sort "n"
+-- with one %s, which gets the place (J.Stop) in the same colour; one unknown: whole English (lessons 6, 9, 31).
+-- Its %s n slot never worked through Shapes: that asks only the Item route, and the white run is in the slot.
+local WHITE, MAXHEAD = "|cffffffff", 4
+local function Template(t, name, lead, tail)
+    local k = "Code." .. U.Hash(t)
+    local uk = ns.OFA[k]
+    if type(uk) ~= "string" or ns.SORT[k] ~= "n" or find(uk, "{", 1, true) then return nil end
+    local a, b = find(uk, "%s", 1, true)
+    if not a or find(uk, "%s", b + 1, true) then return nil end
+    if Bad(name) or find(name, ",", 1, true) then return false end
+    local place = J.Stop(name)
+    if not Good(place, name) then return false end
+    return sub(uk, 1, a - 1) .. lead .. place .. tail .. sub(uk, b + 1)
+end
+function W.FlightNext(fs, s)
+    if not Own(fs, "next", "OneForAllFlightTimer") then return nil end
+    if #s > 160 or P.Exact(s) then return nil end  -- a whole text of ours: Translate
+    local out
+    local a = find(s, WHITE, 1, true)
+    if a then
+        local r = find(s, "|r", a + #WHITE, true)
+        if not r then return false end
+        out = Template(sub(s, 1, a - 1) .. "%s" .. sub(s, r + 2), sub(s, a + #WHITE, r - 1), WHITE, "|r")
+    elseif not find(s, "|", 1, true) then
+        local at = 1
+        for _ = 1, MAXHEAD do                      -- "<head> %s": its first 1..MAXHEAD words, a hash each
+            local p = find(s, " ", at, true)
+            if not p then break end
+            out = Template(sub(s, 1, p) .. "%s", sub(s, p + 1), "", "")
+            if out ~= nil then break end
+            at = p + 1
+        end
+        if out == nil and not Bad(s) and not find(s, ",", 1, true) then   -- the destination's zone alone
+            out = J.Zone(s)
+            if not Good(out, s) then out = nil end
+        end
+    end
+    if not out then return false end
+    return ns.Fit.Room(fs, s, out, Width(fs)) and out or false
 end
 
 function W.Cards(fs, s)
@@ -148,5 +207,6 @@ function W.Cards(fs, s)
     if uk == nil then uk = W.BuffSub(fs, s) end
     if uk == nil then uk = W.FeedSkill(fs, s) end
     if uk == nil then uk = W.FlightDest(fs, s) end
+    if uk == nil then uk = W.FlightNext(fs, s) end
     return uk
 end

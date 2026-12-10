@@ -189,3 +189,13 @@ walk. A stand-in that copies such an addon sets its font after the text, and aga
 **Check.** `tools/harness/flow_dt.py --prove`, step 4: the title and a window numbered 90 get a font file with no
 Cyrillic after our text, now and a second later; ours stays, in a Cyrillic font, and off gives back the English and
 the addon's file. Mutant `setfont` (the hook taken out of `UADD_Details/Screen.lua`) fails it.
+
+**Lesson 50 again, a flight stop's other form (OneForAll, 2026-12-10).** The owner's shot: its flight bar showed
+«Раджет», then "Next: Crossroads"; its tooltip «Раджет, Пустки», then "Crossroads, The Barrens". Two gaps. The bar's
+second line had no reader: its "Next: %s" holds the stop in white, and Shapes asks an `n` slot only the Item route, so
+it never worked for any stop (the 12-04 fix read only `bar.dest`; the halves fit check fed a link, not a white place).
+And the sources key that stop by its area, "The Crossroads" (UALL Forever's UI words; ClassicUA keeps both forms), the
+taxi name says "Crossroads". Rule: a line the addon formats around a game name gets a reader by its frame field
+(`W.FlightNext`); a stop the routes miss is asked again as "The <stop>" (`J.Stop`, `UADD_OneForAll/Cards.lua`; also
+the tooltip's `Node` and `bar.dest`). Check: `flow_ofa.py --prove` step 24 (`flow_ofa_cards.lua`: the bar's next
+line in each form, a place and a tooltip line known as their area), mutants `flightnext`, `stopthe`.
