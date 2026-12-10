@@ -7,6 +7,7 @@ SKIP.
 """
 import os
 
+from flow_rts_mod14 import MUTANTS as MUTANTS14, put_died     # step 27: the owner's check of 2026-12-10
 from loader import lua_str
 
 STATS = {"xpKills": "b27280e0", "xpQuests": "a46858be", "walked": "d9e829dd", "flown": "0f71e46b", "yd": "0b874b02",
@@ -30,9 +31,11 @@ MUTANTS = {
     "statscell": ("Screen.lua", "        if cell then return cell, false end\n", "", 26),
     "statsname": ("Screen.lua", "            if not uk and not waited then uk, waited = ns.Stats.Name(en, fs) end\n", "", 26),
 }
+MUTANTS.update(MUTANTS14)
 
 
 def put_stats(c):
+    put_died(c)                             # step 27's input
     R = c.H.rtsmod
     try:
         import hashtext as HT

@@ -27,11 +27,13 @@ local LevelWhere, Played, MapLine = P.LevelWhere, P.Played, P.MapLine
 local GROUPED, MORE = "Code.7a31a7d7", "Code.d07f9e74"
 local KILLED, PET = "Code.15605f45", "Code.0b889cce"
 local GATHER = { ["Code.0dabd412"] = true, ["Code.42f00b89"] = true, ["Code.b2d50518"] = true }
-local HEARTH = "Code.3a7e2f4a"
+local HEARTH, DIED = "Code.3a7e2f4a", "Code.ae22efb5"
 
--- A History row's title: a group with names, a death with its killer, something gathered, an item.
+-- A History row's title: a group with names, a death with its killer or its cause, something gathered, an item
+-- (alone, or in its brackets: P.Bracket).
 local function Title(x)
     if Is(x, HEARTH) then return Item(x) end
+    if find(x, "[", 1, true) then return P.Bracket(x) end
     local from, cuts = 1, 0
     while cuts < 4 do
         local a = find(x, " ", from, true)
@@ -83,6 +85,11 @@ local function Title(x)
             end
             local who, uk = Npc(killer), Our(KILLED)
             return who and uk and Fill(uk, who, note) or nil
+        end
+        -- a death by the world or by one's own spell: its head, then the cause (a spell's name, as the game names it)
+        if cuts == 1 and Is(head, DIED) then
+            local uk, ua = Our(DIED), Spell(rest)
+            return uk and ua and uk .. ua or nil
         end
         if cuts == 1 and GATHER[Key(sub(x, 1, a - 1))] then
             local word, ua = Our(Key(sub(x, 1, a - 1))), Item(rest)

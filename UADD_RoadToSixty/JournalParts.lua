@@ -191,8 +191,26 @@ local function MapLine(x)
     return place and uk and Fill(uk, lvl, place, date) or nil
 end
 
+-- An item in its brackets (a History loot row's title): bare, in its colour, or its whole item link. Only the name
+-- inside goes to the Item route; every other byte (the colour, the link's payload, the brackets) is kept as it is.
+-- Any other shape, an odd name or a name no source has: nil (the English stays whole).
+local function Bracket(x)
+    if type(x) ~= "string" or #x > P.MAXLEN then return nil end
+    local o = find(x, "[", 1, true)
+    local c = o and find(x, "]", o + 1, true)
+    if not c then return nil end
+    local pre, name, post = sub(x, 1, o - 1), sub(x, o + 1, c - 1), sub(x, c + 1)
+    if name == "" or find(name, "[%[%]|]") or find(name, "^%s") or find(name, "%s$") then return nil end
+    local shape = (pre == "" and post == "")
+        or (post == "|r" and find(pre, "^|c%x%x%x%x%x%x%x%x$"))
+        or (post == "|h|r" and find(pre, "^|c%x%x%x%x%x%x%x%x|Hitem:[^|]*|h$"))
+    if not shape then return nil end
+    local ua = Item(name)
+    return ua and pre .. "[" .. ua .. "]" .. post or nil
+end
+
 P.Key, P.Our, P.Is = Key, Our, Is
 P.Zone, P.Npc, P.Item, P.Spell, P.Quest = Zone, Npc, Item, Spell, Quest
 P.Dur, P.Last, P.Name, P.Fill = Dur, Last, Name, Fill
 P.Where, P.Route2, P.Group, P.Taken = Where, Route2, Group, Taken
-P.LevelWhere, P.Played, P.MapLine = LevelWhere, Played, MapLine
+P.LevelWhere, P.Played, P.MapLine, P.Bracket = LevelWhere, Played, MapLine, Bracket

@@ -5,8 +5,8 @@
 --     summary (its own prefix, a map link, then two lines indented by four spaces) goes to Ding.lua: the link's
 --     payload is kept byte for byte, and a four-space print is read only right after such a head.
 --   * Tooltips: U.TipLines on GameTooltip. A line of the game is tried only when its whole text is a key of ours
---     or has a shape Tips.lua reads (Words.Maybe, hashes: lesson 12), and only when Road to Sixty's files wrote it
---     (the stack).
+--     or has a shape Tips.lua reads (Words.Maybe, hashes: lesson 12), or is a game name alone in its map window's
+--     tooltip (MapName: by the owner, not kept by text), and only when Road to Sixty's files wrote it (the stack).
 --   * Popups: U.Popups for its three dialogs (the text and both buttons); the dialog's fields go back to its
 --     English off and on the hold key, only where ours still shows.
 -- Any error leaves the English as it was.
@@ -69,7 +69,57 @@ local prints = U.PrintHook({ line = Line })
 
 -- ── Tooltips ─────────────────────────────────────────────────────────────────────────────────
 
-local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = W, memo = W,
+-- Its map window's tooltips also show a game name alone: a dungeon marker's title, the zone under a path, the scrub
+-- bar or another character's marker. Such a line goes to the Zone route only by its source (lesson 13: a name is
+-- never told by its words): GameTooltip's owner is a frame of the map window, and the line is not the first one
+-- (a character's name heads its marker's tooltip) unless it is the owner's own title (a marker's). Cheap first
+-- (lesson 12): our words' gate, kept by text; then the shape; then the owner, its window kept per frame.
+local JOURNEY, BARE = "RoadToSixtyJourneyFrame", "^%u[%a' :%-]*%a$"
+local Kept = U.MemoMaybe(W, W.Maybe)
+local under = setmetatable({}, { __mode = "k" })     -- owner frame -> it sits in the map window
+local function InMap(owner)
+    local v = under[owner]
+    if v ~= nil then return v end
+    local root, f = rawget(_G, JOURNEY), owner
+    v = false
+    for _ = 1, 10 do
+        if type(f) ~= "table" or type(f.GetParent) ~= "function" then break end
+        if f == root then v = true break end
+        local ok, p = pcall(f.GetParent, f)
+        f = ok and p or nil
+    end
+    if root ~= nil then under[owner] = v end
+    return v
+end
+local function MapName(s)
+    if type(s) ~= "string" or #s > 60 or not find(s, BARE) then return false end
+    local tip = rawget(_G, "GameTooltip")
+    if type(tip) ~= "table" then return false end
+    local ok, owner = pcall(tip.GetOwner, tip)
+    if not ok or type(owner) ~= "table" then return false end
+    local okN, n = pcall(tip.NumLines, tip)
+    if not okN or type(n) ~= "number" or (n < 2 and rawget(owner, "title") ~= s) then return false end
+    return InMap(owner)
+end
+local zoneWait = false
+local TW = {
+    Maybe = function(s) return Kept(s) or MapName(U.Plain(s)) end,
+    Translate = function(s)
+        zoneWait = false
+        local uk = W.Translate(s)
+        if uk or W.Waited() then return uk end
+        local p = U.Plain(s)
+        if not MapName(p) then return nil end
+        local JP = ns.JournalParts
+        local n = JP.Waits()
+        uk = JP.Zone(p)
+        zoneWait = uk == nil and JP.Waits() ~= n
+        return uk
+    end,
+    Waited = function() return zoneWait or W.Waited() end,
+}
+
+local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = TW,
     wanted = function() return ns.WordsWanted() end, missed = KEY })
 
 -- ── Popups ───────────────────────────────────────────────────────────────────────────────────

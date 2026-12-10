@@ -34,6 +34,10 @@ EXEMPT = {
     "UADD_Auctionator/Tooltip.lua":
         "its AddDoubleLine hook (OnDouble) does match per line, but only on its own price lines and by a lookup "
         "by key (LABEL[label]), so kept answers by text would buy little",
+    "UADD_RoadToSixty/Chat.lua":
+        "its words' gate is kept by text (U.MemoMaybe in the file), but its Maybe also reads the tooltip's owner "
+        "(MapName: a game name alone in its map window's tooltip): kept by text, a zone seen first on another "
+        "tooltip would stay English on the map, or one seen on the map would be tried on every other tooltip",
     "UADD_LiminalPassage/Chat.lua":
         "its Maybe also reads the tooltip's owner (RowTitle: a line equal to the hovered row's title, a game name): "
         "kept by text, a zone name once seen on a row would be tried on every other tooltip, or one seen elsewhere "
@@ -209,9 +213,9 @@ class Mutants(unittest.TestCase):
         f = "UADD_OneForAll/Chat.lua"
         self.fails(cut(f, "memo = W,", ""), name=f)
 
-    def test_r2s_memo_cut(self):
+    def test_r2s_exempt_dropped(self):
         f = "UADD_RoadToSixty/Chat.lua"
-        self.fails(cut(f, "memo = W,", ""), name=f)
+        self.fails(exempt={k: v for k, v in EXEMPT.items() if k != f}, name=f)
 
     def test_wt_memo_cut(self):
         f = "UADD_WhatsTraining/Module.lua"
