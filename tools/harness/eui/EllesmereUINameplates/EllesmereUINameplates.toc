@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: EllesmereUI Nameplates
+## Notes: Harness stand-in, not EllesmereUINameplates. A look-alike of its plate name path, with made-up names.
+## Dependencies: EllesmereUI
+## Version: 0
+
+Plates.lua

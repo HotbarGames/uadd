@@ -22,6 +22,7 @@ local saved = nil                                -- the addon's own values: { fo
 local live = false                               -- our fallback is in the addon's fields
 local wrapped = {}                               -- name -> the addon's function under ours
 local mine = {}
+local chained = {}                                -- name -> ours went in and was not taken out (maybe under a wrap)
 local pending = false
 
 local function Eui()
@@ -49,6 +50,8 @@ local function Wrap(name)
     local eui = Eui()
     local cur = eui and eui[name]
     if type(cur) ~= "function" or cur == mine[name] then return end
+    if chained[name] then return end              -- another addon's wrap over ours calls ours: ours is in (lesson 85)
+    chained[name] = true
     wrapped[name] = cur
     mine[name] = mine[name] or function(...)
         local fn = wrapped[name]
@@ -66,6 +69,7 @@ local function Unwrap(name)
     local eui = Eui()
     if eui and mine[name] and eui[name] == mine[name] and type(wrapped[name]) == "function" then
         eui[name] = wrapped[name]
+        chained[name] = nil
     end
 end
 

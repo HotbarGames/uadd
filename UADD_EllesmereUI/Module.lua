@@ -2,7 +2,8 @@
 --
 -- Words.lua knows ours by the hash of each English text. Where they show:
 --   * nearly everything: through EllesmereUI's own translation calls, ours (Engine.lua), in our font (Fonts.lua);
---   * its few tooltip lines outside those calls: Chat.lua (U.TipLines).
+--   * its few tooltip lines outside those calls: Chat.lua (U.TipLines);
+--   * a mob's or an NPC's name on its enemy nameplates: Plates.lua (the name sources, never a player's name).
 -- Off, and while the hold key is held: its English from the next call on; texts it drew already change at once
 -- (Screen.lua walks its frames). Its open options page is built again with the words of now (its own page refresh,
 -- never in a fight: lesson 36; the tab stays: lesson 67). Off gives its own font back after the English (lesson 45).
@@ -19,9 +20,13 @@ local KEY, TITLE, TARGET = "eui", "EllesmereUI", "EllesmereUI"
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
 
+local english = nil                              -- the client's language does not change in a session: read once
 local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
+    if english == nil then
+        local l = type(GetLocale) == "function" and GetLocale() or "enUS"
+        english = l == "enUS" or l == "enGB"
+    end
+    return english
 end
 
 local function Loaded(name)
@@ -59,7 +64,7 @@ function ns.Guard(fn)
 end
 
 local Screen, W, Engine, Fonts = ns.Screen, ns.Words, ns.Engine, ns.Fonts
-local Chat, Tracker = ns.Chat, ns.Tracker
+local Chat, Tracker, Plates = ns.Chat, ns.Tracker, ns.Plates
 
 -- Its options page with the words of now: the cached pages marked old, the open one built again in place
 -- (EllesmereUI/EllesmereUI_Panel.lua:4695, 5453; a closed panel builds on its next open). Once per fight's end.
@@ -84,6 +89,7 @@ local function Sync()
     U.SafeCall(Tracker.Sync)                     -- first: its tracker's strings are Tracker.lua's (Screen skips them)
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
+    U.SafeCall(Plates.Sync)
     Pages()
 end
 ns.Sync = Sync
@@ -101,6 +107,7 @@ local function Begin()
     U.SafeCall(Chat.Install)
     U.SafeCall(Screen.Install)
     U.SafeCall(Tracker.Install)
+    U.SafeCall(Plates.Install)
     Sync()
 end
 
@@ -135,6 +142,7 @@ local function End()
     U.SafeCall(ns.Typed.Remove)
     U.SafeCall(Chat.Remove)
     U.SafeCall(Screen.Remove)
+    U.SafeCall(Plates.Remove)
     W.Forget()
     Engine.Forget()
     Restore()
@@ -144,6 +152,7 @@ ns.Begin, ns.End = Begin, End
 function ns.Forget()                             -- for the checks: the words looked up again
     W.Forget()
     Engine.Forget()
+    Plates.Forget()
 end
 
 -- Texts it keeps English on purpose, for U.Missed: a short line with no small letters (its abbreviations).

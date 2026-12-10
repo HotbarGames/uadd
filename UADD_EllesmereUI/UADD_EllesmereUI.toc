@@ -61,4 +61,5 @@ Screen.lua
 TrackerRead.lua
 Tracker.lua
 Chat.lua
+Plates.lua
 Module.lua

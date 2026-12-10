@@ -95,6 +95,7 @@ REAL_LOADERS = (("flow_att_game", "AttClient"), ("flow_bagnon", "BgnClient"), ("
 
 # The Lua each flow runs before its game starts (what its stand-in needs: globals, stubs, method tables).
 SCENARIOS += ("watch",)     # the passive watch with the name net, its lent popup too (load_bench_watch.lua)
+SCENARIOS += ("plates",)    # a fight's second of EllesmereUI enemy plates: 1000 name writes (load_bench_plates.lua)
 HELPERS = ("flow_mastercraft.lua", "flow_whatstraining.lua", "flow_att.lua", "flow_att_ui.lua", "flow_bagnon.lua",
            "flow_gm.lua", "flow_pawn.lua", "flow_rarescanner.lua", "flow_scrap.lua", "flow_sal.lua", "flow_wql.lua",
            "flow_wtw.lua", "flow_rts.lua")
@@ -137,7 +138,8 @@ class Bench:
                 c.lua.execute(read_text(os.path.join(HERE, lua)))
             except Exception as e:      # a stand-in without its helper loads as it can; the bench still counts
                 self.notes.append(f"{lua} not run: {str(e)[:100]}")
-        for lua in ("load_bench.lua", "load_bench_walk.lua", "load_bench_auc.lua", "load_bench_watch.lua"):
+        for lua in ("load_bench.lua", "load_bench_walk.lua", "load_bench_auc.lua", "load_bench_watch.lua",
+                    "load_bench_plates.lua"):
             c.lua.execute(read_text(os.path.join(HERE, lua)))
         c.start()
         c.H.pump(120)
@@ -228,6 +230,13 @@ class Bench:
             r["popup"] = bool(popup)
             self.notes.append(f"watch: {looks} looks, {judged} judged, {notes} noted; the popup's text read: {popup}; "
                               f"Watch.lua's own steps a second {r['own']}")
+        if "plates" in want:            # 20 EllesmereUI enemy plates, 1000 name writes, 40 plates swapped
+            if LB.platesSetup():
+                self.count("plates", LB.plates)
+                n, wrapped = LB.platesShown()
+                self.notes.append(f"plates: {int(n)} of 20 plates show a Cyrillic name; the module's wrap in: {bool(wrapped)}")
+            else:
+                self.notes.append("plates: the EllesmereUINameplates stand-in is not loaded: not counted")
         return self.results
 
     def walk(self):

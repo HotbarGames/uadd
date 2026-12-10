@@ -29,26 +29,27 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core helpers. EN-back hook after off: pcall, U.ReportError/Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe in its commit: odd values, off/on x100, combat, own errors. No geterrorhandler().
 - 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py limits. Reader: step budget.
-- 23*+ P Off: EN back only while ours. Drawn text keeps its key (keys may share UA): by its drawn object (row arg1/arg2).
-- 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to its string.
-- 28* P Other UA addon hooks text: held, its last EN, whole, in their call. UADD off: leave their line.
+- 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): by drawn object (row arg1/arg2).
+- 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to string.
+- 28* P Other UA addon hooks text: held, its last EN, whole, in their call. Off: leave their line.
 - 35*+ A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; off in instances.
 - 36 P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state.
 - 37+ P Install only if ns.On(); test: off restores its function.
 - 39+ P Box/dead-key guards: always, on or off; error: addon's output. Mind code taking Cyrillic 1st byte.
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow.
-- 49+ P Library-lent frame (LibQTip): no HookScript; hook library call, look next frame. Post-hooks: U.SafeCall.
-- 57 P Secure child protects window (2nd return false): walk it; skip: U.WalkFrames.Protected.
-- 59 P ScrollBox row method in closure: hook before 1st show; missed rows: GetElementData; swap in pcall.
+- 49+ P Lent frame (LibQTip): no HookScript; hook lib call, look next frame. Post-hooks: U.SafeCall.
+- 57 P Secure child protects window (2nd return false): walk; skip: U.WalkFrames.Protected.
+- 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData; swap in pcall.
 - 61 P List with nil holes: no #, keep count.
 - 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title.
 - 67+ P Hold/on-off redraw: words; refresh shown tabs.
-- 71 P Page built while held: on release fix frames, items (tips), read font back; format keys stay.
-- 72 P ModifyMenu in client order: post-hook Menu.PopulateDescription by root tag; 1 initializer a row; stop at divider.
+- 71 P Page built while held: release: fix frames, tip items, read font back; format keys stay.
+- 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row; stop at divider.
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 - 77 P One core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow.
-- 83 P Addon's own font file after our text: module SetFont post-hook redoes ours; later windows are roots.
+- 83 P Addon's font file after our text: SetFont post-hook redoes ours; later windows: roots.
 - 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench. Walk: sliced.
+- 85 P Wrap over ours left at off: on takes no new orig; re-entry: orig once.
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups.Register, SushiPopups.
@@ -60,7 +61,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 27*+ P Our word glued in line that may stay EN: its EN back 1st, off and held too.
 - 30 P Settings sub-pages: by parent links, not name; rename only while ours/EN.
 - 31*+ P Cell of our word + name, note, money, age: reader per kind swaps only ours; one missing = whole EN.
-- 34*+ P Map/quest API EN = game name: U.Place/U.UALL.Quest, only waypoint/map chain, tracked quest. Never keep "wait".
+- 34*+ P Map/quest API EN: game name: U.Place/UALL.Quest/.Objective, only map chain, tracked quest. No kept "wait".
 - 50+ P One data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrapping box: measure all.
 - 52 P Slot with name of addon's own set (spec, scale): not free; sources' word, else EN.
 - 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or EN.
@@ -75,14 +76,14 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 17+ A Glossary profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old.
 - 20+ A Game names only via U.UALL routes; stubs patch it; module in SHOWS (test_uall_routes).
 - 25* A ClassicUA, then UALLF. Never ask text with [ ( | line break or edge spaces. Both in each TOC's OptionalDeps.
-- 40*+ A Name cache: ProviderSig() sign, sources per kind; no partial save; wait for ClassicUA. Objectives: U.UALL.Item, else as is.
+- 40*+ A Name cache: ProviderSig() sign, sources per kind; no partial save; wait for ClassicUA. Objectives: UALL.Objective/Item, else EN.
 - 62 A Glued words: BANNED regex.
 - 79 A One glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why.
 - 43* P No What's New/News/changelog: no hook, skip in extractors. Ours: button, 1-line notice (news_texts KEEP).
 
 ## Generator, checks, records
 - 10 A Checks read untracked files too; local-only: ignore.
-- 11 A addon_versions.json: each record a version (VERSION_FROM); owner checks only what client shows.
+- 11 A addon_versions.json: each record a version (VERSION_FROM); owner checks only client's view.
 - 29 A New Lua file: in TOC, same change (path-reading test).
 - 41+ A Faster check: same checks, order; dead job = FAIL + repro; old code to compare.
 - 42*+ P --update-versions hides no new text (--module: only EN-on-purpose). Extractor: every place shown; keys as shown (\n, \\).

@@ -106,6 +106,14 @@ MUTANTS = {
 # name net's step 623696), Watch.lua's own lines 20114; 3593 looks, 757 judged. Budgets x1.2.
 BUDGET["watch"] = 860000
 MORE[("watch", "own")] = 24200
+# Plates (a fight's second of EllesmereUI enemy plates: 20 plates x 50 name writes, 40 plates swapped, 15 of 20 ours;
+# 2026-12-10, run alone): UADD 361963, most of it the harness's own SetText (its box oracle on a Cyrillic text) run
+# under Plates.lua's pcall, which the client does in C. Without the per-plate last text 495341; before the per-plate
+# font verdict and the locale read once 392294. Budget x1.2.
+BUDGET["plates"] = 435000
+MUTANTS["plate last text"] = ("plates", [     # each write asks the names core again (no per-plate last English)
+    ("UADD_EllesmereUI", "Plates.lua", "    if lastEn[fs] == name then", "    if false then"),
+])
 
 
 def value(results, key):

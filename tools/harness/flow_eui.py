@@ -20,7 +20,11 @@ ours; none, a wait or Latin left: the whole line English; a wait asked again (fl
 row ours in a Cyrillic font, English held and off; the player's community names as typed, never missed (lesson 13
 again, Typed.lua); off gives its C.List back (flow_eui7.lua). 16 the review of Typed.lua (flow_eui8.lua): another
 addon's wrapper left over ours across off and on (no loop); communities named like our word and like its English
-(the label outside the picker English held and off, the rows as typed); a community left is forgotten.
+(the label outside the picker English held and off, the rows as typed); a community left is forgotten. 17 its enemy nameplates (flow_eui9.lua, stand-in eui/EllesmereUINameplates): a
+mob's name from a source ours in a Cyrillic font; a player's and a pet's name as is; no source, a wait, a cut name, a
+Latin face: English; held and off English, off gives its function back; one ask for 50 writes; a "no" asked again
+later. 18 (lesson 85) another addon's wrap over ours, off and on x3: no loop; a stale wrap calling ours under ours: no
+stack overflow; "on" writes each plate once.
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_eui.py). Boxes: boxes.py watches every step, and each step asks H.cyrBoxes.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -35,12 +39,14 @@ from loader import Addon, Client, lua_str, read_text, txt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
+from flow_eui_plates import PLATE_MUTANTS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_EllesmereUI", "EllesmereUI"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "eui", TARGET), session.FLAVOR)
 OPTIONS = Addon(TARGET + "Options", os.path.join(HERE, "eui", TARGET + "Options"), session.FLAVOR)
-LAST = 16
+PLATES = Addon(TARGET + "Nameplates", os.path.join(HERE, "eui", TARGET + "Nameplates"), session.FLAVOR)
+LAST = 18
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -103,6 +109,7 @@ MUTANTS = {
     "typed-source": ("Screen.lua", "local typed = ns.Typed and ns.Typed.Row(fs, t)",
                      "local typed = ns.Typed and ns.Typed.Is(t)", 16),
     "typed-forget": ("Typed.lua", "    old, cur = cur, fresh\n", "    for k in pairs(fresh) do cur[k] = true end\n", 16),
+    **PLATE_MUTANTS,                              # its enemy nameplates: flow_eui_plates.py
 }
 
 
@@ -143,7 +150,7 @@ class EuiClient(Client):
 
 def game(saved=None, cut=None):
     """The stand-in, UADD and the module, started; saved: its saved data as Lua. Returns (c, M, cut box)."""
-    c = EuiClient([STAND_IN, _addon("UADD"), module_addon(), OPTIONS], {TARGET: saved} if saved else None, "enUS")
+    c = EuiClient([STAND_IN, _addon("UADD"), module_addon(), OPTIONS, PLATES], {TARGET: saved} if saved else None, "enUS")
     c.lua.execute(CUT_LUA)
     box = c.H.euicut
     if cut:
@@ -156,6 +163,7 @@ def game(saved=None, cut=None):
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui6.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui7.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_eui8.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_eui9.lua")))
     c.start()
     c.H.pump(20)
     return c, c.H.eui, box
@@ -168,6 +176,7 @@ def shown():
     M.wait(0.5)
     c.lua.execute("EllesmereUIStandIn.Late() EllesmereUI.RefreshLocaleFontFallback()")
     M.tracker()                                   # its quest tracker with ours on its lines (Tracker.lua)
+    M.plates()                                    # its enemy nameplates, a mob's name ours (Plates.lua)
     M.wait(0.5)
     return c
 

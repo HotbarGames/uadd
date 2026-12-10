@@ -76,3 +76,25 @@ After: 5 Show calls, 28 fonts, UADD_Auctionator 502,838 -> 370,538 steps, the se
 `load_bench.py` `auction` and its other counts (`MORE` in `tools/test_load_bench.py`: shows, fonts, module, sale);
 mutants `auc layout`, `auc empty cell`, `auc same English`; `test_tip_memo_all.py` test_auc_memo_cut. Not done: the
 auction house's opening walks its roots 4 times in half a second (about 68k steps each in the bench), unsliced.
+
+## 85. Another addon wraps our wrapper; our "on" again makes a loop (EllesmereUI, 2026-12-10)
+
+**What went wrong.** The review of EllesmereUI's nameplate names found it before any player did. Ours wraps a field
+(its `SetNameElementText`); off puts its own function back only while the field is still ours (lesson 23). But
+when another addon wrapped the field over ours, off left that wrap there, and the next "on" took it as the
+addon's own function, put ours on top, and so ours called that wrap, which called ours: a stack overflow on every
+plate's name. The same was in EllesmereUI's font pick wrap (Fonts.lua). The Dungeon Journal had met it before and
+kept its first function, but no lesson said so, so a new wrapper made it again.
+
+**Rule.** A wrapper whose off leaves another's wrap over ours knows ours is still in that chain: its "on" again
+takes no new function and leaves the field to that wrap (ours runs through it). Only after off really put the
+addon's function back does "on" take the field again. A call that comes back into ours while ours runs goes to the
+function under ours once, never deeper, so a loop from any other cause ends in English, not an overflow. A "no"
+the names core does not keep (no source yet, a route that threw) is not kept for good on a plate either.
+
+**Check.** `tools/harness/flow_eui.py --prove` step 18 (`flow_eui9.lua`): a wrap over ours, off and on x3, ours
+through it, its wrap still the field; a stale wrap that calls ours, put under ours: no overflow; a wrap over its
+font pick: one call runs it once. Mutants `plate-chain`, `plate-loop`, `font-chain`; also `plate-sync` (each
+plate writes once on "on") and, step 17, `plate-nokeep`. Same shape, not fixed yet (local/backlog.md): LiteMount's
+menu generators in `Copies.lua` (Filter) and `Tables.lua` (T.Falling) take the current generator again into one
+shared `theirs`.
