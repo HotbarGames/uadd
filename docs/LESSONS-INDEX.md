@@ -2,8 +2,8 @@
 
 Lesson 18 in full: `awk '/^## /{p=/^## 18\./}p' docs/LESSONS*.md`; +: `grep -nA14 'Lesson 18 again' docs/LESSONS*.md`. "Before a new addon": LESSONS.md.
 
-**Must read.** Module Lua: its groups' lessons in full, again after compaction (reviewers: all files). Harness/flows: 2 18 21 32 45. Words: 4 5 7 9. Else: group's * +.
-A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian. New kind: lesson, check, index line; one commit.
+**Must read.** Module Lua: its groups' lessons in full, again after compaction. Harness/flows: 2 18 21 32 45. Words: 4 5 7 9. Else: group's * +.
+A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L. copies.
@@ -29,7 +29,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian. New 
 - 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core helpers. EN-back hook after off: pcall, U.ReportError, U.Fault, ns.On().
 - 21 A New module: chaos_mods.py recipe in its commit: odd values, off/on x100, combat, own errors. No geterrorhandler().
 - 22+ A No two `.-`/`.*` over line: find(s, mark, 1, true). "Wait": cheap, uncached. Clock.py limits. Reader: step budget.
-- 23*+ P Off: EN back only while ours. Drawn text keeps its key (keys may share UA).
+- 23*+ P Off: EN back only while ours. Drawn text keeps its key (keys may share UA): by its drawn object (row arg1/arg2).
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to its string.
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call. UADD off: leave their line.
 - 35*+ A Chat U.ChatHook, print U.PrintHook, frames U.OnNewFrame/OnNewFontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; off in instances.
@@ -48,10 +48,11 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian. New 
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 - 77 P One core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow.
 - 83 P Addon's own font file after our text: module SetFont post-hook redoes ours; later windows are roots.
+- 84 A Busy path: cost a second, all hooks; load_bench.
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups.Register, SushiPopups.
-- 6*+ P Glued line: ask each part; one unknown = whole EN. Flow per template, real line. New joiner: tip gate too. No "•" shipped.
+- 6*+ P Glued line: ask each part; one unknown = whole EN. Flow per template, real line. New joiner: tip gate too. No "•" shipped. Part: STAY twin not counted; filled v template.
 - 7*+ P Free slot: one name; no colour code, number, clock, glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True.
 - 13*+ P Player's text stays as typed (lists, labels); know it by source, not words.
 - 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN.
