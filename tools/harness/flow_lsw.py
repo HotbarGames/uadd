@@ -15,6 +15,7 @@ import os
 import sys
 
 import flow_lsw_lf
+import flow_member
 import flow_lsw_mini
 import flow_lsw_mixed
 import session
@@ -38,9 +39,11 @@ def _addon(name):
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
 
 
-def _game(addons, locale="enUS"):
+def _game(addons, locale="enUS", member=False):
     c = Client(addons, None, locale)
     c.lua.execute(read_text(os.path.join(HERE, "flow_lsw.lua")))
+    if member:
+        flow_member.before_login(c)
     c.start()
     c.H.pump(60)
     return c, c.H.lsw
@@ -130,6 +133,8 @@ def game_a(check, facts):
     flow_lsw_mini.checks(check, _eq, M, Cyr)
     flow_lsw_mixed.checks(check, _eq, M, EN, UK, Cyr, c)
     flow_lsw_lf.checks(check, c, M)
+    M.panel(True)                           # the self-test of 2026-12-11: off left UADD's file (flow_member.py)
+    flow_member.step(check, c, "layerswap")
     _errors(c, check, "game A")
 
 
@@ -141,11 +146,19 @@ def game_b(check):
     check("game B: module waits", "LayerSwap" in last and not M.standIn(), out or last)
 
 
+def game_m(check):
+    """The review of 2026-12-11: labels the family member drew from login, then a Latin font (flow_member.py)."""
+    c, M = _game([STAND_IN, _addon("UADD"), _addon(MODULE)], member=True)
+    M.panel(True)
+    flow_member.redo(check, c, "layerswap")
+    _errors(c, check, "game M (family member)")
+
+
 def run(check, facts):
     if not module_there():
         check("UADD_LayerSwap is there", False, "no UADD_LayerSwap/UADD_LayerSwap.toc")
         return
-    for g in (lambda: game_a(check, facts), lambda: game_b(check)):
+    for g in (lambda: game_a(check, facts), lambda: game_b(check), lambda: game_m(check)):
         g()
         gc.collect()
 
@@ -165,6 +178,7 @@ def run_checks():
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_lsw.py [--prove] (tiphand.py, flow_lsw_lf.py)
     bad = flow_lsw_lf.prove(run_checks) if "--prove" in sys.argv else 0
+    bad += flow_member.prove(run_checks, MODULE) if "--prove" in sys.argv else 0
     try:
         tiphand.main(run_checks, MODULE, flow_lsw_mini.proofs())
     except SystemExit as e:

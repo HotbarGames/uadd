@@ -6,6 +6,7 @@
 --   * Ties (a letter about box-wide: Ч ы Ç in FRIZQT___CYR, ф щ њ in ARIALN): box-wide also as a run (Wide); Cyrillic
 --     counts only when the font lacks it all (ж and д box-wide too) or for є і ї ґ (a Russian-only font); a Latin-1
 --     letter only when é and ü are box-wide too; a mark when box-wide at a 2nd size too (a file), not real in the record.
+--     Our own file (UADD Sans): its cmap (GlyphHave.lua) settles it, since its box is its U+FFFD, 1 em: — № ← → tie.
 -- Found: health.boxchars["<font>|U+XXXX"] = { n, ch, font, size, mod, where, at, all } (MAX_KEYS keys, then
 -- boxcharsMore counts); looked: health.boxlook = { texts, mods, since, last, version } (lesson 63). tools/missed.py
 -- prints both. Read only (our own hidden probes only), never throws, only Cyrillic texts, cached per font+character.
@@ -54,7 +55,7 @@ local function Source(fs)
     flags = type(flags) == "string" and flags or ""
     local file = path:match("([^\\/]+)$") or path
     local src = { key = ("%s|%.2f|%s"):format(path:lower(), size, flags), path = path, size = size, flags = flags,
-        name = file }
+        name = file, own = (path:gsub("/", "\\")):lower():find("\\addons\\uadd\\fonts\\", 1, true) ~= nil }
     if U.Locked(fs) or not U.SafeFontObject then return src end
     local o = U.SafeFontObject(fs)
     if type(o) ~= "table" then return src end
@@ -180,6 +181,7 @@ end
 
 -- true: a box; "all": the font lacks the character's whole script; false or nil: no box, or no verdict.
 local function Judge(src, cp)
+    if src.own and U.GlyphHas and U.GlyphHas(src.path, cp) == true then return false end   -- the cmap: no tie
     if cp >= 0x400 and cp <= 0x4FF then
         local lacks = All(src, CYR_ALL)
         if lacks then return "all" end

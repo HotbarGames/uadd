@@ -103,6 +103,9 @@ function U.FontWatch(fs)
     end)
 end
 
+-- True while the font the core put on fs is on (U.FontWatch), for the self-test (SelfTestKey.lua).
+function U.FontWatched(fs) return oursOn[fs] == true end
+
 -- U.FontBack put its own font back: once ours is off (on(fs) false), their SetFont is theirs again.
 function U.FontUnwatch(fs, on)
     if oursOn[fs] and not on(fs) then oursOn[fs] = nil end

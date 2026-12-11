@@ -63,8 +63,17 @@ local function Read(r, list, state, want)
     end
 end
 
+-- UADD's font on fs: its Cyrillic file, with a font object or put on by the core (U.FontWatched). A game family
+-- that draws Cyrillic in its own member reports that same file and no object (the self-test of 2026-12-11: the
+-- DCI and OneForAll labels UADD never fonted): that one is the game's, not ours. With English shown no member
+-- reports it: that file is a kept one (AutoPotion's "off, UADD's font stays" of that day).
 local function Ours(fs)
-    local ok, yes = pcall(U.FontOursOn, fs)
+    local ok, yes = pcall(function()
+        if not U.FontOursOn(fs) then return false end
+        local t = U.Plain(fs:GetText())
+        if type(t) ~= "string" or not t:find("[\208\209][\128-\191]") or U.Locked(fs) then return true end  -- (38)
+        return fs:GetFontObject() ~= nil or (U.FontWatched and U.FontWatched(fs)) or false
+    end)
     return ok and yes and true or false
 end
 

@@ -6,7 +6,15 @@ MUTANTS = {
     # its 6.13.0 lines (Books.lua): the server flag's head, the book row, the place line, the dungeon lines, the root
     "flaghead": ("Routed.lua", ', "Server completion flag: " }', " }", 28),
     "bookrow": ("Screen.lua", "        if item == nil then item = ns.Words.BookRow(fs, s) end", "", 28),
-    "booksource": ("Books.lua", 'rawget(r, "book")', '{ name = s }', 28),
+    # its book row's name in a 300-wide box with no wrap (lesson 5, the self-test of 2026-12-11): too wide, English
+    "bookfit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n    end\n    -- a rare tame",
+                "        return true\n    end\n    -- a rare tame", 28),
+    # its list's column heads (Caps.lua, the owner's shot of 2026-12-11): ours within its column; the holder's width
+    "headroom": ("Caps.lua", "        if not Head(holder, w) then r.bad = true return nil end\n",
+                 "        r.bad = true do return nil end\n", 28),
+    "headwidth": ("Caps.lua", "    if r.ukW then holder:SetWidth(ours and r.ukW or r.enW) end\n", "", 28),
+    "booksource": ("Books.lua", 'local book = okp and type(r) == "table" and rawget(r, "book")',
+                   'local book = okp and type(r) == "table" and { name = s }', 28),
     "zonesub": ("Books.lua", "ROUTED[#ROUTED + 1] = ZoneSub\n", "", 28),
     "zonesubhalf": ("Books.lua", "    return Keep(s, rk and (lk .. DASH .. rk))\n",
                     "    return Keep(s, lk and (lk .. DASH .. (rk or r)))\n", 28),

@@ -107,6 +107,13 @@ function W.BookRow(fs, s)
     return uk
 end
 
+-- A Library Books row's name label (its row.book's name, not its status), for Fit.lua's room (lesson 5).
+function W.IsBookName(fs, s)
+    local ok, r = pcall(fs.GetParent, fs)
+    local book = ok and type(r) == "table" and rawget(r, "book")
+    return type(book) == "table" and rawget(r, "statusText") ~= fs and rawget(book, "name") == s
+end
+
 local function Sub(r)                               -- a subzone: the Zone route, the Text route, or "A, B" each part
     local uk = J.Zone(r) or J.Text(r)
     if uk or not find(r, ", ", 1, true) then return uk end

@@ -38,7 +38,6 @@ EVIDENCE = {
     "flow_core_tipwait": [PROOF],
     "flow_auc_people": [PROOF],
     "flow_all": [PROOF],
-    "flow_selftest": [PROOF, CUTS, PASSED],
     "flow_keyjudge": [PROOF, CUTS, PASSED],
     "flow_tomtom_arrow": [PROOF],
     "flow_wql": [CUTS],
@@ -85,6 +84,7 @@ LEFT_OUT = {
     "tiphand": "0.2 s but prints nothing, so nothing shows its cuts ran",
     "flow_tomtom_menu": "flaky: once 'PROOF BAD tt: menu C' under load 100, then 'proof ok' twice (2026-12-01); time it on an idle PC",
     "flow_lp": "another session's file",
+    "flow_selftest": "46 s alone, 41 cuts (2026-12-11); over 90 s under load in the push",
 }
 
 

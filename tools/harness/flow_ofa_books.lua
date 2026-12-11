@@ -16,7 +16,7 @@
 local H = HARNESS
 local M = H.ofa
 local R, h = M.R, M.h
-local Plain, CyrFont, Res, Key, Uadd = h.Plain, h.CyrFont, h.Res, h.Key, h.Uadd
+local Plain, CyrFont, Res, Key, Uadd, Cyr = h.Plain, h.CyrFont, h.Res, h.Key, h.Uadd, h.Cyr
 
 R.books = function()
     local out = {}
@@ -32,7 +32,12 @@ R.books = function()
     local QUESTS = { ["The Wobbly Quest"] = "Хитке завдання" }
     local calls = 0
     A.Zone = function(n) calls = calls + 1 return ZONES[n] end
-    A.Item = function(n) calls = calls + 1 if n == BOOK then return BOOK_UK end return nil end
+    local LONG, LONG_UK = "Plonkus' Long Guide", "Довжелезний посібник Плонкуса з догляду за гаджетами"
+    A.Item = function(n)
+        calls = calls + 1
+        if n == BOOK then return BOOK_UK elseif n == LONG then return LONG_UK end
+        return nil
+    end
     A.Text = function() calls = calls + 1 return nil end
     A.Npc = function(n) calls = calls + 1 return NPCS[n] end
     A.Quest = function(_, n) calls = calls + 1 return QUESTS[n] end
@@ -154,6 +159,8 @@ R.books = function()
     end
     local _, na = Row({ name = BOOK, itemId = 1, zone = "Elwynn Forest" })
     local _, nb = Row({ name = "Wobbly Tome", itemId = 2, zone = "Elwynn Forest" })
+    local _, nl = Row({ name = LONG, itemId = 8, zone = "Elwynn Forest" })  -- UI/Books.lua: 300 wide, no wrap
+    for _, fs in ipairs({ na, nl }) do fs:SetWidth(300) fs:SetWordWrap(false) end
     local loose = CreateFrame("Frame", nil, main):CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     local QP, QP_EN = F("Quest preparation: %s", "Твердиня гаджетів"), "Quest preparation: Gizmo Keep"
     local function Rows(want, t, hw, bw)
@@ -166,14 +173,43 @@ R.books = function()
         for _, fs in ipairs({ na, nb, loose, title, here, bare, step, odd }) do t[#t + 1] = Plain(fs:GetText() or "nil") end
         return table.concat(t, " | ")
     end
+    -- its Dungeons and Raids list's column heads (UI/Dungeons.lua headerCol, 6.13.0; the owner's shot of 2026-12-11:
+    -- "Dungeon", "Key", "Quests", "Prepare" stayed English): ours within its column, room left for a sort arrow, its
+    -- holder as wide as ours (its layout reads it); a column too narrow for ours: English
+    local function HeadCol(w)
+        local b = CreateFrame("Button", nil, main)
+        b:SetSize(w, 22)
+        return OneForAll.UI.SmallCaps(b, "Quests", 12, 9, { 1, 0.8, 0.2 })
+    end
+    local function Ours(hd)                          -- a shown twin piece in Cyrillic, its English letters hidden
+        for _, r in ipairs(UADD.Regions(hd)) do if r:IsShown() then return false end end
+        for _, k in ipairs(UADD.Children(hd)) do
+            for _, r in ipairs(k:IsShown() and UADD.Regions(k) or {}) do
+                if r:IsShown() and Cyr(r:GetText()) then return true end
+            end
+        end
+        return false
+    end
+    local wide, narrow = HeadCol(76), HeadCol(30)
+    local enW = narrow:GetWidth()
+    Res(out, "column heads: ours within its column, its holder as wide as ours; a narrow one English",
+        Ours(wide) and wide:GetWidth() > enW and not Ours(narrow), ("%s %.1f / %.1f"):format(tostring(Ours(wide)),
+        wide:GetWidth(), enW))
+    M.key(true)
+    Res(out, "column heads: held, the English at its own width", not Ours(wide) and wide:GetWidth() == enW, "")
+    M.key(false)
+    Res(out, "column heads: released, ours again", Ours(wide) and wide:GetWidth() > enW, "")
     f:Show()
-    title:SetText(QP_EN) na:SetText(BOOK) nb:SetText("Wobbly Tome") loose:SetText(BOOK)
+    title:SetText(QP_EN) na:SetText(BOOK) nb:SetText("Wobbly Tome") loose:SetText(BOOK) nl:SetText(LONG)
     here:SetText(HERE_EN) bare:SetText("Elwynn Forest") step:SetText("Elwynn Forest") odd:SetText("Wobbly Fields")
     M.wait(0.3)
     ns.Screen.Sync() M.wait(0.1)
     Res(out, "book rows: the Item route's name, in our font; an unknown book and a label that is no row English; "
         .. "its quest prep window a root", QP ~= nil and Rows(BOOK_UK, QP, here:GetText(), bare:GetText())
         and CyrFont(na) and CyrFont(title), RowsText())
+    Res(out, "book rows: a name of ours its 300-wide box would cut stays English (lesson 5; the self-test of "
+        .. "2026-12-11); one that fits is ours", nl:GetText() == LONG and na:GetText() == BOOK_UK,
+        Plain(nl:GetText() or "nil") .. " | " .. Plain(na:GetText() or "nil"))
     Res(out, "quest prep: its zone headers through the Zone route (Here: too); a step row and an unknown zone English",
         HERE_UK ~= nil and Rows(BOOK_UK, QP, HERE_UK, "Елвінський ліс") and CyrFont(here) and CyrFont(bare), RowsText())
     M.key(true)

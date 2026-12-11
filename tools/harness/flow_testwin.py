@@ -4,7 +4,8 @@ The owner checks in the game that UADD's fonts draw each symbol the core fixes (
 shows them all at once. It opens from /uadd test's «Символи у шрифтах» button (TestPanel.lua, flow_testpanel.py) or
 alone by /uadd test fonts. In the offline client (flow_testwin.lua adds the game's font objects the harness lacks):
   1 /uadd test fonts: shown; every cell holds its sample in a Cyrillic font, none red; the summary counts every cell;
-    it fits a 1365x768 screen; Esc closes it (UISpecialFrames)
+    it fits a 1365x768 screen; Esc closes it (UISpecialFrames). UADD Sans measures as in the client
+    (flow_testwin.lua clientSans: its box is its U+FFFD, widths snap to pixels), so — № ← → tie with the box.
   2 a char the font lacks is fixed through the core hook: ☠ in GameFontNormal drawn by UADD Sans and kept, " · "
     swapped; each U.CharFix.SYMBOLS lacked by our main file, drawn by UADD Sans, and a row of the window
   3 opened twice more: the same grid and count, nothing red
@@ -37,6 +38,8 @@ CAP = 120
 MUTANTS = {
     # the cells skip the core's SetText hook: the window shows nothing of the real path
     "hook": ("TestSymbols.lua", "    U.Hooks.Watch(fs)\n", "", 2),
+    # UADD Sans's cmap does not settle a tie with its box (its U+FFFD): — № ← → red, as in the game on 2026-12-11
+    "owncmap": ("BoxChars.lua", "    if src.own and U.GlyphHas", "    if false and U.GlyphHas", 1),
     # a judge that passes everything
     "judge": ("TestSymbols.lua", "local function Judge(fs, row)\n", "local function Judge(fs, row)\n    do return true end\n", 9),
     # the summary does not count bad cells
@@ -61,6 +64,7 @@ def game(cut=None, saved=None):
         c.H.boxQuiet = True
     c.start()
     c.lua.execute("HARNESS.testwin.clientWidths() HARNESS.testwin.clientFiles()")
+    assert c.lua.eval("HARNESS.testwin.clientSans()"), "no UADD Sans in the glyph table"
     c.lua.execute("HARNESS.pump(20, function() return false end, 0.05)")
     return c
 

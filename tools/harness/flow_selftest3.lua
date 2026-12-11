@@ -42,7 +42,8 @@ function M.SweepSetup()
         Command = function(word) if word == "off" then sw.hidOff = sw.hidOff + 1 end end })
     U.RegisterModule("stbyname", { title = "stbyname", Status = function() return "on" end,
         Command = function(word) if word == "off" then sw.by = false elseif word == "on" then sw.by = true end end })
-    U.MissedModule("stsweep", { roots = { "StSweepFrame", "StSweepHidden" }, test = function(t) return KNOWN[t] end })
+    U.MissedModule("stsweep", { roots = { "StSweepFrame", "StSweepHidden", "StSweepScanner", "StSweepTip" },
+        test = function(t) return KNOWN[t] end })
     U.MissedModule("sthidden", { roots = function() return { "StHiddenFrame" } end, test = function() return true end })
     U.MissedModule("stbyname", { addon = "StByNameAddon", test = function(t) return t == "Named gizmo" end })
     local f = Window("StSweepFrame", true)
@@ -54,6 +55,13 @@ function M.SweepSetup()
     Latin(f, "Sweep gizmo")                                                 -- English the module has words for
     Latin(f, "Широкий метелик")                                             -- Cyrillic in a Latin file: boxes
     Latin(Window("StSweepHidden", false), "Sweep gizmo")                    -- a hidden window: never looked at
+    local scan = CreateFrame("GameTooltip", "StSweepScanner", UIParent)     -- a scanner: shown, no point, drawn nowhere
+    scan:Show()
+    Latin(scan, "Sweep gizmo")
+    local tip = CreateFrame("GameTooltip", "StSweepTip", UIParent)          -- a placed tooltip: the player sees it
+    tip:SetPoint("CENTER") tip:Show()
+    Latin(tip, "Sweep gizmo")
+    sw.tips = { scan, tip }
     local button = CreateFrame("Button", nil, f)
     local list = rawget(_G, "DropDownList1") or Window("DropDownList1", true)
     list:Show()
@@ -69,6 +77,7 @@ end
 
 function M.SweepHide()
     sw.frame:Hide() sw.list:Hide() sw.byFrame:Hide()
+    for _, t in ipairs(sw.tips or {}) do t:Hide() end
     H.step(0.016)
 end
 
@@ -87,7 +96,9 @@ R[8] = function()
         ("%s %s %s %s"):format(tostring(m.how), tostring(m.skip), tostring(m.checked), tostring(m.err)))
     Res(out, "st 8 sweep: boxes in its window and in the list its window opened", c.boxes == 2
         and Has(m.boxes, "Широкий метелик") and Has(m.boxes, "Списковий метелик"), M.Lines(m.boxes))
-    Res(out, "st 8 sweep: English it has words for, shown windows only", c.english == 1, M.Lines(m.english))
+    Res(out, "st 8 sweep: English it has words for, shown windows only", c.english == 2, M.Lines(m.english))
+    Res(out, "st 8 sweep: a tooltip drawn nowhere (a scanner, no point) is left out; a placed one is looked at",
+        not Has(m.english, "StSweepScanner") and Has(m.english, "StSweepTip"), M.Lines(m.english))
     Res(out, "st 8 sweep: the key leaves a text off turns: held, still ours", h.result == "fail"
         and Has(h.lines, "held, still ours: StSweepFrame: Тихий метелик"), M.Lines(h.lines))
     Res(out, "st 8 sweep: off leaves a text whose held English the module knows: off, still ours", o.result == "fail"

@@ -129,8 +129,15 @@ function T.Look(m, fs, ctx)
     end
 end
 
+-- Shown but drawn nowhere: a tooltip with no point (an addon's scanner: SetOwner(UIParent, "ANCHOR_NONE"), never
+-- placed; GearQuest Forever's GearQuestTooltipScanner, the self-test of 2026-12-11). No player sees its lines.
+local function Nowhere(f)
+    local ok, kind, n = pcall(function() return f:GetObjectType(), f:GetNumPoints() end)
+    return ok and kind == "GameTooltip" and n == 0
+end
+
 -- Every shown FontString under `roots` (U.Regions / U.Children: no forbidden frame), fn(fs) on each, budgeted.
--- fn never yields; Step does, outside every pcall.
+-- fn never yields; Step does, outside every pcall. A frame drawn nowhere (Nowhere) is left out with all it holds.
 function T.Walk(roots, fn)
     local stack, seen, frames, texts = {}, {}, 0, 0
     for i = #roots, 1, -1 do stack[#stack + 1] = { roots[i], 0 } end
@@ -142,7 +149,7 @@ function T.Walk(roots, fn)
             frames = frames + 1
             if frames > MAX_FRAMES then return end
             local okV, shown = pcall(function() return f:IsVisible() end)
-            if okV and shown then
+            if okV and shown and not Nowhere(f) then
                 local okR, regions = pcall(U.Regions, f)
                 for _, r in ipairs(okR and type(regions) == "table" and regions or {}) do
                     local ok, kind, vis = pcall(function() return r:GetObjectType(), r:IsVisible() end)

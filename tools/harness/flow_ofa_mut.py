@@ -105,8 +105,7 @@ MUTANTS = {
     "petgate": ("Pets.lua", "    return t ~= nil and t ~= false and (t.family[s] or t.ability[s]) == true\n",
                 "    return false\n", 17),
     # the 2026-11-28 review (step 18): a twin wider than its English, its Where to tame row
-    "capswide": ("Caps.lua", "    if Fit.Wider(twin:GetWidth() - pre + Fit.Sum(pieces), holder:GetWidth()) then r.bad = true"
-                 " return nil end\n", "", 18),
+    "capswide": ("Caps.lua", "    if Fit.Wider(w, holder:GetWidth()) then\n", "    if false then\n", 18),
     "where": ("Pets.lua", "table.insert(ROUTED, 1, Where)\n", "", 18),
     "families": ("Pets.lua", "ROUTED[#ROUTED + 1] = Families\n", "", 18),
     "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then return nil, keep end",
@@ -223,7 +222,8 @@ MUTANTS = {
     "tostop": ("Routed.lua", ' or find(s, "^To %u[%a\' %-]*%a, %u[%a\' %-]*%a$")', "", 24),
     "placewhole": ("Routed.lua", "    return J.Zone(x) or (AS_TAXI", "    return (AS_TAXI", 24),
     "astaxi": ("Routed.lua", " or (AS_TAXI[x] and J.Zone(AS_TAXI[x]))", "", 24),
-    "tofit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n", "        return true\n", 24),
+    "tofit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n    end\n    if not (W.IsPetZone",
+              "        return true\n    end\n    if not (W.IsPetZone", 24),
     "dockto": ("Cards.lua", "    local uk = W.DockTo(fs, s)\n", "    local uk = nil\n", 24),
     "dockrow": ("Cards.lua", "        if l == fs then return true end\n", "        do return true end\n", 24),
     "cardextra":("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),

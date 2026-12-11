@@ -159,6 +159,26 @@ function LB.playIdle()
     Counted(function() for _ = 1, 600 do H.step(1 / 60) end end)
 end
 
+-- The owner's idle minute (2026-12-11: the auction house and bags closed, UADD_Auctionator 0.5% in the game's CPU list):
+-- 12 s of it (x5 in Python): the mouse on a bag item, its tooltip refilled 5 times a second with Auctionator's price
+-- lines; a chat line every 0.5 s, another addon's print every second, the bag events every second.
+local PRINT = loadchunk([[print("BenchOther: wobble " .. ...)]], "@AddOns/BenchOther/BenchPrint.lua")
+function LB.playHover()
+    tip:Hide()
+    Counted(function()
+        for f = 1, 720 do
+            if f % 12 == 1 then ITEM(tip, bagButton, LB, 7, PRICES) end
+            if f % 30 == 1 then LB.chat(1) end
+            if f % 60 == 1 then
+                PRINT(f)
+                H.fire("BAG_UPDATE", 0) H.fire("BAG_UPDATE_DELAYED") H.fire("GET_ITEM_INFO_RECEIVED", 1234, true)
+            end
+            H.step(1 / 60)
+        end
+        tip:Hide()
+    end)
+end
+
 -- One busy second with the auction house open (load_bench_auc.lua), after its setup.
 function LB.playBrowse()
     Counted(LB.auction)

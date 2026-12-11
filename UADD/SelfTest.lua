@@ -123,11 +123,13 @@ local function Restore(st, final)
 end
 
 local function Totals(rec)
-    local t = { mods = 0, texts = 0, boxes = 0, cut = 0, english = 0, hold = 0, offon = 0, none = 0, errs = 0 }
-    for _, m in pairs(rec.modules) do
+    local t = { mods = 0, texts = 0, boxes = 0, cut = 0, english = 0, hold = 0, offon = 0, none = 0, errs = 0, names = {} }
+    for key, m in pairs(rec.modules) do
         if m.skip == "not shown" then t.none = t.none + 1
         elseif not m.skip then
             t.mods = t.mods + 1
+            local spec = U.modules[key]                      -- the chat line names each checked module by its title
+            t.names[#t.names + 1] = type(spec) == "table" and type(spec.title) == "string" and spec.title or tostring(key)
             t.texts = t.texts + (m.checked or 0)
             t.boxes = t.boxes + (m.counts.boxes or 0)
             t.cut = t.cut + (m.counts.cut or 0)
@@ -137,17 +139,18 @@ local function Totals(rec)
             if m.err then t.errs = t.errs + 1 end
         end
     end
+    table.sort(t.names)
     return t
 end
-U.SelfTestTotals = Totals                               -- for the checks
+U.SelfTestTotals = Totals                              -- for the checks
 
 local function Told(rec)
     local t = Totals(rec)
     local head = rec.stopped == "combat" and "зупинено: почався бій; що встигла, у звіті. "
         or rec.err and "зупинилась на помилці (вона у звіті). " or ""
     local function Fails(n) return n == 0 and "добре" or ("збої (" .. n .. ")") end
-    Say(head .. ("модулів %d, написів %d. Квадратики: %d, обрізані: %d, англійська: %d, клавіша: %s, вимк./увімк.: %s")
-        :format(t.mods, t.texts, t.boxes, t.cut, t.english, Fails(t.hold), Fails(t.offon))
+    Say(head .. ("модулів %d%s, написів %d. Квадратики: %d, обрізані: %d, англійська: %d, клавіша: %s, вимк./увімк.: %s")
+        :format(t.mods, #t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or "", t.texts,t.boxes, t.cut, t.english, Fails(t.hold), Fails(t.offon))
         .. (t.errs > 0 and (", помилки: " .. t.errs) or "")
         .. (t.none > 0 and ("; не на екрані: " .. t.none) or "")
         .. (rec.notOn and ("; не ввімкнувся: %s (/uadd %s on)"):format(tostring(rec.notOn), tostring(rec.notOn)) or "")

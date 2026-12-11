@@ -63,6 +63,7 @@ function M.Driven(parent, uk, en, by, late, how, isOn)
     local cyr, gen, since, english = U.CyrFontPath(), M.gen, nil, false
     local SetFont = fs.SetFont
     if how == "family" then SetFont = function() end fs:SetFontObject(GameTooltipText) end  -- a family: Cyrillic member
+    if how == "member" then SetFont = function() end end    -- its GameFontNormal draws it (family_member.lua)
     SetFont(fs, cyr, 12, "")
     fs:SetText(uk)
     local function Poll()
@@ -122,7 +123,8 @@ R[1] = function()
     Res(out, "st 1 a module with no recipe and nothing shown is listed so", type(rec.modules.stdummy) == "table"
         and rec.modules.stdummy.skip == "not shown" and t.none == 1 and t.mods == 1, "")
     local said = Chat(from)
-    Res(out, "st 1 one closing chat line with the totals", said:find("модулів 1, написів", 1, true) ~= nil
+    Res(out, "st 1 one closing chat line with the totals, the checked modules named",
+        said:find("модулів 1 (OneForAll), написів", 1, true) ~= nil
         and said:find("не на екрані: 1", 1, true) ~= nil and not rec.restore and rec.back == nil, said)
     from = #H.chat
     H.combat = true

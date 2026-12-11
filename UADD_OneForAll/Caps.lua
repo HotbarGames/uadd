@@ -57,6 +57,20 @@ local function Pieces(f)
     return out
 end
 
+-- Its list's column heads (UI/Dungeons.lua headerCol, 6.13.0: a Button as wide as its column, one title in it, a sort
+-- arrow of 16 beside some; the owner's shot of 2026-12-11: "Dungeon", "Key", "Quests", "Prepare" stayed English, each
+-- wider in ours than its English). Ours fits within the column with room for an arrow, so its long-name step (a
+-- smaller title when one runs past its column) never makes ours smaller (lesson 5).
+local ARROW, PAD = 16, 4
+local function Head(holder, w)
+    local ok, p = pcall(holder.GetParent, holder)
+    if not ok or type(p) ~= "table" or type(p.GetObjectType) ~= "function" or p:GetObjectType() ~= "Button" then
+        return false
+    end
+    local pw = tonumber(p:GetWidth())
+    return pw ~= nil and pw > 0 and w + ARROW <= pw - PAD
+end
+
 -- The twin of ours, built once, every piece in a Cyrillic font; nil (and the English for good) when one did not take.
 local function Twin(holder, r)
     if r.twin or r.bad then return r.twin end
@@ -71,18 +85,25 @@ local function Twin(holder, r)
     for _, fs in ipairs(pieces) do
         if not U.CyrFix(fs, kept) then r.bad = true return nil end
     end
-    -- lesson 5: its gaps and its pieces as our font draws them, against the English it replaces; wider: the English
-    if Fit.Wider(twin:GetWidth() - pre + Fit.Sum(pieces), holder:GetWidth()) then r.bad = true return nil end
+    -- lesson 5: its gaps and its pieces as our font draws them, against the English it replaces; wider: the English,
+    -- unless it is a column head with room for ours (Head)
+    local w = twin:GetWidth() - pre + Fit.Sum(pieces)
+    if Fit.Wider(w, holder:GetWidth()) then
+        if not Head(holder, w) then r.bad = true return nil end
+        r.enW, r.ukW = holder:GetWidth(), w
+    end
     r.twin = twin
     return twin
 end
 
--- One title: ours (the twin shown, its English letters hidden) or its English (letters shown, the twin hidden).
+-- One title: ours (the twin shown, its English letters hidden) or its English (letters shown, the twin hidden). A
+-- column head wider in ours: its holder as wide as the title shown (its layout reads it right after the call).
 local function Show(holder, r, ours)
     local twin = ours and Twin(holder, r) or r.twin
     ours = ours and twin ~= nil
     for _, fs in ipairs(r.letters) do fs:SetShown(not ours) end
     if twin then twin:SetShown(ours) end
+    if r.ukW then holder:SetWidth(ours and r.ukW or r.enW) end
 end
 
 local function Mark(t, holder, parent, text, big, small, color, template)

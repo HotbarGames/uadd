@@ -25,6 +25,8 @@ flow_selftest.lua, run in order in one game:
         run; at login a cut-short run not opted in is put back and its record dropped.
   st 10 (flow_selftest4.lua) an "on" that throws is tried once more, else named in chat and kept for the next
         login; not opted in, the saved file holds only a mark mid-run, and a run cut short with nothing off is gone.
+  st 11 (flow_selftest5.lua, family_member.lua) a label a game family draws in its Cyrillic member, never fonted
+        by UADD: held, counted as never fonted, no failure (the owner's run of 2026-12-11).
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
@@ -42,7 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = 10
+STEPS = 11
 
 # name: (file under the repo, its fix, the fix cut, the check that must fail)
 CUTS = {
@@ -79,6 +81,13 @@ CUTS = {
                     "st 2 a slow label"),
     "restore mark": ("UADD/SelfTestKey.lua", 'if type(st.rec) == "table" then st.rec.restore = key end', "",
                      "st 6 off: the record"),
+    "names told": ("UADD/SelfTest.lua", '#t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or ""', '""',
+                   "st 1 one closing chat line"),
+    "scanner left out": ("UADD/SelfTestWalk.lua", "if okV and shown and not Nowhere(f) then", "if okV and shown then",
+                         "st 8 sweep: a tooltip drawn nowhere"),
+    "member Ours": ("UADD/SelfTestKey.lua",
+                    "return fs:GetFontObject() ~= nil or (U.FontWatched and U.FontWatched(fs)) or false",
+                    "return true", "st 11 a label its game family draws"),
     "best page": ("UADD/SelfTest.lua", "if best ~= nil and best ~= last then Page(best, state) end", "", "st 5"),
     "recover first": ("UADD/SelfTest.lua", "    Recover()                                         -- a run cut short",
                       "    -- a run cut short", "st 7"),
@@ -156,7 +165,8 @@ def _game(cut=None):
     c, _, _ = flow_ofa.game(widths=True)
     if cut:
         c.H.boxQuiet = True              # a mutant's boxes are wanted (its step fails), not in the segment's check
-    for name in ("flow_selftest.lua", "flow_selftest2.lua", "flow_selftest3.lua", "flow_selftest4.lua"):
+    for name in ("flow_selftest.lua", "flow_selftest2.lua", "flow_selftest3.lua", "flow_selftest4.lua",
+                 "family_member.lua", "flow_selftest5.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     return c
 

@@ -72,6 +72,30 @@ function M.clientFiles()
     end
 end
 
+-- UADD Sans as the client draws it (the owner's /uadd test, 2026-12-11; LESSONS12.md, lesson 75 again): a char the
+-- file lacks draws as its own U+FFFD (1 em; the client's files have none, so theirs is the client's 0.69 em box), and
+-- each glyph's advance snaps to whole pixels (1 per unit here). So — № ← → (1000-1020 units) measure box-wide alone
+-- and as a run; only the file's cmap tells them real. Off for other files and for texts with codes or lines.
+function M.clientSans()
+    local tbl = H.GlyphTable and H.GlyphTable()
+    local f = type(tbl) == "table" and tbl[SANS]
+    if not f then return false end
+    local old, box = H.Widget.GetUnboundedStringWidth, f.w[0xFFFD] or f.box
+    H.Widget.GetUnboundedStringWidth = function(self)
+        local fs = rawget(self, "__fs") or self
+        local font, t = rawget(fs, "__font"), rawget(fs, "__text")
+        if type(font) ~= "table" or Norm(font[1]) ~= SANS or type(t) ~= "string" or t:find("[|\n]") then return old(self) end
+        local size, w = (tonumber(font[2]) or 12) * (fs.__scale or 1), 0
+        for ch in t:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+            local cp = UADD.CharFix.Decode(ch)
+            local g = not f.boxes[cp] and f.w[cp] or box
+            w = w + math.floor(g * size / f.size + 0.5)
+        end
+        return w
+    end
+    return true
+end
+
 -- Cell of a row (by code point) and a column (by label).
 local function Cell(g, cp, label)
     for r, row in ipairs(g.rows) do

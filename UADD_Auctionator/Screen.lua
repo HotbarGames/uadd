@@ -8,12 +8,11 @@
 -- Never entered: edit boxes (what the player types; a box's own Label: Rows.lua), secure frames, and
 -- three lists whose text Auctionator reads back or that hold the player's own words: the export
 -- list's check boxes, the shopping lists and the recent searches.
--- When we look: a root shows (OnShow, now and again one frame later, when Auctionator has filled
--- it), and after the auction house sends new results (at most every RESULTS_GAP seconds, shown
--- roots only): pooled result rows get hooked then. Once hooked, each FontString's SetText swaps
--- the words itself. Its dialogs: a post-hook (hooksecurefunc) on each Auctionator.Dialogs.Show*
--- function puts our words on a new AuctionatorDialogN as it first shows (without them: a cheap check
--- every DIALOG_GAP while the auction house is open). In combat only a cheap look (Texts.lua); a full
+-- When we look: a root shows (OnShow, now and again one frame later, when Auctionator has filled it), and after the
+-- auction house sends new results (at most every RESULTS_GAP seconds, shown roots only): pooled result rows get hooked
+-- then. Once hooked, each FontString's SetText swaps the words itself. Its dialogs: a post-hook (hooksecurefunc) on
+-- each Auctionator.Dialogs.Show* function puts our words on a new AuctionatorDialogN as it first shows (without them:
+-- a cheap check every DIALOG_GAP while the auction house is open). In combat only a cheap look (Texts.lua); a full
 -- look waits until it ends.
 
 local _, ns = ...
@@ -43,7 +42,7 @@ local GROW = { ScanButton = true, OptionsButton = true, CancelNextButton = true,
     SearchButton = true, acceptButton = true, cancelButton = true, altButton = true }
 
 local roots, rootSet, ahSet, skip, seen, hookedRoot = {}, {}, {}, {}, {}, {}
-local grow, tabs = {}, {}            -- buttons to size to their text again, tab buttons
+local grow, tabs, inside = {}, {}, setmetatable({}, { __mode = "k" })  -- to size again, tabs, S.Inside's answers
 local dialogs, titleHooked = 0, false
 local pending, dialogTicker, dialogHooks = false, nil, false
 local SHOW = { "ShowEditBox", "ShowConfirm", "ShowConfirmAlt", "ShowMoney" }   -- Auctionator.Dialogs
@@ -102,7 +101,7 @@ end
 local OnRoot
 
 local function Collect()
-    wipe(roots) wipe(rootSet) wipe(ahSet) wipe(skip)
+    wipe(roots) wipe(rootSet) wipe(ahSet) wipe(skip) wipe(inside)
     local new = false                  -- a root never seen before: Rows.lua asks its outside cells again
     local function Add(f, ah)
         if type(f) ~= "table" or rootSet[f] then return end
@@ -142,15 +141,18 @@ function S.RootSet()
     return rootSet
 end
 
--- f, or a frame it is inside, is one of the roots.
+-- f, or a frame it is inside, is one of the roots. Kept by frame until Collect (Tooltip.lua: every Show, lesson 12).
 function S.Inside(f)
-    local set = S.RootSet()
+    if type(f) ~= "table" then return false end
+    if inside[f] ~= nil then return inside[f] end
+    local set, g, v = S.RootSet(), f, false
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
-        if set[f] then return true end
-        f = f.GetParent and f:GetParent() or nil
+        if type(g) ~= "table" then break end
+        if set[g] then v = true break end
+        g = g.GetParent and g:GetParent() or nil
     end
-    return false
+    if next(set) ~= nil then inside[f] = v end      -- no roots yet: asked again (RootSet collects)
+    return v
 end
 
 local function Skipped(f)
@@ -291,9 +293,7 @@ function S.Restore()
     U.SafeCall(S.Resize)
 end
 
-function S.Stop()
-    if dialogTicker then dialogTicker:Cancel() dialogTicker = nil end
-end
+function S.Stop() if dialogTicker then dialogTicker:Cancel() dialogTicker = nil end end
 
 -- For the checks: the roots found so far; true when the dialog functions are hooked.
 function S.Roots() return roots end

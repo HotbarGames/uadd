@@ -215,3 +215,28 @@ clock proves the cap. Fix: `UADD/WalkJob.lua` (U.WalkMS 3 ms, EVERY 4 units, MsL
 4 units, another walker waits that frame, both finish later, every text whole), mutants `no time check`, `time per
 walker`; the harness lifts it as UADD loads (`tools/harness/loader.py` WALK_MS: flow_rts step 14 failed under load
 with the cap on) and the benches again (`tools/harness/load_bench_walk.lua` LB.walkLift).
+
+**Lesson 75 again, our own file's box is a real glyph (core box detector, 2026-12-11).** The owner's `/uadd test`
+«Символи у шрифтах» said «Проблем: 5 з 252»: — № ← → in the UADD Sans column, «квадратик (замір)», though they drew
+fine. UADD Sans has all of them (its cmap). The client draws a char a file lacks as the file's own U+FFFD when it has
+one: UADD Sans's is 1 em, the client's files have none (their box is the client's, 0.69 em). With widths snapped to
+pixels, — (1000 units), № (1020) and ← → (1012) measured box-wide alone and as a run of 12, and a font object skips
+the 2nd size, so U.BoxChars called them boxes. Not new in 94eb24d: e3059de's BoxGuard.lua and BoxChars.lua give the
+same 5 red cells in the harness. The harness missed it: it gave UADD Sans its .notdef (0.6 em) as the box. Rule: in
+a file we ship, its cmap (UADD.GlyphHas) settles a tie; a measure never overrules it. Fix: `UADD/BoxChars.lua` Source
+(`own`), Judge. Check: `tools/harness/flow_testwin.py --prove` step 1 with `clientSans` (UADD Sans measured as the
+client does: U+FFFD box, pixel snap), mutant `owncmap` (the 5 red cells, «Проблем: 5 з 252»).
+
+**Lesson 45 again, the game's family member reports its own file (AutoPotion, LayerSwap, self-test, 2026-12-11).**
+The owner's `/uadd selftest` on 94eb24d said "off, UADD's font stays" on AutoPotion's info page and LayerSwapMini
+(off: `FRIZQT___CYR.TTF` with no object), and "held, English not in UADD's font" on DCI's and OneForAll's labels.
+Not new in 94eb24d (the font code is the same in e3059de); the self-test was the first to look. A text on a game
+family object (GameFont*) that shows Cyrillic is drawn in the family's Cyrillic member, and the client then reports
+that member's file (the same file UADD's font uses) and no object. AutoPotion and LayerSwap saved that as the label's
+own font after our words were on, and gave it back at off. The self-test took the member for UADD's font. The
+harness always reported the Latin file and the object, so it saw neither. Rule: a label that already draws our
+letters with no object of ours is the game's: nothing saved, nothing to give back (as `UADD/Walk.lua` and AceFont do);
+UADD's font is its file with an object or one the core put on (`U.FontWatched`). Fix: `UADD_AutoPotion/Fonts.lua`,
+`UADD_LayerSwap/Fonts.lua` Fix, `UADD/SelfTestKey.lua` Ours. Check: `tools/harness/family_member.lua` (the member
+model, only while asked); `flow_autopotion.py` / `flow_lsw.py --prove` step "family member" (`flow_member.py`, its
+mutant gives the in-game face); `flow_selftest.py --prove` st 11, cut `member Ours`.

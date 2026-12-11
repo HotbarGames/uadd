@@ -5,6 +5,7 @@ stand-ins), then tools/harness/load_bench_aucplay.lua:
   closed   one minute with the auction house closed: a bag item's tooltip with Auctionator's price lines refilled
            60 times (12 s of hovering), 120 other tooltips (no item, other addons' double lines), 60 s of frames
            (10 s counted, x6)
+  hover    the owner's idle minute: a bag item's tooltip refilled 5 times a second, chat, prints, bag events (x5)
   browse   one minute with the auction house open: load_bench.py's busy `auction` second, x60
 
 Each path: UADD_Auctionator's own VM steps (the module column of load_bench.py), all of UADD's, its dearest hooks,
@@ -25,8 +26,9 @@ from loader import read_text  # noqa: E402
 MOD = "UADD_Auctionator"
 # path: (Lua function, times it is counted for its minute)
 PATHS = {"item": ("playItem", 1), "other": ("playOther", 1), "idle": ("playIdle", 6), "browse": ("playBrowse", 60),
-         "list": ("playList", 60)}
-MINUTES = {"closed": ("item", "other", "idle"), "browse": ("browse",), "list": ("list",)}
+         "list": ("playList", 60), "hover": ("playHover", 5)}
+MINUTES = {"closed": ("item", "other", "idle"), "browse": ("browse",), "list": ("list",), "hover": ("hover",),
+           "tips": ("other",)}     # tips: the closed minute's tooltips that are not Auctionator's alone
 
 
 class AucBench:
@@ -67,7 +69,7 @@ class AucBench:
     def run(self, only=None):
         if not self.ready:
             return {}
-        for name in ("item", "other", "idle", "browse", "list"):     # the auction house opens last
+        for name in ("item", "other", "idle", "hover", "browse", "list"):     # the auction house opens last
             if only is None or name in only:
                 self.path(name)
         return self.results

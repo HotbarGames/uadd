@@ -61,6 +61,7 @@ local function Put(tip, fs, en, uk)
     pcall(fs.SetText, fs, uk)
     guard = false
     t.lines[fs] = { en = en, uk = uk }
+    t.fonts = true                        -- Clear gives fonts back only after this
     UADD.AceFont.Set(fs, t.app)
 end
 
@@ -90,10 +91,24 @@ end
 -- Answers by the line's two texts (lesson 53): every item hovered adds the same price lines again, and every other
 -- addon's double line comes here too. Emptied when the words are built again (T.Install).
 local seen, NONE = UADD.TextMemo(), {}
+-- The cheap first test (lesson 12): the left text as AddDoubleLine got it -> could it be one of Auctionator's labels
+-- (true / false), kept in `seen` too, by the left text alone (a line's key always has its "\0"). Every other addon's
+-- double line of every tooltip leaves here, with no line read back and no key built.
+local function Maybe(l)
+    if l:find("\0", 1, true) then return true end   -- never a key of its own: read back below as before
+    local v = seen.Get(l)
+    if v == nil then
+        local label = l:match("^(.-)|[cA]") or l
+        v = seen.Put(l, LABEL[label] ~= nil or ns.Words.Key("TOTAL_ITEMS_COLORED", l) ~= nil)
+    end
+    return v
+end
 
 -- The line just added, if it is one of Auctionator's price lines.
-local function OnDouble(tip)
-    if not ns.WordsWanted() or not tips[tip] then return end
+local function OnDouble(tip, a)
+    if not tips[tip] or not ns.WordsWanted() then return end
+    a = UADD.Plain(a)
+    if a and not Maybe(a) then return end     -- no string (a number, a secret): read back below as before
     local n = tip:NumLines() or 0
     local name = tip:GetName()
     local left, right = rawget(_G, name .. "TextLeft" .. n), rawget(_G, name .. "TextRight" .. n)
@@ -130,6 +145,7 @@ local function Translate(tip)
     return any
 end
 
+-- Screen.Inside keeps its answer per owner: every Show of the game's tooltip comes here (lesson 12).
 local function Ours(tip)
     if tip.GetItem and tip:GetItem() then return false end
     return tip.GetOwner and ns.Screen.Inside(tip:GetOwner()) or false
@@ -143,7 +159,8 @@ end
 local function Clear(tip)
     if guard then return end
     local t = tips[tip]
-    if not t then return end
+    if not t or not t.fonts then return end   -- nothing of ours since the last clear: every other tooltip leaves here
+    t.fonts = false
     wipe(t.lines)
     UADD.AceFont.Stop(t.app)
 end
@@ -179,7 +196,7 @@ end
 
 function T.Install()
     wipe(LABEL)
-    seen.Wipe()
+    seen.Wipe() -- also the left texts' answers (Maybe)
     for _, key in ipairs(LABELS) do
         local en = ns.Words.English(key)
         if en then LABEL[en] = key end
@@ -189,7 +206,7 @@ function T.Install()
         if type(tip) == "table" and tip.HookScript and not hooked[tip] then
             hooked[tip] = true
             tips[tip] = { app = "AUCTip" .. i, lines = {}, layout = false }
-            hooksecurefunc(tip, "AddDoubleLine", function(self) UADD.SafeCall(OnDouble, self) end)
+            hooksecurefunc(tip, "AddDoubleLine", function(self, a) UADD.SafeCall(OnDouble, self, a) end)
             hooksecurefunc(tip, "Show", function(self)
                 local t = tips[self]
                 if t and not guard then t.dirty = false end     -- laid out with what we put in

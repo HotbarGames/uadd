@@ -17,6 +17,7 @@ import gc
 import os
 import sys
 
+import flow_member
 import halves_mods
 import session
 from flow_autopotion_uk import txt, ukrainian
@@ -51,10 +52,12 @@ def _addon(name):
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
 
 
-def _game(addons, en):
+def _game(addons, en, member=False):
     c = Client(addons, None, "enUS")
     c.lua.execute(read_text(os.path.join(HERE, "flow_autopotion.lua")))
     c.lua.globals().AP_STANDIN_EN = c.lua.table_from({k: lua_str(v) for k, v in (en or {}).items()})
+    if member:
+        flow_member.before_login(c)
     c.start()
     c.H.pump(60)
     return c, c.H.ap
@@ -87,6 +90,10 @@ def game_a(check, facts, en):
     check(f"speed: {3 * SPEED_N} misses under {SPEED_MS} ms, under {SPEED_KB} KB garbage",
           ms < SPEED_MS and kb < SPEED_KB, f"{ms:.1f} ms, {kb:.1f} KB")
     facts["texts"], facts["fonts"] = int(M.textCount()), int(M.fontCount())
+    if M.dataCount() > 0:                   # the self-test of 2026-12-11: off left UADD's file (flow_member.py)
+        M.page("Info", True)
+        flow_member.step(check, c, "autopotion")
+        M.page("Info", False)
     _errors(c, check, "game A")
 
 
@@ -98,6 +105,16 @@ def game_b(check):
     check("game B: module waits", "Auto Potion" in last and not M.standIn(), out or last)
 
 
+def game_m(check, en):
+    """The review of 2026-12-11: labels the family member drew from login, then a Latin font (flow_member.py)."""
+    c, M = _game([STAND_IN, _addon("UADD"), _addon(MODULE)], en, member=True)
+    if M.dataCount() > 0:
+        M.settings(True)
+        M.page("Info", True)
+        flow_member.redo(check, c, "autopotion")
+    _errors(c, check, "game M (family member)")
+
+
 def run(check, facts):
     if not module_there():
         check("UADD_AutoPotion is there", False, "no UADD_AutoPotion/UADD_AutoPotion.toc")
@@ -107,7 +124,7 @@ def run(check, facts):
         check("Auto Potion checks (skipped: Auto Potion is not installed)", True, "")
         halves_mods.ap(check, None)
         return
-    for g in (lambda: game_a(check, facts, en), lambda: game_b(check)):
+    for g in (lambda: game_a(check, facts, en), lambda: game_b(check), lambda: game_m(check, en)):
         g()
         gc.collect()
     import flow_autopotion_names
@@ -129,4 +146,8 @@ def run_checks():
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_autopotion.py [--prove] (tiphand.py)
     import tiphand
-    tiphand.main(run_checks, MODULE)
+    bad = flow_member.prove(run_checks, MODULE) if "--prove" in sys.argv else 0
+    try:
+        tiphand.main(run_checks, MODULE)
+    except SystemExit as e:
+        sys.exit(e.code or bad)

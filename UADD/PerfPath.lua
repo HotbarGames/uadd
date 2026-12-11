@@ -48,6 +48,35 @@ function U.PerfHold(t0, show, why)
     U.PerfStop("holdMs", t0, (why or side) .. ", slowest " .. tostring(who))
 end
 
+-- The name net (NameNet.lua) started in UADD's own name. The game bills a C_Timer chain to the addon whose code made
+-- its first timer, and the first N.Sync comes from a module's ADDON_LOADED (U.MissedModule): the whole net showed in
+-- that module's row (UADD_Auctionator 0.5% in the owner's CPU list, 2026-12-11; lesson 86). So while the addons
+-- load (from UADD's ADDON_LOADED to the first frame drawn) N.Sync only notes the call; this UADD frame's first OnUpdate
+-- puts the real N.Sync back and runs it once if it was asked. Any later call (/uadd missed on) runs at once, as before.
+-- The net runs only with the recorder on, as before.
+do
+    local starter = CreateFrame("Frame")
+    local asked = false
+    starter:Hide()
+    starter:SetScript("OnUpdate", function(self)
+        self:Hide()
+        local N = U.NameNet
+        if type(N) ~= "table" or not N.SyncNow then return end
+        N.Sync, N.SyncNow = N.SyncNow, nil
+        if asked then U.SafeCall(N.Sync) end
+    end)
+    starter:RegisterEvent("ADDON_LOADED")
+    starter:SetScript("OnEvent", function(self, _, name)
+        if name ~= "UADD" then return end
+        self:UnregisterEvent("ADDON_LOADED")
+        local N = U.NameNet
+        if type(N) ~= "table" or type(N.Sync) ~= "function" or N.SyncNow then return end
+        N.SyncNow = N.Sync
+        N.Sync = function() asked = true end
+        self:Show()
+    end)
+end
+
 -- Each /uadd command timed (cmdMs, its first 30 bytes): a module off and on, all off, selftest's start, missed on.
 do
     local S = rawget(_G, "SlashCmdList")

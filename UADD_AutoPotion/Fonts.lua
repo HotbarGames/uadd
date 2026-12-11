@@ -7,7 +7,8 @@
 --     every state change (UADD/ButtonFont.lua, lesson 46), so a greyed-out or hovered button keeps Cyrillic.
 --   * The change is read back (fs:GetFont) where it counts: F.Fix says false when no Cyrillic font took (the
 --     caller puts the English back), and F.Count counts only the FontStrings in our font now (lesson 2).
---   * A Cyrillic font chosen by someone else is left alone.
+--   * A Cyrillic font chosen by someone else is left alone, and so is a label the game's font family already draws
+--     in its Cyrillic member (nothing saved: off has nothing to give back).
 --   * "/uadd autopotion off" puts back exactly what Auto Potion had (U.CyrUnfix: its font object, never a file
 --     by its path, lesson 18). While the hold key is held our font stays under the English, and so does the
 --     record (U.FontsKept, docs/LESSONS5.md); every off path runs in U.FontsForced.
@@ -18,6 +19,7 @@ ns.Fonts = F
 
 local changed = setmetatable({}, { __mode = "k" })   -- FontString -> U.SaveFont record: its font before ours
 local hookedFont = {}     -- FontString -> true once its font setters are hooked
+local family = setmetatable({}, { __mode = "k" })    -- FontString -> true: left to the family's Cyrillic member
 local guard = false       -- up while we set a font ourselves
 
 local function HasCyr(p)
@@ -29,7 +31,7 @@ end
 local Fix
 
 local function OnFont(fs)
-    if guard or not changed[fs] or not ns.WordsWanted() then return end
+    if guard or not (changed[fs] or family[fs]) or not ns.WordsWanted() then return end
     local ok, took = UADD.SafeCall(Fix, fs, true)
     if not (ok and took) then UADD.SafeCall(ns.Texts.English, fs) end  -- English first, then its font (lesson 45)
 end
@@ -46,15 +48,18 @@ Fix = function(fs, byAddon)
         if byAddon then changed[fs] = nil end
         return true
     end
-    guard = true
-    local ok, took = pcall(UADD.CyrFix, fs, changed)
-    guard = false
-    if not ok then error(took, 0) end
-    if not hookedFont[fs] then
+    if not hookedFont[fs] then              -- before the skip below (as UADD/AceFont.lua): a Latin font set later redoes ours
         hookedFont[fs] = true
         hooksecurefunc(fs, "SetFont", OnFont)
         if fs.SetFontObject then hooksecurefunc(fs, "SetFontObject", OnFont) end
     end
+    -- the game's font family draws our letters in its own Cyrillic member (the client reports that file, no object:
+    -- the self-test of 2026-12-11): nothing of ours to put on, nothing to save or give back (as UADD/Walk.lua)
+    if not changed[fs] and UADD.CyrHolds(fs) and not UADD.OurObject(fs:GetFontObject()) then family[fs] = true return true end
+    guard = true
+    local ok, took = pcall(UADD.CyrFix, fs, changed)
+    guard = false
+    if not ok then error(took, 0) end
     return took == true
 end
 F.Fix = Fix

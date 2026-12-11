@@ -88,6 +88,15 @@ function F.Label(fs, s, uk)
     -- its trainer window's title, footer and rows (Trained.lua): ours within their room, else no wider than English
     local trained = W.TrainedFit and W.TrainedFit(fs, s, uk)
     if trained ~= nil then return trained end
+    -- a Library Books row's name: a box 300 wide with no wrap (UI/Books.lua) that cuts with "..." (the self-test of
+    -- 2026-12-11: ours 327 px where its English took 291): ours within its box, else no wider than its English, else
+    -- the English. A game name (UALL Forever's, ClassicUA's: lesson 9) has no shorter word of ours.
+    if W.IsBookName and W.IsBookName(fs, s) then
+        if type(fs.CanWordWrap) == "function" and fs:CanWordWrap() ~= false then return true end
+        local box = tonumber(fs:GetWidth())
+        if not box or box <= 0 then return true end
+        return F.Room(fs, s, uk, box)
+    end
     -- a rare tame's row (its name box, 300 wide, wraps: owner's shot 2026-11-29): ours on one line, or no longer than
     -- its English (that wraps as well)
     if W.IsTameRow and W.IsTameRow(s) then
