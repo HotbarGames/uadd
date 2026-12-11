@@ -31,6 +31,9 @@ ALLOW = {
     ("Mastercraft", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source; the glossary's word is one listing"),
     ("Bagnon", "fe132c43", "вікна"): ("SENSE", "the bag windows; the glossary's word is a drawn border"),
     ("Bagnon", "0f74f1d0", "вікно"): ("SENSE", "a bag window; the glossary's word is a drawn border"),
+    ("LeatrixPlus", "f3940cd3", "смугастий"): ("SENSE", "an XP bar style with barber-pole stripes, not the game's barber"),
+    ("LeatrixPlus", "55629573", "непрозорість смуги"): ("SENSE", "the XP status bar (ui.status_bar), not an action bar "
+                                                                "panel as in EllesmereUI"),
     ("LeatrixPlus", "fe132c43", "вікна"): ("SENSE", "the game's windows (a settings page); the glossary's word is a drawn border"),
     ("DialogueUI", "4012ef9e", "здати"): ("SENSE", "the button that turns the quest in (a verb), not the quest's state"),
     ("DungeonJournal", "192e1921", "повідомити"): ("SENSE", "send a bug report; the glossary's word is report a player"),

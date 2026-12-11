@@ -13,7 +13,7 @@
 
 Свіжі версії:
 
-- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
 
 Полагодили:
 
@@ -45,7 +45,7 @@ New:
 
 Fresh versions:
 
-- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
 
 Fixed:
 

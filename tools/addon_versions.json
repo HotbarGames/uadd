@@ -1788,7 +1788,7 @@
   },
   "UADD_LeatrixPlus": {
    "addon": "Leatrix_Plus",
-   "version": "1.60.40",
+   "version": "1.60.41",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1802,16 +1802,16 @@
     "Leatrix_Plus_Minimap.lua",
     "Leatrix_Plus_Mute.lua"
    ],
-   "count": 950,
+   "count": 1144,
    "tags": {
-    "C": 950
+    "C": 1144
    },
-   "ids": "5fc124ab1bf42113a35777f9d99914e419d165cc",
-   "code": "1d0b1e15678dd1d9f250170217221caf3bf313bc"
+   "ids": "9c1a6ec602c19b11ce0091fbd431088f73ee6f67",
+   "code": "79661531711b76f60b030712c80df1c1002abdaf"
   },
   "UADD_LeatrixSounds": {
    "addon": "Leatrix_Sounds",
-   "version": "1.60.39",
+   "version": "1.60.41",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1822,12 +1822,12 @@
     "Leatrix_Sounds_Kits.lua",
     "Leatrix_Sounds_Locale.lua"
    ],
-   "count": 214,
+   "count": 234,
    "tags": {
-    "C": 214
+    "C": 234
    },
-   "ids": "971385bb911ac339eaa354c97fdf91d2c3dce631",
-   "code": "a0c6f0ebb9595333f207fe79ce991295d17d76e6"
+   "ids": "0a56f42e0f0a80f2c42378a3e9b2d15f508896bb",
+   "code": "0342929ee72b755eb60ca4d2a9704b7b05fa3a52"
   },
   "UADD_LiminalPassage": {
    "addon": "LiminalPassage",

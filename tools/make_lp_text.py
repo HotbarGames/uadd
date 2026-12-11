@@ -25,8 +25,9 @@ NAME = "Leatrix_Plus"
 TOOL = "tools/make_lp_text.py"
 LOCAL = ROOT / "local" / "lp"
 DATA = ROOT / "UADD_LeatrixPlus" / "data"
-FILES = 5  # the TOC lists all of them; the last ones are room for an update. ~850 rows need 4 (280 lines each) and
-# one spare: raise to 5 in the same change that adds data/text02-05.lua to UADD_LeatrixPlus.toc (agent C's file)
+FILES = 7  # the TOC lists all of them; the last ones are room for an update. ~850 rows need 4 (280 lines each) and
+# one spare: raise to 5 in the same change that adds data/text02-05.lua to UADD_LeatrixPlus.toc (agent C's file).
+# 1.60.41 (2026-12-11): ~1140 rows need 6; 7 keeps one spare (text06-07.lua added to the TOC in the same change).
 BATCHES = R.BATCHES
 HELP = """\
 # Keys: Code.<hash> is one string literal of its code (a piece the code glues with .. is its own row).

@@ -14,7 +14,7 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.39"
+PIN = "1.60.41"
 # The three kit titles' %s holds `what`: our "all %d selected sounds" text, or a sound file's ID (digits). Words.lua's
 # `t` reader must take both (lead decision 5): a number there is a value, never English.
 SORTS = {"Code.4457dc28": "t", "Code.b0745bbb": "t", "Code.bfcc6492": "vvt"}
@@ -28,6 +28,7 @@ STAY = {            # key -> why it stays English
     "Code.b136e02c": "the version table: a game's title (lead 4, lesson 9)",
     "Code.0f68faf9": "the version table: an expansion's name (lead 4, lesson 9)",
     "Code.160be0e8": "the wrong-version print: only on a client the addon does not support",
+    "Code.057fbe5e": "an imported sound's name when its line has none: saved in the muted list (lesson 14)",
     "Code.459d1cfa": "glued after a creature, mount or pet name (a game name, no route): the line stays English in v1 "
                      "(lead 5)",
     **{"Code." + h: "a language's own name in the language list (lead 3: only 'Automatic' is ours)" for h in (
@@ -43,89 +44,96 @@ EXCLUDE = [
     # Line 25 is read: its help title ("for <product>") ends the help's version line, so with no row the whole help page
     # would stay English on Forever (Words.lua Version). Its game title there stays English by STAY.
     (26, 45, "version table (game and product names) and the wrong-version print (lead 4)"),
-    (6104, 6148, "Settings canvas: brand, game title, web address, slash command (lead 3)"),
+    (6816, 6860, "Settings canvas: brand, game title, web address, slash command (lead 3)"),
 ]
 # Ranges whose string values are shown through L[...] even with no locale key (the role table's one keyless label).
-SHOWN = [(4042, 4054, "role labels: shown as L[label] (4193); one has no locale key")]
+SHOWN = [(4732, 4744, "role labels: shown as L[label] (4882); one has no locale key")]
 # Windows (first, last, batch, what): a row's window, review file and note come from its first use.
 AREAS = [
-    (1, 99, 1, "Menu: Music and Effects sub-menu rows (tables built at load, drawn 2334)"),
-    (100, 1519, 1, "main panel: list header, listing messages, Stop / Previous / Next"),
-    (1520, 2184, 1, "settings page and help column"),
-    (2185, 2693, 1, "Menu button and its category menu"),
-    (2694, 2844, 1, "Mounts & Pets tab pages"),
-    (2845, 4013, 2, "sound kit view: nav menu, kit titles, kit bar, listing messages, chat kit line"),
-    (4014, 4444, 2, "target sounds: voice, group headings, role labels (nav list)"),
-    (4445, 5434, 2, "game right-click menus, ContextList pop-up, mount kit labels, chat lines"),
-    (5435, 5744, 2, "track right-click menu"),
-    (5745, 6155, 2, "loading panel jokes, chat lines"),
+    (1, 94, 1, "Menu: Music and Effects sub-menu rows (tables built at load, drawn 2350)"),
+    (95, 1529, 1, "main panel: list header, listing messages, Stop / Previous / Next"),
+    (1530, 2197, 1, "settings page and help column"),
+    (2198, 2749, 1, "Menu button, its category menu and the mute list's submenu"),
+    (2750, 2946, 1, "Mounts & Pets tab pages"),
+    (2947, 3038, 2, "the defaults button's work and the mute functions"),
+    (3039, 3658, 2, "the page that copies the mute list in or out (shown in place of the listing)"),
+    (3659, 4702, 2, "sound kit view: nav menu, kit titles, kit bar, listing messages, chat kit line"),
+    (4703, 5135, 2, "target sounds: voice, group headings, role labels (nav list)"),
+    (5136, 6128, 2, "game right-click menus, ContextList pop-up, mount kit labels, chat lines"),
+    (6129, 6431, 2, "track right-click menu"),
+    (6432, 99999, 2, "loading panel jokes, chat lines"),
 ]
-BATCHES = [(1, "main panel, sub-menus, settings and help, Menu, Mounts & Pets pages (lines 1-2800)"),
-           (2, "sound kit view, target sounds, game menus, track menu, loading jokes, chat (2801-)")]
+BATCHES = [(1, "main panel, sub-menus, settings and help, Menu, Mounts & Pets pages (lines 1-2946)"),
+           (2, "the page that copies the mute list in or out, sound kit view, target sounds, game menus, track menu, loading jokes, "
+               "chat (2947-)")]
 # Box limits (lesson 5): (first, last, letters, plus, what) over the uses' lines. A row's limit is the smallest of its
 # uses: `letters`, or its English length + `plus` when letters is 0. Widths the addon sets from the English when it
 # makes the box: Ukrainian longer than that is cut or runs over.
 BOXES = [
     (71, 78, 15, 0, "Music sub-menu row: width from the widest English at creation"),
     (80, 90, 13, 0, "Effects sub-menu row: width from the widest English at creation"),
-    (891, 891, 0, 0, "Stop button: width from the English at creation"),
-    (1013, 1013, 8, 0, "Previous button: 86 px with its icon"),
-    (1016, 1016, 0, 0, "Next button: width from the English at creation"),
-    (1565, 1565, 6, 0, "Back button: 70 px, one line"),
-    (1733, 1733, 37, 0, "settings checkbox label: one line"),
-    (1756, 1756, 37, 0, "settings checkbox label: one line"),
-    (1786, 1786, 37, 0, "settings checkbox label: one line"),
-    (1816, 1816, 37, 0, "settings checkbox label: one line"),
-    (1855, 1855, 20, 0, "key button: 196 px"),
-    (1897, 1901, 20, 0, "key button: 196 px"),
-    (1985, 1985, 0, 0, "Set defaults button: English width + 20 px"),
-    (1998, 2001, 0, 0, "Yes / No button: English width + 20 px"),
-    (2192, 2192, 0, 0, "Menu button: width from the English at creation"),
-    (2210, 2214, 13, 0, "category menu row: width from the widest English at creation"),
-    (2544, 2544, 13, 0, "category menu row: width from the widest English at creation"),
-    (2586, 2586, 13, 0, "category menu row: width from the widest English at creation"),
-    (2813, 2816, 0, 1, "tab: English width + 16 px"),
-    (3300, 3300, 6, 0, "Back button: menu button width"),
-    (3396, 3397, 22, 0, "nav menu row: 164 px, no wrap"),
-    (3433, 3433, 14, 0, "nav menu title (with the kit number): 156 px"),
-    (3821, 3821, 22, 0, "track menu row: 164 px, no wrap"),
-    (3860, 3860, 22, 0, "track menu row: 164 px, no wrap"),
-    (3876, 3876, 22, 0, "track menu row: 164 px, no wrap"),
-    (4022, 4022, 0, 3, "voice label in the nav list: width from the English labels, at most 220 px"),
-    (4025, 4025, 26, 0, "nav list heading: width from the English headings, at most 220 px"),
-    (4042, 4054, 0, 3, "role label in the nav list (joined with ', '): width from the English, at most 220 px"),
-    (5058, 5058, 30, 0, "mount kit label in the nav list: at most 220 px"),
-    (5197, 5197, 0, 0, "ContextList pop-up: English width + 30 px"),
-    (5340, 5340, 0, 0, "ContextList pop-up: English width + 30 px"),
-    (5440, 5445, 22, 0, "track menu row: 164 px, no wrap"),
-    (5492, 5492, 21, 0, "track menu title: 156 px"),
-    (5506, 5514, 22, 0, "track menu row: 164 px, no wrap"),
+    (901, 901, 0, 0, "Stop button: width from the English at creation"),
+    (1023, 1023, 8, 0, "Previous button: 86 px with its icon"),
+    (1026, 1026, 0, 0, "Next button: width from the English at creation"),
+    (1575, 1575, 6, 0, "Back button: 70 px, one line"),
+    (1743, 1743, 37, 0, "settings checkbox label: one line"),
+    (1766, 1766, 37, 0, "settings checkbox label: one line"),
+    (1796, 1796, 37, 0, "settings checkbox label: one line"),
+    (1826, 1826, 37, 0, "settings checkbox label: one line"),
+    (1865, 1865, 20, 0, "key button: 196 px"),
+    (1907, 1911, 20, 0, "key button: 196 px"),
+    (1995, 1995, 0, 0, "Set defaults button: English width + 20 px"),
+    (2008, 2011, 0, 0, "Yes / No button: English width + 20 px"),
+    (2205, 2205, 0, 0, "Menu button: width from the English at creation"),
+    (2223, 2227, 13, 0, "category menu row: width from the widest English at creation"),
+    (2561, 2561, 0, 0, "mute list's submenu row: width from the widest English at creation"),
+    (2607, 2607, 13, 0, "category menu row: width from the widest English at creation"),
+    (2649, 2649, 13, 0, "category menu row: width from the widest English at creation"),
+    (2878, 2881, 0, 1, "tab: English width + 16 px"),
+    (3436, 3436, 0, 0, "the page's button beside Back: width from the English at creation"),
+    (3989, 3989, 6, 0, "Back button: menu button width"),
+    (4085, 4086, 22, 0, "nav menu row: 164 px, no wrap"),
+    (4122, 4122, 14, 0, "nav menu title (with the kit number): 156 px"),
+    (4510, 4510, 22, 0, "track menu row: 164 px, no wrap"),
+    (4549, 4549, 22, 0, "track menu row: 164 px, no wrap"),
+    (4565, 4565, 22, 0, "track menu row: 164 px, no wrap"),
+    (4711, 4711, 0, 3, "voice label in the nav list: width from the English labels, at most 220 px"),
+    (4714, 4714, 26, 0, "nav list heading: width from the English headings, at most 220 px"),
+    (4732, 4744, 0, 3, "role label in the nav list (joined with ', '): width from the English, at most 220 px"),
+    (5752, 5752, 30, 0, "mount kit label in the nav list: at most 220 px"),
+    (5891, 5891, 0, 0, "ContextList pop-up: English width + 30 px"),
+    (6034, 6034, 0, 0, "ContextList pop-up: English width + 30 px"),
+    (6134, 6139, 22, 0, "track menu row: 164 px, no wrap"),
+    (6186, 6186, 21, 0, "track menu title: 156 px"),
+    (6200, 6208, 22, 0, "track menu row: 164 px, no wrap"),
 ]
 LINE_NOTES = [      # (first, last, note) for uses in these lines
-    (545, 545, "list heading: the addon compares its data row, never the drawn one: swap only where drawn"),
-    (756, 756, "the header's '<N> results': a number before it"),
-    (1153, 1153, "the header's '<N> result': a number before it"),
-    (1610, 1610, "language list's first row; the language names stay as they are"),
-    (3398, 3398, "chat line '<kit word> <kit number> (<N> sounds)'"),
-    (3433, 3433, "a kit number follows it"),
-    (3545, 3549, "kit title pieces joined with ', ' (labels, kit word + number, 'N of N', this)"),
-    (3560, 3567, "kit title: the slot holds our 'all N selected sounds' text or a sound file's number"),
-    (4430, 4430, "stands for a name when the unit has none (panel header)"),
-    (4772, 4772, "a button on the game's right-click menu"),
-    (5201, 5201, "a button on the game's mount journal menu and the pop-up"),
-    (5344, 5344, "a button on the game's pet journal menu and the pop-up"),
-    (5139, 5139, "stands for a name when the mount has none (panel header)"),
-    (5301, 5301, "stands for a name when the pet has none (panel header)"),
-    (6035, 6072, "chat line (gold, no prefix)"),
-    (4832, 4832, "chat line (gold, no prefix)"),
-    (5119, 5119, "chat line (gold, no prefix)"),
-    (5311, 5311, "chat line (gold, no prefix)"),
-    (1925, 1925, "chat line (gold, no prefix)"),
-    (2073, 2116, "help column: one string glued from heading + body pieces; each piece whole"),
-    (2097, 2097, "the search examples stay English: they match English sound file names"),
-    (5849, 5858, "loading joke: a creature, item or person word inside takes ClassicUA's word, then UALL Forever's "
+    (555, 555, "list heading: the addon compares its data row, never the drawn one: swap only where drawn"),
+    (766, 766, "the header's '<N> results': a number before it"),
+    (1163, 1163, "the header's '<N> result': a number before it"),
+    (1620, 1620, "language list's first row; the language names stay as they are"),
+    (3248, 3249, "message line: the list's count and the copy hint glued with a space; each piece whole"),
+    (3297, 3298, "message line: the two counts of the result (new, already in) glued with a space; each piece whole"),
+    (4087, 4087, "chat line '<kit word> <kit number> (<N> sounds)'"),
+    (4122, 4122, "a kit number follows it"),
+    (4234, 4238, "kit title pieces joined with ', ' (labels, kit word + number, 'N of N', this)"),
+    (4249, 4256, "kit title: the slot holds our 'all N selected sounds' text or a sound file's number"),
+    (5121, 5121, "stands for a name when the unit has none (panel header)"),
+    (5463, 5463, "a button on the game's right-click menu"),
+    (5895, 5895, "a button on the game's mount journal menu and the pop-up"),
+    (6038, 6038, "a button on the game's pet journal menu and the pop-up"),
+    (5833, 5833, "stands for a name when the mount has none (panel header)"),
+    (5995, 5995, "stands for a name when the pet has none (panel header)"),
+    (6746, 6784, "chat line (gold, no prefix)"),
+    (5523, 5523, "chat line (gold, no prefix)"),
+    (5813, 5813, "chat line (gold, no prefix)"),
+    (6005, 6005, "chat line (gold, no prefix)"),
+    (1935, 1935, "chat line (gold, no prefix)"),
+    (2083, 2129, "help column: one string glued from heading + body pieces; each piece whole"),
+    (2107, 2107, "the search examples stay English: they match English sound file names"),
+    (6560, 6569, "loading joke: a creature, item or person word inside takes ClassicUA's word, then UALL Forever's "
                  "(lesson 9)"),
-    (5854, 5855, "game name inside (a place): ClassicUA's word, then UALL Forever's; none: say it without the place"),
+    (6565, 6566, "game name inside (a place): ClassicUA's word, then UALL Forever's; none: say it without the place"),
 ]
 NOTES = {}          # key -> where it shows (filled by tools/ls_source.py)
 BOX = set()         # keys in a fixed box (filled by tools/ls_source.py from BOXES)

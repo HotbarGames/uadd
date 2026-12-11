@@ -13,10 +13,11 @@ from test_banned_words import BANNED
 
 # The tables below come from the scan of the pin (tools/lp_source.py all). Line numbers are of Leatrix_Plus.lua at
 # PIN; tools/test_lp_text.py fails when the pinned version moves, so the ranges get checked again on each update.
-PIN = "1.60.40"
+PIN = "1.60.41"
 SORTS = {
     "Code.cf492171": "f", "Code.c5b81b9d": "f",     # info card: "... over <a player> ... talents / item level"
     "Code.b8a68d87": "n", "Code.c3a75def": "n",     # model viewer: the unit may be an NPC (a game name, lesson 9)
+    "Code.5852cf40": "v",                           # XP bar tip: the slot holds a number (BreakUpLargeNumbers)
 }
 STAY = {            # key -> why it stays English (lesson 14: a saved or compared word; lead decision 6)
     "Code.9c369d6d": "chat history: restored lines are compared and saved (lead 6, lesson 14)",
@@ -37,7 +38,8 @@ STAY = {            # key -> why it stays English (lesson 14: a saved or compare
 }
 # Bare words the code uses as frame-name pieces, table fields or kinds; shown only when inside L[...] (ctx "L").
 TOKENS = {"Code." + h for h in ("7c8a9822", "0b8814ae", "7c8e906e", "7c8bb125", "8f241115", "8f2a076c", "7c833fc8",
-                                "add936d1", "0cfa484e", "7c86cb0e", "7c898026", "0b88251c", "0b881080")}
+                                "add936d1", "0cfa484e", "7c86cb0e", "7c898026", "0b88251c", "0b881080",
+                               "0e647082", "0b882632")}    # the last two: frame-name pieces of the XP bar and its tip
 # Call contexts that never show their string: lookups, file and unit checks, saved fields, other addons' data.
 SKIP_CTX = {"isNpcBlocked", "GetModule", "IsObjectType", "FileExists", "UnitExists", "LibStub", "PlaySoundFile",
             "strfind", "strmatch", "ipairs", "pairs", "tinsert", "Lock", "LoadVarChk", "ExpansionName", "ConsoleExec",
@@ -53,50 +55,52 @@ LONG = {}           # key -> its own letter limit (the same)
 MAXLEN = 34         # a fixed box: the UA at most this long unless in LONG
 MAX_BATCH = 150
 BATCH_FILES = {}    # file -> batch; every other file: batch 1
-EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Plus.lua left out (moved to 1.60.40 by content, 2026-12-05)
-    (1679, 1736, "scene place names: game names (lesson 9)"),
-    (2791, 2799, "talent tree names: game names, a table built once"),
-    (8694, 8705, "item names: game names"),
-    (13055, 13161, "admin-only test sound notes"),
-    (17336, 17336, "report-to-author data"), (17339, 17339, "report-to-author data"),
-    (17343, 17343, "report-to-author data"), (17345, 17345, "report-to-author data"),
-    (17349, 17350, "report-to-author data"),
-    (17685, 17705, "dead debug code"),
-    (17992, 18002, "a filter's name lists: other players' names"),
-    (21105, 21408, "the Enhance tooltip body: ClassicUA translates it"),
-    (21549, 21552, "zone names in five languages, compared with the zone"),
-    (21653, 22342, "music player page 9: game names and the words it compares (lead 6)"),
-    (22409, 22456, "Settings canvas: addon names and its web address"),
-    (22525, 22783, "LoadVarChk: setting names"),
-    (24458, 24458, "sent to the General channel: other players read it"),
+EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Plus.lua left out (moved to 1.60.41 by content, 2026-12-11)
+    (851, 859, "talent tree names: game names, a table built once"),
+    (1844, 1901, "scene place names: game names (lesson 9)"),
+    (8794, 8805, "item names: game names"),
+    (13593, 13699, "admin-only test sound notes"),
+    (20027, 20027, "report-to-author data"), (20030, 20030, "report-to-author data"),
+    (20034, 20034, "report-to-author data"), (20036, 20036, "report-to-author data"),
+    (20040, 20041, "report-to-author data"),
+    (20376, 20396, "dead debug code"),
+    (21762, 21772, "a filter's name lists: other players' names"),
+    # The tooltip body also holds the item level and talent spec lines: the spec is a talent tree name (game name,
+    # lesson 52) and the addon compares the drawn heading (lesson 14), so they stay English with it.
+    (24928, 25486, "the Enhance tooltip body: ClassicUA translates it"),
+    (25627, 25629, "zone names in five languages, compared with the zone"),
+    (25716, 26405, "music player page 9: game names and the words it compares (lead 6)"),
+    (26467, 26514, "Settings canvas: addon names and its web address"),
+    (26585, 26888, "LoadVarChk: setting names"),
+    (29416, 29416, "sent to the General channel: other players read it"),
     # /ltp: only the commands its help lists are the player's (reset, wipe, realm, rest, quest, hk, grid, zygor,
     # movie, enigma, rsnd, ra, con, help); the rest are the author's (lead 4: /ltp debug prints stay English)
-    (24517, 24569, "/ltp developer commands"), (24602, 24634, "/ltp developer commands"),
-    (24701, 24727, "/ltp developer commands"), (24736, 24793, "/ltp developer commands"),
-    (24800, 24886, "/ltp developer commands"), (24891, 24982, "/ltp developer commands"),
-    (24988, 25004, "/ltp developer commands"), (25027, 25082, "/ltp developer commands"),
-    (25210, 25332, "/ltp developer commands"), (25353, 25365, "/ltp developer commands"),
-    (25427, 25437, "/ltp developer commands"),
-    (25441, 26789, "/ltp developer and admin commands"),
+    (29475, 29527, "/ltp developer commands"), (29560, 29592, "/ltp developer commands"),
+    (29659, 29685, "/ltp developer commands"), (29694, 29751, "/ltp developer commands"),
+    (29758, 29844, "/ltp developer commands"), (29849, 29940, "/ltp developer commands"),
+    (29946, 29962, "/ltp developer commands"), (29985, 30040, "/ltp developer commands"),
+    (30168, 30290, "/ltp developer commands"), (30311, 30323, "/ltp developer commands"),
+    (30385, 30395, "/ltp developer commands"),
+    (30399, 31751, "/ltp developer and admin commands"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Plus.lua
-    (1, 4661, 1, "automation, social, info card options"),
-    (4662, 8476, 2, "keybinds, social, mute, Wowhead, dressing room, loot, quests"),
-    (8477, 13652, 3, "sell junk, repair, durability, chat, sound finder"),
-    (13653, 19318, 4, "chat history, minimap, flight, transforms, Train All, filters, release"),
-    (19319, 24490, 5, "recent chat, tooltip, borders, panel helpers, events"),
-    (24491, 26815, 6, "/ltp help and the player's /ltp messages"),
-    (26816, 99999, 7, "options panel pages (checkbox labels and tips)"),
+    (1, 4718, 1, "automation, social, info card options"),
+    (4719, 8573, 2, "keybinds, social, mute, Wowhead, dressing room, loot, quests"),
+    (8574, 14197, 3, "sell junk, repair, durability, chat, sound finder"),
+    (14198, 23088, 4, "chat history, minimap, flight, transforms, Train All, filters, release"),
+    (23089, 29448, 5, "recent chat, tooltip, borders, panel helpers, events"),
+    (29449, 31777, 6, "/ltp help and the player's /ltp messages"),
+    (31778, 99999, 7, "options panel pages (checkbox labels and tips)"),
 ]
 BATCHES = [         # batch number -> what it covers (split() cuts an area over MAX_BATCH into equal parts)
-    (1, "info card, model viewer, automation options (lines 1-4661)"),
-    (2, "keybinds, social, mute, Wowhead, dressing room, loot, quests (4662-8476)"),
-    (3, "sell junk, repair, durability, chat, sound finder (8477-13652)"),
-    (4, "chat history, minimap button and its menu, flight times (13653-)"),
+    (1, "info card, model viewer, automation options (lines 1-4718)"),
+    (2, "keybinds, social, mute, Wowhead, dressing room, loot, quests (4719-8573)"),
+    (3, "sell junk, repair, durability, chat, sound finder (8574-14197)"),
+    (4, "chat history, minimap button and its menu, flight times (14198-)"),
     (5, "transforms, Train All, filters, release, weather, widgets"),
-    (6, "recent chat, tooltip options, borders, panel helpers, events (19319-24490)"),
-    (7, "/ltp help and the player's /ltp messages (24491-26815)"),
-    (8, "options panel pages, first half (26816-)"),
+    (6, "recent chat, tooltip options, borders, panel helpers, events (23089-29448)"),
+    (7, "/ltp help and the player's /ltp messages (29449-31777)"),
+    (8, "options panel pages, first half (31778-)"),
     (9, "options panel pages, second half"),
 ]
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
