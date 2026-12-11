@@ -132,7 +132,8 @@ local function Walk(f)
         for _, g in ipairs(U.Regions(f)) do
             if g.GetObjectType and g:GetObjectType() == "FontString" then
                 ns.Texts.Hook(g)                       -- hidden ones too: their next SetText is caught
-                if g:IsVisible() then ns.Texts.Apply(g) end
+                -- settled: ours on, font fixed, nothing set since (Texts.lua): no look again (lesson 84)
+                if not ns.Texts.Settled(g) and g:IsVisible() then ns.Texts.Apply(g) end
             end
         end
     end

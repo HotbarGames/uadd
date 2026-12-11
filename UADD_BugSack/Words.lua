@@ -30,11 +30,9 @@ local A1, A2 = " - |cffff4411", "|r - |cff44ff44"
 
 ns.st = { db = nil, ready = false }
 local st = ns.st
-function ns.EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
-end
-function ns.On() return st.ready and st.db ~= nil and st.db.enabled == true and ns.EnglishClient() end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+function ns.EnglishClient() return english end
+function ns.On() return st.ready and st.db ~= nil and st.db.enabled == true and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- A hook that must work again after "on" (lesson 19 again): pcall, reported and counted.

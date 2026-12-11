@@ -95,12 +95,27 @@ local function Settle(f)
     if ns.On() then W.Later() end
 end
 
-local function Candidate(f)
-    if f:GetObjectType() ~= "Frame" or f:GetName() ~= nil then return false end
-    if f:GetParent() ~= rawget(_G, "UIParent") then return false end
-    -- its Create sets these two before its first text: other addons' frames never pay for the stack (lesson 12)
-    if type(rawget(f, "idle")) ~= "number" or type(rawget(f, "Mover")) ~= "table" then return false end
-    return U.CalledFrom(FROM) == true
+-- Every frame of every addon that makes a text passes here (lesson 84): its name, kind and parent are read once for
+-- both tests. "arrow": a nameless plain Frame right under UIParent; its Create sets these two before its first text,
+-- so other addons' frames never pay for the stack (lesson 12). "row": a nameless Frame or Button under the panel;
+-- the panel is under UIParent, so a walk that reaches UIParent has passed it by.
+local function Kind(f)
+    if f:GetName() ~= nil then return nil end
+    local kind = f:GetObjectType()
+    if kind ~= "Frame" and kind ~= "Button" then return nil end
+    local p, ui = f:GetParent(), rawget(_G, "UIParent")
+    if p == ui then
+        if kind ~= "Frame" or type(rawget(f, "idle")) ~= "number" or type(rawget(f, "Mover")) ~= "table" then return nil end
+        return U.CalledFrom(FROM) == true and "arrow" or nil
+    end
+    local panel = rawget(_G, PANEL)
+    if panel == nil then return nil end
+    for _ = 1, 6 do
+        if p == panel then return "row" end
+        if p == ui or type(p) ~= "table" or type(p.GetParent) ~= "function" then return nil end
+        p = p:GetParent()
+    end
+    return nil
 end
 
 -- ── A row's detail line with a Cyrillic name (Words.lua 5b) ──────────────────────────────────
@@ -167,20 +182,6 @@ local function HookRow(f)
     if hooked[fs] then OnDetail(fs) end
 end
 
-local function RowOf(f)
-    local panel = rawget(_G, PANEL)
-    if panel == nil or f:GetName() ~= nil then return false end
-    local kind = f:GetObjectType()
-    if kind ~= "Button" and kind ~= "Frame" then return false end
-    local p = f:GetParent()
-    for _ = 1, 6 do
-        if p == panel then return true end
-        if type(p) ~= "table" or type(p.GetParent) ~= "function" then return false end
-        p = p:GetParent()
-    end
-    return false
-end
-
 local function Row(f)
     rows[f] = true
     HookRow(f)
@@ -210,11 +211,9 @@ end
 
 local function OnNewText(f)
     if type(f) ~= "table" or seen[f] ~= nil then return end
-    local ok, yes = pcall(Candidate, f)
-    seen[f] = ok and yes == true
-    if seen[f] then Later(Settle, f) return end
-    local okR, row = pcall(RowOf, f)
-    if okR and row then Later(Row, f) end
+    local ok, kind = pcall(Kind, f)
+    seen[f] = ok and kind == "arrow"
+    if seen[f] then Later(Settle, f) elseif ok and kind == "row" then Later(Row, f) end
 end
 U.OnNewFontString(OnNewText)
 

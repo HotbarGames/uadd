@@ -89,14 +89,16 @@ local function Collect()
     Add(S.panel, true, false)
 end
 
--- OpenMap's windows and the World Map, as a set: for tooltips (Tooltip.lua).
+-- OpenMap's windows and the map, for tooltips (every Show, lesson 84): no walk of the map's cards, no new table.
+local tipSet = {}
+local function Put(f) if type(f) == "table" then tipSet[f] = true end end
 function S.RootSet()
-    Collect()
-    local set = {}
-    local map = rawget(_G, "WorldMapFrame")
-    if type(map) == "table" then set[map] = true end
-    for _, r in ipairs(roots) do set[r.f] = true end
-    return set
+    wipe(tipSet)
+    local view = rawget(_G, "OpenMapDungeonView")
+    Put(rawget(_G, "WorldMapFrame")) Put(view) Put(type(view) == "table" and rawget(view, "side") or nil)
+    Put(rawget(_G, "OpenMapDungeonChooser")) Put(S.panel)
+    for _, name in ipairs(NAMED) do Put(rawget(_G, name)) end
+    return tipSet
 end
 
 local function StopTicker()

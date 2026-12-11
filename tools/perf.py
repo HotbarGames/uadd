@@ -22,6 +22,12 @@ COUNTS = [("tip", "tooltip lines (Lines.lua)"), ("fill", "tooltip fills (TipMiss
           ("frame", "new frames (Widgets.lua RunFrame)"), ("font", "new font strings (Widgets.lua RunFont)"),
           ("bgTick", "BoxGuard ticks"), ("bgSweep", "BoxGuard sweeps"), ("bgCheck", "BoxGuard checks")]
 SLOWEST = [("bgMs", "BoxGuard tick"), ("walkMs", "Walk pass")]
+# Path families timed by UADD itself (Perf.lua U.PerfNote, from UADD 1.4.2): key -> its calls N, total T, slowest
+# (key, label key.."Of"), most ms in one game frame F with its calls Fn.
+PATHS = [("holdMs", "original-text key switches (Original.lua; \"again\": TellAgain)"), ("cmdMs", "/uadd commands"),
+         ("netMs", "NameNet steps"), ("frameMs", "new-frame handlers"), ("fontMs", "new-text handlers"),
+         ("tipMs", "tooltip line hooks"), ("walkMs", "Walk passes"), ("bgMs", "BoxGuard ticks")]
+HITCHES = [("h50", 50), ("h100", 100), ("h500", 500)]
 METRICS = [("a", "avg"), ("r", "recent"), ("p", "peak"), ("e", "encounter")]
 
 
@@ -58,12 +64,47 @@ def total(rows, key):
     return sum(vals) if vals else None
 
 
+def table(s, key):
+    return s.get(key) if isinstance(s.get(key), dict) else {}
+
+
+def carried(now, base):
+    """True when a peak equals the one read as UADD loaded: an earlier session's (WoW Forever's profiler keeps its
+    peaks over a /reload, docs/LESSONS12.md lesson 86)."""
+    p, p0 = num(now.get("p")), num(base.get("p"))
+    return p is not None and p0 is not None and p > 0 and abs(p - p0) < 0.001
+
+
+def path_lines(cnt):
+    out = []
+    for k, label in PATHS:
+        n = num(cnt.get(k + "N"))
+        if not n:
+            continue
+        who = cnt.get(k + "Of")
+        out.append("    %s: %d calls, %s ms in all, slowest %s ms%s, most in one frame %s ms (%d calls)"
+                   % (label, n, ms(num(cnt.get(k + "T"))), ms(num(cnt.get(k))),
+                      " (%s)" % who if isinstance(who, str) else "", ms(num(cnt.get(k + "F"))),
+                      num(cnt.get(k + "Fn")) or 0))
+    return out
+
+
+def hitch_line(name, row, base):
+    """Frames over 50/100/500 ms (the client's counters, cumulative over a /reload: minus those at load)."""
+    have = [(k, lim) for k, lim in HITCHES if num(row.get(k)) is not None]
+    if not have:
+        return []
+    now = ", ".join("over %d ms %d" % (lim, num(row.get(k)) - (num(base.get(k)) or 0)) for k, lim in have)
+    at = ", ".join("%d" % num(base.get(k)) for k, _ in have if num(base.get(k)) is not None)
+    return ["    %s frames %s (this session%s)" % (name, now, "; at load " + at if at else "")]
+
+
 def session_lines(s):
     out = []
     secs = num(s.get("s")) or 0
     d = s.get("d") if isinstance(s.get("d"), str) else "?"
     v = s.get("v") if isinstance(s.get("v"), str) else "?"
-    out.append("  %s, %d min, UADD %s" % (d, round(secs / 60), v))
+    out.append("  ended %s, %d min, UADD %s" % (d, round(secs / 60), v))      # d: date() at logout or /reload
     al = s.get("all") if isinstance(s.get("all"), dict) else {}
     app = s.get("app") if isinstance(s.get("app"), dict) else {}
     out.append("    all addons:  " + "  ".join("%s %s" % (label, ms(num(al.get(k)))) for k, label in METRICS))
@@ -74,6 +115,12 @@ def session_lines(s):
     out.append("    UADD sum (%d folders): avg %s = %s of all addons; recent %s = %s; peak sum %s (all-addon peak %s)"
                % (len(uadd), ms(a), pct(a, num(al.get("a"))), ms(r), pct(r, num(al.get("r"))), ms(p),
                   ms(num(al.get("p")))))
+    all0, uadd0 = table(s, "all0"), table(s, "uadd0")
+    if carried(al, all0):
+        out.append("    all-addon peak %s ms carried from before this session (a /reload keeps it)" % ms(num(al.get("p"))))
+    out.extend(hitch_line("all addons:", al, all0))
+    core_row = next((r for r in uadd if r.get("n") == "UADD"), {})
+    out.extend(hitch_line("UADD folder:", core_row, uadd0))
     out.append("    UADD folders, by avg:")
     for row in sorted(uadd, key=lambda x: -(num(x.get("a")) or 0)):
         out.append(row_line(row))
@@ -92,9 +139,16 @@ def session_lines(s):
             slow.append("%s %s ms%s" % (label, ms(num(cnt.get(k))), " (%s)" % who if isinstance(who, str) else ""))
     if slow:
         out.append("    slowest: " + "; ".join(slow))
+    out.extend(path_lines(cnt))
+    up, us = num(cnt.get("memUp")), num(cnt.get("memS"))
+    if up is not None and us:
+        out.append("    Lua memory grew %.1f KB a minute (all addons, while recording)" % (up * 60.0 / us))
     p30 = num(cnt.get("peak30"))
-    if p30 is not None:
-        core = next((num(r.get("p")) for r in uadd if r.get("n") == "UADD"), None)
+    core = num(core_row.get("p"))
+    if carried(core_row, uadd0):
+        out.append("    UADD folder peak %s ms carried from before this session (a /reload keeps it): not this "
+                   "session's; read the path timers above" % ms(core))
+    elif p30 is not None:
         when = "" if core is None else (" = the session's: load or login work" if abs(core - p30) < 0.01
                                          else " (session %s: the peak came later, in play)" % ms(core))
         out.append("    UADD folder peak 30 s after login: %s ms%s" % (ms(p30), when))

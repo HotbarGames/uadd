@@ -68,8 +68,7 @@ end
 
 -- ── The probe ─────────────────────────────────────────────────────────────────────────────────
 
-local probing, probeInput, captured
-local mine                -- our own hidden font string; false: it could not be made
+local probing, probeInput, captured, mine   -- mine: our own hidden font string; false: it could not be made
 
 -- Runs inside UALLF's own SetText hook (its busy flag is set): must never raise.
 -- The first text that differs from what we wrote is UALLF's answer. In UALLF's reverse mode
@@ -218,21 +217,23 @@ local function KeyHeld(s)
         or (key == "ALT" and IsAltKeyDown and IsAltKeyDown()) or false
 end
 
-local function Available()
-    local loaded
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        local loading, done = C_AddOns.IsAddOnLoaded("UALLF")
-        loaded = loading and done ~= false
-    elseif IsAddOnLoaded then
-        loaded = IsAddOnLoaded("UALLF")
-    end
-    if not loaded then return false end
-    return Settings().enabled ~= false
+local function Loaded(name)
+    local A, n = C_AddOns, name or "UALLF"
+    if A and A.IsAddOnLoaded then local loading, done = A.IsAddOnLoaded(n) return loading and done ~= false end
+    return IsAddOnLoaded and IsAddOnLoaded(n) and true or false
 end
-
+local function Available() return Loaded() and Settings().enabled ~= false end
 local function UallfOn() local ok, yes = pcall(Available) return ok and yes or false end
 U.IsAvailable, U.UallfAvailable = UallfOn, UallfOn   -- uall_cua.lua: IsAvailable = any name source
 
+-- UALLF surely not coming: logged in, not loaded, not load-on-demand, and no ClassicUA loaded (one that is off
+-- can turn on live: its options). A plain miss then, which callers keep (Mastercraft: load_bench_mods.py).
+-- Before login, UALLF's `enabled` off, ClassicUA loaded, or no way to tell: "not now".
+local function Absent()
+    if not IsLoggedIn or not IsLoggedIn() or Loaded() or Loaded("ClassicUA") then return false end
+    local lod = C_AddOns and C_AddOns.IsAddOnLoadOnDemand or IsAddOnLoadOnDemand
+    return type(lod) == "function" and not lod("UALLF")
+end
 -- true = UALLF would answer right now. false = "not now" or switched off: do not cache.
 local function Ready(gate)
     if not UallfOn() then return false end
@@ -249,8 +250,7 @@ end
 local cache = {}          -- kind -> { English = Ukrainian or false }
 for kind in pairs(KINDS) do cache[kind] = {} end
 local verified = {}       -- kind -> true once any lookup of that kind came back Ukrainian
-local canaryAt = {}       -- kind -> GetTime() of the last failed canary run
-local sig, sigAt
+local canaryAt, sig, sigAt = {}   -- kind -> GetTime() of the last failed canary run; the settings' signature
 
 local SIG_KEYS = { "enabled", "reverseOriginal" }   -- and each route's own setting
 for _, spec in pairs(KINDS) do SIG_KEYS[#SIG_KEYS + 1] = spec.gate end
@@ -294,7 +294,7 @@ local function Lookup(kind, en)
     CheckSettings()
     local hit = cache[kind][en]
     if hit ~= nil then return hit or nil end
-    if not Ready(KINDS[kind].gate) then return nil, true end
+    if not Ready(KINDS[kind].gate) then local ok, gone = pcall(Absent) return nil, not (ok and gone) or nil end
     local ua, done = Raw(kind, en)
     if not done then return nil, true end
     ua = ua and Clean(ua)

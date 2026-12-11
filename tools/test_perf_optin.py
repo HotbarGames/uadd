@@ -57,7 +57,7 @@ class OptIn(unittest.TestCase):
         src = src_of("Perf.lua")
         mutants = {
             "save always": ("if not ever then return end", "if false then return end"),
-            "timed always": ("if not C.on then return fn() end", "if false then return fn() end"),
+            "timed always": ("if not clock then return fn() end", "clock = Clock() if not clock then return fn() end"),
             "no note": ('U.Print("Запис сесії', 'local _ = ("Запис сесії'),
         }
         for name, (old, new) in mutants.items():

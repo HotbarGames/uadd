@@ -115,6 +115,9 @@ function F.Back(fs)
     if not UADD.IsCyrFont((fs:GetFont())) then changed[fs] = nil end
 end
 
+-- Does this FontString still carry a font we put on it (one Back has not given back yet)? One lookup.
+function F.Ours(fs) return changed[fs] ~= nil end
+
 -- Every font we changed back as Auctionator left it.
 function F.Restore()
     for fs in pairs(changed) do F.Back(fs) end

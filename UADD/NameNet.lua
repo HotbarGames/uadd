@@ -258,7 +258,7 @@ local function Work()
         if not ok then Skip(f, err) end
     end
     if failed then error(failed, 0) end
-    stats.ms = stats.ms + (debugprofilestop() - start)
+    stats.ms = stats.ms + (debugprofilestop() - start) if U.PerfNote then U.PerfNote("netMs", debugprofilestop() - start, "NameNet step") end   -- Perf.lua, recorder on
     return qn > 0 and 0 or N.IDLE
 end
 

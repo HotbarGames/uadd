@@ -231,6 +231,8 @@ function M.isExtra(name)
     return false
 end
 function M.setText(name, t) S().texts[name]:SetText(t) end
+function M.setFont(name, p, size, flags) S().texts[name]:SetFont(p, size, flags) end   -- no SetText after it
+function M.settled(name) return NS().Texts.Settled(S().texts[name]) end
 function M.justify(name) return S().texts[name]:GetJustifyH() end
 function M.askReload() S().AskReload() end
 function M.popup(part)

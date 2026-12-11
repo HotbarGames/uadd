@@ -4,13 +4,15 @@ local H = HARNESS
 local F = H.flow
 
 -- Hidden FontStrings still in our font that show one of `words`: parts of released widgets that
--- AceGUI keeps in its pool for any addon (its pools are local, so they are found this way).
+-- AceGUI keeps in its pool for any addon (its pools are local, so they are found this way). The box guard's own
+-- hidden width probes (UADD/BoxGuard.lua, under UADD.BoxProbes) keep the last text they measured: not pooled.
 -- Returns how many, and their texts.
 local function Pooled(D, words)
     local n, seen = 0, {}
+    local probes = UADD.BoxProbes
     for _, w in ipairs(H.widgets()) do
         if w.GetObjectType and w:GetObjectType() == "FontString" and not w:IsVisible() and words[w:GetText() or ""]
-            and D.IsCyr(w) then
+            and D.IsCyr(w) and not (probes and w:GetParent() == probes) then
             n = n + 1
             seen[#seen + 1] = w:GetText()
         end

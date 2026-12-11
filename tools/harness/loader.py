@@ -34,6 +34,10 @@ _XML = {}        # file text -> parsed root: keyed by the text, so a flow that s
 _IS = {}         # path -> (pass, is a file)
 WATCH = None     # jobinputs.py's recorder: told of each file asked for here, also when the memo answers
 _PASS = [None]   # None: stat on every read; else one stat per path per pass (a stat on /mnt/c costs ~1.6 ms)
+# The walks' real-time cap a frame (UADD/WalkJob.lua U.WalkMS, 3 ms) lifted as UADD loads: flows wait a few game
+# frames for a walk, and a real-clock cap makes that wait measure the PC's load (lesson 22 again; flow_rts step 14
+# failed so under 9 checks at once). The unit cap still slices. tools/test_walk_spread.py proves the cap. None: real.
+WALK_MS = 1e9
 
 
 def fresh():
@@ -220,6 +224,8 @@ class Client:
             if first:
                 self.H.loadSaved(self.saved_text.get(a.name, ""), a.name)
             self.run_addon_files(a)
+            if a.name == "UADD" and WALK_MS is not None:
+                self.lua.execute("UADD.WalkMS = %r" % WALK_MS)
             if not first:
                 self.H.loadSaved(self.saved_text.get(a.name, ""), a.name)
             self.H.fire("ADDON_LOADED", a.name)

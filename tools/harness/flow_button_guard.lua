@@ -132,6 +132,44 @@ function M.boxSweep()
     end, { f })
 end
 
+-- ── 18 a file that did not take at first is tried again (a game of its own; lesson 84 again) ──────────
+-- The guard keeps one probe per file, size and flags. At an early login the Cyrillic file may not take yet: its
+-- first SetFont throws, the next ones do not take. Then the file works. After the width cache's flush (300 widths,
+-- here by U.BoxesNow on 160 other texts) a box on a text in that file must be found and repaired. With the probe
+-- kept as "did not take" for the session, no box on that file was ever found again.
+function M.boxRetry()
+    local f = Holder("FlowBoxRetry")
+    return Quiet(function()
+        local U, bad = UADD, {}
+        local cyr, files, asked = U.CyrFontPath(), H.fontFiles, 0
+        local fs = f:CreateFontString(nil, "ARTWORK")
+        fs:SetFontObject(GameFontNormal)
+        fs:SetText(M.EN)
+        Bad(bad, U.CyrFix(fs, {}), "our font did not go on")
+        fs:SetText(M.UK)
+        Bad(bad, U.BoxWatched(fs) and H.drawsCyr(fs), "not watched or not drawn right")
+        local n = U.BoxRepairs()                            -- no look yet: the file's first probe is below
+        H.fontFiles = setmetatable({}, { __newindex = files, __index = function(_, k)   -- the file not ready yet
+            if k ~= cyr:lower() then return files[k] end
+            asked = asked + 1
+            if asked == 1 then error("font not ready") end
+        end })
+        fs:SetFontObject(GameFontNormal)                    -- boxes now: the addon put its object back
+        Pump(2.5)
+        H.fontFiles = files                                 -- the file is ready now
+        Bad(bad, asked > 0, "the setup: the Cyrillic file was never asked for")
+        Bad(bad, U.BoxRepairs() == n, "the setup: repaired while the file did not take")
+        local other = f:CreateFontString(nil, "ARTWORK")
+        other:SetFontObject(GameFontNormal)
+        for i = 1, 160 do other:SetText(M.UK .. " " .. i) U.BoxesNow(other) end
+        fs:SetText(M.UK .. " " .. M.UK)                     -- a new text on the boxed one wakes the guard
+        Pump(2.5)
+        Bad(bad, U.BoxRepairs() == n + 1, "repairs after the file took: " .. (U.BoxRepairs() - n) .. ", want 1")
+        Bad(bad, H.drawsCyr(fs), "boxes left: " .. tostring((fs:GetFont())))
+        return bad
+    end, { f })
+end
+
 -- ── 10 the cap (a client of its own) ──────────────────────────────────────────────────────────
 -- ── 13 the cap reached while ours is on: a new state object of the addon gives English, never boxes ──
 -- lateBefore (before the cap step): a button with our text, its English given back by its module (a callback).

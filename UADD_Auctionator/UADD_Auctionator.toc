@@ -11,6 +11,7 @@
 ui/locale.lua
 ui/text.lua
 Patterns.lua
+Dates.lua
 Words.lua
 Parts.lua
 Fonts.lua
@@ -18,6 +19,7 @@ Texts.lua
 People.lua
 Screen.lua
 Rows.lua
+Items.lua
 Menu.lua
 Chat.lua
 Tooltip.lua

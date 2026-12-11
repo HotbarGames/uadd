@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 
+import load_bench_tip  # noqa: E402
 import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
@@ -96,6 +97,8 @@ REAL_LOADERS = (("flow_att_game", "AttClient"), ("flow_bagnon", "BgnClient"), ("
 # The Lua each flow runs before its game starts (what its stand-in needs: globals, stubs, method tables).
 SCENARIOS += ("watch",)     # the passive watch with the name net, its lent popup too (load_bench_watch.lua)
 SCENARIOS += ("plates",)    # a fight's second of EllesmereUI enemy plates: 1000 name writes (load_bench_plates.lua)
+SCENARIOS += ("tipclear",)  # the guard's look at 4 tooltips' lines a frame after each clear (load_bench_tip.py)
+FIRST = ("UADD/SpfDots.lua", "UADD_ShortestPathForever/Screen.lua")   # frames' "first" count, with each Module.lua
 HELPERS = ("flow_mastercraft.lua", "flow_whatstraining.lua", "flow_att.lua", "flow_att_ui.lua", "flow_bagnon.lua",
            "flow_gm.lua", "flow_pawn.lua", "flow_rarescanner.lua", "flow_scrap.lua", "flow_sal.lua", "flow_wql.lua",
            "flow_wtw.lua", "flow_rts.lua")
@@ -186,7 +189,8 @@ class Bench:
             LB.otherFs()
             self.count("plain", LB.resetOther, 1000)
         if "frames" in want:
-            self.count("frames", LB.frames, 200)
+            r = self.count("frames", LB.frames, 200)    # "first": cheap first tests (each ns.On, SPF's two handlers)
+            r["first"] = sum(n for k, n in r["files"] if k.endswith("/Module.lua") or k in FIRST)
         if "chat" in want:
             self.count("chat", LB.chat, 50)
         if "idle" in want:
@@ -237,6 +241,8 @@ class Bench:
                 self.notes.append(f"plates: {int(n)} of 20 plates show a Cyrillic name; the module's wrap in: {bool(wrapped)}")
             else:
                 self.notes.append("plates: the EllesmereUINameplates stand-in is not loaded: not counted")
+        if "tipclear" in want:
+            load_bench_tip.tipclear(self)
         return self.results
 
     def walk(self):

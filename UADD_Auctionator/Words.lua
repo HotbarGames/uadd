@@ -12,7 +12,7 @@
 --     item, seller or group name; ui/text.lua's free / word slots). Anything else: that template
 --     does not fit, the next one is tried, and with none the text stays all English (never half).
 --   * A text in one colour (|cff..text|r) is translated inside the colour.
---   * A date "Tuesday, February 25" becomes "Вівторок, 25 лютого" (Date below).
+--   * A date "Tuesday, February 25" becomes "Вівторок, 25 лютого" (Dates.lua).
 --   * Several texts joined by a blank line ("\n\n"), and a %s that is two texts ("X (Y pending)"):
 --     Parts.lua translates each piece on its own.
 -- Speed: the results tables set their cells many times a second while a scan runs, so
@@ -37,11 +37,11 @@ local count = 0
 local MEMO_MAX, MAX_LEN, MAX_DEPTH = 3000, 600, 3
 local lit = UADD.TextIndex({})   -- ui/text.lua's hashed texts (made in W.Build)
 local P = ns.Patterns            -- Patterns.lua: a template -> its pattern
+local Date = ns.Dates.Text       -- Dates.lua: a date in Ukrainian, or nil
 
 -- Texts Auctionator compares with what a widget shows: never ours.
 --   EXTENDED_SEARCH_ACTIVE_TEXT: put in the search box and read back from it (SearchOptions.lua).
 local NEVER = { EXTENDED_SEARCH_ACTIVE_TEXT = true }
-local days, months = {}, {}   -- English weekday (DAY_1..7) / month (MONTH_1..12) -> our Ukrainian
 
 -- The %s slots that take any text (a name the player or the game gives), by locale key: kept as
 -- they are. ui/text.lua marks its own (free = any text; word = one lowercase word, a slash command
@@ -152,13 +152,7 @@ function W.Build()
     end
     for _, m in ipairs(ns.UA_MADE or {}) do Add(Made(m), m.uk) end
     lit = UADD.TextIndex(ns.UA_TEXT)
-    wipe(days) wipe(months)
-    for _, d in ipairs({ { days, "DAY_", 7 }, { months, "MONTH_", 12 } }) do
-        for i = 1, d[3] do
-            local en, uk = EN(d[2] .. i), UA[d[2] .. i]
-            if type(en) == "string" and type(uk) == "string" and uk ~= "" then d[1][en] = uk end
-        end
-    end
+    ns.Dates.Build(EN, UA)
     table.sort(formats, function(a, b) return a.lit > b.lit or (a.lit == b.lit and a.en < b.en) end)
     for _, f in ipairs(formats) do
         f.nl = f.en:find("\n", 1, true) ~= nil
@@ -194,15 +188,6 @@ local function Hinted(m, links, fs, depth, quick)
     end
     hint[fs] = h
     return Fill(h, P.Caps(h, m, links), depth, quick)
-end
-
--- Auctionator's dates (Utilities/PrettyDate.lua): weekday .. ", " .. month .. " " .. day, all three
--- from its own DAY_n / MONTH_n words. Ukrainian puts the day before the month: "Вівторок, 25 лютого"
--- (our months are in the "of" form). Only a whole text made of those words; nil for anything else.
-local function Date(t)
-    local d, m, n = t:match("^(%a+), (%a+) (%d%d?)$")
-    if not d or not days[d] or not months[m] then return nil end
-    return days[d] .. ", " .. n .. " " .. months[m]
 end
 
 -- A ui/text.lua text in Ukrainian, or nil. Its %s slots as Fill's (Slot; false: the next template).
@@ -258,6 +243,9 @@ Text = function(t, fs, depth)
     return uk
 end
 W.Text = Text
+
+-- A kept "no" (Texts.lua's cheap exit): a text with no letters, or one the memo already holds as none of ours.
+function W.No(t) return type(t) == "string" and (not t:find("%a") or memo[t] == false) end
 
 -- In combat: the memo, the exact table and the hint only (no search). Not kept: a %s inside may
 -- have stayed English here that a search would translate.

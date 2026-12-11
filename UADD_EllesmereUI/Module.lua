@@ -20,14 +20,8 @@ local KEY, TITLE, TARGET = "eui", "EllesmereUI", "EllesmereUI"
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
 
-local english = nil                              -- the client's language does not change in a session: read once
-local function EnglishClient()
-    if english == nil then
-        local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-        english = l == "enUS" or l == "enGB"
-    end
-    return english
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 
 local function Loaded(name)
     local fn = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -48,7 +42,7 @@ local function OwnLanguage()
     return type(loc) == "string" and loc ~= "enUS" and loc ~= "enGB" and loc or nil
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and EnglishClient() end
+function ns.On() return ready and db ~= nil and db.enabled == true and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is

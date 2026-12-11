@@ -54,9 +54,18 @@ local FONT_KINDS = { "Frame", "Button", "CheckButton", "StatusBar", "ScrollFrame
 -- own name) reaches no fn: each one left at once for it; for font strings that answer is kept per frame (weak).
 local function Throw(err) error(err, 0) end
 local Busy, busy = nil, setmetatable({}, { __mode = "k" })
+-- With /uadd missed on each handler's time is noted (Perf.lua frameMs / fontMs) under its module's name, read once
+-- from the stack when it registered: the slowest handler, and a frame burst's sum.
+local frameOf, fontOf = {}, {}
+local function Who()
+    local ok, st = pcall(debugstack, 3, 1, 0)
+    return ok and type(st) == "string" and (st:match("AddOns[/\\](UADD[%w_]*)") or st:sub(1, 40)) or "?"
+end
+-- Recorder on: PerfPath.lua's U.PerfFan runs the same loop, timed; off: only the lean loop below.
 local function RunFrame(kind, name, parent)
     if C.on then C.frame = (C.frame or 0) + 1 end
     if type(name) == "string" and Busy(name) then return end
+    if C.on then return U.PerfFan("frameMs", onFrame, frameOf, Throw, kind, name, parent) end
     for i = 1, #onFrame do
         local ok, err = pcall(onFrame[i], kind, name, parent)
         if not ok then U.SafeCall(Throw, err) end
@@ -73,6 +82,7 @@ local function RunFont(self)
         end
         if b then return end
     end
+    if C.on then return U.PerfFan("fontMs", onFont, fontOf, Throw, self) end
     for i = 1, #onFont do
         local ok, err = pcall(onFont[i], self)
         if not ok then U.SafeCall(Throw, err) end
@@ -83,6 +93,7 @@ U.NewFrameRun, U.NewFontRun = RunFrame, RunFont                   -- for the che
 function U.OnNewFrame(fn)
     if type(fn) ~= "function" then return false end
     onFrame[#onFrame + 1] = fn
+    frameOf[#onFrame] = Who()
     if #onFrame == 1 and type(hooksecurefunc) == "function" then
         local ok = pcall(hooksecurefunc, "CreateFrame", RunFrame)
         if not ok then onFrame[1] = nil return false end
@@ -118,6 +129,7 @@ end
 function U.OnNewFontString(fn)
     if type(fn) ~= "function" then return false end
     onFont[#onFont + 1] = fn
+    fontOf[#onFont] = Who()
     for _, kind in ipairs(FONT_KINDS) do
         local t = U.WidgetMethods(kind)      -- never a new EditBox: it would take the keyboard
         if t and not fontHooked[t] and type(t.CreateFontString) == "function" then

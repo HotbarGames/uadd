@@ -199,8 +199,8 @@ class PerfLua(unittest.TestCase):
         with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
             src = f.read()
         mutants = {
-            "no name": ('if what then C[key .. "Of"]', 'if false then C[key .. "Of"]'),
-            "no early mark": ('Now() - started < 30 and', 'false and'),
+            "no name": ('if what then C[k[3]]', 'if false then C[k[3]]'),
+            "no early mark": ('t - started < 30 and', 'false and'),
             "no peak30": ("C.peak30 = Num(", "C.peak31 = Num("),
             "strings not saved": ('k:sub(-2) == "Of" then', 'false then'),
             "load switch not read": ('if name == "UADD" then', 'if false then'),
@@ -219,6 +219,59 @@ class PerfLua(unittest.TestCase):
         self.assertIn("UADD folder peak 30 s after login: 2.000 ms = the session's: load or login work", out)
         code, out = PerfPy.run_on(self, data.replace(b'["peak30"] = 2.0', b'["peak30"] = 1.0'))
         self.assertIn("(session 2.000: the peak came later, in play)", out)
+
+    def test_path_family(self):
+        """U.PerfNote: calls, total, slowest with its label, the most ms one game frame spent (and its calls); the
+        hitch counters and the rows read at load (all0, uadd0) saved; nothing while off. Mutants break each."""
+        def run(src=None):
+            from lupa import lua51
+            L = lua51.LuaRuntime(unpack_returned_tuples=True)
+            L.execute(WORLD + "\nProfiler('on')")                    # on as UADD loads: the rows read then
+            L.execute(src_of("Perf.lua") if src is None else src)
+            L.execute(src_of("Missed.lua"))
+            L.execute("UADD.MissedCommand('on') NOW = NOW + 100")
+            L.execute("for i = 1, 3 do UADD.PerfNote('frameMs', 2, 'UADD_A') end UADD.PerfNote('frameMs', 5, 'UADD_B')")
+            L.execute("NOW = NOW + 1 UADD.PerfNote('frameMs', 1, 'UADD_A')")
+            L.execute("local t = UADD.PerfStart() UADD.PerfStop('cmdMs', t, '/uadd x')")
+            C = L.eval("UADD.PerfN")
+            got = (C.frameMsN, C.frameMsT, C.frameMs, C.frameMsOf, C.frameMsF, C.frameMsFn, C.cmdMsN, C.cmdMsOf)
+            if self.session(L, "on", secs=600) is None:
+                return got, None
+            s = L.eval("UADD_DB.perf[1]")
+            return got, (s.cnt.frameMsF, s.all0 and s.all0.p, s.uadd0 and s.uadd0.p)
+        want = ((5, 12, 5, "UADD_B", 11, 4, 1, "/uadd x"), (11, 3.0, 0.3))
+        self.assertEqual(run(), want)
+        with open(os.path.join(HERE, "..", "UADD", "Perf.lua"), encoding="utf-8") as f:
+            src = f.read()
+        mutants = {
+            "no frame sum": ("fSum[key], fN[key] = fSum[key] + ms, fN[key] + 1", "fSum[key], fN[key] = ms, 1"),
+            "no count": ("C[k[1]], C[k[2]] = (C[k[1]] or 0) + 1,", "C[k[1]], C[k[2]] = (C[k[1]] or 0),"),
+            "no base": ("s.all0, s.uadd0 = base.all, base.uadd", "s.all0, s.uadd0 = nil, nil"),
+        }
+        for name, (old, new) in mutants.items():
+            with self.subTest(name):
+                self.assertIn(old, src)
+                self.assertNotEqual(run(src.replace(old, new, 1)), want)
+
+    def test_report_paths_and_carried_peak(self):
+        data = SAVED.replace(b'["bgMs"] = 1.25,', b'["bgMs"] = 1.25, ["frameMs"] = 3.5, ["frameMsOf"] = "UADD_X", '
+                             b'["frameMsN"] = 1200, ["frameMsT"] = 360.0, ["frameMsF"] = 42.25, ["frameMsFn"] = 2000, '
+                             b'["memUp"] = 3000, ["memS"] = 600, ["peak30"] = 1.0,')
+        data = data.replace(b'["all"] = { ["a"] = 2.0, ["r"] = 1.5, ["p"] = 40.0, },',
+                            b'["all"] = { ["a"] = 2.0, ["r"] = 1.5, ["p"] = 40.0, ["h50"] = 9, ["h100"] = 4, },'
+                            b'["all0"] = { ["p"] = 40.0, ["h50"] = 7, ["h100"] = 4, },'
+                            b'["uadd0"] = { ["p"] = 1.0, },')
+        code, out = PerfPy.run_on(self, data)
+        self.assertIn("ended 2026-12-10 20:00", out)
+        self.assertIn("new-frame handlers: 1200 calls, 360.000 ms in all, slowest 3.500 ms (UADD_X), "
+                      "most in one frame 42.250 ms (2000 calls)", out)
+        self.assertIn("frames over 50 ms 2, over 100 ms 0 (this session; at load 7, 4)", out)
+        self.assertIn("all-addon peak 40.000 ms carried from before this session (a /reload keeps it)", out)
+        self.assertIn("Lua memory grew 300.0 KB a minute", out)
+        self.assertIn("(session 2.000: the peak came later, in play)", out)       # UADD's own peak is new: not carried
+        code, out = PerfPy.run_on(self, data.replace(b'["uadd0"] = { ["p"] = 1.0, }', b'["uadd0"] = { ["p"] = 2.0, }'))
+        self.assertIn("UADD folder peak 2.000 ms carried from before this session", out)
+        self.assertNotIn("load or login work", out)
 
     def test_short_and_keep(self):
         L = self.lua()

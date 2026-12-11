@@ -14,7 +14,8 @@ Mutants (cut as the file loads, the file on disk unchanged): the new-text fan-ou
 (as a second hook on CreateFontString would), its busy-family gate cut, the kept answers of UADD/Memo.lua and
 Mastercraft's tooltip cut out, and the key-piece test of UADD/Hash.lua cut out; each must break its scenario's
 budget; Auctionator's three (its tooltip shown again, an empty cell's font given back, the same English looked up
-again) each break one of the auction scenario's other counts (MORE: C work the steps do not see). (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) A
+again) each break one of the auction scenario's other counts (MORE: C work the steps do not see). (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) The frames' "first" count (each module's ns.On and SPF's
+two new-text handlers) has its own tighter budget: the locale read on each ns.On, or SpfDots' walk each time, breaks it. A
 fix that makes a path cheaper lowers its budget here (new number, date), so the next rise shows; a fix that
 rewrites a cut's line moves the cut with it.
 
@@ -52,7 +53,7 @@ except ImportError:
 # (2026-12-10, keyjudge and watch run alone): UADD 1958628; judge (KeyJudge.lua and KeyJudgePress.lua) 286846; own
 # (now the lines of all three KeyJudge*.lua: the tabs no longer read 200 children's shown flags) 115493, a second look
 # at the switch 206976. Budgets kept.
-BUDGET = {"hold": 2000000, "frames": 505000, "module": 1110000, "tooltip": 775000, "chat": 425000,
+BUDGET = {"hold": 2000000, "frames": 355000, "module": 1110000, "tooltip": 775000, "chat": 425000,
           "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2430000}
 # A scenario's other counts (results[scenario][key]): their budgets.
 MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000,
@@ -75,7 +76,7 @@ MUTANTS = {
         ("UADD", "Hash.lua", "    if rec.kL and not Has(S, SN, rec.kL, rec.kH, POW) then return false end\n", ""),
     ]),
     "one frame": ("walk", [          # the whole walk in one frame again (UADD/WalkJob.lua's per-frame budget cut)
-        ("UADD", "WalkJob.lua", "if not J.Work(j, STEP) then", "if not J.Work(j, math.huge) then"),
+        ("UADD", "WalkJob.lua", "local STEP = Room()", "local STEP = math.huge"),
     ]),
     "kept answers": ("tooltip", [
         ("UADD", "Memo.lua", "        local v = memo.Get(s)\n        if v ~= nil then return v end\n", ""),
@@ -90,14 +91,15 @@ MUTANTS = {
         ("UADD", "KeyJudgePress.lua", "        if not Fresh() then", "        if true then"),
     ]),
     "auc empty cell": ("auction.fonts", [     # an empty pooled cell gives its font back, the next fill ours again
-        ("UADD_Auctionator", "Texts.lua", '                if orig[fs] == "" then return end\n', ""),
+        ("UADD_Auctionator", "Texts.lua", '                if orig[fs] ~= "" then\n', "                if true then\n"),
     ]),
     "watch every look": ("watch.own", [      # the passive watch judges each look, not once per text and text
         ("UADD", "Watch.lua", "    if seen[fs] == t then return end\n", ""),
         ("UADD", "Watch.lua", "    if pend[fs] ~= t then pend[fs] = t return end\n", ""),
     ]),
     "auc same English": ("auction.sale", [    # the same English again looked up, its font given back again
-        ("UADD_Auctionator", "Texts.lua", "    if p ~= nil and not U.originalShown", "    if false and p ~= nil"),
+        ("UADD_Auctionator", "Texts.lua", "    if (p ~= nil or bare[fs]) and not U.originalShown then",
+         "    if false then"),
     ]),
 }
 
@@ -113,6 +115,48 @@ MORE[("watch", "own")] = 24200
 BUDGET["plates"] = 435000
 MUTANTS["plate last text"] = ("plates", [     # each write asks the names core again (no per-plate last English)
     ("UADD_EllesmereUI", "Plates.lua", "    if lastEn[fs] == name then", "    if false then"),
+])
+# Tipclear (the bag tooltip filled 5 times, a frame after each; 2026-12-11, run alone): UADD 643909; the guard's passes
+# over 4 tooltips' lines (hooks that start in UADD/Guard.lua) 84084 -> 7350: a hooked line with no pinned file leaves
+# at the first look, before U.Locked (in the owner's minute 5.22M -> 0.43M steps). Budgets x1.2.
+BUDGET["tipclear"] = 775000
+MORE[("tipclear", "guard")] = 8800
+MUTANTS["guard locked first"] = ("tipclear.guard", [   # U.Locked asked first again, for each line of each clear
+    ("UADD", "Guard.lua", "local function Line(fs, kind)\n    if not hookedLine[fs] then\n",
+     "local function Line(fs, kind)\n    if type(fs) ~= \"table\" or U.Locked(fs) or not fs.SetFont then return end\n"
+     "    if not hookedLine[fs] then\n"),
+])
+# Frames' "first" (2026-12-11, run alone): the steps in each */Module.lua (ns.On) and in SPF's two new-text handlers
+# (UADD/SpfDots.lua, UADD_ShortestPathForever/Screen.lua) for the 200 frames of another addon: about 79674 -> 46256
+# (the core reads the locale once, U.EnglishClient; SPF's handler reads a frame's name, kind and parent once; SpfDots
+# takes the parent's kept answer); UADD 327957 -> 293412 (frames budget 505000 -> 355000). The whole count's x1.2 slack would hide such a cut, so this
+# one has its own budget, x1.12. Mutants: each module reads the locale again on each ns.On; SpfDots walks each time.
+MORE[("frames", "first")] = 52000
+EN_DEF = ("local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)\n"
+          "local function EnglishClient() return english end\n")
+EN_OLD = ('local function EnglishClient()\n    local l = type(GetLocale) == "function" and GetLocale() or "enUS"\n'
+          '    return l == "enUS" or l == "enGB"\nend\n')
+EN_ON = "function ns.On() return ready and db ~= nil and db.enabled == true and english end\n"
+
+
+def _locale_cuts():
+    """The two cuts in each Module.lua of the modules the bench loads (their required addons have stand-ins)."""
+    if not HAVE_LUPA:
+        return []
+    import load_bench
+    out = []
+    for m in sorted(a.name for a in load_bench.addons()[1]):
+        p = os.path.join(os.path.dirname(HERE), m, "Module.lua")
+        s = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+        if s.count(EN_DEF) == 1 and s.count(EN_ON) == 1:
+            out += [(m, "Module.lua", EN_DEF, EN_OLD),
+                    (m, "Module.lua", EN_ON, EN_ON.replace("and english end", "and EnglishClient() end"))]
+    return out
+
+
+MUTANTS["locale each call"] = ("frames.first", _locale_cuts())
+MUTANTS["dots walk"] = ("frames.first", [      # SpfDots walks a new text's parents again, not the parent's answer
+    ("UADD", "SpfDots.lua", "    if known ~= nil and theirs[f] == nil and", "    if false and"),
 ])
 
 

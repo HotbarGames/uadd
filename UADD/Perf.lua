@@ -24,7 +24,9 @@ local U = UADD
 local C = U.PerfN or {}
 U.PerfN = C
 local KEEP, TOP, SHOW, SHORT = 5, 30, 10, 60
-local METRICS = { a = "SessionAverageTime", r = "RecentAverageTime", p = "PeakTime", e = "EncounterAverageTime" }
+local METRICS = { a = "SessionAverageTime", r = "RecentAverageTime", p = "PeakTime", e = "EncounterAverageTime",
+                  h50 = "CountTimeOver50Ms", h100 = "CountTimeOver100Ms", h500 = "CountTimeOver500Ms" }  -- hitches;
+-- a client without a hitch counter gives none (Row skips an id the client lacks)
 
 local function Now()
     local f = rawget(_G, "GetTime")
@@ -42,22 +44,53 @@ function U.PerfFollow(on)
     local t = Now()
     if on then ever, onAt = true, t else onSecs, onAt = onSecs + (t - (onAt or t)), nil end
     C.on = on
+    if U.PerfMemory then U.PerfMemory(on) end       -- PerfPath.lua
 end
 
--- U.Timed(key, fn, what): fn() as before (an error goes on up). Recorder off: only that. On: its time in ms kept in
--- U.PerfN[key] when the slowest yet, and then `what` (whose pass: a walker's title) in U.PerfN[key .. "Of"], "(first
--- 30 s)" added while UADD loaded under 30 s ago (load and login). One string a new record, none else.
-function U.Timed(key, fn, what)
-    if not C.on then return fn() end
-    local clock = rawget(_G, "debugprofilestop")
-    if type(clock) ~= "function" then return fn() end
-    local t0 = clock()
-    fn()
-    local ms = clock() - t0
+
+-- U.PerfNote(key, ms, what): one timed call of a path family (key) while the recorder is on. Kept: the calls
+-- (key.."N"), their ms in all (key.."T"), the slowest (key) and its `what` (key.."Of": whose call, a short string the
+-- caller built once; "(first 30 s)" added while UADD loaded under 30 s ago), and the most ms one game frame spent on
+-- that family (key.."F", its calls key.."Fn"): a burst of cheap calls (a window making 2000 frames) shows there, not
+-- in the slowest call. Off: nothing. The profiler skips OnEnter/OnClick scripts and charges a hook on a game frame to
+-- the frame's owner, so these timers are what names our own paths (docs/LESSONS12.md lesson 86).
+local FK, fAt, fSum, fN = {}, {}, {}, {}
+local function Clock()
+    local f = rawget(_G, "debugprofilestop")
+    return type(f) == "function" and f or nil
+end
+function U.PerfNote(key, ms, what)
+    if not C.on or type(ms) ~= "number" then return end
+    local k, t = FK[key], Now()
+    if not k then k = { key .. "N", key .. "T", key .. "Of", key .. "F", key .. "Fn" } FK[key] = k end
+    C[k[1]], C[k[2]] = (C[k[1]] or 0) + 1, (C[k[2]] or 0) + ms
     if ms > (C[key] or 0) then
         C[key] = ms
-        if what then C[key .. "Of"] = Now() - started < 30 and what .. " (first 30 s)" or what end
+        if what then C[k[3]] = t - started < 30 and what .. " (first 30 s)" or what end
     end
+    if fAt[key] == t then fSum[key], fN[key] = fSum[key] + ms, fN[key] + 1
+    else fAt[key], fSum[key], fN[key] = t, ms, 1 end
+    if fSum[key] > (C[k[4]] or 0) then C[k[4]], C[k[5]] = fSum[key], fN[key] end
+end
+
+-- t0 = U.PerfStart(): the clock while the recorder is on, else nil; U.PerfStop(key, t0, what) then notes it (nothing
+-- for a nil t0). For coarse entry points only (a hook call, a key switch, a slash command), never per line.
+function U.PerfStart()
+    local clock = C.on and Clock()
+    return clock and clock() or nil
+end
+function U.PerfStop(key, t0, what)
+    local clock = t0 and C.on and Clock()
+    if clock then U.PerfNote(key, clock() - t0, what) end
+end
+
+-- U.Timed(key, fn, what): fn() as before (an error goes on up). Recorder off: only that. On: U.PerfNote of its time.
+function U.Timed(key, fn, what)
+    local clock = C.on and Clock()
+    if not clock then return fn() end
+    local t0 = clock()
+    fn()
+    U.PerfNote(key, clock() - t0, what)
 end
 
 -- The profiler and its metric ids, or nil: missing, or switched off.
@@ -134,6 +167,16 @@ end
 
 local function Ours(r) return r.n:sub(1, 4) == "UADD" end
 
+-- The profiler as UADD begins to load (this file runs right after Core.lua): the overall and UADD folder rows. WoW
+-- Forever's profiler is not reset by a /reload (2026-12-10: sessions 4 and 5, one /reload apart, had one all-addon
+-- peak, 3779, and one UADD peak, 580.8), so a peak or hitch count equal to this is an earlier session's. A few C calls
+-- for everyone, nothing kept: it goes out only inside a session, and one is saved only with the recorder on.
+local base = {}
+pcall(function()
+    local P, E = Profiler()
+    if P then base.all, base.uadd = Row(E, P.GetOverallMetric), Row(E, P.GetAddOnMetric, "UADD") end
+end)
+
 local function Session()
     local P, E = Profiler()
     if not P then return nil end
@@ -144,6 +187,7 @@ local function Session()
     s.d = okD and type(d) == "string" and d or nil
     s.all, s.app = Row(E, P.GetOverallMetric), Row(E, P.GetApplicationMetric)
     if next(s.all) == nil then return nil end        -- the profiler gave no number: nothing to keep
+    s.all0, s.uadd0 = base.all, base.uadd            -- as at UADD's load: a peak equal to it came before this session
     for i, r in ipairs(Rows(P, E, "a")) do
         if i <= TOP then s.top[#s.top + 1] = r end
         if Ours(r) then s.uadd[#s.uadd + 1] = r end

@@ -87,32 +87,7 @@ function Auctionator.Utilities.PrettyDate(when)
     return weekDay .. ", " .. Auctionator.Locales.Apply("MONTH_" .. tostring(details.month)) .. " " .. details.day
 end
 
--- ── Mixins (Components/ResultsListing/Mixins) ───────────────────────────────────────────────
-AuctionatorCellMixin = {}
-function AuctionatorCellMixin:Populate(rowData, index)
-    self.rowData = rowData
-    self.index = index
-end
-S.origPopulate = AuctionatorCellMixin.Populate
-
-AuctionatorStringCellTemplateMixin = CreateFromMixins(AuctionatorCellMixin)
-function AuctionatorStringCellTemplateMixin:Init(columnName)
-    self.columnName = columnName
-    self.text:SetJustifyH("LEFT")
-end
-function AuctionatorStringCellTemplateMixin:Populate(rowData, index)
-    AuctionatorCellMixin.Populate(self, rowData, index)
-    self.text:SetText(rowData[self.columnName])
-end
-
--- The item column (ItemKeyCell.lua): the item's name in its colour, next to its icon.
-AuctionatorItemKeyCellTemplateMixin = CreateFromMixins(AuctionatorCellMixin)
-function AuctionatorItemKeyCellTemplateMixin:Init() self.Text:SetJustifyH("LEFT") end
-function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
-    AuctionatorCellMixin.Populate(self, rowData, index)
-    self.Text:SetText(rowData.itemName or "")
-end
-
+-- ── Mixins (Components/ResultsListing/Mixins; its cells: Cells.lua) ──────────────────────────────
 AuctionatorResultsRowTemplateMixin = {}
 function AuctionatorResultsRowTemplateMixin:Populate(rowData, dataIndex)
     self.rowData = rowData
@@ -168,18 +143,8 @@ local function Row(l, i)
     if l.rows[i] then return l.rows[i] end
     local r = Mixin(CreateFrame("Button", nil, l.ScrollArea), AuctionatorResultsRowTemplateMixin)
     r.cells = {}
-    for c, column in ipairs(l.columns) do
-        local cell
-        if column == "item" then                         -- AuctionatorItemKeyCellTemplate
-            cell = Mixin(CreateFrame("Frame", nil, r), AuctionatorItemKeyCellTemplateMixin)
-            cell.Icon = cell:CreateTexture()
-            cell.Text = Text(cell)
-            cell:Init()
-        else
-            cell = Mixin(CreateFrame("Frame", nil, r), AuctionatorStringCellTemplateMixin)
-            cell.text = Text(cell)
-            cell:Init(column)
-        end
+    for c, column in ipairs(l.columns) do                -- a cell of its column's kind (Cells.lua)
+        local cell = (S.cells[column] or S.cells.string)(r, column)
         r.cells[c] = cell
         S.cellsMade = S.cellsMade + 1
     end

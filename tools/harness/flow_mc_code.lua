@@ -17,6 +17,9 @@ function C.names(en, uk, route)
     else
         names[en] = uk
     end
+    -- The real game gets no name source after login, so a cached miss is right there; a flow that
+    -- adds names later drops what the words remembered.
+    if NS() and NS().Words and NS().Words.Forget then NS().Words.Forget() end
     if stubbed then return end
     stubbed = true
     UADD.UALL = UADD.UALL or {}

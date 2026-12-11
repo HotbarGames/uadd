@@ -26,6 +26,8 @@
      that did not take is taken off again (U.FontUndo); U.SaveFont never saves our object as a line's own.
  17. The box guard's slow sweep reaches every shown text, also past 64 (lesson 61): 100 texts turn to boxes with no
      Lua call on them; each is repaired within two sweep periods.
+ 18. The box guard tries a file again that did not take at first (it threw, then did not take, then works): after
+     the width cache's flush a box on that file is found and repaired.
   * Mutants (--prove): each step fails with its fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_button.py [--prove]
@@ -86,6 +88,7 @@ read_back = _step("14 an addon's SetFont of our file: back gives its own file at
 hold = _step("15 the hold key keeps our font; off and a give-up while held give its own back", "hold")
 own_file = _step("16 our object under a label's own file: not ours, taken off, never saved", "ownFile")
 box_sweep = _step("17 box guard: the slow sweep reaches every shown text, also past 64", "boxSweep")
+box_retry = _step("18 box guard: a file that did not take at first is tried again after the flush", "boxRetry")
 
 
 def late_game(check, c, M):
@@ -123,6 +126,10 @@ def run(check, facts):
     c, M = game()
     box_sweep(check, c, M)
     errors(c, check, "game E (sweep)")
+
+    c, M = game()
+    box_retry(check, c, M)
+    errors(c, check, "game F (retry)")
 
 
 def run_checks():
@@ -201,6 +208,8 @@ CUTS = {
                  "        for fs in pairs(live) do sweep[#sweep + 1] = fs end\n"
                  "    end\n"
                  "    while n < LOOK and m < MEASURE and at <= #sweep do", box_sweep),
+    # Lesson 84 again: a probe whose file did not take stayed "no verdict" for the session (never tried again).
+    "retry": ("UADD:BoxGuard.lua", " for k in pairs(tried) do probes[k] = nil end", "", box_retry),
 }
 
 

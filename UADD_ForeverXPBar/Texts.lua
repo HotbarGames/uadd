@@ -22,6 +22,9 @@ local guard = false   -- up while we set a text ourselves
 local lastUk, lastEn = {}, {}   -- per FontString: the last Ukrainian we put there, and its English
 local back, backSize = {}, 0    -- our Ukrainian -> its English, any FontString
 local hookCalls = 0             -- for the checks: how often the SetText hook ran
+-- FontString -> true: ours on and its font fixed by a full look, nothing set since (lesson 84). Screen.lua's
+-- tick walks skip it (no GetText, GetFont); its next SetText, an addon's SetFont, the hold key or off clear it.
+local settled = {}
 
 local function Put(fs, text)
     guard = true
@@ -42,7 +45,7 @@ end
 -- quick (the hold key): the font is fixed only when our words were just put in.
 -- combat: a cheap look only (Words.Quick: memo, exact, hint), so known texts stay Ukrainian.
 function T.Apply(fs, quick, combat)
-    stale[fs] = nil
+    stale[fs], settled[fs] = nil, nil
     -- nil for a secret text (combat): nothing of it is kept. Our swap of its glue: its own English (U.Glue).
     local now = U.Glue.Real(fs, UADD.Plain(fs:GetText()))
     if mine[fs] == nil or now ~= mine[fs] then   -- ForeverXP Bar's own text (new, or set again)
@@ -62,6 +65,7 @@ function T.Apply(fs, quick, combat)
             Remember(fs, uk, orig[fs])
         elseif quick then return end
         ns.Fonts.Fix(fs)
+        if not quick and not combat then settled[fs] = true end
     elseif mine[fs] then
         if orig[fs] ~= now then Put(fs, orig[fs]) end
         mine[fs] = nil
@@ -72,7 +76,7 @@ end
 local function OnText(fs)
     if guard or type(fs) ~= "table" or U.Glue.Busy() then return end   -- U.Glue's swap of its glue
     hookCalls = hookCalls + 1
-    mine[fs] = nil
+    mine[fs], settled[fs] = nil, nil
     if not ns.On() then return end
     -- In combat a cheap look only; after combat, a look puts the rest in.
     U.SafeCall(T.Apply, fs, false, ns.Screen.WaitCombat())
@@ -85,12 +89,15 @@ function T.Hook(fs)
     if fs.SetFormattedText then hooksecurefunc(fs, "SetFormattedText", OnText) end
 end
 function T.Hooked(fs) return hooked[fs] == true end
+function T.Settled(fs) return settled[fs] == true end
+function T.Unsettle(fs) settled[fs] = nil end
 
 -- Every shown text we know, as it should be now (after the hold key or combat). A hidden one is
 -- left as it is and marked: T.Flush puts it right when its frame shows (Screen.lua's OnShow).
 function T.Sync()
     for fs in pairs(orig) do
-        if fs:IsVisible() then U.SafeCall(T.Apply, fs, true) else stale[fs] = true end
+        -- not settled: a child frame (no root, no Flush) that shows it while held gets the tick walk's look
+        if fs:IsVisible() then U.SafeCall(T.Apply, fs, true) else stale[fs], settled[fs] = true, nil end
     end
 end
 
@@ -111,7 +118,7 @@ function T.Restore()
             guard = false
         end
     end
-    wipe(mine) wipe(orig) wipe(stale)
+    wipe(mine) wipe(orig) wipe(stale) wipe(settled)
     wipe(lastUk) wipe(lastEn) wipe(back)
     backSize = 0
 end

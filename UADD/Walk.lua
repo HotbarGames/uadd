@@ -25,7 +25,7 @@
 --   font      true: put UADD's Cyrillic font on each text of ours (false: the addon's font draws Cyrillic)
 --   hints     true: in a text box, its hint FontStrings only (a placeholder the addon sets), never the typed text
 --   depth, maxFrames, title   walk depth (12), frames one walk visits at most (4000), the name for /uadd perf
---   perFrame  units a roots' walk does a frame (WalkJob.lua: 400)
+--   perFrame  units all the walker's walks do a frame (WalkJob.lua: 200)
 
 local U = UADD
 local find, C, Timed = string.find, U.PerfN or {}, U.Timed or function(_, fn) fn() end   -- counts: UADD/Perf.lua
@@ -209,7 +209,8 @@ function U.Walk(spec)
         Button = function(b) HookButton(b) OnButton(b) end,
         Hints = function(box) local n = 0 for _, r in ipairs(F.Hints(box, hooked)) do Hook(r) n = n + 1 end return n end,
         OnShow = Guard(function() if On() then W.Later() end end), Again = function() W.Later() end,
-        Slice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL) end) end })
+        Slice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL) end) end,
+        PartSlice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL .. " part") end) end })
 
     -- Off walks only the texts it already knows: it never hooks anything new.
     local function WalkAll()
@@ -231,16 +232,17 @@ function U.Walk(spec)
         if C_Timer and C_Timer.After then C_Timer.After(0, Run) else Run() end
     end
 
-    -- The game made a frame: a part of the windows? (its name, or a parent we know; no lookup)
+    -- The game made a frame: a part of the windows? (its name, or a parent we know; no lookup). The cheap tests
+    -- first, On() last (it may ask the client): off still walks nothing (busy path, lesson 84).
     local function OnNewFrame(_, name, parent)
-        if not On() then return end
-        name = U.Plain(name)
+        name = name ~= nil and U.Plain(name) or nil
         if name then
+            if spec.prefix == nil then return end
             if not F.Starts(spec, name) then return end
         elseif type(parent) ~= "table" or not known[parent] then
             return
         end
-        W.Later()
+        if On() then W.Later() end
     end
 
     -- The hold key: the English where ours shows; ours again on release.
@@ -279,14 +281,9 @@ function U.Walk(spec)
         for fs in pairs(rec) do U.SafeCall(Apply, fs) end
         for fs in pairs(fonted) do U.SafeCall(Unfont, fs) end
     end
-    -- A module's own walk of one frame's subtree (a page shown): whole, now.
-    local PART = LABEL .. " part"
-    local WalkPart = Guard(function(f)
-        local j = J.New()
-        J.Push(j, f, 0, false)
-        Timed("walkMs", function() J.Work(j, math.huge) end, PART)
-    end)
-    function W.Walk(f) if On() then WalkPart(f) end end
+    -- A module's own walk of one frame's subtree (a page shown): the frame's share now (shown first), the rest
+    -- sliced (WalkJob.lua J.Part; 19.5M steps in one frame before, lesson 84 again).
+    function W.Walk(f) if On() and type(f) == "table" then J.Part(f) end end
     function W.Forget() for fs in pairs(last) do last[fs] = nil end end
     function W.Count() return count end
     function W.Shown() local n = 0 for _ in pairs(rec) do n = n + 1 end return n end

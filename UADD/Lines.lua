@@ -25,7 +25,7 @@ local CYR, C = "[\208-\210]", U.PerfN or {}  -- C: call counts for /uadd cpu (UA
 local From = U.CalledFrom                   -- UADD/TipWait.lua: the first addon file up the stack decides
 
 function U.TipLines(o)
-    local T, W = {}, o.words
+    local T, W, WHO, spent = {}, o.words, "tip line " .. tostring(type(o.missed) == "string" and o.missed or o.from), 0   -- Perf.lua tipMs
     local changed, hookedTip, own, count = {}, {}, {}, 0
     local said = setmetatable({}, { __mode = "k" })     -- line -> the Ukrainian we put on it
 
@@ -126,16 +126,17 @@ function U.TipLines(o)
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
         local function Add(self, a, b)
-            if C.on then C.tip = (C.tip or 0) + 1 end
+            local clock = C.on and rawget(_G, "debugprofilestop") local t0 = clock and clock() if C.on then C.tip = (C.tip or 0) + 1 end
             if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
             U.SafeCall(Redo, self, a, b)
+            if t0 then spent = spent + (clock() - t0) end   -- summed: noted once a fill, at its clear (never per line)
         end
         hooksecurefunc(tip, "AddLine", function(self, text) Add(self, text) end)
         hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
         hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
         if tip.HookScript then
             tip:HookScript("OnTooltipCleared", function(self)
-                wait.Drop(self)                          -- its waiting lines are gone with it
+                wait.Drop(self) if spent > 0 and U.PerfNote then U.PerfNote("tipMs", spent, WHO) spent = 0 end   -- one fill's time
                 U.SafeCall(U.FontsForced, Settle, self, "clear")
             end)
         end
@@ -153,7 +154,6 @@ function U.TipLines(o)
     function T.Count() return count end
     return T
 end
-
 -- U.ChatHook(o) -> { Start, Stop, Active, Count }: the one wrap of the main chat window's AddMessage that
 -- every module shares (lesson 35). A chat line reaches o.line(msg) only when a cheap test says it may be
 -- ours: one of o.marks (a string at byte 1, or { text, at }) is there, or o.maybe(msg) is true (no Translate

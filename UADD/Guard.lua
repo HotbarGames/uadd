@@ -109,16 +109,17 @@ function U.NumKids(f) return Num(f, "GetNumChildren", "GetChildren") + Num(f, "G
 local function OnSetFont(fs, path) pin[fs] = path end
 local function OnSetObject(fs) pin[fs] = nil end
 
+-- Each cleared tooltip sends all its lines here: a hooked line with no pinned file leaves at the first look (lesson 84).
 local function Line(fs, kind)
-    if type(fs) ~= "table" or U.Locked(fs) or not fs.SetFont then return end   -- a menu region: lesson 38
     if not hookedLine[fs] then
+        if type(fs) ~= "table" or U.Locked(fs) or not fs.SetFont then return end   -- a menu region: lesson 38
         hookedLine[fs] = true
         hooksecurefunc(fs, "SetFont", OnSetFont)
         hooksecurefunc(fs, "SetFontObject", OnSetObject)
         return
     end
     local p = pin[fs]
-    if not p or failed[fs] or (U.IsCyrFont and U.IsCyrFont(p)) then return end
+    if not p or failed[fs] or (U.IsCyrFont and U.IsCyrFont(p)) or U.Locked(fs) then return end
     local o = fs.GetFontObject and fs:GetFontObject()
     if type(o) ~= "table" or not o.GetFont or not SamePath((o:GetFont()), p) then return end
     local _, size, flags = fs:GetFont()
@@ -164,17 +165,22 @@ local function Watched()
     end
 end
 
+-- Its lines found once (no name built per line on each clear); a tooltip that grew more lines: the new ones added.
+local tipLines = {}
 local function Lines()
     queued = false
     for _, name in ipairs(TIPS) do
         local tip = rawget(_G, name)
         if not Forbidden(tip) then
-            for i = 1, MAX_LINES do
+            local L = tipLines[name] or {}
+            tipLines[name] = L
+            for i = #L / 2 + 1, MAX_LINES do
                 local l = rawget(_G, name .. "TextLeft" .. i)
                 if not l then break end
-                Line(l)
-                Line(rawget(_G, name .. "TextRight" .. i))
+                local n = #L
+                L[n + 1], L[n + 2] = l, rawget(_G, name .. "TextRight" .. i) or false
             end
+            for i = 1, #L do Line(L[i]) end
         end
     end
 end

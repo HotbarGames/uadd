@@ -3,10 +3,10 @@
 -- text's WIDTH does: a letter a font lacks is drawn as a box of one fixed width (measured in the client with
 -- UADD/Probe.lua: one word, 53.3 as boxes, 39.5 as letters). So each text our font went on (U.BoxWatch) is measured
 -- against the same words in a file that has the letters and in one that has not:
---   * on a state change of its button (ButtonFont.lua, one frame later), and in the next 1 s tick once it is watched,
---     its text, font or shown state changed (hooks on it), or a frame above it showed (OnShow): at most LOOK texts
---     looked at and MEASURE measured a second, none in combat, none whose text and width stayed. A shown text is
---     looked at again every SWEEP s; a hidden one not until one of those: no work while its window is closed.
+--   * on a state change of its button (ButtonFont.lua, one frame later), and in the frames after the next 1 s tick
+--     once it is watched, its text, font or shown state changed (hooks on it), or a frame above it showed (OnShow): at
+--     most LOOK looked at and MEASURE measured a second, a few a frame, none in combat, none whose text and width
+--     stayed. A shown text is looked at again every SWEEP s; a hidden one not until one of those.
 --   * boxes: our font again; still boxes: the Cyrillic file by hand (it draws Latin too, so it may stay); still boxes:
 --     the English back, and no Ukrainian on that text again this session. Each is noted (kinds "box", "boxfail") with
 --     a sample, like the guard's other repairs (Guard.lua).
@@ -28,29 +28,32 @@ local asleep = setmetatable({}, weak)         -- frame -> { FontString = true }:
 local hooked = setmetatable({}, weak)         -- a text or frame -> true: hooked (false: one we may not hook)
 local widths, kept, cyrFile, C, Timed = {}, 0, {}, U.PerfN or {}, U.Timed or function(_, fn) fn() end -- Perf.lua
 local probe, repairs, told, fixing, sweep, at, total, beat = nil, 0, 0, false, {}, 1, 0, 0
+local probes, made, spare, PROBES, tried = {}, 0, nil, 32, {} -- "file|size|flags" -> its probe (false: did not take)
 
 local function Same(a, b)
     return type(a) == "string" and type(b) == "string" and (a:gsub("/", "\\"):lower()) == (b:gsub("/", "\\"):lower())
 end
 
--- The width of `text` in one file, or nil when the client cannot open that file. Kept (KEEP at most).
+-- The width of `text` in one file, or nil when the client cannot open that file. Kept (KEEP at most). A hidden probe
+-- per file, size and flags (PROBES; then one spare, set each time): no SetFont per measure (LESSONS12.md, 84 again).
+-- A file that did not take or threw (not ready at an early login) keeps its probe (`tried`), set again after the flush.
 local function Width(path, size, flags, text)
-    local key = ("%s|%.2f|%s|%s"):format(path, size, flags, text)
-    local w = widths[key]
+    local fk = ("%s|%.2f|%s"):format(path, size, flags)
+    local key = fk .. "|" .. text
+    local w, p = widths[key], probes[fk]
     if w ~= nil then return w or nil end
-    if not probe then
-        local holder = CreateFrame("Frame")
-        holder:Hide()
-        probe = holder:CreateFontString(nil, "BACKGROUND")
+    if p == nil then
+        if not probe then probe = CreateFrame("Frame") probe:Hide() U.BoxProbes = probe end   -- checks: our own
+        p = tried[fk]                                 -- its probe when the file did not take before: no new slot
+        if not p and made < PROBES then made, p = made + 1, probe:CreateFontString(nil, "BACKGROUND") tried[fk] = p end
+        if not p then spare = spare or probe:CreateFontString(nil, "BACKGROUND") p = spare end
+        local ok = pcall(p.SetFont, p, path, size, flags) and Same((p:GetFont()), path)
+        if tried[fk] then probes[fk] = ok and p if ok then tried[fk] = nil end end
+        if not ok then p = false end
     end
-    probe:SetFont(path, size, flags)
-    if Same((probe:GetFont()), path) then
-        probe:SetText(text)
-        w = probe:GetUnboundedStringWidth()
-        probe:SetText("")
-    end
+    if p then p:SetText(text) w = p:GetUnboundedStringWidth() end
     if type(w) ~= "number" or w <= 0 then w = false end
-    if kept >= KEEP then widths, kept = {}, 0 end
+    if kept >= KEEP then widths, kept = {}, 0 for k in pairs(tried) do probes[k] = nil end end   -- retried now
     widths[key], kept = w, kept + 1
     return w or nil
 end
@@ -66,9 +69,7 @@ local function HasCyr(path)
         if n and w and ln and lw and lw > ln * 1.2 then v = math.abs(w - n) > 0.05 * w end
         cyrFile[k] = v
     end
-    local v = cyrFile[k]
-    if v == "?" then return nil end
-    return v
+    if cyrFile[k] ~= "?" then return cyrFile[k] end
 end
 
 -- true: `fs` draws its Cyrillic text `t` (width `w`) as boxes; false: it does not, or it cannot be told.
@@ -102,13 +103,8 @@ local function Drawn(fs)
 end
 
 -- /uadd selftest (SelfTest.lua): true when `fs` shows its Cyrillic text as boxes now. Reads only; repairs nothing.
-function U.BoxesNow(fs)
-    local ok, yes = pcall(function()
-        local t, w = Drawn(fs)
-        return t and Boxes(fs, t, w) or false
-    end)
-    return ok and yes == true
-end
+local function BoxesAt(fs) local t, w = Drawn(fs) return t and Boxes(fs, t, w) or false end
+function U.BoxesNow(fs) local ok, yes = pcall(BoxesAt, fs) return ok and yes == true end
 
 -- Who and what, for the record: the nearest frame name and the start of the text, cut between letters.
 function U.BoxSample(fs)
@@ -131,16 +127,12 @@ end
 local function Repair(fs)
     local sample = U.BoxSample(fs)
     repairs = repairs + 1
-    local function Good()
-        local t, w = Drawn(fs)
-        return not t or not Boxes(fs, t, w)
-    end
     pcall(U.CyrOnLocked, fs)
-    if not Good() and not U.Locked(fs) then
+    if BoxesAt(fs) and not U.Locked(fs) then
         local path, _, size, flags = U.CyrFontPath(), fs:GetFont()
         if path then pcall(U.SetFontSelf, fs, path, tonumber(size) or 12, flags or "") end
     end
-    if Good() then return U.GuardNote("box", sample) end
+    if not BoxesAt(fs) then return U.GuardNote("box", sample) end
     U.BoxGiveUp(fs, sample)
 end
 
@@ -152,10 +144,7 @@ function U.BoxGiveUp(fs, sample)
     sample = sample or U.BoxSample(fs)
     bad[fs], live[fs], awake[fs] = true, nil, nil
     if type(watched[fs]) == "function" then pcall(U.FontsForced, watched[fs], fs) end   -- also while held
-    if Drawn(fs) and told < MAX_TELL and U.TellAgain then
-        told = told + 1
-        pcall(U.TellAgain)
-    end
+    if Drawn(fs) and told < MAX_TELL and U.TellAgain then told = told + 1 pcall(U.TellAgain) end
     U.GuardNote("boxfail", sample)
 end
 
@@ -211,13 +200,8 @@ local function Check(fs)
     awake[fs] = nil if C.on then C.bgCheck = (C.bgCheck or 0) + 1 end
     if bad[fs] then live[fs] = nil return false end
     local t, w = Drawn(fs)
-    if t == false then
-        live[fs] = nil
-        Sleep(fs)
-        return false
-    end
-    live[fs] = true
-    if not t then return false end
+    if t == false then live[fs] = nil Sleep(fs) return false end
+    live[fs] = true if not t then return false end
     local p = passed[fs]
     if p and p.t == t and p.w == w then return true end
     if U.BoxChars then U.BoxChars(fs, t) end          -- each character on its own, read only (BoxChars.lua)
@@ -254,45 +238,60 @@ local function Fighting() return InCombatLockdown and InCombatLockdown() end
 -- One text now (ButtonFont.lua, after a state change of its button).
 function U.BoxCheck(fs)
     if fixing or watched[fs] == nil or Fighting() then return end
-    fixing = true
-    pcall(Check, fs)
-    fixing = false
+    fixing = true pcall(Check, fs) fixing = false
 end
 
--- The awake texts first (listed before any is looked at: a look may change the tables), then a slow sweep of the
--- shown ones (a font object changed under them calls nothing on the text). Hidden ones cost nothing. The sweep is
--- eaten from the front (sweep[at] = nil), so its length is `total`, never #sweep: # of a list with nil holes in
--- front is any border (0, 32, 64...), and the sweep stopped early (docs/LESSONS7.md lesson 61).
-local function Tick()
-    local list, n, m = {}, 0, 0
-    for fs in pairs(awake) do
-        if n >= LOOK then break end
-        n = n + 1
-        list[n] = fs
+-- Each 1 s tick lists its awake texts (before any is looked at: a look may change the tables), then sweeps the shown
+-- ones slowly (a font object changed under them calls nothing on the text); hidden ones cost nothing. Its work goes
+-- over the next frames, SLICE looks and SLICE_M measures a frame (one frame of it all was the client's 8-9 ms tick:
+-- LESSONS12.md, lesson 84 again). The sweep is eaten from the front, so its length is `total`, never # (lesson 61).
+local SLICE, SLICE_M = 50, 5
+local list, ln, li, tn, tm, finished, waiting, Next = {}, 0, 1, 0, 0, true, false, nil
+
+local function Work()                       -- one frame's share; the tick so far: tn listed or swept, tm measured
+    local n, m, c, cap = tn, tm, 0, MEASURE
+    local MEASURE = math.min(cap, m + SLICE_M)
+    while li <= ln and m < MEASURE and c < SLICE do
+        local fs = list[li]
+        list[li], li, c = nil, li + 1, c + 1
+        if Check(fs) then m = m + 1 end
     end
-    for i = 1, n do
-        if m >= MEASURE then break end
-        if Check(list[i]) then m = m + 1 end
-    end
-    beat = beat + 1
+    if li <= ln and m < cap then tn, tm = n, m return end    -- awake texts left: the next frame
+    for i = li, ln do list[i] = nil end                      -- past the tick's measures: still awake, the next tick
+    li, ln = 1, 0
+    local b = beat
     if at > total and beat >= SWEEP and next(live) then
         sweep, at, total, beat = {}, 1, 0, 0
         for fs in pairs(live) do total = total + 1 sweep[total] = fs end
     end
     while n < LOOK and m < MEASURE and at <= total do
+        if c >= SLICE then break end
         local fs = sweep[at]
-        sweep[at], at, n = nil, at + 1, n + 1
+        sweep[at], at, n, c = nil, at + 1, n + 1, c + 1
         if live[fs] and Check(fs) then m = m + 1 end
     end
-    if C.on and beat == 0 then C.bgSweep = (C.bgSweep or 0) + 1 end   -- a sweep began in this tick (beat set 0 above)
+    if C.on and b ~= beat then C.bgSweep = (C.bgSweep or 0) + 1 end   -- a sweep began (beat set 0 above)
+    tn, tm, finished = n, m, m >= cap or n >= LOOK or at > total
 end
 
--- Once a second (Guard.lua's ticker).
+local function Slice()                      -- in a fight the rest waits for the first tick after it
+    if finished or fixing or Fighting() then return end
+    fixing = true
+    if not pcall(Timed, "bgMs", Work) then sweep, at, total, list, li, ln, finished = {}, 1, 0, {}, 1, 0, true end
+    fixing = false
+    if not finished and not waiting and C_Timer and C_Timer.After then waiting = pcall(C_Timer.After, 0, Next) end
+end
+Next = function() waiting = false Slice() end
+
+-- Once a second (Guard.lua's ticker). Work the last tick left (frames slower than 10 a second): done first, at once.
 function U.BoxTick()
     if fixing or Fighting() then return end
-    fixing = true if C.on then C.bgTick = (C.bgTick or 0) + 1 end
-    if not pcall(Timed, "bgMs", Tick) then sweep, at, total = {}, 1, 0 end
-    fixing = false
+    for _ = 1, 100 do if finished then break end Slice() end
+    if C.on then C.bgTick = (C.bgTick or 0) + 1 end
+    local n = 0
+    for fs in pairs(awake) do if n >= LOOK then break end n = n + 1 list[n] = fs end
+    ln, li, tn, tm, finished, beat = n, 1, n, 0, false, beat + 1
+    Slice()
 end
 
 -- For the checks: repairs tried so far; is this text watched?

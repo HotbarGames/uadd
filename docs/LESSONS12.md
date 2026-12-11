@@ -121,3 +121,97 @@ tools/harness/flow_wp_obj.py --prove` (obj 1-12, 11 cuts: the look, half lines, 
 its setting, not loaded, memo, wait kept, decoy); `flow_wp_obj2.py --prove` (obj 13 a 40 s fight, 14 tries again,
 15 headers; 4 cuts); chaos `objective route`; `tools.test_uall_routes` (WaypointUI asks Objective). Manual, in the game: that UALL Forever has
 pinned a tracker line (a quest in the tracker) and answers through it.
+
+**Lesson 84 again, the box guard's tick (core box guard, 2026-12-11).** The owner's record showed BoxGuard's slowest
+1 s tick at 8-9 ms in all 5 sessions: a stutter each second. Its whole second of work ran in one frame (up to 40
+texts measured), and each measure set a font on its probe and read it back twice (a SetFont and a GetFont for the
+good file, again for the box file): about 400 C calls in that frame. Rule: a ticker's work goes over the frames after
+it with a small share a frame (the tick's own bounds kept); a probe keeps its font (one probe per file, size and
+flags), so a measure costs a SetText and a width only; count the C calls a busy path makes, not only its steps. A
+tick that finds the last one's work left (frames slower than 10 a second) finishes it first, as before. Fix:
+`UADD/BoxGuard.lua` (Work, Slice, U.BoxTick; Width's probes). Check: `python3 -m unittest tools.test_load_bench_core2`
+(`tools/harness/load_bench_core2.py` "sweep": 3000 watched texts, 20 changed a second; dearest frame 102k -> 17k
+steps, 393 -> 51 C calls; fonts a minute 5970 -> 1218), mutants `one frame`, `probe each measure`; the box checks
+unchanged (`flow_button.py --prove` 30/30, step 17 the sweep).
+
+## 86. The profiler's peak outlived a /reload, and it billed our hooks to others (core record, 2026-12-11)
+
+**What went wrong.** `tools/perf.py` said UADD's 580.8 ms peak (session 5) was load or login work. But sessions 4 and
+5, one /reload apart, had the same all-addon peak (3779 ms) and the same UADD peak (580.8 ms): on WoW Forever the
+profiler does not reset its peaks at a /reload (the wiki says it does). The peak came in session 4, in play. And the
+profiler bills a hook on a game frame (a tooltip's AddLine, CreateFrame) to the frame's owner and skips OnEnter and
+OnClick scripts, so its rows can not name which path of ours was slow.
+
+**Rule.** Read a profiler peak or hitch count only against the one read as UADD loads (`Perf.lua` `base`, saved as
+`all0` / `uadd0`): equal means carried from before this session. To find our slow paths, read only our own timers:
+each busy entry point (key switch, `/uadd` command, name net step, new frame and new text handlers, tooltip line
+hooks, walk pass, box tick) notes its calls, ms in all, slowest with its label, and its most ms in one game frame
+(`U.PerfNote`, `UADD/PerfPath.lua`), only while `/uadd missed on`. A saved date is the logout time.
+
+**Check.** `python3 -m unittest tools.test_perf`: test_path_family (mutants `no frame sum`, `no count`, `no base`),
+test_report_paths_and_carried_peak (perf.py: path lines, hitches minus those at load, memory a minute, a carried
+peak said as such); `tools.test_perf_optin` (`timed always`: nothing timed while off).
+
+## 87. The bench counted the core's one-time job as the module's, and missed the cells it never timed (Auctionator, 2026-12-11)
+
+**What went wrong.** The first Auctionator minute bench said each bag tooltip refill put 14 fonts on texts, and a fix
+for it was planned. But the bench began counting while the core's one-time glyph job (`UADD/Glyphs.lua`, 8 s after
+login, spread over frames) still ran: it made 837 of the 857 fonts and most texts of that path. Our module put no font
+at all on a refill. The same bench never scrolled a Classic shopping list, the path that cost most: 25.06M
+UADD_Auctionator steps a minute, every price, count, item name and empty cell going through a whole Apply for an
+English that had no Ukrainian last time either.
+
+**Rule.** A bench lets the core's one-time jobs (the glyph job, a walk, a name net step) end before it counts, and
+counts the client's C calls (Show, SetFont, SetText, timers) by the line of ours that made them, not only by kind and
+not only steps; a cost blamed on a module is read from those lines first. Bench every busy path the addon has on each
+client (Classic's Legacy AH lists too). A text whose answer is a kept "no" and whose own font is back costs a lookup or
+two, not the whole look again.
+
+**Fix.** `tools/harness/load_bench_auc.py` and `load_bench_aucplay.lua` (new): setup waits for the glyph job's saved
+result; C calls also counted "ours" (a UADD_Auctionator function on the stack) and by line (`C calls from:`); paths
+closed, browse and the scrolled `list`. `UADD_Auctionator/Texts.lua` `bare` and Nope (OnText's cheap exit; `T.Known`
+for a `by` function's kept "no": `Items.lua` for item names), `Words.lua` `W.No`, `Fonts.lua` `F.Ours`. List 25.06M
+-> 16.19M steps a minute; texts and fonts set unchanged.
+
+**Check.** `python3 -m unittest tools.test_load_bench_auc` (budgets for the closed, browse and list minutes; mutant
+`auc list exit` cuts the cheap exit and breaks the list budget); `tools.test_load_bench` mutants `auc empty cell` and
+`auc same English` moved to the new code.
+
+**Lesson 84 again, a module's own walk of one page (core walker, 2026-12-11).** The roots' walk was sliced, but a
+module's own walk of one page (`W.Walk(f)`: OneForAll's and the Leatrix addons' pages on show, Details' options
+pages and cooltip, DBM's options page, Road to Sixty's card) still walked the whole page in one frame: 19.5M steps
+for a 4000-frame page in the bench, and 8 pages shown together each took their whole walk in that one frame. The
+owner's record still showed 78 ms (OneForAll) and 14-22 ms (Details) walk passes after the roots' slicing. Rule:
+every walk of a walker shares one budget a frame (200 units, about 340k steps; the roots' walk and the page walks
+together); a page walk does what that budget allows in the call (shown frames first, so a cooltip or a card is done
+at once) and the rest on the next frames, never in combat; each page its own 4000 frames; a page asked again
+mid-walk is walked again after. A text is hooked and set whole, so it is never half done. The walkers' new-frame
+handler makes its cheap name and parent tests before On(). Fix: `UADD/WalkJob.lua` (Room, J.Part), `UADD/Walk.lua`
+(W.Walk, OnNewFrame). Check: `python3 -m unittest tools.test_load_bench_walk` (`tools/harness/load_bench_walk.py`:
+dearest frame of a roots' walk, a 4000-frame page, 8 pages at once, an options page, a cooltip, a card, and 1000 new
+frames), mutants `part whole`, `no shared share`, `roots one frame`, `on first`; `tools/test_walk_spread.py`.
+
+**Lesson 84 again, the cheap first tests of every new frame (core fan-out, 2026-12-11).** Every frame another addon
+makes with a text passes about 30 handlers of ours. Each module's ns.On asked the client's locale again on each call,
+Shortest Path Forever's handler read a frame's name, kind and parent twice (arrow test, then row test, its row walk
+going past UIParent), and SpfDots asked U.GameMade again (the fan-out had) and walked the parents with a new table
+each time. 2000 such frames cost 3,808,182 steps. Rule: what never changes in a session is read once, in the core
+(U.EnglishClient); a handler reads what it tests once; a cut of 10% in a path gets its own count, since a scenario's
+x1.2 slack hides it. Fix: `UADD/Core.lua` U.EnglishClient, each Module.lua's `english`, `UADD_ShortestPathForever/
+Screen.lua` Kind, `UADD/SpfDots.lua` Under. After: 2,580,144 (bare frames 1,846,075 -> 1,019,935). Check:
+`tools/test_load_bench.py` frames' `first` count (each Module.lua and SPF's two handlers, budget x1.12), mutants
+`locale each call` and `dots walk`; the frames budget 505000 -> 355000.
+
+**Lesson 84 again, a unit count does not bound a stutter (core walker, 2026-12-11).** After the walk was sliced in
+units, the owner's record still showed walk slices of 400 units at 78 ms (OneForAll) and 14-22 ms (Details): 0.04-0.2
+ms a unit in the client, against about 1700 VM steps (about 6 microseconds) a unit in the bench. The client's C work
+(SetFont, SetText, GetChildren, a big window's layout) costs what no step count sees, and differs by window. Rule: a
+job spread over frames stops on real time too, not only on a count: `debugprofilestop()` differences only (never
+`debugprofilestart()`, which resets the clock for every addon), read every few units so the read stays cheap; the
+unit cap stays as a backstop; one time budget a frame for all walkers together (9 walkers turned on in one frame
+were 9 shares). A check that counts frames or steps lifts the time cap (lesson 22 again), and one test with a stubbed
+clock proves the cap. Fix: `UADD/WalkJob.lua` (U.WalkMS 3 ms, EVERY 4 units, MsLeft, Work). Check:
+`python3 -m unittest tools.test_walk_spread` test_time_cap (the clock jumps 50 ms at one text: the slice stops within
+4 units, another walker waits that frame, both finish later, every text whole), mutants `no time check`, `time per
+walker`; the harness lifts it as UADD loads (`tools/harness/loader.py` WALK_MS: flow_rts step 14 failed under load
+with the cap on) and the benches again (`tools/harness/load_bench_walk.lua` LB.walkLift).

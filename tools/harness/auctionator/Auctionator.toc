@@ -4,5 +4,6 @@
 ## Version: 0
 
 Auctionator.lua
+Cells.lua
 Dialogs.lua
 Selling.lua

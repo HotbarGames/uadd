@@ -26,15 +26,13 @@ local BIND = { ["95cb26ed"] = true, e49fab7b = true }
 local LABEL = { ["62c3ca66"] = true, ["69fa1a2d"] = true, ["54d63e75"] = true, b0a39822 = true }
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
-local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 local function Loaded(name)
     local ok, yes = pcall((C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded, name) return ok and yes and true or false
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and EnglishClient() end
+function ns.On() return ready and db ~= nil and db.enabled == true and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 local function Code(en, set)

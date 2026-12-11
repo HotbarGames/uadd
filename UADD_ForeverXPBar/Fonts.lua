@@ -26,7 +26,9 @@ end
 local Fix
 
 local function OnFont(fs)
-    if guard or not changed[fs] or not ns.WordsWanted() or ns.Screen.WaitCombat() then return end
+    if not guard then ns.Texts.Unsettle(fs) end   -- a font set by the addon: the next tick's walk looks again
+    -- Also a label that began in a Cyrillic font (no record yet): a Latin file now would draw boxes (lesson 83).
+    if guard or not ns.WordsWanted() or ns.Screen.WaitCombat() then return end
     UADD.SafeCall(Fix, fs, true)
 end
 
@@ -45,6 +47,13 @@ end
 
 -- `byAddon`: called from a hook, so the font now set is ForeverXP Bar's own latest choice.
 Fix = function(fs, byAddon)
+    -- Hooked first, also when its font has Cyrillic already: Texts.lua marks it settled after this, and only
+    -- OnFont clears that when ForeverXP Bar sets a Latin font later (else the walk skips it: boxes).
+    if not hookedFont[fs] then
+        hookedFont[fs] = true
+        hooksecurefunc(fs, "SetFont", OnFont)
+        if fs.SetFontObject then hooksecurefunc(fs, "SetFontObject", OnFont) end
+    end
     local t = UADD.Plain(fs:GetText())
     if type(t) ~= "string" or not t:find("[\208-\210]") then return end   -- only texts in Ukrainian
     local path = UADD.CyrFontPath()
@@ -66,11 +75,6 @@ Fix = function(fs, byAddon)
     local ok, err = pcall(fs.SetFont, fs, path, size or 12, flags or "")
     guard = false
     if not ok then error(err, 0) end
-    if not hookedFont[fs] then
-        hookedFont[fs] = true
-        hooksecurefunc(fs, "SetFont", OnFont)
-        if fs.SetFontObject then hooksecurefunc(fs, "SetFontObject", OnFont) end
-    end
     UADD.Glue.Watch(fs, "fxpb")     -- a bullet our file lacks, held English too: swapped while ours draws (U.Glue)
 end
 F.Fix = Fix

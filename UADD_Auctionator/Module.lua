@@ -25,15 +25,8 @@ local RESULTS = { "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "COMMODITY_SEARCH_RESU
 
 local function Say(msg) U.Print("Auctionator: " .. msg) end
 
--- Read once: the client's language does not change in a session, and ns.On() runs on every text Auctionator sets.
-local english
-local function EnglishClient()
-    if english == nil then
-        local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-        english = l == "enUS" or l == "enGB"
-    end
-    return english
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 
 local function Loaded(name)
     local fn = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -41,7 +34,7 @@ local function Loaded(name)
     return ok and yes and true or false
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and EnglishClient() end
+function ns.On() return ready and db ~= nil and db.enabled == true and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 local function Begin()

@@ -12,6 +12,7 @@
 
 Core.lua
 Perf.lua
+PerfPath.lua
 Safe.lua
 AllModules.lua
 Widgets.lua

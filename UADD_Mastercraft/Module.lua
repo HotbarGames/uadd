@@ -18,10 +18,8 @@ local TARGET = "Mastercraft"
 
 local function Say(msg) U.Print("Mastercraft: " .. msg) end
 
-local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 
 local function Loaded(name)
     local fn = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -30,9 +28,9 @@ local function Loaded(name)
 end
 
 -- On: turned on, an English client, and «Українська» (or nothing else) picked in Mastercraft's menu.
-function ns.On() return ready and db ~= nil and db.enabled == true and EnglishClient() and ns.Lang.Wants() end
+function ns.On() return ready and db ~= nil and db.enabled == true and english and ns.Lang.Wants() end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
-function ns.Ready() return ready and EnglishClient() end
+function ns.Ready() return ready and english end
 
 local function Begin()
     if not ns.On() then return end

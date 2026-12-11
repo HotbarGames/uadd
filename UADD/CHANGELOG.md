@@ -31,6 +31,7 @@
 - Waypoint UI: цілі завдання на мітці тепер українською (через UALL Forever, назви речей і через ClassicUA). Мітка чесно каже, скільки кабанів ще лишилось.
 - Нова команда `/uadd test`: вікно з усіма символами в усіх шрифтах гри, щоб квадратикам не було де сховатись.
 - Для тих, хто допомагає з перекладом: з `/uadd missed on` UADD ще й перевіряє клавішу оригіналу при кожному натисканні та помічає квадратики, англійські й обрізані рядки у вікнах, поки ви граєте. Без цієї команди нічого не записується.
+- UADD схуд: менше їсть процесора, а великі вікна перекладаються потроху, без підвисань. Аукціон теж гортається легше, ніж ваш гаманець після нього.
 
 ---
 
@@ -63,6 +64,7 @@ Fixed:
 - Waypoint UI: the quest goals on its marker are in Ukrainian now (through UALL Forever, item names through ClassicUA too). The marker tells you honestly how many boars are left.
 - New command `/uadd test`: a window with every symbol in every game font, so boxes have nowhere to hide.
 - For those who help with the translation: with `/uadd missed on`, UADD also checks the original-text key on every press and notes boxes, English and cut lines in windows while you play. Without that command nothing is recorded.
+- UADD went on a diet: it eats less CPU, and big windows get translated bit by bit, with no stutters. The auction house scrolls lighter too, unlike your wallet afterwards.
 
 ## 1.4.1
 

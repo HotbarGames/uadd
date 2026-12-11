@@ -7,7 +7,7 @@
 --   * While that addon is loaded, whatever UADD's modules are (lesson 39); no module key, nothing to turn off.
 --   * Only its own frames: under a frame whose name starts with "ShortestPathForever" (the panel and its other
 --     windows), found by a walk of at most DEPTH parents, kept per frame (weak). One U.OnNewFontString handler that
---     leaves at once for a game frame (U.GameMade) or one seen before (lesson 35); never a hook on every text
+--     leaves at once for one seen before; a game frame never reaches it (the fan-out's U.GameMade, lesson 35); never a hook on every text
 --     (lesson 12). Texts made before UADD loaded: one walk of those named frames at install (UADD's or its
 --     ADDON_LOADED, else PLAYER_LOGIN).
 --   * Its town-services map pin tooltip (UI/TownServices.lua EntryLine) puts the same join on a GameTooltip line: a
@@ -35,8 +35,18 @@ local function Forbidden(f) return f.IsForbidden and f:IsForbidden() end
 
 -- Is f, or a parent up to DEPTH, one of its named frames?
 local function Under(f)
+    local p = f.GetParent and f:GetParent()             -- each new text's frame: its parent's answer is mostly kept
+    local known = type(p) == "table" and theirs[p]
+    if known ~= nil and theirs[f] == nil and type(f.GetName) == "function" then
+        local name = f:GetName()
+        if not (type(name) == "string" and name:sub(1, #PREFIX) == PREFIX) and not Forbidden(f) then
+            theirs[f] = known
+            return known
+        end
+    end
     local walked = {}
-    local p, yes = f, false
+    local yes
+    p, yes = f, false
     for _ = 1, DEPTH do
         if type(p) ~= "table" or Forbidden(p) then break end
         local known = theirs[p]
@@ -62,8 +72,9 @@ local function WatchRegions(f)
 end
 
 -- U.OnNewFontString: f made a text now; under one of its frames: watch each of its texts (Watch is once per text).
+-- The game's busy families never get here: the core's fan-out left for them first (U.GameMade, Widgets.lua RunFont).
 local function OnNewText(f)
-    if type(f) ~= "table" or theirs[f] == false or U.GameMade(f) then return end
+    if type(f) ~= "table" or theirs[f] == false then return end
     local ok, yes = pcall(Under, f)
     if ok and yes then WatchRegions(f) end
 end

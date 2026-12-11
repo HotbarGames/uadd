@@ -69,15 +69,26 @@ end
 local isSecret = rawget(_G, "issecretvalue")
 local function IsEmpty(s) return s == "" end
 
-function U.Plain(v)
-    if type(v) ~= "string" then return nil end
-    if type(isSecret) == "function" then
+-- Every hook of every module calls it, many times a line (lesson 84): the client's kind is decided once here.
+if type(isSecret) == "function" then
+    function U.Plain(v)
+        if type(v) ~= "string" then return nil end
         local ok, secret = pcall(isSecret, v)
         if ok and not secret then return v end
         return nil
     end
-    if not pcall(IsEmpty, v) then return nil end
-    return v
+else
+    function U.Plain(v)
+        if type(v) ~= "string" or not pcall(IsEmpty, v) then return nil end
+        return v
+    end
+end
+
+-- The client's language never changes in a session, and every module's ns.On() runs on each hook of a busy
+-- path (lesson 84): it is read once here, and each module keeps this answer (true: an English client).
+do
+    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
+    U.EnglishClient = l == "enUS" or l == "enGB"
 end
 
 -- ── Saved settings ────────────────────────────────────────────────────────────────────────────

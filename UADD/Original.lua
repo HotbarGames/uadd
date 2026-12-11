@@ -165,7 +165,9 @@ local function Locked()
     return ok and yes and true or false
 end
 
-local function Run(show)
+-- why: "again" (TellAgain). /uadd missed on: the switch noted (Perf.lua holdMs) with its slowest listener.
+local function Run(show, why)
+    local start = U.PerfStart and U.PerfStart()
     if U.KeyJudge then U.SafeCall(U.KeyJudge, show) end    -- KeyJudge.lua: the key's texts looked at before the switch
     U.originalShown = show
     local clock = type(debugprofilestop) == "function" and debugprofilestop
@@ -175,13 +177,14 @@ local function Run(show)
         local perf = U.originalPerf[i]
         if t0 and perf then perf[show and "down" or "up"] = clock() - t0 end
     end
+    if start then U.PerfHold(start, show, why) end     -- PerfPath.lua
 end
 
 -- The listeners told again what the windows show: English, then ours (BoxGuard.lua: a text our font cannot draw
 -- stays English then). Nothing while the English shows, or in combat lockdown.
 function U.TellAgain()
     if U.originalShown or Locked() then return end
-    U.FontsForced(function() Run(true) Run(false) end)   -- a repair: the fonts really go back between (Font.lua)
+    U.FontsForced(function() Run(true, "again") Run(false, "again") end)   -- a repair: the fonts really go back between (Font.lua)
 end
 
 -- In combat lockdown no listener runs (they redraw addon windows, some with secure buttons, and write

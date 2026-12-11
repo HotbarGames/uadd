@@ -20,10 +20,8 @@ local KEY, TITLE, TARGET = "lp", "Leatrix Plus", "Leatrix_Plus"
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
 
-local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 
 -- Its language setting: nil (never chosen), 1 (Automatic: the client's, English here) or 2 (English). Any other
 -- value, or saved data we cannot read, is not English: the module stays off (the English as it is).
@@ -42,7 +40,7 @@ local function Loaded(name)
     return ok and yes and true or false
 end
 
-function ns.On() return ready and lpEnglish and db ~= nil and db.enabled == true and EnglishClient() end
+function ns.On() return ready and lpEnglish and db ~= nil and db.enabled == true and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is

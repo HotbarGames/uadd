@@ -15,10 +15,8 @@ local db, ready = nil, false
 
 local function Say(msg) U.Print("LiteMount: " .. msg) end
 
-local function EnglishClient()
-    local l = type(GetLocale) == "function" and GetLocale() or "enUS"
-    return l == "enUS" or l == "enGB"
-end
+local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)
+local function EnglishClient() return english end
 
 local function Loaded(name)
     local fn = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
