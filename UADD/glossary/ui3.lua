@@ -166,3 +166,8 @@ E{ id = "ui.indicator", en = "Indicator", uk = "Індикатор", note = "A s
 E{ id = "game.vehicle", en = "Vehicle", uk = "Транспорт", note = "A game vehicle you ride (a state). EllesmereUI, 2026-12-07." }
 E{ id = "game.vigor", en = "Vigor", uk = "Бадьорість", note = "The skyriding resource of charges. EllesmereUI, 2026-12-07." }
 E{ id = "game.skyriding", en = "Skyriding", uk = "Небесна їзда", note = "Dragon flight mode; same word as Dragonriding. EllesmereUI, 2026-12-07." }
+E{ id = "combat.crit", en = { "crit", "crits" }, uk = "крит", note = "A critical hit, the event; the stat stays stat.crit. Forever UwU, 2026-12-12." }
+E{ id = "ui.clip", en = { "clip", "clips" }, uk = "кліп", note = "A sound clip. Forever UwU, 2026-12-12." }
+E{ id = "game.emote", en = { "Emote", "Emotes" }, uk = "Емоція", note = "A chat emote (/roar). Forever UwU, 2026-12-12." }
+E{ id = "ui.volume", en = "Volume", uk = "Гучність", note = "Sound volume. Forever UwU, 2026-12-12." }
+E{ id = "ui.floating_text", en = "Floating text", uk = "Спливний текст", note = "Pops up and fades; not «спливаючий». Forever UwU, 2026-12-12." }

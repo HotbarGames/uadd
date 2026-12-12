@@ -1614,6 +1614,29 @@
    "ids": "b223ec6e36ccce652c28f73319238e34e1750dc8",
    "code": "f93762bd8a0bb21452d427c3db0da4342c5c453c"
   },
+  "UADD_ForeverUwU": {
+   "addon": "ForeverUwU",
+   "version": "v1.18.0",
+   "interface": "16001",
+   "files": [
+    "Bubble.lua",
+    "Captions.lua",
+    "Counter.lua",
+    "CreatorTooltip.lua",
+    "Emotes.lua",
+    "ForeverUwU.lua",
+    "Groups.lua",
+    "Options.lua",
+    "Preview.lua",
+    "Sounds.lua"
+   ],
+   "count": 129,
+   "tags": {
+    "C": 129
+   },
+   "ids": "4377c636b70e06cc70d0f9cd2bdc8562f3599e45",
+   "code": "0862d2be3eb7d5ed27a37ab638d59f163f6be3ac"
+  },
   "UADD_ForeverXPBar": {
    "addon": "ForeverXPbar",
    "version": "0.9.74",

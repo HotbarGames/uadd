@@ -198,6 +198,18 @@ def _lim():
     return F.shown() if F.module_there() and F.pinned_there() else None
 
 
+def _uwu():
+    """Forever UwU: the stand-in with its window built late (first open), the rows refreshed, the popup asked, the bubble
+    and the counter drawn, so the module has changed texts on every kind of surface (Mochiy lines stay English)."""
+    import flow_uwu as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute("local S = ForeverUwUStandIn S.Open() S.ShowSounds() S.Refresh() S.Popup() S.Bubble() S.Counter(3)")
+    c.H.uwu.wait(0.3)
+    return c
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -241,6 +253,7 @@ RECIPES = [
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
+    ("UADD_ForeverUwU", "ForeverUwU", _uwu),
 ]
 
 

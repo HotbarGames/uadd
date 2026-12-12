@@ -2,12 +2,20 @@
 
 ## Unreleased
 
+Нові:
+
+- **Forever UwU**: вікно налаштувань, підказки й рядки в чаті. Самі uwu не перекладаємо: uwu звучить однаково всіма мовами.
+
 Полагодили:
 
 - Dialogue UI: кнопка завершення завдання тепер «Завершити», хоч би який аддон її підписав. Одна кнопка, одне слово, і жодних суперечок.
 - Dialogue UI з ClassicUA: назва завдання, завдання в списку й нагороди тепер українською.
 
 ---
+
+New:
+
+- **Forever UwU**: its options window, tooltips and chat lines. The uwus themselves stay as they are: uwu sounds the same in every language.
 
 Fixed:
 

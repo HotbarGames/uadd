@@ -41,6 +41,8 @@ ALLOW = {
                                                    "U.SaveFont, read back; back with U.FontBack"),
     ("UADD_Mastercraft/Kept.lua", "set font"): (1, "Mastercraft's own SetFont wrapper on its own label, to give "
                                                    "its own file back; read back, else its raw setter"),
+    ("UADD_ForeverUwU/Screen.lua", "set font"): (1, "Forever UwU's own Mochiy file back on its own label after its "
+                                                    "English (Mochiy has no Cyrillic, lesson 83); in pcall"),
     ("UADD_Scrap/Swap.lua", "global write"): (2, SWAP), ("UADD_WhatTheWhisper/Swap.lua", "global write"): (1, SWAP),
     ("UADD_WowheadQuickLink/Module.lua", "global write"): (1, SWAP),
     ("UADD/Lines.lua", "chat replace"): (2, "core chat bus (U.ChatHook): one wrap for all modules, lesson 35"),

@@ -1,7 +1,7 @@
 # Third-party notices
 
 UADD translates other addons. Most of them do not allow copying (see "Rules for contributors" in `README.md`).
-Eight do, under these licences. Where this repo copies from them, these notices go with the copies.
+Nine do, under these licences. Where this repo copies from them, these notices go with the copies.
 
 UADD also ships one font, which is not an addon's: see "Fonts" right below. The addons' notices follow it.
 
@@ -119,3 +119,11 @@ https://www.curseforge.com/wow/addons/tellmewhen
 TellMeWhen is by Cybeloras of Aerie Peak (its TOC). It is shared under the GNU General Public License, version 3 (its
 `LICENSE.txt`). UADD_TellMeWhen keeps its texts only as locale-key hashes, each with our Ukrainian. UADD is GPL-3.0
 too; the full licence text is in `LICENSE`.
+
+## Forever UwU (GPL-3.0)
+
+https://github.com/svengabr/ForeverUwU
+
+Forever UwU is by Ashtar Senior (its TOC). It is shared under the GNU General Public License, version 3 or later (its
+TOC says GPL-3.0-or-later; its `LICENSE` holds the terms). UADD_ForeverUwU keeps its texts only as hashes of its
+string literals, each with our Ukrainian. UADD is GPL-3.0 too; the full licence text is in `LICENSE`.

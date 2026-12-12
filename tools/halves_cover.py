@@ -6,8 +6,7 @@ module is covered or listed as filling no slots, and that every free-slot mark p
 
   COVERED      module -> (the harness flow file that runs its check, the halves_mods.py function)
   NO_SLOTS     module -> why it fills no template slot from text on screen
-  UNFIT        module -> {template id: why it stays English even with fitting values}: a real gap,
-               not a bug (halves.py fails on one missing here, and on a stale entry)
+  UNFIT        module -> {template id: why it stays English even with fitting values}: a real gap; halves.py fails on a missing or stale one
   marks()      module -> (problems, note): each module's free-slot marks against the real English
                (read from the installed addon; note says "skipped" when it is not installed)
 """
@@ -57,6 +56,7 @@ COVERED = {
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),
+    "UADD_ForeverUwU": ("flow_uwu.py", "uwu"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

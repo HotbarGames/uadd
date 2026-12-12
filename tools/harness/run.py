@@ -39,6 +39,7 @@ UADD_LeatrixSounds's checks run next, on a stand-in for Leatrix Sounds (flow_ls.
 UADD_ShortestPathForever's checks run next, on a stand-in for Shortest Path Forever (flow_spf.py).
 UADD_EllesmereUI's checks run next, on a stand-in for EllesmereUI (flow_eui.py).
 UADD_DBM's checks run next, on a stand-in for Deadly Boss Mods (flow_dbm.py).
+UADD_ForeverUwU's checks run next, on a stand-in for Forever UwU (flow_uwu.py).
 UADD/Missed.lua's checks (texts noted in English, flow_missed.py) run next, on the LayerSwap stand-in.
 UADD/Hash.lua's checks (texts by hash, flow_hash.py) run next.
 ClassicUA as the first name source (flow_classicua.py, lesson 25: its zone hook is a harness stand-in that calls
@@ -139,6 +140,7 @@ def run_all(cache=None):
     import flow_tmw
     import flow_lim
     import flow_dbm
+    import flow_uwu
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
@@ -174,7 +176,7 @@ def run_all(cache=None):
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
         ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("tmw", flow_tmw), ("lim", flow_lim),
-        ("dbm", flow_dbm), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
+        ("dbm", flow_dbm), ("uwu", flow_uwu), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),

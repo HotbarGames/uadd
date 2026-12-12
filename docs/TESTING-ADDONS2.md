@@ -179,3 +179,19 @@ in English.
 
 Only in the real client: the fonts the options set on their own labels, the height of wrapped check box labels, that a
 sent bar text is English, that warnings fade with our font, and the cost while a fight draws many bars.
+
+### Forever UwU
+
+199. Log in with Forever UwU on. `/uadd` lists "Forever UwU". Interface, AddOns, Forever UwU: the short page and its
+     button are Ukrainian. Type `/uwu`: the window's three tabs (General, Sounds, Emotes), its check boxes, sliders,
+     buttons and headings are Ukrainian, with letters, not boxes; hover a check box: its tooltip is Ukrainian. On the
+     Sounds tab, Tanking: the small Both/Dodge/Parry buttons fit their words. Press "Reset count": the popup is
+     Ukrainian.
+200. Turn on "Crit counter on screen": the counter's second line ("total", "best") is Ukrainian; its first line
+     ("N crits") and the floating uwu texts stay English on purpose (their font has no Cyrillic). The preview box on
+     the General tab: the same. `/uwu spit` with the spit sounds off: the chat line is Ukrainian.
+201. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd uwu off`: English, in the addon's own font;
+     `/uadd uwu on`: Ukrainian.
+
+Only in the real client: the width of the tabs and of the check box labels before the second column, the preview's
+second line after it shrinks its font, and the login line about new sounds after a Forever UwU update.

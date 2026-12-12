@@ -48,7 +48,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step.
 - 77 P One core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow.
 - 83 P Addon's font file after our text: SetFont post-hook redoes ours; later windows: roots.
-- 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench. Walk: sliced.
+- 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench per subject. Walk: sliced.
 - 85 P Wrap over ours left at off: on takes no new orig; re-entry: orig once.
 
 ## Finding and matching texts

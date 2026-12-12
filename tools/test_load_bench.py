@@ -160,16 +160,27 @@ MUTANTS["dots walk"] = ("frames.first", [      # SpfDots walks a new text's pare
 ])
 
 
+# The module scenario measures the first walked text that shows Ukrainian, else any module's hooked text, so its
+# subject is whatever the game folder has installed (lesson 84 again, 2026-12-12): Attune's hook until Forever UwU
+# was installed, then the core walker's. Each subject has its own budget (x1.2); a new subject fails until it has one.
+# The walker on Forever UwU's text, 2026-12-12: 1354017 (UADD/Walk.lua 746074, Font.lua 231182, Glue.lua 112014).
+MODULE_BY = {"@AddOns/UADD_Attune/Texts.lua": BUDGET["module"], "@AddOns/UADD/Walk.lua": 1625000}
+
+
+def budget(results, n):
+    return MODULE_BY.get(results[n].get("src"), 0) if n == "module" else BUDGET[n]
+
+
 def value(results, key):
     """A scenario's UADD steps ("auction") or one of its other counts ("auction.shows"), and its budget."""
     n, _, more = key.partition(".")
-    return (results[n][more], MORE[(n, more)]) if more else (results[n]["uadd"], BUDGET[n])
+    return (results[n][more], MORE[(n, more)]) if more else (results[n]["uadd"], budget(results, n))
 
 
 def over(results):
     """The scenarios (and their other counts) over budget, as strings."""
-    out = [f"{n}: {r['uadd']} UADD steps, budget {BUDGET[n]}" for n, r in sorted(results.items())
-           if r["uadd"] > BUDGET[n]]
+    out = [f"{n}: {r['uadd']} UADD steps, budget {budget(results, n)} ({r.get('src', '')})"
+           for n, r in sorted(results.items()) if r["uadd"] > budget(results, n)]
     out += [f"{n}.{k}: {results[n][k]}, budget {b}" for (n, k), b in sorted(MORE.items())
             if n in results and results[n][k] > b]
     return out

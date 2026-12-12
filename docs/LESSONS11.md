@@ -123,3 +123,13 @@ kept), a reward name equals the name of the button's itemID. Only while UALL For
 loaded (their layer, their settings). The quest's own text stays English: ClassicUA keeps it in its private table,
 reachable only by running the game's QuestInfo_Display on shared frames (taint, the quest log), so we do not.
 Check: `tools/harness/flow_dialogueui_cua.py --prove` (game H; cuts `names`, `gate`, `source`, `itemsource`).
+
+**Lesson 84 again, the bench measured a different path once another addon was installed (Forever UwU, 2026-12-12).**
+What went wrong: the load bench's "module" scenario sets one hooked text 1000 times. It takes the first text of the
+core walker that shows Ukrainian, else any module's. Its budget was set on Attune's hook (874 steps a set), because no
+walked text showed Ukrainian then. Once Forever UwU was in the game folder, the bench measured the walker instead
+(1354 steps a set) against Attune's budget, and the push failed with no change to either path. Had the walker been
+cheaper, a slower Attune would have passed unseen. Rule: a bench that picks its subject from what is installed
+records the subject, and each subject has its own budget; a new subject fails until it has one. Fix:
+`tools/harness/load_bench.py` keeps the hook's file (`src`); `tools/test_load_bench.py` `MODULE_BY`. Check:
+`python3 -m unittest tools.test_load_bench` (an unknown subject's budget is 0).

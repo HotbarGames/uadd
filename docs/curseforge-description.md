@@ -40,6 +40,7 @@
 - **TellMeWhen**
 - **Liminal Passage**
 - **Deadly Boss Mods**
+- **Forever UwU**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -107,6 +108,7 @@ Write the English text, our Ukrainian, and what it should say.
 - TellMeWhen by Cybeloras: https://www.curseforge.com/wow/addons/tellmewhen
 - Liminal Passage by KinGTnT: https://www.curseforge.com/wow/addons/liminal-passage-mage-teleport-helper
 - Deadly Boss Mods by MysticalOS and QartemisT: https://www.curseforge.com/wow/addons/deadly-boss-mods
+- Forever UwU by Ashtar Senior: https://www.curseforge.com/wow/addons/forever-uwu
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -159,6 +161,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **TellMeWhen**
 - **Liminal Passage**
 - **Deadly Boss Mods**
+- **Forever UwU**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

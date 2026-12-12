@@ -185,6 +185,7 @@ class Bench:
             else:
                 self.notes.append(f"module: {txt(fs.GetName(fs) or '?')} hooked by {txt(src)}")
                 self.count("module", LB.resetModule, fs, en, 1000)
+                self.results["module"]["src"] = txt(src)   # whose hook: its budget (test_load_bench.MODULE_BY)
         if "plain" in want:
             LB.otherFs()
             self.count("plain", LB.resetOther, 1000)
