@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from game_names_allow_dbm import DBM_ALLOW  # noqa: E402
 from game_names_allow_dt import DT_ALLOW  # noqa: E402
+from game_names_allow_dui import DUI_ALLOW  # noqa: E402
 from game_names_allow_eui import EUI_ALLOW  # noqa: E402
 from game_names_allow_lim import LIM_ALLOW  # noqa: E402
 from game_names_allow_mc import MC_ALLOW_2111  # noqa: E402
@@ -56,3 +57,4 @@ ALLOW["UADD_EllesmereUI"] = dict(EUI_ALLOW)        # read 2026-12-07 on the pin
 ALLOW["UADD_TellMeWhen"], ALLOW["UADD_LiminalPassage"] = dict(TMW_ALLOW), dict(LIM_ALLOW)  # read on the pin (12-08, 12-10)
 ALLOW["UADD_DBM"] = dict(DBM_ALLOW)                 # read on the pin (12-10)
 ALLOW["UADD_Details"] = dict(DT_ALLOW)              # read on the pin (12-10)
+ALLOW["UADD_DialogueUI"] = dict(DUI_ALLOW)          # read 12-12

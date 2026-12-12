@@ -12,7 +12,8 @@ DialogueUI's own font without Ukrainian letters). Run by run.py after the other 
     (the module steps aside). Game E: DialogueUI's page in the game's options made after login.
     Game F: the hold key keeps our font, a size change and a new object while held, off while held
     (flow_dialogueui_hold.py). Game G: next to the real UALL Forever's own Dialogue UI layer
-    (flow_dialogueui_uallf.py).
+    (flow_dialogueui_uallf.py). Game H: game names (quest titles, reward items) in ClassicUA's word with no
+    UALL Forever (flow_dialogueui_cua.py).
   * Games A, B and E open that page (Options > AddOns > Dialogue UI) and check it in Ukrainian, also
     shown again, with the hold key, off and on: flow_dialogueui_canvas.py (also game E).
 The Lua helpers are in flow_dialogueui.lua. --prove: the cuts of flow_dialogueui_hold.py and
@@ -25,6 +26,7 @@ import sys
 
 import flow_dialogueui_body
 import flow_dialogueui_canvas
+import flow_dialogueui_cua
 import flow_dialogueui_hold
 import flow_dialogueui_uallf
 import session
@@ -248,7 +250,7 @@ def run(check, facts):
     F = sys.modules[__name__]
     for g in (lambda: game_a(check, facts), lambda: game_b(check), lambda: game_c(check), lambda: game_d(check),
               lambda: flow_dialogueui_canvas.game_e(F, check), lambda: flow_dialogueui_hold.game_f(F, check),
-              lambda: flow_dialogueui_uallf.game_g(F, check)):
+              lambda: flow_dialogueui_uallf.game_g(F, check), lambda: flow_dialogueui_cua.game_h(F, check)):
         g()
         gc.collect()
 
@@ -269,7 +271,7 @@ def run_checks():
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_dialogueui.py [--prove]
     if "--prove" in sys.argv:
         F_ = sys.modules[__name__]
-        sys.exit(flow_dialogueui_hold.prove(F_) | flow_dialogueui_uallf.prove(F_))
+        sys.exit(flow_dialogueui_hold.prove(F_) | flow_dialogueui_uallf.prove(F_) | flow_dialogueui_cua.prove(F_))
     cs, fs = run_checks()
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))

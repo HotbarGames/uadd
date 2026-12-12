@@ -190,3 +190,20 @@ def details():
                 uk[m.group(1)] = FW.unlua(m.group(2))
     rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
     return rows, _tmw_own(rows) | {"Details", "Damage", "Meter", "WoW", "Forever"} | _ranks()   # Title Case labels
+
+
+def dialogueui():
+    """(rows, own words) for UADD_DialogueUI, or None without Dialogue UI. Keyed by its L key: the English is its
+    Locales/enUS.lua (tools/make_dui_data.py read_enus), our Ukrainian is ui/locale.lua (read_locale; "text" or
+    G"id", false = kept English). Quest titles, the NPC's quest list and reward items come from U.NameText (the
+    UADD.UALL routes) at runtime (UADD_DialogueUI/Names.lua), never from our rows."""
+    import glossary
+    import make_dui_data as M
+    src = M.DEFAULT / "Locales" / "enUS.lua"
+    if not src.is_file():
+        return None
+    enus, _ = M.read_enus(src)
+    gl = glossary.Glossary()
+    uk = {k: FW.text_of(v, gl) or "" for k, v in M.read_locale() if v != "false"}
+    rows = [(M.unlua(k), en, uk.get(k, "")) for k, (_, en) in enus.items()]
+    return rows, _tmw_own(rows) | {"DialogueUI", "Dialogue", "UI", "WoW", "Forever"} | _ranks()   # Title Case labels

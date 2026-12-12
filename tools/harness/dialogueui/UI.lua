@@ -71,6 +71,7 @@ quest:Hide()
 quest.Header = CreateFrame("Frame", nil, quest)
 quest.Header.Title = Text(quest.Header, "DUIFont_Quest_Title_16")
 S.texts.title, S.readBack.title = quest.Header.Title, true
+quest.FrontFrame = { Header = quest.Header }      -- DialogueUI's path to the title (UADD_DialogueUI/Names.lua)
 S.recipes.title = function() return S.QUEST end
 local QUEST_TEXTS = {
     { "questType", "DUIFont_QuestType_Left", function(l) return l["Quest Type Repeatable"] end },

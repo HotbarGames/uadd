@@ -235,6 +235,8 @@ end
 -- Once DialogueUI is loaded and the module is on.
 function S.Install()
     for _, e in ipairs(EVENTS) do pcall(events.RegisterEvent, events, e) end
+    local title = ns.Names.Header()        -- hooked before its first show: its first title is measured in ours
+    if title then ns.Texts.Hook(title) end
     FindTips()
     U.SafeCall(FindCanvas)
     HookPanel()

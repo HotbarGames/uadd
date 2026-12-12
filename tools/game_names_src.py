@@ -272,11 +272,11 @@ def foreverquestpins():
     return rows, own | glossary_ranks()
 
 
-from game_names_src2 import (dbm, details, ellesmereui, liminalpassage, litemount,  # noqa: E402  (split for size)
-                              shortestpathforever, tellmewhen)
+from game_names_src2 import (dbm, details, dialogueui, ellesmereui, liminalpassage,  # noqa: E402  (split for size)
+                              litemount, shortestpathforever, tellmewhen)
 
 MODULES = {"UADD_AutoPotion": autopotion, "UADD_LayerSwap": layerswap, "UADD_Mastercraft": mastercraft,
            "UADD_WhatsTraining": whatstraining, "UADD_TomTom": tomtom, "UADD_ForeverQuestPins": foreverquestpins,
            "UADD_LiteMount": litemount, "UADD_ShortestPathForever": shortestpathforever,
            "UADD_EllesmereUI": ellesmereui, "UADD_TellMeWhen": tellmewhen, "UADD_LiminalPassage": liminalpassage,
-           "UADD_DBM": dbm, "UADD_Details": details}
+           "UADD_DBM": dbm, "UADD_Details": details, "UADD_DialogueUI": dialogueui}

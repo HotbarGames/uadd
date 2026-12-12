@@ -15,6 +15,7 @@ Slots.lua
 Shape.lua
 Words.lua
 Fonts.lua
+Names.lua
 Texts.lua
 Screen.lua
 Chat.lua

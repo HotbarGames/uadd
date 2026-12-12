@@ -114,3 +114,12 @@ such a line alone and a module puts its own font (letters either way). Fix: `too
 Tooltip_Med, GameTooltipHeader pass their font to their heirs), `client_facts.py` CUA_FACTS, `UADD/Probe.lua`
 cuaFonts. Check: `tools.test_client_facts` (Harness: pinned ClassicUA + UADD, its file on GameTooltipText; mutant: no
 link, fails; SelfTest: each mark wants its setup's file).
+
+**Lesson 25 again, a window that hides the game's frame (Dialogue UI, 2026-12-12).** What went wrong: with ClassicUA
+and no UALL Forever, Dialogue UI's quest window was all English. ClassicUA hooks the game's QuestFrame, and Dialogue
+UI never shows it; only UALL Forever has its own layer there. Rule: such a window's game names go through our routes,
+known by source: the header title equals GetTitleText(), a list button is a quest button (type, questID; its level
+kept), a reward name equals the name of the button's itemID. Only while UALL Forever and Dialogue UI - UALL are not
+loaded (their layer, their settings). The quest's own text stays English: ClassicUA keeps it in its private table,
+reachable only by running the game's QuestInfo_Display on shared frames (taint, the quest log), so we do not.
+Check: `tools/harness/flow_dialogueui_cua.py --prove` (game H; cuts `names`, `gate`, `source`, `itemsource`).

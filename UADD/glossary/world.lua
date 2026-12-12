@@ -49,6 +49,7 @@ E{ id = "event.midsummer", en = "Midsummer", uk = "Свято Сонцестоя
 E{ id = "event.brewfest", en = "Brewfest", uk = "Свято пива", note = "Holiday (autumn)." }
 E{ id = "event.harvest_festival", en = "Harvest Festival", uk = "Свято врожаю", note = "Holiday (autumn)." }
 E{ id = "event.hallows_end", en = "Hallow's End", uk = "Хелловін", note = "Holiday (October)." }
+E{ id = "event.timewalking", en = "Timewalking", uk = "Мандрівка часом", note = "Timewalking events: UALL Forever's word (UI.lua); ClassicUA lacks it." }
 E{ id = "event.day_of_the_dead", en = "Day of the Dead", uk = "День мертвих", note = "Holiday (November)." }
 E{ id = "event.pilgrims_bounty", en = "Pilgrim's Bounty", uk = "Щедрість пілігрима", note = "Holiday (November)." }
 E{ id = "event.winter_veil", en = "Winter Veil", uk = "Зимовий Покров", note = "Holiday (December)." }

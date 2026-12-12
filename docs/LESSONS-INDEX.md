@@ -75,7 +75,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 9*+ P Never write game name: runtime ClassicUA, UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE (55).
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old.
 - 20+ A Game names only via U.UALL routes; stubs patch it; module in SHOWS (test_uall_routes).
-- 25* A ClassicUA, then UALLF. Never ask text with [ ( | newline, edge spaces. Both in each TOC's OptionalDeps.
+- 25*+ A ClassicUA, then UALLF. Never ask text with [ ( | newline, edge spaces. Both in each TOC's OptionalDeps. Window hiding game frame: names by source.
 - 40*+ A Name cache: ProviderSig() sign, per-kind sources; no partial save; wait ClassicUA. Objectives: UALL.Objective/Item, else EN.
 - 62 A Glued words: BANNED regex.
 - 79 A One glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why.

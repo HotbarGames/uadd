@@ -4,8 +4,9 @@
 --     SetText and SetFormattedText (never the shared FontString metatable). DialogueUI's pools set new
 --     texts on the same FontStrings, and the hook swaps in our words right after, before DialogueUI
 --     measures the text.
---   * A text is changed only when Words.lua knows it (a DialogueUI L value). Quest titles, NPC names,
---     reward names and counts, and any text with Ukrainian letters (UALL Forever's Dialogue UI layer's, or
+--   * A text is changed only when Words.lua knows it (a DialogueUI L value) or Names.lua finds a game name
+--     by its source (quest titles, reward items: ClassicUA's word, only with no UALL Forever). NPC names,
+--     reward counts, and any text with Ukrainian letters (UALL Forever's Dialogue UI layer's, or
 --     the old DialogueUI - UALL's) stay as set, also when it is one of our own words (Theirs below).
 --   * A FontString that shows our words gets a font with Ukrainian letters (Fonts.lua).
 
@@ -72,7 +73,8 @@ function T.Apply(fs, quick)
         if not mine[fs] then
             local body = ns.Screen.IsBody(fs)
             local uk = ns.Words.Text(orig[fs], body)
-            if not uk then                -- quest and book text is the game's prose: never noted
+            if not uk and not body then uk = ns.Names.Text(fs, orig[fs]) end   -- a game name (Names.lua)
+            if not uk then               -- quest and book text is the game's prose: never noted
                 if not body then U.Missed("dialogueui", orig[fs], fs) end
                 return
             end

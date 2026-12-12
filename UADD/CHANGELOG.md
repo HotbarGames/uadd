@@ -5,12 +5,14 @@
 Полагодили:
 
 - Dialogue UI: кнопка завершення завдання тепер «Завершити», хоч би який аддон її підписав. Одна кнопка, одне слово, і жодних суперечок.
+- Dialogue UI з ClassicUA: назва завдання, завдання в списку й нагороди тепер українською.
 
 ---
 
 Fixed:
 
 - Dialogue UI: the complete-quest button now says «Завершити», whichever addon labels it. One button, one word, no arguing.
+- Dialogue UI with ClassicUA: the quest title, the quests in an NPC's list and the rewards are in Ukrainian now.
 
 ## 1.5.0
 
