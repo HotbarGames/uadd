@@ -133,3 +133,13 @@ cheaper, a slower Attune would have passed unseen. Rule: a bench that picks its 
 records the subject, and each subject has its own budget; a new subject fails until it has one. Fix:
 `tools/harness/load_bench.py` keeps the hook's file (`src`); `tools/test_load_bench.py` `MODULE_BY`. Check:
 `python3 -m unittest tools.test_load_bench` (an unknown subject's budget is 0).
+
+**Lesson 84 again, the sampler fell in step with alike calls (AtlasLoot Forever, 2026-12-12).** Adding a module
+put frames' `first` count at 58702 (budget 52000) though the new module's own file was not in it: the bench took a
+sample every 50 steps, and 200 alike frames of a few dozen steps each fell in step with it, so a file got 0 or 1
+sample per frame by where the samples fell (DeleteCheapestItem's Module.lua 1960 -> 9751 steps). The plain count
+then sat between the two mutants' (58065, 59633): no budget could tell them apart. Rule: a sampled count of many
+alike calls needs a gap that is not fixed. Fix: `tools/harness/load_bench.lua` Gap (P - P/2 .. P + P/2, fixed seed,
+mean P). After: 48265 with the new module, 47334 without; mutants 58065-61642. Check:
+`tools/test_load_bench.py` test_sampler_not_in_step (a probe's sampled share near its exact share for 16 lengths;
+with `LB.FIXED`, the old gap, it must fail).

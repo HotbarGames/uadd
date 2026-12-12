@@ -41,6 +41,7 @@
 - **Liminal Passage**
 - **Deadly Boss Mods**
 - **Forever UwU**
+- **AtlasLoot Forever**
 - **BigWigs**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
@@ -110,6 +111,7 @@ Write the English text, our Ukrainian, and what it should say.
 - Liminal Passage by KinGTnT: https://www.curseforge.com/wow/addons/liminal-passage-mage-teleport-helper
 - Deadly Boss Mods by MysticalOS and QartemisT: https://www.curseforge.com/wow/addons/deadly-boss-mods
 - Forever UwU by Ashtar Senior: https://www.curseforge.com/wow/addons/forever-uwu
+- AtlasLoot Forever by sliccer: https://www.curseforge.com/wow/addons/atlasloot-forever
 - BigWigs by Funkeh, Nebula, Justwait, Delk and the BigWigs team: https://www.curseforge.com/wow/addons/big-wigs
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
@@ -164,6 +166,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **Liminal Passage**
 - **Deadly Boss Mods**
 - **Forever UwU**
+- **AtlasLoot Forever**
 - **BigWigs**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 

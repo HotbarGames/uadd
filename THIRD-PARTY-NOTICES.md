@@ -1,7 +1,7 @@
 # Third-party notices
 
 UADD translates other addons. Most of them do not allow copying (see "Rules for contributors" in `README.md`).
-Nine do, under these licences. Where this repo copies from them, these notices go with the copies.
+Ten do, under these licences. Where this repo copies from them, these notices go with the copies.
 
 UADD also ships one font, which is not an addon's: see "Fonts" right below. The addons' notices follow it.
 
@@ -127,3 +127,12 @@ https://github.com/svengabr/ForeverUwU
 Forever UwU is by Ashtar Senior (its TOC). It is shared under the GNU General Public License, version 3 or later (its
 TOC says GPL-3.0-or-later; its `LICENSE` holds the terms). UADD_ForeverUwU keeps its texts only as hashes of its
 string literals, each with our Ukrainian. UADD is GPL-3.0 too; the full licence text is in `LICENSE`.
+
+## AtlasLoot Forever (GPL-2.0)
+
+https://www.curseforge.com/wow/addons/atlasloot-forever
+
+AtlasLoot Forever is by sliccer (its TOC). It is shared under the GNU General Public License, version 2 (its
+`LICENSE`). UADD_AtlasLoot keeps its English texts only as hashes, each with our Ukrainian, and copies none of its
+code. UADD is GPL-3.0; the full licence text is in `LICENSE`.
+

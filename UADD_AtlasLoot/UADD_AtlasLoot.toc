@@ -1,0 +1,20 @@
+## Interface: 16001, 16000
+## Title: UADD - AtlasLoot Forever
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: AtlasLoot Forever українською. Частина UADD.
+## Author: HotbarGames
+## Version: 1.5.0
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, AtlasLootClassic
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+# (AtlasLoot Forever itself is GPL-2.0; this module holds none of its text or code.)
+data/text01.lua
+data/text02.lua
+data/text03.lua
+data/game.lua
+Words.lua
+Screen.lua
+Module.lua

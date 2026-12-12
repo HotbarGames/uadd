@@ -70,3 +70,15 @@ E{ id = "gear.bis_list", en = { "BiS list", "BiS lists" }, uk = "Список Б
 E{ id = "spec.all", en = { "all specs", "All Specs" }, uk = "усі спеціалізації", note = "Every spec of a class («Воїн (усі спеціалізації)»). UALL Forever's word. OneForAll, 2026-12-02." }
 E{ id = "spec.affliction", en = "Affliction", uk = "Гноблення", note = "The warlock's Affliction spec. UALL Forever's spec word (it also has «Лихо» for the spell school sense). OneForAll, 2026-12-02." }
 E{ id = "spec.elemental", en = "Elemental", uk = "Стихії", note = "The shaman's Elemental spec. UALL Forever's spec word (not «Елементарне», its other sense). OneForAll, 2026-12-02." }
+E{ id = "gear.pre_bis", en = "Pre-BiS", uk = "Пре-БіС", note = "Gear that is good before the best in slot (gear.bis). AtlasLoot, 2026-12-12." }
+E{ id = "gear.equip_level", en = "Equip level", uk = "Рівень екіпірування", note = "The level needed to wear an item. AtlasLoot, 2026-12-12." }
+E{ id = "gear.set_item", en = "Set item", uk = "Предмет комплекту", note = "One piece of a gear set. AtlasLoot, 2026-12-12." }
+E{ id = "gear.sets", en = "Sets", uk = "Комплекти", note = "Armor sets as a heading. AtlasLoot, 2026-12-12." }
+E{ id = "gear.dungeon_sets", en = "Dungeon Sets", uk = "Комплекти підземель", note = "Armor sets from dungeons (game.tier_sets is the tier kind). AtlasLoot, 2026-12-12." }
+E{ id = "gear.class_sets", en = "Class Sets", uk = "Класові комплекти", note = "Armor sets of one class. AtlasLoot, 2026-12-12." }
+E{ id = "gear.raid_sets", en = "Raid Sets", uk = "Рейдові комплекти", note = "Armor sets from raids. AtlasLoot, 2026-12-12." }
+E{ id = "gear.non_set", en = "Non Set", uk = "Поза комплектом", note = "Items that belong to no set. AtlasLoot, 2026-12-12." }
+E{ id = "gear.tabards", en = { "Tabards", "Tabard" }, uk = "Табарди", note = "Cosmetic chest pieces (many: табарди). AtlasLoot, 2026-12-12." }
+E{ id = "gear.unobtainable", en = "Unobtainable", uk = "Недоступне", note = "An item that can no longer be got (rare.unobtained is 'not got yet'). AtlasLoot, 2026-12-12." }
+E{ id = "gear.tokens", en = "tokens", uk = "жетони", note = "Items traded for gear; not game currencies. AtlasLoot, 2026-12-12." }
+E{ id = "gear.companion", en = "Companion", uk = "Компаньйон", note = "A companion pet. AtlasLoot, 2026-12-12." }

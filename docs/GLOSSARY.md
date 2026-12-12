@@ -22,6 +22,7 @@ flowchart LR
   - `professions.lua` – professions, trainers, ranks, weapon skills.
   - `world.lua` – town NPCs, vendor types, holidays, auction house words (lot, bid, buyout, undercut, stack).
   - `journal.lua` – Dungeon Journal words: loot filters, item stats, gear slots, favourites.
+  - `loot.lua` – AtlasLoot Forever: difficulties, loot tables, calculators, content phases.
   - `map.lua` – map pins, waypoints, zoom, floors, TomTom's arrow and coordinates.
   - `rares.lua` – RareScanner: rares, treasures, the explorer, collections, its filters.
   - `gear.lua` – Pawn: scales, stat weights, upgrades, gems and sockets, more item stats; GearQuest Forever: spec, guide, hunt, log, simulator, score.
@@ -137,6 +138,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Swipe | the sweep over a cooling icon ("Анімація", "анімація перезарядки") | `ui.cooldown_swipe` |
 | Hash Line | a mark line on a bar ("Лінія-позначка"; pips are «поділки») | `ui.hash_line` |
 | More UI terms (Spark, Tick, Gap, Ring, Pass, Talking Head, ...) | more rows in `docs/GLOSSARY-UI2.md` (same meaning rules) | `UADD/glossary/ui2.lua` |
+| Loot terms (AtlasLoot Forever: Heroic, Dungeon Sets, Plans, Set Favourite, ...) | more rows in `docs/GLOSSARY-LOOT.md` (same meaning rules) | `UADD/glossary/loot.lua` and others |
 | Meter terms (Segment, Healing Done, Uptime, Row, Title Bar, ...) | Details! Damage Meter words | `UADD/glossary/meter.lua` |
 | Equipment Slot | where one piece of gear is worn ("Слот спорядження"; a bag's place is «комірка») | `gear.equipment_slot` |
 | Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |

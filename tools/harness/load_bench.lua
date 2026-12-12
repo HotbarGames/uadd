@@ -2,8 +2,9 @@
 -- on any PC), with every UADD module and the core loaded at once. Run before the game starts; reached from
 -- Python as HARNESS.loadbench. All English here is made up (no addon's text).
 --
--- Counting: a count hook fires every P VM steps (and is set again at its end, so each sample stands for the
--- same number of steps). Each sample walks up the stack: the innermost UADD file on it ("UADD/Lines.lua") is
+-- Counting: a count hook fires about every P VM steps (set again at its end), at a gap from P - P/2 to P + P/2 (the
+-- same seeded sequence at each count; mean P, so a sample stands for P - 1 steps), so alike calls in a row do not
+-- fall in step with a fixed gap (lesson 84 again, 2026-12-12). Each sample walks up the stack: the innermost UADD file on it ("UADD/Lines.lua") is
 -- the file the step is billed to; a step with no UADD file on the stack is the game's or the stand-ins' (not
 -- ours). The outermost UADD frame (file:line where its function starts) is the hook the game called.
 -- Harness stubs that UADD calls (GetText, debugstack, ...) bill to the UADD file that called them, as the
@@ -237,6 +238,11 @@ end
 -- ── The counter ────────────────────────────────────────────────────────────────────────────────────
 LB.P = 50
 local P, samples, files, entries, mods, ours
+local seed, J = 12345, 0
+local function Gap()                                     -- the next gap: P - J .. P + J, mean P
+    seed = (seed * 16807) % 2147483647
+    return P - J + seed % (2 * J + 1)
+end
 local function Short(src) return sub(src, 9) end        -- "@AddOns/UADD/Lines.lua" -> "UADD/Lines.lua"
 local function Hook()
     samples = samples + 1
@@ -261,7 +267,7 @@ local function Hook()
         local m = mod and Short(mod):match("^([^/]+)") or "UADD"
         mods[m] = (mods[m] or 0) + 1
     end
-    sethook(Hook, "", P)          -- again from here: every sample stands for P - 1 steps of the game
+    sethook(Hook, "", Gap())      -- again from here: every sample stands for P - 1 steps of the game, on average
 end
 local function List(t)
     local out = {}
@@ -280,11 +286,12 @@ debugstack = function(...) LB.debugstacks = LB.debugstacks + 1 return ds(...) en
 -- debugstack calls made.
 function LB.count(fn, ...)
     P = LB.P
+    seed, J = 12345, LB.FIXED and 0 or math.floor(P / 2)
     samples, ours, files, entries, mods = 0, 0, {}, {}, {}
     LB.debugstacks = 0
     local set = debug.sethook
     debug.sethook = function() end            -- H.call's watchdog would take ours off
-    sethook(Hook, "", P)
+    sethook(Hook, "", Gap())
     local ok, err = pcall(fn, ...)
     sethook()
     debug.sethook = set

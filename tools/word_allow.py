@@ -35,6 +35,13 @@ ALLOW = {
     ("LeatrixPlus", "55629573", "непрозорість смуги"): ("SENSE", "the XP status bar (ui.status_bar), not an action bar "
                                                                 "panel as in EllesmereUI"),
     ("LeatrixPlus", "fe132c43", "вікна"): ("SENSE", "the game's windows (a settings page); the glossary's word is a drawn border"),
+    ("LeatrixPlus", "fa83f7de", "покращення"): ("SENSE", "a settings section of interface improvements (the minimap), "
+                                                         "not crafted item enhancements (prof.enhancements)"),
+    ("AtlasLoot", "0002b60d", "гер"): ("SENSE", "the Heroic difficulty mark on its loot pages, not hours (rts.hours_short)"),
+    ("AtlasLoot", "fda6ae82", "сигнальні ракети"): ("SENSE", "the flare items in its loot lists (fireworks you shoot), "
+                                                     "not a group's ground marker (ui.flare)"),
+    ("AtlasLoot", "0f62a189", "екіпірування"): ("SENSE", "a loot list heading: wearable gear (a noun), not the button that "
+                                                         "puts an item on (OneForAll's «Одягнути»)"),
     ("DungeonJournal", "192e1921", "повідомити"): ("SENSE", "send a bug report; the glossary's word is report a player"),
     ("DungeonJournal", "fe5a87a5", "приймає"): ("SENSE", "a column: the NPC who takes the quest in"),
     ("DungeonJournal", "10614a14", "статистика"): ("SENSE", "statistics of runs; the glossary's word is character stats"),
@@ -46,7 +53,8 @@ ALLOW = {
     ("EllesmereUI", "7c9a7f68", "пошта"): ("SENSE", "the mailbox (letters), not the armour type"),
     ("EllesmereUI", "fde2e7f8", "слідувати"): ("SENSE", "follow a player (walk after them); the other module's word is the map tracking the player"),
     ("EllesmereUI", "7c9b48bb", "прим"): ("SHORT", "narrow applicant-list column: English has 4 letters, the glossary's word has 7; the Russian locale also shortens it"),
-    ("OneForAll", "7c9979c1", "ключі"): ("SENSE", "the raid attunement's key items; the other case is keyboard keys"),
+    ("Mastercraft", "7c9979c1", "клавіші"): ("SENSE", "keyboard keys (its key bindings), not door keys as in OneForAll "
+                                                       "and AtlasLoot (item.key)"),
     ("OneForAll", "c79b045f", "бракує"): ("SENSE", "a thing that is not there; the glossary's word is an uncollected item"),
     ("Mastercraft", "c79b045f", "відсутні"): ("SENSE", "reagents that are not there; the glossary's word is an uncollected item"),
     ("EllesmereUI", "0b88a75a", "виконати"): ("SENSE", "run a command (a verb); the glossary's word is a dungeon run"),
@@ -136,7 +144,7 @@ ALLOW = {
     ("DBM", "fe132c43", "вікна"): ("SENSE", "separate windows the range check shows, not a frame border or layout"),
     ("DBM", "ca03e8d9", "пул через"): ("SENSE", "the pull countdown line «Pull in N sec», not a boss pull-in mechanic (raid.pull_in)"),
     ("BigWigs", "0f173ebd", "сповіщення"): ("SENSE", "the sound type «Alert» of a boss message (next to «Alarm» = «Тривога», raid.alarm), not an alarm sound"),
-    ("ForeverUwU", "7c9d77d9", "рик"): ("SENSE", "the UwU word for a roar sound, not a boss roar attack (raid.roar)"),
     ("EllesmereUI", "9181842b", "налаштування панелі"): ("SENSE", "its data bars page (ui.databars «Панелі даних»), not BigWigs's timer bars (ui.status_bar «Смуга»)"),
+    ("ForeverUwU", "7c9d77d9", "рик"): ("SENSE", "the UwU word for a roar sound, not a boss roar attack (raid.roar)"),
     ("WaypointUI", "9df3caba", "наближення"): ("SENSE", "audio proximity: how near a sound source is, not a window of players standing too close (raid.proximity)"),
 }

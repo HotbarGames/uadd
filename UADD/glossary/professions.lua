@@ -120,3 +120,16 @@ E{ id = "prof.share", en = "Share", uk = "Обмін", note = "Mastercraft: the 
 E{ id = "game.train_all", en = "Train All", uk = "Вивчити все", note = "Trainer button: learn every spell you can (game.train «Вивчити»; the player learns, so not «навчити»)." }
 E{ id = "npc.trainers", en = "Trainers", uk = "Тренери", note = "Many trainers (npc.trainer); UALL Forever's word. Lead 2026-12-05." }
 E{ id = "npc.trainer", en = "Trainer", uk = "Тренер", note = "Any trainer, in an addon's own text (many: npc.trainers).UALL Forever's NpcNames «Тренер», ClassicUA's «тренер ...»; the named titles stay npc.trainer_*. Lead 2026-12-05 (not «наставник»)." }
+E{ id = "prof.mats", en = "mats", uk = "матеріали", note = "Crafting materials, written out in full. AtlasLoot, 2026-12-12." }
+E{ id = "prof.required_skill", en = "required skill", uk = "потрібна навичка", note = "The profession skill a recipe needs (game.skill_points «навичка»). AtlasLoot, 2026-12-12." }
+E{ id = "prof.recipe_source", en = "Recipe source", uk = "джерело рецепта", note = "Where a recipe is learned or found. AtlasLoot, 2026-12-12." }
+E{ id = "prof.secondary", en = "Secondary Professions", uk = "Другорядні професії", note = "Cooking, Fishing, First Aid and the like. AtlasLoot, 2026-12-12." }
+E{ id = "prof.smelting", en = "Smelting", uk = "Плавлення", note = "Turning ore into bars (UALL Forever's word). AtlasLoot, 2026-12-12." }
+E{ id = "prof.transmutes", en = "Transmutes", uk = "Трансмутації", note = "Alchemy transmutations. AtlasLoot, 2026-12-12." }
+E{ id = "prof.enhancements", en = "Enhancements", uk = "Підсилення", note = "Crafted item enhancements (UALL Forever's word). AtlasLoot, 2026-12-12." }
+E{ id = "prof.raw_gems", en = "Raw Gems", uk = "Необроблені самоцвіти", note = "Gems before cutting (game gem: самоцвіт). AtlasLoot, 2026-12-12." }
+E{ id = "prof.oil", en = "Oil", uk = "Олія", note = "Weapon oil. AtlasLoot, 2026-12-12." }
+E{ id = "prof.armor_kits", en = "Armor Kits", uk = "Набори для броні", note = "Kits that add armor to a piece (UALL Forever's word). AtlasLoot, 2026-12-12." }
+E{ id = "prof.plans", en = "Plans", uk = "Креслення", note = "Blacksmithing and engineering patterns as a heading (game.recipes is the general word). AtlasLoot, 2026-12-12." }
+E{ id = "prof.books", en = "Books", uk = "Книги", note = "Books a player can read or learn from. AtlasLoot, 2026-12-12." }
+E{ id = "prof.bait", en = "Bait", uk = "Наживка", note = "Fishing bait; not «принада» and not raid.bait (raid slang). AtlasLoot, 2026-12-12." }

@@ -196,6 +196,23 @@ sent bar text is English, that warnings fade with our font, and the cost while a
 Only in the real client: the width of the tabs and of the check box labels before the second column, the preview's
 second line after it shrinks its font, and the login line about new sounds after a Forever UwU update.
 
+### AtlasLoot Forever
+
+202. Log in with AtlasLoot Forever on. `/uadd` lists "AtlasLoot Forever". Hover the minimap button: its tip is
+     Ukrainian. Type `/al`: the main window's module and instance lists, boss list, page title, difficulty buttons
+     and item rows are Ukrainian, with letters, not boxes; dungeon, boss and item names are as ClassicUA or UALL
+     Forever give them, else English. Hover an item: the lines AtlasLoot adds to its tooltip are Ukrainian.
+203. Open a part whose data loads on demand (Crafting, PvP, Factions, Collections) after login: its lists are
+     Ukrainian too. Open Favourites and Search: their buttons and texts are Ukrainian. Open the BiS window: its
+     side panel and buttons are Ukrainian.
+204. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd alf off`: English, in AtlasLoot's own font;
+     `/uadd alf on`: Ukrainian.
+
+Only in the real client: which of its two TOCs the game reads, the frames a load-on-demand part builds, the page
+title and the BiS window after AtlasLoot sets its own font (no boxes), the minimap tip and item tooltip lines
+(found by the calling file's path), and the BiS footer and PvP panel on the hold key. English on purpose for now:
+the Options window, drop-down menu rows, the `/al` chat help, key bindings and the BiS tooltip lines.
+
 ### BigWigs
 
 209. Log in with BigWigs on. `/uadd` lists "BigWigs". Go to a dungeon with a boss (or use the test: `/bw`, Options,

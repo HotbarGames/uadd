@@ -37,6 +37,8 @@ ALLOW = {
         "our buttons under an English body would mix two languages in one question",
     "TellMeWhen:TMW_CCR": "hardcoded English body TMW marks not localizable; our button under an English body would "
         "mix languages",
+    "AtlasLootClassic:ATLASLOOT_FAVOURITE_NOTE_POPUP": "a gap for now: UADD_AtlasLoot v1 leaves the favourite "
+        "note popup whole English (body and buttons), a game frame outside its walk; AtlasLoot: registered later",
     "TellMeWhen:TMW_MISSINGLIB": "hardcoded English body TMW marks not localizable; our button under an English body "
         "would mix languages",
 }

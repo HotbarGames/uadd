@@ -214,6 +214,10 @@ def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
 
+def _alf():
+    import flow_alf as F
+    return F.shown() if F.module_there() else None
+
 
 # (module folder, the addon whose code feeds it, build)
 RECIPES = [
@@ -253,6 +257,7 @@ RECIPES = [
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
+    ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),
     ("UADD_BigWigs", "BigWigs", _bw),
 ]

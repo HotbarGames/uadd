@@ -6,6 +6,7 @@
 
 - **BigWigs**: повідомлення й смуги боса, відлік пулу й перерви, вікно налаштувань і рядки в чаті. Тепер, коли всі знову стоять у вогні, ви хоча б прочитаєте українською, чому. Те, що йде в чат рейду, лишається англійською.
 - **Forever UwU**: вікно налаштувань, підказки й рядки в чаті. Самі uwu не перекладаємо: uwu звучить однаково всіма мовами.
+- **AtlasLoot Forever**: головне вікно, списки підземель і босів, вибране, пошук і вікно BiS. Здобич та сама, зате тепер українською видно, що саме вам знову не випало.
 
 Полагодили:
 
@@ -18,6 +19,7 @@ New:
 
 - **BigWigs**: boss messages and bars, pull and break timers, the options window and chat lines. Now when everyone is standing in the fire again, you can at least read why in Ukrainian. What goes to raid chat stays English.
 - **Forever UwU**: its options window, tooltips and chat lines. The uwus themselves stay as they are: uwu sounds the same in every language.
+- **AtlasLoot Forever**: its main window, dungeon and boss lists, favourites, search and the BiS window. Same loot as before, but now you can read in Ukrainian exactly what did not drop again.
 
 Fixed:
 

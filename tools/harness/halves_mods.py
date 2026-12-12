@@ -49,6 +49,7 @@ def tmw(check, c, note=""): run(check, "UADD_TellMeWhen", *__import__("halves_tm
 
 def dt(check, c, note=""): run(check, "UADD_Details", *__import__("halves_dt").parts(c, note))  # noqa: E704,E501  Details! Damage Meter: its templates (dt_source, dt_rules.SORTS) through the module's Words.Translate (halves_dt.py); c None: not installed
 
+
 def lm(check, c, note=""): run(check, "UADD_LeatrixMaps", *__import__("halves_lm").parts(c, note))  # noqa: E704,E501  Leatrix Maps: its templates (lm_source, lm_rules.SORTS) through the module's Words.Translate (halves_lm.py); c None: not installed
 
 
@@ -269,8 +270,9 @@ def spf(check, c, note=""): run(check, "UADD_ShortestPathForever", *__import__("
 def lim(check, c, note=""): run(check, "UADD_LiminalPassage", *__import__("halves_lim").parts(c, note))  # noqa: E704,E501  Liminal Passage: its templates (lim_source, lim_rules.SORTS) through the module's Words.Translate (halves_lim.py); c None: not installed
 def ls(check, c, note=""): run(check, "UADD_LeatrixSounds", *__import__("halves_ls").parts(c, note))  # noqa: E704,E501  Leatrix Sounds: halves_ls.py; c None: not installed
 def dbm(check, c, note=""): run(check, "UADD_DBM", *__import__("halves_dbm").parts(c, note), glue=True)  # noqa: E704,E501  Deadly Boss Mods: halves_dbm.py; c None: not installed
-def uwu(check, c, note=""): run(check, "UADD_ForeverUwU", *__import__("halves_uwu").parts(c, note))  # noqa: E704,E501  Forever UwU: its templates (uwu_source, uwu_rules.SORTS) through the module's Words.Translate (halves_uwu.py); c None: not installed
+def alf(check, c, note=""): run(check, "UADD_AtlasLoot", *__import__("halves_alf").parts(c, note))  # noqa: E704,E501  AtlasLoot Forever: its templates (alf_source, alf_rules.SORTS) through the module's Words.Translate (halves_alf.py); c None: not installed
 def bw(check, c, note=""): run(check, "UADD_BigWigs", *__import__("halves_bw").parts(c, note), glue=True)  # noqa: E704,E501  BigWigs: halves_bw.py; c None: not installed
+def uwu(check, c, note=""): run(check, "UADD_ForeverUwU", *__import__("halves_uwu").parts(c, note))  # noqa: E704,E501  Forever UwU: its templates (uwu_source, uwu_rules.SORTS) through the module's Words.Translate (halves_uwu.py); c None: not installed
 
 
 # Questie's map coordinates line (QuestieCoordinates.lua WriteCoords; Questie is GPL-3.0, so its English may be here).

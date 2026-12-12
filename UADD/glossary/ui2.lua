@@ -70,3 +70,26 @@ E{ id = "ui.elixir", en = "Elixir", uk = "Еліксир", note = "A consumable 
 E{ id = "ui.poison", en = "Poison", uk = "Отрута", note = "A rogue weapon poison. EllesmereUI term picker, 2026-12-05." }
 E{ id = "ui.imbue", en = "Imbue", uk = "Просочення", note = "A weapon enhancement (Weapon Imbues = Просочення зброї). EllesmereUI term picker, 2026-12-05." }
 E{ id = "ui.preview", en = "Preview", uk = "Попередній перегляд", note = "Show how a setting looks before use. EllesmereUI term picker, 2026-12-05." }
+E{ id = "ui.hide_frame", en = "Hide Frame", uk = "Сховати вікно", note = "Button: hide the addon's window (the frame is the window). AtlasLoot, 2026-12-12." }
+E{ id = "ui.improve_contrast", en = "Improve Contrast", uk = "Підвищити контрастність", note = "Option: make the text easier to read. AtlasLoot, 2026-12-12." }
+E{ id = "ui.my_class_only", en = "My Class only", uk = "Лише мій клас", note = "Filter: show only things for the player's class. AtlasLoot, 2026-12-12." }
+E{ id = "ui.class_filter", en = "Class Filter", uk = "Фільтр за класом", note = "A filter that picks a class. AtlasLoot, 2026-12-12." }
+E{ id = "ui.sort_label", en = "Sort:", uk = "Сортування:", note = "Label before a sort choice (ui.sorting is the word alone). AtlasLoot, 2026-12-12." }
+E{ id = "ui.order_desc", en = "Order: high to low", uk = "Порядок: від більшого до меншого", note = "Sort direction choice. AtlasLoot, 2026-12-12." }
+E{ id = "ui.order_asc", en = "Order: low to high", uk = "Порядок: від меншого до більшого", note = "Sort direction choice. AtlasLoot, 2026-12-12." }
+E{ id = "ui.mouse_wheel_pages", en = "Mouse wheel changes pages", uk = "Колесо миші гортає сторінки", note = "Option: the wheel turns pages. AtlasLoot, 2026-12-12." }
+E{ id = "ui.chat_link", en = "Chat Link", uk = "Посилання в чат", note = "Button or menu line that puts a link into chat. AtlasLoot, 2026-12-12." }
+E{ id = "ui.dress_up", en = "Dress up", uk = "Приміряти", note = "Show an item in the dressing room (ui.dressing_room). AtlasLoot, 2026-12-12." }
+E{ id = "ui.undress_item", en = "Undress item", uk = "Зняти предмет", note = "Take an item off the dressing room model. AtlasLoot, 2026-12-12." }
+E{ id = "ui.set_favourite", en = { "Set Favourite", "Set Favorite" }, uk = "Додати в Обране", note = "Menu line that adds to Favourites (ui.favourite). AtlasLoot, 2026-12-12." }
+E{ id = "ui.active_list", en = "Active list", uk = "Активний список", note = "The list now in use. AtlasLoot, 2026-12-12." }
+E{ id = "ui.global_lists", en = "Global lists", uk = "Глобальні списки", note = "Lists shared by all profiles (ui.global). AtlasLoot, 2026-12-12." }
+E{ id = "ui.lists", en = "Lists", uk = "Списки", note = "Heading of saved lists. AtlasLoot, 2026-12-12." }
+E{ id = "ui.profile", en = "Profile", uk = "Профіль", note = "One saved set of settings (ui.profiles is many). AtlasLoot, 2026-12-12." }
+E{ id = "ui.item_id", en = "ItemID", uk = "ID предмета", note = "The number that names an item. AtlasLoot, 2026-12-12." }
+E{ id = "ui.contains", en = "Contains", uk = "Містить", note = "What a container or pack holds. AtlasLoot, 2026-12-12." }
+E{ id = "ui.content", en = "Content", uk = "Вміст", note = "The body of a page or window (ui.content_scale is its size). AtlasLoot, 2026-12-12." }
+E{ id = "ui.background", en = "Background", uk = "Фон", note = "The backdrop of a window; never «тло». AtlasLoot, 2026-12-12." }
+E{ id = "ui.copy_box", en = "Copy Box", uk = "Поле копіювання", note = "A box whose text the player copies. AtlasLoot, 2026-12-12." }
+E{ id = "ui.prediction", en = "Prediction", uk = "Прогноз", note = "A guessed result before it happens. AtlasLoot, 2026-12-12." }
+E{ id = "ui.overcapped", en = "overcapped", uk = "перевищено ліміт", note = "A count above the allowed cap. AtlasLoot, 2026-12-12." }

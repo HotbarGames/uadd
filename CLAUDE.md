@@ -33,7 +33,7 @@ a question or news for the owner.
   All Rights Reserved), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (TOC: ARR, while its
   LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods and BigWigs (TOC: All Rights Reserved),
   Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds and Liminal Passage (no licence file).
-- Allowed: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), OpenMap (MIT; its notice must go with copies), What's Training? (MIT; its
+- Allowed: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), OpenMap (MIT; its notice must go with copies), What's Training? (MIT; its
   notice must go with copies). See `THIRD-PARTY-NOTICES.md`.
 
 For the not-allowed ones:
@@ -73,7 +73,7 @@ the module's own translate code (`tools/harness/halves_mods.py`, one function pe
 not the input but still has the made-up English fails, and so does a path that takes over 5 ms on one long or
 tricky text (`halves.hard`: many short Cyrillic words, a 160-byte note, many separators). Each template must also fit: with its real sample
 values the output must differ from the input. A template that stays English goes in `UNFIT` in
-`tools/halves_cover.py` with a reason (a real gap: no Ukrainian for it); an `UNFIT` entry that fits now, or
+`tools/halves_unfit.py` (imported by `tools/halves_cover.py`) with a reason (a real gap: no Ukrainian for it); an `UNFIT` entry that fits now, or
 whose template is gone, fails too. Feed texts the way the addon really builds them (OpenMap: its English
 around L's words, which are ours). `run.py` fails a module in `COVERED` whose flow gave no result.
 `python3 -m unittest tools.test_halves` makes sure no module is missed: each `UADD_*` folder is in

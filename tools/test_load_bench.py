@@ -213,6 +213,36 @@ class LoadBench(unittest.TestCase):
         self.assertGreater(want, 0)
         self.assertEqual(done, want)
 
+    def test_sampler_not_in_step(self):
+        # Many alike calls in a row: a short UADD function, then other work. A fixed gap can fall in step with
+        # them and bill the function 0 or all of the samples (frames.first: 1960 or 9751, lesson 84 again,
+        # 2026-12-12). Its sampled share must stay near its exact share (P = 1) for each length of the other work.
+        lua = self.bench.c.lua
+        ours = lua.execute('return loadstring("local s = 0 for i = 1, 3 do s = s + i end return s", '
+                           '"@AddOns/UADD/StepProbe.lua")')
+        run = lua.eval("function(f, pad) return function() for _ = 1, 4000 do f() "
+                       "for _ = 1, pad do local _ = _ end end end end")
+        LB, P0 = self.bench.LB, self.bench.LB.P
+
+        def off_share():
+            bad = []
+            for pad in range(0, 16):
+                fn = run(ours, pad)
+                LB.P = 1
+                s, o = LB.count(fn)[:2]
+                exact = o / s
+                LB.P = P0
+                s, o = LB.count(fn)[:2]
+                if abs(o / s - exact) > 0.25 * exact:
+                    bad.append(f"pad {pad}: sampled {o / s:.3f}, exact {exact:.3f}")
+            return bad
+        try:
+            self.assertEqual(off_share(), [], "the sampler falls in step with alike calls")
+            LB.FIXED = True             # the mutant: a fixed gap, as before; this probe must catch it
+            self.assertNotEqual(off_share(), [], "a fixed gap passed: the probe proves nothing")
+        finally:
+            LB.P, LB.FIXED = P0, None
+
     def test_mutants_break_the_budget(self):
         for name, (scenario, cuts) in MUTANTS.items():
             with self.subTest(mutant=name):
