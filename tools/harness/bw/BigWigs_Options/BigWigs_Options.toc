@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: BigWigs [Options]
+## Notes: Harness stand-in, not BigWigs. The options window and the share window.
+## Version: 0
+## Dependencies: BigWigs, BigWigs_Core, BigWigs_Plugins
+
+Options.lua

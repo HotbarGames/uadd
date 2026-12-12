@@ -161,3 +161,47 @@ def _dbm():
     c = F.shown()
     c.lua.execute(ODD_DBM)
     return c
+
+
+ODD_BW = '''
+local H = HARNESS
+local S = H.bw.S
+local long = string.rep("Plonk wobbly ", 24):sub(1, 300)
+local odd = { "|cffff0000Plonk|r |T136116:0|t |Hspell:9001|h|r", "|", "||c12345678||r", "|cff", "|n|n|cFFFFFFFFZorp",
+              "|Hspell:0|h|h", long, "|c" .. long .. "|r", "" }
+for _, text in ipairs(odd) do
+    pcall(S.Message, text, false) pcall(S.Message, text, true) pcall(S.CustomBar, "Quix", text) pcall(S.Say, text)
+    pcall(S.InfoShow, text) pcall(S.PrintIn, false, text) pcall(S.PrintIn, true, text) pcall(S.Popup, text)
+end
+H.Secret(true)
+pcall(S.Message, "Plonk secret", true) pcall(S.CustomBar, "Quix", "Plonk secret")
+H.Secret(false)
+pcall(S.PullStart, 10, "Quix") pcall(S.PullStop, "Quix") pcall(S.BreakStart, 5) pcall(S.BreakStop)
+H.bw.build() pcall(S.PullStart, 10, "Quix") pcall(S.BreakStart, 5)   -- ours shown again: messages, bars, info box
+GameTooltip:ClearLines() GameTooltip:Hide()   -- the cases below fill GameTooltip with other code's lines
+-- Its minimap button's tooltip as LibDBIcon has it (its own LibDBIconTooltip, filled once from BigWigs' code), left
+-- shown: off must give its English back with no refill.
+local tt, n = CreateFrame("GameTooltip", "LibDBIconTooltip", UIParent), 0
+for i = 1, 4 do _G["LibDBIconTooltipTextLeft" .. i] = tt:CreateFontString("LibDBIconTooltipTextLeft" .. i, nil, "GameTooltipText") end
+tt.NumLines = function() return n end
+tt.AddLine = function(_, t) if n < 4 then n = n + 1 _G["LibDBIconTooltipTextLeft" .. n]:SetText(t) end end
+tt.ClearLines = function(self) for i = 1, 4 do _G["LibDBIconTooltipTextLeft" .. i]:SetText(nil) end n = 0
+    local f = self:GetScript("OnTooltipCleared") if f then f(self) end end
+H.ns.UADD_BigWigs.Chat.Install()
+CHAOS.As("BigWigs", function() tt:ClearLines() tt:AddLine("BigWigs") tt:AddLine(S.T.tipTitle) tt:AddLine(S.T.tipHint) tt:Show() end)
+if H.bwLoad and H.bwLoad("BigWigs_Options") then                     -- the options window and a share window, ours
+    H.bw.data() H.step(0.2) pcall(S.OpenOptions) H.step(0.4) pcall(S.SelectTab, "raid") pcall(S.OpenShare)
+end
+H.step(0.4)
+'''
+
+
+def _bw():
+    """BigWigs: messages, bars, prints, say, info box and popup with odd texts (|-codes, 300 characters, a secret), then
+    the pull and break bars, the options window and a tooltip."""
+    import flow_bw as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute(ODD_BW)
+    return c

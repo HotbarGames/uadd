@@ -21,7 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from copy_scan import (ALLOWED, CACHE, ESC, MIN_LEN, RESTRICTED, SPLIT, UNESC, addons_dir,  # noqa: E402,F401
-                       decode, label, meaningful, split, targets)
+                       decode, label, meaningful, scans, split, targets)
 
 TAG = "[copy]"   # starts every problem line of this check
 HINT = (f"{TAG} Fix: keep only our Ukrainian, keyed by the addon's own locale key or by a hash of the English; "
@@ -39,6 +39,7 @@ HARNESS_TOTAL = 20
 # at least 20. A bulk copy is still hundreds (they have 200 to 8,000 labels each).
 # Details 155 (owner, 2026-12-08): 109 labels in UADD/glossary/meter.lua, common damage-meter words; short words
 # and phrases we translate are not protected text, only longer texts are.
+# BigWigs 75 (same ruling): 51 labels in UADD/glossary/raid2.lua, common boss-mod words of our glossary.
 LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar": 20,
                "ForeverDungeonJournal": 115, "LayerSwap": 20, "AutoPotion": 20,
                "Bagnon": 20, "BagBrother": 20, "Mastercraft": 20, "Mastercraft_Inbox": 20,
@@ -47,7 +48,8 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "DeleteCheapestItem": 20, "WowheadQuickLink": 20, "BugSack": 20, "RoadToSixty": 20, "GearQuestForever": 20,
                "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20, "EllesmereUI": 20, "Details": 155,
                "DBM-GUI": 20, "DBM-StatusBarTimers": 20, "DBM-Party-Vanilla": 20, "DBM-Party-Forever": 20,
-               "LiminalPassage": 20, "DBM-Core": 20}
+               "LiminalPassage": 20, "DBM-Core": 20,
+               "BigWigs": 75, "BigWigs_Core": 20, "BigWigs_Plugins": 20, "BigWigs_Options": 20, "BigWigs_Forever": 20}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)
@@ -151,6 +153,9 @@ def check(root, paths, is_binary, base=None, cache=CACHE):
     if not texts:
         return problems, notes
     idx = index(texts)
+    # a restricted text inside an allowed addon's text is common words, not a copy (Plater's "you are in combat"
+    # in a Forever Quest Pins sentence)
+    common = "\n".join(t for a in ALLOWED for t in scans(base, cache).get(a, {}).get("texts", ()))
     sizes = {size for files in hashes.values() for size, _ in files}
     harness = {}   # addon -> texts in all harness files
     for p in paths:
@@ -170,6 +175,7 @@ def check(root, paths, is_binary, base=None, cache=CACHE):
         budget = HARNESS_BUDGET if in_harness else 0
         text = data.decode("utf-8", "replace")
         for addon, found in sorted(hits_in(text, idx).items()):
+            found = {t for t in found if t not in common}
             if in_harness:
                 harness.setdefault(addon, set()).update(found)
             if len(found) > budget:

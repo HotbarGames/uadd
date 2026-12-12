@@ -207,3 +207,21 @@ def dialogueui():
     uk = {k: FW.text_of(v, gl) or "" for k, v in M.read_locale() if v != "false"}
     rows = [(M.unlua(k), en, uk.get(k, "")) for k, (_, en) in enus.items()]
     return rows, _tmw_own(rows) | {"DialogueUI", "Dialogue", "UI", "WoW", "Forever"} | _ranks()   # Title Case labels
+
+
+def bigwigs():
+    """(rows, own words) for UADD_BigWigs, or None without BigWigs. Keyed Code.<hash of the text as BigWigs draws it>
+    (tools/bw_source.py); our Ukrainian: data/text*.lua, T["Code.<hash>"] = "...". Boss, spell, zone and item names
+    come from the UADD.UALL routes at runtime, never from our rows."""
+    import bw_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_BigWigs" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"BigWigs", "WoW", "Forever"} | _ranks()   # Title Case labels

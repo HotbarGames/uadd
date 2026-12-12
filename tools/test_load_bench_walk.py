@@ -16,7 +16,7 @@ except ImportError:            # no lupa: the test skips
     LBW = None
 
 WORST = {"roots": 410000, "part": 410000, "pages": 410000, "page": 410000, "cool": 355000, "card": 145000}
-FAN = 125000                   # Walk.lua's steps on 1000 new frames (the 9 walkers' OnNewFrame), 104,076 now
+FAN = 160000                   # Walk.lua's steps on 1000 new frames (every walker's OnNewFrame), 137,200 with BigWigs's two
 AT_ONCE = ("cool", "card")     # done in the call (the cooltip draws now)
 
 MUTANTS = {

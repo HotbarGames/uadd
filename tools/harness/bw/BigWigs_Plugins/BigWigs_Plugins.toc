@@ -1,0 +1,9 @@
+## Interface: 16001, 16000
+## Title: BigWigs [Plugins]
+## Notes: Harness stand-in, not BigWigs. Messages, Bars (LibCandyBar-like), Pull, Break, InfoBox.
+## Version: 0
+## Dependencies: BigWigs, BigWigs_Core
+
+Messages.lua
+Bars.lua
+Extras.lua

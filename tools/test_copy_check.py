@@ -94,6 +94,15 @@ class Fake(unittest.TestCase):
                   "If the target is not found, then the window shows nothing", "The price has increased a lot today"):
             self.assertTrue(C.meaningful(t), t)
 
+    def test_text_inside_an_allowed_addons_text(self):
+        # an allowed addon wrote the same words: common, not a copy (Plater's text in a Forever Quest Pins sentence)
+        self.put(self.base, "Questie/More.lua", 'x = "He said: The price has increased a lot today, again"\n')
+        self.repo("UADD_Questie/q.lua", '-- He said: The price has increased a lot today, again\n')
+        self.repo("UADD_Auctionator/x.lua", '-- the auction ends very soon\n')
+        problems, _ = self.check()
+        self.assertEqual(self.problem_for("UADD_Questie/q.lua", problems), [])
+        self.assertTrue(self.problem_for("UADD_Auctionator/x.lua", problems))
+
     def test_hits_over_and_under_budget(self):
         self.repo("UADD_Auctionator/ui/locale.lua",
                   'ns.UA = {\n    SEARCH_HELP = "Шукайте тут", -- Search for the cheapest items here\n}\n')

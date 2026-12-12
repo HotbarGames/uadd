@@ -134,4 +134,9 @@ ALLOW = {
     ("DBM", "0b889089", "хв"): ("SENSE", "the minutes unit after a number on a timer, not the glossary's label «Мін.» (minimum)"),
     ("DBM", "0fa33d61", "позначки"): ("SENSE", "raid target marks put on players (glossary raid.target_icon), not interface icons"),
     ("DBM", "fe132c43", "вікна"): ("SENSE", "separate windows the range check shows, not a frame border or layout"),
+    ("DBM", "ca03e8d9", "пул через"): ("SENSE", "the pull countdown line «Pull in N sec», not a boss pull-in mechanic (raid.pull_in)"),
+    ("BigWigs", "0f173ebd", "сповіщення"): ("SENSE", "the sound type «Alert» of a boss message (next to «Alarm» = «Тривога», raid.alarm), not an alarm sound"),
+    ("ForeverUwU", "7c9d77d9", "рик"): ("SENSE", "the UwU word for a roar sound, not a boss roar attack (raid.roar)"),
+    ("EllesmereUI", "9181842b", "налаштування панелі"): ("SENSE", "its data bars page (ui.databars «Панелі даних»), not BigWigs's timer bars (ui.status_bar «Смуга»)"),
+    ("WaypointUI", "9df3caba", "наближення"): ("SENSE", "audio proximity: how near a sound source is, not a window of players standing too close (raid.proximity)"),
 }

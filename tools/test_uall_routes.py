@@ -68,6 +68,7 @@ SHOWS = {
     "UADD_LiminalPassage": {"Zone", "Npc", "Text"},    # destination, /who area and class, inn names (Words.lua NameText)
     "UADD_DBM": {"Spell", "Npc", "Item", "Zone"},      # n slots of warnings, bars and option lines (Words.lua, Lead.lua)
     "UADD_DialogueUI": {"Quest", "Item"},              # quest titles and reward item names (Names.lua)
+    "UADD_BigWigs": {"Spell", "Npc", "Item", "Zone"},  # n slots of messages, bars and option lines (Words.lua, Gui.lua)
     "UADD_Details": {"Spell", "Npc", "Zone"},          # its bar tooltip and breakdown rows, segments menu (Names.lua)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.

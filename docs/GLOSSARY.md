@@ -28,6 +28,7 @@ flowchart LR
   - `rts.lua` – Road to Sixty: history, gear bar, Social screen, range bar, level-up chat lines.
   - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings (Segment, Healing Done, Uptime, Row, Title Bar, ...).
   - `raid.lua` – Deadly Boss Mods: boss-fight alerts, adds, phases, timers, raid checks.
+  - `raid2.lua` – BigWigs: boss mechanics (knockback, pools, bombs), bar and message settings, sound channels, import and export.
 - `tools/glossary.py` – the checker.
 
 ## One entry

@@ -270,6 +270,7 @@ def lim(check, c, note=""): run(check, "UADD_LiminalPassage", *__import__("halve
 def ls(check, c, note=""): run(check, "UADD_LeatrixSounds", *__import__("halves_ls").parts(c, note))  # noqa: E704,E501  Leatrix Sounds: halves_ls.py; c None: not installed
 def dbm(check, c, note=""): run(check, "UADD_DBM", *__import__("halves_dbm").parts(c, note), glue=True)  # noqa: E704,E501  Deadly Boss Mods: halves_dbm.py; c None: not installed
 def uwu(check, c, note=""): run(check, "UADD_ForeverUwU", *__import__("halves_uwu").parts(c, note))  # noqa: E704,E501  Forever UwU: its templates (uwu_source, uwu_rules.SORTS) through the module's Words.Translate (halves_uwu.py); c None: not installed
+def bw(check, c, note=""): run(check, "UADD_BigWigs", *__import__("halves_bw").parts(c, note), glue=True)  # noqa: E704,E501  BigWigs: halves_bw.py; c None: not installed
 
 
 # Questie's map coordinates line (QuestieCoordinates.lua WriteCoords; Questie is GPL-3.0, so its English may be here).

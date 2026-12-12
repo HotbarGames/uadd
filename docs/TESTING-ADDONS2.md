@@ -195,3 +195,26 @@ sent bar text is English, that warnings fade with our font, and the cost while a
 
 Only in the real client: the width of the tabs and of the check box labels before the second column, the preview's
 second line after it shrinks its font, and the login line about new sounds after a Forever UwU update.
+
+### BigWigs
+
+209. Log in with BigWigs on. `/uadd` lists "BigWigs". Go to a dungeon with a boss (or use the test: `/bw`, Options,
+     the test button): the boss messages (normal and emphasized) and the timer bars are Ukrainian or whole English,
+     never a mix, with letters, not boxes; boss and spell names come from ClassicUA or UALL Forever, else the line
+     stays English. Type `/pull 10` and `/break 1`: their bars and the countdown numbers are Ukrainian; let them run
+     out or cancel them with `/pull 0` (the bar must stop: it must not stay on screen). Look at the info box and the
+     countdown, then a victory and a wipe message, and the BigWigs chat lines.
+210. Hover the minimap button (or the LDB display): its tooltip is Ukrainian. Type `/bw`: the options window opens;
+     walk the Options tab, the Tools tab, a boss tab and its statistics, and open the share window: labels, check
+     boxes and drop-downs are Ukrainian, with letters, not boxes, and fit their rows. Hover an option: its tooltip is
+     Ukrainian or whole English.
+211. Check that what BigWigs sends stays English: a raid warning, the pull and break countdown in chat, and an
+     auto-invite whisper (if you use it). Raid chat of other players is never changed.
+212. Hold Shift: English, in UADD's font; let go: Ukrainian (also while the minimap tooltip or the window is open).
+     `/uadd bw off`: English, in BigWigs' own font; `/uadd bw on`: Ukrainian. Do it once in combat (it waits for the
+     fight to end) and once after.
+
+Only in the real client: that a bar still stops when its label is Ukrainian, that the plugin frames of BigWigs are
+caught when it loads before UADD, capitals in emphasized messages (Ukrainian letters stay small), label widths after
+the Ukrainian words, the options window in UADD's font, and the cost while a fight draws many bars. English on
+purpose: update and version lines, and the What's New style news.

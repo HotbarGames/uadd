@@ -1,14 +1,12 @@
 """Which modules the half-translation check covers, and checks of their free-slot marks.
 
-A half translation: a template matched while a slot kept English ("Рівень card theme"); harness/halves.py
-fills every slot with made-up English. tools/test_halves.py uses this file (no Lua) to check each UADD_*
-module is covered or listed as filling no slots, and that every free-slot mark points to a real slot.
+A half translation: a template matched while a slot kept English ("Рівень card theme"); harness/halves.py fills every slot
+with made-up English. tools/test_halves.py uses this file (no Lua) to check each UADD_* module is covered or listed as filling no slots, and that every free-slot mark points to a real slot.
 
   COVERED      module -> (the harness flow file that runs its check, the halves_mods.py function)
   NO_SLOTS     module -> why it fills no template slot from text on screen
   UNFIT        module -> {template id: why it stays English even with fitting values}: a real gap; halves.py fails on a missing or stale one
-  marks()      module -> (problems, note): each module's free-slot marks against the real English
-               (read from the installed addon; note says "skipped" when it is not installed)
+  marks()      module -> (problems, note): each module's free-slot marks against the real English (read from the installed addon; note says "skipped" when it is not installed)
 """
 import re, sys  # noqa: E401
 from pathlib import Path
@@ -57,6 +55,7 @@ COVERED = {
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),
     "UADD_ForeverUwU": ("flow_uwu.py", "uwu"),
+    "UADD_BigWigs": ("flow_bw.py", "bw"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "
@@ -150,6 +149,7 @@ UNFIT = {
     "UADD_DBM": dict({"Code." + k: "a real gap: a word slot (a boss, a difficulty, a time, a sender, a mod package, a tab name) beside another slot; U.Shapes finds a word slot only alone at an end, so the whole line stays English" for k in (
         "66f5567b 1bcfa818 b92b331a 66ce6bd3 6be9e160 23872303 cd5f9821 39ed0c9d 9acddf8d f553a57b 92858e44 2b35359f af6ce6a5 d58df7f8 1687fd3f ed60ff1f a6fc1f1c 5dc030d6 ddc2b858").split()},
         **{"Code.bfedfa93": "a real gap: its one word slot (a tab name of ours) is mid-sentence, where U.Shapes finds none", "Code.2bde375f": "stays English: the sentence's own numbers read as value slots, so it never matches its template", "Code.0f612e42": "nothing to translate: its one word (ID) stays as it is"}),
+    "UADD_BigWigs": __import__("halves_unfit_bw").UNFIT,   # tools/halves_unfit_bw.py
 }
 DUI_KINDS = ("name", "quest", "npc", "item", "list", "addon", "player", "key")
 SKIP = "skipped: the addon is not installed"

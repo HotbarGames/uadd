@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: BigWigs [Core]
+## Notes: Harness stand-in, not BigWigs. The core: print, plugin registry, read-only global.
+## Version: 0
+## Dependencies: BigWigs
+
+Core.lua
