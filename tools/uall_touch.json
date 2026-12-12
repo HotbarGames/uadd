@@ -1,0 +1,18 @@
+{
+ "addons": {
+  "DialogueUI": {
+   "files": {
+    "UALLF/DialogueUIHooks.lua": "183228996d11d631239c2e9b22565596d1c41a19"
+   },
+   "note": "UALLF's own Dialogue UI layer (addons.dialogueui, since 2026-11-20): quest text via DialogueUIAPI.SetTranslator, wraps on DUIQuestFrame and button mixins (NPC lines, buttons, headings, rewards), Cyrillic font swap. UADD_DialogueUI skips text already Cyrillic, so one word per window (lesson 28). A change here needs a re-read and a harness check."
+  },
+  "Questie": {
+   "files": {
+    "UALLF/QuestieHooks.lua": "2170c26f7a92b526d7ed56b39f90e784d69d858f",
+    "UALLF/Settings.lua": "-"
+   },
+   "note": "UALLF translates the Questie tracker on purpose (QuestieHooks.lua: tracker lines, map and minimap icon tips, creature tips; options addons.questie, questiemap, questietip). UADD_Questie leaves those to it (lesson 3) and does the rest (settings, My Journey, menus, coordinates). Settings.lua only lists the options."
+  }
+ },
+ "note": "Made by tools/uall_touch.py: UALLF/ClassicUA files that name an addon we have a module for (sha1 each). A new or changed entry fails the check until read and noted."
+}
