@@ -32,6 +32,8 @@ with `python3 tools/make_zip.py` and upload `dist/UADD-<version>.zip` on the pro
 5. Optional dry run (uploads nothing): Actions > release > Run workflow, or `gh workflow run release.yml`. Its log
    lists what the zip contains.
 6. Tag and push: `git tag v1.0.1 && git push origin v1.0.1`, then `gh run watch`.
+7. Dialogue UI - UALL goes out with UADD (owner, 2026-12-12): if `../dialogue-ui-uall` has a version not yet on
+   its CurseForge project (1779758), release it in the same go (its `docs/UPLOAD.md`).
 
 While Actions are off, steps 5 and 6 do nothing. Instead, `python3 tools/make_zip.py` builds the same zip into
 `dist/`; upload it on the project's Files page: release type Release, game version Forever (as the TOC's
