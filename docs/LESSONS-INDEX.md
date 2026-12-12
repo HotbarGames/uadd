@@ -94,7 +94,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 65 A Land only by tools/land.py.
 - 68 A Installed UADD's facts (version, guardLast): live folder, not pin.
 - 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (ALIAS).
-- 74 P Client probe: read at load, before addons' login, marked; unmarked mismatch: named skip.
+- 74+ P Client probe: read at load, before addons' login, marked; unmarked mismatch: named skip.
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN.
 - 81 A Globbed addon folders: in pin_addons SUITES.
 - 82 P Addon fill call (`{1} min`): extractor reads through; harness runs it pinned.

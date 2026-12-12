@@ -13,6 +13,40 @@ local H = HARNESS
 local W = H.Widget
 
 if not rawget(_G, "GameTooltipText") then CreateFont("GameTooltipText"):SetFont("Fonts\\FRIZQT__.TTF", 12, "") end
+
+-- In the client GameTooltipText inherits LIVE from Tooltip_Med, GameTooltipHeaderText from GameTooltipHeader
+-- (FontStyles.xml; client_facts.py GAME_FONT_BASE). ClassicUA's override_system_fonts (on by default) re-fonts both
+-- bases at its ADDON_LOADED, before UADD's files load: from then GameTooltipText:GetFont() names ClassicUA's
+-- FRIZQT_UA.ttf, and so does a FontString on it (the client's probe, 2026-12-12; client_facts.py objectPath).
+-- Here: a SetFont on a base passes its file, size and flags to each heir with no SetFont of its own since, and on to
+-- the lines that follow the heir (wow_widgets2.lua). Without ClassicUA: Blizzard's file, as before.
+do
+    local inheriting = false
+    for base, heir in pairs({ Tooltip_Med ="GameTooltipText", GameTooltipHeader = "GameTooltipHeaderText" }) do
+        local h = rawget(_G, heir)
+        if h and not rawget(_G, base) then
+            local b = CreateFont(base)
+            b:SetFont(unpack(rawget(h, "__font")))
+            rawset(b, "__heirs", { h })
+        end
+    end
+    local setFont = W.SetFont
+    W.SetFont = function(self, path, size, flags)
+        local r = setFont(self, path, size, flags)
+        if rawget(self, "__type") ~= "Font" then return r end
+        if not inheriting then rawset(self, "__ownFont", true) end      -- its own file wins over the base's
+        local heirs, f = rawget(self, "__heirs"), rawget(self, "__font")
+        for _, h in ipairs(f and heirs or {}) do
+            if not rawget(h, "__ownFont") then
+                inheriting = true
+                local ok, err = pcall(h.SetFont, h, f[1], f[2], f[3])
+                inheriting = false
+                if not ok then error(err, 0) end
+            end
+        end
+        return r
+    end
+end
 H.tipNames = { "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "EmbeddedItemTooltip",
     "SettingsTooltip", "GameTooltipItemTooltip" }
 for _, name in ipairs(H.tipNames) do

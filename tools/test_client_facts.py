@@ -83,6 +83,18 @@ class SelfTest(unittest.TestCase):
         self.assertEqual(verdict(mixed)[0], None)
         self.assertEqual(len(verdict(mixed)[1]), 2)
 
+    def test_classicua_setup_has_its_own_object_facts(self):
+        cua = client_facts.CUA_FONT
+        on = dict(AGREE, objectPath=cua, fsPath=cua, cuaFonts=True)
+        self.assertEqual(client_facts.mismatches(on), [])
+        self.assertEqual(len(client_facts.mismatches(dict(on, cuaFonts=False))), 2)        # marked plain: Blizzard's
+        self.assertEqual(len(client_facts.mismatches(dict(AGREE, cuaFonts=True))), 2)      # marked ClassicUA: its file
+        self.assertEqual(len(client_facts.mismatches(dict(on, fsPath=AGREE["fsPath"]))), 1)
+        old = dict(on)
+        del old["cuaFonts"]                                    # an older UADD: setup read from objectPath
+        self.assertEqual(client_facts.mismatches(old), [])
+        self.assertEqual(len(client_facts.mismatches(dict(old, fsPath=AGREE["fsPath"]))), 1)
+
     def test_newest_probe_wins(self):
         import tempfile
         old = 'UADD_DB = { ["health"] = { ["probe"] = { ["at"] = 5, ["nilKeepsFile"] = false } } }\n'
@@ -135,7 +147,33 @@ class Harness(unittest.TestCase):
         self.assertGreaterEqual(len([k for k in facts if k in client_facts.FACTS]), 8, facts)
         self.assertEqual(facts.get("objectWhen"), "load", facts)
         self.assertNotIn("objectPathAtLogin", facts)                 # nobody re-fonted: no late note
+        self.assertIs(facts.get("cuaFonts"), False, facts)
         # the harness agrees with itself: its own probe matches FACTS
+        self.assertEqual(client_facts.mismatches(facts), [], facts)
+
+    def test_classicua_font_override_reaches_gametooltiptext(self):
+        """ClassicUA's override_system_fonts re-fonts Tooltip_Med at its ADDON_LOADED; GameTooltipText inherits it
+        (the client's probe, 2026-12-12). The pinned ClassicUA, loaded before UADD as in the client."""
+        try:
+            import loader
+            import session
+        except ImportError as e:
+            self.skipTest("harness not available: %s" % e)
+        d = session.addons_dir()
+        if not d or not os.path.isdir(os.path.join(d, "ClassicUA")):
+            self.skipTest("ClassicUA is not in the addons folder (python3 tools/pin_addons.py)")
+        c = loader.Client([loader.Addon("ClassicUA", os.path.join(d, "ClassicUA"), "Camelot"),
+                           loader.Addon("UADD", os.path.join(session.REPO, "UADD"), session.FLAVOR)], None, "enUS")
+        c.start()
+        c.lua.execute("HARNESS.pump(200, function() return false end, 0.05)")
+        probe = c.lua.eval("UADD_DB and UADD_DB.health and UADD_DB.health.probe")
+        self.assertIsNotNone(probe, "UADD_DB.health.probe was not saved")
+        ours = [e for e in c.errors() if "AddOns/UADD" in " ".join(str(x) for x in e)]
+        self.assertEqual(ours, [])                                  # ClassicUA's own harness load errors aside
+        facts = {k: probe[k] for k in probe}
+        self.assertIs(facts.get("cuaFonts"), True, facts)
+        self.assertEqual(facts.get("objectPath"), client_facts.CUA_FONT, facts)
+        self.assertEqual(facts.get("fsPath"), client_facts.CUA_FONT, facts)
         self.assertEqual(client_facts.mismatches(facts), [], facts)
 
 

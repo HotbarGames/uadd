@@ -112,6 +112,11 @@ for _, name in ipairs(OBJECT) do
     local ok, v = pcall(FACTS[name])
     if ok and SCALAR[type(v)] then early[name] = v else earlyAll = false end
 end
+-- Which setup those facts belong to: ClassicUA's font override ran before us (its fonts.prepare re-fonts Tooltip_Med,
+-- which GameTooltipText inherits, and sets STANDARD_TEXT_FONT to the same file). client_facts.py CUA_FACTS.
+local okCua, cuaFonts = pcall(function()
+    return Norm(STANDARD_TEXT_FONT) == "interface\\addons\\classicua\\assets\\frizqt_ua.ttf"
+end)
 
 local function Measure()
     local out = {}
@@ -123,6 +128,7 @@ local function Measure()
         if out.objectPath ~= early.objectPath and out.objectPath ~= nil then out.objectPathAtLogin = out.objectPath end
         for _, name in ipairs(OBJECT) do out[name] = early[name] end
         out.objectWhen = "load"
+        if okCua then out.cuaFonts = cuaFonts end
     end
     local okB, build = pcall(function() return (select(4, GetBuildInfo())) end)
     out.build = okB and build or nil

@@ -103,3 +103,14 @@ its own generator put back (the Falling box's OnShow does that on each show) is 
 `tools/harness/flow_litemount.py --prove` steps "chain-filter" and "chain-falling": a wrap over ours, off and on x3,
 the menu built each time; a stale wrap of ours under ours runs at most twice per pass. Mutants `filter-chain`,
 `filter-loop`, `falling-chain`, `falling-loop`.
+
+**Lesson 74 again, an addon's change at its own load is part of the client (core probe, 2026-12-12).** What went
+wrong: the probe, read at our load, said GameTooltipText names ClassicUA's FRIZQT_UA.ttf, and every push failed. Not
+another addon's login code this time: ClassicUA (loads before UADD) re-fonts Tooltip_Med at its ADDON_LOADED
+(override_system_fonts, on by default), and GameTooltipText inherits it live; the harness had no such link. Rule: a
+fact that depends on an addon's setup is recorded with its setup mark, and the harness models each setup; never one
+value for all. Our code stays right: that file has Ukrainian letters and · • ×; U.IsCyrFont says no, so U.Glue leaves
+such a line alone and a module puts its own font (letters either way). Fix: `tools/harness/wow_fontfam.lua` (bases
+Tooltip_Med, GameTooltipHeader pass their font to their heirs), `client_facts.py` CUA_FACTS, `UADD/Probe.lua`
+cuaFonts. Check: `tools.test_client_facts` (Harness: pinned ClassicUA + UADD, its file on GameTooltipText; mutant: no
+link, fails; SelfTest: each mark wants its setup's file).

@@ -22,7 +22,8 @@ FACTS = {
     "otherThenBackKeepsFile": (True, "same model: another object, then back, keeps the hand-set file"),
     "nilKeepsFile": (True, "SetFontObject(nil) has no object file to copy, so the file stays"),
     "nilClearsObject": (True, "SetFontObject(nil) sets __fontObject to nil"),
-    "objectPath": ("fonts\\frizqt__.ttf", "GameTooltipText:GetFont(), lower case, \\ (wow_fontfam.lua)"),
+    "objectPath": ("fonts\\frizqt__.ttf", "GameTooltipText:GetFont(), lower case, \\ (wow_fontfam.lua); "
+                                          "with ClassicUA: CUA_FACTS"),
     "objectReportsLatin": (True, "GetFont on the family shows only its Latin file"),
     "fsPath": ("fonts\\frizqt__.ttf", "a FontString on GameTooltipText reports the object's file"),
     "fsReportsLatin": (True, "same"),
@@ -33,6 +34,19 @@ FACTS = {
                             "Cyrillic (ForeverDungeonJournal's ForeverDJ_* fonts)"),
 }
 INFO_ONLY = {"widthObject", "widthFriz", "widthCyr", "widthNormal", "build", "at"}   # harness: #text * 6 for all three
+# With ClassicUA's override_system_fonts on (its default), GameTooltipText inherits ClassicUA's file from Tooltip_Med
+# (the client's probe, 2026-12-12; wow_fontfam.lua models it). The probe marks that setup: cuaFonts, read at load
+# (STANDARD_TEXT_FONT is ClassicUA's file, set by the same fonts.prepare). A probe from an older UADD has no mark: its
+# setup is read from objectPath, and the other object facts must then match that setup.
+CUA_FONT = "interface\\addons\\classicua\\assets\\frizqt_ua.ttf"
+CUA_FACTS = {"objectPath": CUA_FONT, "fsPath": CUA_FONT}
+
+
+def cua_setup(probe):
+    """True when the probe's client ran ClassicUA's font override (its mark, else inferred from objectPath)."""
+    if "cuaFonts" in probe:
+        return probe["cuaFonts"] is True
+    return probe.get("objectPath") == CUA_FONT
 
 # ── The render oracle's model of the client's font objects (render_oracle.lua) ─────────────────────────────────
 # Assumed from the client's FontStyles.xml / Fonts.xml (not read: they ship inside the game's archive), not yet
@@ -83,9 +97,12 @@ def game_families():
 def mismatches(probe):
     """[message] for each recorded fact that differs from FACTS; facts the probe lacks are skipped."""
     out = []
+    cua = cua_setup(probe)
     for name, (assumed, note) in sorted(FACTS.items()):
         if name not in probe:
             continue
+        if cua and name in CUA_FACTS:
+            assumed, note = CUA_FACTS[name], note + "; with ClassicUA's font override (wow_fontfam.lua)"
         got = probe[name]
         if got != assumed:
             out.append("%s: the client says %r, the harness assumes %r: fix the harness model (%s)"
