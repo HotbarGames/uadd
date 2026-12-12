@@ -210,6 +210,19 @@ def _uwu():
     return c
 
 
+def _sao():
+    """SpellActivationOverlay: the stand-in panel with its first open done (class labels, dropdown) and both popups asked,
+    so the module has changed texts on every kind of surface."""
+    import flow_sao as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute("local S = SpellActivationOverlayStandIn S.Open() S.Ask('SAO_DISABLE_GAME_ALERT') "
+                  "for _, cb in pairs(S.boxes) do S.Toggle(cb, false) S.Toggle(cb, true) end")
+    c.H.sao.wait(0.3)
+    return c
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -257,6 +270,7 @@ RECIPES = [
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
+    ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),
     ("UADD_BigWigs", "BigWigs", _bw),

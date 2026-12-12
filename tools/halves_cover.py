@@ -55,6 +55,7 @@ COVERED = {
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),
     "UADD_ForeverUwU": ("flow_uwu.py", "uwu"),
+    "UADD_SpellActivationOverlay": ("flow_sao.py", "sao"),
     "UADD_BigWigs": ("flow_bw.py", "bw"),
     "UADD_AtlasLoot": ("flow_alf.py", "alf"),
 }

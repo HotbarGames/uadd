@@ -192,6 +192,25 @@ def details():
     return rows, _tmw_own(rows) | {"Details", "Damage", "Meter", "WoW", "Forever"} | _ranks()   # Title Case labels
 
 
+def spellactivationoverlay():
+    """(rows, own words) for UADD_SpellActivationOverlay, or None without SpellActivationOverlay. Keyed Code.<hash of
+    one code literal> (tools/sao_source.py); our Ukrainian: data/text*.lua, T["Code.<hash>"] = "...". The spell and
+    item names of its option lists come from UADD.UALL.Spell and .Item at runtime (UADD_SpellActivationOverlay/
+    Labels.lua), never from our rows."""
+    import sao_source as S
+    rows_en, _ = S.source(S.addon_dir())
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_SpellActivationOverlay" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"SpellActivationOverlay", "SAO", "WoW"} | _ranks()   # Title Case labels
+
+
 def dialogueui():
     """(rows, own words) for UADD_DialogueUI, or None without Dialogue UI. Keyed by its L key: the English is its
     Locales/enUS.lua (tools/make_dui_data.py read_enus), our Ukrainian is ui/locale.lua (read_locale; "text" or

@@ -32,6 +32,10 @@ ROOT = HERE.parent
 ALLOW = {
     "TomTom/core/profiles.lua:name": "made by its ConfirmDialog(name, ...) for the TOMTOM_*_PROFILE dialogs; every "
         "one is in POPUPS (UADD_TomTom/Settings.lua), which it registers by name",
+    "SpellActivationOverlay/options/questions.lua:self.props.staticPopupDialog": "its questions' dialogs: "
+        "SAO_DISABLE_GAME_ALERT is in POPUPS (UADD_SpellActivationOverlay/Chat.lua), registered by name; "
+        "SAO_RESET_SETTINGS is left out on purpose: its body is the game's CONFIRM_RESET_SETTINGS, none of our "
+        "words, so our OKAY/CANCEL under an English body would mix two languages",
     "DeleteCheapestItem:DCI_RELOADED_DELETE_ITEM": "its body is the game's DELETE_ITEM global and an item, none of "
         "our words, as in the game's own delete question; YES and NO then follow the game's language with it, so "
         "our buttons under an English body would mix two languages in one question",

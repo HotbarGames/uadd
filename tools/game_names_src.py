@@ -273,11 +273,12 @@ def foreverquestpins():
 
 
 from game_names_src2 import (bigwigs, dbm, details, dialogueui, ellesmereui, liminalpassage,  # noqa: E402  (split for size)
-                              litemount, shortestpathforever, tellmewhen)
+                              litemount, shortestpathforever, spellactivationoverlay, tellmewhen)
 
 MODULES = {"UADD_AutoPotion": autopotion, "UADD_LayerSwap": layerswap, "UADD_Mastercraft": mastercraft,
            "UADD_WhatsTraining": whatstraining, "UADD_TomTom": tomtom, "UADD_ForeverQuestPins": foreverquestpins,
            "UADD_LiteMount": litemount, "UADD_ShortestPathForever": shortestpathforever,
            "UADD_EllesmereUI": ellesmereui, "UADD_TellMeWhen": tellmewhen, "UADD_LiminalPassage": liminalpassage,
            "UADD_DBM": dbm, "UADD_Details": details, "UADD_DialogueUI": dialogueui,
-           "UADD_BigWigs": bigwigs}
+           "UADD_BigWigs": bigwigs,
+           "UADD_SpellActivationOverlay": spellactivationoverlay}

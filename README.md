@@ -46,6 +46,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - Forever UwU
 - AtlasLoot Forever
 - BigWigs
+- SpellActivationOverlay 3.1.5
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -63,7 +64,7 @@ Each module needs its addon. UALL Forever and ClassicUA are optional.
 Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_DialogueUI`, `UADD_ForeverXPBar`,
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
-`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_ForeverUwU`, `UADD_AtlasLoot` and `UADD_BigWigs` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs` and `UADD_SpellActivationOverlay` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -161,6 +162,8 @@ Questie builds that list only once, when it starts.
 | `/uadd alf on` / `off` | Turns the AtlasLoot Forever translation on or off, at once. Off gives AtlasLoot Forever back as it is without UADD. |
 | `/uadd bw` | Shows the BigWigs module's status and commands. |
 | `/uadd bw on` / `off` | Turns the BigWigs translation on or off, at once. Off gives BigWigs back as it is without UADD. |
+| `/uadd sao` | Shows the SpellActivationOverlay 3.1.5 module's status and commands. |
+| `/uadd sao on` / `off` | Turns the SpellActivationOverlay 3.1.5 translation on or off, at once. Off gives SpellActivationOverlay 3.1.5 back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -191,7 +194,7 @@ Do not copy another addon's text or code into this repo in bulk, unless its lice
   its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,
   ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds and Liminal Passage (no licence, so all rights are reserved).
-- **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
+- **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), SpellActivationOverlay 3.1.5 (MIT), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
 
 So for the addons that are not allowed:
 

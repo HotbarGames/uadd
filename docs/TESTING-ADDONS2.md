@@ -235,3 +235,17 @@ Only in the real client: that a bar still stops when its label is Ukrainian, tha
 caught when it loads before UADD, capitals in emphasized messages (Ukrainian letters stay small), label widths after
 the Ukrainian words, the options window in UADD's font, and the cost while a fight draws many bars. English on
 purpose: update and version lines, and the What's New style news.
+
+### SpellActivationOverlay 3.1.5
+
+213. Type `/sao`: the SpellActivationOverlay page opens. Header line, slider titles, Toggle Test, "Spell Alerts" and
+     "Glowing Buttons" and the two check boxes are Ukrainian.
+214. Scroll the class option lists: spell names (Ukrainian, with icons), stacks words and the "+" glow lines.
+215. Switch a parent option off and on: its labels are set again, still Ukrainian.
+216. Hold the original-text key on the page: English, in UADD's font; let go: Ukrainian.
+217. Press Defaults: the popup stays English (the game's own text).
+218. `/reload`: the "SAO:" chat lines are Ukrainian (migration and compatibility lines show only when due).
+     `/uadd sao off`: English, in the addon's own font; `/uadd sao on`: Ukrainian.
+
+Only in the real client: spell names from ClassicUA or UALL Forever, the fonts really drawn (no boxes) and the label
+widths in the option lists.
