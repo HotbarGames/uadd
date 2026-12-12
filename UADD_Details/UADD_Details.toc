@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Details! Damage Meter українською: заголовок вікна, меню, підказки, налаштування, звіт, повідомлення. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, Details
 ## X-Category: Localization

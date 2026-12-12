@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: EllesmereUI's own words in Ukrainian, through its own translation calls: its setup wizard, popups, unlock mode and the texts of its frames, in a font with Ukrainian letters. Type /uadd eui.
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, EllesmereUI
 ## X-Category: Localization

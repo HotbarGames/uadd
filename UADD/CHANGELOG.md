@@ -1,72 +1,50 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 Нові:
 
-- **Deadly Boss Mods**: попередження, смуги таймерів і вікно налаштувань українською. Тепер аддон кричить «тікай з вогню» рідною мовою, а вайпи, як і раніше, наша спільна справа. Те, що він шле в чат рейду, лишається англійською, щоб зрозуміли всі.
-- **Liminal Passage**: вікно пошуку господаря для телепорту, пошук таверн, шаблон шепоту, кнопки на карті й мінікарті та рядки в чаті. Сам шепіт господарю йде англійською, щоб ніхто не загубився в перекладі.
-- **TellMeWhen**: редактор значків з усіма вкладками, умови, події зі звуком, анімацією й оголошеннями, групи, профілі, імпорт і підказки. Тепер TellMeWhen каже вам, коли, українською.
-- **Details! Damage Meter**: заголовок і меню вікна, підказки смуг, розбивка по заклинаннях, вікно звіту, налаштування й повідомлення в чаті. Звіт у чат іде англійською, як і раніше: щоб його зрозуміли всі в рейді.
-- **EllesmereUI**: майстер налаштування, спливні вікна, список завдань, режим переміщення й написи на рамках. Новий вигляд, рідна мова. Ще більше вікон українською (підсвітки, геймпад, вікно пресетів, підпис теми), і жодних рядків «наполовину англійською». А тепер і решта налаштувань: дев'ять написів із десяти говорять українською, десятий ще вчиться.
-- **EllesmereUI**, таблички імен: над ворогами тепер українські імена. Принаймні знатимете, хто вас побив.
+- **Deadly Boss Mods**: попередження, смуги таймерів і налаштування. Тепер «тікай з вогню» звучить рідною мовою, а вайпи й далі наша спільна справа.
+- **Details! Damage Meter**: вікно, меню, підказки смуг, розбивка по заклинаннях і налаштування.
+- **TellMeWhen**: редактор значків, умови, події, групи й профілі. Тепер TellMeWhen каже вам, коли, українською.
+- **Liminal Passage**: пошук господаря для телепорту, пошук таверн і кнопки на карті.
+- **EllesmereUI**: майстер налаштування, вікна, рамки й імена над ворогами. Принаймні знатимете, хто вас побив.
+- Те, що аддони шлють у чат групи чи рейду, лишається англійською, щоб зрозуміли всі.
 
 Свіжі версії:
 
-- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними. Навіть багаття тепер українською, гріймося.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty і Shortest Path Forever оновились, а ми за ними.
 
 Полагодили:
 
-- Shortest Path Forever: «Корабель до: …» і решта маршрутів тепер українською, з назвами місць. Road to Sixty: більше назв речей і місць у вікнах.
-- Road to Sixty: вікно друзів, смуга вибору періоду й підсумок нового рівня в чаті тепер українською.
-- «Stack overflow» більше не вискакує ні на мітці квесту з Dungeon Journal, ні на карті Road to Sixty після дуже довгої подорожі. Мандруйте скільки завгодно.
-- What's Training?: «Продається в …» і «Навчають у …» перекладають навіть цілий список зон.
-- OneForAll: вікно тренера класу, таймер на панелі, сторінка плагінів, нагадування про політ і темп досвіду тепер українською.
-- Shortest Path Forever, OneForAll і DeleteCheapestItem Reloaded: ще трохи слів, серед них «Ніколи» і якість речей.
-- Усі аддони тепер говорять одними словами: сумка всюди сумка, дирижабль всюди дирижабль. Жодна торба не постраждала.
-- Dungeon Journal: підказки міток на карті, кнопки журналу й кнопки біля мінікарти тепер теж показують оригінал, поки тримаєте клавішу.
-- Road to Sixty: підказка гравця каже українською, скільки разів ви були разом у групі чи рейді. EllesmereUI: список спільнот у чаті, а назви ваших спільнот лишаються такими, як ви їх написали. Shortest Path Forever: підказка кнопки на панелі даних. ForeverXP Bar: попередження про спальний мішок тепер цілі.
-- OneForAll: сторінка комплектів спорядження (назви ваших комплектів лишаються вашими) і рядок нагород за жетони. Dungeon Journal: стрілка до завдання в столиці каже район українською. LayerSwap і Mastercraft: нові рядки їхніх свіжих версій.
-- Details!: заголовок лічильника більше не з квадратиків, а розбивка, сторінка Plater і макроси тепер українською. TellMeWhen: умови, ресурси, характеристики й кнопка «Гаразд». Road to Sixty: статистика й соціальний екран, і тепер «589 гравців», а не «589 гравці». Mastercraft: кнопка точок на карті вкоротилась і більше не налазить на сусідів.
-- OneForAll: заголовки стовпців у підземеллях і рейдах тепер українською, а довгі назви книг більше не обрізаються. AutoPotion і LayerSwap: коли вимикаєте модуль, кожен напис отримує свій шрифт назад.
-- Waypoint UI: цілі завдання на мітці тепер українською (через UALL Forever, назви речей і через ClassicUA). Мітка чесно каже, скільки кабанів ще лишилось.
-- Нова команда `/uadd test`: вікно з усіма символами в усіх шрифтах гри, щоб квадратикам не було де сховатись.
-- Для тих, хто допомагає з перекладом: з `/uadd missed on` UADD ще й перевіряє клавішу оригіналу при кожному натисканні та помічає квадратики, англійські й обрізані рядки у вікнах, поки ви граєте. Без цієї команди нічого не записується.
-- UADD схуд: менше їсть процесора, а великі вікна перекладаються потроху, без підвисань. Аукціон теж гортається легше, ніж ваш гаманець після нього.
+- Більше українською в Road to Sixty, OneForAll, Shortest Path Forever, Dungeon Journal, What's Training?, Waypoint UI та інших.
+- «Stack overflow» більше не вискакує на карті Road to Sixty і на мітках завдань Dungeon Journal.
+- Усі аддони говорять одними словами: сумка всюди сумка. Жодна торба не постраждала.
+- UADD менше їсть процесора, а великі вікна перекладаються без підвисань.
+- Для тих, хто допомагає з перекладом: `/uadd test` показує всі символи в усіх шрифтах, а з `/uadd missed on` UADD сам помічає квадратики, англійські й обрізані рядки. Без цієї команди нічого не записується.
 
 ---
 
 New:
 
-- **Deadly Boss Mods**: warnings, timer bars and the options window in Ukrainian. The addon now yells "get out of the fire" in your own language, and wipes are still a team effort. What it sends to raid chat stays English, so everyone can read it.
-- **Liminal Passage**: the host finder for the teleport, the inn search, the whisper template, the map and minimap buttons and its chat lines. The whisper itself goes to your host in English, so nothing gets lost in translation.
-- **TellMeWhen**: the icon editor with all its tabs, conditions, events with sound, animation and announcements, groups, profiles, import and tooltips. Now TellMeWhen tells you when, in Ukrainian.
-- **Details! Damage Meter**: the window title and menus, bar tooltips, the spell breakdown, the report window, its options and chat messages. Reports sent to chat stay English, so the whole raid can read them.
-- **EllesmereUI**: the setup wizard, popups, the quest list, unlock mode and the labels on its frames. A new look, a native tongue. More windows in Ukrainian (glows, gamepad, the presets popup, the theme footer), and no more lines that are half English. Now the rest of its settings too: nine labels in ten speak Ukrainian, the tenth is still learning.
-- **EllesmereUI**, nameplates: the names over enemies are Ukrainian now. At least you'll know who beat you.
+- **Deadly Boss Mods**: warnings, timer bars and options. "Get out of the fire" now sounds like home, and wipes are still a team effort.
+- **Details! Damage Meter**: the window, menus, bar tooltips, the spell breakdown and options.
+- **TellMeWhen**: the icon editor, conditions, events, groups and profiles. Now TellMeWhen tells you when, in Ukrainian.
+- **Liminal Passage**: the host finder for the teleport, the inn search and the map buttons.
+- **EllesmereUI**: the setup wizard, windows, frames and the names over enemies. At least you'll know who beat you.
+- What the addons send to party or raid chat stays English, so everyone can read it.
 
 Fresh versions:
 
-- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed. Even the campfire speaks Ukrainian now, so pull up a log.
+- Attune, Auctionator, Bagnon, BugSack, Dungeon Journal, EllesmereUI, Forever Quest Pins, ForeverXP Bar, GearQuest Forever, LayerSwap, Leatrix Plus, Leatrix Sounds, LootTriage, Mastercraft, OneForAll, OpenMap, Questie, RareScanner, Road to Sixty and Shortest Path Forever updated, and we followed.
 
 Fixed:
 
-- Shortest Path Forever: ride titles ("Boat to …" and the rest) are in Ukrainian now, place names included. Road to Sixty: more item and place names in its windows.
-- Road to Sixty: the Social screen, the range bar and the level-up summary in chat are in Ukrainian now.
-- No more "stack overflow" on a Dungeon Journal quest's map pin, or on Road to Sixty's map after a very long journey. Travel as far as you like.
-- What's Training?: "Sold in …" and "Trained in …" lines now translate a whole list of zones.
-- OneForAll: the class trainer window, the dock timer, the plugins page, the flight reminder and the XP rate are in Ukrainian now.
-- Shortest Path Forever, OneForAll and DeleteCheapestItem Reloaded: a few more words, "Never" and item quality among them.
-- All addons now speak with one set of words: a bag is a bag everywhere, an airship an airship. No sacks were harmed.
-- Dungeon Journal: the tooltips of map marks, the journal button and the minimap button now show the original too while you hold the key.
-- Road to Sixty: a player's tooltip says in Ukrainian how often you grouped or raided together. EllesmereUI: the communities list in chat, with your communities' names kept just as you typed them. Shortest Path Forever: its data-bar button's tooltip. ForeverXP Bar: the sleeping bag warnings are whole now.
-- OneForAll: the gear sets page (your sets keep the names you gave them) and the token rewards line. Dungeon Journal: the quest arrow in a capital names the district in Ukrainian. LayerSwap and Mastercraft: the new lines of their fresh versions.
-- Details!: the meter's title is no longer made of boxes, and the breakdown, the Plater page and macros are in Ukrainian now. TellMeWhen: conditions, resources, stats and the Okay button. Road to Sixty: the stats and social screens, with plural forms that finally count right. Mastercraft: the map's nodes button got shorter and stops elbowing its neighbours.
-- OneForAll: the column heads in dungeons and raids are in Ukrainian now, and long book titles no longer get cut. AutoPotion and LayerSwap: turning the module off gives each label its own font back.
-- Waypoint UI: the quest goals on its marker are in Ukrainian now (through UALL Forever, item names through ClassicUA too). The marker tells you honestly how many boars are left.
-- New command `/uadd test`: a window with every symbol in every game font, so boxes have nowhere to hide.
-- For those who help with the translation: with `/uadd missed on`, UADD also checks the original-text key on every press and notes boxes, English and cut lines in windows while you play. Without that command nothing is recorded.
-- UADD went on a diet: it eats less CPU, and big windows get translated bit by bit, with no stutters. The auction house scrolls lighter too, unlike your wallet afterwards.
+- More Ukrainian in Road to Sixty, OneForAll, Shortest Path Forever, Dungeon Journal, What's Training?, Waypoint UI and others.
+- No more "stack overflow" on Road to Sixty's map or on Dungeon Journal's quest pins.
+- All addons now speak with one set of words: a bag is a bag everywhere. No sacks were harmed.
+- UADD uses less CPU, and big windows are translated without stutter.
+- For those who help with the translation: `/uadd test` shows every symbol in every game font, and with `/uadd missed on` UADD marks boxes, English and cut lines by itself. Without that command nothing is recorded.
 
 ## 1.4.1
 

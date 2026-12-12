@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: TellMeWhen's own words in Ukrainian: its icon editor, conditions, menus, help and chat lines. Part of UADD. Type /uadd tmw.
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, TellMeWhen
 ## X-Category: Localization

@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Deadly Boss Mods українською: попередження, смуги таймерів, вікно налаштувань, повідомлення в чаті. Що він надсилає іншим гравцям, лишається англійською. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, DBM-Core
 ## X-Category: Localization

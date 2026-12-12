@@ -37,6 +37,14 @@ While Actions are off, steps 5 and 6 do nothing. Instead, `python3 tools/make_zi
 `dist/`; upload it on the project's Files page: release type Release, game version Forever (as the TOC's
 `## Interface`), the new `UADD/CHANGELOG.md` section as the changelog.
 
+Which browser (two Chrome windows were mixed up before): use Claude in Chrome, never the built-in pane (it gets
+401). `list_connected_browsers`, then in each one open https://authors.curseforge.com/#/projects/1807250/files
+and run `fetch('/_api/projects/1807250')`: 200 is the signed-in one. Never go by its name: "Browser 1" and
+"Browser 2" swap after a reconnect (2026-11-18, 2026-11-30). If none gives 200, ask the owner to sign in there;
+do not try other windows by hand. Upload on "Add File" (`#/projects/1807250/files/create`, not a guessed
+`/files/upload`). The changelog box is a Tiptap editor: paste the markdown as a synthetic `paste` event, then
+read it back line by line. After Submit, open the file's edit page: only UALL Forever and ClassicUA, Optional.
+
 Description: the project page's text is `docs/curseforge-description.md`, pasted by hand (the upload cannot change
 it). `python3 tools/make_zip.py` says when it changed since the last paste. Then paste it on
 https://authors.curseforge.com/#/projects/1807250/description (Markdown), press Save, run

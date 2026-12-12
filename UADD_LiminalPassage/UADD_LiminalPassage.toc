@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Liminal Passage українською: вікно пошуку, вікно шаблону, підказки мапи й мінікарти, повідомлення. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, LiminalPassage
 ## X-Category: Localization

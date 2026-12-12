@@ -2,7 +2,7 @@
 ## Title: UADD - BugSack
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Author: HotbarGames
-## Version: 1.4.1
+## Version: 1.5.0
 ## Dependencies: UADD, BugSack
 ## OptionalDeps: UALLF, ClassicUA
 ## X-Category: Localization
