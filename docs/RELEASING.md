@@ -46,7 +46,9 @@ do not try other windows by hand. Upload on "Add File" (`#/projects/1807250/file
 read it back line by line. After Submit, open the file's edit page: only UALL Forever and ClassicUA, Optional.
 
 Description: the project page's text is `docs/curseforge-description.md`, pasted by hand (the upload cannot change
-it). `python3 tools/make_zip.py` says when it changed since the last paste. Then paste it on
+it). `python3 tools/make_zip.py` says when it changed since the last paste (the page's editor: focus it, press
+Ctrl+A and Delete as keys, then the same synthetic paste of the file from GitHub raw; a script selectAll does not
+clear it). Then paste it on
 https://authors.curseforge.com/#/projects/1807250/description (Markdown), press Save, run
 `python3 tools/listing.py --pasted` and commit `tools/cf_description.sha256`. Save stays greyed out until a key is
 typed in the box; check it saved by opening the page fresh. CurseForge rewrites the Markdown a little on save
