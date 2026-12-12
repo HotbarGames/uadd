@@ -35,7 +35,7 @@ ns.UA = {
 
     ["Accept"] = G"ui.accept", -- sic: DialogueUI's typo for Accept
     ["Continue"] = "Продовжити",
-    ["Complete Quest"] = "Здати", -- verb: hand in the quest
+    ["Complete Quest"] = G"quest.complete_verb", -- verb: finish the quest (UALL Forever's word for this button)
     ["Incomplete"] = G"quest.state_incomplete",
     ["Cancel"] = G"ui.cancel",
     ["Goodbye"] = "До побачення",

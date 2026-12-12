@@ -5,7 +5,8 @@
 --     texts on the same FontStrings, and the hook swaps in our words right after, before DialogueUI
 --     measures the text.
 --   * A text is changed only when Words.lua knows it (a DialogueUI L value). Quest titles, NPC names,
---     reward names and counts, and any text with Ukrainian letters (DialogueUI - UALL's) stay as set.
+--     reward names and counts, and any text with Ukrainian letters (UALL Forever's Dialogue UI layer's, or
+--     the old DialogueUI - UALL's) stay as set, also when it is one of our own words (Theirs below).
 --   * A FontString that shows our words gets a font with Ukrainian letters (Fonts.lua).
 
 local _, ns = ...
@@ -38,13 +39,32 @@ local function Remember(fs, uk, en)
     end
 end
 
+-- true when `now`, one of our own words, was set by another Ukrainian layer: UALL Forever's Dialogue UI layer
+-- (UALLF/DialogueUIHooks.lua puts its word in before DialogueUI sets the text) or the old DialogueUI - UALL. Their
+-- word may equal ours (the complete button: «Завершити» in both); taken for ours, "/uadd dialogueui off" would put
+-- English over their text (docs/LESSONS.md lessons 23 and 28; LESSONS12.md "Lesson 3 again"). The stack is read
+-- only when the text is one of our words, never per text; the answer is kept (theirs) until the text is set again,
+-- since a later look (Sync, Screen's tick) has no such caller on its stack.
+local theirs = {}     -- FontString -> the text of ours another layer set there (until the next SetText)
+local function Theirs(fs, now)
+    if theirs[fs] == now then return true end
+    if lastUk[fs] ~= now and back[now] == nil then return false end
+    local ok, st = pcall(debugstack, 3, 40, 0)
+    if not ok or type(st) ~= "string" then return false end
+    if st:find("[/\\]UALLF[/\\]") or st:find("[/\\]DialogueUI_UALL[/\\]") then
+        theirs[fs] = now
+        return true
+    end
+    return false
+end
+
 -- One FontString as it should be now: our words while they are wanted, DialogueUI's otherwise.
 -- quick (the hold key): the font is fixed only when our words were just put in.
 function T.Apply(fs, quick)
     stale[fs] = nil
     local now = UADD.Plain(fs:GetText())   -- nil for a secret text (combat): nothing of it is kept
     if mine[fs] == nil or now ~= mine[fs] then   -- DialogueUI's own text (new, or set again)
-        local en = now ~= nil and (lastUk[fs] == now and lastEn[fs] or back[now])
+        local en = now ~= nil and not Theirs(fs, now) and (lastUk[fs] == now and lastEn[fs] or back[now])
         if en then orig[fs], mine[fs] = en, now  -- our own words, set again: the English stays
         else orig[fs], mine[fs] = now, nil end
     end
@@ -72,7 +92,7 @@ end
 
 local function OnText(fs)
     if guard or type(fs) ~= "table" then return end
-    mine[fs] = nil
+    mine[fs], theirs[fs] = nil, nil
     if not ns.On() then return end
     if ns.Screen.WaitCombat() then return end      -- after combat, a look puts our words in
     U.SafeCall(T.Apply, fs)
@@ -113,6 +133,7 @@ function T.Restore()
     wipe(mine)
     wipe(orig)
     wipe(stale)
+    wipe(theirs)
     wipe(lastUk) wipe(lastEn) wipe(back)
     backSize = 0
 end

@@ -4,7 +4,8 @@
 --     flags it has now: fs:SetFont on that one FontString. The shared DUIFont_* objects and Blizzard's
 --     font objects are never changed.
 --   * A font that already has Ukrainian letters is left alone: ours, DialogueUI's own Cyrillic files
---     (frizqt___cyr, ARIALN, TrajanPro3), or one DialogueUI - UALL put on DUIFont_*.
+--     (frizqt___cyr, ARIALN, TrajanPro3), or one UALL Forever's Dialogue UI layer (or the old
+--     DialogueUI - UALL) put on DUIFont_*.
 --   * DialogueUI resets its font objects when the player changes the font or its size; Texts.lua
 --     calls F.Fix again on every text it shows (ours then takes the object's new size and flags),
 --     and the hooks below catch a new SetFont at once (a Cyrillic one from DialogueUI: we let go).
@@ -115,7 +116,8 @@ end
 
 -- The hold key (Texts.lua, after its English is back). Held: ours stays, the record too (U.FontsKept).
 -- Forced (a repair while not held): its own font again, English first (lesson 45); the record stays until
--- F.Fix finds its own font on the line. Never while the text shows Cyrillic (DialogueUI - UALL's): that
+-- F.Fix finds its own font on the line. Never while the text shows Cyrillic (UALL Forever's Dialogue UI
+-- layer's, or the old DialogueUI - UALL's): that
 -- stays in our file. Never in combat (callers).
 function F.Back(fs)
     local old = changed[fs]

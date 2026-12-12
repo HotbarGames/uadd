@@ -5,6 +5,7 @@ local E = UADD.Glossary.Add
 
 -- Quest states
 E{ id = "quest.state_complete", en = { "Complete", "Completed" }, uk = "Виконано", note = "State: the quest is done. A label, a checkbox or a history line." }
+E{ id = "quest.complete_verb", en = { "Complete", "Complete Quest" }, uk = "Завершити", note = "Button: finish the quest and take the reward (Dialogue UI's complete-quest button; UALL Forever's word for it). Not quest.state_complete «Виконано» nor quest.turn_in «Здати»." }
 E{ id = "quest.state_incomplete", en = "Incomplete", uk = "Невиконане", note = "State: the quest is taken but not done yet." }
 E{ id = "quest.state_failed", en = "Failed", uk = "Провалено", note = "State: the quest failed (time ran out, escort died)." }
 E{ id = "quest.tracker_failed", en = "Failed", uk = "Не вдалося", note = "The '- Failed' line under a quest in the objectives tracker. UALL Forever's UI.lua:83 for the same line (ClassicUA has none); EllesmereUI, lead's choice 2026-12-04. Elsewhere quest.state_failed." }

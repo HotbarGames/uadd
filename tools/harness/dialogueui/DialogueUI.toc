@@ -5,4 +5,5 @@
 
 Locale.lua
 UI.lua
+Footer.lua
 Canvas.lua

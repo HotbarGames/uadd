@@ -69,7 +69,7 @@ A: checked in all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 78 P Our slot: Cyrillic only whole (our L/Lf output). News file's every-time popup: its block only.
 
 ## Words and game names
-- 3 N New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note.
+- 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note.
 - 4 A Word decided against: BANNED (test_banned_words.py), right one in glossary.
 - 8 P Owner's word: glossary (owner, date), ban old, same turn.
 - 9*+ P Never write game name: runtime ClassicUA, UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE (55).

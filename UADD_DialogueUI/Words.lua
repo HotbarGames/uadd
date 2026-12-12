@@ -270,7 +270,8 @@ local function Joined(t)
 end
 
 -- A text DialogueUI showed, in Ukrainian, or nil when nothing in it is an L value. `body`: it is on
--- a quest or book page (Screen.IsBody). Texts with Ukrainian letters (DialogueUI - UALL's names and
+-- a quest or book page (Screen.IsBody). Texts with Ukrainian letters (UALL Forever's Dialogue UI layer's,
+-- or the old DialogueUI - UALL's, names and
 -- titles) are never touched.
 function W.Text(t, body)
     if not index or type(t) ~= "string" or t == "" or t:find(CYR) then return nil end

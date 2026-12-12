@@ -87,12 +87,12 @@ Close the game, then run `install.bat` (or copy `UADD`, `UADD_Questie` and `UADD
 
 ### Dialogue UI
 
-These need Dialogue UI on an English client. Test once with Dialogue UI - UALL and once without it.
+These need Dialogue UI on an English client. Test with UALL Forever's Dialogue UI layer (or the old Dialogue UI - UALL), and without.
 
 29. Log in. `/uadd` lists "Dialogue UI". `/uadd dialogueui` shows "увімкнено" with the word count.
 30. Talk to an NPC with quests: the buttons ("Прийняти", "Відмовитися", "Далі"...), the quest type labels and
     the key hints are Ukrainian, with no boxes. Quest titles and quest text are as before (Ukrainian from
-    Dialogue UI - UALL, or English without it).
+    that layer, or English without it).
 31. Accept, progress and complete a quest with item rewards: item names, counts and "Item Level" lines stay as
     the game shows them; the item level difference (green or red number) still shows.
 32. Open Dialogue UI's settings: tab and option names are Ukrainian in CAPITALS; the description of an option is
@@ -107,7 +107,7 @@ These need Dialogue UI on an English client. Test once with Dialogue UI - UALL a
 38. Talk to an NPC in a fight, and type `/uadd dialogueui off` in a fight: no Lua errors, no blocked action. The
     words change once the fight ends.
 39. In Dialogue UI's settings change the font and the font size: the words stay Ukrainian, with no boxes.
-40. With Dialogue UI - UALL: its quest titles, NPC names and option texts keep its words and its fonts.
+40. With that layer: its quest titles, NPC names, option texts and buttons keep its words and fonts.
 41. Log in without Dialogue UI: `/uadd dialogueui` says it waits for Dialogue UI, and there are no errors.
 
 ### The show-original key (UALL Forever, ClassicUA, both)

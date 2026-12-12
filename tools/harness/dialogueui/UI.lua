@@ -4,7 +4,8 @@
 --     them all, as its FontUtil does when the font size setting changes.
 --   * DUIQuestFrame: the quest name (game text, read back for text-to-speech), labels from L,
 --     SetFormattedText lines, key pictures, and pooled option buttons released and set again on
---     every QUEST_* / GOSSIP_* event.
+--     every QUEST_* / GOSSIP_* event; OnSettingsChanged builds it again the next frame. Its mixins,
+--     the quest type frame and the footer's complete button: Footer.lua.
 --   * DUIDialogSettings: tab buttons, option names through string.upper, a description made of
 --     description.."\n\n"..choice, a dropdown value.
 --   * An anonymous tooltip frame with AddLeftLine; the item-level line is read back and parsed.
@@ -54,9 +55,12 @@ local function Text(parent, object, name, recipe, formatted)
     return fs
 end
 
+S.setters = {}    -- name -> function(text): set through a mixin's method (Footer.lua), not SetText straight
+
 local function Put(name)
     local fs = S.texts[name]
     if S.formatted[name] then fs:SetFormattedText(S.recipes[name](L, string.upper))
+    elseif S.setters[name] then S.setters[name](Join(S.recipes[name](L, string.upper)))
     else fs:SetText(Join(S.recipes[name](L, string.upper))) end
 end
 
@@ -81,6 +85,7 @@ local QUEST_TEXTS = {
     { "interact", "DUIFont_AlertFont", function(l) return l["Interact Key Not Set"] end },
 }
 for _, t in ipairs(QUEST_TEXTS) do Text(quest, t[2], t[1], t[3], t[5]) end
+S.Text, S.QUEST_TEXTS = Text, QUEST_TEXTS   -- Footer.lua: the type frame and the complete button
 
 -- A FontString made before it is first used and hidden until then (a pool's spare, a tooltip line).
 quest.Spare = Text(quest, "DUIFont_Quest_Paragraph")
@@ -124,7 +129,7 @@ local function Acquire()
     local b = table.remove(free)
     if not b then
         made = made + 1
-        b = CreateFrame("Button", nil, quest)
+        b = Mixin(CreateFrame("Button", nil, quest), DUIDialogOptionButtonMixin)
         b.Name = Text(b, "DUIFont_Quest_Quest")
         b.Hotkey = Text(b, "DUIFont_Hotkey")
         b:SetFontString(b.Name)
@@ -139,6 +144,7 @@ local function ReleaseAll()
         b:ClearAllPoints()
         free[#free + 1] = b
         S.texts["option" .. i], S.recipes["option" .. i], S.formatted["option" .. i] = nil, nil, nil
+        S.setters["option" .. i] = nil
     end
     S.options = {}
 end
@@ -156,6 +162,7 @@ local function SetOptions(list)
         local b = Acquire()
         S.options[i] = b
         S.texts["option" .. i], S.recipes["option" .. i] = b.Name, recipe
+        S.setters["option" .. i] = function(text) b:SetButtonText(text) end
         Put("option" .. i)                 -- DUIDialogOptionButtonMixin:SetButtonText
         b.Hotkey:SetText(tostring(i))
     end
@@ -166,14 +173,25 @@ local GOSSIP = { GOSSIP_SHOW = true }
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW", "QUEST_FINISHED",
     "GOSSIP_CLOSED" }) do events:RegisterEvent(e) end
-events:SetScript("OnEvent", function(_, event)
-    if event == "QUEST_FINISHED" or event == "GOSSIP_CLOSED" then quest:Hide() return end
+local lastEvent
+local function Build(event)
+    lastEvent = event
     quest.Header.Title:SetText(S.QUEST)
     for _, t in ipairs(QUEST_TEXTS) do Put(t[1]) end
     SetBody()
     SetOptions(GOSSIP[event] and VARIANTS.gossip or VARIANTS.detail)
     quest:Show()
+end
+events:SetScript("OnEvent", function(_, event)
+    if event == "QUEST_FINISHED" or event == "GOSSIP_CLOSED" then quest:Hide() return end
+    Build(event)
 end)
+-- After a settings change DialogueUI builds the shown page again, the next frame (UALL Forever calls this on
+-- its hold key).
+function quest:OnSettingsChanged()
+    if not self:IsVisible() then return end
+    C_Timer.After(0, function() if lastEvent and quest:IsVisible() then Build(lastEvent) end end)
+end
 -- Text-to-speech reads the quest name back from the header.
 function S.TTSTitle() return quest.Header.Title:GetText() end
 

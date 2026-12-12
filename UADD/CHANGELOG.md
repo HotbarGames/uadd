@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Полагодили:
+
+- Dialogue UI: кнопка завершення завдання тепер «Завершити», хоч би який аддон її підписав. Одна кнопка, одне слово, і жодних суперечок.
+
+---
+
+Fixed:
+
+- Dialogue UI: the complete-quest button now says «Завершити», whichever addon labels it. One button, one word, no arguing.
+
 ## 1.5.0
 
 Нові:

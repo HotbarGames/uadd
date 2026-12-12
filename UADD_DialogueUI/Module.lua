@@ -7,7 +7,8 @@
 --     text into Ukrainian.
 --   * Screen.lua finds DialogueUI's FontStrings; Texts.lua hooks each one's SetText and keeps its
 --     English; Fonts.lua gives our words a font with Ukrainian letters; Chat.lua does chat lines.
---   * DialogueUI - UALL (quest text, titles, NPC names from UALL Forever) goes first: a text that
+--   * UALL Forever's Dialogue UI layer (or the old DialogueUI - UALL: quest text, titles, NPC names,
+--     buttons) goes first: a text that
 --     already has Ukrainian letters is never touched, nor are its fonts.
 -- While the hold key is held (UADD/Original.lua) the words are English again. "/uadd dialogueui off"
 -- puts everything back as DialogueUI had it. On a client that is not English the module does

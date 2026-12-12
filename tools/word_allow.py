@@ -35,7 +35,6 @@ ALLOW = {
     ("LeatrixPlus", "55629573", "непрозорість смуги"): ("SENSE", "the XP status bar (ui.status_bar), not an action bar "
                                                                 "panel as in EllesmereUI"),
     ("LeatrixPlus", "fe132c43", "вікна"): ("SENSE", "the game's windows (a settings page); the glossary's word is a drawn border"),
-    ("DialogueUI", "4012ef9e", "здати"): ("SENSE", "the button that turns the quest in (a verb), not the quest's state"),
     ("DungeonJournal", "192e1921", "повідомити"): ("SENSE", "send a bug report; the glossary's word is report a player"),
     ("DungeonJournal", "fe5a87a5", "приймає"): ("SENSE", "a column: the NPC who takes the quest in"),
     ("DungeonJournal", "10614a14", "статистика"): ("SENSE", "statistics of runs; the glossary's word is character stats"),

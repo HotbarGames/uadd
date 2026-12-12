@@ -240,3 +240,12 @@ UADD's font is its file with an object or one the core put on (`U.FontWatched`).
 `UADD_LayerSwap/Fonts.lua` Fix, `UADD/SelfTestKey.lua` Ours. Check: `tools/harness/family_member.lua` (the member
 model, only while asked); `flow_autopotion.py` / `flow_lsw.py --prove` step "family member" (`flow_member.py`, its
 mutant gives the in-game face); `flow_selftest.py --prove` st 11, cut `member Ours`.
+
+**Lesson 3 again, UALL Forever took over an addon unnoted (Dialogue UI, 2026-12-12).** UALL Forever 1.0.23 added
+`DialogueUIHooks.lua`: its own Dialogue UI layer (buttons, tags, headers, its Cyrillic file on every `DUIFont_*`),
+on unless the old DialogueUI - UALL is loaded. No check ran the two together: our «Здати» and its «Завершити» gave
+one button two words. With ours made «Завершити» too, UADD took their text for its own (our word, set again) and
+put English over it at "off". Rule: a new UALL Forever `*Hooks.lua` for an addon we translate: run the module next
+to the real pinned UALL Forever, take its word; our word set again by another layer is theirs (by its caller).
+Fix: `UADD_DialogueUI/Texts.lua` Theirs; glossary `quest.complete_verb`. Check: `flow_dialogueui_uallf.py --prove`
+(game G of `flow_dialogueui.py`, the real pinned UALLF), mutants `theirs`, `hascyr`, `cyrskip`.
