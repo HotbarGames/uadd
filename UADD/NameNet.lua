@@ -5,6 +5,8 @@
 --     of U.Walk that notes each walk's spec (its roots), so the net knows where a module's windows are.
 --   * On: a timer reads the shown FontStrings under each module's roots, out of combat (lesson 36) and outside
 --     instances (lesson 35), at most BUDGET_MS a frame by clock, and stops a pass at MAX_FRAMES (lesson 48).
+--     The budget is checked after each text and each text part too, not only between frames: a step stops inside
+--     a frame, even inside a text, and the next step goes on there (one frame of 60 new texts took 58 ms at once).
 --     Roots: the `roots` a module gave U.MissedModule, else the ones it gave U.Walk, else the target addon's top
 --     frames whose name starts with its folder name (that last one may take a sibling's frame: lesson 66;
 --     fine for a detector, never used to change a text). Secure frames, text boxes and tooltips are skipped
@@ -53,8 +55,8 @@ local odd, failed = setmetatable({}, { __mode = "k" }), nil   -- frame or text -
 local walks = {}                                    -- key -> the spec its module gave U.Walk
 local rootOf = setmetatable({}, { __mode = "k" })   -- root frame -> module key (for the tooltip's owner)
 local byName, byNameAt = {}, nil                    -- key -> roots found by name; when (GetTime)
-local qf, qk, qd, qn = {}, {}, {}, 0                -- the walk's stack: frame, key, depth
-local frames, nextPass = 0, 0
+local qf, qk, qd, qi, qn = {}, {}, {}, {}, 0        -- the walk's stack: frame, key, depth, region to go on from
+local frames, nextPass, from = 0, 0, nil            -- from: the region the frame Visit reads now goes on from
 local stats = { steps = 0, passes = 0, frames = 0, strings = 0, texts = 0, asks = 0, hits = 0, ms = 0, odd = 0 }
 N.stats = stats                                     -- stats.why: the last error a skipped frame or text gave
 
@@ -148,19 +150,13 @@ local function RootsOf(key, spec)
 end
 
 local lent = setmetatable({}, { __mode = "k" })     -- popup, list or menu frame -> module key, this pass (N.Lent)
-local function Visible(f)
-    local ok, yes = pcall(function() return f.IsVisible and f:IsVisible() end)
-    return ok and yes and true or false
-end
+local Visible = F.Visible                           -- IsVisible under pcall (WalkFrames.lua: no closure per call)
 
 -- ── The walk (N.Look, asking a text and noting its names: NameNetText.lua) ──────────────────────
 -- A pass: each module's roots (module on), then the lent frames (NameNetLent.lua), at depth 0. Visit reads a frame's
 -- shown regions, pushes its children; Visible (above, under pcall) goes before any other call.
 
-local function Push(f, key, d)
-    qn = qn + 1
-    qf[qn], qk[qn], qd[qn] = f, key, d
-end
+local function Push(f, key, d, at) qn = qn + 1 qf[qn], qk[qn], qd[qn], qi[qn] = f, key, d, at end
 
 -- One region (or tooltip line): under pcall in its caller, so a text whose call throws skips only itself.
 local function Region(key, r, tip)
@@ -168,18 +164,20 @@ local function Region(key, r, tip)
 end
 
 local function Visit(f, key, d)
-    frames = frames + 1
-    stats.frames = stats.frames + 1
+    local at = from                                 -- a frame a spent budget stopped in: the region to go on from
+    if not at then frames, stats.frames = frames + 1, stats.frames + 1 end
     if frames > N.MAX_FRAMES then qn = 0 return end
     if odd[f] or F.Forbidden(f) or not Visible(f) or F.Protected(f) then return end
     if f.AddLine or F.Kind(f) == "EditBox" then return end        -- a tooltip (read below), typed text
     local spec = walks[key]
     if spec and spec.skip and F.Skip(spec, f, F.Name(f)) then return end
     local regions = List(f, "GetNumRegions", U.Regions)
-    for i = 1, #regions do
+    for i = at or 1, #regions do
         local r = regions[i]
         local ok, err = pcall(Region, key, r)
         if not ok then Skip(r, err) end
+        local go = N.Cut(r) and i or i < #regions and debugprofilestop() >= N.stopAt and i + 1
+        if go then return Push(f, key, d, go) end   -- budget spent: this frame on next step (a cut text asked on)
     end
     if d < N.DEPTH then
         local kids = List(f, "GetNumChildren", U.Children)
@@ -250,10 +248,11 @@ local function Work()
     local stop = start + N.BUDGET_MS
     stats.steps = stats.steps + 1
     Tip()
+    N.stopAt = stop                                 -- the walk's budget, for Visit and a text's parts (never a tip's)
     if qn == 0 and Now() >= nextPass then Fill() end
     while qn > 0 and debugprofilestop() < stop do
         local f, key, d = qf[qn], qk[qn], qd[qn]
-        qf[qn], qk[qn], qn = nil, nil, qn - 1
+        from, qf[qn], qk[qn], qi[qn], qn = qi[qn], nil, nil, nil, qn - 1
         local ok, err = pcall(Visit, f, key, d)
         if not ok then Skip(f, err) end
     end
@@ -265,7 +264,7 @@ end
 local Step
 local function Stop(err)
     broken, running, qn = true, false, 0
-    wipe(qf) wipe(qk) wipe(qd)
+    wipe(qf) wipe(qk) wipe(qd) wipe(qi)
     if U.ReportError then pcall(U.ReportError, "UADD NameNet: " .. Text(err)) end
 end
 
@@ -274,7 +273,7 @@ Step = function()
     if broken or not (U.MissedOn and U.MissedOn()) then running, qn = false, 0 return end
     busy = true
     local ok, wait = pcall(Work)
-    busy = false
+    busy, N.stopAt = false, math.huge  -- out of a step no text is cut (NameNetText.lua)
     if not ok then return Stop(wait) end
     C_Timer.After(wait, Step)
 end

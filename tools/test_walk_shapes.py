@@ -5,8 +5,8 @@ Walk: install, a text the font cannot draw, text boxes and skipped frames, a but
 switches itself (SetEnabled, the mouse, a state object set later: lessons 32 and 46, ButtonFont.lua loaded for real),
 the per-text cache (lesson 12), the hold key (the English in our font, its record kept), combat (lesson 36), a new
 frame, no font of ours ever saved as the text's own (lesson 32, Fresh), a text the addon changed (lesson 23), a lookup
-that throws (lesson 19), and off while the key is held (its own font back). Mutants take each fix out and want the
-test to fail."""
+that throws (lesson 19), off while the key is held (its own font back), and one shared new-frame hook for all walkers
+(step 14, lesson 89). Mutants take each fix out and want the test to fail."""
 import sys
 import unittest
 from pathlib import Path
@@ -81,7 +81,7 @@ end
 function CreateFont(name) return FontObj(nil, name) end
 function U.Regions(f) return f.regions or {} end
 function U.Children(f) return f.children or {} end
-function U.OnNewFrame(fn) STATS.newframe = fn return true end
+function U.OnNewFrame(fn) STATS.newframe = fn STATS.frameHooks = (STATS.frameHooks or 0) + 1 return true end
 INCOMBAT = false
 function U.AfterCombat(fn) if INCOMBAT then STATS.deferred = fn return true end return false end
 function U.OnOriginal(fn) STATS.original = fn end
@@ -151,8 +151,7 @@ local function want(c, msg) if not c then out[#out + 1] = msg end end
 local U = UADD
 ON = true
 local a, c, other, boom = FS("Hello"), FS("Hello"), FS("Unknown"), FS("Boom")
-local nofont = FS("Close")
-nofont.nofont = true
+local nofont = FS("Close") nofont.nofont = true
 local eb = Frame("EditBox", { FS("Hello") })
 local skipme = FS("Hello")
 local skipped = Frame("Frame", { skipme }, {}, "PlayerName")
@@ -181,8 +180,7 @@ STATS.original(true)
 -- The hold key changes only the text: the English stays in our font (owner, 2026-11-27; docs/LESSONS5.md).
 want(a.text == "Hello" and a.font == "CYR", "7 held: English in our font: " .. a.text .. " " .. a.font)
 want(lbl.text == "Wipe" and lbl.font == "CYR" and AllCyr(btn) == nil, "7 held: the label keeps ours: " .. lbl.font)
-U.originalShown = false
-STATS.original(false)
+U.originalShown = false STATS.original(false)
 want(a.text == "Привіт" and a.font == "CYR", "7 released: ours again")
 local late = FS("Hello")
 root.regions[#root.regions + 1] = late
@@ -197,6 +195,7 @@ local child = FS("Hello")
 root.children[#root.children + 1] = Frame("Frame", { child }, {}, "RootNew")
 STATS.newframe("Frame", "Stranger", nil)
 STATS.newframe("Frame", nil, {})
+STATS.newframe("Frame", "Rover", nil)                  -- the prefix's first byte, not its prefix
 TICK()
 want(child.text == "Hello", "9 another addon's new frame starts no walk")
 STATS.newframe("Frame", "RootNew", nil)
@@ -205,23 +204,20 @@ want(child.text == "Привіт", "9 a new frame of ours starts a walk")
 btn:SetEnabled(true)
 Hover(btn)
 want(lbl.font == "CYR", "10 under the mouse, before the next frame: " .. lbl.font)
-Unhover(btn)
-Hover(btn)
+Unhover(btn) Hover(btn)
 TICK()
 want(lbl.font == "CYR" and AllCyr(btn) == nil, "10 hover keeps our font: " .. lbl.font)
 local own = FontObj("HIGHLIGHT2")
 btn:SetHighlightFontObject(own)
 want(lbl.font == "CYR" and AllCyr(btn) == nil, "10 a state object the addon sets later gets ours: " .. tostring(AllCyr(btn)))
-Unhover(btn)
-TICK()
+Unhover(btn) TICK()
 btn:SetEnabled(false)
 a.text = "Hallo"                                       -- the addon drew another language without its SetText
 U.originalShown = true                                 -- off while the key is held: the module's Command, forced
 STATS.original(true)
 ON = false
 U.FontsForced(function() W.Sync() W.Remove() end)
-U.originalShown = false
-STATS.original(false)
+U.originalShown = false STATS.original(false)
 want(a.text == "Hallo", "11 off leaves a text the addon changed: " .. a.text)
 want(c.text == "Hello" and c.font == "LATIN", "12 off while held: English and its font: " .. c.text .. " " .. c.font)
 want(lbl.text == "Wipe" and lbl.font == "DISABLED", "12 off: the label's own font: " .. lbl.text .. " " .. lbl.font)
@@ -232,6 +228,10 @@ W.Sync()
 ON = true
 fresh:SetText("Hello")
 want(fresh.text == "Hello", "13 off hooks nothing new")
+-- 14: a second walker joins the one shared new-frame handler (Walk.lua Fan), never U.OnNewFrame itself (lesson 89)
+OtherRoot = Frame("Frame", { FS("Hello") }, {}, "OtherRoot")
+U.Walk({ key = "t2", On = function() return ON end, roots = { "OtherRoot" }, Lookup = Lookup, prefix = "Other" }).Install()
+want(STATS.frameHooks == 1, "14 one new-frame hook for all walkers: " .. tostring(STATS.frameHooks))
 return out
 '''
 
@@ -287,8 +287,7 @@ class Walk(unittest.TestCase):
             "newframe": ("Walk.lua", "if not F.Starts(spec, name) then return end", ""),
             "guard": ("Walk.lua", "local ok, uk, keep = pcall(spec.Lookup, t, fs)", "local ok, uk, keep = true, spec.Lookup(t, fs)"),
             # held: the record stays for a later off; an off (forced) gives the font back also while held
-            "held-keep": ("Walk.lua", "if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end",
-                          ""),
+            "held-keep": ("Walk.lua", "if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end", ""),
             "forced": ("FontObject.lua", "true or forced ~= 0 then", "true then"),
         }
         for name, (file, old, new) in mutants.items():

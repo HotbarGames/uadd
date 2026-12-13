@@ -11,7 +11,7 @@
 --     first (U.SaveFont, never while ours is on: lesson 32) and put back with U.FontBack (lesson 18). A text whose
 --     font cannot be made Cyrillic keeps its English.
 --   * A walk from the roots is spread over frames, shown frames first (WalkJob.lua, lesson 84 again). "On" gives
---     each known text ours at once first.
+--     each known text ours at once first. New frames: one shared handler for all walkers (Fan below, lesson 89).
 --   * No walk in combat (lesson 36); none into text boxes, tooltips, forbidden or protected frames, menu rows
 --     (U.Locked, lesson 38). Hooks run under a pcall that reports and counts (U.Fault: lesson 19), so they work
 --     again after an "on". Any error leaves the English as it was.
@@ -21,7 +21,7 @@
 --   roots     a list of global frame names, or a function giving a list of frames
 --   Lookup(en, fs)   our Ukrainian for a whole English text (U.Plain'd), or nil; a second value false: not kept
 --   skip      a set of frame names not walked (the player's own names: lesson 13), or a function(frame, name)
---   prefix    a frame name prefix (or a list): a new frame so named, or under a known frame, starts a walk
+--   prefix    a frame name prefix (or a list; read once, at the first Install): a new frame so named, or under a known frame, starts a walk
 --   font      true: put UADD's Cyrillic font on each text of ours (false: the addon's font draws Cyrillic)
 --   hints     true: in a text box, its hint FontStrings only (a placeholder the addon sets), never the typed text
 --   depth, maxFrames, title   walk depth (12), frames one walk visits at most (4000), the name for /uadd perf
@@ -31,6 +31,46 @@ local U = UADD
 local find, C, Timed = string.find, U.PerfN or {}, U.Timed or function(_, fn) fn() end   -- counts: UADD/Perf.lua
 local F = U.WalkFrames                       -- WalkFrames.lua: the frame questions, each under a pcall
 local CYR, Forbidden, Label = F.CYR, F.Forbidden, F.Label
+
+-- One new-frame handler for all walkers (lesson 89; was 15 handlers, 171,500 steps on 1000 frames). A named frame asks
+-- the walkers whose prefix starts with its first byte; a nameless one, all, if a walker knows its parent (anyKnown).
+-- Each runs its own test under a pcall (errors to U.SafeCall). A walker joins by FanJoin, never its own U.OnNewFrame.
+local byte, fanAll, fanByByte, fanEmpty, joined, fanHooked = string.byte, {}, {}, {}, {}, false
+local anyKnown = setmetatable({}, { __mode = "k" })   -- every frame some walker met on a walk
+local KNOWN = { __mode = "k", __newindex = function(t, k, v) rawset(t, k, v) if v then anyKnown[k] = true end end }
+local function FanThrow(err) error(err, 0) end
+local function FanRun(list, kind, name, parent)
+    for i = 1, #list do
+        local ok, err = pcall(list[i], kind, name, parent)
+        if not ok then U.SafeCall(FanThrow, err) end
+    end
+end
+local function Fan(kind, name, parent)
+    local pn = name ~= nil and U.Plain(name) or nil
+    if pn then
+        local list = fanByByte[byte(pn, 1) or -1]
+        if list then FanRun(list, kind, name, parent) end
+        if fanEmpty[1] then FanRun(fanEmpty, kind, name, parent) end
+    elseif type(parent) == "table" and anyKnown[parent] then
+        FanRun(fanAll, kind, name, parent)
+    end
+end
+local function FanJoin(fn, prefix)
+    if not joined[fn] then
+        joined[fn], fanAll[#fanAll + 1] = true, fn
+        local bytes = {}
+        for _, p in ipairs(type(prefix) == "table" and prefix or { prefix }) do
+            if type(p) == "string" then bytes[byte(p, 1) or "any"] = true end
+        end
+        if bytes.any then fanEmpty[#fanEmpty + 1] = fn end      -- an empty prefix: every name may match
+        for b in pairs(bytes.any and {} or bytes) do
+            fanByByte[b] = fanByByte[b] or {}
+            fanByByte[b][#fanByByte[b] + 1] = fn
+        end
+    end
+    if not fanHooked then fanHooked = U.OnNewFrame(Fan) end
+    return fanHooked
+end
 
 function U.Walk(spec)
     local W = {}
@@ -43,26 +83,14 @@ function U.Walk(spec)
     local last = setmetatable({}, weak)      -- FontString -> { en, uk or false }: its last lookup
     local hooked = setmetatable({}, weak)    -- FontStrings with our hooks
     local buttons = setmetatable({}, weak)   -- Buttons with our hooks
-    local known = setmetatable({}, weak)     -- frames met on a walk
+    local known = setmetatable({}, KNOWN)    -- frames met on a walk (each also in anyKnown, the shared fan's test)
     local saved = setmetatable({}, weak)     -- FontString -> its own font (U.SaveFont)
     local fonted = setmetatable({}, weak)    -- FontStrings with our font on
     local busy, fixing, pending, frameHook, origHook, count = false, false, false, false, false, 0
 
-    local function Fault(err)
-        pcall(U.ReportError, tostring(err))
-        if key then pcall(U.Fault, key, err) end
-    end
-    local function Guard(fn)
-        return function(...)
-            local ok, err = pcall(fn, ...)
-            if not ok then Fault(err) end
-        end
-    end
-    local function Cyr(fs)
-        local ok, path = pcall(fs.GetFont, fs)
-        return ok and U.IsCyrFont(path)
-    end
-
+    local function Fault(err) pcall(U.ReportError, tostring(err)) if key then pcall(U.Fault, key, err) end end
+    local function Guard(fn) return function(...) local ok, err = pcall(fn, ...) if not ok then Fault(err) end end end
+    local function Cyr(fs) local ok, path = pcall(fs.GetFont, fs) return ok and U.IsCyrFont(path) end
     local English
     local function Took(fs, ok, on)
         if not (ok and on and Cyr(fs)) then return false end
@@ -102,7 +130,6 @@ function U.Walk(spec)
         fonted[fs], saved[fs] = nil, nil
         if not ok then Fault(err) end
     end
-
     local function Text(fs)
         local ok, t = pcall(fs.GetText, fs)
         if not ok then return nil, false end
@@ -123,7 +150,6 @@ function U.Walk(spec)
         if r and Text(fs) == r.uk then Put(fs, r.en) end
         Unfont(fs)
     end
-
     local function Look(fs, t)
         local l = last[fs]
         if l and l.en == t then return l.uk or nil end
@@ -175,12 +201,9 @@ function U.Walk(spec)
     -- The addon set a font again while ours shows: that font is its own now; ours goes on over it.
     local function Refix(fs)
         if fixing or busy or not rec[fs] or not spec.font then return end
-        if Wanted() then
-            if not Font(fs) then Apply(fs) end
-        end
+        if Wanted() and not Font(fs) then Apply(fs) end
     end
     local OnFont = Guard(Refix)
-
     local function Hook(fs)
         if type(fs) ~= "table" or Forbidden(fs) or U.Locked(fs) then return end
         if not hooked[fs] and On() then
@@ -191,7 +214,6 @@ function U.Walk(spec)
         end
         if hooked[fs] then Apply(fs) end
     end
-
     local OnButton = Guard(function(b)
         local fs = Label(b)
         if not fs then return end
@@ -211,7 +233,6 @@ function U.Walk(spec)
         OnShow = Guard(function() if On() then W.Later() end end), Again = function() W.Later() end,
         Slice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL) end) end,
         PartSlice = function(fn) return Guard(function() Timed("walkMs", fn, LABEL .. " part") end) end })
-
     -- Off walks only the texts it already knows: it never hooks anything new.
     local function WalkAll()
         if not On() then J.Drop() for fs in pairs(hooked) do Apply(fs) end return end
@@ -219,7 +240,6 @@ function U.Walk(spec)
     end
     local OFF = LABEL .. " off"                         -- built once: no string per walk (Perf.lua)
     local SafeWalk = Guard(function() Timed("walkMs", WalkAll, On() and LABEL or OFF) end)
-
     local function Run()
         if U.AfterCombat(Run) then return end
         pending = false
@@ -231,14 +251,12 @@ function U.Walk(spec)
         pending = true
         if C_Timer and C_Timer.After then C_Timer.After(0, Run) else Run() end
     end
-
-    -- The game made a frame: a part of the windows? (its name, or a parent we know; no lookup). The cheap tests
-    -- first, On() last (it may ask the client): off still walks nothing (busy path, lesson 84).
+    -- The game made a frame (asked by Fan above): a part of the windows? (its name, or a parent we know; no lookup).
+    -- The cheap tests first, On() last (it may ask the client): off still walks nothing (busy path, lesson 84).
     local function OnNewFrame(_, name, parent)
         name = name ~= nil and U.Plain(name) or nil
         if name then
-            if spec.prefix == nil then return end
-            if not F.Starts(spec, name) then return end
+            if not F.Starts(spec, name) then return end   -- no prefix: never asked (FanJoin), never starts
         elseif type(parent) ~= "table" or not known[parent] then
             return
         end
@@ -247,36 +265,23 @@ function U.Walk(spec)
 
     -- The hold key: the English where ours shows; ours again on release.
     local Original = Guard(function(show)
-        if show then
-            for fs in pairs(rec) do Apply(fs) end
-        elseif On() then
-            for fs in pairs(hooked) do Apply(fs) end
-        end
+        if show then for fs in pairs(rec) do Apply(fs) end elseif On() then for fs in pairs(hooked) do Apply(fs) end end
     end)
-
     function W.Install()
         if not On() then return end
         if not origHook then origHook = true U.OnOriginal(Original, spec.title) end
-        if not frameHook then frameHook = U.OnNewFrame(OnNewFrame) end
+        if not frameHook then frameHook = FanJoin(OnNewFrame, spec.prefix) end
         pending = true
         Run()
     end
-    -- On: walk again; off: the English back where ours shows, then the fonts.
-    -- On: each text already known gets ours at once (as the hold key's release), after combat, so a spread walk
-    -- only adds new ones.
+    -- On: each text already known gets ours at once (as the hold key's release), after combat, so a spread walk only
+    -- adds new ones; then a walk again. Off: the English back where ours shows, then the fonts.
     local Known
     Known = Guard(function()
         if U.AfterCombat(Known) then return end
         for fs in pairs(hooked) do Apply(fs) end
     end)
-    function W.Sync()
-        if On() then
-            Known()
-            W.Install()
-        else
-            SafeWalk()
-        end
-    end
+    function W.Sync() if On() then Known() W.Install() else SafeWalk() end end
     function W.Remove()
         for fs in pairs(rec) do U.SafeCall(Apply, fs) end
         for fs in pairs(fonted) do U.SafeCall(Unfont, fs) end

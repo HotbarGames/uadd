@@ -107,13 +107,38 @@ ns.Usable = Usable
 
 -- ── The locale table ──────────────────────────────────────────────────────────────────────────
 
+-- The picks of the last full SwapIn, reused on each later one (the hold key's release runs it every time):
+-- which keys take ours never changes while what it rests on stays the same. A key that took ours keeps its
+-- English in `saved` (so its pick holds); a key that took none is read again from the table, so `held` keeps
+-- the English it had then. ns.AL, ns.SORT, STAY and INNER are fixed after load. Anything else: the full path.
+local plan, held, planL = {}, {}, nil   -- [i] = { key, en, uk, plain } in the full path's order; key -> en
+                                        -- (false: none) of each key that took none; the table they were read in
+
+local function Reuse(L)
+    if planL ~= L then return false end
+    for key, en in pairs(held) do
+        if (EnglishOf(key, L) or false) ~= en then return false end   -- its English changed: the full path
+    end
+    wipe(reverse) wipe(templates) wipe(ours)
+    for i = 1, #plan do
+        local p = plan[i]
+        local key, en, uk = p[1], p[2], p[3]
+        saved[key], ours[key] = en, uk
+        rawset(L, key, uk)
+        if p[4] then reverse[en] = uk else templates[key] = true end
+    end
+    swapped = #plan
+    return true
+end
+
 function ns.SwapIn()
     local L = Locale()
     if not L or not ns.WordsWanted() then return end
+    if Reuse(L) then return end
+    planL = nil
+    wipe(plan) wipe(held)
     local n = 0
-    wipe(reverse)
-    wipe(templates)
-    wipe(ours)
+    wipe(reverse) wipe(templates) wipe(ours)
     for key in pairs(ns.AL) do
         local en = EnglishOf(key, L)
         local uk = Usable(key, en)
@@ -121,11 +146,19 @@ function ns.SwapIn()
             saved[key], ours[key] = en, uk
             rawset(L, key, uk)
             n = n + 1
-            if Specs(en) == "" then reverse[en] = uk else templates[key] = true end
+            local plain = Specs(en) == ""
+            plan[n] = { key, en, uk, plain }
+            if plain then reverse[en] = uk else templates[key] = true end
+        else
+            held[key] = en or false
         end
     end
     swapped = n
+    planL = L
 end
+
+-- Off: the picks are forgotten, so the next on reads them all again (also after a change of our words).
+function ns.Forget() planL = nil end
 
 -- fn(...) run with RareScanner's English in its table, then ours again: a settings table it builds then
 -- holds English that Options.lua can change and put back (built with ours in, ours would stay when off).
@@ -173,6 +206,7 @@ local function Begin()
 end
 
 local function End()
+    ns.Forget()
     Apply(false)
     U.SafeCall(ns.Fonts.Restore)
     U.SafeCall(ns.Wanted.Restore)

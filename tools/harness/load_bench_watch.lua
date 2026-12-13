@@ -23,11 +23,18 @@ local function Setup()
     if StaticPopup_Show then StaticPopup_Show("LBWATCH_ASK") end
 end
 
+-- The net's 2 ms budget is read on the real clock, inside a frame's texts too (lesson 91): in this slow emulator a step
+-- would read only a few texts, so the count would follow the PC's speed. Here a step reads its whole pass, as a fast
+-- client would; tools/test_namenet_slice.py checks the slicing itself.
 function LB.watch()
     Setup()
+    local N = UADD.NameNet
+    local budget = N and N.BUDGET_MS
+    if N then N.BUDGET_MS = 1e9 end
     SlashCmdList.UADD("missed on")
     H.pump(600, function() return false end, 1 / 60)
     SlashCmdList.UADD("missed off")
+    if N then N.BUDGET_MS = budget end
 end
 
 -- What the watch did: texts looked at, judged, noted; the popup's text read by the net (its lent root).

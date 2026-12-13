@@ -135,6 +135,18 @@ end
 local checked, checkedN = {}, 0                     -- text -> true: asked, nothing more to note
 local last = setmetatable({}, { __mode = "k" })     -- FontString -> its last text looked at
 local noted, notedN = {}, 0                         -- key .. name -> true: noted this session
+-- A text the step's budget stopped half asked: its FontString, text, pass and parts asked (cutI); cutNow: that
+-- FontString until NameNet.lua's Visit takes it (N.Cut) and reads it there again next step. N.stopAt: the step's
+-- budget ends then (NameNet.lua Work; huge: no cut, as out of a step and on tooltip lines).
+local cutFs, cutT, cutPass, cutI, cutNow = nil, nil, nil, 0, nil
+N.stopAt = math.huge
+
+-- True when the text on region `r` was just cut (asked: the cut is taken).
+function N.Cut(r)
+    local c = cutNow
+    cutNow = nil
+    return c ~= nil and c == r
+end
 
 local function Memo(t)
     if checkedN >= N.MEMO then wipe(checked) checkedN = 0 end
@@ -160,30 +172,46 @@ local function Note(key, name, kind, plain, fs, tip)
 end
 
 -- Asks each part of text `t` (module `key`, shown on `fs`); true when done, false when a route said "wait".
-local function Check(key, t, fs, tip)
+-- Past the step's budget it stops after a part (false, cutNow = fs): the next step asks the text again from its first
+-- part (those asked answer from the routes' caches) and stops no sooner than after part `floor` + 1, so it moves on.
+local function Check(key, t, fs, tip, floor)
     if checked[t] then return true end
-    stats.texts = stats.texts + 1
+    floor = floor or 0
+    if floor == 0 then stats.texts = stats.texts + 1 end
     if #t > N.MAX_TEXT or not find(t, "%a%a") then return Memo(t) end
     local plain = Strip(t)
     local parts, waited = Parts(plain), false
-    for i = 1, #parts do
+    local n = #parts
+    for i = 1, n do
         local kind, wait = Ask(parts[i])
         if kind then Note(key, parts[i], kind, plain, fs, tip)
         elseif wait then waited = true end
+        if i < n and i > floor and N.stopAt ~= math.huge and debugprofilestop() >= N.stopAt then
+            cutFs, cutT, cutPass, cutI, cutNow = fs, t, stats.passes, i, fs
+            return false
+        end
     end
     if waited then return false end
     return Memo(t)
 end
 N.Check = Check
 
--- One shown text (a region or a tooltip line; NameNet.lua calls it under pcall).
+-- One shown text (a region or a tooltip line; NameNet.lua calls it under pcall). A text asked on after a cut
+-- (the same FontString and text) was handed to the watch already this pass.
 function N.Look(key, fs, tip)
     local t = U.Plain(fs:GetText())
     if not t or t == "" then return end
-    if N.Watch then N.Watch(key, fs, t) end           -- the passive watch (Watch.lua): boxes, English, cut, halves
+    local floor = 0
+    if cutFs == fs then
+        if t == cutT and cutPass == stats.passes then floor = cutI end
+        cutFs = nil
+    end
+    if floor == 0 then
+        if N.Watch then N.Watch(key, fs, t) end       -- the passive watch (Watch.lua): boxes, English, cut, halves
+    end
     if last[fs] == t then return end
-    stats.strings = stats.strings + 1
-    if Check(key, t, fs, tip) then last[fs] = t end
+    if floor == 0 then stats.strings = stats.strings + 1 end
+    if Check(key, t, fs, tip, floor) then last[fs] = t end
 end
 
 -- N.Reset (NameNet.lua): every text is read and asked again. N.Kept: texts in the memo.
@@ -191,5 +219,6 @@ function N.Forget()
     wipe(checked) checkedN = 0
     wipe(noted) notedN = 0
     for fs in pairs(last) do last[fs] = nil end
+    cutFs, cutNow = nil, nil
 end
 function N.Kept() return checkedN end

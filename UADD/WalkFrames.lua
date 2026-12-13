@@ -1,5 +1,7 @@
 -- UADD.WalkFrames: the small frame questions UADD.Walk (Walk.lua) asks while it walks a module's windows. Each one
 -- runs under a pcall: a frame that throws on a question is taken as forbidden or nameless, never as an error.
+-- Each pcall calls a named function with the frame as its argument, never a closure made per call: the walks and
+-- the name net ask these for every frame, and a closure each time was most of the name net's garbage.
 
 local U = UADD
 local sub = string.sub
@@ -8,9 +10,16 @@ U.WalkFrames = F
 
 F.CYR = "[\208-\210]"
 
+local function IsForbidden(f) return f.IsForbidden and f:IsForbidden() end
+local function IsProtected(f) if f.IsProtected then return f:IsProtected() end end
+local function GetName(f) return f.GetName and f:GetName() end
+local function GetKind(f) return f.GetObjectType and f:GetObjectType() end
+local function GetLabel(b) return b.GetFontString and b:GetFontString() end
+local function IsVisible(f) return f.IsVisible and f:IsVisible() end
+
 function F.Forbidden(f)
     if type(f) ~= "table" then return true end
-    local ok, yes = pcall(function() return f.IsForbidden and f:IsForbidden() end)
+    local ok, yes = pcall(IsForbidden, f)
     return not ok or yes and true or false
 end
 
@@ -18,25 +27,31 @@ end
 -- too (implicitly: the second return is false); skipping it lost every page built after that button. A client that
 -- gives no second return, or a question that throws: protected (the old way, the text stays English).
 function F.Protected(f)
-    local ok, yes, own = pcall(function() if f.IsProtected then return f:IsProtected() end end)
+    local ok, yes, own = pcall(IsProtected, f)
     if not ok then return true end
     if not yes then return false end
     return own ~= false
 end
 
 function F.Name(f)
-    local ok, n = pcall(function() return f.GetName and f:GetName() end)
+    local ok, n = pcall(GetName, f)
     return ok and U.Plain(n) or nil
 end
 
 function F.Kind(f)
-    local ok, k = pcall(function() return f.GetObjectType and f:GetObjectType() end)
+    local ok, k = pcall(GetKind, f)
     return ok and k or nil
+end
+
+-- Shown with all its parents (IsVisible); a question that throws: not shown.
+function F.Visible(f)
+    local ok, yes = pcall(IsVisible, f)
+    return ok and yes and true or false
 end
 
 -- A Button's label (it draws into it without the label's SetText).
 function F.Label(b)
-    local ok, fs = pcall(function() return b.GetFontString and b:GetFontString() end)
+    local ok, fs = pcall(GetLabel, b)
     if ok and type(fs) == "table" and not F.Forbidden(fs) then return fs end
 end
 

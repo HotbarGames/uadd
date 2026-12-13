@@ -130,8 +130,41 @@ end
 
 -- ── PawnLocal ─────────────────────────────────────────────────────────────────────────────────
 
-function W.SwapIn()
-    if not ns.WordsWanted() or rawget(_G, "PawnLocal") == nil then return end
+-- The picks of the last full SwapIn, reused on each later one (the hold key's release runs it every time):
+-- which paths take ours never changes while what it rests on stays the same: PawnLocal and its UI and Stats
+-- tables (Where), the English kept in `saved` for each path that took ours, and the English now in each path
+-- that took none (`held`). ns.AL, ns.SORT, STAY and DISPLAY are fixed after load. Anything else: the full path.
+local plan, held, planT = {}, {}, nil   -- [i] = { path, t, leaf, en, uk, plain } in the full path's order;
+                                        -- [i] = { t, leaf, en (false: none) }; { PawnLocal, UI, Stats }
+
+local function Parts()
+    local L = rawget(_G, "PawnLocal")
+    if type(L) ~= "table" then return L end
+    return L, rawget(L, "UI"), rawget(L, "Stats")
+end
+
+local function Reuse()
+    if not planT then return false end
+    local L, ui, st = Parts()
+    if L ~= planT[1] or ui ~= planT[2] or st ~= planT[3] then return false end
+    for i = 1, #held do
+        local h = held[i]
+        if (rawget(h[1], h[2]) or false) ~= h[3] then return false end   -- Pawn's English changed: the full path
+    end
+    wipe(ours); wipe(shown); wipe(whole); wipe(back)
+    for i = 1, #plan do
+        local p = plan[i]
+        local path, en, uk = p[1], p[4], p[5]
+        saved[path] = en
+        if DISPLAY[path] then shown[path] = uk else rawset(p[2], p[3], uk); ours[path] = uk end
+        if p[6] then whole[en], back[uk] = uk, en end
+    end
+    return true
+end
+
+local function Full()
+    planT = nil
+    wipe(plan); wipe(held)
     wipe(ours); wipe(shown); wipe(whole); wipe(back)
     for path in pairs(ns.AL) do
         local t, leaf = Where(path)
@@ -142,10 +175,23 @@ function W.SwapIn()
             if uk then
                 saved[path] = en
                 if DISPLAY[path] then shown[path] = uk else rawset(t, leaf, uk); ours[path] = uk end
-                if Specs(en) == "" then whole[en], back[uk] = uk, en end
+                local plain = Specs(en) == ""
+                if plain then whole[en], back[uk] = uk, en end
+                plan[#plan + 1] = { path, t, leaf, en, uk, plain }
+            elseif saved[path] == nil then
+                held[#held + 1] = { t, leaf, en or false }
             end
         end
     end
+    planT = { Parts() }
+end
+
+-- Off: the picks are forgotten, so the next on reads them all again (also after a change of our words).
+function W.Forget() planT = nil end
+
+function W.SwapIn()
+    if not ns.WordsWanted() or rawget(_G, "PawnLocal") == nil then return end
+    if not Reuse() then Full() end
     Globals(true)
     Lists(true)
     Stats(true)

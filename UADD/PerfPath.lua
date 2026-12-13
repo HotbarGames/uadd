@@ -23,18 +23,18 @@ function U.PerfMemory(on)
     memTicker = ok and t or nil
 end
 
--- U.PerfFan(key, list, who, Throw, ...): Widgets.lua's fan-out while the recorder is on: each fn of list under a
--- plain pcall as there (an error to Throw under U.SafeCall), each one's time noted (key) under who[i], its module.
+-- U.PerfFan(key, list, what, Throw, ...): Widgets.lua's fan-out while the recorder is on: each fn of list under a
+-- plain pcall as there (an error to Throw under U.SafeCall), the whole fan timed once (key, labelled `what`, a
+-- string Widgets.lua built once). One clock read per handler cost more than a cheap handler itself (about 20 us
+-- noted for 1.9 us of work, 2026-12-13), so the record showed mostly its own clock: no per-handler times.
 -- Recorder off, Widgets.lua runs its own lean loop and never comes here.
-function U.PerfFan(key, list, who, Throw, ...)
+function U.PerfFan(key, list, what, Throw, ...)
     local t0 = U.PerfStart()
     for i = 1, #list do
         local ok, err = pcall(list[i], ...)
         if not ok then U.SafeCall(Throw, err) end
-        local t1 = t0 and U.PerfStart()
-        if t1 then U.PerfNote(key, t1 - t0, who[i]) end
-        t0 = t1
     end
+    if t0 then U.PerfStop(key, t0, what) end
 end
 
 -- U.PerfHold(t0, show, why): Original.lua's key switch noted (holdMs), labelled with its slowest listener of this

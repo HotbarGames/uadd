@@ -24,17 +24,21 @@ local rec = setmetatable({}, weak)         -- Button -> { Normal = our copy on i
 local hooked = setmetatable({}, weak)
 local queued, waiting, putting = {}, false, false
 
+-- The Button `fs` is the label of (under the pcall in U.LabelButton; a named function, no closure per call: the
+-- font hooks ask this on every text they see).
+local function OwnButton(fs)
+    local p = fs.GetParent and fs:GetParent()
+    if type(p) ~= "table" or (p.IsForbidden and p:IsForbidden()) or not p.GetObjectType then return nil end
+    local kind = p:GetObjectType()
+    if kind ~= "Button" and kind ~= "CheckButton" then return nil end
+    if type(p.GetNormalFontObject) ~= "function" or p:GetFontString() ~= fs then return nil end
+    return p
+end
+
 -- The Button whose own label `fs` is (its GetFontString), or nil. Never a menu row (U.Locked) or a forbidden frame.
 function U.LabelButton(fs)
     if type(fs) ~= "table" or U.Locked(fs) then return nil end
-    local ok, b = pcall(function()
-        local p = fs.GetParent and fs:GetParent()
-        if type(p) ~= "table" or (p.IsForbidden and p:IsForbidden()) or not p.GetObjectType then return nil end
-        local kind = p:GetObjectType()
-        if kind ~= "Button" and kind ~= "CheckButton" then return nil end
-        if type(p.GetNormalFontObject) ~= "function" or p:GetFontString() ~= fs then return nil end
-        return p
-    end)
+    local ok, b = pcall(OwnButton, fs)
     return ok and b or nil
 end
 

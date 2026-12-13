@@ -158,11 +158,18 @@ function Lc.Uk(t) Build() return type(t) == "string" and toUk[t] or nil end
 function Lc.Back(t) Build() return type(t) == "string" and toEn[t] or nil end
 -- true when t is one of our words.
 function Lc.IsOurs(t) Build() return type(t) == "string" and values[t] == true end
--- One of the texts that are not in L (Lc.EXTRA), when it fits the English shown.
+-- One of the texts that are not in L (Lc.EXTRA), when it fits the English shown. The answer for each name is kept
+-- with the English it was given for (the hold key's release asks it again for each game global, each time; our
+-- word for a name never changes after load): another English asks again.
+local extra = {}                                   -- name -> { English asked, our word or false }
 function Lc.Extra(name, en)
-    local uk = ns.UK and ns.UK[name]
-    if Lc.EXTRA[name] and Lc.Usable(en, uk) then return uk end
-    return nil
+    if not Lc.EXTRA[name] or type(ns.UK) ~= "table" then return nil end
+    local m = extra[name]
+    if m and m[1] == en then return m[2] or nil end
+    local uk = ns.UK[name]
+    local r = Lc.Usable(en, uk) and uk or false
+    extra[name] = { en, r }
+    return r or nil
 end
 
 -- true when the game global g (or each of a list of them) holds Cyrillic.
@@ -260,4 +267,4 @@ end
 function Lc.Sync()
     if ns.WordsWanted() then Install() else Uninstall() end
 end
-function Lc.Restore() Uninstall() end
+function Lc.Restore() Uninstall() wipe(extra) end      -- off: Lc.Extra's kept answers asked again after on

@@ -212,11 +212,13 @@ local function OnNewFrame(_, name, parent)
     S.Later()
 end
 
+local function TipOwner(tip) return tip and tip.GetOwner and tip:GetOwner() end   -- under pcall; no closure a call
+
 -- Is GameTooltip's owner its main window (its info button, its rows) or its minimap button? (a few parent
 -- steps, no lookups; the answer is kept for the same owner)
 function S.OwnsTip()
     local tip = GameTooltip
-    local ok, o = pcall(function() return tip and tip.GetOwner and tip:GetOwner() end)
+    local ok, o = pcall(TipOwner, tip)
     if not ok or not o then return false end
     if o == tipOwner then return tipAns end
     local first, yes = o, false

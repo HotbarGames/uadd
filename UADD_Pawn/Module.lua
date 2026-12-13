@@ -63,6 +63,7 @@ local function Begin()
 end
 
 local function End()
+    U.SafeCall(ns.Swap.Forget)
     Apply(false)
     U.SafeCall(ns.Fonts.Restore)
     U.SafeCall(ns.Scales.Restore)

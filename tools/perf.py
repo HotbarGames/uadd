@@ -1,5 +1,5 @@
 """UADD's CPU record from normal play (UADD/Perf.lua, UADD_DB.perf): per saved session, all addons' average and
-peak, UADD's sum and its share, each UADD folder, the top addons, and UADD's call counts as per-second rates.
+peak, UADD's sum and its share (also without the testers-only name net), each UADD folder, the top addons, and UADD's call counts as per-second rates.
 The record is kept only for a session in which the tester switch "/uadd missed on" was on (owner, 2026-12-10); counts
 are per second of that switch being on (cs), old records per second of the session (s).
 
@@ -23,7 +23,9 @@ COUNTS = [("tip", "tooltip lines (Lines.lua)"), ("fill", "tooltip fills (TipMiss
           ("bgTick", "BoxGuard ticks"), ("bgSweep", "BoxGuard sweeps"), ("bgCheck", "BoxGuard checks")]
 SLOWEST = [("bgMs", "BoxGuard tick"), ("walkMs", "Walk pass")]
 # Path families timed by UADD itself (Perf.lua U.PerfNote, from UADD 1.4.2): key -> its calls N, total T, slowest
-# (key, label key.."Of"), most ms in one game frame F with its calls Fn.
+# (key, label key.."Of"), most ms in one game frame F with its calls Fn. frameMs / fontMs: before 2026-12-13 one call
+# per handler, labelled with its module (its own clock reads were most of its time); since, one call per new frame or
+# text, all handlers timed together, labelled "all N handlers".
 PATHS = [("holdMs", "original-text key switches (Original.lua; \"again\": TellAgain)"), ("cmdMs", "/uadd commands"),
          ("netMs", "NameNet steps"), ("frameMs", "new-frame handlers"), ("fontMs", "new-text handlers"),
          ("tipMs", "tooltip line hooks"), ("walkMs", "Walk passes"), ("bgMs", "BoxGuard ticks")]
@@ -99,6 +101,19 @@ def hitch_line(name, row, base):
     return ["    %s frames %s (this session%s)" % (name, now, "; at load " + at if at else "")]
 
 
+def net_line(s, a, all_a, secs):
+    """UADD's sum without the name net (UADD/NameNet.lua). The net runs only for testers ("/uadd missed on", the same
+    switch as this record) and the profiler bills it to the UADD folder, so a player's UADD is the sum without it.
+    Its steps' ms (netMsT) are spread over the session's frames: seconds * 1000 / the game's average frame ms."""
+    net, frame = num(table(s, "cnt").get("netMsT")), num(table(s, "app").get("a"))
+    if net is None or a is None or not frame or not secs:
+        return []
+    per = net * frame / (secs * 1000.0)
+    rest = max(a - per, 0.0)
+    return ["    UADD sum without the name net (tester only, billed to the UADD folder): avg %s = %s of all addons "
+            "(the net %s ms a frame)" % (ms(rest), pct(rest, all_a), ms(per))]
+
+
 def session_lines(s):
     out = []
     secs = num(s.get("s")) or 0
@@ -115,6 +130,7 @@ def session_lines(s):
     out.append("    UADD sum (%d folders): avg %s = %s of all addons; recent %s = %s; peak sum %s (all-addon peak %s)"
                % (len(uadd), ms(a), pct(a, num(al.get("a"))), ms(r), pct(r, num(al.get("r"))), ms(p),
                   ms(num(al.get("p")))))
+    out.extend(net_line(s, a, num(al.get("a")), secs))
     all0, uadd0 = table(s, "all0"), table(s, "uadd0")
     if carried(al, all0):
         out.append("    all-addon peak %s ms carried from before this session (a /reload keeps it)" % ms(num(al.get("p"))))
