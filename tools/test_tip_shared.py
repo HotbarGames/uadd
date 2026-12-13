@@ -48,7 +48,7 @@ OLD_WAY = [("UADD", "TipWait.lua") + FRESH, ("UADD", "Hash.lua") + KEPT]
 # Same item refilled 20 times, missed off (2026-12-13): UADD 1.603M steps (HEAD 74ae653: 1.626M); TipWait.lua ~190
 # a fill (its numbering hooks). Mutant: Turn on every line also with missed off (the +8% the review found).
 TIPWAIT_REFILL_PER_FILL = 500
-ALWAYS = ("local s = S.on and st.Turn(m) or U", "local s = st.Turn(m)")
+ALWAYS = ("if S.on and f.depth == 0 then s = st.Turn(m) end", "if f.depth == 0 then s = st.Turn(m) end")
 WRONG = ("fresh, m, seen[method] = now ~= seen[method], method, now",       # mutant: every call taken as numbered
          "fresh, m, seen[method] = true, method, now")
 
@@ -85,7 +85,7 @@ class Bench(unittest.TestCase):
     def setUpClass(cls):
         cls.new = bench_run()
         cls.old = bench_run(OLD_WAY)
-        cls.always = bench_run([("UADD", "Lines.lua") + ALWAYS])
+        cls.always = bench_run([("UADD", "TipFan.lua") + ALWAYS])
 
     def test_1_stack_reads_per_fill(self):
         self.assertLessEqual(self.new["stacks"], STACKS_PER_FILL, "debugstack calls per new tooltip fill")
@@ -106,7 +106,7 @@ class Bench(unittest.TestCase):
     def test_5_refill_missed_off(self):
         # every player: a refilled item with missed off pays the numbering hooks only, never Turn (S.on is false)
         self.assertLessEqual(self.new["refill"], TIPWAIT_REFILL_PER_FILL, "TipWait.lua steps per refill, missed off")
-        self.assertEqual(self.always["cuts"], 1, "the mutant's text is not in Lines.lua any more")
+        self.assertEqual(self.always["cuts"], 1, "the mutant's text is not in TipFan.lua any more")
         self.assertGreater(self.always["refill"], TIPWAIT_REFILL_PER_FILL, "Turn on every line must break it")
 
 
@@ -253,13 +253,13 @@ class Fallback(unittest.TestCase):
         self.assertIn("C:x shared false", bad)           # a lost numbering kept the last numbered call's chain
 
     def test_3_lines_takes_its_stack_first(self):
-        src = read("Lines.lua")
-        hook = re.search(r"local function HookTip\(tip, mine\)(.*?)\n    end\n", src, re.S).group(1)
-        self.assertIn("U.TipStack(tip)", hook)
-        self.assertLess(hook.index("U.TipStack(tip)"), hook.index('hooksecurefunc(tip, "AddLine"'))
-        for m in ("AddLine", "AddDoubleLine", "SetText"):
-            self.assertIn(f'hooksecurefunc(tip, "{m}", Adder("{m}"))', hook)
-        self.assertIn("local s = S.on and st.Turn(m) or U", hook)
+        # Lines.lua hooks through the fan (UADD/TipFan.lua), which takes its U.TipStack before its own hooks
+        hook = re.search(r"local function HookTip\(tip, mine\)(.*?)\n    end\n", read("Lines.lua"), re.S).group(1)
+        self.assertIn("U.TipFan(tip, function(self, a, b, s)", hook)
+        self.assertNotIn("hooksecurefunc", hook)
+        make = re.search(r"local function Make\(tip\)(.*?)\nend\n", read("TipFan.lua"), re.S).group(1)
+        self.assertLess(make.index("U.TipStack(tip)"), make.index("hooksecurefunc(tip, m, Fan(m))"))
+        self.assertIn("if S.on and f.depth == 0 then s = st.Turn(m) end", make)
 
 
 if __name__ == "__main__":

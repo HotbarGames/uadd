@@ -71,8 +71,7 @@ function U.TipLines(o)
     local Later = wait.Later
 
     local function Redo(tip, left, right, st)
-        if not o.wanted() then return end
-        left, right = U.Plain(left), U.Plain(right)     -- nil for a secret text: left as it is
+        if not o.wanted() then return end               -- left, right: U.Plain'd by the fan (nil: secret, left as is)
         local mine = own[tip]
         local missed = left and U.MissedOn() and left:find("%a%a%a")
         local tryL = left and (mine or Maybe(left))
@@ -121,25 +120,18 @@ function U.TipLines(o)
         if hookedTip[tip] then return end
         hookedTip[tip] = true
         U.SafeCall(U.TipFills, tip)                     -- the missed note's fill hooks (UADD/TipMissed.lua)
-        local st, S = U.TipStack(tip)                   -- its numbering hooks go on before ours (UADD/TipWait.lua)
+        -- One shared hook a method (U.TipFan, UADD/TipFan.lua): a, b already U.Plain; s the call's stack read or U.
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
-        local function Adder(m) return function(self, a, b)     -- the hook itself (one call a line); AddLine's b: r
+        U.TipFan(tip, function(self, a, b, s)           -- one call a line; its errors: the fan's pcall (as SafeCall)
             local clock, t0 if C.on then C.tip = (C.tip or 0) + 1 clock = rawget(_G, "debugprofilestop") t0 = clock and clock() end
-            local s = S.on and st.Turn(m) or U          -- the shared read only while missed is on (S.on: TipWait.lua)
             if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
-            U.SafeCall(Redo, self, a, b, s)
+            Redo(self, a, b, s)
             if t0 then spent = spent + (clock() - t0) end   -- summed: noted once a fill, at its clear (never per line)
-        end end
-        hooksecurefunc(tip, "AddLine", Adder("AddLine"))           -- AddLine, SetText: b is a colour (U.Plain: nil)
-        hooksecurefunc(tip, "AddDoubleLine", Adder("AddDoubleLine"))
-        hooksecurefunc(tip, "SetText", Adder("SetText"))
-        if tip.HookScript then
-            tip:HookScript("OnTooltipCleared", function(self)
-                wait.Drop(self) if spent > 0 and U.PerfNote then U.PerfNote("tipMs", spent, WHO) spent = 0 end   -- one fill's time
-                U.SafeCall(U.FontsForced, Settle, self, "clear")
-            end)
-        end
+        end, function(self)
+            wait.Drop(self) if spent > 0 and U.PerfNote then U.PerfNote("tipMs", spent, WHO) spent = 0 end   -- one fill's time
+            if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "clear") end   -- nothing kept: Settle has no work
+        end)
     end
 
     -- Again after login and when the addon's windows show: its own tooltips can be made late.

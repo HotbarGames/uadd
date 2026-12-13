@@ -69,6 +69,7 @@ Place.lua
 Memo.lua
 TipWait.lua
 TipMissed.lua
+TipFan.lua
 Lines.lua
 CodeText.lua
 Dates.lua

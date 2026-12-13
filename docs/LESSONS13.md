@@ -115,7 +115,7 @@ UADD steps 17.35M -> 9.89M; hashing per new fill 117.7k -> 73.2k steps.
 
 **Check.** `python3 -m unittest tools.test_tip_shared` (bench `tools/harness/tip_bench.py`): the same lines and
 missed notes as each hook reading its own stack, missed off and on; TipWait under 500 steps a refill with missed
-off (a mutant that turns every line fails it); the old files fail it.
+off (a mutant that turns every line fails it); the old files fail it. Tooltip line hooks go through one shared fan (UADD/TipFan.lua): each module's handler is in its own pcall, a nested call runs all handlers, and a module that loads later is picked up; tools/test_tip_fan.py checks it.
 
 **Lesson 22 again, a bare ms bound that the push's load broke (ForeverXPBar ticks, 2026-12-13).** Lesson 93's land
 failed twice on time bounds: ForeverXPBar's "under 0.25 ms per bar update" (0.302 ms; a bare bound, no clock.py) and
