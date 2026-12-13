@@ -30,6 +30,7 @@ flowchart LR
   - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings (Segment, Healing Done, Uptime, Row, Title Bar, ...).
   - `raid.lua` – Deadly Boss Mods: boss-fight alerts, adds, phases, timers, raid checks.
   - `raid2.lua` – BigWigs: boss mechanics (knockback, pools, bombs), bar and message settings, sound channels, import and export.
+  - `plates.lua` – Plater: nameplate bars, auras, glows, animations, hooks and mods, unit kinds.
 - `tools/glossary.py` – the checker.
 
 ## One entry
@@ -140,6 +141,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | More UI terms (Spark, Tick, Gap, Ring, Pass, Talking Head, ...) | more rows in `docs/GLOSSARY-UI2.md` (same meaning rules) | `UADD/glossary/ui2.lua` |
 | Loot terms (AtlasLoot Forever: Heroic, Dungeon Sets, Plans, Set Favourite, ...) | more rows in `docs/GLOSSARY-LOOT.md` (same meaning rules) | `UADD/glossary/loot.lua` and others |
 | Meter terms (Segment, Healing Done, Uptime, Row, Title Bar, ...) | Details! Damage Meter words | `UADD/glossary/meter.lua` |
+| Plater terms (Health Bar, Hook, Mod, Aura Frame, Pixel Glow, Execute Range, ...) | nameplate words | `UADD/glossary/plates.lua` |
 | Equipment Slot | where one piece of gear is worn ("Слот спорядження"; a bag's place is «комірка») | `gear.equipment_slot` |
 | Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |
 | Drag to move | "Перетягніть, щоб перемістити" | `ui.drag_to_move` |

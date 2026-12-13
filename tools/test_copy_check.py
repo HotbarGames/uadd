@@ -87,10 +87,14 @@ class Fake(unittest.TestCase):
     def test_code_and_paths_are_not_prose(self):
         # Lua code in a string and file paths (owner, 2026-12-08): anyone writes them
         for t in ("local found = false", "function() return true end", "return function() return",
-                  "World of Warcraft/_retail_/Interface"):
+                  "World of Warcraft/_retail_/Interface", "function (self, unit, unitFrame, envTable)",
+                  "envTable.MyFlash = Plater.CreateFlash (unitFrame.healthBar, 0.05, 2, 'white')",
+                  "/run SetCVar ('nameplateOtherTopInset', '0.065')"):
             self.assertFalse(C.meaningful(t), t)
         # a real sentence around a path or a code word is still prose
         for t in ("Place the texture inside /WoW Install Folder/_retail_/Interface/",
+                  "Call Plater.CreateFlash (frame) to make your nameplate blink when the target casts",
+                  "Type /run ReloadUI() when the nameplates of your party stop showing after a long fight",
                   "If the target is not found, then the window shows nothing", "The price has increased a lot today"):
             self.assertTrue(C.meaningful(t), t)
 

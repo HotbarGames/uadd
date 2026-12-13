@@ -227,6 +227,26 @@ title and the BiS window after AtlasLoot sets its own font (no boxes), the minim
 (found by the calling file's path), and the BiS footer and PvP panel on the hold key. English on purpose for now:
 the Options window, drop-down menu rows, the `/al` chat help, key bindings and the BiS tooltip lines.
 
+### Plater
+
+205. Log in with Plater on. `/uadd` lists "Plater". Look at the nameplates: unit names, cast bar spell names and
+     numbers stay exactly as before, in Plater's own font. Type `/plater`: the options window's tab buttons, labels,
+     check boxes, sliders and dropdowns are Ukrainian, with letters, not boxes, and fit their rows. Walk every tab;
+     a tab that fills a moment later is Ukrainian too. Hover an option: its tooltip is Ukrainian or whole English.
+206. Open the Search tab and type a word: the section headers are whole Ukrainian in UADD's font or whole English,
+     never boxes. Open the Scripting and Modding tabs: script and mod names, and your profile names, stay as typed;
+     the buttons and labels around them are Ukrainian. Open Import/Export and a confirm prompt (delete a script):
+     the message and its Yes/No buttons are Ukrainian together.
+207. Type `/plater version`: the command list in chat is Ukrainian, the slash words themselves stay English. If Details! Damage Meter is on
+     too, open its menus: they are still Details' own translation, and Plater's popups stay Plater's.
+208. With the options open, hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd pl off`: English, in
+     Plater's own font; `/uadd pl on`: Ukrainian. Do it once in combat (it waits for the fight to end).
+
+Only in the real client: the Search headers' font and when their rows fill; tab button widths with Ukrainian; which
+copy of the shared DF framework owns the tooltip (Cooltip) and the prompt windows when Details is also on; whether
+the prompt buttons reset their text on each show; the timers that fill pages after the first walk; that nameplates
+are never touched.
+
 ### BigWigs
 
 209. Log in with BigWigs on. `/uadd` lists "BigWigs". Go to a dungeon with a boss (or use the test: `/bw`, Options,

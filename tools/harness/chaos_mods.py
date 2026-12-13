@@ -188,6 +188,11 @@ def _dt():
     return F.shown() if F.module_there() else None
 
 
+def _pl():
+    import flow_pl as F
+    return F.shown() if F.module_there() else None
+
+
 def _tmw():
     import flow_tmw as F
     return F.shown() if F.module_there() else None
@@ -272,6 +277,7 @@ RECIPES = [
     ("UADD_ShortestPathForever", "ShortestPathForever", _spf),
     ("UADD_EllesmereUI", "EllesmereUI", _eui),
     ("UADD_Details", "Details", _dt),
+    ("UADD_Plater", "Plater", _pl),
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),

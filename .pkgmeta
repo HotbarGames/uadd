@@ -52,6 +52,7 @@ move-folders:
   UADD/UADD_AtlasLoot: UADD_AtlasLoot
   UADD/UADD_BigWigs: UADD_BigWigs
   UADD/UADD_SpellActivationOverlay: UADD_SpellActivationOverlay
+  UADD/UADD_Plater: UADD_Plater
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

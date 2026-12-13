@@ -51,6 +51,7 @@ COVERED = {
     "UADD_ShortestPathForever": ("flow_spf.py", "spf"),
     "UADD_EllesmereUI": ("flow_eui.py", "eui"),
     "UADD_Details": ("flow_dt.py", "dt"),
+    "UADD_Plater": ("flow_pl.py", "pl"),
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),

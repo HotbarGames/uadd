@@ -141,6 +141,7 @@ def run_all(cache=None):
     import flow_spf
     import flow_eui
     import flow_dt
+    import flow_pl
     import flow_tmw
     import flow_lim
     import flow_dbm
@@ -183,7 +184,7 @@ def run_all(cache=None):
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
-        ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("tmw", flow_tmw), ("lim", flow_lim),
+        ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("pl", flow_pl), ("tmw", flow_tmw), ("lim", flow_lim),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),

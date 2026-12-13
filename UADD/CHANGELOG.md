@@ -9,6 +9,7 @@
 - **Forever UwU**: вікно налаштувань, підказки й рядки в чаті. Самі uwu не перекладаємо: uwu звучить однаково всіма мовами.
 - **AtlasLoot Forever**: головне вікно, списки підземель і босів, вибране, пошук і вікно BiS. Здобич та сама, зате тепер українською видно, що саме вам знову не випало.
 - **SpellActivationOverlay**: сторінка налаштувань, списки заклинань і рядки в чаті. Кнопки світяться так само яскраво, зате тепер підказують, чому, українською.
+- **Plater**: вікно налаштувань, меню, рядки в чаті й підказки. Самі таблички імен не чіпаємо: ворога впізнаєте й так.
 
 Полагодили:
 
@@ -24,6 +25,7 @@ New:
 - **Forever UwU**: its options window, tooltips and chat lines. The uwus themselves stay as they are: uwu sounds the same in every language.
 - **AtlasLoot Forever**: its main window, dungeon and boss lists, favourites, search and the BiS window. Same loot as before, but now you can read in Ukrainian exactly what did not drop again.
 - **SpellActivationOverlay**: its settings page, spell lists and chat lines. The buttons glow just as bright, but now they tell you why, in Ukrainian.
+- **Plater**: its options window, menus, chat lines and tooltips. The nameplates themselves stay as they are: you will know your enemy anyway.
 
 Fixed:
 
