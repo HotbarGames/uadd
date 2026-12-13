@@ -30,6 +30,7 @@ HASH = os.path.join(HERE, "..", "UADD", "Hash.lua")
 HASH_KEYS = os.path.join(HERE, "..", "UADD", "HashKeys.lua")
 sys.path.insert(0, HERE)
 sys.path.insert(0, HARNESS)
+import hash_lua  # noqa: E402
 
 try:
     import lupa.lua51 as lua51
@@ -79,7 +80,7 @@ def bare(cut=None, keys=False):
     if keys:
         with open(HASH_KEYS, "rb") as f:
             L.execute(f.read())
-    L.execute(src.encode("utf-8"))
+    hash_lua.load(L, src)               # HashTwins.lua, then Hash.lua (the TOC order)
     L.execute(rb"""
     function STEPS(fn, ...)
         local n = 0

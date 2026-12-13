@@ -103,8 +103,8 @@ function U.FontBack(fs, was) if not U.FontsKept(fs) then fs:SetFontObject(was.pa
 '''
 
 # TOC order (UADD/UADD.toc), RESTUB right after the real font files.
-FILES = ["Hash.lua", "FontObject.lua", "Font.lua", "RESTUB", "Memo.lua", "CodeText.lua", "Dates.lua", "Shapes.lua",
-         "WalkFrames.lua", "Names.lua", "NameCells.lua"]
+FILES = ["HashTwins.lua", "Hash.lua", "FontObject.lua", "Font.lua", "RESTUB", "Memo.lua", "CodeText.lua", "Dates.lua",
+         "Shapes.lua", "WalkFrames.lua", "Names.lua", "NameCells.lua"]
 
 # The cost: VM steps of each call (the routes here are stubs; a cached real route adds ~100-150).
 COST = r'''

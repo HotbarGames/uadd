@@ -14,10 +14,68 @@ import hash_twins  # noqa: E402
 
 class HashTwinsTest(unittest.TestCase):
     def test_no_data_key_behind_two_texts(self):
-        found, skips = hash_twins.clashes()
+        found, skips, _ = hash_twins.cached()
         for s in skips:
             print("skip", s)
-        self.assertEqual([], ["%s %s (%s): %s" % c for c in found])
+        for c in found:
+            if hash_twins.is_split(c):
+                print("note %s %s (%s): %s" % c)
+        self.assertEqual([], ["%s %s (%s): %s" % c for c in found if not hash_twins.is_split(c)])
+
+    def fake(self, tmp, data, addons):
+        root = Path(tmp)
+        (root / "UADD_X").mkdir(exist_ok=True)
+        (root / "UADD_X" / "a.lua").write_text(data, encoding="utf-8")
+        for name, src in addons.items():
+            (root / "pin" / name).mkdir(parents=True, exist_ok=True)
+            (root / "pin" / name / "a.lua").write_text(src, encoding="utf-8")
+        return root
+
+    def test_reads_fields_and_lists(self):
+        # DialogueUI's e = / u = fields and ForeverXPBar's known list hold "<len>:<hash>" strings, not table keys
+        raw = hashtext.djb2_piece("No")
+        data = 'H = { ["K"] = { e = "2:%s", x = true } }\nK = { "2:%s", "3:%s" }\n' % (raw, raw, "0b87db35")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fake(tmp, data, {"Fake": 'a = "No"\nb = "ON"\n'})
+            keys = hash_twins.data_keys(root, "UADD_X")
+            self.assertEqual(2, len(keys[raw]))
+            found, _ = hash_twins.clashes(root, root / "pin", hashtext.djb2_piece, {"UADD_X": ("Fake",)}, frozenset())
+            self.assertEqual(2, len(found))
+            was = hash_twins.LEN_STR                     # mutant: table keys only (the old reader)
+            hash_twins.LEN_STR = hash_twins.re.compile(r"(?!)()()()")
+            try:
+                self.assertEqual([], hash_twins.clashes(root, root / "pin", hashtext.djb2_piece,
+                                                        {"UADD_X": ("Fake",)}, frozenset())[0])
+            finally:
+                hash_twins.LEN_STR = was
+
+    def test_sees_a_pair_split_over_two_addons(self):
+        data = 'T["Code.%s"] = "x"\n' % hashtext.djb2_piece("No")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fake(tmp, data, {"Fake": 'a = "No"\n', "Other": 'b = "ON"\n'})
+            mods = {"UADD_X": ("Fake",), "UADD_Y": ("Other",)}
+            found, _ = hash_twins.clashes(root, root / "pin", hashtext.djb2_piece, mods, frozenset())
+            self.assertEqual(1, len(found))
+            self.assertTrue(hash_twins.is_split(found[0]), found[0])
+            self.assertIn("'ON'", found[0][3])
+            # mutant: Other is no module's addon (the per-module reader alone): the pair is not seen
+            self.assertEqual([], hash_twins.clashes(root, root / "pin", hashtext.djb2_piece, {"UADD_X": ("Fake",)},
+                                                    frozenset())[0])
+
+    def test_cache_follows_its_inputs(self):
+        data = 'T["Code.%s"] = "x"\n' % hashtext.djb2_piece("No")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fake(tmp, data, {"Fake": 'a = "No"\n'})
+            pin, mods, cache = root / "pin", {"UADD_X": ("Fake",)}, str(root / "c" / "t.json")
+            fresh = hash_twins.clashes(root, pin, modules=mods)
+            first = hash_twins.cached(root, pin, mods, cache)
+            self.assertEqual((list(fresh[0]), fresh[1], False), first)
+            self.assertEqual(first[:2] + (True,), hash_twins.cached(root, pin, mods, cache))
+            (root / "UADD_X" / "a.lua").write_text('T["Code.%s"] = "x"\n' % hashtext.djb2("No"), encoding="utf-8")
+            again = hash_twins.cached(root, pin, mods, cache)            # our data changed: read again
+            self.assertEqual(([], [], False), again)
+            (pin / "Fake" / "a.lua").write_text('a = "No"\nb = "ON"\n', encoding="utf-8")
+            self.assertFalse(hash_twins.cached(root, pin, mods, cache)[2])   # the addon changed: read again
 
     def test_twins_listed_by_their_raw_hash(self):
         self.assertEqual(hashtext.djb2_piece("No"), hashtext.djb2_piece("ON"))      # djb2 by construction

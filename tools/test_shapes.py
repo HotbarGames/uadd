@@ -45,7 +45,8 @@ return out
 
 
 def shapes(srcs=None):
-    return run(SHAPES_WORLD, ["Hash.lua", "CodeText.lua", "Dates.lua", "Shapes.lua"], SHAPES_SCENARIO, srcs)
+    return run(SHAPES_WORLD, ["HashTwins.lua", "Hash.lua", "CodeText.lua", "Dates.lua", "Shapes.lua"], SHAPES_SCENARIO,
+               srcs)
 
 
 @unittest.skipIf(LUA is None, "lupa is not installed")

@@ -133,7 +133,8 @@ class DjProseTest(unittest.TestCase):
         lua = D.lua_runtime()
         lua.execute(b"ns = {}; UADD = { Plain = function(v) return v end }; "
                     b"CreateFrame = function() return { SetScript = function() end } end")
-        lua.execute((D.REPO / "UADD" / "Hash.lua").read_bytes())
+        import hash_lua
+        hash_lua.load(lua)                  # HashTwins.lua, then Hash.lua (the TOC order)
         lua.execute((D.REPO / "UADD_DungeonJournal" / "Prose.lua").read_bytes().replace(b"local _, ns = ...", b""))
         key = lua.eval("ns.Prose.Key")
         for text in ("Kill 5 Edwin VanCleef.", "Убийте НІП «Ґ»\n\n%s" * 40, ""):

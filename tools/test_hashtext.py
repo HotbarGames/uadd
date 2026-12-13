@@ -7,6 +7,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import hash_lua as HL  # noqa: E402
 import hashtext as HT  # noqa: E402
 
 try:
@@ -16,13 +17,14 @@ except ImportError:  # pragma: no cover
 
 TRICKY = ["", "a", "Рівень", "|cffffd100Gold|r", "Line one\nLine two\r\n", "100%% done", "100% done",
           "\\ \" ' [[ ]]", "\t\x01\x7f", "Ж" * 700, "x" * 5000]
+TWIN_PAIRS = [("No", "ON"), ("On", "PM")]
 
 
-def lua_core():
-    """A Lua 5.1 with only UADD/Hash.lua loaded (every text plain)."""
+def lua_core(hash_src=None):
+    """A Lua 5.1 with only UADD/HashTwins.lua and Hash.lua loaded, in TOC order (every text plain)."""
     lua = lua51.LuaRuntime(unpack_returned_tuples=True, encoding=None)
     lua.execute(b"UADD = { Plain = function(v) if type(v) == 'string' then return v end end }")
-    lua.execute((TOOLS.parent / "UADD" / "Hash.lua").read_bytes())
+    HL.load(lua, hash_src)
     return lua
 
 
@@ -51,10 +53,69 @@ class LuaHashTest(unittest.TestCase):
         for s in TRICKY:
             self.assertEqual(H(b(s)), b(HT.djb2(s)), repr(s[:20]))
 
+    def test_twin_parity(self):
+        """Lesson 92: twins ("No"/"ON", "On"/"PM") get one key on both sides, and two keys between them."""
+        H = lua_core().eval("UADD.Hash")
+        for a, z in TWIN_PAIRS:
+            self.assertEqual(HT.djb2_piece(a), HT.djb2_piece(z), (a, z))       # a real twin pair
+            self.assertNotEqual(HT.djb2(a), HT.djb2(z), (a, z))
+            for s in (a, z):
+                self.assertEqual(H(b(s)), b(HT.djb2(s)), s)
+
+    def test_twin_parity_mutant(self):
+        """Mutant: Hash.lua alone (no HashTwins.lua first, the old loaders) must break the twin parity."""
+        lua = lua51.LuaRuntime(unpack_returned_tuples=True, encoding=None)
+        lua.execute(b"UADD = { Plain = function(v) if type(v) == 'string' then return v end end }")
+        lua.execute((HL.CORE / "Hash.lua").read_bytes())
+        H = lua.eval("UADD.Hash")
+        self.assertTrue(any(H(b(s)) != b(HT.djb2(s)) for pair in TWIN_PAIRS for s in pair))
+
     def test_not_plain_is_nil(self):
         lua = lua_core()
         self.assertIsNone(lua.eval("UADD.Hash(nil)"))
         self.assertIsNone(lua.eval("UADD.Hash({})"))
+
+
+# Tools that name Hash.lua in code but load UADD through its TOC (so HashTwins.lua comes first anyway): why.
+LOADER_ALLOW = {"test_load_bench.py": "its cut edits Hash.lua inside the TOC-loaded load_bench game",
+                "test_tip_shared.py": "its OLD_WAY cut edits Hash.lua inside the TOC-loaded tip_bench game"}
+
+
+def hash_loaders_without_twins(root=TOOLS):
+    """Tool files whose code (not comments or docstrings) names "Hash.lua" with no hash_lua import and no
+    "HashTwins.lua" before it: a bare-Lua loader that would hash twins raw (lesson 92)."""
+    import io
+    import tokenize
+    bad = []
+    for path in sorted(root.rglob("*.py")):
+        if ".cache" in path.parts or "__pycache__" in path.parts or path.name in LOADER_ALLOW:
+            continue
+        first = {}
+        for tok in tokenize.generate_tokens(io.StringIO(path.read_text(encoding="utf-8")).readline):
+            if tok.type == tokenize.NAME and tok.string == "hash_lua":
+                first.setdefault("helper", tok.start)
+            elif tok.type == tokenize.STRING and tok.string.strip("\"'") in ("Hash.lua", "HashTwins.lua"):
+                first.setdefault(tok.string.strip("\"'"), tok.start)
+        if "Hash.lua" in first and "helper" not in first and first.get("HashTwins.lua", (1e9,)) > first["Hash.lua"]:
+            bad.append(str(path.relative_to(root)))
+    return bad
+
+
+class LoaderTest(unittest.TestCase):
+    def test_files_in_toc_order(self):
+        toc = [ln.strip() for ln in (HL.CORE / "UADD.toc").read_text(encoding="utf-8-sig").splitlines()]
+        self.assertEqual(tuple(n for n in toc if n in HL.FILES), HL.FILES)
+
+    def test_every_loader_loads_twins_first(self):
+        self.assertEqual(hash_loaders_without_twins(), [])
+
+    def test_loader_check_mutant(self):
+        """Mutant: an old-style loader (Hash.lua alone) in a scratch tools folder is named."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "old.py").write_text('src = (CORE / "Hash.lua").read_bytes()\n', encoding="utf-8")
+            (Path(d) / "new.py").write_text('FILES = ["HashTwins.lua", "Hash.lua"]\n', encoding="utf-8")
+            self.assertEqual(hash_loaders_without_twins(Path(d)), ["old.py"])
 
 
 class FormsTest(unittest.TestCase):

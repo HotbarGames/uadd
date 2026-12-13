@@ -71,7 +71,7 @@ def problems(groups=None):
     L = T.LUA.LuaRuntime(unpack_returned_tuples=True, encoding="latin-1")
     raw = lambda s: s.encode("utf-8").decode("latin-1")  # noqa: E731
     L.execute(raw(WORLD))
-    L.execute(T.read_text(T.ROOT / "UADD" / "Hash.lua"))
+    __import__("hash_lua").load(L)          # HashTwins.lua, then Hash.lua (the TOC order)
     load = L.eval("function(src, name) assert(loadstring(src, name))('UADD_WhatTheWhisper', NS) end")
     load(T.read_text(T.SWAP), "@Swap.lua")
     load(T.read_text(GROUPS) if groups is None else groups, "@Groups.lua")

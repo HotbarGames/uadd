@@ -21,7 +21,8 @@ import load_bench  # noqa: E402
 import session  # noqa: E402
 from loader import read_text, txt  # noqa: E402
 
-FILES = ("TipWait.lua", "Lines.lua", "TipMissed.lua", "Hash.lua")   # the tooltip core files --base swaps
+# the tooltip core files --base swaps (HashTwins.lua with Hash.lua: one key on both, lesson 92)
+FILES = ("TipWait.lua", "Lines.lua", "TipMissed.lua", "HashTwins.lua", "Hash.lua")
 
 LUA = r"""
 local LB, H = ...
@@ -82,8 +83,12 @@ def base_cuts(rev):
     for name in FILES:                  # real text (UTF-8): load_bench._cut turns it into the Lua state's bytes
         with open(os.path.join(session.REPO, "UADD", name), encoding="utf-8", newline="") as f:
             old = f.read()
-        new = subprocess.run(["git", "-C", session.REPO, "show", f"{rev}:UADD/{name}"], capture_output=True,
-                             check=True).stdout.decode("utf-8")
+        got = subprocess.run(["git", "-C", session.REPO, "show", f"{rev}:UADD/{name}"], capture_output=True)
+        if got.returncode and name == "HashTwins.lua":
+            new = "UADD = UADD or {}\n"     # a rev before twins: its Hash.lua hashes every text plain
+        else:
+            got.check_returncode()
+            new = got.stdout.decode("utf-8")
         if new != old:
             cuts.append(("UADD", name, old, new))
     return cuts

@@ -40,7 +40,7 @@ def pieces():
             if not (addon / f).is_file():
                 continue
             for value, line, _, _ in LL.literals(addon / f):
-                h = HT.djb2(value)
+                h = HT.djb2_piece(value)        # pieces: plain djb2, never the twin key (lesson 92)
                 role = want.get(h)
                 if role:
                     en[role] = value

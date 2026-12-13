@@ -75,7 +75,7 @@ def lua_problems(check, source=None):
     L = LUA.LuaRuntime(unpack_returned_tuples=True, encoding="latin-1")
     raw = lambda s: s.encode("utf-8").decode("latin-1")  # noqa: E731
     L.execute(raw(WORLD))
-    L.execute(read_text(ROOT / "UADD" / "Hash.lua"))
+    __import__("hash_lua").load(L)          # HashTwins.lua, then Hash.lua (the TOC order)
     src = read_text(SWAP) if source is None else source
     L.eval("function(src) assert(loadstring(src, '@Swap.lua'))('UADD_WhatTheWhisper', NS) end")(src)
     return L.execute(raw(check))
