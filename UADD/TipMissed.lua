@@ -7,7 +7,7 @@
 -- frame, and each fill's post-hook drops what waits for that tooltip. So a line the addon adds through the game's
 -- helpers still counts, unless a fill made it. By source, never by words (lesson 13).
 --
--- U.TipMissed(o) -> Note(tip, text, mine): o.from and o.missed as U.TipLines has them. mine: the addon's own tooltip
+-- U.TipMissed(o) -> Note(tip, text, mine, st): o.from and o.missed as U.TipLines has them. mine: the addon's own tooltip
 -- (any line may be a miss); else only a line no game code came between (U.DirectSource). The stack's answers are
 -- kept by text (U.SourceMemo). U.TipFills(tip): the fills' post-hooks, once a tooltip, shared by every module.
 
@@ -60,10 +60,10 @@ end
 
 function U.TipMissed(o)
     local Direct, made = U.DirectSource(o.from), U.SourceMemo()
-    return function(tip, text, mine)
-        if not (mine or Direct(text)) then return end
+    return function(tip, text, mine, st)                -- st: the call's shared stack read (U.TipStack)
+        if not (mine or Direct(text, st)) then return end
         local sure = made.Get(text)                     -- did the addon's file add it itself (U.MadeBy)
-        if sure == nil then sure = U.MadeBy(o.from) made.Put(text, sure) end
+        if sure == nil then sure = (st or U).MadeBy(o.from) made.Put(text, sure) end
         Hold(tip, o.missed, text, sure)
     end
 end

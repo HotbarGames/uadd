@@ -22,8 +22,6 @@
 local U = UADD
 local CYR, C = "[\208-\210]", U.PerfN or {}  -- C: call counts for /uadd cpu (UADD/Perf.lua)
 
-local From = U.CalledFrom                   -- UADD/TipWait.lua: the first addon file up the stack decides
-
 function U.TipLines(o)
     local T, W, WHO, spent = {}, o.words, "tip line " .. tostring(type(o.missed) == "string" and o.missed or o.from), 0   -- Perf.lua tipMs
     local changed, hookedTip, own, count = {}, {}, {}, 0
@@ -62,9 +60,9 @@ function U.TipLines(o)
     local source, Miss = U.SourceMemo(), U.TipMissed(o)    -- Miss: the missed note (UADD/TipMissed.lua)
     -- the stack's answer for this text, kept (U.SourceMemo): no debugstack per line on each refill. sure: a write of
     -- ours follows (a wait asked again), so only a kept "not the addon's" counts; else the stack now (lesson 53).
-    local function Addons(left, mine, sure)
+    local function Addons(st, left, mine, sure)         -- st: the call's shared stack read (U.TipStack, TipWait.lua)
         local from = mine or source.Get(left)
-        if from == nil or (sure and from and not mine) then from = From(o.from) source.Put(left, from) end
+        if from == nil or (sure and from and not mine) then from = st.CalledFrom(o.from) source.Put(left, from) end
         return from
     end
     -- A side that waited for a game name (W.Waited) is no miss: asked again later (U.TipWait, UADD/TipWait.lua).
@@ -72,7 +70,7 @@ function U.TipLines(o)
     local wait = U.TipWait(o, W, Line, Put, Waited)
     local Later = wait.Later
 
-    local function Redo(tip, left, right)
+    local function Redo(tip, left, right, st)
         if not o.wanted() then return end
         left, right = U.Plain(left), U.Plain(right)     -- nil for a secret text: left as it is
         local mine = own[tip]
@@ -85,13 +83,13 @@ function U.TipLines(o)
         local r = tryR and W.Translate(right) or nil
         local wr = tryR and not r and Waited()
         if not l and not r then
-            if (wl or wr) and Addons(left or right, mine, true) then
+            if (wl or wr) and Addons(st, left or right, mine, true) then
                 Later(tip, tip:NumLines(), wl and left or nil, wr and right or nil)
             end
-            if missed and not wl then Miss(tip, left, mine) end   -- a real miss, also beside a wait
+            if missed and not wl then Miss(tip, left, mine, st) end   -- a real miss, also beside a wait
             return
         end
-        if not mine and not From(o.from) then return end
+        if not mine and not st.CalledFrom(o.from) then return end
         local i = tip:NumLines()
         if l then Put(tip, Line(tip, "Left", i), l) end
         if r then Put(tip, Line(tip, "Right", i), r) end
@@ -123,17 +121,19 @@ function U.TipLines(o)
         if hookedTip[tip] then return end
         hookedTip[tip] = true
         U.SafeCall(U.TipFills, tip)                     -- the missed note's fill hooks (UADD/TipMissed.lua)
+        local st, S = U.TipStack(tip)                   -- its numbering hooks go on before ours (UADD/TipWait.lua)
         -- A kept line (above) first, also with our words off: one table look for the game's other lines.
         -- "add" and "clear" are forced (FontObject.lua): also while the key is held the line is the game's again.
-        local function Add(self, a, b)
-            local clock = C.on and rawget(_G, "debugprofilestop") local t0 = clock and clock() if C.on then C.tip = (C.tip or 0) + 1 end
+        local function Adder(m) return function(self, a, b)     -- the hook itself (one call a line); AddLine's b: r
+            local clock, t0 if C.on then C.tip = (C.tip or 0) + 1 clock = rawget(_G, "debugprofilestop") t0 = clock and clock() end
+            local s = S.on and st.Turn(m) or U          -- the shared read only while missed is on (S.on: TipWait.lua)
             if changed[self] then U.SafeCall(U.FontsForced, Settle, self, "add") end
-            U.SafeCall(Redo, self, a, b)
+            U.SafeCall(Redo, self, a, b, s)
             if t0 then spent = spent + (clock() - t0) end   -- summed: noted once a fill, at its clear (never per line)
-        end
-        hooksecurefunc(tip, "AddLine", function(self, text) Add(self, text) end)
-        hooksecurefunc(tip, "AddDoubleLine", function(self, a, b) Add(self, a, b) end)
-        hooksecurefunc(tip, "SetText", function(self, text) Add(self, text) end)
+        end end
+        hooksecurefunc(tip, "AddLine", Adder("AddLine"))           -- AddLine, SetText: b is a colour (U.Plain: nil)
+        hooksecurefunc(tip, "AddDoubleLine", Adder("AddDoubleLine"))
+        hooksecurefunc(tip, "SetText", Adder("SetText"))
         if tip.HookScript then
             tip:HookScript("OnTooltipCleared", function(self)
                 wait.Drop(self) if spent > 0 and U.PerfNote then U.PerfNote("tipMs", spent, WHO) spent = 0 end   -- one fill's time
@@ -283,7 +283,7 @@ function U.ChatLines(o)
             local uk = W.Translate(sub(msg, N + 1))
             return uk and prefix .. uk or nil
         end
-        if not From(o.from) then return nil end
+        if not U.CalledFrom(o.from) then return nil end      -- UADD/TipWait.lua: the first addon file up the stack
         return W.Translate(msg)
     end
     local marks, maybe = {}, nil

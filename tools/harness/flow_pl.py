@@ -81,9 +81,9 @@ MUTANTS = {
     "player_fresh": ("Player.lua", "    if not profiles[en] and not names[en] then Read(true) end", "", 20),
     # chaos idle fix: a walk with no change asked Translate again for each of the player's names (never kept)
     "player_kept": ("Screen.lua", " elseif typed[fs] == en and PlayerLabel(fs, en) then return nil, false end", " end", 20),
-    # data holding the hash of "No" (also the switch's "ON") and the module's ON/OFF guard cut: the walk turns ON into Ні
+    # data holding the key of the switch's "ON" and the module's ON/OFF guard cut: the walk turns ON into Ні
     "no_hash": ("Words.lua", '    if SWITCH[s] then return nil end\x01ns.SORT = ns.SORT or {}\n',
-                '    if false then return nil end\x01ns.SORT = ns.SORT or {}\nns.PL["Code.005974c2"] = "Ні"\n', 17),
+                '    if false then return nil end\x01ns.SORT = ns.SORT or {}\nns.PL["Code.3aa4c3a8"] = "Ні"\n', 17),
     # the plate: made reachable (a root, no skip by name): a walk would swap its cast text, a key of ours
     "plate": ("Screen.lua", '"PlaterNameplatesOverTheTopFrame", \x01"^NamePlate", ', '"NamePlate1", \x01', 1),
     # fan cost (lesson 84): each walker installed at login, not at its first window / first Plater cooltip

@@ -25,7 +25,7 @@ ns.DUI_HASH = {
     ["Cancel"] = { e = "6:ab41f40b", x = true, u = "6:a8eccb6b", g = "CANCEL" },
     ["Goodbye"] = { e = "7:68243b6e", x = true, u = "7:1b29feae", g = "GOODBYE" },
     ["Decline"] = { e = "7:690d4839", x = true, u = "7:1c130b79", g = "DECLINE" },
-    ["OK"] = { e = "2:005974bf", x = true },
+    ["OK"] = { e = "2:3aa4c3a5", x = true },
     ["Quest Objectives"] = { e = "10:2ded7013", x = true, u = "10:29e2def3", g = "OBJECTIVES_LABEL" },
     ["Reward"] = { e = "6:ce8ca00a", x = true, u = "6:cc37776a", g = "REWARD" },
     ["Rewards"] = { e = "7:a020a1bd", x = true, u = "7:532664fd", g = "REWARDS" },

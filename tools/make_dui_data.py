@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 import addons_path as AP  # noqa: E402
-from hashtext import djb2, key as text_key, lua_str  # noqa: E402
+from hashtext import djb2, djb2_piece, key as text_key, lua_str  # noqa: E402
 
 DEFAULT = Path(os.environ.get("DIALOGUEUI_DIR") or Path(AP.addons_dir()) / "DialogueUI")
 LOCALE = REPO / "UADD_DialogueUI" / "ui" / "locale.lua"
@@ -104,7 +104,7 @@ def pieces(en):
             piece += "%"
             continue
         lens.append(nbytes(piece))
-        hashes.append(djb2(piece))
+        hashes.append(djb2_piece(piece))
         piece = ""
         if m.group(3):
             kinds.append("t")
@@ -118,7 +118,7 @@ def pieces(en):
     piece += rest
     lit += nbytes(rest)
     lens.append(nbytes(piece))
-    hashes.append(djb2(piece))
+    hashes.append(djb2_piece(piece))
     plain = re.sub(r"\[KEY:[A-Za-z0-9:]+\]", "", en)
     codes = ",".join(str(plain.count(c)) for c in CODES)
     return {"len": lens, "hash": hashes, "kinds": kinds, "keys": keys, "sp": sp, "c": codes, "lit": lit}

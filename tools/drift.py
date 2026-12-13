@@ -61,8 +61,10 @@ NOTE = ("Made by tools/drift.py --update-versions. Hashes only: ids is sha1 of t
 
 
 def ident(tag, key, en):
-    """A row's id: tag/djb2(key)=djb2(English) for a keyed text, tag/djb2(English) otherwise."""
-    return f"{tag}/{H.djb2(key)}={H.djb2(en)}" if key is not None else f"{tag}/{H.djb2(en)}"
+    """A row's id: tag/djb2(key)=djb2(English) for a keyed text, tag/djb2(English) otherwise. The plain hash
+    (djb2_piece): an id is a record, not a game key, so the twin re-keying (lesson 92) moves no id."""
+    h = H.djb2_piece
+    return f"{tag}/{h(key)}={h(en)}" if key is not None else f"{tag}/{h(en)}"
 
 
 def hid(i):

@@ -241,7 +241,7 @@ R[16] = function()
     return out
 end
 
--- Fresh game: the DF switch label "ON" has the hash of the prompt's "No" (Code.005974c2). Data must never hold it: the
+-- Fresh game: the DF switch label "ON" (its own key since lesson 92: Code.3aa4c3a8). Data must never hold it: the
 -- switch stays "ON" in the framework's font, while the "No" button of a Plater prompt is ours by its exact text.
 R[17] = function()
     M.inject()

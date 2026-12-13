@@ -20,46 +20,138 @@ end
 local function Game(line)
     return (line:find("Interface[/\\]") or line:find("[string", 1, true)) and not line:find("=[C]", 1, true)
 end
-function U.CalledFrom(pattern, direct)
-    local ok, st = pcall(debugstack, 3, 80, 0)
-    if not ok or type(st) ~= "string" then return false end
+-- The stack as a chain: each addon folder up the stack in order, as name, "AddOns/<name>/" (false, false: a line of
+-- the game's own code). It ends at the first folder that is not Passed: every answer below is known by then.
+local function Chain(ok, st)
+    local c, n = {}, 0
+    if not ok or type(st) ~= "string" then return c end
     for line in st:gmatch("[^\n]+") do
-        local any = false
+        local any, last = false, false
         for name in line:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
-            if ("AddOns/" .. name .. "/"):find(pattern) then return true end
-            if not Passed(name) then return false end
-            any = true
+            c[n + 1], c[n + 2], n, any = name, "AddOns/" .. name .. "/", n + 2, true
+            last = last or Passed(name) == false
         end
-        if direct and not any and Game(line) then return false end
+        if last then return c end
+        if not any and Game(line) then c[n + 1], c[n + 2], n = false, false, n + 2 end
+    end
+    return c
+end
+local function From(c, pattern, direct)
+    for i = 1, #c, 2 do
+        local name = c[i]
+        if not name then
+            if direct then return false end
+        else
+            if c[i + 1]:find(pattern) then return true end
+            if not Passed(name) then return false end
+        end
     end
     return false
+end
+-- pattern nil: the chain itself (U.TipStack keeps it for one tooltip call).
+function U.CalledFrom(pattern, direct)
+    local ok, st = pcall(debugstack, 3, 80, 0)
+    local c = Chain(ok, st)
+    if pattern == nil then return c end
+    return From(c, pattern, direct)
 end
 
 -- Did the addon's own file add this line itself? The first frame up the stack that is not UADD's (nor a C frame)
 -- decides: a file of the addon (pattern) says yes; the game's own code (Blizzard_, Interface/, a [string] chunk), a
 -- library or another addon says no. For the missed note (TipMissed.lua): a line the game's code adds may be the game's
 -- own fill of a spell or an item (Lesson 13 again, the missed list).
-function U.MadeBy(pattern)
-    local ok, st = pcall(debugstack, 3, 80, 0)
-    if not ok or type(st) ~= "string" then return false end
-    for line in st:gmatch("[^\n]+") do
-        local any = false
-        for name in line:gmatch("AddOns[/\\]([^/\\\n]+)[/\\]") do
-            if ("AddOns/" .. name .. "/"):find(pattern) then return true end
-            if name:sub(1, 4) ~= "UADD" then return false end
-            any = true
-        end
-        if not any and Game(line) then return false end
+local function Made(c, pattern)
+    for i = 1, #c, 2 do
+        local name = c[i]
+        if not name then return false end
+        if c[i + 1]:find(pattern) then return true end
+        if name:sub(1, 4) ~= "UADD" then return false end
     end
     return false
 end
+function U.MadeBy(pattern)
+    local ok, st = pcall(debugstack, 3, 80, 0)
+    return Made(Chain(ok, st), pattern)
+end
 
--- U.DirectSource(pattern) -> function(text): U.CalledFrom in direct mode, kept by text (a memo of its own, U.SourceMemo).
+-- One stack read per tooltip line call, shared by every module's hook on it (lesson 84): ~19 modules hook GameTooltip.
+-- U.TipStack(tip) -> st, called right before a module puts its own post-hooks on tip. It first puts on the numbering
+-- hooks (once a tooltip), and hooksecurefunc runs post-hooks in the order they went on, so each AddLine, AddDoubleLine
+-- and SetText call is numbered before any hook that asks. st.Turn(m) at the start of each of the module's hooks on
+-- method m: was this call numbered since the module's last hook on m? Then st.CalledFrom and st.MadeBy (as U's)
+-- answer from the call's one chain. If not (a numbering hook failed or was lost under another addon's wrap, a call
+-- made inside a hook), they read the stack themselves: slower, never a wrong answer.
+local METHODS = { "AddLine", "AddDoubleLine", "SetText" }
+local count = setmetatable({}, { __mode = "k" })     -- tip -> { method = calls so far } (false: not numbered)
+local cTip, cM, cN, chain                             -- the last numbered call whose chain was read, and its chain
+local function Cleared(self)        -- n.on: false, or a number new at each turn on; n.snap: the counts at that turn on
+    local t = count[self]
+    if not t then return end
+    local on = U.MissedOn and U.MissedOn()
+    if on and not t.on then
+        t.gen, t.snap = t.gen + 1, {}
+        for _, k in ipairs(METHODS) do t.snap[k] = t[k] end
+    end
+    t.on = on and t.gen or false
+end
+local function Numbered(tip)
+    if count[tip] == nil then
+        count[tip] = false
+        local n = {}
+        for _, m in ipairs(METHODS) do
+            n[m] = 0
+            if not pcall(hooksecurefunc, tip, m, function(self) local t = count[self] if t then t[m] = t[m] + 1 end end) then
+                return false
+            end
+        end
+        n.gen, n.on = 0, false
+        count[tip] = n
+        if tip.HookScript then pcall(tip.HookScript, tip, "OnTooltipCleared", Cleared) end
+    end
+    return count[tip]
+end
+-- U.TipStack(tip) -> st, S. S.on (set once a fill, at its clear): share this fill. Only while /uadd missed is on: then
+-- a refill reads the stack; with it off a module's hook costs one field look (`S.on and st.Turn(m) or U`).
+-- No clear (or no HookScript): S.on stays as it was, so at worst each module reads its own.
+function U.TipStack(tip)
+    local n = type(tip) == "table" and Numbered(tip) or {}      -- {}: not numbered, so never fresh
+    local st, seen, m, fresh, g = {}, {}, nil, false, n.on       -- a module hooked later starts from the counts now
+    for _, k in ipairs(METHODS) do seen[k] = n[k] end
+    function st.Turn(method)                                     -- on every line of a shared fill (S.on): cheap
+        local now = n[method]
+        if g ~= n.on then               -- the first line since a turn on: counts as they were then (no hook ran since)
+            g = n.on
+            for _, k in ipairs(METHODS) do seen[k] = n.snap[k] end
+        end
+        fresh, m, seen[method] = now ~= seen[method], method, now
+        return st
+    end
+    local function Kept()
+        if cTip ~= tip or cM ~= m or cN ~= n[m] then chain, cTip, cM, cN = U.CalledFrom(nil), tip, m, n[m] end
+        return chain
+    end
+    function st.CalledFrom(pattern, direct)
+        if not fresh then return U.CalledFrom(pattern, direct) end
+        return From(Kept(), pattern, direct)
+    end
+    function st.MadeBy(pattern)
+        if not fresh then return U.MadeBy(pattern) end
+        return Made(Kept(), pattern)
+    end
+    return st, n
+end
+
+-- U.DirectSource(pattern) -> function(text, st): U.CalledFrom in direct mode, kept by text (a memo of its own,
+-- U.SourceMemo). st: the call's shared stack (U.TipStack, the same calls as U), else U's own read.
 function U.DirectSource(pattern)
     local memo = U.SourceMemo()
-    return function(text)
+    local core = U
+    return function(text, st)
         local v = memo.Get(text)
-        if v == nil then v = U.CalledFrom(pattern, true) memo.Put(text, v) end
+        if v == nil then
+            local U = st or core
+            v = U.CalledFrom(pattern, true) memo.Put(text, v)
+        end
         return v
     end
 end

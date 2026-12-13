@@ -108,7 +108,7 @@ def template_term(en):
             pieces[-1] += t[1]
         else:
             pieces.append("")
-    return tpl_term(H.djb2(p) for p in pieces)
+    return tpl_term(H.djb2_piece(p) for p in pieces)
 
 
 def parse_data(paths, gloss):

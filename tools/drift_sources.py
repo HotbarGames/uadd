@@ -253,7 +253,7 @@ def lupa_state():
 def tools_stamp(mod, addons):
     """What else the extraction reads: our tools, our module's data and data/*.json, lupa (there or not, its
     version), and for DungeonJournal the UALLF files its prose uses. Each file by path, size and time."""
-    paths = list(HERE.glob("*.py")) + list((REPO / "data").glob("*.json"))
+    paths = list(HERE.glob("*.py")) + list((REPO / "data").glob("*.json")) + [REPO / "UADD" / "HashTwins.lua"]
     for d in (mod, *MODULES[mod][3]):
         paths += [p for p in (REPO / d).rglob("*") if p.is_file()]
     if mod == "UADD_DungeonJournal":

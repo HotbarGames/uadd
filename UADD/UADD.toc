@@ -17,6 +17,7 @@ Safe.lua
 AllModules.lua
 Widgets.lua
 HashKeys.lua
+HashTwins.lua
 Hash.lua
 Plural.lua
 Missed.lua

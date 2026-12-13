@@ -163,6 +163,15 @@ function M.ticks(n, from)
     for i = from or 1, (from or 1) + n - 1 do S().Tick(i) end
     return debugprofilestop() - t0
 end
+-- n bar updates; returns the Lua VM steps they took (debug.sethook's count: the same on any load).
+function M.tickSteps(n, from)
+    local steps = 0
+    debug.sethook(function() steps = steps + 1 end, "", 1)
+    local ok, err = pcall(function() for i = from, from + n - 1 do S().Tick(i) end end)
+    debug.sethook()
+    if not ok then error(err) end
+    return steps
+end
 function M.tick(i) S().Tick(i) end
 function M.under(done, rest) S().Under(done, rest) end
 function M.camp(t) S().Camp(t) end

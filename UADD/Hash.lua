@@ -5,27 +5,29 @@
 
 UADD = UADD or {}
 local U = UADD
-
 local byte, floor, format = string.byte, math.floor, string.format
 local M = 4294967296          -- 2^32: the hash is kept below it
 local MAX_LEN = 1000          -- a longer text is never matched against templates
-
 -- P[i]: the hash of PS's first i bytes; Q[L]: the sum of its last L bytes (byte * 33^k < 2^40), QN of them. The last
 -- text hashed (lastS: a line asks many modules in turn), its hash, and its prefixes in P2 (for P2S), which Match
--- takes for the same text, so Exact then Match hash a text once; U.Hash of other texts leaves P alone (lesson 84).
-local P, PS, Q, QN, P2, P2S, lastS, lastH = { [0] = 5381 }, nil, { [0] = 0 }, 0, { [0] = 5381 }, nil, nil, nil
+-- takes for the same text, so Exact then Match hash a text once; U.Hash of other texts leaves P alone (lesson 84). HK:
+-- each text's hash (at most 256 bytes; past 512 texts the table goes): ~19 modules hash a tooltip line in turn, each
+-- with its own pieces between, so lastS alone misses it. A kept hash leaves P2 as it is (Prefixes makes its own).
+local P, PS, Q, QN, P2, P2S, lastS, lastH, HK, HKN = { [0] = 5381 }, nil, { [0] = 0 }, 0, { [0] = 5381 }, nil, nil, nil, {}, 0
+local TW, Alt = U.HashTwins or {}, U.HashAlt   -- twin hash: 2nd hash of the whole text (HashTwins.lua); P, P2 plain
 local function HashNum(s)
     if s == lastS then return lastH end
-    local h, n, p = 5381, #s, P2
+    local h, n, p = HK[s], #s, P2
+    if h then lastS, lastH = s, h return h end h = 5381
     if s == PS then h = P[n]
     elseif n > MAX_LEN then for i = 1, n do h = (h * 33 + byte(s, i)) % M end    -- below 2^38: a double holds it
     else for i = 1, n do h = (h * 33 + byte(s, i)) % M p[i] = h end P2S = s end
+    if TW[h] then h = Alt(s) end
+    if n <= 256 then if HKN >= 512 then HK, HKN = {}, 0 end HK[s], HKN = h, HKN + 1 end
     lastS, lastH = s, h
     return h
 end
--- Two halves: some clients' %x cannot print a number past 2^31.
-local function Hex(h) return format("%04x%04x", floor(h / 65536), h % 65536) end
-
+local function Hex(h) return format("%04x%04x", floor(h / 65536), h % 65536) end   -- halves: some %x stop at 2^31
 function U.Hash(s)
     s = U.Plain(s)
     return s and Hex(HashNum(s)) or nil
@@ -289,12 +291,10 @@ function Index:Text(s, fn)
         after = rank
     end
 end
-
 -- The template's data (kinds, names, uk and any fields the module's generator added), or nil.
 function Index:Template(id)
     local rec = self.byId[id]
     return rec and rec.data or nil
 end
-
 -- How many exact texts and templates the index holds.
 function Index:Count() return self.exacts, self.templates end

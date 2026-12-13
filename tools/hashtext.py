@@ -16,6 +16,7 @@ DialogueUI's [KEY:..] markup (it reaches the screen as a |T..|t picture). Kinds,
 s any text, l one line, d whole number, f number with a point, x hex, x2 two hex digits, t picture.
 """
 import re
+from pathlib import Path
 
 SLOT = re.compile(r"%%|%(?:(\d+)\$)?([-+ #0]*\d*(?:\.\d*)?)([sdifx])|##([A-Z][A-Z0-9_]*)##"
                   r"|\[KEY:[A-Za-z0-9:]+\]")
@@ -25,13 +26,41 @@ KEY_MARK = re.compile(r"\[KEY:[A-Za-z0-9:]+\]")
 MIN_LIT = 3          # "%s%s" or "%d/%d" alone would match anything
 
 
-def djb2(text):
-    """The hash of the UTF-8 bytes of `text` (or of `bytes`), as 8 hex digits."""
-    data = text if isinstance(text, bytes) else text.encode("utf-8")
+# Twin hashes (UADD/HashTwins.lua, lesson 92): two texts of one addon with one djb2 hash. A whole text with such a
+# hash is keyed by its 2nd hash (h * 1000003 + byte), as U.Hash does; template pieces keep plain djb2 (Hash.lua's
+# prefixes and rolling hashes are plain).
+TWINS = frozenset(int(x, 16) for x in re.findall(
+    r"\[0x([0-9a-f]{8})\]\s*=\s*true",
+    (Path(__file__).resolve().parent.parent / "UADD" / "HashTwins.lua").read_text(encoding="utf-8")))
+
+
+def _roll(data, mul):
     h = 5381
     for b in data:
-        h = (h * 33 + b) % 4294967296
-    return "%08x" % h
+        h = (h * mul + b) % 4294967296
+    return h
+
+
+def djb2_piece(text):
+    """The plain djb2 hash of the UTF-8 bytes of `text` (or of `bytes`), as 8 hex digits: a template's piece."""
+    return "%08x" % _roll(text if isinstance(text, bytes) else text.encode("utf-8"), 33)
+
+
+def djb2(text):
+    """A whole text's hash, as 8 hex digits: djb2, or for a twin hash the 2nd hash (U.Hash, UADD/HashTwins.lua)."""
+    data = text if isinstance(text, bytes) else text.encode("utf-8")
+    h = _roll(data, 33)
+    return "%08x" % (_roll(data, 1000003) if h in TWINS else h)
+
+
+def stale_twin(key, en):
+    """A review file's key ending in a raw twin hash (the game never asks it, lesson 92): the build's error message,
+    naming the key it must have; else None. A build that took it would drop that word to English unseen."""
+    m = re.search(r"([0-9a-f]{8})$", key or "")
+    if not m or int(m.group(1), 16) not in TWINS:
+        return None
+    return ("review key [%s] is a raw twin hash (UADD/HashTwins.lua, lesson 92): re-key it as [%s]"
+            % (key, key[:-8] + djb2(en)))
 
 
 def key(text):
@@ -141,7 +170,7 @@ def template(en, uk, id=None, one_line=(), min_lit=MIN_LIT, **extra):
         elif part != "":
             out.append(part)
     rec = {"id": id or key(en), "len": [len(p.encode("utf-8")) for p in pieces],
-           "hash": [djb2(p) for p in pieces], "kinds": kinds, "uk": out, "lit": lit}
+           "hash": [djb2_piece(p) for p in pieces], "kinds": kinds, "uk": out, "lit": lit}
     if any(names):
         rec["names"] = names
     rec.update(extra)

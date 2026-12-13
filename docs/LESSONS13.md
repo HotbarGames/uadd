@@ -79,3 +79,51 @@ Slowest step 57 -> 2.6 ms, garbage 14.4 -> 6.1 MB per 120 s, same names noted.
 
 **Check.** `python3 -m unittest tools.test_namenet_slice`: slowest step near the budget on a made-up clock, the same
 names as one unsliced step, each text watched once a pass; three mutants (each half of the fix cut out) fail it.
+
+## 92. Two texts, one hash key (all modules, 2026-12-13)
+
+**What went wrong.** djb2 (h * 33 + byte) gives some short texts one hash by construction: "No" and "ON", "On"
+and "PM", "OK" and a code literal. EllesmereUI's data keyed «УВІМК» for its ON, so its No buttons read «УВІМК»; in
+Details the same key gave «Ні» to the DF switch's ON. No check looked for two texts behind one key.
+
+**Rule.** One data key, one English text of that addon. A hash that two texts of an addon share is a twin: it goes
+into `UADD/HashTwins.lua`, and every whole text with that hash is keyed by its 2nd hash (U.HashAlt). Template
+pieces stay plain. A review file keyed by a twin's plain hash stops the build, loud.
+
+**Fix.** `UADD/HashTwins.lua` (in the TOC before Hash.lua) lists the 7 twin hashes; Hash.lua's HashNum swaps a twin's
+hash for U.HashAlt(s); `tools/hashtext.py` reads the same list (djb2 whole texts, djb2_piece pieces); 27 data lines
+and the local review files re-keyed; `tools/key_text.py` and `tools/text_lib.py` refuse a review key that is a plain
+twin hash; drift ids use the plain hash, so re-keying moves no id.
+
+**Check.** `python3 -m unittest tools.test_hash_twins`: each module's data keys against its pinned addon's literals;
+two texts behind one key fail and are named; a plain twin hash as a data key fails; both builds refuse a plain twin
+review key (a mutant that lets it through fails the test). 8 clashes on the old hash, 0 now.
+
+## 93. Each tooltip hook read its own debugstack (tooltip core, 2026-12-13)
+
+**What went wrong.** With `/uadd missed on`, each tooltip hook (Lines, TipMissed, the modules) asked "who made this
+line" by its own debugstack, so one 31-line tooltip fill read the stack hundreds of times: 5330 debugstack calls per
+20 new fills, and 17.35M UADD steps. Hash.lua also hashed the same short texts again on every fill.
+
+**Rule.** Tooltip code asks the shared stack answer (U.TipStack(tip) before its hooks, st.Turn per hook, only while
+missed is on), never its own debugstack; a call not counted reads its own: slower, never wrong.
+
+**Fix.** `UADD/TipWait.lua` (U.TipStack: numbering hooks per method before the modules' hooks, one chain per call for
+st.CalledFrom and st.MadeBy; with missed off no Turn), `UADD/Lines.lua` and `UADD/TipMissed.lua` take `st`;
+`UADD/Hash.lua` keeps a memo of short texts (512, wiped when full). Per 20 new fills, missed on: debugstack 5330 -> 574,
+UADD steps 17.35M -> 9.89M; hashing per new fill 117.7k -> 73.2k steps.
+
+**Check.** `python3 -m unittest tools.test_tip_shared` (bench `tools/harness/tip_bench.py`): the same lines and
+missed notes as each hook reading its own stack, missed off and on; TipWait under 500 steps a refill with missed
+off (a mutant that turns every line fails it); the old files fail it.
+
+**Lesson 22 again, a bare ms bound that the push's load broke (ForeverXPBar ticks, 2026-12-13).** Lesson 93's land
+failed twice on time bounds: ForeverXPBar's "under 0.25 ms per bar update" (0.302 ms; a bare bound, no clock.py) and
+OpenMap's half-line text (12.8 ms over a clock.py bound of 12.4). Counted VM steps showed no slowdown: 1000 bar
+updates 8,781k steps on the old files, 8,798k on the new (+0.2%); OpenMap's hard texts 634,830 steps on both. Under
+7 busy harness jobs both old and new passed (ticks 0.13-0.17 ms; OpenMap 3.3-6.2 ms against 8-11 ms). And the bare
+0.25 ms caught only a 3x slowdown: a cut memo (0.092 ms) passed it. Rule: a speed check on a path we can count
+holds a step budget (the same on any load) next to a clock.py-stretched ms bound (for C work steps do not see).
+Fix: `tools/harness/flow_fxpb.py` (TICK_STEPS 9700, M.tickSteps; the ms bound by clock.bound). Check: the fxpb flow
+205/205; mutants `memo cut` (10,101 steps) and `One twice` (10,557) fail the steps, `C work per miss` (1.17 ms, 8,898
+steps) fails the ms bound.

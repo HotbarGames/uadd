@@ -37,7 +37,7 @@ STAY_LOC = {}
 PICKED = {
     "Code.9a0c834c": "a slider's tooltip (libs/DF/slider.lua)", "Code.90d897b3": "a panel's close button (libs/DF/panel.lua)",
     "Code.a6b5d595": "the icon picker's button (libs/DF/panel.lua)",
-    "Code.0b883af6": "the DF prompt's button (libs/DF/panel.lua, shared with Details)",
+    "Code.9dcda0ca": "the DF prompt's button (libs/DF/panel.lua, shared with Details)",
     "Code.7c8a3599": "the DF text prompt's button (shared with Details)", "Code.ab41f40b": "the DF text prompt's button",
     "Code.8a0b74a2": "a tab page's close hint (libs/DF/tabcontainer.lua, panel.lua)",
     "Code.4d9bb447": "the options window's status bar label before its link box (libs/DF/panel.lua author info)",
@@ -74,7 +74,7 @@ STAY = {             # key (Code.<hash>) -> why a literal stays English
     "Code.a0bc3044": _SAVED, "Code.6c136e0f": _SAVED, "Code.63999917": "the addon's own name",
     "Code.2888be0f": _PLATE, "Code.2e7106c9": _PLATE, "Code.e7ce702e": _PLATE, "Code.937d198d": _PLATE,
     "Code.29be62a5": _PLATE, "Code.0a221ff9": _PIECE, "Code.27bfbc05": _PIECE,
-    "Code.005974c2": "collides with the DF switch's ON (a true hash clash); the prompt's button is handled in "
+    "Code.3a958186": "the DF prompt's button (its djb2 twin is the DF switch's ON, lesson 92); handled in "
                      "UADD_Plater/Prompt.lua by exact text",
 }
 WORDS = set()       # one lower-case word literals that are shown

@@ -71,14 +71,17 @@ def batches(rows, size=280):
 
 def read_review(text):
     """{key(English): (English, kind, UA)} of one batch; gone blocks too (kind "gone")."""
-    out, en, kind = {}, None, None
+    out, en, kind, head = {}, None, None, None
     for raw in text.split("\n"):
         m = re.match(r"^#\d+ (gone|exact|template|multi-line(?: template)?)\b", raw)
         if m:
             kind, en = m.group(1), None
+            head = re.search(r"\[(\d+:[0-9a-f]{8})\]", raw)       # the key the block was made with
         elif raw.startswith("EN: ") and kind:
             en = unesc(raw[4:])
         elif raw.startswith("UA:") and en is not None:
+            if head and H.stale_twin(head.group(1), en):          # made before lesson 92: re-key the file first
+                raise SystemExit(H.stale_twin(head.group(1), en))
             out[H.key(en)] = (en, kind, unesc(raw[4:] if raw.startswith("UA: ") else raw[3:]))
             en, kind = None, None
     return out

@@ -131,6 +131,8 @@ def read_review(text):
         elif raw.startswith("EN: ") and key:
             en = unesc(raw[4:])
         elif key and en is not None and UA_LINE.match(raw):
+            if H.stale_twin(key, en):
+                raise SystemExit(H.stale_twin(key, en))
             out[key] = (en, unesc(UA_LINE.match(raw).group(1)))
             key, en = None, None
     return out

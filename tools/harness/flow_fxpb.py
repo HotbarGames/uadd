@@ -17,6 +17,7 @@ import gc
 import os
 import sys
 
+import clock
 import flow_fxpb_bag
 import flow_fxpb_mixed
 import flow_fxpb_off
@@ -36,7 +37,9 @@ STAND_IN = Addon("ForeverXPbar", os.path.join(HERE, "foreverxpbar"), session.FLA
 MODULE = "UADD_ForeverXPBar"
 HELD, FRIZ = flow_fxpb_off.HELD, flow_fxpb_off.FRIZ    # the hold key counts after 0.25 s
 TICKS = 1000
-TICK_BUDGET_MS = 0.25   # per bar update with the module on, in the harness's Lua
+TICK_BUDGET_MS = 0.25   # per bar update with the module on, in the harness's Lua; clock.py stretches it under load
+TICK_STEPS = 9700       # Lua VM steps per bar update (8798 on 2026-12-13, +10%): the same on any load (lesson 22
+                        # again, part 13); a cut memo (10103) or a 2nd search per text (10562) breaks it
 
 
 def module_there():
@@ -111,9 +114,13 @@ def game_a(check, facts):
     check("ticks: memo stays bounded", M.memo() <= 3000, M.memo())
     calls = M.hookCalls() - calls0
     check("ticks: one hook call per SetText", calls == 3 * TICKS, f"{calls} for {3 * TICKS}")
-    check(f"ticks: under {TICK_BUDGET_MS} ms per bar update", ms_on / TICKS < TICK_BUDGET_MS, f"{ms_on / TICKS:.4f} ms")
+    limit, ref = clock.bound(TICK_BUDGET_MS)      # the reference job right after the ticks: the same load
+    check(f"ticks: under {TICK_BUDGET_MS} ms per bar update", ms_on / TICKS < limit,
+          f"{ms_on / TICKS:.4f} ms, bound {limit:.3f} ms, reference {ref:.2f} ms")
     facts["tick_ms_on"] = round(ms_on / TICKS, 4)
     facts["memo"] = M.memo() - memo0
+    steps = M.tickSteps(TICKS, TICKS + 2) / TICKS   # new ticks (new texts); the state is set again below
+    check(f"ticks: under {TICK_STEPS} Lua steps per bar update", steps < TICK_STEPS, f"{steps:.0f} steps")
     M.setText("rate", lua_str("Some other text"))
     check("a text with no words of ours gets its own font back", txt(M.font("rate")[0]) == FRIZ, M.font("rate"))
     M.tick(TICKS + 1)
