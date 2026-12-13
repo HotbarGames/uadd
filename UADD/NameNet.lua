@@ -172,12 +172,12 @@ local function Visit(f, key, d)
     local spec = walks[key]
     if spec and spec.skip and F.Skip(spec, f, F.Name(f)) then return end
     local regions = List(f, "GetNumRegions", U.Regions)
-    for i = at or 1, #regions do
+    for i = at and N.Resume(regions, at) or 1, #regions do   -- the list may have changed since (NameNetText.lua)
         local r = regions[i]
         local ok, err = pcall(Region, key, r)
         if not ok then Skip(r, err) end
         local go = N.Cut(r) and i or i < #regions and debugprofilestop() >= N.stopAt and i + 1
-        if go then return Push(f, key, d, go) end   -- budget spent: this frame on next step (a cut text asked on)
+        if go then return Push(f, key, d, N.Mark(regions, go)) end   -- budget spent: this frame next step (a cut text asked on)
     end
     if d < N.DEPTH then
         local kids = List(f, "GetNumChildren", U.Children)

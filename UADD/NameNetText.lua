@@ -138,7 +138,7 @@ local noted, notedN = {}, 0                         -- key .. name -> true: note
 -- A text the step's budget stopped half asked: its FontString, text, pass and parts asked (cutI); cutNow: that
 -- FontString until NameNet.lua's Visit takes it (N.Cut) and reads it there again next step. N.stopAt: the step's
 -- budget ends then (NameNet.lua Work; huge: no cut, as out of a step and on tooltip lines).
-local cutFs, cutT, cutPass, cutI, cutNow = nil, nil, nil, 0, nil
+local cutFs, cutT, cutPass, cutI, cutNow, cutW = nil, nil, nil, 0, nil, false   -- cutW: a part before the cut waited
 N.stopAt = math.huge
 
 -- True when the text on region `r` was just cut (asked: the cut is taken).
@@ -146,6 +146,19 @@ function N.Cut(r)
     local c = cutNow
     cutNow = nil
     return c ~= nil and c == r
+end
+
+-- A frame Visit left with its budget spent goes on next step from a region, by its index. The frame's list is read
+-- again then, and may have changed (a row added or gone before it): N.Mark keeps the region at that index, and
+-- N.Resume finds it again in the new list (one compare when nothing moved), else keeps the index.
+local markR
+function N.Mark(regions, i) markR = regions[i] return i end
+function N.Resume(regions, at)
+    local r = markR
+    markR = nil
+    if r == nil or regions[at] == r then return at end
+    for i = 1, #regions do if regions[i] == r then return i end end
+    return at
 end
 
 local function Memo(t)
@@ -172,22 +185,22 @@ local function Note(key, name, kind, plain, fs, tip)
 end
 
 -- Asks each part of text `t` (module `key`, shown on `fs`); true when done, false when a route said "wait".
--- Past the step's budget it stops after a part (false, cutNow = fs): the next step asks the text again from its first
--- part (those asked answer from the routes' caches) and stops no sooner than after part `floor` + 1, so it moves on.
+-- Past the step's budget it stops after a part (false, cutNow = fs): the next step goes on with part `floor` + 1 (the
+-- parts before it are not asked again: a "wait" answer is never cached), so it moves on; a wait before the cut holds.
 local function Check(key, t, fs, tip, floor)
     if checked[t] then return true end
     floor = floor or 0
     if floor == 0 then stats.texts = stats.texts + 1 end
     if #t > N.MAX_TEXT or not find(t, "%a%a") then return Memo(t) end
     local plain = Strip(t)
-    local parts, waited = Parts(plain), false
+    local parts, waited = Parts(plain), floor > 0 and cutW or false
     local n = #parts
-    for i = 1, n do
+    for i = floor + 1, n do
         local kind, wait = Ask(parts[i])
         if kind then Note(key, parts[i], kind, plain, fs, tip)
         elseif wait then waited = true end
-        if i < n and i > floor and N.stopAt ~= math.huge and debugprofilestop() >= N.stopAt then
-            cutFs, cutT, cutPass, cutI, cutNow = fs, t, stats.passes, i, fs
+        if i < n and N.stopAt ~= math.huge and debugprofilestop() >= N.stopAt then
+            cutFs, cutT, cutPass, cutI, cutNow, cutW = fs, t, stats.passes, i, fs, waited
             return false
         end
     end
