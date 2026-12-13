@@ -199,8 +199,10 @@ def proofs():
                                           "local Waited = function() return false end")}),
             ("tipwait 4", {"Lines.lua": R("Lines.lua", "local Waited = W.Waited or function() return false end",
                                           "local Waited = function() return false end")}),
-            ("tipwait 5", {"TipWait.lua": R("TipWait.lua", "direct)\n    local ok, st = pcall(debugstack, 3, 80, 0)",
-                                          "direct)\n    local ok, st = pcall(debugstack, 3, 14, 0)")}),  # the old window
+            ("tipwait 5", {"TipWait.lua": R("TipWait.lua", "return false end\n    local ok, st = pcall(debugstack, 3, 80, 0)",
+                                          "return false end\n    local ok, st = pcall(debugstack, 3, 14, 0)",
+                                          "ReadChain()\n    local ok, st = pcall(debugstack, 3, 80, 0)",
+                                          "ReadChain()\n    local ok, st = pcall(debugstack, 3, 14, 0)")}),  # old window
             ("tipwait 7", {"TipWait.lua": R("TipWait.lua", "if not Passed(name) then",       # no library skip
                                           'if name:sub(1, 4) ~= "UADD" and name:sub(1, 9) ~= "Blizzard_" then')}),
             ("tipwait 8", {"Lines.lua": R("Lines.lua", "if from == nil or (sure and from and not mine) then",

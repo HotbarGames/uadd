@@ -14,6 +14,16 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Not a case, 2026-12-13 (cause known, a harness artifact): the harness box check flagged 2 LiteMount texts after
+a dropped flow change opened the hidden panels at each read: «Новий профіль» on a protected button
+(LiteMountProfilesPanel) and «Квікс-дрейф» on a Falling row the box guard gave up on. Both are the `sgiveup` step's
+own test objects (flow_litemount_shots.lua shotGiveUp), and both hits came only in the `sgiveup` mutant game, which
+cuts the English put-back out of UADD_LiteMount/Fonts.lua (Fixed) on purpose: the boxes that mutant must cause
+leaked into the "no boxes on screen: litemount" segment, because the opened panels made them visible. With HEAD's
+code (no cut) the same flow gives no hit: the put-back restores the English. A new step (Shift pressed and
+released, every hidden panel opened, read the two texts and new box hits) passed on HEAD. Notes:
+local/perf-hold/NOTES.md.
+
 Not a case, 2026-12-10 (cause known, a false alarm): the selftest (`/uadd test` → «Самоперевірка вікон») flagged
 13 OneForAll texts as boxes at «Ч» (U+0427). The font draws «Ч» (run 172.27 vs runbox 184.00; fontTools:
 afii10041.001). Cause: UADD/SelfTestWalk.lua T.Glyphs takes Glyphs.lua's raw `rec.boxes`, width ties included,

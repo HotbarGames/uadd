@@ -32,8 +32,14 @@ REFILL_STEPS = 1450000
 FILLS = 20
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")
 NO_PLAIN = ("a, b = Plain(a), Plain(b)", "a, b = a, b")
-NO_GUARD = ("if S.on and f.depth == 0 then s = st.Turn(m) end", "if S.on then s = st.Turn(m) end")
+NO_GUARD = ("if S.on and f.depth == 0 then", "if S.on then")
 SPLIT = ("if not f then f = Make(tip) fans[tip] = f end", "f = Make(tip)")
+# Backlog 2026-12-13 (core LOWs): the kept chain keyed on Turn's count; a tip that lacks a method; the fan's own time.
+OLD_KEY = ("cN ~= seen[m] then chain, cTip, cM, cN = ReadChain(), tip, m, seen[m]",
+           "cN ~= n[m] then chain, cTip, cM, cN = ReadChain(), tip, m, n[m]")
+NO_SKIP = ("pcall(hooksecurefunc, tip, m, Fan(m))", "hooksecurefunc(tip, m, Fan(m))")
+NO_TIME = ("t0 = U.PerfStart and U.PerfStart() ", "")
+NIL_CHAIN = ("if pattern == nil then return false end", "if pattern == nil then return {} end")   # HEAD: the chain
 
 SCENARIO = r"""
 local U, P = UADD, "AddOns[/\\]BenchP[/\\]"
@@ -58,7 +64,9 @@ return function(self, a, b, s)
     log[#log + 1] = name .. ":" .. tostring(a) .. "=" .. tostring(shared)
     if shared ~= mine then bad[#bad + 1] = name .. ":" .. tostring(a) .. " shared " .. tostring(shared) end
 end]], "@AddOns/UADD_BenchA/A.lua")
-local clears = 0
+local clears, notes = 0, 0
+U.PerfStart = function() return 1 end
+U.PerfStop = function(key) if key == "fanMs" then notes = notes + 1 end end
 U.TipStack(tip)
 U.TipFan(tip, Handler("A", P, log, bad, Inner), function() clears = clears + 1 end)
 U.TipFan(tip, Handler("B", P, log, bad, Inner), function() clears = clears + 1 end)
@@ -66,29 +74,66 @@ local R = {}
 function R.run()
     for i = 1, #hooked do hooked[i](tip) end            -- TipStack's first: S.on for this fill (missed on)
     for _, t in ipairs({ "x", "boom", "SECRET", "nest", "x" }) do pcall(Pc, tip, t) end
-    return table.concat(log, " "), table.concat(bad, "; "), table.concat(faults, "; "), #reports, clears
+    return table.concat(log, " "), table.concat(bad, "; "), table.concat(faults, "; "), #reports, clears, notes
 end
 return R
 """
+# Two modules' own Turns on one tip (the old shape): B asks on a call nested in A's line, before A's ask. A must get
+# its own call's chain (true), not B's nested one. A tooltip without SetText: both modules join one fan, each line once.
+EDGES = r"""
+local U, P = UADD, "AddOns[/\\]BenchP[/\\]"
+U.ReportError, U.OnFault = function() end, function() end
+U.Plain = function(x) return type(x) == "string" and x or nil end
+local Base = {}
+function Base.AddLine(self) self.n = self.n + 1 end
+Base.AddDoubleLine, Base.SetText = Base.AddLine, Base.AddLine
+local tip = setmetatable({ n = 0 }, { __index = Base })
+local st1, st2, out = U.TipStack(tip), U.TipStack(tip), {}
+local Pc = loadstring("local tip, t = ... tip:AddLine(t)", "@AddOns/BenchP/F.lua")
+local Inner = loadstring("return function(tip) tip:AddLine('inner') end", "@AddOns/BenchX/X.lua")()
+hooksecurefunc(tip, "AddLine", function(self, t)
+    if t ~= "outer" then return end
+    local s = st1.Turn("AddLine")
+    Inner(self)
+    out.a = s.CalledFrom(P)
+end)
+hooksecurefunc(tip, "AddLine", function(self, t)
+    local s = st2.Turn("AddLine")
+    if t == "inner" then out.b = s.CalledFrom(P) end
+end)
+pcall(Pc, tip, "outer")
+local okNil, vNil = pcall(U.CalledFrom, nil)
+local thin = { n = 0, AddLine = Base.AddLine, AddDoubleLine = Base.AddLine }   -- no SetText
+local runs = 0
+local okJ1 = pcall(U.TipFan, thin, function() runs = runs + 1 end)
+local okJ2 = pcall(U.TipFan, thin, function() runs = runs + 1 end)
+thin:AddLine("x")
+return tostring(out.a), tostring(out.b), tostring(okNil) .. "," .. tostring(vNil), tostring(okJ1 and okJ2), runs
+"""
 
 
-def bare(cut=None):
-    src = shared.read("TipFan.lua")
+def bare(cut=None, scenario=None, missed=True):
+    srcs = {f: shared.read(f) for f in ("TipWait.lua", "TipFan.lua")}
     if cut:
-        assert src.count(cut[0]) == 1, cut[0]
-        src = src.replace(*cut)
+        assert sum(s.count(cut[0]) for s in srcs.values()) == 1, cut[0]
+        srcs = {f: s.replace(*cut) for f, s in srcs.items()}
     L = shared.lua51.LuaRuntime(unpack_returned_tuples=True)
     load = L.globals().loadstring
     load(shared.BARE, "@harness/bare.lua")()
-    load(shared.read("TipWait.lua"), "@AddOns/UADD/TipWait.lua")()
-    load(src, "@AddOns/UADD/TipFan.lua")()
+    L.globals().MISSED = missed
+    load(srcs["TipWait.lua"], "@AddOns/UADD/TipWait.lua")()
+    load(srcs["TipFan.lua"], "@AddOns/UADD/TipFan.lua")()
+    if scenario:
+        return load(scenario, "@harness/edges.lua")()
     return load(SCENARIO, "@harness/scenario.lua")().run()
 
 
 @unittest.skipUnless(shared.HAVE_LUPA, "lupa is not installed (pip install lupa)")
 class Bare(unittest.TestCase):
     def test_1_fan(self):
-        log, bad, faults, reports, clears = bare()
+        log, bad, faults, reports, clears, notes = bare()
+        self.assertEqual(notes, 5, "missed on: each outer line's whole fan timed once (fanMs), a throwing one too")
+        self.assertEqual(bare(missed=False)[5], 0, "missed off: no fan clock")
         self.assertIn("B:boom=true", log, "A's error stopped B")
         self.assertNotIn("A:boom", log)
         self.assertIn("UADD_BenchA", faults, "the fault must name the module's file")
@@ -105,6 +150,16 @@ class Bare(unittest.TestCase):
         self.assertNotIn("B:boom", bare(NO_PCALL)[0])
         self.assertIn("SECRET", bare(NO_PLAIN)[0])
         self.assertIn("B:nest shared false", bare(NO_GUARD)[1])
+        self.assertEqual(bare(NO_TIME)[5], 0)
+
+    def test_3_edges(self):
+        a, b, nil_ask, joined, runs = bare(scenario=EDGES)
+        self.assertEqual((a, b), ("true", "false"), "the outer call got the nested call's kept chain")
+        self.assertEqual(nil_ask, "true,false", "U.CalledFrom(nil): false, no table")
+        self.assertEqual((joined, runs), ("true", 2), "a tooltip without SetText: one fan, each handler once")
+        self.assertEqual(bare(OLD_KEY, EDGES)[0], "false")
+        self.assertNotEqual(bare(NIL_CHAIN, EDGES)[2], "true,false")
+        self.assertNotEqual(bare(NO_SKIP, EDGES)[3:], ("true", 2))
 
 
 @unittest.skipUnless(shared.HAVE_LUPA, "lupa is not installed (pip install lupa)")

@@ -25,11 +25,13 @@ local function Make(tip)
     local f = { add = {}, clear = {}, n = 0, nc = 0, depth = 0 }
     local st, S = U.TipStack(tip)                       -- its numbering hooks go on before the fan's
     local Plain = U.Plain
+    -- With /uadd missed on (S.on) the whole line is timed once (Perf.lua fanMs): the shared work (Plain, Turn, the loop)
+    -- and a throwing handler's time, which no module's tipMs holds. Missed off: no clock, one local test.
     local function Fan(m)
         return function(self, a, b)
             a, b = Plain(a), Plain(b)
-            local s = U
-            if S.on and f.depth == 0 then s = st.Turn(m) end
+            local s, t0 = U, nil
+            if S.on and f.depth == 0 then t0 = U.PerfStart and U.PerfStart() s = st.Turn(m) end
             f.depth = f.depth + 1
             local list = f.add
             for i = 1, f.n do
@@ -37,9 +39,11 @@ local function Make(tip)
                 if not ok then pcall(Fail, err) end
             end
             f.depth = f.depth - 1
+            if t0 then U.PerfStop("fanMs", t0, "tooltip line, all modules") end
         end
     end
-    for _, m in ipairs(METHODS) do hooksecurefunc(tip, m, Fan(m)) end
+    -- A method the tooltip lacks is skipped (no throw part-way: the fan is kept, a later module joins it, never a new one).
+    for _, m in ipairs(METHODS) do pcall(hooksecurefunc, tip, m, Fan(m)) end
     if tip.HookScript then
         tip:HookScript("OnTooltipCleared", function(self)
             local list = f.clear

@@ -48,12 +48,16 @@ local function From(c, pattern, direct)
     end
     return false
 end
--- pattern nil: the chain itself (U.TipStack keeps it for one tooltip call).
+-- pattern nil: false (no pattern, no answer; U.TipStack reads its chain by ReadChain, below).
 function U.CalledFrom(pattern, direct)
+    if pattern == nil then return false end
     local ok, st = pcall(debugstack, 3, 80, 0)
-    local c = Chain(ok, st)
-    if pattern == nil then return c end
-    return From(c, pattern, direct)
+    return From(Chain(ok, st), pattern, direct)
+end
+-- The chain itself, for U.TipStack's Kept: called where U.CalledFrom was, so level 3 is the same frame.
+local function ReadChain()
+    local ok, st = pcall(debugstack, 3, 80, 0)
+    return Chain(ok, st)
 end
 
 -- Did the addon's own file add this line itself? The first frame up the stack that is not UADD's (nor a C frame)
@@ -127,7 +131,9 @@ function U.TipStack(tip)
         return st
     end
     local function Kept()
-        if cTip ~= tip or cM ~= m or cN ~= n[m] then chain, cTip, cM, cN = U.CalledFrom(nil), tip, m, n[m] end
+        -- keyed on the count Turn saw (seen[m]), not n[m] now: a nested call between Turn and this ask never hands
+        -- its chain to the outer call
+        if cTip ~= tip or cM ~= m or cN ~= seen[m] then chain, cTip, cM, cN = ReadChain(), tip, m, seen[m] end
         return chain
     end
     function st.CalledFrom(pattern, direct)

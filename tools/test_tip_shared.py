@@ -48,7 +48,7 @@ OLD_WAY = [("UADD", "TipWait.lua") + FRESH, ("UADD", "Hash.lua") + KEPT]
 # Same item refilled 20 times, missed off (2026-12-13): UADD 1.603M steps (HEAD 74ae653: 1.626M); TipWait.lua ~190
 # a fill (its numbering hooks). Mutant: Turn on every line also with missed off (the +8% the review found).
 TIPWAIT_REFILL_PER_FILL = 500
-ALWAYS = ("if S.on and f.depth == 0 then s = st.Turn(m) end", "if f.depth == 0 then s = st.Turn(m) end")
+ALWAYS = ("if S.on and f.depth == 0 then", "if f.depth == 0 then")
 WRONG = ("fresh, m, seen[method] = now ~= seen[method], method, now",       # mutant: every call taken as numbered
          "fresh, m, seen[method] = true, method, now")
 
@@ -258,8 +258,8 @@ class Fallback(unittest.TestCase):
         self.assertIn("U.TipFan(tip, function(self, a, b, s)", hook)
         self.assertNotIn("hooksecurefunc", hook)
         make = re.search(r"local function Make\(tip\)(.*?)\nend\n", read("TipFan.lua"), re.S).group(1)
-        self.assertLess(make.index("U.TipStack(tip)"), make.index("hooksecurefunc(tip, m, Fan(m))"))
-        self.assertIn("if S.on and f.depth == 0 then s = st.Turn(m) end", make)
+        self.assertLess(make.index("U.TipStack(tip)"), make.index("pcall(hooksecurefunc, tip, m, Fan(m))"))
+        self.assertIn("if S.on and f.depth == 0 then t0 = U.PerfStart and U.PerfStart() s = st.Turn(m) end", make)
 
 
 if __name__ == "__main__":

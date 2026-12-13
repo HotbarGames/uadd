@@ -28,7 +28,8 @@ SLOWEST = [("bgMs", "BoxGuard tick"), ("walkMs", "Walk pass")]
 # text, all handlers timed together, labelled "all N handlers".
 PATHS = [("holdMs", "original-text key switches (Original.lua; \"again\": TellAgain)"), ("cmdMs", "/uadd commands"),
          ("netMs", "NameNet steps"), ("frameMs", "new-frame handlers"), ("fontMs", "new-text handlers"),
-         ("tipMs", "tooltip line hooks"), ("walkMs", "Walk passes"), ("bgMs", "BoxGuard ticks")]
+         ("tipMs", "tooltip line hooks"), ("fanMs", "tooltip lines, whole fan (TipFan.lua: shared work + all modules)"),
+         ("walkMs", "Walk passes"), ("bgMs", "BoxGuard ticks")]
 HITCHES = [("h50", 50), ("h100", 100), ("h500", 500)]
 METRICS = [("a", "avg"), ("r", "recent"), ("p", "peak"), ("e", "encounter")]
 
