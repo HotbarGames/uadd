@@ -54,6 +54,7 @@ COVERED = {
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),
+    "UADD_GTFO": ("flow_gtfo.py", "gtfo"),
     "UADD_ForeverUwU": ("flow_uwu.py", "uwu"),
     "UADD_SpellActivationOverlay": ("flow_sao.py", "sao"),
     "UADD_BigWigs": ("flow_bw.py", "bw"),

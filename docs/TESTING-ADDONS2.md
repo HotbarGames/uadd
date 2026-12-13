@@ -180,6 +180,20 @@ in English.
 Only in the real client: the fonts the options set on their own labels, the height of wrapped check box labels, that a
 sent bar text is English, that warnings fade with our font, and the cost while a fight draws many bars.
 
+### GTFO
+
+196. Log in with GTFO on. `/uadd` lists "GTFO". Type `/gtfo options` (or Interface, AddOns, GTFO): the GTFO page and
+     its "Special Alerts" page show Ukrainian labels, check boxes and slider names, with letters, not boxes; hover a
+     check box: its tooltip is Ukrainian.
+197. Press the Test buttons: the chat line about the test sound is Ukrainian. Type `/gtfo`: the command list is
+     Ukrainian. `/gtfo ignore` lines: a line with a spell name is Ukrainian only when the spell name is, else whole
+     English.
+198. Hold Shift: English, in UADD's font; let go: Ukrainian. `/uadd gtfo off`: English, in the addon's own font;
+     `/uadd gtfo on`: Ukrainian.
+
+Only in the real client: the fonts GTFO's options set on their own labels, the width of check box labels on the
+options page, the reset-settings popup after a new GTFO version, and GTFO's tooltip in the addon compartment menu (by the minimap).
+
 ### Forever UwU
 
 199. Log in with Forever UwU on. `/uadd` lists "Forever UwU". Interface, AddOns, Forever UwU: the short page and its

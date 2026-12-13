@@ -171,3 +171,5 @@ E{ id = "game.abilities", en = "Abilities", uk = "Здібності", note = "A
 E{ id = "game.hearthstone", en = "Hearthstone", uk = "Камінь повернення", note = "The item as a label or setting (OpenMap, Mastercraft, EllesmereUI); not travel.hearth (uses, said without the item). Lead 2026-12-05." }
 E{ id = "game.campfire", en = "Campfire", uk = "Багаття", note = "A campfire in the world (ForeverXP Bar rested bonus). Lead 2026-12-05." }
 E{ id = "game.gold", en = "Gold", uk = "Золото", note = "Money (a label or a cost). Lead 2026-12-05, Attune." }
+E{ id = "game.fatigue", en = "Fatigue", uk = "Втома", note = "Deep-water fatigue (its timer bar; UALL Forever labels the bar «Виснаження»). EllesmereUI, GTFO, 2026-12-12." }
+E{ id = "game.drowning", en = "Drowning", uk = "Утоплення", note = "Out of breath under water (the Breath bar = Подих, UALL Forever). GTFO, 2026-12-12." }

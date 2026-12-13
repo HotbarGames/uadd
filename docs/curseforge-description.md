@@ -40,6 +40,7 @@
 - **TellMeWhen**
 - **Liminal Passage**
 - **Deadly Boss Mods**
+- **GTFO**
 - **Forever UwU**
 - **AtlasLoot Forever**
 - **BigWigs**
@@ -111,6 +112,7 @@ Write the English text, our Ukrainian, and what it should say.
 - TellMeWhen by Cybeloras: https://www.curseforge.com/wow/addons/tellmewhen
 - Liminal Passage by KinGTnT: https://www.curseforge.com/wow/addons/liminal-passage-mage-teleport-helper
 - Deadly Boss Mods by MysticalOS and QartemisT: https://www.curseforge.com/wow/addons/deadly-boss-mods
+- GTFO by Zensunim: https://www.curseforge.com/wow/addons/gtfo
 - Forever UwU by Ashtar Senior: https://www.curseforge.com/wow/addons/forever-uwu
 - AtlasLoot Forever by sliccer: https://www.curseforge.com/wow/addons/atlasloot-forever
 - BigWigs by Funkeh, Nebula, Justwait, Delk and the BigWigs team: https://www.curseforge.com/wow/addons/big-wigs
@@ -167,6 +169,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **TellMeWhen**
 - **Liminal Passage**
 - **Deadly Boss Mods**
+- **GTFO**
 - **Forever UwU**
 - **AtlasLoot Forever**
 - **BigWigs**

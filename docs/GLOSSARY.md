@@ -161,6 +161,9 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Group | a party of players ("Група") | `game.group`, not `quest.tag_group` |
 | Complete | the button that finishes a quest and takes the reward, Dialogue UI ("Завершити": UALL Forever's word for the same button; 2026-12-12), not the quest's state ("Виконано") nor handing it in ("Здати") | `quest.complete_verb`, not `quest.state_complete`, `quest.turn_in` |
 | Failed | a quest's state in lists and tags ("Провалено") | `quest.state_failed` |
+| Fail | a kind of alert, GTFO ("Провал": a noun), not a quest's state | `raid.fail_alert`, not `quest.state_failed` |
+| Fatigue, Drowning | deep-water fatigue ("Втома", as EllesmereUI; UALL Forever labels the timer bar «Виснаження») and running out of breath ("Утоплення"), GTFO | `game.fatigue`, `game.drowning` |
+| seconds | a unit after a number on a slider ("3 сек.", as "Мана за 5 сек."), GTFO | `ui.seconds_unit` |
 | Failed | the "- Failed" line under a quest in the objectives tracker ("Не вдалося": UALL Forever's UI.lua word for the same line; ClassicUA has none), EllesmereUI | `quest.tracker_failed` |
 | Focus | the focus target ("Фокус"), not the hunter pet's resource ("Концентрація") | `game.focus_unit`, `game.focus_resource` |
 | Appearance | how one piece of gear looks ("Вигляд"), not a settings group | `gear.appearance`, `ui.appearance` |

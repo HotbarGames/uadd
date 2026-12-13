@@ -223,6 +223,11 @@ def _sao():
     return c
 
 
+def _gtfo():
+    import flow_gtfo as F
+    return F.shown() if F.module_there() else None
+
+
 def _repo(name):
     from loader import Addon
     return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
@@ -270,6 +275,7 @@ RECIPES = [
     ("UADD_TellMeWhen", "TellMeWhen", _tmw),
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
+    ("UADD_GTFO", "GTFO", _gtfo),
     ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),

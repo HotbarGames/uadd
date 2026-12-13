@@ -73,3 +73,4 @@ E{ id = "raid.raid_leader_controls", en = "Raid Leader Controls", uk = "Керу
 E{ id = "raid.test_mode", en = { "Test Mod", "Test-mode" }, uk = "Тестовий режим", note = "Test strings (Test Mod = Тестовий модуль; Dummy = Манекен). DBM, 2026-12-10." }
 E{ id = "raid.mod_stats", en = "Mod stats", uk = "Статистика модуля", note = "Kills, wipes, best time. DBM, 2026-12-10." }
 E{ id = "raid.hardcoded_timers", en = "Hardcoded timers", uk = "Вбудовані таймери", note = "Timers from the addon's code, not added by users. DBM, 2026-12-10." }
+E{ id = "raid.fail_alert", en = "Fail", uk = "Провал", note = "A kind of alert: you stood in a boss mechanic you should have avoided (noun; not quest.state_failed). GTFO, 2026-12-12." }

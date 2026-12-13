@@ -207,6 +207,7 @@ MODULES = {
     "UADD_TellMeWhen": ("TellMeWhen", lambda p: __import__("drift_tmw").extract(p), None, ()),   # GPL-3.0; our data is keyed by hashes, no tracked English
     "UADD_LiminalPassage": ("LiminalPassage", lambda p: __import__("drift_lim").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_DBM": ("DBM-Core", lambda p: __import__("drift_dbm").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only
+    "UADD_GTFO": ("GTFO", lambda p: __import__("drift_gtfo").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_ForeverUwU": ("ForeverUwU", lambda p: __import__("drift_uwu").extract(p), None, ()),   # GPL-3.0; our data is keyed by hashes, no tracked English
     "UADD_AtlasLoot": ("AtlasLootClassic", lambda p: __import__("drift_alf").extract(p), None, ()),   # GPL-2.0; our data is keyed by hashes, no tracked English
     "UADD_BigWigs": ("BigWigs", lambda p: __import__("drift_bw").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only

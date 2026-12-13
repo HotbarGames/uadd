@@ -145,4 +145,5 @@ E{ id = "ui.none", en = "None", uk = "Немає", note = "Nothing picked in a d
 E{ id = "ui.sound_effects", en = "Effects", uk = "Ефекти", note = "The game's sound effects channel (a sound setting). TellMeWhen, 2026-12-09." }
 E{ id = "ui.music", en = "Music", uk = "Музика", note = "The game's music channel (a sound setting). TellMeWhen, 2026-12-09." }
 E{ id = "ui.dialog_channel", en = "Dialog", uk = "Діалог", note = "The game's dialog sound channel (a sound setting). TellMeWhen, 2026-12-09." }
+E{ id = "ui.seconds_unit", en = "seconds", uk = "сек.", note = "Unit after a number on a slider or setting (\"3 сек.\"), as stat.mp5. GTFO, 2026-12-12." }
 E{ id = "ui.alert_sound_effect", en = "Sound Effect", uk = "Звук ефекту", note = "Slider: the volume of the sound an alert plays. Not ui.sound_effects (the game's effects channel). SpellActivationOverlay, 2026-12-12." }

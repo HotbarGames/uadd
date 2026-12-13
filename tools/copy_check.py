@@ -48,7 +48,7 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "DeleteCheapestItem": 20, "WowheadQuickLink": 20, "BugSack": 20, "RoadToSixty": 20, "GearQuestForever": 20,
                "Leatrix_Plus": 20, "Leatrix_Maps": 20, "Leatrix_Sounds": 20, "EllesmereUI": 20, "Details": 155,
                "DBM-GUI": 20, "DBM-StatusBarTimers": 20, "DBM-Party-Vanilla": 20, "DBM-Party-Forever": 20,
-               "LiminalPassage": 20, "DBM-Core": 20,
+               "LiminalPassage": 20, "DBM-Core": 20, "GTFO": 20,
                "BigWigs": 75, "BigWigs_Core": 20, "BigWigs_Plugins": 20, "BigWigs_Options": 20, "BigWigs_Forever": 20}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
