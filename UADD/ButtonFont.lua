@@ -45,6 +45,26 @@ end
 -- The object our copy stands for; any other object as it is (a label's own font is never saved as our copy).
 function U.FontBase(o) return o ~= nil and base[o] or o end
 
+-- U.SaveFont of a button's label read as our file with no object: one that shows Cyrillic in its game family's member
+-- reports the member's file and no object (lesson 45 again), so its own font is its button's state object and that
+-- object's file, never the member's Cyrillic file (the hold key's give-back then dropped the record, and off left our
+-- copies on the button: GTFO's and Auto Potion's buttons, the self-test of 2026-12-14). Else nil and p, s, f as given.
+function U.LabelStateFont(fs, p, s, f)
+    local btn = U.LabelButton(fs)
+    local t = btn and U.Plain(fs:GetText())
+    if type(t) ~= "string" or not t:find("[\208\209][\128-\191]") then return nil, p, s, f end
+    local ok, o = pcall(function()
+        local on = not btn.IsEnabled or btn:IsEnabled()
+        local so = on and btn:GetNormalFontObject() or btn:GetDisabledFontObject() or btn:GetNormalFontObject()
+        if type(so) == "string" then so = rawget(_G, so) end
+        return U.FontBase(so)
+    end)
+    if not ok or type(o) ~= "table" or U.OurObject(o) or not U.FontObjectOK(fs, o) then return nil, p, s, f end
+    local op = o:GetFont()
+    if type(op) ~= "string" or U.IsCyrFont(op) then return nil, p, s, f end
+    return o, op, s, f
+end
+
 local function IsCyr(o) return U.IsCyrFont((o:GetFont())) end
 
 -- Our copy of one font object, or nil (no Cyrillic file, no CreateFont, CAP reached, or the file did not take).

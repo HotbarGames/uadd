@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Полагодили:
+
+- BigWigs: вікно налаштувань тепер українською до найглибших сторінок, разом з аурами й звуками аур.
+- GTFO і Auto Potion: після вимкнення UADD кнопки повертають свій шрифт.
+
+---
+
+Fixed:
+
+- BigWigs: the options window is now Ukrainian down to its deepest pages, auras and aura sounds included.
+- GTFO and Auto Potion: their buttons get their own font back after UADD is turned off.
+
 ## 1.6.0
 
 Нові:

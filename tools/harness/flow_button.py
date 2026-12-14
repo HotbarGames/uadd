@@ -28,6 +28,9 @@
      Lua call on them; each is repaired within two sweep periods.
  18. The box guard tries a file again that did not take at first (it threw, then did not take, then works): after
      the width cache's flush a box on that file is found and repaired.
+ 19. A button's label whose Ukrainian the game family's Cyrillic member drew before our font (family_member.lua):
+     U.SaveFont keeps the button's state object, so the hold key keeps the record and off gives the button its own
+     objects back (GTFO's and Auto Potion's buttons, the self-test of 2026-12-14).
   * Mutants (--prove): each step fails with its fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_button.py [--prove]
@@ -50,7 +53,7 @@ def game(cut=None, cuts=None, quiet=False):
     if quiet:
         c.H.boxQuiet = True             # a mutant's boxes are its point, not a finding
     for f in ("flow_button.lua", "flow_button_guard.lua", "flow_button_read.lua", "flow_button_hold.lua",
-              "flow_button_own.lua"):
+              "flow_button_own.lua", "family_member.lua", "flow_button_member.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     M = c.H.btn
     for name, (file, old, new) in (cuts or {}).items():
@@ -89,6 +92,8 @@ hold = _step("15 the hold key keeps our font; off and a give-up while held give 
 own_file = _step("16 our object under a label's own file: not ours, taken off, never saved", "ownFile")
 box_sweep = _step("17 box guard: the slow sweep reaches every shown text, also past 64", "boxSweep")
 box_retry = _step("18 box guard: a file that did not take at first is tried again after the flush", "boxRetry")
+member = _step("19 a label its game family's member drew: held keeps the record, off gives the button's own back",
+               "memberButton")
 
 
 def late_game(check, c, M):
@@ -130,6 +135,10 @@ def run(check, facts):
     c, M = game()
     box_retry(check, c, M)
     errors(c, check, "game F (retry)")
+
+    c, M = game()
+    member(check, c, M)
+    errors(c, check, "game G (member)")
 
 
 def run_checks():
@@ -210,6 +219,10 @@ CUTS = {
                  "    while n < LOOK and m < MEASURE and at <= #sweep do", box_sweep),
     # Lesson 84 again: a probe whose file did not take stayed "no verdict" for the session (never tried again).
     "retry": ("UADD:BoxGuard.lua", " for k in pairs(tried) do probes[k] = nil end", "", box_retry),
+    # Lesson 45 again (2026-12-14): the member's Cyrillic file saved as a button label's own; held drops the record.
+    "statefont": ("UADD:Font.lua",
+                  "    if o == nil and not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, p, s, f) end\n",
+                  "", member),
 }
 
 

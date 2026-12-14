@@ -29,6 +29,25 @@ local function Has(list, text)
     for _, s in ipairs(list) do if s == text then return true end end
     return false
 end
+-- Every text drawn under frame f, walked by the client's own lists: { depth, fs, text }.
+local function Every(f, d, out)
+    out, d = out or {}, d or 0
+    if type(f) ~= "table" or d > 40 or type(f.GetRegions) ~= "function" then return out end
+    for _, r in ipairs({ f:GetRegions() }) do
+        if r.GetObjectType and r:GetObjectType() == "FontString" then
+            local s = Seen(r)
+            if type(s) == "string" and s ~= "" then out[#out + 1] = { d, r, s } end
+        end
+    end
+    for _, k in ipairs({ f:GetChildren() }) do Every(k, d + 1, out) end
+    return out
+end
+local function Plain(list) local t = {} for i, e in ipairs(list) do t[i] = e[3] end return t end
+local function Bad(list)                                          -- Cyrillic in a font that has none
+    local bad = {}
+    for _, e in ipairs(list) do if h.Cyr(e[3]) and not CyrFont(e[2]) then bad[#bad + 1] = e[3] end end
+    return bad
+end
 local function Fonts(list)
     local bad = {}
     for _, e in ipairs(list) do
@@ -120,6 +139,46 @@ R[10] = function()
     Uadd("on")
     M.wait(0.3)
     Res(out, "on: ours again", Has(Draw(Texts(o.frame)), UK.winTitle), "")
+    -- The real Options tab's shape (2026-12-14: the owner saw it English): a tree app in a SimpleGroup, its pages 13 to
+    -- 17 frames down; a tree label is an icon before the word. A text with no word of ours stays English and goes to
+    -- the miss path (tools/missed.py), once.
+    local U0, T0, missed = UADD, S.T, {}
+    local miss0 = U0.Missed
+    U0.Missed = function(key, text, ...)
+        if key == "bw" and type(text) == "string" then missed[text] = (missed[text] or 0) + 1 end
+        return miss0(key, text, ...)
+    end
+    local apply = H.applyTemplate                             -- the tree's buttons: the game's template, its parts
+    H.applyTemplate = function(w, template)
+        apply(w, template)
+        if template == "OptionsListButtonTemplate" and not rawget(w, "toggle") then
+            w.toggle = CreateFrame("Button", nil, w)
+            w.text = w:CreateFontString((w:GetName() or "") .. "Text", "OVERLAY", "GameFontNormalSmall")
+            w:SetFontString(w.text)
+        end
+    end
+    S.SelectTab("tree")
+    M.wait(0.4)
+    local g1, deep = Every(o.frame.frame), 0
+    for _, e in ipairs(g1) do if e[1] > 12 then deep = deep + 1 end end
+    Res(out, "the tree tab: its general page's toggle is ours, in a Cyrillic font (" .. deep .. " texts past 12 frames)",
+        Has(Plain(g1), UK.treeOpt) and #Bad(g1) == 0 and deep > 0, Show(Plain(g1)))
+    local tree = S.tree.children[1]
+    tree.treeframe:SetHeight(400)                             -- the harness lays out no anchors: the tree's height by hand,
+    tree:RefreshTree()                                        -- so it makes its buttons (as the game's 660-high window does)
+    tree:SelectByPath("page")                                 -- as Options.lua picks a page: its tree, by path
+    M.wait(0.4)
+    local g2 = Every(o.frame.frame)
+    local p2 = Plain(g2)
+    Res(out, "a plugin page with tabs (17 frames down): its tabs, toggle, button and description are ours",
+        Has(p2, UK.subTab1) and Has(p2, UK.subTab2) and Has(p2, UK.deepOpt) and Has(p2, UK.deepBtn) and Has(p2, UK.deepDesc)
+        and #Bad(g2) == 0, Show(p2))
+    Res(out, "a tree label with an icon before its word: the icon kept, the word ours",
+        S.ACD and Has(p2, T0.ICON .. UK.treePage) and not Has(p2, T0.ICON .. T0.treePage), Show(p2))
+    Res(out, "a text with no word of ours stays English, noted once on the miss path; ours are never noted",
+        Has(p2, T0.noWord) and missed[T0.noWord] == 1 and not missed[T0.deepOpt] and not missed[T0.treePage]
+        and not missed[T0.ICON .. T0.treePage], Show({ tostring(missed[T0.noWord]), tostring(missed[T0.deepOpt]) }))
+    U0.Missed, H.applyTemplate = miss0, apply
     S.CloseOptions()
     M.wait(0.2)
     local again = LibStub("AceGUI-3.0"):Create("CheckBox")                   -- a pooled widget reused by another addon

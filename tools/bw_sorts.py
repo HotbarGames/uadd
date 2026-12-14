@@ -9,6 +9,7 @@ SORTS_BY_PATH = {
     # A4 tools
     r"L\.stage": "v",
     r"L\.customText": "f",
+    r"L\.confirmRemoveAuraSound": "nv",
     r"L\.resetAllDesc": "t",
     r"L\.keywordDetectedInvitingPlayer": "f",
     # A1 common words (CL): n a spell, boss or NPC; f a player (coloured by BigWigs)

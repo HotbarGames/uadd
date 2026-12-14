@@ -25,7 +25,8 @@ MOD = ROOT / "UADD_BigWigs"
 FILES = {
     "BigWigs/BigWigs.toc": "## Version: 9.9.9\nLocales\\enUS.lua\nLocales\\enUS_common.lua\n"
                            "Locales\\ruRU.lua [TextLocale ruRU]\nInit_[Game].lua\nLoader.lua\n"
-                           "Gated.lua [AllowLoadGameType mainline]\nKept.lua [ExcludeLoadGameType mainline]\n"
+                           "Gated.lua [AllowLoadGameType classic, standard]\nKept.lua [ExcludeLoadGameType vanilla]\n"
+                           "Family.lua [AllowLoadGameType mainline]\nNotFamily.lua [ExcludeLoadGameType mainline]\n"
                            "WhatsNew.lua\n",
     "BigWigs/Locales/enUS.lua": '''local _, addonTbl = ...
 local L = addonTbl.API:NewLocale("BigWigs", "enUS")
@@ -33,10 +34,13 @@ L.gizmoReady = "Wobbly gizmo"
 L.gizmoCount = "%d gizmos plonked"
 L.gizmoUnread = "Never read gizmo"
 L.gizmoGated = "Gated gizmo"
+L.gizmoFamily = "Family gizmo"
+L.gizmoNotFamily = "Unfamily gizmo"
 L.gizmoNews = "Newer wobbly gizmo"
 L.outOfDateGizmo = "Your gizmo is old"
 L.green = "Greenish gizmo"
 L.pullStartedBy = "Plonk started by %s"
+L.theOtherTankDesc = "Gizmo tank now: %s"
 L.gizmoTable = {
     entry = "Tabled gizmo",
 }
@@ -60,9 +64,12 @@ frame.key:SetText("wobbly_key")
 SendChatMessage("Yelled gizmo", "YELL")
 frame.x:SetText("Glued gizmo of " .. name)
 core:Print(L.pullStartedBy:format(name))
+frame.tank:SetText(L.theOtherTankDesc:format(tank or L.none))
 local tbl, old = L.gizmoTable, L.outOfDateGizmo
 ''',
     "BigWigs/Gated.lua": "print(L.gizmoGated)\n",
+    "BigWigs/Family.lua": "print(L.gizmoFamily)\n",
+    "BigWigs/NotFamily.lua": "print(L.gizmoNotFamily)\n",
     "BigWigs/Kept.lua": "print(CL.you)\n",
     "BigWigs/WhatsNew.lua": "f:SetText(L.gizmoNews)\n",
     "BigWigs_Plugins/BigWigs_Plugins.toc": "Bars.lua\n",
@@ -104,17 +111,20 @@ class Text(unittest.TestCase):
         for en in ("Wobbly gizmo", "%d gizmos plonked", "Plonky panel", "Plonk started by %s", "Tabled gizmo",
                    "Gizmo bombs", "%s on gizmo", "Greenish gizmo"):
             self.assertIn(en, self.en)
+        self.assertIn("Family gizmo", self.en, "Forever loads a file gated for its family, mainline (seen in the game)")
         for en, why in (("Never read gizmo", "no loaded file reads it"),
                         ("Gated gizmo", "its file is gated off for Forever (AllowLoadGameType)"),
+                        ("Unfamily gizmo", "its file is gated off for Forever's family (ExcludeLoadGameType mainline)"),
                         ("Newer wobbly gizmo", "news stays English (lesson 43)"),
                         ("Your gizmo is old", "an update line stays English (STAY_PATHS)"),
+                        ("Gizmo tank now: %s", "its slot holds a name or the addon's English none: a half line"),
                         ("Gizmo King", "a Forever boss name is a game name"),
                         ("Yelled gizmo", "a yell: sent to other players"), ("wobbly_key", "a key"),
                         ("Glued gizmo of ", "a piece glued to a name in code")):
             self.assertNotIn(en, self.en, why)
         self.assertEqual(S.toc_files(Path(self.dir.name) / "BigWigs", "BigWigs.toc"),
                          ["Locales/enUS.lua", "Locales/enUS_common.lua", "Locales/ruRU.lua", "Init_Camelot.lua",
-                          "Loader.lua", "Kept.lua", "WhatsNew.lua"])
+                          "Loader.lua", "Kept.lua", "Family.lua", "WhatsNew.lua"])
         self.assertEqual(S.version(self.addon), "9.9.9")
         count = next(r for r in self.rows if r[1] == "%d gizmos plonked")
         self.assertEqual(count[3][0][0], "BigWigs/Loader.lua", "a locale path's place is its first loaded read")

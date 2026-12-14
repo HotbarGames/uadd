@@ -55,18 +55,18 @@ local function SamePath(a, b)
     return type(a) == "string" and type(b) == "string" and (a:gsub("/", "\\"):lower()) == (b:gsub("/", "\\"):lower())
 end
 
--- What U.FontBack needs later: { object, path, size, flags, own }. `own`: the font differed from its
--- object's (set by hand before us), so the file, size and flags go back too (with `byhand`: the size and flags of
--- the addon's SetFont of our file read back since, FontReadBack.lua). Never on a button's label: its
--- client changes the object with the state, so the two differing proves nothing there, and a Latin file put
--- back on it would stay (lesson 46). Only U.CyrOnOwn can prove a label's font was set by hand (`byhand`).
--- `unsafe`: no object of its chain may go back (lesson 47), so U.FontBack leaves the font as it is. Never ours as
--- its own (U.OurObject, FontObject.lua): such a record has no object, and U.FontBack takes ours off (U.FontOursOff).
+-- What U.FontBack needs later: { object, path, size, flags, own }. `own`: the font differed from its object's (set by
+-- hand before us), so the file, size and flags go back too (with `byhand`: the size and flags of the addon's SetFont of
+-- our file read back since, FontReadBack.lua). Never on a button's label: its client changes the object with the state,
+-- so the two differing proves nothing there, and a Latin file put back on it would stay (lesson 46). Only U.CyrOnOwn
+-- can prove a label's font was set by hand (`byhand`). `unsafe`: no object of its chain may go back (lesson 47): the
+-- font stays. Never ours as its own (U.OurObject): no object, and U.FontBack takes ours off (U.FontOursOff).
 function U.SaveFont(fs)
     local p, s, f = fs:GetFont()
     local o, unsafe = U.SafeFontObject(fs)
     o = U.FontBase(o)
     if U.OurObject(o) then o, unsafe = nil, nil end
+    if o == nil and not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, p, s, f) end
     local was = { object = o, path = p, size = s, flags = f, unsafe = unsafe or nil }
     if type(o) == "table" and o.GetFont and not U.LabelButton(fs) then
         local op, osize, oflags = o:GetFont()

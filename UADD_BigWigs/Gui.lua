@@ -14,6 +14,7 @@
 --     functions in place), and again whenever a function is no longer the one we hooked (each Sync, and each
 --     addon's ADDON_LOADED: a newer AceGUI in a later addon is hooked again before anything draws on it).
 --   * A label that is a game name alone (a boss page's spell or boss) is asked of the name routes (Name below).
+--   * A text of a window of ours left English for want of our word goes to U.Missed (tools/missed.py lists it).
 -- Never in combat: the walker waits (lesson 36). Values stay as they are: only drawn FontStrings change, never an
 -- option table, a list's keys or a saved word (lesson 14); text boxes (import and export strings, names typed)
 -- are never walked (lesson 13). Fonts, the hold key and off are the walker's (lessons 2, 23, 32, 45, 46, 47, 83).
@@ -107,14 +108,21 @@ end
 -- known yet ("wait") or no source: nil, the English stays, never kept for this text (lesson 40); the core's memo
 -- keeps its misses, so a text asked again costs one look-up. A description (sentences) is no name: it stays English.
 local KINDS, WHOLE = { "spell", "npc" }, { whole = true }
-local function Name(en, fs)
-    if type(U.NameText) ~= "function" then return nil end
-    local at = Inside(fs)
-    if not at or lists[at] then return nil end
+local function Name(en, at)
+    if type(U.NameText) ~= "function" or not at or lists[at] then return nil end
     local head, core, tail = "", en, ""
     if find(en, "|", 1, true) then head, core, tail = ns.Words.Peel(en) end
-    local uk = U.NameText(core, KINDS, WHOLE)
-    return uk and (head .. uk .. tail) or nil
+    local uk, wait = U.NameText(core, KINDS, WHOLE)
+    if uk then return head .. uk .. tail end
+    return nil, wait
+end
+
+-- The miss path (U.Missed, only while "/uadd missed on"; cheap when off): a text on a window or page of ours that stays
+-- English because we have no Ukrainian for it, never a row of an open list (the player's names, lesson 13), never one
+-- whose game name is not known yet. The walker never runs in a fight, so neither does this.
+local function Miss(en, fs, at)
+    if lists[at] or type(U.Missed) ~= "function" then return end
+    pcall(U.Missed, "bw", en, fs)
 end
 
 local GW = U.Walk({
@@ -126,25 +134,34 @@ local GW = U.Walk({
     -- Cheapest first (lesson 12): another addon's widget (a pooled one we walked once) costs no Translate and, with
     -- no window of ours shown, no stack look. A text inside our window is asked once per FontString (its answer
     -- kept with its English, never a "wait"), not again on each walk that any widget made while it shows asks for.
+    -- Words.Text, not Translate: a tree label is an icon glued before our word ("|T...|t " .. its word); the icon
+    -- stays, the word inside is asked (lesson 6).
     Lookup = function(en, fs)
-        if Inside(fs) then
+        local at = Inside(fs)
+        if at then
             if gen ~= ns.Words.Gen then seenEn, seenUk, gen = setmetatable({}, weak), setmetatable({}, weak), ns.Words.Gen end
-            local uk
+            local uk, waited = nil, false
             if seenEn[fs] == en then
                 uk = seenUk[fs] or nil
             else
-                uk = ns.Words.Translate(en)
-                if uk or not ns.Words.Waited() then seenEn[fs], seenUk[fs] = en, uk or false end
+                uk = ns.Words.Text(en)
+                waited = ns.Words.Waited()
+                if uk or not waited then seenEn[fs], seenUk[fs] = en, uk or false end
             end
-            if not uk then return Name(en, fs), false end
-            return uk, false
+            if uk then return uk, false end
+            local name, wait = Name(en, at)
+            if not name and not wait and not waited then Miss(en, fs, at) end
+            return name, false
         end
         -- A pooled widget filled before it is added: only in the frame a widget was made while ours shows (a walk
         -- or the hold key's pass over texts we hooked once is never BigWigs_Options' code: no stack look then).
-        if madeAt ~= nil and madeAt == Now() and AnyShown() and ns.Words.Maybe(en) and FromOptions() then return ns.Words.Translate(en), false end
+        if madeAt ~= nil and madeAt == Now() and AnyShown() and ns.Words.Maybe(en) and FromOptions() then return ns.Words.Text(en), false end
         return nil, false                -- a pooled widget another addon uses now: its English
     end,
     font = true,
+    -- An AceConfigDialog page sits deep: window > tab group > its group > tree > scroll frame > widget > its text is
+    -- 13 frames down, a page with tabs (its auras page) 17; the core's 12 left them all unhooked, English (2026-12-14).
+    depth = 30,
 })
 G.W = GW
 

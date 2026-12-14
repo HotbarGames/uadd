@@ -157,7 +157,7 @@ function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
     if ns.BW[Key(s)] ~= nil then return true end
-    local _, b = find(s, "^|T[^|]*|t")
+    local _, b = find(s, "^|T[^|]*|t *")             -- an options tree label: its icon, a space, the word
     return b ~= nil and b < #s and ns.BW[Key(sub(s, b + 1))] ~= nil
 end
 

@@ -127,3 +127,48 @@ holds a step budget (the same on any load) next to a clock.py-stretched ms bound
 Fix: `tools/harness/flow_fxpb.py` (TICK_STEPS 9700, M.tickSteps; the ms bound by clock.bound). Check: the fxpb flow
 205/205; mutants `memo cut` (10,101 steps) and `One twice` (10,557) fail the steps, `C work per miss` (1.17 ms, 8,898
 steps) fails the ms bound.
+
+**Lesson 45 again, the family member taken for a label's own font and for ours (self-test, 2026-12-14).** The owner's
+`/uadd selftest` (1.5.0) failed "held, English not in UADD's font" on about 300 labels (DCI, OneForAll, Auto Potion,
+GTFO, LayerSwap: before `FRIZQT___CYR.TTF/-`, held `FRIZQT__.TTF/GameFont*`) and "off, UADD's font stays" on GTFO's
+four Test buttons and Auto Potion's Reset to Default (our copy `UADD_CyrFontB*` after off). The hold lines were a
+false alarm: those labels were on their own game object, drawn in the family's Cyrillic member; `U.FontWatched` was a
+bare mark that nothing cleared once a game object went back on (SetFontObject is not watched, and the member's file
+fools the SetFont test). The off lines were real: a button label got our words before our font, so `U.SaveFont`
+saved the member's file and no object as its own; the hold key's give-back then dropped that record ("its own font is
+Cyrillic") while the button's states kept our copies, nothing saved again on release, and off had nothing to give.
+Rule: a button label read as the member (our file, no object, Cyrillic text) saves its button's state object and that
+object's file; UADD's font on a label is our file set by hand (by the core, or by the addon's SetFont of ours read
+back, lesson 48) and still drawn, or our object (or button copy) on it.
+Fix: U.SaveFont calls `U.LabelStateFont` (`UADD/ButtonFont.lua`); `UADD/FontReadBack.lua` U.FontWatched (`hand`).
+Check: `flow_button.py --prove` step 19 (`flow_button_member.lua`), mutant `statefont`; `flow_selftest.py --prove` st
+11b, cut `watched stale`; st 11c, cut `pinned ours`. Open: a plain label saved under the member has no object to recover (record: the member's file).
+
+## 94. Pages deeper than the walk, and files Forever loads by its family (BigWigs, 2026-12-14)
+
+**What went wrong.** In the owner's check of 1.5.0, most of BigWigs' options window stayed English: its main page,
+the auras page with its tabs, and half the tree on the left. `/uadd missed on` showed nothing for it. Four causes:
+
+- The core walker goes 12 frames down by default. An AceConfigDialog page in that window sits 13 frames down (window,
+  tab group, group, tree, scroll frame, widget, its text), and a page with tabs 17. Their texts were never hooked; the
+  few in Ukrainian were widgets reused from the pool that had been hooked before.
+- A tree label is an icon glued before the word (`|T...|t ` and the word). The window's lookup asked the whole text,
+  icon and all, so no word was found.
+- `tools/bw_source.py` read only the files gated for Forever's own game type ("camelot"). Forever also loads the
+  files gated for its family, "mainline" (the owner saw the auras page and its sound tab), but not "classic" or
+  "standard" files. So the texts of three files never became rows.
+- The window's miss path never called `U.Missed`, and the walker never does.
+
+**Rule.** A walker over a window built of nested containers sets `depth` to its deepest page (count it in the
+harness: frames from the root to the deepest text), as the Leatrix modules do with 30. A label that may carry an icon
+or one colour is asked through the module's peeling lookup (Words.Text), never the bare one. A source reader takes a
+file when its allow gate names Forever's game type or its family and its exclude gate names neither
+(`GAMES = ("camelot", "mainline")`). Each window's lookup that leaves our text English calls `U.Missed` (never for an
+open list's rows, a name still loading, or a "wait" answer).
+
+**Check.** `python3 -m unittest tools.test_bw_text`: a file gated for the family is read; one gated for "classic" or
+"standard", or excluded for the family, is not. `python3 tools/harness/flow_bw.py --prove`, step 10: the stand-in's
+tree tab (a page 17 frames down, a tree label with an icon, a toggle with no word of ours) wants each text ours in a
+Cyrillic font and the one with no word noted missed once; mutants "the walk stops at the core's 12 frames", "a tree
+label's icon hides our word" and "a text left English is never noted missed" each fail it. `tools/eui_reach.py` takes
+the same `GAMES` (EllesmereUI has no "mainline" gate today, so its rows did not change).

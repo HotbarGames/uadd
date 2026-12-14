@@ -26,7 +26,8 @@ flow_selftest.lua, run in order in one game:
   st 10 (flow_selftest4.lua) an "on" that throws is tried once more, else named in chat and kept for the next
         login; not opted in, the saved file holds only a mark mid-run, and a run cut short with nothing off is gone.
   st 11 (flow_selftest5.lua, family_member.lua) a label a game family draws in its Cyrillic member, never fonted
-        by UADD: held, counted as never fonted, no failure (the owner's run of 2026-12-11).
+        by UADD: held, counted as never fonted, no failure (the owner's run of 2026-12-11); 11b one the core fonted
+        once, its game object put back since while Ukrainian (the owner's run of 2026-12-14), the same.
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
@@ -88,6 +89,13 @@ CUTS = {
     "member Ours": ("UADD/SelfTestKey.lua",
                     "return fs:GetFontObject() ~= nil or (U.FontWatched and U.FontWatched(fs)) or false",
                     "return true", "st 11 a label its game family draws"),
+    # the owner's run of 2026-12-14: U.FontWatched was the bare mark, stale once a game object went back on the label
+    "watched stale": ("UADD/FontReadBack.lua",
+                      "    if oursOn[fs] ~= true then return false end\n    local o = fs.GetFontObject and fs:GetFontObject() or nil\n"
+                      "    return o ~= nil and (U.OurObject(o) or U.FontBase(o) ~= o)\n",
+                      "    return oursOn[fs] == true\n", "st 11b a label ours left"),
+    "pinned ours": ("UADD/FontReadBack.lua", "    if oursOn[fs] then hand[fs] = U.IsCyrFont(path) or nil end", "",
+                    "st 11c our file pinned"),
     "best page": ("UADD/SelfTest.lua", "if best ~= nil and best ~= last then Page(best, state) end", "", "st 5"),
     "recover first": ("UADD/SelfTest.lua", "    Recover()                                         -- a run cut short",
                       "    -- a run cut short", "st 7"),

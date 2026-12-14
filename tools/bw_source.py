@@ -3,8 +3,9 @@ English; it is read from the pinned addons (tools/addons_path.py) and goes only 
 
 Five addons, siblings in the AddOns folder: BigWigs (the folder passed in: loader, API, tools, locale files),
 BigWigs_Core, BigWigs_Plugins, BigWigs_Options and BigWigs_Forever. Only the files the Forever client loads: the TOC's
-own list with its per-file gates read for game type "camelot" (`[AllowLoadGameType ...]` must name it,
-`[ExcludeLoadGameType ...]` must not; `[TextLocale]` lines are other locales; `Init_[Game].lua` is Init_Camelot.lua),
+own list with its per-file gates read for game type "camelot" of family "mainline" (GAMES: `[AllowLoadGameType ...]`
+must name one, `[ExcludeLoadGameType ...]` none; `[TextLocale]` lines are other locales; `Init_[Game].lua` is
+Init_Camelot.lua),
 less FILES_OUT. Two kinds of places, both keyed "Code." + UADD.Hash of the text AS DRAWN (lesson 42):
   - a value of its English locale tables (L: Locales/enUS.lua, CL: enUS_common.lua; tools/bw_locale.py) that a
     loaded file reads (L.key, L["key"], CL.key, GetLocale("BigWigs").key; in BigWigs_Forever `L` is the boss file's
@@ -31,6 +32,10 @@ from bw_locale import locales, uses  # noqa: E402
 FOLDER, TOC = "BigWigs", "BigWigs.toc"
 ADDONS = ("BigWigs", "BigWigs_Core", "BigWigs_Plugins", "BigWigs_Options", "BigWigs_Forever")
 GAME = "camelot"
+# The names a gate may give Forever by: its own and its family's. The game showed it (2026-12-14): Forever loads the
+# files gated `[AllowLoadGameType mainline]` (the Auras page, the aura sounds tab), not those gated "classic" or
+# "standard" (no auto-reply, nameplates or timeline page).
+GAMES = (GAME, "mainline")
 FILES_OUT = {"Libs/": "library", "Locales/": "locale file (read as a table)", "!Locales/": "boss names' locales"}
 TAG = re.compile(r"\[(\w+) ([^\]]*)\]")
 
@@ -57,7 +62,8 @@ def toc_files(folder, toc):
         rel = TAG.sub("", line).strip().replace("\\", "/").replace("[Game]", "Camelot")
         if not rel.endswith(".lua") or "[" in rel:
             continue
-        if GAME not in tags.get("AllowLoadGameType", [GAME]) or GAME in tags.get("ExcludeLoadGameType", []):
+        allow, deny = tags.get("AllowLoadGameType", [GAME]), tags.get("ExcludeLoadGameType", [])
+        if not any(g in allow for g in GAMES) or any(g in deny for g in GAMES):
             continue
         out.append(rel)
     return out

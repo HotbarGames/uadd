@@ -74,6 +74,11 @@ def group_of(folder, rel):
     return RUNTIME.get(folder, "P1")
 
 
+# The names a gate may give Forever by: its own game type and its family's (docs/LESSONS13.md lesson 94: the game
+# loads BigWigs' files gated "mainline", not "classic" or "standard" ones).
+GAMES = ("camelot", "mainline")
+
+
 def toc_files(base, folder):
     """(loads on Forever, [.lua paths in TOC order]) of one folder. Per-file standard-only and locale tags are out."""
     d = Path(base) / folder
@@ -92,15 +97,15 @@ def toc_files(base, folder):
         path = re.sub(r"\s*\[.*$", "", line).replace("\\", "/")
         if path.startswith("..") or not path.endswith(".lua") or "AllowLoadTextLocale" in tags:
             continue
-        if "AllowLoadGameType" in tags and "camelot" not in tags["AllowLoadGameType"]:
+        if "AllowLoadGameType" in tags and not any(g in tags["AllowLoadGameType"] for g in GAMES):
             continue
-        if "ExcludeLoadGameType" in tags and "camelot" in tags["ExcludeLoadGameType"]:
+        if "ExcludeLoadGameType" in tags and any(g in tags["ExcludeLoadGameType"] for g in GAMES):
             continue
         if re.search(r"(?i)(^|/)libs?/", path):
             continue
         files.append(path)
     allow = hdr.get("AllowLoadGameType")
-    return allow is None or "camelot" in [x.strip() for x in allow.split(",")], files
+    return allow is None or any(g in [x.strip() for x in allow.split(",")] for g in GAMES), files
 
 
 def folders(base):

@@ -4,6 +4,10 @@
 --   S.OpenOptions()   AceGUI Frame (title, status) + TabGroup with four tabs; the Options tab is an AceConfigDialog
 --                     app "BigWigs" (toggles); the boss tab is built by hand (Heading, CheckBox whose label is a SPELL
 --                     = a game name, a role prefix glued to it, a description label, a button)
+--                     A fifth tab "tree" is the real Options tab's shape: a SimpleGroup whose type is changed (so
+--                     AceConfigDialog makes a ScrollFrame), app "BigWigsTree" opened in it: a tree, its general page
+--                     (toggles), a plugin page named with an icon before its word and tabs of its own (toggles, a button,
+--                     a description, a toggle with no word of ours), 13 to 17 frames down (lesson 2: the depth).
 --   S.OpenShare()     a share window: Frame, EditBox with an import string (stays English), an export Button
 --   S.CloseOptions()  releases every widget back to AceGUI's pool
 local S = BigWigsStandIn
@@ -18,7 +22,11 @@ local O = {
     opt2 = "Wobble volume", opt2d = "How much the gizmo wobbles.", bossHead = "Wibbles of %s", rolePre = "Plonker - %s",
     spellDesc = "Plonks the nearest gizmo for a while.", button = "Plonk all", shareTitle = "Plonk sharing",
     shareHint = "Paste the plonk string here", exportBtn = "Plonk export", importStr = "WIBBLE1:abc123",
+    tab5 = "Plonk tree", treeGen = "Plonk general", treeOpt = "Deep plonk toggle", treePage = "Wibble page",
+    subTab1 = "Plonk subtab", subTab2 = "Wobble subtab", deepOpt = "Deepest plonk toggle", deepBtn = "Deep plonk button",
+    deepDesc = "Plonks deep down the page.", noWord = "Unworded plonk toggle",
 }
+O.ICON = "|TInterface\\AddOns\\BigWigs\\Media\\Icons\\Menus\\Bars:20|t "
 S.O = O
 for k, v in pairs(O) do S.T[k] = v end
 
@@ -30,6 +38,28 @@ ACR:RegisterOptionsTable("BigWigs", {
             get = function() return state.toggle end, set = function(_, v) state.toggle = v end },
         two = { type = "range", name = O.opt2, desc = O.opt2d, order = 2, min = 1, max = 10,
             get = function() return state.range end, set = function(_, v) state.range = v end },
+    },
+})
+
+-- The real Options tab: its tree app (Options.lua registers "BigWigs" with a "general" group and the plugins' groups).
+ACR:RegisterOptionsTable("BigWigsTree", {
+    type = "group", name = O.tab5, childGroups = "tree",
+    get = function(i) return state[i[#i]] end, set = function(i, v) state[i[#i]] = v end,
+    args = {
+        general = { type = "group", name = O.treeGen, order = 0, args = {
+            gopt = { type = "toggle", name = O.treeOpt, order = 1 },
+        } },
+        page = { type = "group", name = O.ICON .. O.treePage, order = 1, childGroups = "tab", args = {
+            sub1 = { type = "group", name = O.subTab1, order = 1, args = {
+                dopt = { type = "toggle", name = O.deepOpt, order = 1 },
+                dbtn = { type = "execute", name = O.deepBtn, order = 2, func = function() end },
+                ddesc = { type = "description", name = O.deepDesc, order = 3 },
+                nword = { type = "toggle", name = O.noWord, order = 4 },
+            } },
+            sub2 = { type = "group", name = O.subTab2, order = 2, args = {
+                dopt2 = { type = "toggle", name = O.deepOpt, order = 1 },
+            } },
+        } },
     },
 })
 
@@ -69,10 +99,17 @@ function S.OpenOptions()
     local tabs = AceGUI:Create("TabGroup")
     tabs:SetLayout("Fill")
     tabs:SetTabs({ { value = "options", text = O.tab1 }, { value = "tools", text = O.tab2 },
-        { value = "raid", text = O.tab3 }, { value = "dungeon", text = O.tab4 } })
+        { value = "raid", text = O.tab3 }, { value = "dungeon", text = O.tab4 }, { value = "tree", text = O.tab5 } })
     tabs:SetCallback("OnGroupSelected", function(widget, _, group)
         widget:ReleaseChildren()
-        if group == "options" then
+        if group == "tree" then
+            local g = AceGUI:Create("SimpleGroup")
+            g.type = "BigWigsOptions"                    -- as Options.lua: AceConfigDialog makes a ScrollFrame in it
+            g:SetFullHeight(true) g:SetFullWidth(true)
+            ACD:Open("BigWigsTree", g)
+            widget:AddChild(g)
+            S.tree = g
+        elseif group == "options" then
             local g = AceGUI:Create("SimpleGroup") g:SetLayout("Flow") g:SetFullWidth(true) widget:AddChild(g)
             ACD:Open("BigWigs", g)
         elseif group == "raid" then

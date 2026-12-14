@@ -80,6 +80,9 @@ local UK = {
     opt2 = "Гучність хитання", opt2d = "Наскільки хитається гаджет.", bossHead = "Вібли: %s", rolePre = "Плонкер - %s",
     spellDesc = "Плонкає найближчий гаджет на деякий час.", button = "Плонкнути все", shareTitle = "Обмін плонком",
     shareHint = "Вставте рядок плонку сюди", exportBtn = "Експорт плонку",
+    tab5 = "Дерево плонку", treeGen = "Загальний плонк", treeOpt = "Глибокий перемикач плонку", treePage = "Сторінка вібла",
+    subTab1 = "Вкладка плонку", subTab2 = "Вкладка хитання", deepOpt = "Найглибший перемикач плонку",
+    deepBtn = "Глибока кнопка плонку", deepDesc = "Плонкає глибоко на сторінці.",
 }
 local SORT = { msg = "n", bar = "n", pullIn = "v", pullStopped = "f", breakIn = "v", popup = "f", bossHead = "n", rolePre = "n" }
 local SPUK = { Quixbolt = "Квіксболт", Wobblefire = "Хитковогонь" }

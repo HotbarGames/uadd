@@ -1,7 +1,7 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`.
 Must read: module Lua: its groups' lessons, in full, again after compaction; harness/flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
-A: all modules checked; P: some/once; N: none. EN/UA: English/Ukrainian.
+A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
@@ -27,7 +27,7 @@ A: all modules checked; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core. EN-back hook after off: pcall, U.ReportError/Fault, ns.On()
 - 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, own errors. No geterrorhandler
 - 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: step budget
-- 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): by its object (row arg1/arg2)
+- 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): by its object (arg1/arg2)
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to string
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
 - 35*+ A U.ChatHook, U.PrintHook, U.OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
@@ -39,11 +39,11 @@ A: all modules checked; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 57 P Secure child protects window (2nd return false): walk, skip U.WalkFrames.Protected
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData; pcall swap
 - 61 P List with nil holes: no #, keep count
-- 66 P Leatrix "F"+16 root: only if its files made it (U.OnNewFrame at load) or by title
+- 66 P Leatrix "F"+16 root: only if its files made it or by title
 - 67+ P Hold/on-off redraw: words; refresh shown tabs
-- 71 P Page built while held: on release fix frames, tip items, read font back; format keys stay
+- 71 P Page built while held: release: fix frames, tip items, font back; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
-- 73+ P Others' frames: pcall each, skip throwers; count before list; no nested step
+- 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
 - 77 P 1 core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow
 - 83 P Addon's font file after our text: SetFont post-hook redoes ours; later windows: roots
 - 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench per subject. Walk: sliced
@@ -52,6 +52,7 @@ A: all modules checked; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 89 A Walkers: 1 new-frame fan (FanJoin)
 - 90 P Key-up: cache picks + inputs; off forgets
 - 91 P Budget walk: check per text/part; resume
+- 94 P Walk to deepest page; read mainline files
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 
 ## Finding and matching texts

@@ -35,6 +35,9 @@ STAY_PATHS = {
     r"L\.(sourceCheckout|alphaRelease|officialRelease|guildRelease|littlewigs\w*Release|littlewigsSourceCheckout"
     r"|oldVersionsInGroup|outOfDate\w*|removeAddOn|warnSeveralReleases|warnOldBase|warnTwoReleases"
     r"|getNewRelease|tempRenameFeat|newFeatures)": "version and update line (lesson 43)",
+    r"L\.aurasHelpTip": "a one-time new-feature notice, news (lesson 43)",
+    r"L\.(theOtherTankDesc|auraSoundTankDesc)": "its slot holds a player's name or its own English none word: a half "
+                                                "line either way one sort is read (lesson 7)",
     r"L\.(upToDate|dbmUsers|noBossMod|offline)": "version check list (lesson 43)",
     r"L\.addOnLoadFailedWithReason": "developer line",
     r"L\.spell_under_you": "a sound name it registers and compares (lesson 14)",

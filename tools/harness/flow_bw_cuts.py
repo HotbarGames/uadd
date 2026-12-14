@@ -10,12 +10,17 @@ GAPS = {
     "chat copy: the drawn message not noted": ("Swap.lua", "if plug[fs] then W.Note(t, uk) end", "", 1),
     "chat copy: the gate knows no drawn message": ("Chat.lua", "return W.Maybe(s) or W.Copy(s) ~= nil end",
                                                    "return W.Maybe(s) end", 1),
-    "gui: a bare spell label asks no name route": ("Gui.lua", "if not uk then return Name(en, fs), false end",
-                                                   "if not uk then return nil, false end", 10),
-    "gui: a name not known yet is kept on its text": ("Gui.lua", "if not uk then return Name(en, fs), false end",
-                                                      "if not uk then return Name(en, fs) end", 10),
-    "gui: an open list's rows get names": ("Gui.lua", "if not at or lists[at] then return nil end",
-                                           "if not at then return nil end", 10),
+    "gui: a bare spell label asks no name route": ("Gui.lua", "local name, wait = Name(en, at)",
+                                                   "local name, wait = nil, nil", 10),
+    "gui: a name not known yet is kept on its text": ("Gui.lua", "return name, false\n", "return name\n", 10),
+    "gui: an open list's rows get names": ("Gui.lua", "or not at or lists[at] then return nil end",
+                                           "or not at then return nil end", 10),
+    # 5. Gui.lua (2026-12-14, the owner saw the options window English): its pages lie deeper than the core's 12 frames;
+    # a tree label is an icon before our word; a text left English goes to the miss path. Step 10.
+    "gui: the walk stops at the core's 12 frames": ("Gui.lua", "    depth = 30,\n", "", 10),
+    "gui: a tree label's icon hides our word": ("Gui.lua", "uk = ns.Words.Text(en)", "uk = ns.Words.Translate(en)", 10),
+    "gui: a text left English is never noted missed": (
+        "Gui.lua", "if not name and not wait and not waited then Miss(en, fs, at) end", "", 10),
     "gui: a newer AceGUI in a later addon not hooked at its load": (
         "Gui.lua", "if name == OPT then G.Install() elseif installed then U.SafeCall(Hooks) end",
         "if name == OPT then G.Install() end", 12),

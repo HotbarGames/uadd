@@ -15,6 +15,7 @@ local records = setmetatable({}, { __mode = "k" })   -- FontString -> its newest
 local watched = setmetatable({}, { __mode = "k" })   -- FontString -> true once its SetFont is hooked
 local oursOn = setmetatable({}, { __mode = "k" })    -- FontString -> true while the font the core put on is on
 local uaddAt = setmetatable({}, { __mode = "k" })    -- FontString -> "size|flags" UADD's own call last set
+local hand = setmetatable({}, { __mode = "k" })      -- FontString -> true: the last file set by hand was ours
 local selfSet, faults = 0, 0                          -- selfSet: up while the core sets a font itself
 
 local function SamePath(a, b)
@@ -41,6 +42,7 @@ function U.SetFontSelf(fs, path, size, flags)
     local ok, err = pcall(fs.SetFont, fs, path, size, flags)
     selfSet = selfSet - 1
     if not ok then error(err, 0) end
+    hand[fs] = U.IsCyrFont(path) or nil
 end
 
 -- Did UADD's own code make this call? The first addon file on the stack past this one decides (as Guard.lua's).
@@ -63,6 +65,7 @@ local function ByPath(was) return (was.own or was.byhand) and not U.IsCyrFont(wa
 -- After their SetFont: cheapest tests first (lesson 12); the stack only when a record would change, once per size.
 local function OnTheirFont(fs, path)
     if selfSet > 0 then return end
+    if oursOn[fs] then hand[fs] = U.IsCyrFont(path) or nil end   -- ours read back and pinned by hand (U.FontWatched)
     local list = records[fs]
     if not list or not oursOn[fs] then return end
     local cyr = U.CyrFontPath()
@@ -103,8 +106,18 @@ function U.FontWatch(fs)
     end)
 end
 
--- True while the font the core put on fs is on (U.FontWatch), for the self-test (SelfTestKey.lua).
-function U.FontWatched(fs) return oursOn[fs] == true end
+-- True while the font the core put on fs is on, for the self-test (SelfTestKey.lua): our file set by hand (by the
+-- core, or by the addon's SetFont of ours read back, lesson 48: the client may report no object then) and still
+-- drawn, or ours watched (U.FontWatch) with our object or a button copy of ours on it. `oursOn` alone goes stale: an
+-- object the addon (or a give-back) put on while the text stays Cyrillic is drawn in the game family's member, whose
+-- file is ours and whose object the client does not report (lesson 45 again; the self-test of 2026-12-14 failed the
+-- hold on about 300 such labels of DCI, OneForAll, Auto Potion, GTFO and LayerSwap that ours was no longer on).
+function U.FontWatched(fs)
+    if hand[fs] and U.IsCyrFont((fs:GetFont())) then return true end
+    if oursOn[fs] ~= true then return false end
+    local o = fs.GetFontObject and fs:GetFontObject() or nil
+    return o ~= nil and (U.OurObject(o) or U.FontBase(o) ~= o)
+end
 
 -- U.FontBack put its own font back: once ours is off (on(fs) false), their SetFont is theirs again.
 function U.FontUnwatch(fs, on)
