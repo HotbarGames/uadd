@@ -1,11 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.ae0d642b"] = "Колесо миші: масштаб  -  перетягування: переміщення  -  клік по босу: його здобич  -  макет карти: Forever Simple World Map від Tarolg"
 T["Code.a7df50cc"] = "Клік: показати його здобич у розділі \"Боси та здобич\"."
 T["Code.53d429d5"] = "Вхід"
 T["Code.965919e9"] = "Позиції босів для цього підземелля ще невідомі."
@@ -110,7 +109,6 @@ T["Code.7b0732d7"] = "Ранг 12-13 (епічний)"
 T["Code.962d3ad6"] = "Ранг 14"
 T["Code.480e2c53"] = "Зброя рангу 14"
 T["Code.c9e059f8"] = "Ще немає у Forever"
-T["Code.177fa5c7"] = "Комплект, створений для WoW Forever. Звідки випадають його частини, ще невідомо."
 T["Code.6c1de880"] = "Нейтральний"
 T["Code.5971ebe2"] = "Дружній"
 T["Code.b512a954"] = "Почесний"
@@ -161,7 +159,6 @@ T["Code.87e1f263"] = "є %d / %d"
 S["Code.87e1f263"] = "vv"
 T["Code.c1ba263c"] = "Рів. %d"
 S["Code.c1ba263c"] = "v"
-T["Code.ef4d1745"] = "джерела ще немає"
 T["Code.ca20d8de"] = "Частини"
 T["Code.7c8c5c26"] = "Показати"
 T["Code.940224b0"] = "Бонуси комплекту"
@@ -276,3 +273,7 @@ T["Code.fe0fe2d3"] = "Усі слоти"
 T["Code.572ed181"] = "Показує весь список бажань, відсортований за слотами. Клацніть ще раз, щоб побачити лише вибраний слот."
 T["Code.3b526c3b"] = "Очистити все: усе зі списку бажань цього персонажа (предмети й зачарування)."
 T["Code.659f2b62"] = "Розумне очищення: лише предмети, які більше не є покращенням (такі самі або гірші за ваші, для вашої спеціалізації). Предмети без даних і зачарування залишаються."
+T["Code.3b7e6f5f"] = "Очистити все (%d)"
+S["Code.3b7e6f5f"] = "v"
+T["Code.0432632d"] = "Розумне очищення (%d)"
+S["Code.0432632d"] = "v"

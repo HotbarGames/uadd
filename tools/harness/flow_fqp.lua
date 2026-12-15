@@ -36,7 +36,10 @@ local CUTS = {
     pages = { "Pages.lua", "    Subs(main)\n", "" },
     rename = { "Screen.lua", "    for _, cat in ipairs(subs) do U.SafeCall(Rename, cat, want) end\n", "" },
     -- Its Quest Finder (Finder.lua, flow_fqp_finder.py)
-    fcyrfix = { "Finder.lua", "        if U.CyrFix(fs, kept) then\n", "        if true then\n" },
+    fcyrfix = { "Finder.lua", "        local ok, fixed = pcall(U.CyrFix, fs, kept)\n", "        local ok, fixed = true, true\n" },
+    ffontbusy = { "Finder.lua", "        fontBusy = true\n        local ok, fixed", "        local ok, fixed" },
+    frowfont = { "Finder.lua", '        hooksecurefunc(fs, "SetFontObject", SafeFontObject)\n', "" },
+    fquery = { "FinderWords.lua", '    { "No matches for %s.", "p" },\n', "" },
     -- no fglue: the core watch (UADD/Hooks.lua, lesson 77; test_hooks mutant `wrap`) covers Finder's Glue.Watch
     funknown = { "FinderWords.lua", "    return ok and Fine(uk, z) and uk or nil\n", "    return ok and Fine(uk, z) and uk or z\n" },
     fcount = { "Finder.lua", '        hooksecurefunc(p.count, "SetText", Guard(OnCount))', "        do end" },

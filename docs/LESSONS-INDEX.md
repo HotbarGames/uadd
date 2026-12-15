@@ -6,22 +6,23 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
 - 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale; measure
-- 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: hand-set U.CyrOnOwn label only, no tip
+- 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: hand-set U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); button U.ButtonCyr; no save while ours. Held/off/on: U.FontsKept/FontsForced/FontOursOn
-- 33* P Game menu checkbox/dropdown: our initializer sets button.fontString; test drawn
-- 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked, U.CyrOnLocked, read back; else its object, EN
+- 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
+- 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked, U.CyrOnLocked, read back; else its object/EN
 - 44* P Hand-set font label: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
-- 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Checks: flows, real fonts
+- 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Check: flows
 - 46*+ A Button hover/press/grey fonts: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch, Cyrillic or not; new rows: same frame
 - 70 P Others' frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once)
-- 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks; missed.py 1st
-- 76 A Char our file lacks: look-alike, other font, else drop mark; letter kept (U.CharFix)
+- 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
+- 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
+- 95 P Addon's hand-set font file after update: hook its redraw, Fix lines
 
 ## Hooks and game-wide state
-- 12*+ A Hook on all chat, tips, frames: cheap test 1st. Per frame: last EN, UA
+- 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
 - 53+ A Refilled tip: answers by text (U.TextMemo) or EXEMPT why
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods
 - 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core. EN-back hook after off: pcall, U.ReportError/Fault, ns.On()
@@ -33,11 +34,11 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 35*+ A U.ChatHook, U.PrintHook, U.OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
 - 36 P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state
 - 37+ P Install only if ns.On(); test: off restores its function
-- 39+ P Box/dead-key guards: always, on or off; error: addon's output. Mind code taking Cyrillic 1st byte
+- 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyrillic 1st byte
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, look next frame. Post-hook: U.SafeCall
 - 57 P Secure child protects window (2nd return false): walk, skip U.WalkFrames.Protected
-- 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData; pcall swap
+- 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
 - 61 P List with nil holes: no #, keep count
 - 66 P Leatrix "F"+16 root: only if its files made it or by title
 - 67+ P Hold/on-off redraw: words; refresh shown tabs
@@ -57,7 +58,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
-- 6*+ P Glued line: each part; 1 unknown = all EN. Flow/template. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
+- 6*+ P Glued line: each part; 1 unknown = all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN

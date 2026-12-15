@@ -1,10 +1,17 @@
--- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.26. Do not edit: change the review files
+-- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.30. Do not edit: change the review files
 -- (local/dbm/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as DBM draws it; $spell:%s and >%s< read as %s).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DBM or {}; ns.DBM = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.1d2d6c8a"] = "Поведінка смуг"
+T["Code.9c120db6"] = "Налаштування поведінки смуг"
+T["Code.56c2ecb0"] = "Показувати десяті, коли часу менше"
+T["Code.77547966"] = "Збільшувати / згладжувати малі смуги, коли часу менше"
+T["Code.c46b2cda"] = "Смугу сховано, коли часу більше"
+T["Code.9d07f7f8"] = "Ховати смуги, доки їхній час не стане нижчим за поріг"
+T["Code.7189fdaf"] = "Вимкнути події миші (наскрізне клацання)"
 T["Code.aeea5bfa"] = "Вимкнути скасування таймерів правим кліком"
 T["Code.9389e1e0"] = "Використовувати перейменування закляттів у тексті таймера"
 T["Code.0a34fe4c"] = "Тримати таймер активним до використання здібності"
@@ -192,11 +199,3 @@ T["Code.7026ca85"] = "Значки цього модуля"
 T["Code.c539e2f6"] = "Завантажити типові налаштування"
 T["Code.b65c0c67"] = "Експорт модуля"
 T["Code.40cf4cc8"] = "Експортує налаштування лише цього боса."
-T["Code.c52d75e0"] = "Імпорт модуля"
-T["Code.fb18c76b"] = "Цей рядок імпорту призначено для іншого типу профілю."
-T["Code.f428806c"] = "Цей рядок імпорту використовує непідтримувану версію профілю."
-T["Code.2df17521"] = "Підтримує імпорт профілів цього боса або всього модуля."
-T["Code.c1567411"] = "Автоматично покинути тіло: %s"
-S["Code.c1567411"] = "n"
-T["Code.59eda0de"] = "Увімкнути: %s"
-S["Code.59eda0de"] = "n"

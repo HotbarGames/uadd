@@ -172,3 +172,18 @@ tree tab (a page 17 frames down, a tree label with an icon, a toggle with no wor
 Cyrillic font and the one with no word noted missed once; mutants "the walk stops at the core's 12 frames", "a tree
 label's icon hides our word" and "a text left English is never noted missed" each fail it. `tools/eui_reach.py` takes
 the same `GAMES` (EllesmereUI has no "mainline" gate today, so its rows did not change).
+
+## 95. An addon's frame sets its font file by hand after an update (Dungeon Journal quest arrow, 2026-12-15)
+
+**What went wrong.** ForeverDungeonJournal 3.0.10 made a quest arrow that sets its font file by hand (`SetFont`
+with the Latin file of its font object) on each line, at each redraw. Our distance («499 ярдів») and the zone names
+on its route line drew as boxes. The arrow is outside the walk's roots, and its lines are redrawn often.
+
+**Rule.** Hook the addon's own redraw entry (a post-hook, in `UADD.SafeCall`), not a walk root: the arrow redraws
+too often for a root walk (lesson 84). In the hook, give each line `Fonts.Fix`, so its `SetFont` hook keeps ours
+when the addon sets the file again (lesson 83). Off: the addon's font comes back. Held: ours stays on the English
+text (owner, 2026-11-27).
+
+**Fix.** `UADD_DungeonJournal/Arrow.lua`, installed from `Language.lua`.
+**Check.** `python3 tools/harness/flow_dj_district.py --prove`, step 10 (the arrow grows, a goal, held, released,
+off, on; no box hits) and mutant `arrow` (the install cut).

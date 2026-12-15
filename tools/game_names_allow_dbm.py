@@ -10,6 +10,7 @@ DBM_ALLOW = {
     "Code.8fbe8d5c": "75:20b1d5e5",   # three content names given as examples: our Ukrainian says the same without them
     "Code.349eb5b2": "203:6c250cb9",  # a download site's page (releases), no game name
     "Code.1140d2a5": "128:f23975d2",  # a button's label in quotes (Okay), no game name
+    "Code.092268a8": "256:0458b766",  # a link's label in brackets (how to help with logs), no game name (read 2026-12-15)
     "Code.5293d95a": "204:9dc03a5d",  # a settings area title in capitals, no game name
     "Code.75327cc5": "436:895c9204",  # the game's sound channel (dialog), a settings term, no game name
     "Code.7c0de9eb": "221:3cc2db18",  # the same sound channel, no game name

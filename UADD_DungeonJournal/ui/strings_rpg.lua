@@ -45,6 +45,12 @@ local S = {
     RPG_DONE_OK = "Позначити виконаним",
     RPG_DONE_BACK = G"ui.back",
     RPG_DONE_CLOSE = G"ui.close",
+    -- 3.0.10: the same texts for a raid's page
+    RPG_LOCKED_MSG_RAID = "Цей рейд замкнено. Переможіть його останнього боса, щоб відкрити.",
+    RPG_LOCKED_TIP2_RAID = "Убийте останнього боса рейду, щоб відкрити цю сторінку.",
+    RPG_TRASH_HIDDEN_RAID = "Зачистьте близько 20% звичайних ворогів рейду, щоб побачити це.",
+    RPG_DONE_BUTTON_RAID = "Рейд уже пройдено до встановлення журналу",
+    RPG_DONE_CONFIRM_RAID = "Ця сторінка: %s.\n\nПозначити її як пройдену? Уся сторінка відкриється, ніби ви вбили її останнього боса. Лише для рейдів, пройдених до встановлення журналу.",
 }
 if ns then
     local all = ns.uiStrings or {}

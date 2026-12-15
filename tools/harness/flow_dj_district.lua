@@ -74,3 +74,61 @@ function M.breakNames(on)
 end
 
 function M.arrowError() return FDJ().arrowError end
+
+-- The arrow's own lines (step 10, Arrow.lua): "cyr=<lines showing Cyrillic> bad=<of them in a font with no Cyrillic>
+-- ours=<lines in our file with no Cyrillic text> kept=<lines Fonts.lua still keeps a record of>".
+local LINES = { "title", "distance", "route", "hearth", "onWay" }
+local function Arrow() return rawget(_G, "ForeverDungeonJournalArrow") end
+function M.lines()
+    local f, F = Arrow(), ns().Fonts
+    local cyr, bad, ours, kept = 0, 0, 0, 0
+    for _, k in ipairs(LINES) do
+        local fs = f and rawget(f, k)
+        if fs and fs:IsVisible() then
+            local t, isCyr = fs:GetText(), UADD.IsCyrFont((fs:GetFont()))
+            if type(t) == "string" and t:find("[\208\209][\128-\191]") then
+                cyr = cyr + 1
+                if not isCyr then bad = bad + 1 end
+            elseif isCyr then
+                ours = ours + 1
+            end
+            if F.Original(fs) then kept = kept + 1 end
+        end
+    end
+    return ("cyr=%d bad=%d ours=%d kept=%d"):format(cyr, bad, ours, kept)
+end
+
+-- Each line's text and font file, for a failing step's detail.
+function M.texts()
+    local f, out = Arrow(), {}
+    for _, k in ipairs(LINES) do
+        local fs = f and rawget(f, k)
+        if fs then out[#out + 1] = k .. "=" .. tostring(fs:GetText()) .. "@" .. tostring((fs:GetFont())) end
+    end
+    return table.concat(out, " | ")
+end
+
+-- The journal's own resize (its grip) and goal size switch: FDJ.ArrowGoalFont, which sets each file by hand.
+function M.resize(scale, big)
+    local f = Arrow()
+    FDJ().ArrowGoalScale(scale)
+    f.fdjGoalBig = big or nil
+    FDJ().ArrowGoalFont(f)
+end
+
+function M.closeJournal()
+    local j = rawget(_G, "ForeverDungeonJournalFrame")
+    if j and j:IsShown() then j:Hide() end
+end
+
+-- The on-the-way line, made on its first call (Way.Bold sets its file by hand).
+function M.onWay(text) FDJ().ArrowOnWay(Arrow(), { text }) end
+
+-- Box hits on the arrow so far (boxes.lua, also in a quiet mutant game).
+function M.arrowHits()
+    local n = 0
+    for _, h in ipairs(H.boxHits) do
+        if tostring(h.name):find("ForeverDungeonJournalArrow", 1, true) then n = n + 1 end
+    end
+    return n
+end

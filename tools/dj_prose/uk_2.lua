@@ -9,7 +9,6 @@ return {
   ["0bcceec2"] = "Поговоріть з НІП «{npc:Ursula Deline}» у місцевості «{zone:Mage Quarter}» міста «{zone:Stormwind}».",
   ["c9670fd8"] = "Зберіть 14 предметів «{item:Summoner's Salt}» з орків у локації «{zone:Redridge Mountains}» і поверніться до НІП «{npc:Ursula Deline}».",
   ["31adc48a"] = "Принесіть предмет «{item:Orb Fragments}» до НІП «{npc:Delgren the Purifier}» у локації «{zone:Ashenvale}». Нагорода: предмет «{item:Cloak of the Divine Storm}».",
-  ["67269279"] = "Знайдіть предмет «{item:Torn Letter}» (гравець повідомляє, що він випадає з НІП «{npc:Burning Blade Summoner}») і поверніться до НІП «{npc:Katherine the Pure}».",
   ["caea8a17"] = "Перш ніж почати це завдання, переконайтеся, що кожен гравець у вашій групі виконав попередній крок.",
   ["462b0c6a"] = "Це завдання виконується ПОЗА цим підземеллям: зробіть його до входу в підземелля.",
   ["1d9e56ae"] = "Принесіть предмет «{item:Techbot's Memory Core}» до НІП «{npc:Tinkmaster Overspark}» у місті «{zone:Ironforge}».",
@@ -151,7 +150,7 @@ return {
   ["ac134e38"] = "Здобудьте предмет «{item:The Coldbringer's Eye}» у підземеллі «{zone:Razorfen Downs}».",
   ["6bb17222"] = "Якщо погоджуєтеся допомогти НІП «{npc:Belnistrasz}», поговоріть із ним знову й поверніть йому камінь клятви, який він вам дав.",
   ["224ef41c"] = "Поговоріть з НІП «{npc:Tabetha}».",
-  ["29c318c2"] = "Після попереднього завдання. Ланцюжок триває в місті «{zone:Stormwind}» і веде аж до завдання в підземеллях «{zone:Maraudon}» і «{zone:Blackrock Depths}».",
+  ["29c318c2"] = "Після завдання «{quest:By The Light's Grace}». Ланцюжок триває в місті «{zone:Stormwind}» завданням «{quest:Some Good News}» і веде аж до завдання про особливі матеріали (підземелля «{zone:Maraudon}» і «{zone:Blackrock Depths}»).",
   ["547c1c53"] = "Знайдіть НІП «{npc:Prate Cloudseer}» у локації «{zone:Thousand Needles}».",
   ["cac9d89f"] = "Його видає також НІП «{npc:Xanis Flameweaver}» у місті «{zone:Thunder Bluff}», а шаманам-небородженим — ще й НІП «{npc:Alaana Stormwalker}» у локації «{zone:Mulgore}» (33.4, 22.4): зараховується будь-яке з цих завдань. НІП «{npc:Prate Cloudseer}» дає вам предмет «{item:Air Totem}» і наступне завдання.",
   ["d208a8fc"] = "Крок у підземеллі «{zone:Razorfen Kraul}». НІП «{npc:Prate Cloudseer}» видає його, коли ви здаєте завдання «{quest:Call of Air}»; здайте його НІП «{npc:Rau Cliffrunner}» у місцевості «{zone:Freewind Post}». На боці Орди цим завданням не можна поділитися.",
@@ -180,4 +179,5 @@ return {
   ["87eeed04"] = "Поговоріть з НІП «{npc:Tinkmaster Overspark}» у місті «{zone:Ironforge}».",
   ["9fe535c4"] = "Поговоріть з НІП «{npc:Klockmort Spannerspan}» у місті «{zone:Ironforge}».",
   ["8f332ac2"] = "Поговоріть з НІП «{npc:Master Mechanic Castpipe}» у місті «{zone:Ironforge}».",
+  ["d906099f"] = "Здобудьте предмет «{item:Torn Letter}» з НІП «{npc:Burning Blade Summoner}» у місцевості «{zone:Mannoroc Coven}», а потім принесіть його разом із предметом «{item:Broken Hammer}» до НІП «{npc:Katherine the Pure}».",
 }

@@ -151,7 +151,7 @@ SORTS_BY_PATH = {
     r"G\.(VoiceOverrideUnavailable|ModProfileDeleteConfirm|BossModLoaded)": "f",
     r"G\.(ImportInstanceProfilePrompt|ModImportFailed|ModImportSuccess|Mod_AutoRelease|Mod_Enabled)": "n",
     r"G\.(ModAllResetConfirm|ModAllStatResetConfirm)": "n",
-    r"G\.ImportProfileWrongTypeCore": "tt", r"G\.(ImportProfileWrongTypeInstance|ImportErrorOn|CurrentSeasonProfileInfo)": "t",
+    r"G\.CurrentSeasonCoreProfileInfo": "ttt", r"G\.ImportProfileWrongTypeCore": "tt", r"G\.(ImportProfileWrongTypeInstance|ImportErrorOn|CurrentSeasonProfileInfo)": "t",
     # boss option templates (B5): $spell:%s is drawn as a spell link (n); a stage number; a unit; a threshold
     r"L\.AUTO_ANNOUNCE_OPTIONS\.(stage|prestage)": "v", r"L\.AUTO_AURASOUND_UNIT": "nf",
     r"L\.AUTO_INFO_FRAME_OPTION_TEXT3": "nv", r"L\.AUTO_RANGE_OPTION_TEXT(_SHORT)?|L\.AUTO_RRANGE_OPTION_TEXT(_SHORT)?": "vn",

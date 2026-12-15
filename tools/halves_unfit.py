@@ -84,13 +84,17 @@ UNFIT = {
         **{"Code.9856bfbc": "stays English: its literal 1 is read as a value slot, so the one-item line never "
                             "matches its own template",
            "Code.24423d3c": "stays English: two value slots glued with no gap between, which the sample values do not fit",
-           "Code.7cd10afd": "stays English: an ability text with five value slots that the sample values do not fit"}),
+           "Code.7cd10afd": "stays English: an ability text with five value slots that the sample values do not fit"},
+        **{"Code." + k: "stays English on purpose (6.16.1): a slot holds a piece the code glues (sort u in ns.SORT: an icon, "
+                        "colour and spec labels around the set; a zone with coordinates and distance; a list of bar places), "
+                        "which no reader fills, so the whole line stays English"
+           for k in "69922694 407375e1 953b1038".split()}),
     "UADD_Mastercraft": {
         "21:c3a7c5ff": "a real gap: two slots side by side (a guide step's title, then a crafts count the code glues on, or nothing); Words.lua gives the first nothing, so it fits only with no count, and a line with a count stays whole English",
         "33:53a904d5": "stays English on purpose (2.3.7): the ledger net line ends in two slots side by side (money, then a tail sorted N: Ledger code not in the pin); sample values do not fit; re-sort when pinned",
     },
     "UADD_DBM": dict({"Code." + k: "a real gap: a word slot (a boss, a difficulty, a time, a sender, a mod package, a tab name) beside another slot; U.Shapes finds a word slot only alone at an end, so the whole line stays English" for k in (
-        "66f5567b 1bcfa818 b92b331a 66ce6bd3 6be9e160 23872303 cd5f9821 39ed0c9d 9acddf8d f553a57b 92858e44 2b35359f af6ce6a5 d58df7f8 1687fd3f ed60ff1f a6fc1f1c 5dc030d6 ddc2b858").split()},
+        "66f5567b 1bcfa818 b92b331a 66ce6bd3 6be9e160 23872303 cd5f9821 39ed0c9d 9acddf8d f553a57b 92858e44 2b35359f af6ce6a5 d58df7f8 1687fd3f ed60ff1f a6fc1f1c 5dc030d6 ddc2b858 9a441a79").split()},
         **{"Code.bfedfa93": "a real gap: its one word slot (a tab name of ours) is mid-sentence, where U.Shapes finds none", "Code.2bde375f": "stays English: the sentence's own numbers read as value slots, so it never matches its template", "Code.0f612e42": "nothing to translate: its one word (ID) stays as it is"}),
     "UADD_BigWigs": __import__("halves_unfit_bw").UNFIT,   # tools/halves_unfit_bw.py
     "UADD_AtlasLoot": {**{"Code." + k: "a real gap: a game-name slot (n: a set, a vendor, a boss, an item) the sample fills with "

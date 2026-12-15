@@ -1,11 +1,10 @@
 -- Lua helpers for flow_fqp_finder.py: Forever Quest Pins' own Quest Finder window (QuestFinder.lua, GPL-3.0), made
 -- by its real code (ns.ShowQuestFinder). Its data is empty here, so the rows the step needs are put in the shape its
--- CreateRow and RenderRows give them: a Button in its scrollChild with .title (GameFontNormal) and .subtitle
--- (GameFontHighlightSmall), .entry set before the texts, the count line set after the rows, the tooltip filled
--- from the entry on each hover. Each row's texts are built as its code builds them (tags by TagText, colours by
+-- CreateRow and RenderRows give them (1.5.3): a Button in its scrollChild with .title (GameFontNormal), .meta
+-- (GameFontHighlightSmall) and a Pin button, .entry set before the texts, the title's font object set again after
+-- them, the count line set after the rows, the tooltip filled from the entry on each hover. Each row's texts are built as its code builds them (tags by TagText, colours by
 -- ColorText, parts joined by two spaces).
 local M = HARNESS.fqp
-local CYR = "[\208-\211]"
 local DOT = " |cff6b6b6b\194\183|r "
 local function NS() return HARNESS.ns.UADD_ForeverQuestPins end
 local function Panel() return rawget(_G, "ForeverQuestPinsQuestFinder") end
@@ -37,31 +36,83 @@ function M.fCount() local p = Panel() return p and p.count:GetText() end
 
 local function Tags(...) return table.concat({ ... }, DOT) end
 local function C(hex, t) return "|cff" .. hex .. t .. "|r" end
--- name -> { entry, title, subtitle } as its code would make them.
+-- Its MetaLine (QuestFinder.lua 579, 1.5.3): a row's pieces joined by two spaces, its grey dot, two spaces.
+local function Meta(...) return table.concat({ ... }, "  |cff6b6b6b\194\183|r  ") end
+local AV = C("ffd100", "Available")                 -- its ColorText of a status (QuestFinder.lua 402)
+local GREY = "9d9d9d"
+-- name -> { entry, title, subtitle } as its code (1.5.3) makes them: a breadcrumb group row (QuestFinder.lua
+-- 1185-1201: level, status, start zones, "(N locations)", tags, "Leads to"), quest rows (1590-1610: level, status,
+-- zone, faction, pre-quests, in dungeon), a chain step (1545-1557), headers (DungeonCountSubtitle 1675), an empty
+-- list's header and action (EmptyEntries 1876-1963) and the all-zones cap (LimitAllZoneEntries 1970).
 M.fSpec = {
     known = { { kind = "quest", questID = 9101, tooltip = "Chain #1 of 3 |cff9d9d9d(Fizzle Dell)|r\nLeads to Fizzle Dell." },
               "Quix Hunt",
-              "[12] Blatter Vale |cff9d9d9d(2 locations)|r  |cff9d9d9dLeads to Fizzle Dell|r  "
-                  .. Tags(C("d9bfff", "Class"), C("f2d872", "Breadcrumb")) },
+              Meta("[12]", AV, C(GREY, "Blatter Vale"), C(GREY, "(2 locations)"),
+                   Tags(C("d9bfff", "Class"), C("f2d872", "Breadcrumb"), C(GREY, "+2")), C(GREY, "Leads to Fizzle Dell")) },
     header = { { kind = "header" }, "Blatter Vale", "Level 10-20" },
     dungeon = { { kind = "header", dungeon = "Fizzle Dell" }, "Fizzle Dell",
                 "Level 15  |cff6b6b6b\194\183|r  3 available  |cff6b6b6b\194\183|r  5 quests" },
-    stranger = { { kind = "quest", questID = 9102 }, "Zorp Trail", "[14] Wobble Moor  |cff9d9d9dIn dungeon|r" },
-    slow = { { kind = "quest", questID = 9103 }, "Zorp Trail", "[15] Slow Fen" },
-    faction = { { kind = "quest", questID = 9104 }, "Quix Hunt",
-                "[20] Blatter Vale  " .. Tags(C("f2d872", "Breadcrumb"), C("bfbfbf", "Horde")) },
-    pvp = { { kind = "quest", questID = 9105 }, "Quix Hunt", "[20] Blatter Vale  " .. Tags(C("ff3f3f", "PvP")) },
+    step = { { kind = "quest", questID = 9107 }, "Quix Hunt",
+             Meta("Step 1 of 3", AV, "[12]", C(GREY, "Blatter Vale")) },
+    final = { { kind = "quest", questID = 9108 }, "Quix Hunt",
+              Meta("[16]", AV, C(GREY, "Blatter Vale"), C(GREY, "1 pre-quest")) },
+    empty = { { kind = "header", empty = true }, 'No matches for "quix".',
+              "Clear the search to see the current list again." },
+    stranger = { { kind = "quest", questID = 9102 }, "Zorp Trail", Meta("[14]", AV, C(GREY, "Wobble Moor"), C(GREY, "In dungeon")) },
+    slow = { { kind = "quest", questID = 9103 }, "Zorp Trail", Meta("[15]", AV, C(GREY, "Slow Fen")) },
+    faction = { { kind = "quest", questID = 9104 }, "Quix Hunt", Meta("[20]", AV, C(GREY, "Blatter Vale"), C(GREY, "Horde")) },
+    pvp = { { kind = "quest", questID = 9105 }, "Quix Hunt",
+            Meta("[20]", AV, C(GREY, "Blatter Vale"), Tags(C("f2d872", "Breadcrumb"), C("ff3f3f", "PvP"))) },
+    action = { { kind = "action" }, "Clear search", "" },
+    notice = { { kind = "notice" }, "Showing first 800 of 1200 quests. Choose a zone or narrow the search.", "" },
 }
-M.fOrder = { "known", "header", "dungeon", "stranger", "slow", "faction", "pvp" }
+M.fOrder = { "known", "header", "dungeon", "step", "final", "empty", "stranger", "slow", "faction", "pvp", "action",
+             "notice" }
 
-local function OnEnter(self)                        -- its CreateRow's OnEnter
+-- Its CreateRow (QuestFinder.lua 885-962): .title, .meta (its subtitle), a Pin button whose OnEnter writes "Pin".
+local function NewRow(parent)
+    local row = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    row.title = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.meta = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.pin = CreateFrame("Button", nil, row, "BackdropTemplate")
+    row.pin:SetScript("OnEnter", function(self)
+        local entry = self:GetParent().entry
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if M.pinOff then
+            GameTooltip:SetText(entry.title or "Pin", 1, 0.82, 0)
+            if entry.tooltip then GameTooltip:AddLine(entry.tooltip, 1, 1, 1, true) end
+        else
+            GameTooltip:SetText("Pin", 1, 0.82, 0)
+            GameTooltip:AddLine("Click to set a Blizzard map pin.", 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    return row
+end
+-- Its SetRowText (QuestFinder.lua 741-790): title, then meta, then the title's font object again.
+local function SetRow(row, title, meta)
+    row.title:SetText(title)
+    row.meta:SetText(meta)
+    row.title:SetFontObject("GameFontNormal")
+end
+
+local function OnEnter(self)                        -- its CreateRow's OnEnter (QuestFinder.lua 975-1005)
     local e = self.entry
-    if type(e) ~= "table" or (e.kind == "header" and not e.dungeon) then return end
+    if type(e) ~= "table" or e.kind == "action" or (e.kind == "header" and not e.dungeon) then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(e.title or "")
     if e.subtitle and e.subtitle ~= "" then GameTooltip:AddLine(e.subtitle) end
     if e.tooltip then GameTooltip:AddLine(e.tooltip) end
+    if e.kind == "header" and e.dungeon then
+        GameTooltip:AddLine(e.expanded and "Click to collapse this dungeon." or "Click to expand this dungeon.")
+    end
     GameTooltip:Show()
+end
+
+local function Row(parent)
+    local row = NewRow(parent)
+    row:SetScript("OnEnter", OnEnter)
+    return row
 end
 
 -- Its rows after the real ones (its pool grows the same way), filled as RenderRows fills them, then the count.
@@ -72,10 +123,7 @@ function M.fFill()
     for i, name in ipairs(M.fOrder) do
         local row = M.fRows[i]
         if not row then
-            row = CreateFrame("Button", nil, sc, "BackdropTemplate")
-            row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-            row.subtitle = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            row:SetScript("OnEnter", OnEnter)
+            row = Row(sc)
             M.fRows[i] = row
         end
         local s = M.fSpec[name]
@@ -83,8 +131,7 @@ function M.fFill()
         for k, v in pairs(s[1]) do e[k] = v end
         e.title, e.subtitle = s[2], s[3]
         row.entry = e
-        row.title:SetText(s[2])
-        row.subtitle:SetText(s[3])
+        SetRow(row, s[2], s[3])
         row:Show()
     end
     p.count:SetText(#M.fOrder .. " quests")
@@ -94,7 +141,7 @@ function M.fRow(name)
     for i, n in ipairs(M.fOrder) do
         if n == name then
             local r = M.fRows[i]
-            return r.title:GetText(), r.subtitle:GetText()
+            return r.title:GetText(), r.meta:GetText()
         end
     end
 end
@@ -104,21 +151,39 @@ function M.fExtra()
     local p = Panel()
     local row = M.fExtraRow
     if not row then
-        row = CreateFrame("Button", nil, p.scrollChild, "BackdropTemplate")
-        row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        row.subtitle = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        row:SetScript("OnEnter", OnEnter)
+        row = Row(p.scrollChild)
         M.fExtraRow = row
     end
     local s = M.fSpec.known
     row.entry = { kind = "quest", questID = 9106, title = s[2], subtitle = s[3] }
-    row.title:SetText(s[2])
-    row.subtitle:SetText(s[3])
+    SetRow(row, s[2], s[3])
     row:Show()
     p.count:SetText((#M.fOrder + 1) .. " quests")
     return M.fExtraNow()
 end
-function M.fExtraNow() return M.fExtraRow.title:GetText(), M.fExtraRow.subtitle:GetText() end
+function M.fExtraNow() return M.fExtraRow.title:GetText(), M.fExtraRow.meta:GetText() end
+-- A brand-new row drawn once: the most times one text's own font was saved (U.SaveFont). Over 1: our font went on
+-- twice, its own SetFontObject hook fixing again inside our fix (a stray record; review of 1.5.3).
+function M.fSaves()
+    local p, n, most = Panel(), {}, 0
+    local real = UADD.SaveFont
+    UADD.SaveFont = function(fs, ...)
+        n[fs] = (n[fs] or 0) + 1
+        if n[fs] > most then most = n[fs] end
+        return real(fs, ...)
+    end
+    local ok, err = pcall(function()
+        local row, s = Row(p.scrollChild), M.fSpec.known
+        row.entry = { kind = "quest", questID = 9106, title = s[2], subtitle = s[3] }
+        SetRow(row, s[2], s[3])
+        row:Show()
+        p.count:SetText((#M.fOrder) .. " quests")
+        row:Hide()
+    end)
+    UADD.SaveFont = real
+    if not ok then error(err, 0) end
+    return most
+end
 function M.fCombat(on) HARNESS.combat = on and true or false end
 
 -- Its texts set again as its refresh sets them (a hook must act, or after off do nothing).
@@ -126,81 +191,15 @@ function M.fRedo(name)
     for i, n in ipairs(M.fOrder) do
         if n == name then
             local r, s = M.fRows[i], M.fSpec[name]
-            r.title:SetText(s[2])
-            r.subtitle:SetText(s[3])
+            SetRow(r, s[2], s[3])
         end
     end
 end
 
--- Hover one row: its tooltip lines, "\n"-joined.
-function M.fTip(name)
-    for i, n in ipairs(M.fOrder) do
-        if n == name then
-            local r = M.fRows[i]
-            GameTooltip:Hide()
-            r:GetScript("OnEnter")(r)
-            local out = {}
-            for j = 1, GameTooltip:NumLines() or 0 do
-                local fs = rawget(_G, "GameTooltipTextLeft" .. j)
-                out[#out + 1] = fs and fs:GetText() or ""
-            end
-            GameTooltip:Hide()
-            return table.concat(out, "\n")
-        end
-    end
-end
+-- Its count line shown? (UpdateCount, QuestFinder.lua 1863: hidden on the Available tab with a zone.)
+function M.fCountShown() local p = Panel() return p and p.count:IsShown() and true or false end
 
--- A row hovered and left so (its tooltip stays shown); its lines now, "\n"-joined.
-function M.fHover(name)
-    for i, n in ipairs(M.fOrder) do
-        if n == name then local r = M.fRows[i] GameTooltip:Hide() r:GetScript("OnEnter")(r) end
-    end
-end
-function M.fTipNow()
-    local out = {}
-    for j = 1, GameTooltip:IsShown() and GameTooltip:NumLines() or 0 do
-        local fs = rawget(_G, "GameTooltipTextLeft" .. j)
-        out[#out + 1] = fs and fs:GetText() or ""
-    end
-    return table.concat(out, "\n")
-end
-
--- Every text of its window and how it is drawn: (texts, Cyrillic ones in a font with no Cyrillic, "|"-joined;
--- its dot drawn in our font, "|"-joined; how many Cyrillic, how many in our font).
-function M.fFonts()
-    local bad, dots, cyr, ours = {}, {}, 0, 0
-    local n = 0
-    local function Visit(f, depth)
-        if type(f) ~= "table" or depth > 8 then return end
-        for _, r in ipairs(UADD.Regions(f)) do
-            if r.GetObjectType and r:GetObjectType() == "FontString" then
-                local t = r:GetText()
-                if t and t ~= "" then
-                    n = n + 1
-                    local inCyr = UADD.IsCyrFont((r:GetFont()))
-                    if inCyr then ours = ours + 1 end
-                    if t:find(CYR) then
-                        cyr = cyr + 1
-                        if not inCyr then bad[#bad + 1] = t end
-                    end
-                    if inCyr and t:find("\194\183", 1, true) then dots[#dots + 1] = t end
-                end
-            end
-        end
-        for _, c in ipairs(UADD.Children(f)) do Visit(c, depth + 1) end
-    end
-    Visit(Panel(), 0)
-    return n, table.concat(bad, " | "), table.concat(dots, " | "), cyr, ours
-end
--- One row's title and subtitle in our font? (two booleans)
-function M.fRowFont(name)
-    for i, n in ipairs(M.fOrder) do
-        if n == name then
-            local r = M.fRows[i]
-            return UADD.IsCyrFont((r.title:GetFont())), UADD.IsCyrFont((r.subtitle:GetFont()))
-        end
-    end
-end
+-- Its rows hovered and its window's fonts read: flow_fqp_finder_look.lua.
 
 -- Chaos (chaos_mods.py): more rows in its shape with odd entries and texts, then its count; tooltips hovered.
 function M.fChaos()
@@ -216,22 +215,26 @@ function M.fChaos()
         { { kind = "quest", tooltip = "\n\n\n\n\n\n\n\n\n\nLeads to Blatter Vale." }, "Quix Hunt|r",
           "Chain #1 of 3 |cff9d9d9d(" .. long .. ")|r" },
         { { kind = "header" }, "Blatter Vale\nWobble Moor", "No breadcrumbs in Blatter Vale, Wobble Moor." },
+        { { kind = "header", empty = true }, 'No matches for "' .. long .. '".', "No matches for \"a\" \"b\"." },
+        { { kind = "header", empty = true }, 'No matches for "|cffff0000x|r".', "No matches for \"\n\"." },
+        { { kind = "quest" }, "Step 99999999999999999999 of -1", "[1]  |cff9d9d9d+|r  |cff9d9d9d(0 locations)|r" },
     }
     for _, s in ipairs(odd) do
-        local row = CreateFrame("Button", nil, p.scrollChild, "BackdropTemplate")
-        row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        row.subtitle = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        row:SetScript("OnEnter", OnEnter)
+        local row = Row(p.scrollChild)
         row.entry = s[1]
         if type(s[1]) == "table" then s[1].title, s[1].subtitle = s[2], s[3] end
-        row.title:SetText(s[2])
-        row.subtitle:SetText(s[3])
+        SetRow(row, s[2], s[3])
         M.fRows[#M.fRows + 1] = row
     end
-    p.count:SetText("7 quests")
-    for _, r in ipairs(M.fRows) do pcall(r:GetScript("OnEnter"), r) GameTooltip:Hide() end
+    M.fTab(1)              -- its own refresh sets its count (as its events do later, since 1.5.2), then our scan
+    for _, r in ipairs(M.fRows) do
+        pcall(r:GetScript("OnEnter"), r) GameTooltip:Hide()
+        pcall(r.pin:GetScript("OnEnter"), r.pin) GameTooltip:Hide()
+    end
     for i = #M.fOrder + 1, #M.fRows do M.fRows[i].entry = nil M.fRows[i].title:SetText("Zorp Trail") end
 end
 
 -- A key its Quest Finder draws (ns.UK_FINDER): the halves check sends it through ns.Finder.Line (M.half "finder").
 function M.isFinder(en) return NS().UK_FINDER[en] ~= nil end
+-- Its template's slot kinds in FinderWords.lua (v, r, z, q, p), or nil.
+function M.finderKinds(en) return NS().FinderWords.Kinds(en) end

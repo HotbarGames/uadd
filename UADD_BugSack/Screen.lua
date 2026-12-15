@@ -1,7 +1,8 @@
 -- UADD - BugSack: its window. Made with its English in (the table swapped back for that one call), then walked:
 -- each text of ours on our font, put back when off, only where ours still shows (lesson 23). The session label is
 -- turned as a whole line; the text area only its "no bugs" line (an error text stays as it is); option tooltips
--- (made while its table was English) turned when shown. Edit boxes are never walked (lesson 13).
+-- (made while its table was English) turned when shown. Edit boxes are never walked (lesson 13). Its send popup
+-- (its own frame since 12.1.13) is walked the same way, found after a click of its send icon (Popup.lua).
 
 local _, ns = ...
 local U = UADD
@@ -76,7 +77,12 @@ end
 
 -- ── The session label ────────────────────────────────────────────────────────────────────────
 
+-- Since 12.1.13 the label is a plain FontString (before, a button's label): either way its text and its font string.
 local sess, sessFs = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function FsOf(btn)
+    if btn.GetObjectType and btn:GetObjectType() == "FontString" then return btn end
+    return btn.GetFontString and btn:GetFontString()
+end
 local inSet = false
 local function SetSession(btn, s)
     inSet = true
@@ -86,7 +92,7 @@ end
 local function OnSession(btn, text)
     if inSet then return end
     local t = U.Plain(text) or U.Plain(btn:GetText())
-    local fs = btn.GetFontString and btn:GetFontString()
+    local fs = FsOf(btn)
     if not t or not fs then return end
     if ns.WordsWanted() then
         local uk = ns.ToUk(t)
@@ -110,7 +116,7 @@ local function Session(btn)
     if sess[btn] then return ns.OnSession(btn) end
     if btn.GetName and btn:GetName() then return end
     local t = U.Plain(btn.GetText and btn:GetText())
-    local fs = btn.GetFontString and btn:GetFontString()
+    local fs = FsOf(btn)
     if not t or not fs or not ns.SessionShape(t) then return end
     sess[btn], sessFs[fs] = true, true
     hooksecurefunc(btn, "SetText", Guard(function(self, text) ns.OnSession(self, U.Plain(text)) end))
@@ -193,40 +199,55 @@ local function Walk(f, depth, out, seen)
     for _, c in ipairs(U.Children(f)) do Walk(c, depth + 1, out, seen) end
 end
 
-local shown = 0
-function ns.Shown() return shown end
-function ns.Apply(want)
-    local w = rawget(_G, ns.FRAME)
-    if type(w) ~= "table" then return end
-    local out, n = { frames = {}, fs = {} }, 0
-    Walk(w, 0, out, {})
-    for _, f in ipairs(out.frames) do
-        if f.GetObjectType and f:GetObjectType() == "Button" then Session(f) end
-        if want then HookTip(f) end
-    end
+-- Ours of a text it shows (its window's words, the popup's text with its number, the game's word), and back.
+local function Uk(t) return t and (EN[t] or ns.PopUk(t)) or nil end
+local function En(t) return t and (UK[t] or ns.PopEn(t)) or nil end
+
+-- Each text of a walk ours (want) or its English back; how many show ours.
+local function Turn(out, want)
+    local n = 0
     for _, p in ipairs(out.fs) do
         local fs, owner = p[1], p[2]
+        -- the session label (a FontString since 12.1.13): found, or turned again (on, off, held)
+        if sess[fs] or not sessFs[fs] then Session(fs) end
         if not sessFs[fs] then
             local now = U.Plain(fs:GetText())
             local btn = owner.GetFontString and owner:GetFontString() == fs and owner or nil
             local set = btn or fs
             if want then
-                local uk = now and EN[now]
+                local uk = Uk(now)
                 if uk and CyrOn(fs) then set:SetText(uk) HookFont(fs) n = n + 1
-                elseif now and UK[now] then
+                elseif En(now) then
                     if CyrOn(fs) then HookFont(fs) n = n + 1
-                    else set:SetText(UK[now]) FontBack(fs) end      -- no font draws it now: the English, no boxes
+                    else set:SetText(En(now)) FontBack(fs) end      -- no font draws it now: the English, no boxes
                 end
             else
-                local en = now and UK[now]
+                local en = En(now)
                 if en then set:SetText(en) end
                 FontBack(fs)
             end
             if now ~= U.Plain(fs:GetText()) then FitTab(owner) end
         end
     end
-    shown = n
+    return n
+end
+ns.Walk, ns.Turn = Walk, Turn          -- its send popup (Popup.lua) is walked and turned the same way
+
+local shown = 0
+function ns.Shown() return shown end
+function ns.Apply(want)
+    local w = rawget(_G, ns.FRAME)
+    if type(w) ~= "table" then return end
+    local out = { frames = {}, fs = {} }
+    Walk(w, 0, out, {})
+    for _, f in ipairs(out.frames) do
+        if f.GetObjectType and f:GetObjectType() == "Button" then Session(f) end
+        if want then HookTip(f) end
+        if f == rawget(_G, ns.SEND) then ns.HookSend(f) end
+    end
+    shown = Turn(out, want)
     TextArea()
+    ns.PopFix(want)
 end
 
 -- Its window is made on first open: made with its English in, then ours walked on (its tooltips keep the words

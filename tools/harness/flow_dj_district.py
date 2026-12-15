@@ -13,6 +13,9 @@ the journal's, drawn by its own OnUpdate (flow_dj_district.lua); the NPC and dis
   7 no answer yet: English; the answer comes later: ours at the next redraw (no wait kept)
   8 the names lookup throws: English, the arrow still draws (no arrow error)
   9 no Lua errors
+ 10 the arrow sets its font file by hand (journal 3.0.10): each arrow line is Fixed at its redraw, so the
+    distance and route line stay Cyrillic when the arrow grows; held: English; off: the journal's font
+    back; on again: ours (UADD_DungeonJournal/Arrow.lua, lesson 95)
 mutants(check) cuts each fix out of UADD_DungeonJournal in memory and wants its step to fail.
 Alone: python3 tools/harness/flow_dj_district.py [--prove]. flow_dj_module.py runs it without --prove.
 """
@@ -56,6 +59,8 @@ MUTANTS = {
     "memo": ("Districts.lua", "    if memoAt ~= N.version then", "    if memoAt == nil then", 7),
     # the lookup's error reaches the journal's redraw
     "pcall": ("Districts.lua", "    local ok, res = pcall(Word, english[t])", "    local ok, res = true, Word(english[t])", 8),
+    # the arrow's lines never get our font: its hand-set Latin file draws our words as boxes
+    "arrow": ("Language.lua", "    ns.Arrow.Install(fdj)", "    --", 10),
 }
 
 
@@ -112,7 +117,10 @@ def steps(s):
     D.answer(lua_str(MADE_UP + MARK + "я"))
     redraw(s)
     mark = route(s) or ""
-    yield 6, "a mark our file lacks: drawn without it", MARK not in mark and cyrillic(mark) and mark.startswith(MADE_UP), mark
+    # the answer itself too: the line's own font fix (Arrow.lua, U.Glue) would hide a mark Districts.lua let through
+    asked = txt(D.tables()[2]) or ""
+    yield 6, "a mark our file lacks: drawn without it", (
+        MARK not in mark and MARK not in asked and cyrillic(mark) and mark.startswith(MADE_UP)), (mark, asked)
     D.answer(None)
     redraw(s)
     none = route(s)
@@ -130,6 +138,45 @@ def steps(s):
     yield 8, "the lookup throws: English, the arrow draws", broken == en and arrow_err is None and back == uk, (
         broken, txt(arrow_err), back)
     yield 9, "no Lua errors", not errs, errs
+    # 10: the arrow sets its font file by hand (journal 3.0.10; Arrow.lua, docs/LESSONS13.md lesson 95)
+    hits = D.arrowHits()
+    s.pump(5)
+    redraw(s)
+    on = txt(D.lines())
+    D.resize(1.4, True)
+    big = txt(D.lines())
+    D.onWay(lua_str(MADE_UP))
+    way = txt(D.lines())
+    D.resize(1, False)
+    s.pump(5)
+    redraw(s)
+    small = txt(D.lines())
+    hold(s, True)
+    redraw(s)
+    held = txt(D.lines())
+    hold(s, False)
+    redraw(s)
+    rel = txt(D.lines())
+    D.closeJournal()             # the arrow alone on screen: no look of the journal's windows gives its font back
+    s.uadd("dj off")
+    s.pump(10)
+    redraw(s)
+    redraw(s)
+    off, off_texts = txt(D.lines()), txt(D.texts())
+    s.uadd("dj on")
+    s.pump(20)
+    redraw(s)
+    back = txt(D.lines())
+    hits = D.arrowHits() - hits
+    errs = s.new_errors()
+    shown = (on, big, way, small, held, rel, off, back)
+
+    def good(x, n=2):
+        return x.startswith("cyr=") and int(x.split()[0][4:]) >= n and " bad=0 " in x
+
+    yield 10, "arrow sets its font by hand: ours on resize, goal size, held, off (its own), on", (
+        all(good(x) for x in (on, big, small, rel, back)) and good(way, 3) and " bad=0 " in held
+        and " bad=0 ours=0 " in off and hits == 0 and not errs), (shown, off_texts, hits, errs[:2])
 
 
 def game(cut=None):

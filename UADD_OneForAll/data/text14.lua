@@ -1,7 +1,34 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.5e8c8e78"] = "На столі десь посередині вежі."
+T["Code.93bbf057"] = "На столі посеред зали."
+T["Code.215cb0d1"] = "Місце з бази даних Forever; під час бета-тесту ще не підтверджене повністю."
+T["Code.b0281c87"] = "У таборі огрів на північному сході."
+T["Code.879d4519"] = "У ратуші."
+T["Code.3678a489"] = "Гравець знайшов її на цьому місці (Discord, 27.11.2026, зі скриншотами)."
+T["Code.37580e97"] = "У диспетчерській нафтової платформи."
+T["Code.ea52ea3d"] = "Біля входу в шахту, на помості."
+T["Code.58805697"] = "У вежі серед руїн огрів."
+T["Code.79bd7c6c"] = "У склепі з південного боку; підхід приблизно біля 56.0, 45.0."
+T["Code.a22da90e"] = "У хатині; підйом починається приблизно біля 31.0, 37.0."
+T["Code.ed7c9b47"] = "На лаві у великій будівлі."
+T["Code.4480212e"] = "На землі, на східному краю табору мурлоків."
+T["Code.dc468032"] = "На даху храму, поза підземеллям; місце знайшли гравці."
+T["Code.03e1811e"] = "На книжковій полиці в піратській будівлі."
+T["Code.77b0f4d4"] = "На ящику біля хатини."
+T["Code.ae74ef5a"] = "У фермерському будинку."
+T["Code.f237847a"] = "Позначки в базах даних розходяться; 71.8, 48.3 теж підтвердили гравці."
+T["Code.40f34abf"] = "На полиці за торговцем алхімічних товарів."
+T["Code.f399fb5c"] = "АУКЦІОН"
+T["Code.aa1959c8"] = "ВИГОТОВЛЕННЯ"
+T["Code.a5d7d9d6"] = "ВИКРІЙКИ"
+T["Code.0f751c7e"] = "ВАРТІСТЬ ПЕРЕПРОДАЖУ"
+T["Code.0e1bca69"] = "РАЗОМ"
+T["Code.4668edc1"] = "НАВЧАННЯ"
+T["Code.7abf1de0"] = "Торговці припасами продають це (в кожному великому місті)."
+T["Code.866e15a6"] = "ТОРГОВЦІ"

@@ -4,11 +4,13 @@
 -- S.Line(st)      the text it would set for st (its English)
 -- S.Bugs(n)       the text area: an error text (n > 0) or its "no bugs" line
 -- S.FontSize(o)   the player's font size choice: the text area's font object
--- S.Send()        its send popup through StaticPopup_Show
+-- S.Send(n)       a click of its send icon: its own popup frame (since 12.1.13; made on the first click, a nameless
+--                 child of UIParent) for the session, or for n bugs the search found; S.HideSend() hides it
 -- S.Press()       each button off and on, the mouse over it and away
 -- S.W             the window's parts (made on the first BugSack:OpenSack)
+-- Since 12.1.13 its session label is a plain FontString with no tooltip, and its search box has no label.
 local addonName = "BugSack"
-local F = BugSackStandInFeed or { L = {}, role = {}, win = {}, tips = { send = "", session = {}, wipe = {} }, opts = {}, rows = {} }
+local F = BugSackStandInFeed or { L = {}, role = {}, win = {}, tips = { send = "", wipe = {} }, opts = {}, rows = {} }
 local A = {}
 _G.BugSack = A
 local L = {}
@@ -20,10 +22,6 @@ BugGrabber = BugGrabber or { GetSessionId = function() return 7 end }
 -- Read once at load, as its sack file does.
 local sourceFormat, localFormat = L[R.sent] or "%s %s", L[R.loc] or "%s"
 local sessionFormat = "%s - |cffff4411%s|r - |cff44ff44%d|r"
-
-StaticPopupDialogs = StaticPopupDialogs or {}
-StaticPopupDialogs.BugSackSendBugs = { text = L[R.pop] or "%d", button1 = L[R.send], button2 = CLOSE,
-    hasEditBox = true, timeout = 0 }
 
 local S = { st = { kind = "today" }, bugs = 0 }
 BugSackStandIn = S
@@ -80,32 +78,26 @@ local function Build()
     tc:SetPoint("TOP")
     w.TitleContainer = tc
 
-    local s = CreateFrame("Button", nil, tc)
-    s:SetPoint("LEFT")
-    States(s, GameFontNormalLeft, GameFontHighlightLeft, GameFontDisable)
-    s:SetScript("OnEnter", function(self)
-        local lines = { addonName }
-        for _, k in ipairs(F.tips.session) do lines[#lines + 1] = L[k] end
-        Tip(self, lines)
-    end)
-    s:SetScript("OnLeave", Leave)
-    W.session = s
-
-    local lab = tc:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    lab:SetPoint("RIGHT")
-    lab:SetText(L[F.win.filter] .. ":")
-    W.filterLabel = lab
-    local box = CreateFrame("EditBox", nil, tc)
+    local box = CreateFrame("EditBox", nil, tc)      -- its search box (the game's template, no label of its own)
     box:SetAutoFocus(false)
     box:SetFontObject(GameFontHighlightSmall)
     box:ClearFocus()
     W.filter = box
+    local count = tc:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    count:SetText("1/3")
+    W.count = count
+    local s = tc:CreateFontString(nil, "OVERLAY", "GameFontNormalLeft")
+    s:SetPoint("LEFT")
+    W.session = s
 
-    -- Its send icon in the title bar: no label, only a one-line tooltip.
+    -- Its send icon in the title bar: no label, only a one-line tooltip; a click shows its send popup.
     local si = CreateFrame("Button", "BugSackSendButton", w)
     si:SetPoint("TOPRIGHT")
     si:SetScript("OnEnter", function(self) Tip(self, { L[F.tips.send] }) end)
     si:SetScript("OnLeave", Leave)
+    si:SetScript("OnClick", function()
+        if S.found then S.ShowSend(nil, S.found) else S.ShowSend(BugGrabber:GetSessionId()) end
+    end)
     W.sendIcon = si
 
     for i, name in ipairs({ "next", "prev", "highlight", "wipe" }) do
@@ -183,7 +175,36 @@ end
 function S.Session(st) S.st = st W.session:SetText(S.Line(st)) end
 function S.Bugs(n) S.bugs = n W.text:SetText(n > 0 and S.ERR or L[R.nobugs]) end
 function S.FontSize(o) W.text:SetFontObject(o) end
-function S.Send() return StaticPopup_Show("BugSackSendBugs", BugGrabber:GetSessionId()) end
+-- Its send popup, as its showSendPopup: made once (its text, a name box, its Send button and the game's Close), its
+-- text set from its table each time, then shown. (It also hides the sack then; here the sack stays shown.)
+local P
+function S.ShowSend(session, n)
+    if not P then
+        P = CreateFrame("Frame", nil, UIParent)
+        P:Hide()
+        P.text = P:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        local e = CreateFrame("EditBox", nil, P)
+        e:SetAutoFocus(false)
+        P.edit = e
+        for i, word in ipairs({ L[R.send], CLOSE }) do
+            local b = CreateFrame("Button", nil, P)
+            States(b, GameFontNormal, GameFontHighlight, GameFontDisable)
+            b:SetText(word)
+            P["button" .. i] = b
+        end
+    end
+    P.text:SetText(n and L[R.filtered]:format(n) or L[R.pop]:format(session))
+    P.edit:SetText("")
+    P:Show()
+    return P
+end
+function S.Send(n)
+    S.found = n
+    W.sendIcon:GetScript("OnClick")(W.sendIcon)
+    S.found = nil
+    return P
+end
+function S.HideSend() if P then P:Hide() end end
 function S.Press()
     for _, b in pairs(W.buttons) do
         b:Disable()

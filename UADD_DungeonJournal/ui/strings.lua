@@ -53,6 +53,9 @@ local S = {
     MAP_LIVE_POS_TBD ="Ваше місце на мапі цього підземелля ще не показується",
     CAN_ALSO_SPAWN_AT = "Може з'явитися також у точці %s",
     MAP_GATE = "Брама",
+    -- 3.0.10 (MAP_OBJ_DAL_BLOSSOM names an NPC no source has: stays English)
+    MAP_OBJ_LOOT_HERE = "Заберіть тут",
+    MAP_OBJ_CAN_SPAWN = "Може з'явитися тут",
 
     -- Home page and dungeon page
     DUNGEON_JOURNAL = G"game.dungeon_journal",

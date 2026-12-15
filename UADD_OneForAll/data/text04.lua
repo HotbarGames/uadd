@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -232,7 +232,6 @@ T["Code.2df98b96"] = "Кнопок інших аддонів на мінікар
 T["Code.313b5cf7"] = "Лівий клік: кнопки мінікарти"
 T["Code.6fb70a49"] = "Правий клік: відкрити / закрити OneForAll"
 T["Code.2f413ef4"] = "Перетягування: перемістити"
-T["Code.a92f06e6"] = "БІБЛІОТЕЧНА КНИГА ПОБЛИЗУ"
 T["Code.04f0ff75"] = "Відкрити карту"
 T["Code.7383ffe1"] = "Закрити"
 T["Code.87c37198"] = "приблизно %.0f {ярд|ярди|ярдів} звідси"
@@ -242,3 +241,4 @@ T["Code.29c504e6"] = "Показати чат"
 T["Code.9bf0871f"] = "Сховати чат"
 T["Code.8136dbf2"] = "Клавіша для цього: Прив'язки клавіш > OneForAll."
 T["Code.7d991ecf"] = "Сховати / показати чат"
+T["Code.ae0d642b"] = "Колесо миші: масштаб  -  перетягування: переміщення  -  клік по босу: його здобич  -  макет карти: Forever Simple World Map від Tarolg"

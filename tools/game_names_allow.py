@@ -38,6 +38,7 @@ ALLOW = {
         "19:99cc0f0f": "39:9b494c19",    # the addon's own option (auto-leave), no game name
         "178:236e5000": "290:8442e00d",  # the addon's own option (auto-leave) in a sentence, no game name
         "211:8321a37c": "342:5e44d51d",  # the addon's own option (auto-leave) in a sentence, no game name
+        "23:7e35d4d9": "68:9b75b74d",    # the greeting box's own Save button in quotes, no game name (read 2026-12-15)
     },
     "UADD_Mastercraft": {   # reviewed 2026-11-19
         "103:8808fe5b": "174:1ef37597",  # the auction window, glossary auction.house (2026-12-05)

@@ -1,18 +1,28 @@
 # Changelog
 
-## Unreleased
+## 1.6.1
+
+Свіжі версії:
+
+- BugSack, Deadly Boss Mods, Dungeon Journal, Forever Quest Pins, ForeverXP Bar, LayerSwap, Leatrix Maps, OneForAll і OpenMap оновились, а ми за ними.
 
 Полагодили:
 
-- BigWigs: вікно налаштувань тепер українською до найглибших сторінок, разом з аурами й звуками аур.
-- GTFO і Auto Potion: після вимкнення UADD кнопки повертають свій шрифт.
+- Dungeon Journal: стрілка до цілі завдання знову пише відстань і назви місць літерами, а не квадратиками.
+- BigWigs: вікно налаштувань тепер українською до найглибших сторінок, разом з аурами й звуками аур. Ми спустилися на 17 рівнів углиб, як справжня група в підземелля.
+- GTFO і Auto Potion: після вимкнення UADD кнопки повертають свій шрифт. Що позичили, те й віддали.
 
 ---
 
+Fresh versions:
+
+- BugSack, Deadly Boss Mods, Dungeon Journal, Forever Quest Pins, ForeverXP Bar, LayerSwap, Leatrix Maps, OneForAll and OpenMap updated, and we followed.
+
 Fixed:
 
-- BigWigs: the options window is now Ukrainian down to its deepest pages, auras and aura sounds included.
-- GTFO and Auto Potion: their buttons get their own font back after UADD is turned off.
+- Dungeon Journal: the quest arrow shows distance and place names in letters again, not boxes.
+- BigWigs: the options window is now Ukrainian down to its deepest pages, auras and aura sounds included. We went 17 levels deep, like a proper dungeon group.
+- GTFO and Auto Potion: their buttons get their own font back after UADD is turned off. What we borrowed, we gave back.
 
 ## 1.6.0
 

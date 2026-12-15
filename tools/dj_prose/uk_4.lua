@@ -7,7 +7,6 @@ return {
   ["5e1b868c"] = "Поговоріть з НІП у місцевості «{zone:Aerie Peak}» у локації «{zone:The Hinterlands}».",
   ["0a9c0c02"] = "Убийте НІП «{npc:Bael'Gar}», потім використайте предмет «{item:Altered Black Dragonflight Molt}» на його залишках, щоб отримати предмет «{item:Encased Fiery Essence}».",
   ["74fa8b27"] = "Здобудьте предмет «{item:Fragment of the Firelands}» у НІП «{npc:Magmus}» у підземеллі «{zone:Blackrock Depths}» для НІП «{npc:Alaana Stormwalker}» у локації «{zone:Mulgore}».",
-  ["3a075135"] = "Предмет «{item:Fragment of the Firelands}» випадає з НІП «{npc:Magmus}», вартового біля дверей до місцевості «{zone:The Imperial Seat}» у підземеллі «{zone:Blackrock Depths}». Його бачили підібраним на 49 рівні.",
   ["ece710ad"] = "Поговоріть з НІП «{npc:Squire Maltrake}».",
   ["9b77a0e3"] = "Підпаліть північну, південну, східну і західну сторожові вежі, використавши предмет «{item:Torch of Retribution}» усередині кожної будівлі.",
   ["23663398"] = "Елітне завдання.",
@@ -193,4 +192,5 @@ return {
   ["4e5b7765"] = "Предмет «{item:Document Box}» продається за 25 золотих АБО починає завдання «{quest:State Secrets}»:",
   ["fffd86d2"] = "Покажіть предмет «{item:Document Box}» НІП «{npc:Renzik \"The Shiv\"}».",
   ["58c2b633"] = "Покажіть предмет «{item:Document Box}» НІП «{npc:Nazgrel}».",
+  ["5b6b9fad"] = "Предмет «{item:Fragment of the Firelands}» випадає з НІП «{npc:Magmus}», вартового біля дверей до місцевості «{zone:The Imperial Seat}» у підземеллі «{zone:Blackrock Depths}».",
 }

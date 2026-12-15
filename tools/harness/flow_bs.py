@@ -70,13 +70,12 @@ def snap(M):
 # ── Steps: each (check, c, M, E, A) -> ok ──────────────────────────────────────────────────────
 
 def ours(check, c, M, E, A):
-    words = [k for k in A if k[0] in "SWOTRP" and k not in ("S:tip1", "W:filter") and not k.startswith("WT:")
-             and not cyr(A[k])]
+    words = [k for k in A if k[0] in "SWOTRP" and not k.startswith("WT:") and not cyr(A[k])]
     tips = [k for k in A if k.startswith("WT:") and not cyr(A[k])]
-    ok = (set(A) == set(E) and not words and not tips and cyr(A["W:filter"]) and cyr(A["X:text"])
-          and A.get("F:filter") == E.get("F:filter") and A.get("S:tip1") == E.get("S:tip1"))
-    check("1 ours: session label, labels, tabs, options and their tooltips, other tooltips, no-bugs line, popup; "
-          "the filter box and the addon's name stay", ok, (sorted(set(A) ^ set(E))[:3], words[:4], tips))
+    ok = (set(A) == set(E) and not words and not tips and cyr(A["X:text"])
+          and A.get("F:filter") == E.get("F:filter"))
+    check("1 ours: session label, labels, tabs, options and their tooltips, other tooltips, no-bugs line, popup "
+          "(both its texts); the filter box stays", ok, (sorted(set(A) ^ set(E))[:3], words[:4], tips))
     return ok
 
 
@@ -98,8 +97,12 @@ def sessions(check, c, M, E, A):
 
 def popup(check, c, M, E, A):
     t, b1, b2 = (txt(x) for x in M.popup())
-    ok = cyr(t) and cyr(b1) and cyr(b2) and t != E["P:text"]
-    check("3 send popup: its text and both buttons ours", ok, (cyr(t), cyr(b1), cyr(b2)))
+    f = txt(M.popup(4)[0])
+    keys = txt(M.popKeys())
+    ok = cyr(t) and cyr(b1) and cyr(b2) and t != E["P:text"] and cyr(f) and "4" in f and not cyr(keys)
+    check("3 send popup (its own frame): its text (session; bugs a search found) and both buttons ours, turned by "
+          "our hook only; its table keeps the popup's words English (built English: no font, no Ukrainian)", ok,
+          (cyr(t), cyr(b1), cyr(b2), cyr(f), cyr(keys)))
     return ok
 
 
@@ -165,8 +168,8 @@ def typed(check, c, M, E, A):
     was = txt(M.typed())
     M.uadd("bs on")
     now = snap(M)
-    ok = bool(was) and now.get("F:filter") == was and cyr(now.get("W:filter")) and int(M.shown()) > 0
-    check("C on after login: the labels ours; the label's English the player typed in the filter box stays",
+    ok = bool(was) and now.get("F:filter") == was and cyr(now.get("W:tab1")) and int(M.shown()) > 0
+    check("C on after login: the labels ours; a tab's English the player typed in the filter box stays",
           ok, (now.get("F:filter") == was, int(M.shown())))
     return ok
 
@@ -231,6 +234,9 @@ CUTS = {
     "states": ("UADD:ButtonFont.lua", "local ok, yes = pcall(Put, btn, look)", "local ok, yes = true, true", boxes,
                False),
     "fit": ("Screen.lua", "then FitTab(owner) end", "then end", boxes, False),
+    # Its send popup is its own frame since 12.1.13: without the hook on its send icon it is not ours (step 3 fails),
+    # and it must stay whole English with no boxes (fail-safe; prove() checks that too).
+    "popup": ("Screen.lua", "        if f == rawget(_G, ns.SEND) then ns.HookSend(f) end\n", "", popup, False),
     # Lesson 47: the core takes any object (the text area's own nameless record too): it goes back, the client dies.
     "record": ("UADD:FontObject.lua",'if type(o) ~= "table" or o == fs or type(o.GetFont) ~= "function" or not Named(o) '
                "then return false end", 'if type(o) ~= "table" or type(o.GetFont) ~= "function" then return false end',
@@ -248,8 +254,18 @@ def prove():
         c, M = game(cut=name, cuts=cuts, off=off)
         ok = step(lambda *_: None, c, M, E, None if off else snap(M))
         cut = bool(M.wasCut)
-        print(("ok    " if cut and ok is False else "FAIL  ") + f"cut {name}: cut={cut}, step {step.__name__} ok={ok}")
-        if not (cut and ok is False):
+        safe = True
+        if name == "popup":        # no hook: the popup whole English (as with the module off), no box anywhere
+            got = [txt(x) for x in M.popup()] + [txt(M.popup(4)[0])]
+            hits = M.fonts()
+            _, Moff = game(off=True)
+            want = [txt(x) for x in Moff.popup()] + [txt(Moff.popup(4)[0])]
+            safe = got == want and not any(cyr(x) for x in got) and len(hits) == 0     # a Lua table: never falsy
+            print(f"      popup without its hook: as with UADD_BugSack off {got == want}, Cyrillic "
+                  f"{any(cyr(x) for x in got)}, box hits {len(hits)}")
+        print(("ok    " if cut and ok is False and safe else "FAIL  ")
+              + f"cut {name}: cut={cut}, step {step.__name__} ok={ok}")
+        if not (cut and ok is False and safe):
             bad.append(name)
     print(f"{len(CUTS) - len(bad)}/{len(CUTS)} cuts break their step")
     return 1 if bad else 0

@@ -1,13 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.594142c3"] = "Ще не вивчено"
-T["Code.34a702a5"] = "На вашому рівні вона може сягнути %d."
-S["Code.34a702a5"] = "v"
 T["Code.8f1d050b"] = "Вивчіть %s зараз (потрібна навичка %d) - див. Вчителі."
 S["Code.8f1d050b"] = "tv"
 T["Code.2a248dc8"] = "Далі: %s від навички %d підвищує ліміт до %d."
@@ -255,3 +252,6 @@ T["Code.eff6aa8f"] = "Ставка: %s"
 S["Code.eff6aa8f"] = "v"
 T["Code.0e1e39b3"] = "Почати"
 T["Code.e71cdc3e"] = "Спершу ввімкніть \"Грати з гільдійцями\" у Зручності > Гільдія."
+T["Code.7d4745e1"] = "Кидайте по черзі. Перший кидок від 1 до 1000, кожен наступний від 1 до попереднього результату. Хто викине 1, програє.\nСтавка: програвший платить її переможцю (якщо гравців більше двох: тому, хто кидав перед ним)."
+T["Code.7a72284f"] = "Гра починається."
+T["Code.3835aaf5"] = "Господар закрив стіл."

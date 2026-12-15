@@ -1,10 +1,13 @@
--- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.26. Do not edit: change the review files
+-- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.30. Do not edit: change the review files
 -- (local/dbm/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as DBM draws it; $spell:%s and >%s< read as %s).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DBM or {}; ns.DBM = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.39ed0c9d"] = "%s спробував поділитися з вами текстом нотатки (%s). Проте модуль цієї здібності не встановлено або не завантажено. Якщо вам потрібна ця нотатка, завантажте модуль, для якого її надіслано, і попросіть поділитися ще раз"
+S["Code.39ed0c9d"] = "fn"
+T["Code.85b14e8e"] = "Лідер рейду активував перезапис конфігурації для цього бою"
 T["Code.4e0327e8"] = "Немає рейдового модуля"
 T["Code.2aa7bd56"] = "Не встановлено"
 T["Code.9acddf8d"] = "%s: бій розпочала гільдійна група %s"
@@ -65,6 +68,7 @@ T["Code.fa2849f5"] = "Тихий режим: "
 T["Code.0cd17935"] = "Агро"
 T["Code.79a5b4f4"] = "Ви справді хочете ігнорувати таймери DBM від %s на цю сесію?"
 S["Code.79a5b4f4"] = "f"
+T["Code.bf50b493"] = "Копіювати адресу"
 T["Code.c98b93f5"] = "Утримуйте Shift і перетягніть, щоб перемістити"
 T["Code.0991c953"] = "Клацніть, щоб відкрити DBM"
 T["Code.2abc50b9"] = "Пул через"
@@ -245,8 +249,3 @@ T["Code.0f05e1be"] = "Фільтри автозапису"
 T["Code.908596e8"] = "Не записувати звичайних ворогів (лише босів). Використовуйте '/dbm pull' перед босами, щоб захопити зілля до пулу &amp; початок битви"
 T["Code.efe058bb"] = "Не записувати вміст із черги (пошук групи, пошук рейду)"
 T["Code.363a4fc0"] = "Вміст для автозапису"
-T["Code.c83353d8"] = "Міфічні рейди актуального рівня (або Ремікс)"
-T["Code.7940f45b"] = "Рейди актуального рівня (або Ремікс), крім міфічних (героїчні, звичайні та пошук рейду, якщо фільтр черги вимкнено)"
-T["Code.1a8aec42"] = "Низькорівневі рейди (нижче за рівень персонажа)"
-T["Code.2700d9f2"] = "Підземелля М+ актуального рівня (або Ремікс)"
-T["Code.50f39958"] = "Міфічні підземелля +0 актуального рівня (або Ремікс)"

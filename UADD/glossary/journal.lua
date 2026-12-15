@@ -128,6 +128,7 @@ E{ id = "item.key", en = "Key", uk = "Ключ", note = "Item type: opens a door
 E{ id = "item.reagent", en = "Crafting Reagent", uk = "Реагент для ремесла", note = "Item type: used to make other items." }
 E{ id = "item.reagent_class", en = "Reagent", uk = "Реагент", note = "Item class on its own (Righteous Orb, Skin of Shadow): a reagent for spells or crafting." }
 E{ id = "item.misc", en = "Miscellaneous", uk = "Різне", note = "Item type: anything else." }
+E{ id = "item.tier_set", en = "Tier Set", uk = "Комплект тіру", note = "Item type: a piece of a class tier set (Dungeon Journal 3.0.10 raid loot). As game.tier and game.tier_sets, 2026-12-15." }
 
 -- Dungeon Journal 2.1.2 words (lead's choice, 2026-11-21; «тір» and «Шлях привида»: no word in UALL Forever
 -- or ClassicUA, the owner may change them)

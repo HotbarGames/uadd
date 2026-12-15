@@ -48,7 +48,8 @@ KEEP_AS_IS = {"OPT_DISCORD", "LF_STAT_MP5", "LF_STAT_HP5"}
 # - PvP.lua's GAME_NPC: only an NPC's name, asked of UADD.UALL as an NPC (Content.lua's K.Strings);
 # - ENGLISH: a game name no source has (lesson 9), so the line stays English.
 PVP_LUA = REPO / "UADD_DungeonJournal" / "PvP.lua"
-ENGLISH = {"MAP_GATE_KROLDOK_KEY": "the key's item name is in neither ClassicUA nor UALL Forever"}
+ENGLISH = {"MAP_GATE_KROLDOK_KEY": "the key's item name is in neither ClassicUA nor UALL Forever",
+           "MAP_OBJ_DAL_BLOSSOM": "journal 3.0.10: names an NPC whole, no route gives it in this map note"}
 
 
 def game_npc_keys():

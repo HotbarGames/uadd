@@ -35,6 +35,7 @@ local btnOf = setmetatable({}, { __mode = "k" }) -- fs -> the button whose own l
 local last = setmetatable({}, { __mode = "k" })  -- fs -> { its English, ours }
 local kept = setmetatable({}, { __mode = "k" })  -- fs -> its own font (U.SaveFont)
 local busy = false
+local fontBusy = false  -- set while our own font goes on: its SetFontObject hook then leaves it (no second fix)
 local panel
 
 local function Read(fs, t)
@@ -63,7 +64,12 @@ local function Font(fs)
     local btn = btnOf[fs]
     if t:find("[\208\209][\128-\191]") then
         if btn then U.ButtonCyr(btn) end
-        if U.CyrFix(fs, kept) then
+        local was = fontBusy
+        fontBusy = true
+        local ok, fixed = pcall(U.CyrFix, fs, kept)
+        fontBusy = was
+        if not ok then error(fixed, 0) end
+        if fixed then
             U.Glue.Watch(fs, KEY)
             return true
         end
@@ -122,6 +128,18 @@ local function OnText(fs, text)
 end
 local SafeText = Guard(OnText)
 
+-- Its SetRowText puts GameFontNormal back on a row's title right after the text (each refresh since 1.5.2): our
+-- font again while ours is shown (lessons 32, 83). The core's font hook leaves it: it counts the game family's
+-- Cyrillic member as drawing it, which a font addon that swaps that family's file breaks.
+local function OnFontObject(fs)
+    if busy or fontBusy or not last[fs] or not ns.WordsWanted() then return end
+    fontBusy = true
+    local ok, err = pcall(Font, fs)
+    fontBusy = false
+    if not ok then error(err, 0) end
+end
+local SafeFontObject = Guard(OnFontObject)
+
 local function Follow(fs, reader, btn)
     if type(fs) ~= "table" or how[fs] or type(fs.SetText) ~= "function" or type(fs.GetText) ~= "function" then
         return
@@ -130,6 +148,9 @@ local function Follow(fs, reader, btn)
     how[fs] = reader
     if btn and type(btn.GetFontString) == "function" and btn:GetFontString() == fs then btnOf[fs] = btn end
     hooksecurefunc(fs, "SetText", SafeText)
+    if reader == "title" and type(fs.SetFontObject) == "function" then
+        hooksecurefunc(fs, "SetFontObject", SafeFontObject)
+    end
     local t = U.Plain(fs:GetText())
     if type(t) == "string" and t ~= "" then Draw(fs, U.Glue.Real(fs, t)) end
 end
@@ -165,15 +186,19 @@ function Fd.Scan()
             if type(t) == "string" and t ~= "" and not (l and t == l[2]) then Draw(fs, U.Glue.Real(fs, t)) end
         end
     end
+    local bb = p.backButton                          -- "All dungeons" over a focused dungeon (since 1.5.2)
+    if type(bb) == "table" and type(bb.GetFontString) == "function" then Follow(bb:GetFontString(), "line", bb) end
     local sc = p.scrollChild
     if type(sc) == "table" then
         local kids = U.Children(sc)
         for i = 1, math.min(#kids, MAXROWS) do
             local row = kids[i]
-            if type(row) == "table" and type(row.title) == "table" and type(row.subtitle) == "table" then
+            -- its CreateRow: .title and .meta (its subtitle line, since 1.5.2), a Pin button with its own tooltip
+            if type(row) == "table" and type(row.title) == "table" and type(row.meta) == "table" then
                 Follow(row.title, "title")
-                Follow(row.subtitle, "line")
+                Follow(row.meta, "line")
                 TipOn(row)
+                if type(row.pin) == "table" then TipOn(row.pin) end
             end
         end
     end

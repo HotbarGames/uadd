@@ -1,4 +1,4 @@
--- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.26. Do not edit: change the review files
+-- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.30. Do not edit: change the review files
 -- (local/dbm/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as DBM draws it; $spell:%s and >%s< read as %s).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -162,6 +162,7 @@ T["Code.1ec3624c"] = "Зміна цілі: %s"
 S["Code.1ec3624c"] = "n"
 T["Code.0b87d88c"] = "Зона шкоди"
 T["Code.2aeca4df"] = "Виявлено неправильні налаштування шрифту особливих попереджень, їх скинуто до типових."
+T["Code.4e9f6e18"] = "Таймери не можна надіслати в чат під час бою."
 T["Code.6e3e8d96"] = "Перетягніть мене!"
 T["Code.e810c63e"] = "Виявлено неправильні налаштування шрифту смуг таймерів, їх скинуто до типових."
 T["Code.0d0f88f1"] = "Манекен"
@@ -197,6 +198,7 @@ T["Code.27825180"] = "%s: бій розпочато %s тому, відновл�
 S["Code.27825180"] = "nt"
 T["Code.2a71c1ec"] = "Низьке здоров'я (залишилось відсотків здоров'я: %d), спрацьовує звуковий сигнал. Цей параметр можна вимкнути в 'додаткових можливостях'."
 S["Code.2a71c1ec"] = "v"
+T["Code.092268a8"] = "Для цього боса потрібні журнали, записані вбудованим інструментом DBM для захоплення журналів. |Haddon:DBM:logsneeded|h|cff3588ff[Дізнатися, як допомогти]|r|h"
 T["Code.2c526915"] = "%s: завершено через %s."
 S["Code.2c526915"] = "nt"
 T["Code.66f5567b"] = "Бій: %s (%s) завершився через %s."
@@ -274,6 +276,3 @@ S["Code.8ff235d1"] = "f"
 T["Code.c5e1bc41"] = "%s поділився нотаткою: %s"
 S["Code.c5e1bc41"] = "fn"
 T["Code.2b9505ba"] = "Клацніть тут, щоб відкрити нотатку"
-T["Code.39ed0c9d"] = "%s спробував поділитися з вами текстом нотатки (%s). Проте модуль цієї здібності не встановлено або не завантажено. Якщо вам потрібна ця нотатка, завантажте модуль, для якого її надіслано, і попросіть поділитися ще раз"
-S["Code.39ed0c9d"] = "fn"
-T["Code.85b14e8e"] = "Лідер рейду активував перезапис конфігурації для цього бою"

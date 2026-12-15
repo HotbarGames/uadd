@@ -6,7 +6,7 @@ local H = HARNESS
 local M = {}
 H.bs = M
 
-local MOD, POPUP = "UADD_BugSack", "BugSackSendBugs"
+local MOD = "UADD_BugSack"
 local CYR = "[\208-\211][\128-\191]"
 local function NS() return H.ns[MOD] end
 local function S() return BugSackStandIn end
@@ -90,12 +90,18 @@ local function Hover(f)
 end
 
 function M.open() H.call("BugSack:OpenSack", BugSack.OpenSack, BugSack) end
-function M.popup()
-    StaticPopup_Hide(POPUP)
-    local d = S().Send()
+function M.popup(n)
+    S().HideSend()
+    local d = S().Send(n)
     if not d then return nil end
     local t, b1, b2 = d.text:GetText(), d.button1:GetText(), d.button2:GetText()
+    S().HideSend()
     return t, b1, b2
+end
+-- Its table's values of the words only its popup shows (its text, the search one, its Send button): English always.
+function M.popKeys()
+    local R, L = BugSackStandInFeed.role, BugSack.L
+    return table.concat({ L[R.pop] or "", L[R.filtered] or "", L[R.send] or "" }, "\n")
 end
 function M.session(kind, word, name)
     local s = S()
@@ -105,8 +111,9 @@ function M.session(kind, word, name)
     return t
 end
 
--- Everything a player can read: S the session label and its tooltip, W the window's labels, WT the wipe button's
--- tooltip, X the text area, O and T each option and its tooltip, R the menu labels, F the filter box, P the popup.
+-- Everything a player can read: S the session label, W the window's labels, WT the wipe button's tooltip, X the
+-- text area, O and T each option and its tooltip, R the menu labels, F the filter box, P the send popup (PF: its
+-- text for the bugs a search found).
 function M.snap()
     local s = S()
     local W = s.W
@@ -114,8 +121,6 @@ function M.snap()
     s.Session({ kind = "today" })
     s.Bugs(0)
     out["S:sess"] = W.session:GetText()
-    for j, t in ipairs(Hover(W.session)) do out["S:tip" .. j] = t end
-    out["W:filter"] = W.filterLabel:GetText()
     for k, b in pairs(W.buttons) do out["W:" .. k] = b:GetText() end
     for i, t in ipairs(W.tabs) do out["W:tab" .. i] = t.Text:GetText() end
     for j, t in ipairs(Hover(W.buttons.wipe)) do out["WT:" .. j] = t end
@@ -128,7 +133,7 @@ function M.snap()
     for i, r in ipairs(W.rows) do out["R:" .. i] = r:GetText() end
     out["F:filter"] = W.filter:GetText()
     out["P:text"], out["P:b1"], out["P:b2"] = M.popup()
-    StaticPopup_Hide(POPUP)
+    out["PF:text"] = (M.popup(4))
     return out
 end
 
@@ -149,19 +154,19 @@ function M.fonts(held)
         local want = c or (held == true and wasOurs[fs] == true and t ~= "")
         if want ~= ours then bad[#bad + 1] = where .. (held and " held" or "") .. ": " .. t .. " (" .. tostring((fs:GetFont())) .. ")" end
     end
-    one("session", W.session:GetFontString())
-    one("filter", W.filterLabel)
+    one("session", W.session)
     for k, b in pairs(W.buttons) do one(k, b:GetFontString()) end
     for i, t in ipairs(W.tabs) do one("tab" .. i, t.Text) end
     for i, c in ipairs(W.checks) do one("O:" .. i, c.Text) end
     for i, r in ipairs(W.rows) do one("R:" .. i, r) end
     one("text", W.text)
     local d = s.Send()
-    if d then one("P:text", d.text, true) one("P:b1", d.button1:GetFontString(), true) one("P:b2", d.button2:GetFontString(), true) end
+    -- its popup is its own frame since 12.1.13 (not the game's shared one): held, ours stays on its English too
+    if d then one("P:text", d.text) one("P:b1", d.button1:GetFontString()) one("P:b2", d.button2:GetFontString()) end
     local boxes = H.cyrBoxes(200)
     if type(boxes) == "string" then boxes = { boxes } end
     for _, l in pairs(type(boxes) == "table" and boxes or {}) do bad[#bad + 1] = "box " .. tostring(l) end
-    StaticPopup_Hide(POPUP)
+    s.HideSend()
     if not held then
         for fs in pairs(wasOurs) do wasOurs[fs] = nil end
         for fs in pairs(now) do wasOurs[fs] = true end
@@ -216,9 +221,9 @@ function M.area()
     local ta = S().W.text
     return ta:GetText(), UADD.IsCyrFont((ta:GetFont())) and true or false
 end
-function M.typed()                  -- the player types the filter label's own text in the filter box
+function M.typed()                  -- the player types a tab's own text in the filter box
     local W = S().W
-    W.filter:SetText(W.filterLabel:GetText())
+    W.filter:SetText(W.tabs[1].Text:GetText())
     return W.filter:GetText()
 end
 

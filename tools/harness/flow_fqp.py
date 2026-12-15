@@ -42,7 +42,8 @@ def _game(cut=None, bad=False, locale="enUS", late=False):
     addons = [Addon("ForeverQuestPins", os.path.join(session.addons_dir(), "ForeverQuestPins"), session.FLAVOR)]
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD", MODULE)]
     c = Client(addons, None, locale)
-    for name in ("flow_fqp.lua", "menu_compositor.lua", "flow_fqp_pages.lua", "flow_fqp_finder.lua"):
+    for name in ("flow_fqp.lua", "menu_compositor.lua", "flow_fqp_pages.lua", "flow_fqp_finder.lua",
+                 "flow_fqp_finder_look.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     M = c.H.fqp
     M.cut = cut and lua_str(cut)
@@ -119,6 +120,9 @@ MUTANTS = {
     "guard": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "guardlist": ("guard", {}, lambda q, c, M, K: (S.faults(q, c, M), E.guard(q, c, M, K))),
     "fcyrfix": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "frowfont": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "ffontbusy": ("finder fonts", {}, lambda q, c, M, K: Q.finder(q, c, M)),
+    "fquery":("finder", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "funknown": ("finder strange", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "fcount": ("finder", {}, lambda q, c, M, K: Q.finder(q, c, M)),
     "frestore": ("finder off", {}, lambda q, c, M, K: Q.finder(q, c, M)),

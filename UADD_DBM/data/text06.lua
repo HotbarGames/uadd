@@ -1,10 +1,18 @@
--- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.26. Do not edit: change the review files
+-- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.30. Do not edit: change the review files
 -- (local/dbm/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as DBM draws it; $spell:%s and >%s< read as %s).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DBM or {}; ns.DBM = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.ac1afaf7"] = "Показувати таймер (з лічильником фаз і циклів) до наступної фази"
+T["Code.a57096d9"] = "Показувати таймер до наступної фази %s"
+S["Code.a57096d9"] = "n"
+T["Code.d1f9984f"] = "Показувати таймер (з лічильником) до наступної фази %s"
+S["Code.d1f9984f"] = "n"
+T["Code.aac0c431"] = "Показувати таймер до наступної перехідної фази"
+T["Code.0e3990a7"] = "Показувати таймер (з лічильником) до наступної перехідної фази"
+T["Code.b611491e"] = "Показувати таймер до прибуття аддів"
 T["Code.e29a4a94"] = "Показувати таймер (з лічильником) до прибуття аддів"
 T["Code.299300bc"] = "Показувати таймер тривалості сценки"
 T["Code.ade54af2"] = "Показувати таймер до початку бою"

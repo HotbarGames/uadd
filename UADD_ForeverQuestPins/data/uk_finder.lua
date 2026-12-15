@@ -101,6 +101,30 @@ T["%s starts inside the dungeon, so a map pin is not available."] = "%s почи
 T["This quest starts inside the dungeon, so a map pin is not available."] = "Це завдання починається в підземеллі, тож позначка на карті недоступна."
 T["Quest Finder error: "] = "Помилка пошуку завдань: "
 
+-- Since 1.5.2: its reworked rows, the Pin button, the Show all box, the context line, empty lists and the cap.
+-- "No matches for %s.": its slot holds the player's search in quotes, kept as typed (FinderWords.lua, kind p).
+T["Pin"] = "Позначка"
+T["Show all"] = "Усе"                 -- its box beside the count: short (lesson 5); "Усі" is "All" (uk_config)
+T["Step %d of %d"] = "Крок %d з %d"
+T["1 pre-quest"] = "1 попереднє завдання"
+T["%d available of %d in zone"] = "%d доступно з %d у зоні"
+T["Click to collapse this dungeon."] = "Клацніть, щоб згорнути це підземелля."
+T["Click to expand this dungeon."] = "Клацніть, щоб розгорнути це підземелля."
+T["Click a row or Pin for a map pin. Right-click for Wowhead."] = "Клік по рядку чи кнопці — позначка на карті. Правий клік — Wowhead."
+T["No matches for %s."] = "Нічого не знайдено за запитом %s."
+T["Clear the search to see the current list again."] = "Очистьте пошук, щоб знову побачити поточний список."
+T["Clear search"] = "Очистити пошук"
+T["The current filters hide this zone's breadcrumbs."] = "Поточні фільтри ховають вступні завдання цієї зони."
+T["Show all breadcrumbs to include completed and in-log breadcrumbs."] = "Покажіть усі вступні завдання, щоб бачити й виконані, і ті, що в журналі."
+T["No breadcrumbs lead to %s."] = "Немає вступних завдань, що ведуть до зони %s."
+T["Choose another zone."] = "Виберіть іншу зону."
+T["Choose another dungeon."] = "Виберіть інше підземелля."
+T["No dungeon quests match these filters."] = "Жодне завдання підземель не відповідає цим фільтрам."
+T["No dungeon quests are available for your character."] = "Для вашого персонажа немає доступних завдань підземель."
+T["Turn on Show all dungeon quests."] = "Увімкніть «Показати всі завдання підземель»."
+T["Showing first %d of %d quests. Choose a zone or narrow the search."] = "Показано перші %d з %d завдань. Виберіть зону або уточніть пошук."
+T["The all-zones list is capped. Choose a zone or search to find quests beyond the first results."] = "Список «Усі зони» обмежено. Щоб знайти інші завдання, виберіть зону або скористайтеся пошуком."
+
 -- Its three tabs: short words, no longer than its English (lesson 5).
 ns.UK_FINDER_TAB = {
     ["Breadcrumbs"] = "Вступні",

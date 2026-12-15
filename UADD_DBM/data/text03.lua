@@ -1,10 +1,15 @@
--- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.26. Do not edit: change the review files
+-- Made by tools/make_dbm_text.py build from Deadly Boss Mods 12.1.30. Do not edit: change the review files
 -- (local/dbm/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as DBM draws it; $spell:%s and >%s< read as %s).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.DBM or {}; ns.DBM = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c83353d8"] = "Міфічні рейди актуального рівня (або Ремікс)"
+T["Code.7940f45b"] = "Рейди актуального рівня (або Ремікс), крім міфічних (героїчні, звичайні та пошук рейду, якщо фільтр черги вимкнено)"
+T["Code.1a8aec42"] = "Низькорівневі рейди (нижче за рівень персонажа)"
+T["Code.2700d9f2"] = "Підземелля М+ актуального рівня (або Ремікс)"
+T["Code.50f39958"] = "Міфічні підземелля +0 актуального рівня (або Ремікс)"
 T["Code.18a912c3"] = "Вилазки актуального рівня"
 T["Code.8fbe8d5c"] = "Особливі випробування актуального рівня"
 T["Code.50e11cb6"] = "Героїчні підземелля актуального рівня (примітка: якщо ви проходите героїчні через чергу й хочете запис, вимкніть фільтр черги)"
@@ -235,10 +240,3 @@ T["Code.79f3cc02"] = "Кінцевий колір 8 (Важливе)"
 T["Code.7abb4524"] = "Налаштування важливих смуг"
 T["Code.39fadf03"] = "Завжди використовувати велику смугу"
 T["Code.a9680264"] = "Використовувати власний вбудований значок '!'"
-T["Code.1d2d6c8a"] = "Поведінка смуг"
-T["Code.9c120db6"] = "Налаштування поведінки смуг"
-T["Code.56c2ecb0"] = "Показувати десяті, коли часу менше"
-T["Code.b2671b33"] = "Смуга збільшується, коли часу менше"
-T["Code.c46b2cda"] = "Смугу сховано, коли часу більше"
-T["Code.9d07f7f8"] = "Ховати смуги, доки їхній час не стане нижчим за поріг"
-T["Code.7189fdaf"] = "Вимкнути події миші (наскрізне клацання)"

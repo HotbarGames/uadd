@@ -13,6 +13,8 @@ local S = {
     FAV_ADD_ITEM = "Додати до обраного",
     FAV_REMOVE_ITEM = "Прибрати з обраного",
     FAV_REMOVE_HINT = "Лівий клік — показати, звідки предмет. Правий клік — прибрати з обраного",
+    FAV_SEARCH = "Пошук в обраному",
+    FAV_NO_MATCH = "Серед обраного нічого не знайдено.",
 
     -- Systems/ItemSource.lua: a quest item a boss drops
     LOOTED_FROM = "Випадає з: %s, %s",
@@ -168,6 +170,34 @@ local S = {
     SHARE_QUESTS_NONE = "Жодним завданням цього підземелля з вашого журналу не можна поділитися.",
     OPT_HIDE_POST_QUESTS = "Сховати кнопку «Поділитися завданнями»",
     OPT_HIDE_POST_QUESTS_TIP = "Ховає кнопку поруч із «Завдання» на сторінках підземель, яка ділиться з вашою групою завданнями підземелля з вашого журналу.",
+
+    -- 3.0.10. Left English: the Taldramir steps (LEGEND_TAL_S*: NPC and place names no source gives us),
+    -- the raid page names (HYJAL, BARROW, ONYXIA: game names), TIER1Q_HEAD (an NPC name), the Reals
+    -- tracking texts and REALS_DROPS (the currency's and a dungeon's name).
+    -- Systems/LootFilter.lua: the raid items boxes (narrow: no longer than the English)
+    LF_RAID_ONLY = "Лише предмети рейдів",
+    LF_RAID_ITEMS = "І предмети рейдів",
+    -- Systems/Raids.lua: the raid home cards and their pages
+    FUNNY_ITEMS = "Кумедні предмети",
+    FUNNY_COUNT = "Предметів: %d",
+    BACK_TO_FUNNY = "До кумедних предметів",
+    LEGEND_BACK = "До рейдів",
+    LEGENDARIES = "Легендарні предмети",
+    LEGENDARY_ONE = "Предметів: %d",
+    LEGENDARY_MANY = "Предметів: %d",
+    -- Systems/SettingsPanel.lua (OPT_LIVE_POSITION_OFF is that box's own label)
+    OPT_HIDE_MAP_LIVE_BUTTON = "Сховати кнопку «Вимкнути поточну позицію»",
+    OPT_HIDE_MAP_LIVE_BUTTON_TIP = "Ховає поле «Вимкнути поточну позицію» на картах підземель. Сама поточна позиція не змінюється.",
+    -- Core/Journal.lua and Systems/QuestText.lua: a chain step that gives one quest of several
+    CHAIN_GIVEN_ONE = "Ви отримаєте 1 з цих завдань:",
+    -- Systems/Tier1Quests.lua and Systems/TierSets.lua
+    TIER1Q_TITLE = "Завдання за жетони тіру 1",
+    TIER1Q_TIP = "Завдання, які очищують ваші осквернені жетони тіру 1 і дають за них речі вашого класу.",
+    BACK_TO_BOSS = "До боса",
+    TIER_1 = "Тір 1",
+    -- Systems/UndermineReals.lua: the crate's list
+    REALS_CRATE_CONTAINS = "Може містити",
+    REALS_CRATE_CLICK = "Клацніть, щоб побачити, що там може бути.",
 }
 if ns then
     local all = ns.uiStrings or {}

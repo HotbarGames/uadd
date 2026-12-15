@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -256,7 +256,6 @@ T["Code.72831f1d"] = "Вікна й сигнали"
 T["Code.bcd44994"] = "Попередження про міцність"
 T["Code.29aa4849"] = "Попереджає, коли міцність спорядження падає до 20%."
 T["Code.7a2011b1"] = "Сповіщення про бібліотечні книги поблизу"
-T["Code.dce1e482"] = "Вікно, коли ви поруч із бібліотечною книгою, якої ще немає."
 T["Code.786e4c27"] = "Сповіщення про вміння вихованців"
 T["Code.1e2e69fa"] = "Вікно, коли звір поблизу навчає вищого рангу, який можуть вивчити ваші вихованці."
 T["Code.cbdafe18"] = "Вікно передачі завдань у підземеллях"

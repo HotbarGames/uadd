@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Dungeon Journal in Ukrainian: its menus, plus dungeon, boss, quest and item names from UALL Forever or ClassicUA. Type /uadd dj.
 ## Author: HotbarGames
-## Version: 1.6.0
+## Version: 1.6.1
 ## Dependencies: UADD, ForeverDungeonJournal
 ## OptionalDeps: UALLF, ClassicUA
 ## X-Category: Localization
@@ -32,6 +32,7 @@ PvP.lua
 PvPData.lua
 PvPGame.lua
 Districts.lua
+Arrow.lua
 Glue.lua
 Language.lua
 Redraw.lua

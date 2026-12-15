@@ -1098,7 +1098,7 @@
   },
   "UADD_BugSack": {
    "addon": "BugSack",
-   "version": "v12.1.11",
+   "version": "v12.1.13",
    "interface": "11508, 11509, 16001, 20505, 20506, 30405, 38002, 40402, 50503, 50504, 120200, 120105, 120107",
    "files": [
     "config.lua",
@@ -1114,13 +1114,13 @@
    "tags": {
     "L": 43
    },
-   "ids": "1c670170d7987fc69667715e9bd0cc932a01300f",
-   "code": "949a64f56f74bfce830acd5f49d133d6d3e3e312"
+   "ids": "3f532bcfee92730a0d2a7c2aa9fb0c8ff0e830a1",
+   "code": "48ac259520fd5b3b7ebf8db7ded71541b985fe19"
   },
   "UADD_DBM": {
    "addon": "DBM-Core",
-   "version": "12.1.26",
-   "interface": "11509, 16001, 20506, 30405, 38002, 40402, 50504, 120105, 120107",
+   "version": "12.1.30",
+   "interface": "11509, 16001, 20506, 30405, 38002, 40402, 50504, 120107, 120200",
    "files": [
     "DBM-Arrow.lua",
     "DBM-Core.lua",
@@ -1199,12 +1199,12 @@
     "modules/objects/Yell.lua",
     "tools/GenerateEncounterLocales.lua"
    ],
-   "count": 1069,
+   "count": 1073,
    "tags": {
-    "C": 1069
+    "C": 1073
    },
-   "ids": "0569c19c18afd4730aed207dc70f4354d2a5b5c9",
-   "code": "b8eb56a1e215c04bc6ccbb9ed16ed7eec31f0982"
+   "ids": "8456b440643ef749e285b51848265bafd9e08418",
+   "code": "fc5ef734e1922e3be68ebb5056ed4bfebedd7462"
   },
   "UADD_DeleteCheapestItem": {
    "addon": "DeleteCheapestItem",
@@ -1572,7 +1572,7 @@
   },
   "UADD_DungeonJournal": {
    "addon": "ForeverDungeonJournal",
-   "version": "3.0.3",
+   "version": "3.0.10",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1603,6 +1603,7 @@
     "Localization/Localization.lua",
     "Systems/BakedPortraits.lua",
     "Systems/BossFactionTag.lua",
+    "Systems/BossJump.lua",
     "Systems/BossSummon.lua",
     "Systems/BugReport.lua",
     "Systems/CharacterExport.lua",
@@ -1625,6 +1626,7 @@
     "Systems/MapBossSize.lua",
     "Systems/MapMarkers.lua",
     "Systems/MapNote.lua",
+    "Systems/MapPath.lua",
     "Systems/OnyxiaAttunement.lua",
     "Systems/OptionsPanel.lua",
     "Systems/PortraitPool.lua",
@@ -1634,6 +1636,7 @@
     "Systems/PvPRewards.lua",
     "Systems/QuestText.lua",
     "Systems/RPGMode.lua",
+    "Systems/Raids.lua",
     "Systems/Resize.lua",
     "Systems/RunLog.lua",
     "Systems/RunLogUI.lua",
@@ -1641,6 +1644,7 @@
     "Systems/SettingsPanel.lua",
     "Systems/SpotLearn.lua",
     "Systems/Tier05Chain.lua",
+    "Systems/Tier1Quests.lua",
     "Systems/TierSets.lua",
     "Systems/TooltipBacking.lua",
     "Systems/UndermineReals.lua",
@@ -1651,14 +1655,14 @@
     "UI/ItemComparisonData.lua",
     "UI/ThemeData.lua"
    ],
-   "count": 1875,
+   "count": 1941,
    "tags": {
-    "L": 372,
-    "P": 1133,
-    "S": 370
+    "L": 375,
+    "P": 1155,
+    "S": 411
    },
-   "ids": "25289ac502319ed860cdb4c55f9f83181b2a1491",
-   "code": "cd0c507c94f1e5da2cddd54cfb0cbcad5b9f2eee"
+   "ids": "59a643ff09efcc13a71ec8ec3cc0b4e41bcab994",
+   "code": "afa2b48296ecc212349bc9aae447e885f7b202c2"
   },
   "UADD_EllesmereUI": {
    "addon": "EllesmereUI",
@@ -1758,7 +1762,7 @@
   },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
-   "version": "v1.5.1",
+   "version": "v1.5.3",
    "interface": "16001",
    "files": [
     "AutoQuests.lua",
@@ -1796,12 +1800,12 @@
     "Waypoints.lua",
     "WhatsNew.lua"
    ],
-   "count": 348,
+   "count": 369,
    "tags": {
-    "L": 348
+    "L": 369
    },
-   "ids": "b223ec6e36ccce652c28f73319238e34e1750dc8",
-   "code": "f93762bd8a0bb21452d427c3db0da4342c5c453c"
+   "ids": "75ed967661002fe9c4bff7643404f34eaa033bbd",
+   "code": "03f9cb13e5c198d93e2e0f4775e080269855a138"
   },
   "UADD_ForeverUwU": {
    "addon": "ForeverUwU",
@@ -1828,7 +1832,7 @@
   },
   "UADD_ForeverXPBar": {
    "addon": "ForeverXPbar",
-   "version": "0.9.74",
+   "version": "0.9.75",
    "interface": "120100, 16001, 20505, 20506, 70006",
    "files": [
     "ForeverXPBar.lua",
@@ -1843,12 +1847,12 @@
     "ForeverXPBarLocale_ko.lua",
     "ForeverXPBarSounds.lua"
    ],
-   "count": 943,
+   "count": 953,
    "tags": {
-    "X": 943
+    "X": 953
    },
-   "ids": "2c2734a538bb5c88556f61f7bef218294aaee2a9",
-   "code": "7e49811b4c9de0b4d3b45d9028f53f479077e2fb"
+   "ids": "951d7dfd80ab4cd4faf3a43077a27eded47f2260",
+   "code": "653dfefa69756b290e18186c71d97d33868098f0"
   },
   "UADD_GTFO": {
    "addon": "GTFO",
@@ -2035,7 +2039,7 @@
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
-   "version": "1.14.80",
+   "version": "1.14.84",
    "interface": "11509, 16001, 20506",
    "files": [
     "Bindings.xml",
@@ -2052,16 +2056,16 @@
     "Locales/zhCN.lua",
     "Locales/zhTW.lua"
    ],
-   "count": 519,
+   "count": 527,
    "tags": {
-    "X": 519
+    "X": 527
    },
-   "ids": "1e352c51a05da1e9169082789c9f73b07aaad7bd",
-   "code": "817be70af0cb757872d43597b0dfe9f5f90b0d50"
+   "ids": "c5653949ae317f76f9ca96a89e3163e661a455bb",
+   "code": "6abffa4338501e7e34447bbb3dd8c4da1fdde6af"
   },
   "UADD_LeatrixMaps": {
    "addon": "Leatrix_Maps",
-   "version": "1.60.39",
+   "version": "1.60.43",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -2073,12 +2077,12 @@
     "Leatrix_Maps_Locale.lua",
     "Leatrix_Maps_Reveal.lua"
    ],
-   "count": 207,
+   "count": 230,
    "tags": {
-    "C": 207
+    "C": 230
    },
-   "ids": "0adbb1d7551a27658badc1a32939044ea1a232ec",
-   "code": "6c3ccfe885a9127aba14a2fa09d91a731de150aa"
+   "ids": "7715382ba98f7c6f07dd938f8f5c80484fbe76d5",
+   "code": "384890ae86eb35dc4a2ce2c573456269042f897f"
   },
   "UADD_LeatrixPlus": {
    "addon": "Leatrix_Plus",
@@ -2407,7 +2411,7 @@
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.13.0",
+   "version": "6.16.1",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -2420,6 +2424,7 @@
     "Data/AttunementGraph.lua",
     "Data/BisLists.lua",
     "Data/BoeItems.lua",
+    "Data/BossAbilities.lua",
     "Data/BossInfo.lua",
     "Data/ClassQuests.lua",
     "Data/Disenchant.lua",
@@ -2430,6 +2435,7 @@
     "Data/DungeonMapExtras.lua",
     "Data/DungeonMapNPCs.lua",
     "Data/DungeonMaps.lua",
+    "Data/DungeonMapsRaids.lua",
     "Data/DungeonQuestChains.lua",
     "Data/DungeonRoutes.lua",
     "Data/DungeonWings.lua",
@@ -2497,6 +2503,7 @@
     "Data/Professions/Tailoring.lua",
     "Data/QuestDrops.lua",
     "Data/QuestMissable.lua",
+    "Data/QuestObjectives.lua",
     "Data/QuestPins.lua",
     "Data/QuestRewards.lua",
     "Data/RaidAttunements.lua",
@@ -2526,6 +2533,7 @@
     "MapGuild.lua",
     "MapLandmarks.lua",
     "MapQuests.lua",
+    "MapWatch.lua",
     "Minimap.lua",
     "MinimapCollector.lua",
     "ProfessionData.lua",
@@ -2590,16 +2598,16 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 3128,
+   "count": 3158,
    "tags": {
-    "L": 3128
+    "L": 3158
    },
-   "ids": "58234736c1bd0acd9c50f77da0cd4c42dea75c5a",
-   "code": "310573b8b51f4a631389c17f713bbea3854cadb7"
+   "ids": "3bbac8ee035719aa15e787bb278ff1220888895d",
+   "code": "3a5041458935d4c74536ac59114e36be8021190b"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",
-   "version": "v0.8.17",
+   "version": "v0.8.19",
    "interface": "16001",
    "files": [
     "API.lua",
@@ -2610,6 +2618,7 @@
     "Data/Forever/Banners.lua",
     "Data/Forever/Battlegrounds.lua",
     "Data/Forever/CaveMinimap.lua",
+    "Data/Forever/CaveTerrain.lua",
     "Data/Forever/Caves.lua",
     "Data/Forever/Changelog.lua",
     "Data/Forever/Chart.lua",
@@ -2681,12 +2690,12 @@
     "Map/Window.lua",
     "Map/WorldMap.lua"
    ],
-   "count": 584,
+   "count": 590,
    "tags": {
-    "L": 584
+    "L": 590
    },
-   "ids": "fa7ca86d772866d168669b5ce5a5b3d7fc78d9e8",
-   "code": "2d6bb7de0efca9dd01cc3109210438c24c5d2325"
+   "ids": "75413f1674cad91fdcc51180afb5fd8bdeddf576",
+   "code": "eb39f4a9be40cb720ef3e7695de36abf24053818"
   },
   "UADD_Pawn": {
    "addon": "Pawn",

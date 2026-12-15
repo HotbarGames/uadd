@@ -24,12 +24,13 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.41"
+PIN = "1.60.43"
 SORTS = {}          # key -> one letter per %s slot (no shown template has a %s slot: the three "%d places" are v)
 STAY = {            # key -> why it stays English (lesson 14 and lead decision 6)
     "Code.b127e98f": "the addon's own name (TOC Title, minimap button, panel title, help header)",
     "Code.dc0fb6e7": "a map theme named after the game's maker: a brand, kept as it is",
-    "Code.610be04d": "ElvUI's module name, glued into a lock reason: ElvUI's own words (lead 6)",
+    "Code.50ad86fd": "the gem game's own name (Gemfall): a title kept as it is, like the Gamer theme's screens (lead 6)",
+    "Code.610be04d":"ElvUI's module name, glued into a lock reason: ElvUI's own words (lead 6)",
     **{"Code." + h: "a language's own name in the language dropdown (lead 6)" for h in (
         "cb4e554f", "6a578d75", "22921048", "2291fe1b", "3b029f93", "a5fe8016", "2a1b765b")},
 }
@@ -51,7 +52,7 @@ GAME = {"Code." + h for h in """
     bcf9d2d0 bd9178eb c0c7e6be c2f1342e c51fbcb1 c57966aa c75a97dc c775f110 cbe95570 ce428e7e cef9fa1a d32784f7
     d3be5fa0 d437b721 d4b2611b d63150c0 d8d4286b dbda08f6 dce64809 dd7e30b9 de38fd3a e09279fc e2359bb0 e2381bc8
     e243796f e27401ee e44033a4 e772b5ec e8dd6bcd eb775cb4 edbbaaff ee8e749e f3475459 f3bc1f18 f4e8493a f67202bf
-    f966348e fa927d1c fd00eb20 ff37411f
+    f966348e fa927d1c fd00eb20 ff37411f bc006424 0a9a05bc
 """.split()}
 # Bare words the code uses as pin kinds, frame-name pieces or setting values; shown only inside L[...] (ctx "L").
 TOKENS = {"Code." + h for h in ("0d31e1b0", "0b87db09", "8f241115", "7c8bb125", "0cd7afd0", "8f2a076c", "d1a17020",
@@ -98,16 +99,16 @@ ICONS = "Leatrix_Maps_Icons.lua"
 EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.41) left out (lead decision 6)
     (21, 34, "wrong-version check: its chat line stays English"),
     (454, 3218, "the opt-in gem game (Gemfall): its board, hint, scores and help; hand-set fonts, fixed sizes"),
-    (4493, 4972, "the opt-in Handheld map theme: the console's power and boot screens and its gem board; hand-set fonts"),
-    (6224, 6261, "dungeon map level names: game names (lesson 9)"),
-    (6268, 6867, "dungeon pins: entrance, level and boss names: game names"),
-    (7701, 7737, "/ltm dun preview list: developer command"),
-    (7765, 7790, "/ltm duncheck: developer debug prints"),
-    (7793, 7828, "dungeon names the code compares with pin data (lesson 14)"),
-    (7884, 7920, "/ltm dun preview prints: developer command"),
-    (12729, 12775, "memory usage readout: dead code"),
-    (12781, 12827, "the game Settings canvas: brand, author, web address"),
-    (14278, 14889, "/ltm developer and admin commands (nosave to admin), with the arrow tool"),
+    (4493, 5010, "the opt-in Handheld map theme: the console's power and boot screens and its gem board; hand-set fonts"),
+    (6360, 6412, "dungeon map level names: game names (lesson 9)"),
+    (6418, 7064, "dungeon pins: entrance, level and boss names: game names"),
+    (7915, 7954, "/ltm dun preview list: developer command"),
+    (7981, 8007, "/ltm duncheck: developer debug prints"),
+    (8009, 8047, "dungeon names the code compares with pin data (lesson 14)"),
+    (8104, 8146, "/ltm dun preview prints: developer command"),
+    (13217, 13263, "memory usage readout: dead code"),
+    (13264, 13315, "the game Settings canvas: brand, author, web address"),
+    (14884, 15496, "/ltm developer and admin commands (nosave to admin), with the arrow tool"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Maps.lua; the Icons file goes to batch 2
     (1, 11103, 1, "world map features and their panels"),

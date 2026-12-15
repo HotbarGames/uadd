@@ -12,6 +12,7 @@ import bs_rules as R
 import bs_source as G
 import halves_cover
 import hashtext
+from flow_bs_feed import ROLES
 from halves import tpl
 from halves_mods import NAME, SKIP, _s_slots, _t
 from halves_shapes import parts as split
@@ -26,8 +27,10 @@ def templates(a):
     for k, en, *_ in rows:
         if not hashtext.is_template(en):
             continue
-        if R.KINDS[k] != "window":
-            tps.append(tpl(k, en, {i: NAME for i in _s_slots(en)}, kind=R.KINDS[k]))
+        if hashtext.djb2(en) not in (ROLES["loc"], ROLES["sent"]):       # not the session line's parts
+            # its send popup's texts are in its window file since 12.1.13: still the popup (ns.Translate)
+            kind = "popup" if R.KINDS[k] == "window" else R.KINDS[k]
+            tps.append(tpl(k, en, {i: NAME for i in _s_slots(en)}, kind=kind))
             continue
         two = len(halves_cover.kinds(en)) == 2
         for when in (("sent",) if two else ("local", "date")):

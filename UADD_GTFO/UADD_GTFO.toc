@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: GTFO українською: налаштування, підказки, повідомлення в чаті. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.6.0
+## Version: 1.6.1
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, GTFO
 ## X-Category: Localization

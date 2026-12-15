@@ -85,15 +85,22 @@ local function Quest(id, t)
     return ok and type(uk) == "string" and uk ~= "" and uk ~= t and uk:find(CYR) and uk or nil
 end
 
--- ── Templates with slots: v a number, r a level or range, z zone names, q a quest title ─────────────────
+-- ── Templates with slots: v a number, r a level or range, z zone names, q a quest title, p the player's search ─────
+-- p: what the player typed in its search box, in the straight quotes its code puts around it (QuestFinder.lua
+-- EmptyEntries): the player's own text, kept as typed (lesson 13); anything else there keeps the line English.
 
 local TPL = {
+    { "Showing first %d of %d quests. Choose a zone or narrow the search.", "vv" },
     { "%s starts inside the dungeon, so a map pin is not available.", "q" },
     { "Required pre-quest %d of %d for %s.", "vvq" },
     { "No map location is available for %s.", "q" },
     { "Dungeon chain step %d of %d.", "vv" },
+    { "%d available of %d in zone", "vv" },
     { "No available quests in %s.", "z" },
+    { "No breadcrumbs lead to %s.", "z" },
     { "No breadcrumbs in %s.", "z" },
+    { "No matches for %s.", "p" },
+    { "Step %d of %d", "vv" },
     { "Map pin set for %s.", "q" },
     { "Chain #%d of %d", "vv" },
     { "Leads to %s.", "z" },
@@ -118,16 +125,31 @@ local function Slot(kind, c)
     if kind == "r" then return c:match("^%d+%-?%d*$") and c or nil end
     if kind == "z" then return Zones(c) end
     if kind == "q" then return Quest(nil, c) end
+    if kind == "p" then return #c <= 102 and c:match('^"[^"|\n]+"$') and c or nil end
+    return nil
+end
+
+-- The slot kinds of one of its templates (the halves check reads them), or nil.
+function W.Kinds(en)
+    for _, t in ipairs(TPL) do
+        if t[1] == en then return t[2] end
+    end
     return nil
 end
 
 -- ── Lines ─────────────────────────────────────────────────────────────────────────────────────
 
--- A piece with no colour code: a word, "[lvl]", a count, a template, or start zones.
+-- A piece with no colour code: a word, "[lvl]", a "+N" of its hidden tags, "(N locations)", a count, a
+-- template, start zones, or "<zone or dungeon> (<level or range>)" (its window's context line, since 1.5.2).
 local function Bare(p)
     local w = Word(p)
     if w then return w end
-    if p:match("^%[[%d%-%+%?]*%]$") then return p end
+    if p:match("^%[[%d%-%+%?]*%]$") or p:match("^%+%d+$") then return p end
+    local loc = p:match("^%((%d+) locations%)$")
+    if loc then
+        local f = Form(tonumber(loc), FORMS.locations)
+        return f and ("(" .. loc .. " " .. f .. ")") or nil
+    end
     local n, what = p:match("^(%d+) (%a+)$")
     if n then
         if what == "quest" or what == "quests" then
@@ -152,6 +174,11 @@ local function Bare(p)
             end
             return Fill(uk, vals)
         end
+    end
+    local name, range = p:match("^(.-) %((%d+%-?%d*)%)$")
+    if name then
+        local uk = Zone(name)
+        return uk and (uk .. " (" .. range .. ")") or nil
     end
     return Zones(p)
 end
@@ -215,7 +242,8 @@ local function Line(t)
         end
         return table.concat(out, "\n")
     end
-    local pre, rest = t:match("^(%[[%d%-%+%?]*%] )(.*)$")     -- "[lvl] " before a quest's subtitle
+    -- "[lvl] " glued before a tooltip line; since 1.5.2 its rows join "[lvl]" with "  ·  " (a piece of its own)
+    local pre, rest = t:match("^(%[[%d%-%+%?]*%] )([^ ].*)$")
     if not pre then pre, rest = "", t end
     local out, at = {}, 1
     for _ = 1, 16 do

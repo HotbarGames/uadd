@@ -1,6 +1,6 @@
 -- UADD - BugSack: its sack window, options tab, tooltips, chat lines and send popup in Ukrainian.
 --
--- Words.lua: our words and its locale table; Screen.lua: its window. Here: the send popup (U.Popups), on and off,
+-- Words.lua: our words and its locale table; Screen.lua: its window and send popup. Here: on and off,
 -- the hold key, status and commands. Off and the hold key: English and fonts back, only where ours still shows
 -- (lesson 23). Not an English client: nothing.
 
@@ -16,37 +16,13 @@ local function Loaded(name)
     return ok and yes and true or false
 end
 
--- ── The send popup ───────────────────────────────────────────────────────────────────────────
-
-local back, nback = {}, 0
-local function PopText(now)
-    -- The core helper sets the text without looking at the font: no Cyrillic font, no Ukrainian.
-    if type(U.CyrFontPath) ~= "function" or type(U.CyrFontPath()) ~= "string" then return nil end
-    local uk = ns.PopUk(now)
-    if uk then
-        if nback >= 50 then back, nback = {}, 0 end
-        if back[uk] == nil then nback = nback + 1 end
-        back[uk] = now
-    end
-    return uk
-end
-local function PopEnglish(uk) return back[uk] end
-
-local popupsOk = type(U.Popups) == "table" and type(U.Popups.Register) == "function"
-if popupsOk then
-    U.Popups.Register(KEY, {
-        names = { [ns.POPUP] = true }, globals = { CLOSE = "ui.close" }, text = PopText, english = PopEnglish,
-        wanted = ns.WordsWanted, fix = ns.CyrOn, back = ns.FontBack,
-    })
-end
-
 -- ── On and off ───────────────────────────────────────────────────────────────────────────────
+-- Its send popup is its own frame now (since 12.1.13), not the game's: Screen.lua turns it with its window.
 
 local function Sync()
     local want = ns.WordsWanted()
     U.SafeCall(ns.Words, want)
     U.SafeCall(ns.Apply, want)
-    if popupsOk then U.SafeCall(U.Popups.Sync, KEY) end
 end
 local function Begin()
     if not ns.On() then return end
@@ -56,7 +32,6 @@ local function Begin()
 end
 local function End()              -- off (db.enabled is false by now): everything of ours out
     U.SafeCall(ns.Words, false)
-    if popupsOk then U.SafeCall(U.Popups.Off, KEY) end
     U.SafeCall(ns.Apply, false)
 end
 ns.Sync, ns.Begin, ns.End = Sync, Begin, End
@@ -100,7 +75,7 @@ local function Status()
     if not ns.EnglishClient() then return "не працює: клієнт не англійський" end
     if not st.ready then return "чекає: " .. TITLE .. " не завантажено" end
     if not db.enabled then return "вимкнено (/uadd bs on)" end
-    local pops = popupsOk and (U.Popups.Count(KEY) + U.Popups.FieldCount(KEY)) or 0
+    local pops = ns.PopShown()
     return ("увімкнено: %s українською; слів у його таблиці: %d, у вікні: %d, у вікні надсилання: %d")
         :format(TITLE, ns.Swapped(), ns.Shown(), pops)
 end

@@ -1,14 +1,10 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.13.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
-T["Code.3b7e6f5f"] = "Очистити все (%d)"
-S["Code.3b7e6f5f"] = "v"
-T["Code.0432632d"] = "Розумне очищення (%d)"
-S["Code.0432632d"] = "v"
 T["Code.5b9ce8f4"] = "Прибрати всі %d {запис|записи|записів} зі списку бажань цього персонажа?"
 S["Code.5b9ce8f4"] = "v"
 T["Code.63946a85"] = "Очистити все"
@@ -212,7 +208,6 @@ T["Code.4cdc880a"] = "Поточні бета-дані Forever; характер
 T["Code.a9ed2474"] = "Боси"
 T["Code.0e2f3987"] = "Звичайні вороги"
 T["Code.e7b8e775"] = "Рідкісна й краща здобич з ворогів підземелля"
-T["Code.48d53b6e"] = "(візьміть боса в ціль один раз, щоб дізнатися решту)"
 T["Code.f97af7fc"] = "У поточному вбудованому наборі бета-даних немає добраної здобичі зі звичайних ворогів."
 T["Code.26e402b1"] = "Здобич цього нового підземелля Forever ще не записано. Її додадуть, щойно з'являться дані про випадіння."
 T["Code.bc9b9e67"] = "У цього боса немає власної здобичі: з нього падають лише випадкові предмети світу (як у Classic)."
@@ -277,3 +272,8 @@ S["Code.e39f3245"] = "t"
 T["Code.e726cea9"] = "обидві фракції"
 T["Code.aa6cc66b"] = "Потрібно, щоб увійти"
 T["Code.1ad17c87"] = "Необов'язковий скорочений шлях"
+T["Code.a40b4ab9"] = "Немає у ваших сумках"
+T["Code.796c1b33"] = "Завдання, рівень %s"
+S["Code.796c1b33"] = "v"
+T["Code.2b264894"] = "Без завдання"
+T["Code.412303af"] = "Рівень завдання"

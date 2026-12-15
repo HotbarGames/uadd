@@ -60,7 +60,11 @@ CODE_KEYS = {"18:61e92f0c", "31:ac9f1aa4", "10:24e3843b", "10:709c04e0", "11:27d
              "11:40ba1194", "10:be872956",
              # 1.14.80: a group log entry's words (e.e, the kick state it logs) and Host.quietWhile's two
              # timer keys (key .. suffix), never shown
-             "10:e2953edd", "6:fce78e56", "14:c5f0caa4", "14:0f2cfdf4", "4:7c734b92", "9:27f10de6"}
+             "10:e2953edd", "6:fce78e56", "14:c5f0caa4", "14:0f2cfdf4", "4:7c734b92", "9:27f10de6",
+             # 1.14.84: Host.threatWord's four log words, the link patterns of the greeting check (matched
+             # against typed text, never shown) and the developer-only "far" reading
+             "14:2a894007", "12:2ebe5397", "13:263d9293", "9:ef61c225", "5:0ab77817", "5:0ab7a59f",
+             "4:7c722ae6", "4:7c722c5f", "4:7c722a69", "7:99e77c10"}
 TEXT_CALLS = F.TEXT_CALLS | {"say", "setNotice", "setButtonText", "addText", "makeButton", "addCheckbox", "check"}
 TEXT_FIELDS = F.TEXT_FIELDS
 # Whole texts glued at run time from pieces (see tools/fxpb_rules.py JOINED): "<bytes>:<hash>" keys of

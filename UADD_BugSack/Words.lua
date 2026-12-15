@@ -4,12 +4,12 @@
 -- each value (its English kept here only in memory, read from the table at start). The session line is built from
 -- formats copied at load: it is turned as a whole (time, our word, the sender's name as it is, the count) or stays
 -- whole English. The Lua error text, its stack and locals, the font size menu and the player's text stay as they
--- are. No English of it is stored here. Screen.lua: its window; Module.lua: popup, on/off, commands.
+-- are. No English of it is stored here. Screen.lua: its window and send popup; Module.lua: on/off, commands.
 
 local _, ns = ...
 local U = UADD
 ns.KEY, ns.TARGET, ns.TITLE = "bs", "BugSack", "BugSack"
-ns.FRAME, ns.TEXT, ns.POPUP, ns.TAB = "BugSackFrame", "BugSackScrollText", "BugSackSendBugs", "BugSackTab"
+ns.FRAME, ns.TEXT, ns.SEND, ns.TAB = "BugSackFrame", "BugSackScrollText", "BugSackSendButton", "BugSackTab"
 local CYR = "[\208-\211][\128-\191]"
 ns.CYR = CYR
 local MAXLEN = 300
@@ -21,7 +21,7 @@ ns.AL = T
 -- rows, the text it raises as a Lua error).
 local H = {
     today = "0e2d9ee6", nobugs = "60fc61d4", loc = "71531c39", sent = "3034da1b", pop = "45e5f276",
-    send = "7c8c4f2f", word = "0f6321ef", options = "d2a8b871",
+    filtered = "47e42d96", send = "7c8c4f2f", word = "0f6321ef", options = "d2a8b871",
 }
 ns.H = H
 ns.STAY = { ["0e1a623e"] = true, c2d88c26 = true, ["0d9569d0"] = true, e8530db5 = true, ["9e12cf6b"] = true }
@@ -65,6 +65,10 @@ local function Build()
     local o = U.Plain(rawget(_G, "OPTIONS"))
     local uk = T["Game." .. H.options]
     if o and uk and U.Hash(o) == H.options then OPT_EN, OPT_UK, EN[o], UK[uk] = o, uk, uk, o end
+    -- The game's word on the send popup's second button (its own frame now, not the game's popup).
+    local c = U.Plain(rawget(_G, "CLOSE"))
+    local cu = U.Glossary and U.Glossary.Text and U.Glossary.Text("ui.close")
+    if c and type(cu) == "string" and cu ~= "" and cu ~= c and not c:find(CYR) then EN[c], UK[cu] = cu, c end
 end
 function ns.Bind(a, l)    -- its addon table and its locale table, once at start
     A, L = a, l
@@ -159,22 +163,39 @@ end
 ns.ToUk, ns.ToEn = ToUk, ToEn
 function ns.SessionShape(t) return t:match("^%d+$") or ToUk(t) or ToEn(t) end
 
--- The send popup's text (its template or as shown, with the session number) and its button.
-local function PopUk(now)
-    if type(now) ~= "string" or #now > MAXLEN then return nil end
-    local h = U.Hash(now)
-    if h == H.send or h == H.pop then return T["L." .. h] end
-    local en, uk = ENL[H.pop], T["L." .. H.pop]
-    local a = en and en:find("%d", 1, true)
-    local b = uk and uk:find("%d", 1, true)
+-- The send popup (its own frame): its text (one of two templates, as shown with a number: the session's, or how
+-- many bugs the search found) and its button. Both ways: ours, and the English back from ours.
+local POPS = { H.pop, H.filtered }
+local function Swap1(now, from, to)        -- now made from `from` (one %d): the same number in `to`
+    local a = type(from) == "string" and from:find("%d", 1, true)
+    local b = type(to) == "string" and to:find("%d", 1, true)
     if not a or not b then return nil end
-    local pre, post = en:sub(1, a - 1), en:sub(a + 2)
+    local pre, post = from:sub(1, a - 1), from:sub(a + 2)
     if #now <= #pre + #post or now:sub(1, #pre) ~= pre or not EndsWith(now, post) then return nil end
     local n = now:sub(#pre + 1, #now - #post)
     if not n:match("^%d+$") then return nil end
-    return uk:sub(1, b - 1) .. n .. uk:sub(b + 2)
+    return to:sub(1, b - 1) .. n .. to:sub(b + 2)
 end
-ns.PopUk = PopUk
+local function PopUk(now)
+    if type(now) ~= "string" or #now > MAXLEN or now:find(CYR) then return nil end
+    local h = U.Hash(now)
+    if h == H.send or h == H.pop or h == H.filtered then return T["L." .. h] end
+    for _, k in ipairs(POPS) do
+        local uk = Swap1(now, ENL[k], T["L." .. k])
+        if uk then return uk end
+    end
+end
+local function PopEn(now)
+    if type(now) ~= "string" or #now > MAXLEN or not now:find(CYR) then return nil end
+    for _, k in ipairs({ H.send, H.pop, H.filtered }) do
+        if T["L." .. k] == now and ENL[k] then return ENL[k] end
+    end
+    for _, k in ipairs(POPS) do
+        local en = Swap1(now, T["L." .. k], ENL[k])
+        if en then return en end
+    end
+end
+ns.PopUk, ns.PopEn = PopUk, PopEn
 
 function ns.Translate(t) return (type(t) == "string" and EN[t]) or ToUk(t) or PopUk(t) end
 ns.Session, ns.Pop = ToUk, PopUk
@@ -182,12 +203,16 @@ ns.Session, ns.Pop = ToUk, PopUk
 -- ── Its locale table ─────────────────────────────────────────────────────────────────────────
 
 local swapped = {}        -- key -> its English, while ours is in the table
+-- Words only its send popup shows (its text, its Send button) never go into its table: it builds the popup in
+-- English, and Screen.lua turns each line only once our font took (no hook, no font: whole English, never boxes).
+local POPUP_ONLY = { [H.send] = true, [H.pop] = true, [H.filtered] = true }
 function ns.Words(want)
     if type(L) ~= "table" then return end
     if want then
         for k, v in pairs(L) do
             local uk = swapped[k] == nil and type(v) == "string" and EN[v]
-            if uk and ENL[U.Hash(v)] == v then swapped[k] = v L[k] = uk end
+            local h = uk and U.Hash(v)
+            if uk and ENL[h] == v and not POPUP_ONLY[h] then swapped[k] = v L[k] = uk end
         end
     else
         for k, en in pairs(swapped) do

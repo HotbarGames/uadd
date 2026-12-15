@@ -689,6 +689,15 @@ local MAP = {
         "Усі повзунки тут (і в меню OpenMap) до початкових значень OpenMap.",
     ["Filled gaps"] = "Заповнені прогалини",
     ["Highlight the zone under the cursor"] = "Підсвічувати зону під курсором",
+    ["A click on a quest's icon on the map also tracks the quest if it isn't tracked, as the game's own quest icons do, so it's selected in the quest log. For addons that track only your zone's quests (Quest Pin). Turn it off if your tracked quests stop updating in fights."] =
+        "Клік по значку завдання на карті також відстежує завдання, якщо воно не відстежується, як і власні значки завдань гри, тож його вибрано в журналі завдань. Для аддонів, що відстежують лише завдання вашої зони (Quest Pin). Вимкніть, якщо відстежувані завдання перестають оновлюватися в боях.",
+    ["Find a place on the title bar"] = "Пошук місця в заголовку вікна",
+    ["Highlight quest in log on click"] = "Підсвічувати завдання в журналі після кліку",
+    ["The search box on the map's title bar. Off: it comes up only while you use its key (Key Bindings > OpenMap: Find a place)."] =
+        "Поле пошуку в заголовку вікна карти. Вимкнено: воно з'являється лише поки ви користуєтеся його клавішею (Прив'язки клавіш > OpenMap: Знайти місце).",
+    ["While the quest log is open, the windowed map grows by its width, so the map keeps its size. Off: the window keeps the size you set, and the map makes room for the log."] =
+        "Поки журнал завдань відкритий, карта у вікні збільшується на його ширину, тож сама карта зберігає розмір. Вимкнено: вікно зберігає заданий вами розмір, а карта звільняє місце для журналу.",
+    ["Widen the window for the quest log"] = "Розширювати вікно для журналу завдань",
     ["How dark unexplored areas are when they're darkened."] = "Наскільки темні недосліджені місця, коли їх затемнено.",
     ["How far each zone's borders move toward a shared palette, so mountains and borders hand over smoothly between zones. Zone interiors keep their own colours. Below 100%, the ready-made zone tiles aren't used and every zone is drawn from its own art, which costs more while zooming."] =
         "Наскільки межі кожної зони наближаються до спільної палітри, щоб гори й межі плавно переходили між зонами. Усередині зони зберігають свої кольори. Нижче 100% готові фрагменти зон не використовуються, і кожна зона малюється з власного зображення, а це важче під час наближення.",

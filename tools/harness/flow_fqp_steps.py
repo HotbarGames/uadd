@@ -280,7 +280,8 @@ def templates(M, K):
         if k in (CRUMB, HINT) or "s" not in halves_cover.kinds(en):
             continue
         if M.isFinder(lua_str(en)):     # its Quest Finder's lines: through ns.Finder.Line, names it knows as good
-            good = {i: ("10-20" if en.startswith("Level ") else "Blatter Vale")
+            ours = txt(M.finderKinds(lua_str(en)) or "")    # FinderWords' slot kinds: p the player's quoted search
+            good = {i: ("10-20" if en.startswith("Level ") else '"quix"' if ours[i - 1:i] == "p" else "Blatter Vale")
                     for i, kind in enumerate(halves_cover.kinds(en), 1) if kind == "s"}
             tps.append(halves.tpl(k, en, good=good, path="finder"))
         else:

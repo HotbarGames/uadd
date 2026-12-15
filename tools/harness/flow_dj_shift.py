@@ -20,7 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CYR = re.compile("[А-Яа-яІіЇїЄєҐґ]")
 HELD = 0.3                 # seconds: the core waits 0.25 s before it shows the original
 BOSS_EN = "Charlga Razorflank"
-FAV_EN = {"title": "Favourites (1)", "empty": "Right Click on items you want to see as favourites.",
+# "empty": the hidden label of a window with favourites; journal 3.0.10 puts its no-match text there
+# (Systems/Favourites.lua, RefreshWindow).
+FAV_EN = {"title": "Favourites (1)", "empty": "No favourites match your search.",
           "slot": "Two-Hand, Axe"}
 FAV_UK_SLOT = "Дворучна, Сокира"
 
