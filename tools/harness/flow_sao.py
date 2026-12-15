@@ -20,6 +20,7 @@ import gc
 import os
 import sys
 
+import boxes
 import halves_mods
 import session
 from loader import Addon, Client, lua_str, read_text, txt
@@ -228,6 +229,7 @@ def run_checks(prove=False):
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_sao.py [--prove]
     cs, fs = run_checks("--prove" in sys.argv)
+    cs += boxes.segment("sao", lambda name, ok, detail="": Check("sao: " + name, bool(ok), str(detail)))  # lesson 96
     for x in cs:
         tag = "SKIP  " if x.detail.startswith("SKIP") else ("PASS  " if x.ok else "FAIL  ")
         print(tag + x.name + (f"  [{x.detail[:300]}]" if x.detail and tag != "PASS  " else ""))

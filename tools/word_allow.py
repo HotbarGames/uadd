@@ -151,4 +151,11 @@ ALLOW = {
     ("FitCraft", "1304dc16", "опції"): ("SHORT", "Settings tab, 74 px: «Опції» 29.9 px fits, the glossary's «Налаштування» is 86.8 px"),
     ("FitCraft", "bc24fbec", "окремо"): ("SHORT", "Pop out button, 70 px, and its tip: «Окремо» 45.8 px fits, the glossary's «Відокремити» is 75.3 px"),
     ("FitCraft", "7c9f9060", "переглянути"): ("SENSE", "a popup button that opens a workout another player sent (a verb: look at it), not the look or appearance setting «Вигляд»"),
+    ("FlightPathFitness", "7c9477da", "еспандер"): ("SENSE", "fitness: resistance band, not range"),
+    ("FlightPathFitness", "2cbeb5fb", "просунутий"): ("SENSE", "fitness difficulty level"),
+    ("FlightPathFitness", "0b889089", "хв"): ("SENSE", "minutes, not minimum"),
+    ("FlightPathFitness", "fb2663c5", "зняти фільтри"): ("SHORT", "Clear Filters button, box 14 letters: «Зняти фільтри» 13 fits, Mastercraft's «Скинути фільтри» 15 does not"),
+    ("FlightPathFitness", "7c95404e", "корпус"): ("SENSE", "fitness: body core"),
+    ("FlightPathFitness", "68ed021d", "стоячи"): ("SENSE", "exercise position"),
+    ("FlightPathFitness", "5bb7bf9d", "інвентар"): ("SENSE", "workout gear the player owns (dumbbells, a band: sports «інвентар»), not a character's worn gear «Спорядження»"),
 }

@@ -1,0 +1,6 @@
+## Interface: 16001, 16000
+## Title: Flight Path Fitness harness support
+## Notes: Not an addon of the game. Game API the harness lacks (taxi map, dropdown menus, check box labels, text height) for tools/harness/flow_fpf.py, which runs the installed Flight Path Fitness itself. It holds no English of that addon.
+## Version: 0
+
+Stand.lua

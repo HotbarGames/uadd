@@ -48,6 +48,9 @@ ALLOW = {
     "UADD_LeatrixPlus": {"ActionStatusText": "game frame (the action bar status line), not Leatrix Plus's"},
     "UADD_Questie": {"UpdateScrollLayout": "the canvas field before Questie 12.16: the wait accepts both names "
                                            "(HeaderFont.lua, lesson 2 again in part 7)"},
+    "UADD_FlightPathFitness": {n: "a dropdown named at run time from its flight length key (\"FPF\"..key..\"Difficulty\")"
+                               for n in ("FPFshortDifficulty", "FPFmediumDifficulty", "FPFlongDifficulty",
+                                         "FPFextraLongDifficulty")},
 }
 
 

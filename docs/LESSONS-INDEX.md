@@ -7,12 +7,12 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
 - 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale; measure
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: hand-set U.CyrOnOwn label only
-- 32*+ A Our label: ours over SetFont(Object); button U.ButtonCyr; no save while ours. Held/off/on: U.FontsKept/FontsForced/FontOursOn
+- 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/FontsForced/FontOursOn
 - 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
 - 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked, U.CyrOnLocked, read back; else its object/EN
 - 44* P Hand-set font label: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
-- 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Check: flows
-- 46*+ A Button hover/press/grey fonts: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
+- 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter
+- 46*+ A Button hover/press/grey: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch, Cyrillic or not; new rows: same frame
@@ -20,6 +20,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook its redraw, Fix lines
+- 96 A Box check: glyphs/CharFix'd text, not shape; flow alone: boxes.segment
 
 ## Hooks and game-wide state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
@@ -62,7 +63,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN
-- 15*+ P Set once: redo on on/off/hold/rebuild. EN slot: line EN unless ours. Game global word: while Cyrillic. Updates: new `..` near L
+- 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global word: while Cyrillic. Updates: new `..` near L
 - 27*+ P Our word glued in line that may stay EN: its EN back 1st, off and held too
 - 30 P Settings sub-pages: by parent links, not name; rename while ours/EN
 - 31*+ P Cell of our word + name/note/money/age: reader per kind swaps ours only; 1 missing = all EN
@@ -80,8 +81,8 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 9*+ P No game name by us: runtime ClassicUA, UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
 - 20+ A Game names only via U.UALL routes; stubs patch it; module in SHOWS (test_uall_routes)
-- 25*+ A ClassicUA, then UALLF. Never ask with [ ( | newline, edge spaces. Both: TOCs' OptionalDeps. Window over game frame: names by source
-- 40*+ A Name cache: ProviderSig() sign, per-kind sources; no partial save; wait ClassicUA. Objectives: UALL.Objective/Item, else EN
+- 25*+ A ClassicUA, then UALLF. Never ask with [ ( | newline, edge spaces. Both: TOCs' OptionalDeps. Over game frame: names by source
+- 40*+ A Name cache: ProviderSig(), per-kind sources; no partial save; wait ClassicUA. Objectives: UALL.Objective/Item, else EN
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice (news_texts KEEP)
@@ -93,11 +94,11 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 41+ A Faster check: same checks, order; dead job = FAIL + repro; old code compared
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown (\n, \\)
 - 58 A Tools read addons via addons_path.py (pin), never live; game newer: drift note
-- 60+ P Update fails flow: new lines from pinned code, not memory; shown/hidden vs UADD off
+- 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip or FAIL. Ignore pin/main input. Cheap --prove: test_prove. Read all spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
 - 65 A Land only by tools/land.py
-- 68 A Installed UADD's facts (version, guardLast): live folder, not pin
+- 68 A Installed facts (version, guardLast): live folder, not pin
 - 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (ALIAS)
 - 74+ P Client probe: read at load, before addons' login, marked; unmarked mismatch: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN

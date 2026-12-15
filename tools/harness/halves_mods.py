@@ -276,6 +276,7 @@ def sao(check, c, note=""): run(check, "UADD_SpellActivationOverlay", *__import_
 def alf(check, c, note=""): run(check, "UADD_AtlasLoot", *__import__("halves_alf").parts(c, note))  # noqa: E704,E501  AtlasLoot Forever: its templates (alf_source, alf_rules.SORTS) through the module's Words.Translate (halves_alf.py); c None: not installed
 def bw(check, c, note=""): run(check, "UADD_BigWigs", *__import__("halves_bw").parts(c, note), glue=True)  # noqa: E704,E501  BigWigs: halves_bw.py; c None: not installed
 def fcr(check, c, note=""): run(check, "UADD_FitCraft", *__import__("halves_fcr").parts(c, note))  # noqa: E704,E501  FitCraft: its templates (fcr_source, fcr_rules.SORTS) through the module's Words.Translate (halves_fcr.py); c None: not installed
+def fpf(check, c, note=""): run(check, "UADD_FlightPathFitness", *__import__("halves_fpf").parts(c, note), glue=True)  # noqa: E704,E501  Flight Path Fitness: its templates (fpf_source, fpf_rules.SORTS) through the module's Words.Translate (halves_fpf.py); c None: not installed
 def uwu(check, c, note=""): run(check, "UADD_ForeverUwU", *__import__("halves_uwu").parts(c, note))  # noqa: E704,E501  Forever UwU: its templates (uwu_source, uwu_rules.SORTS) through the module's Words.Translate (halves_uwu.py); c None: not installed
 
 

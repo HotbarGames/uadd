@@ -54,6 +54,7 @@ move-folders:
   UADD/UADD_SpellActivationOverlay: UADD_SpellActivationOverlay
   UADD/UADD_Plater: UADD_Plater
   UADD/UADD_FitCraft: UADD_FitCraft
+  UADD/UADD_FlightPathFitness: UADD_FlightPathFitness
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

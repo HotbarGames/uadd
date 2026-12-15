@@ -5,12 +5,14 @@
 Нові:
 
 - **FitCraft**: нагадування про вправи, налаштування, смуга цілі й рядки в чаті. Віджиматися доведеться так само, зате тепер вас просять українською.
+- **Flight Path Fitness**: вправи під час польоту, бібліотека вправ, історія й налаштування. Грифон летить, ви тренуєтесь, і все українською. Вправи, які ви написали самі, лишаються як є.
 
 ---
 
 New:
 
 - **FitCraft**: exercise prompts, settings, the goal bar and chat lines. The push-ups are still yours to do, but now you're asked in Ukrainian.
+- **Flight Path Fitness**: in-flight exercises, the exercise library, history and settings. The gryphon flies, you work out, all in Ukrainian. Exercises you wrote yourself stay as you typed them.
 
 ## 1.6.1
 

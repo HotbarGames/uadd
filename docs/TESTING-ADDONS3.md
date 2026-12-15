@@ -23,3 +23,23 @@ client. Only what the real client can show is here; the harness covers the rest.
 Only in the real client: the windows built on the first `/fit` reaching UADD, button widths after the Ukrainian
 words, the link row's centring after on/off, and the welcome window on a first install. English on purpose: what
 goes to party or guild chat, slash words and share codes, and "day N of 7" lines.
+
+### Flight Path Fitness
+
+233. Log in with Flight Path Fitness on. `/uadd` lists "Flight Path Fitness". Type `/fpf`: the main window. Its eight
+     pages (Overview, Routes, History & Stats, Settings, Exercise Library, Custom Exercises, Data Management,
+     Disclaimer) are Ukrainian, with letters, not boxes, and the nav buttons fit. Hover the minimap button: its
+     tooltip is Ukrainian.
+234. Open each dropdown on Settings, Exercise Library and Custom Exercises: the list rows and the chosen text are
+     Ukrainian, with letters, not boxes. Filter the library and switch an exercise off and on: the rows stay
+     Ukrainian. Add a custom exercise with a name you type: it keeps its name as typed, in Library and in Custom.
+235. Take a flight: the chat lines and the workout popup (title, timer, exercises, Start, Complete, Skip, Reroll) are
+     Ukrainian, and the text fits the popup. Press Reroll once. Route lines name both places in Ukrainian, or the
+     whole line stays English.
+236. Hold Shift on the open window: English, in UADD's font; let go: Ukrainian. `/uadd fpf off`: English, in the
+     addon's own font; `/uadd fpf on`: Ukrainian. Options > AddOns > Flight Path Fitness: Ukrainian.
+
+Only in the real client: the popup's height after the Ukrainian text, dropdown widths, typed Cyrillic in the Custom
+form's edit boxes, and the minimap tooltip over other addons' tips. English on purpose: the two login lines, the
+addon's name and the "FPF" mark, and exercises you wrote yourself. English for now: routes with a flight point that
+neither UALL Forever nor ClassicUA names.

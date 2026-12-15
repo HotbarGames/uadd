@@ -187,3 +187,19 @@ text (owner, 2026-11-27).
 **Fix.** `UADD_DungeonJournal/Arrow.lua`, installed from `Language.lua`.
 **Check.** `python3 tools/harness/flow_dj_district.py --prove`, step 10 (the arrow grows, a goal, held, released,
 off, on; no box hits) and mutant `arrow` (the install cut).
+
+## 96. A module's box check passed a real box by the text's shape (Flight Path Fitness, 2026-12-15)
+
+**What went wrong.** Flight Path Fitness's flow (`box_cases`) let a made-up text pass when it still began with
+«Гаджет» and ended with " 5", whether or not the mark our Cyrillic file lacks (ʼ · −) was swapped. Its dropdown rows
+drew ʼ · − in UADD_CyrFont1 unswapped: boxes. A flow run alone (`python3 flow_x.py`, `--prove`) never ran the
+game-wide glyph check either: `boxes.py` only collects hits, and only run.py turned them into "no boxes on screen".
+So the module's own checks passed, and only the full run.py caught the box.
+
+**Rule.** A module's own box check judges by the drawn font's glyphs or by the text as core U.CharFix leaves it
+(lesson 76), never by the text's shape (no `startswith`/`endswith`/`re.match` allowance). Every flow with
+`box_cases` runs the game-wide glyph check in its own run: `boxes.segment(<key>, ...)` in its `__main__` (run.py's
+jobs.py still does it per segment, so a full run reports the same).
+
+**Check.** `python3 -m unittest tools.test_flow_boxes` (each flow with `box_cases`: a `boxes.segment` call in code,
+no shape test inside `box_cases`; self-check cases: the loose allowance and a missing call fail).

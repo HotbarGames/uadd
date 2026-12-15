@@ -41,6 +41,8 @@ HARNESS_TOTAL = 20
 # and phrases we translate are not protected text, only longer texts are.
 # BigWigs 75 (same ruling): 51 labels in UADD/glossary/raid2.lua, common boss-mod words of our glossary.
 # Plater 90 (same ruling): 64 labels in UADD/glossary/plates.lua, common nameplate words of our glossary.
+# FlightPathFitness 80 (same ruling): 54 labels in UADD/glossary/fitness.lua, exercise names our shared glossary
+# keys for every fitness module.
 LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar": 20,
                "ForeverDungeonJournal": 115, "LayerSwap": 20, "AutoPotion": 20,
                "Bagnon": 20, "BagBrother": 20, "Mastercraft": 20, "Mastercraft_Inbox": 20,
@@ -51,7 +53,7 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "DBM-GUI": 20, "DBM-StatusBarTimers": 20, "DBM-Party-Vanilla": 20, "DBM-Party-Forever": 20,
                "LiminalPassage": 20, "DBM-Core": 20, "GTFO": 20,
                "BigWigs": 75, "BigWigs_Core": 20, "BigWigs_Plugins": 20, "BigWigs_Options": 20, "BigWigs_Forever": 20,
-               "Plater": 90, "FitCraft": 20}
+               "Plater": 90, "FitCraft": 20, "FlightPathFitness": 80}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)

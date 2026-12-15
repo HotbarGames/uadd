@@ -61,6 +61,7 @@ COVERED = {
     "UADD_SpellActivationOverlay": ("flow_sao.py", "sao"),
     "UADD_BigWigs": ("flow_bw.py", "bw"),
     "UADD_AtlasLoot": ("flow_alf.py", "alf"),
+    "UADD_FlightPathFitness": ("flow_fpf.py", "fpf"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

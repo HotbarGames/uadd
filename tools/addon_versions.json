@@ -1787,6 +1787,22 @@
    "ids": "d9bb481642e7e8d2af897338fcda96f5a3fbcfc6",
    "code": "de69a38cb3cce47251a87ea8b8b16439cc3b01b1"
   },
+  "UADD_FlightPathFitness": {
+   "addon": "FlightPathFitness",
+   "version": "0.3.5",
+   "interface": "16001",
+   "files": [
+    "FlightPathFitness.lua",
+    "FlightPathFitness_ClassicTimes.lua",
+    "FlightPathFitness_Exercises.lua"
+   ],
+   "count": 649,
+   "tags": {
+    "C": 649
+   },
+   "ids": "6fafb8554f3bcc3be54c45fca4834f18d64dd416",
+   "code": "8a78dbddcd1b18a2db6b5e577de640daec6633e4"
+  },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
    "version": "v1.5.3",
