@@ -54,6 +54,7 @@ COVERED = {
     "UADD_Plater": ("flow_pl.py", "pl"),
     "UADD_TellMeWhen": ("flow_tmw.py", "tmw"),
     "UADD_LiminalPassage": ("flow_lim.py", "lim"),
+    "UADD_WoWFitness": ("flow_wfit.py", "wfit"),
     "UADD_DBM": ("flow_dbm.py", "dbm"),
     "UADD_GTFO": ("flow_gtfo.py", "gtfo"),
     "UADD_FitCraft": ("flow_fcr.py", "fcr"),

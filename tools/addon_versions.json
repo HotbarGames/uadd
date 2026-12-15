@@ -4665,6 +4665,34 @@
    "ids": "8e548fa6ae156a08f9f9ebb00db501bd97840f56",
    "code": "54019c748e9ff83acb2f867098ac6657bf37c855"
   },
+  "UADD_WoWFitness": {
+   "addon": "WoWFitness",
+   "version": "0.8.0",
+   "interface": "16001",
+   "files": [
+    "Alerts.lua",
+    "Constants.lua",
+    "Core.lua",
+    "Events.lua",
+    "Locales.lua",
+    "Share.lua",
+    "UI/ChallengesTab.lua",
+    "UI/HallOfFameTab.lua",
+    "UI/MainFrame.lua",
+    "UI/MinimapButton.lua",
+    "UI/QuickPanel.lua",
+    "UI/SettingsTab.lua",
+    "UI/StatsTab.lua",
+    "UI/SummaryTab.lua",
+    "UI/Widgets.lua"
+   ],
+   "count": 323,
+   "tags": {
+    "C": 323
+   },
+   "ids": "5e13a08e565adea84bbd7abad0a898658800fdce",
+   "code": "0912879b7ca8422f2fd513d19764ddad85ddd706"
+  },
   "UADD_WowheadQuickLink": {
    "addon": "WowheadQuickLink",
    "version": "2.16.10",

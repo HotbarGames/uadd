@@ -46,6 +46,7 @@
 - **BigWigs**
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
+- **WoW Fitness**
 - **FitCraft**
 - **Flight Path Fitness**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
@@ -121,6 +122,7 @@ Write the English text, our Ukrainian, and what it should say.
 - BigWigs by Funkeh, Nebula, Justwait, Delk and the BigWigs team: https://www.curseforge.com/wow/addons/big-wigs
 - SpellActivationOverlay 3.1.5 by ennvina: https://www.curseforge.com/wow/addons/spellactivationoverlay
 - Plater by Terciob: https://www.curseforge.com/wow/addons/plater-nameplates
+- WoW Fitness by Pierre: https://www.curseforge.com/wow/addons/wow-fitness
 - FitCraft by TheWisestGuy: https://www.curseforge.com/wow/addons/fitcraft
 - Flight Path Fitness by Crealgood: https://www.curseforge.com/wow/addons/flight-path-fitness
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
@@ -181,6 +183,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **BigWigs**
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
+- **WoW Fitness**
 - **FitCraft**
 - **Flight Path Fitness**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.

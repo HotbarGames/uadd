@@ -49,6 +49,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - BigWigs
 - SpellActivationOverlay 3.1.5
 - Plater
+- WoW Fitness
 - FitCraft
 - Flight Path Fitness
 - Questie: its menus and settings. The quest tracker and quest texts come from
@@ -68,7 +69,8 @@ Each module needs its addon. UALL Forever and ClassicUA are optional.
 Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_DialogueUI`, `UADD_ForeverXPBar`,
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
-`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_GTFO`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs`, `UADD_SpellActivationOverlay`, `UADD_Plater`, `UADD_FitCraft` and `UADD_FlightPathFitness` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_GTFO`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs`, `UADD_SpellActivationOverlay`, `UADD_Plater`, `UADD_WoWFitness`,
+`UADD_FitCraft` and `UADD_FlightPathFitness` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -172,6 +174,8 @@ Questie builds that list only once, when it starts.
 | `/uadd sao on` / `off` | Turns the SpellActivationOverlay 3.1.5 translation on or off, at once. Off gives SpellActivationOverlay 3.1.5 back as it is without UADD. |
 | `/uadd pl` | Shows the Plater module's status and commands. |
 | `/uadd pl on` / `off` | Turns the Plater translation on or off, at once. Off gives Plater back as it is without UADD. |
+| `/uadd wfit` | Shows the WoW Fitness module's status and commands. |
+| `/uadd wfit on` / `off` | Turns the WoW Fitness translation on or off, at once. Off gives WoW Fitness back as it is without UADD. |
 | `/uadd fcr` | Shows the FitCraft module's status and commands. |
 | `/uadd fcr on` / `off` | Turns the FitCraft translation on or off, at once. Off gives FitCraft back as it is without UADD. What FitCraft sends to party or guild chat stays English. |
 | `/uadd fpf` | Shows the Flight Path Fitness module's status and commands. |
@@ -206,7 +210,7 @@ Do not copy another addon's text or code into this repo in bulk, unless its lice
   GatherMate2 (its TOC says all rights reserved,
   its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,
-  ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Liminal Passage, GTFO, Plater and FitCraft (no licence, so all rights are reserved).
+  ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Liminal Passage, GTFO, Plater, WoW Fitness and FitCraft (no licence, so all rights are reserved).
 - **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), SpellActivationOverlay 3.1.5 (MIT), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
 
 So for the addons that are not allowed:

@@ -151,6 +151,12 @@ ALLOW = {
     ("FitCraft", "1304dc16", "опції"): ("SHORT", "Settings tab, 74 px: «Опції» 29.9 px fits, the glossary's «Налаштування» is 86.8 px"),
     ("FitCraft", "bc24fbec", "окремо"): ("SHORT", "Pop out button, 70 px, and its tip: «Окремо» 45.8 px fits, the glossary's «Відокремити» is 75.3 px"),
     ("FitCraft", "7c9f9060", "переглянути"): ("SENSE", "a popup button that opens a workout another player sent (a verb: look at it), not the look or appearance setting «Вигляд»"),
+    ("WoWFitness", "0002b612", "м"): ("SENSE", "metres after a distance amount (a walk or a run), not minutes (the glossary's «хв»)"),
+    ("WoWFitness", "641ee346", "біг"): ("SENSE", "the exercise (jogging), not a state of something in progress («триває»)"),
+    ("WoWFitness", "7c94b233", "вага тіла"): ("SENSE", "the gear choice: exercises with your own body weight (fit.bodyweight_only), not the torso"),
+    ("WoWFitness", "0f23738d", "еспандери"): ("SENSE", "resistance bands, the gear (fit.band), not value ranges"),
+    ("WoWFitness", "7c9d7ab0", "тяга"): ("SENSE", "the rowing exercise (fit.bent_over_row «Тяга в нахилі»), not rows of a table or list"),
+    ("WoWFitness", "5bb7bf9d", "інвентар"): ("SENSE", "workout gear the player owns (dumbbells, bands: sports «інвентар»), not a character's worn gear «Спорядження»"),
     ("FlightPathFitness", "7c9477da", "еспандер"): ("SENSE", "fitness: resistance band, not range"),
     ("FlightPathFitness", "2cbeb5fb", "просунутий"): ("SENSE", "fitness difficulty level"),
     ("FlightPathFitness", "0b889089", "хв"): ("SENSE", "minutes, not minimum"),
@@ -158,4 +164,5 @@ ALLOW = {
     ("FlightPathFitness", "7c95404e", "корпус"): ("SENSE", "fitness: body core"),
     ("FlightPathFitness", "68ed021d", "стоячи"): ("SENSE", "exercise position"),
     ("FlightPathFitness", "5bb7bf9d", "інвентар"): ("SENSE", "workout gear the player owns (dumbbells, a band: sports «інвентар»), not a character's worn gear «Спорядження»"),
+    ("WoWFitness", "1070af06", "нині"): ("SHORT", "the quick panel's preset button, 100 px, the preset name after it: box 9 letters; «Нині: » is 6, the glossary's «Сьогодні: » is 10"),
 }

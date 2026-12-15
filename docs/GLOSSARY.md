@@ -178,6 +178,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Lock | keep a window from moving, OneForAll ("Закріпити") | `ui.lock_frame`, not `ui.locked` ("Замкнено") |
 | Battleground | one PvP battleground ("Поле бою"); the category is "Поля бою" | `game.battleground`, `game.battlegrounds` |
 | Gear | Road to Sixty's tab of what you wear ("Спорядження") | `gear.gear` |
+| Equipment | what a character wears ("Спорядження"); workout gear in the fitness modules is "Інвентар" | `gear.equipment` |
 | Gear set | a saved set of worn gear, Mastercraft ("набір спорядження") | `gear.equipment_set`, not the Pawn scale |
 | Inside, In | Road to Sixty: a place after the colon, name stays nominative ("Усередині: ", "Зона: "; not «Усередині» + name) | `rts.inside_in`, `rts.zone_in`; `map.inside` is a rare inside a cave |
 | Area | OpenMap: open ground ("Місцевість"), not a zone | `map.area` |

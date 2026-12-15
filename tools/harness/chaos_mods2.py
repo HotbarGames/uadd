@@ -206,6 +206,10 @@ def _bw():
     c.lua.execute(ODD_BW)
     return c
 
+def _wfit():
+    import flow_wfit as F
+    return F.shown() if F.module_there() else None
+
 def _fcr():
     from chaos_fcr import _fcr as recipe    # FitCraft's recipe lives in chaos_fcr.py (size budget)
     return recipe()

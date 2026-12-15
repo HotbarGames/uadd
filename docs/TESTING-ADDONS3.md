@@ -1,8 +1,25 @@
 # Testing in the game: the other addons, part 3
 
-Steps 223 and on of `docs/TESTING.md` (steps 149-222: `docs/TESTING-ADDONS2.md`). Install and turn on Lua errors
+Steps 219 and on of `docs/TESTING.md` (steps 149-218: `docs/TESTING-ADDONS2.md`). Install and turn on Lua errors
 as `docs/TESTING.md` says. Type `/uadd missed on` first, then `/reload`. Each part needs its addon on an English
 client. Only what the real client can show is here; the harness covers the rest.
+
+### WoW Fitness
+
+219. Log in with WoW Fitness on. `/uadd` lists "WoW Fitness". Type `/wf`: the main window. Its five tabs (Summary,
+     Challenges, Statistics, Hall of Fame, Settings), buttons, cards and footer are Ukrainian, with letters, not boxes.
+     Exercise names in history and challenge rows are Ukrainian; a custom exercise you made keeps its name as typed.
+220. Settings: scroll the whole page (presets, check boxes, dropdowns, equipment rows, My exercises, Events). Open
+     the preset, difficulty and event dropdowns: their rows are Ukrainian. A preset you named stays as typed.
+221. Type `/wf quick`: the quick panel, its Pause and preset menus, rows and quote are Ukrainian. Hover the minimap
+     button: its tooltip is Ukrainian. Type `/wf test LEVEL_UP` (or accept a quest): the alert at the top of the
+     screen is Ukrainian, big letters whole.
+222. Type `/wf help`: the help lines in chat are Ukrainian, with `/wf` commands kept. Hold Shift: English, in UADD's font;
+     let go: Ukrainian. `/uadd wfit off`: English, in the addon's own font; `/uadd wfit on`: Ukrainian.
+
+Only in the real client: the MenuUtil menus (Pause, preset, Share) reaching UADD, the alert's huge font, the preset
+button's place in Settings, and the width of labels after the Ukrainian words. English on purpose: what Share sends
+to other players, plan codes, supporter names, and the addon's name.
 
 ### FitCraft
 

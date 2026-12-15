@@ -53,6 +53,7 @@ move-folders:
   UADD/UADD_BigWigs: UADD_BigWigs
   UADD/UADD_SpellActivationOverlay: UADD_SpellActivationOverlay
   UADD/UADD_Plater: UADD_Plater
+  UADD/UADD_WoWFitness: UADD_WoWFitness
   UADD/UADD_FitCraft: UADD_FitCraft
   UADD/UADD_FlightPathFitness: UADD_FlightPathFitness
 

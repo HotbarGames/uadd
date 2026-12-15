@@ -13,6 +13,7 @@ from chaos_mods2 import _att, _bs, _bw, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pa
 from chaos_mods3 import _gtfo, _lmaps, _lp, _ofa, _uwu     # OneForAll, Leatrix Plus and Maps, GTFO, Forever UwU
 from chaos_fcr import _fcr    # FitCraft
 from chaos_fpf import _fpf    # Flight Path Fitness
+from chaos_wfit import _wfit  # WoW Fitness
 from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
 
 SKIPPED = {"UADD_Questie": "needs the real Questie and UALL Forever (flow.py)",
@@ -269,6 +270,7 @@ RECIPES = [
     ("UADD_GTFO", "GTFO", _gtfo),
     ("UADD_FitCraft", "FitCraft", _fcr),
     ("UADD_FlightPathFitness", "FlightPathFitness", _fpf),
+    ("UADD_WoWFitness", "WoWFitness", _wfit),
     ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),

@@ -1,7 +1,7 @@
 ## Interface: 16001, 16000
 ## Title: UADD - Ukrainian for Addons
 ## IconTexture: Interface\AddOns\UADD\Logo
-## Notes: Ukrainian for: Questie, Dungeon Journal, OpenMap, Dialogue UI, ForeverXP Bar, Auctionator, Attune, LayerSwap, Auto Potion, Bagnon, Mastercraft, What's Training?, TomTom, RareScanner, Pawn, GatherMate2, Scrap, Speedy AutoLoot, Waypoint UI, Forever Quest Pins, LiteMount, WhatTheWhisper, LootTriage, DeleteCheapestItem Reloaded, Wowhead Quick Link, BugSack, Road to Sixty, OneForAll, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Shortest Path Forever, EllesmereUI, Details! Damage Meter, TellMeWhen, Liminal Passage, Deadly Boss Mods, GTFO, Forever UwU, AtlasLoot Forever, BigWigs, SpellActivationOverlay 3.1.5, Plater, FitCraft, Flight Path Fitness.
+## Notes: Ukrainian for: Questie, Dungeon Journal, OpenMap, Dialogue UI, ForeverXP Bar, Auctionator, Attune, LayerSwap, Auto Potion, Bagnon, Mastercraft, What's Training?, TomTom, RareScanner, Pawn, GatherMate2, Scrap, Speedy AutoLoot, Waypoint UI, Forever Quest Pins, LiteMount, WhatTheWhisper, LootTriage, DeleteCheapestItem Reloaded, Wowhead Quick Link, BugSack, Road to Sixty, OneForAll, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Shortest Path Forever, EllesmereUI, Details! Damage Meter, TellMeWhen, Liminal Passage, Deadly Boss Mods, GTFO, Forever UwU, AtlasLoot Forever, BigWigs, SpellActivationOverlay 3.1.5, Plater, WoW Fitness, FitCraft, Flight Path Fitness.
 ## Author: HotbarGames
 ## Version: 1.6.1
 ## SavedVariables: UADD_DB

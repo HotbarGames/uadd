@@ -61,6 +61,7 @@ E{ id = "gear.quality_artifact", en = "Artifact", uk = "Артефакт", note 
 E{ id = "gear.quality_heirloom", en = "Heirloom", uk = "Реліквія роду", note = "Item quality 7 (UALL Forever's word)." }
 E{ id = "gear.soulbound", en = "Soulbound", uk = "Персональний", note = "An item bound to you (ClassicUA's ITEM_SOULBOUND; UALL Forever says «Прив'язаний до душі»: ClassicUA's word first, owner 2026-11-20)." }
 E{ id = "gear.gear", en = "Gear", uk = "Спорядження", note = "Road to Sixty: the Gear tab (what you wear). Same word as UALL Forever's gear, 2026-12-01." }
+E{ id = "gear.equipment", en = "Equipment", uk = "Спорядження", note = "What a character wears (EllesmereUI). Workout gear in the fitness modules is «Інвентар» (word_allow SENSE), 2026-12-15." }
 -- Leatrix Plus, 2026-12-01
 E{ id = "gear.appearance", en = { "Appearance", "Appearances" }, uk = "Вигляд", note = "How one piece of gear looks (a transmog look; many: вигляди). UALL Forever's word. Not ui.appearance (a settings group). Leatrix Plus, 2026-12-01." }
 E{ id = "gear.transmogrification", en = { "Transmogrify", "Transmogrification" }, uk = "Трансмогрифікація", note = "Changing how gear looks. UALL Forever's word. Leatrix Plus, 2026-12-01." }
