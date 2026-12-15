@@ -12,6 +12,7 @@ import session
 from chaos_mods2 import _att, _bs, _bw, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
 from chaos_mods3 import _gtfo, _lmaps, _lp, _ofa, _uwu     # OneForAll, Leatrix Plus and Maps, GTFO, Forever UwU
 from chaos_fcr import _fcr    # FitCraft
+from chaos_wff import _wff    # WoW Forever Fitness
 from chaos_fpf import _fpf    # Flight Path Fitness
 from chaos_wfit import _wfit  # WoW Fitness
 from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
@@ -269,6 +270,7 @@ RECIPES = [
     ("UADD_DBM", "DBM-Core", _dbm),
     ("UADD_GTFO", "GTFO", _gtfo),
     ("UADD_FitCraft", "FitCraft", _fcr),
+    ("UADD_WoWForeverFitness", "WoWForeverFitness", _wff),
     ("UADD_FlightPathFitness", "FlightPathFitness", _fpf),
     ("UADD_WoWFitness", "WoWFitness", _wfit),
     ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),

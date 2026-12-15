@@ -48,6 +48,7 @@
 - **Plater**
 - **WoW Fitness**
 - **FitCraft**
+- **WoW Forever Fitness**
 - **Flight Path Fitness**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
@@ -124,6 +125,7 @@ Write the English text, our Ukrainian, and what it should say.
 - Plater by Terciob: https://www.curseforge.com/wow/addons/plater-nameplates
 - WoW Fitness by Pierre: https://www.curseforge.com/wow/addons/wow-fitness
 - FitCraft by TheWisestGuy: https://www.curseforge.com/wow/addons/fitcraft
+- WoW Forever Fitness by SideEffects: https://www.curseforge.com/wow/addons/wow-forever-fitness
 - Flight Path Fitness by Crealgood: https://www.curseforge.com/wow/addons/flight-path-fitness
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
@@ -185,6 +187,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **Plater**
 - **WoW Fitness**
 - **FitCraft**
+- **WoW Forever Fitness**
 - **Flight Path Fitness**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 

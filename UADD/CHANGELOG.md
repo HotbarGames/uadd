@@ -7,6 +7,7 @@
 - **FitCraft**: нагадування про вправи, налаштування, смуга цілі й рядки в чаті. Віджиматися доведеться так само, зате тепер вас просять українською.
 - **Flight Path Fitness**: вправи під час польоту, бібліотека вправ, історія й налаштування. Грифон летить, ви тренуєтесь, і все українською. Вправи, які ви написали самі, лишаються як є.
 - **WoW Fitness**: головне вікно з усіма вкладками, швидка панель, сповіщення вгорі екрана й рядки в чаті. Присідання тепер українською. Легше не стало, зате видно, скільки ще.
+- **WoW Forever Fitness**: головне вікно з усіма вкладками, трекер, завдання й досягнення, ставки й дуелі. Борг тренувань тепер українською, а от списати його ми не можемо.
 
 ---
 
@@ -15,6 +16,7 @@ New:
 - **FitCraft**: exercise prompts, settings, the goal bar and chat lines. The push-ups are still yours to do, but now you're asked in Ukrainian.
 - **Flight Path Fitness**: in-flight exercises, the exercise library, history and settings. The gryphon flies, you work out, all in Ukrainian. Exercises you wrote yourself stay as you typed them.
 - **WoW Fitness**: the main window with all its tabs, the quick panel, the alerts at the top of the screen and chat lines. Squats are now in Ukrainian. They're no easier, but you can see how many are left.
+- **WoW Forever Fitness**: the main window with all its tabs, the tracker, quests and achievements, bets and duels. Your workout debt is now in Ukrainian. Writing it off is beyond us.
 
 ## 1.6.1
 

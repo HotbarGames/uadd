@@ -215,6 +215,7 @@ MODULES = {
     "UADD_Plater": ("Plater", lambda p: __import__("drift_pl").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_WoWFitness": ("WoWFitness", lambda p: __import__("drift_wfit").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_FitCraft": ("FitCraft", lambda p: __import__("drift_fcr").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
+    "UADD_WoWForeverFitness": ("WoWForeverFitness", lambda p: __import__("drift_wff").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_FlightPathFitness": ("FlightPathFitness", lambda p: __import__("drift_fpf").extract(p), None, ()),   # LICENSE.txt: all rights reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }

@@ -28,7 +28,9 @@ import test_tip_shared as shared  # noqa: E402
 
 # Measured 2026-12-13 (tip_bench, same item x20, missed off): one fan 1.278M UADD steps; each module its own hooks
 # (HEAD cea53f8) 1.676M; one fan a module (mutant SPLIT) more again.
-REFILL_STEPS = 1450000
+# 2026-12-15: four fitness modules since, about 9k steps each through the one fan; WoW Forever Fitness's push measured
+# 1.451M. Raised to 1.55M; the SPLIT mutant must still break it (asserted below).
+REFILL_STEPS = 1550000
 FILLS = 20
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")
 NO_PLAIN = ("a, b = Plain(a), Plain(b)", "a, b = a, b")

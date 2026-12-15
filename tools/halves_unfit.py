@@ -110,4 +110,31 @@ UNFIT = {
         "Code.0dcd5087": "a real gap: its tail slot is a slash word (' | custom', kept English) or a list of typed workout names; no reader for that tail",
         **{"Code." + k: "stays English: the sentence's own 7 reads as a value slot, so it never matches its template" for k in ("2f7437bc", "a6049ce7")},
     },
+    # WoW Forever Fitness (all rights reserved: keys only). Sorts: tools/wff_sorts.py; mid-line word slots: Index.lua
+    "UADD_WoWForeverFitness": {
+        **{"Code." + k: "nothing to translate: no word but XP or AP, which our Ukrainian keeps as they are" for k in (
+            "63357ee0 6f0a05d0 daecffbf 16c9a22c").split()},
+        **{"Code." + k: "not text a player reads: an addon message, a unit token, a saved week key or a slash command"
+           for k in "0dcb4d49 0dd75d9f 0dd41359 18e1a7bd 9bcf242d 18c6bc61 2e0327c5".split()},
+        "Code.70856a21": "stays English: a guild-list line printed with no [WFF] prefix, which Chat.lua never reads (open: "
+                         "no-prefix list lines); its slots are a count and its plural letter (vp), no Ukrainian for it",
+        "Code.66694968": "a real gap: no Ukrainian for it yet (its slot is a number, sort v); it shows only inside the Live "
+                         "Feed streak line, which stays English (Code.87602d3c, sort u)",
+        **{"Code." + k: "stays English: no word but XP around its t slot (our Ukrainian keeps XP), and a Ukrainian the same as "
+                        "the English is refused, so the name of ours in it stays English too" for k in (
+            "b6793bd6 d5c898e2 144f88ae f01e1a08").split()},
+        "Code.a895db54": "a real gap: its English ends in a carriage return the review file cannot hold, so the build refuses ours",
+        **{"Code." + k: "stays English by rule: a slot holds English the addon writes (on/off, open/locked, a skin part, a role or "
+                        "list code, an error text, a status), sort u" for k in (
+            "d25e956d f6358148 4d4acfd9 2e030168 444b36d7 eb0ea4a9 4b68f641 bc13e70c 905dc233 91991dab 003d0963 9f406338 "
+            "47990f1e b3661369 65a47e4d ed04a2b2 bd21d49b 55160d46 037795a7 88b71c3e e4d8b999 d81a2629 482354eb 140a664b "
+            "14268081 0b593ff8 266c1ca2 dc07a20a 45e23790 e9d64cff").split()},
+        **{"Code." + k: "stays English by rule: a slot holds a time or count in English units (an age, hours and minutes, a "
+                        "countdown, an ET clock, a day or game count word), sort u" for k in (
+            "e4699fc5 ac824d30 3673bee4 ac1326f1 e01a8b41 bb0850bd cb1aa1e7 ca7931cf e79b62bd c8616998 87602d3c "
+            "ff638ea1 89c388f8 ac5f3766 99690796 567135b5 65434cb5 a2734ec0 23d7bf6a cef65bff 62bca45e").split()},
+        **{"Code." + k: "stays English by rule: a slot holds a bet's title, which is English the addon fills with its zone, sort u"
+           for k in ("c740fd65", "3ac93840", "d4176ee4")},
+        "Code.08a85f18": "stays English: colour codes fill its %s slots and its own 3 reads as a value, so it never matches its template",
+    },
 }

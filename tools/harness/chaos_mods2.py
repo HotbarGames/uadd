@@ -213,3 +213,7 @@ def _wfit():
 def _fcr():
     from chaos_fcr import _fcr as recipe    # FitCraft's recipe lives in chaos_fcr.py (size budget)
     return recipe()
+
+def _wff():
+    from chaos_wff import _wff as recipe    # WoW Forever Fitness's recipe lives in chaos_wff.py (size budget)
+    return recipe()

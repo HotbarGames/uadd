@@ -41,6 +41,27 @@ Only in the real client: the windows built on the first `/fit` reaching UADD, bu
 words, the link row's centring after on/off, and the welcome window on a first install. English on purpose: what
 goes to party or guild chat, slash words and share codes, and "day N of 7" lines.
 
+### WoW Forever Fitness
+
+228. Log in with WoW Forever Fitness on. `/uadd` lists "WoW Forever Fitness". Type `/wff`: the main window. Every
+     tab, Settings, History and Achievements are Ukrainian, with letters, not boxes, and fit their tabs. A debt in
+     History keeps its row title Ukrainian in its own font. Hover the minimap button: its tooltip is Ukrainian.
+229. Type `/wff faq`: the F.A.Q. window, its categories (capital letters) and answers are Ukrainian; search a word: the
+     search still works and the found lines stay whole. Type `/wff category` and `/wff recap`: Ukrainian.
+230. Type `/wfftracker`, `/wff gamble`, `/wff quick`, `/wff watch`, `/wffheat`, `/wffkos` and `/wffbankruptcy`: each
+     window is Ukrainian or whole English, never a mix. A bet you named keeps its name as typed. Move the mouse over
+     the heat map: its readout is Ukrainian.
+231. Type `/wff help`: the help lines in chat are Ukrainian, with the `[WFF]` mark and `/wff` commands kept. What it
+     sends to guild chat, and its news popups, stay English.
+232. Hold Shift on an open window: English, in UADD's font; let go: Ukrainian. `/uadd wff off`: English, in the
+     addon's own font; `/uadd wff on`: Ukrainian. Do it once in combat (it waits for the fight to end).
+
+Only in the real client: the History and Achievements row fonts, the F.A.Q. capital headers, a skin change
+(`/wffskin`) after the Ukrainian words, real popups over a restyled StaticPopup, the glued stat blocks and Live Feed
+lines, the fixed-width tabs, the F.A.Q. search marks inside lines, and item-link tooltips. English on purpose: guild
+chat lines, addon messages, the export window's text and the news popups. English for now: toasts through the error
+line and the Live Feed's options menu.
+
 ### Flight Path Fitness
 
 233. Log in with Flight Path Fitness on. `/uadd` lists "Flight Path Fitness". Type `/fpf`: the main window. Its eight

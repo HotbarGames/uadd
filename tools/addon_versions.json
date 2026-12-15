@@ -4693,6 +4693,48 @@
    "ids": "5e13a08e565adea84bbd7abad0a898658800fdce",
    "code": "0912879b7ca8422f2fd513d19764ddad85ddd706"
   },
+  "UADD_WoWForeverFitness": {
+   "addon": "WoWForeverFitness",
+   "version": "1.3.0",
+   "interface": "120100, 16001",
+   "files": [
+    "Account.lua",
+    "Achievements.lua",
+    "Core.lua",
+    "Database.lua",
+    "DebtTracker.lua",
+    "Endurance.lua",
+    "Events.lua",
+    "FAQ.lua",
+    "FlightPath.lua",
+    "FlightTimes.lua",
+    "ForgePathLink.lua",
+    "Gambling.lua",
+    "GamblingUI.lua",
+    "Gold.lua",
+    "HeatMap.lua",
+    "HeatMapUI.lua",
+    "LiveFeed.lua",
+    "MainSystem.lua",
+    "MiniMapButton.lua",
+    "Pedometer.lua",
+    "Profession.lua",
+    "PvP.lua",
+    "QuickBets.lua",
+    "QuickBetsUI.lua",
+    "QuickExtras.lua",
+    "Theme.lua",
+    "Tracker.lua",
+    "UI.lua",
+    "Workouts.lua"
+   ],
+   "count": 2475,
+   "tags": {
+    "C": 2475
+   },
+   "ids": "b03dba1c78e78eb1180fcdc5d3d85e35492b17ab",
+   "code": "e5257c35a58243286622afe1f1b0391e397e4d86"
+  },
   "UADD_WowheadQuickLink": {
    "addon": "WowheadQuickLink",
    "version": "2.16.10",

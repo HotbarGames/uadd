@@ -1,0 +1,249 @@
+"""UADD_WoWForeverFitness on a stand-in for WoW Forever Fitness (tools/harness/wff: made-up English), steps in flow_wff.lua
+(1-7, 13) and flow_wff2.lua (8-12).
+new_module: UADD_WoWForeverFitness short=wff licence=none key=wff target=WoWForeverFitness
+
+Steps: 1 the walk is ours, in a Cyrillic font  2 the hold key gives the English, ours on release  3 off: English,
+font and print too; on: ours  4 a window made later; the heat map readout (its hint ours, mouse moves ask no words)
+5 a print with its prefix  6 a tooltip line from its files (left shown: the hold key and off give its English, release
+ours; one Ukrainian of two Englishes: each line its own), the same line from other code stays English  7 combat: nothing
+new is walked in a fight  8 mark and long texts (boxes)
+9 the History row title in the latin-only FRIZQT font from the saved English debt Type (hold, off, redraw)
+10 a string.upper header, a value slot, a free name, a bullet line, other English in a slot, an orange text keyed with
+its colour, a body the F.A.Q. search marked  11 a popup with a slot,
+bullets and line breaks  12 the player's edit box text  13 5 errors turn the module off, the English back.
+Then up to 5 real texts of the installed addon (read at run time, never written down), its head rows glued to a time
+in English units (unit_tails), and its half-translation check (halves_wff.py). Boxes: boxes.py watches every step.
+mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
+"""
+import gc
+import os
+import sys
+
+import halves_mods
+import session
+from loader import Addon, Client, lua_str, read_text, txt
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from flow import Check  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODULE, TARGET = "UADD_WoWForeverFitness", "WoWForeverFitness"
+STAND_IN = Addon(TARGET, os.path.join(HERE, "wff", TARGET), session.FLAVOR)
+LAST = 13
+LUA = ("flow_wff.lua", "flow_wff2.lua")     # helpers and steps 1-7, 13; steps 8-12
+
+CUT_LUA = r"""
+local H, cut = HARNESS, { wasCut = false, list = {} }
+H.wffcut = cut
+function cut.add(file, old, new) cut.list[#cut.list + 1] = { file, old, new } end
+local runFile = H.runFile
+function H.runFile(addon, path, code)
+    if addon == "UADD_WoWForeverFitness" then
+        for _, e in ipairs(cut.list) do
+            if path:sub(-#e[1]) == e[1] then
+                local a, b = code:find(e[2], 1, true)
+                if a then code, cut.wasCut = code:sub(1, a - 1) .. e[3] .. code:sub(b + 1), true end
+            end
+        end
+    end
+    return runFile(addon, path, code)
+end
+"""
+EDITS = []       # (file, old, new) applied to every game: for a try-out with a scratch change only (empty when landed)
+
+# name: (file, old text, new text, the step that must fail)
+MUTANTS = {
+    "font": ("Screen.lua", "font = true,", "font = false,", 1),
+    "remove": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 3),
+    "late": ("Screen.lua", 'prefix = "WFF",', 'prefix = "NoSuchPrefix",', 4),
+    "readout": ("Screen.lua", "if Readout(fs) and ", "if false and ", 4),
+    "orange first": ("Words.lua", "pcall(Look, s)", "pcall(Look, Unlight(s))", 10),
+    "unlight": ("Words.lua", "return plain ~= s and Look1(plain) or nil", "return nil", 10),
+    "tip note": ("Chat.lua", "if en then pcall(Note, en, uk) end", "", 6),
+    "unit tail": ("Words.lua", '    if find(x, "%d[dhms]%f[%A]") then return true end\n', "", "units"),
+    "prints": ("Chat.lua", "    U.SafeCall(prints.Start)\n", "", 5),
+    "prefix whole": ("Chat.lua", "local uk = W.Translate(s) ", "local uk = nil ", 5),
+    "empty t": ("Index.lua", 'return letter == "t" and "" or false', "return false", "halves"),
+    "plural letter": ("Index.lua", '    if letter == "p" then', '    if false then', "halves"),
+    "from": ("Chat.lua", "from = FROM,", "", 6),
+    "tip back": ("Chat.lua", "    U.SafeCall(EachLine, TipBack) wipe(backed)", "", 6),
+    "tip held": ("Chat.lua", "        U.SafeCall(EachLine, TipBack)\n", "", 6),
+    "tip again": ("Chat.lua", "U.SafeCall(EachLine, TipAgain)", "", 6),
+    "fight": ("Module.lua", "        if ns.On() then U.SafeCall(Screen.Install) end\n", "", 7),
+    "popups": ("Chat.lua", "names = POPUPS,", "names = {},", 11),
+    "fault": ("Words.lua", 'if U.Fault then pcall(U.Fault, "wff", tostring(uk)) end', "", 13),
+}
+
+
+def module_there():
+    return os.path.isfile(os.path.join(session.REPO, MODULE, MODULE + ".toc"))
+
+
+def _addon(name):
+    return Addon(name, os.path.join(session.REPO, name), session.FLAVOR)
+
+
+def game(saved=None, cut=None):
+    """The stand-in, UADD and the module, started; saved: its saved data as Lua. Returns (c, M, cut box)."""
+    c = Client([STAND_IN, _addon("UADD"), _addon(MODULE)], {TARGET: saved} if saved else None, "enUS")
+    c.lua.execute(CUT_LUA)
+    box = c.H.wffcut
+    for e in EDITS:
+        box.add(*(lua_str(x) for x in e[:3]))
+    if cut:
+        box.add(*(lua_str(x) for x in cut[:3]))
+    for f in LUA:
+        c.lua.execute(read_text(os.path.join(HERE, f)))
+    c.start()
+    c.H.pump(20)
+    return c, c.H.wff, box
+
+
+def shown():
+    """For the chaos recipe: the game with the made-up Ukrainian shown in its windows."""
+    c, M, _ = game()
+    M.inject()
+    M.late()
+    M.wait(0.5)
+    return c
+
+
+def results(M, n):
+    return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in M.R[n]().values()]
+
+
+def real_keys(check, M):
+    name = "real texts of the addon show our data"
+    try:
+        import wff_source as S
+        rows, why = S.source(S.addon_dir())
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: addon not readable ({type(e).__name__})")
+    n, bad = 0, []
+    for row in rows:
+        en = row[1]
+        if any(ch in en for ch in "%|\n") or not en.strip():
+            continue
+        shown_, want = M.real(lua_str(en))
+        if not want:
+            continue
+        n += 1
+        if txt(shown_) != txt(want):
+            bad.append(row[0])
+        if n >= 5:
+            break
+    M.real(None)
+    if not n:
+        return check(name, None, f"SKIP: no plain real text ({why})")
+    check(name, not bad, f"{n} real texts; wrong: {bad}")
+
+
+TAILS = ("3d 5h", "1h 5m", "45s")      # made-up times in English units
+
+
+def unit_tails(check, c):
+    """Lesson 7: each real row of ours that ends in a space (a head the addon glues a value to), glued to a time in
+    English units: Words.lua's pieces (Glued, Parts) must keep the whole line English, never ours plus "3d 5h"."""
+    name = "a head glued to a time in English units stays whole English"
+    try:
+        import hashtext
+        import wff_source as S
+        rows, _ = S.source(S.addon_dir())
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: addon not readable ({type(e).__name__})")
+    ns = c.H.ns.UADD_WoWForeverFitness
+    heads = [(k, en) for k, en, *_ in rows if en.endswith(" ") and not hashtext.is_template(en) and ns.WFF[k] is not None]
+    if not heads:
+        return check(name, None, "SKIP: no head row with Ukrainian")
+    bad = [k for k, en in heads for t in TAILS for x in (en + t, "|cffffd100" + en + "|r" + t)
+           if ns.Words.Translate(lua_str(x)) is not None]
+    check(name, not bad, f"{len(heads)} heads x {len(TAILS) * 2} lines; ours with English units: {bad[:5]}")
+
+
+EXTRA = {"halves": halves_mods.wff, "units": unit_tails}    # checks a mutant may name instead of a step number
+
+
+def steps(check):
+    c, M, _ = game()
+    for n in range(1, LAST + 1):
+        try:
+            res = results(M, n)
+        except Exception as e:  # noqa: BLE001
+            check(f"{n} the step ran", False, str(e)[:300])
+            continue
+        for name, ok, detail in res:
+            check(f"{n} {name}", ok, detail)
+    del c
+    c, M, _ = game()
+    real_keys(check, M)
+    unit_tails(check, c)
+    try:
+        import wff_source as S
+        have = (S.addon_dir() / S.TOC).is_file()
+        halves_mods.wff(check, c if have else None)
+    except (SystemExit, TypeError) as e:        # the generator's tables are not finished: a named skip, not a pass
+        check("halves", None, f"SKIP: generator tables not ready ({e})")
+
+
+def reach(step, cut=None):
+    """Steps 1..step (or a check of EXTRA by its name) on a fresh game; returns (all passed, cut applied, failing
+    names)."""
+    c, M, box = game(None, cut)
+    bad = []
+    try:
+        if step in EXTRA:
+            got = []
+            EXTRA[step](lambda name, ok, detail="": got.append((ok, str(detail)[:120])), c)
+            bad += [d for ok, d in got if ok is False]
+        for n in range(1, step + 1 if isinstance(step, int) else 1):
+            bad += [f"{n} {name}" for name, ok, _ in results(M, n) if ok is False]
+    except Exception as e:  # noqa: BLE001
+        bad.append(str(e)[:120])
+    was = bool(box.wasCut)
+    del c
+    gc.collect()
+    return not bad, was, bad
+
+
+def mutants(check):
+    base = {}
+    for name, (f, old, new, step) in MUTANTS.items():
+        n = read_text(os.path.join(session.REPO, MODULE, f)).count(old)
+        if n != 1:
+            check(f"mutant {name}: its fix is in {f} once", False, f"found {n} times")
+            continue
+        if step not in base:
+            base[step] = reach(step)
+        if not base[step][0]:
+            check(f"mutant {name}: the base passes to step {step}", False, base[step][2][:3])
+            continue
+        ok, was, bad = reach(step, (f, old, new))
+        check(f"mutant {name}: {f} fix cut, step {step} fails", was and not ok, f"cut={was}; failing: {bad[:3]}")
+
+
+def run_checks(prove=False):
+    """Every check of this file. Returns (checks, facts)."""
+    checks = []
+
+    def check(name, ok, detail=""):
+        skip = ok is None
+        checks.append(Check("wff: " + name, True if skip else bool(ok),
+                            ("SKIP: " if skip and not str(detail).startswith("SKIP") else "") + str(detail)))
+    if not module_there():
+        check("module", None, f"SKIP: {MODULE} folder missing")
+        halves_mods.wff(check, None, "skipped: " + MODULE + " folder missing")
+        return checks, {"module": False}
+    steps(check)
+    if prove:
+        mutants(check)
+    return checks, {"module": True}
+
+
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_wff.py [--prove]
+    cs, fs = run_checks("--prove" in sys.argv)
+    for x in cs:
+        tag = "SKIP  " if x.detail.startswith("SKIP") else ("PASS  " if x.ok else "FAIL  ")
+        print(tag + x.name + (f"  [{x.detail[:300]}]" if x.detail and tag != "PASS  " else ""))
+    print(fs)
+    print(f"{sum(x.ok for x in cs)}/{len(cs)} ok")
+    sys.exit(0 if all(x.ok for x in cs) else 1)

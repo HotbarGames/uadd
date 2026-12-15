@@ -1,0 +1,6 @@
+## Interface: 16001, 16000
+## Title: WoW Forever Fitness
+## Notes: Harness stand-in, not WoW Forever Fitness. It draws a few frames shaped as that addon's, with made-up English.
+## Version: 0
+
+Stand.lua
