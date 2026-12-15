@@ -244,3 +244,22 @@ def bigwigs():
                 uk[m.group(1)] = FW.unlua(m.group(2))
     rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
     return rows, _tmw_own(rows) | {"BigWigs", "WoW", "Forever"} | _ranks()   # Title Case labels
+
+
+def fitcraft():
+    """(rows, own words) for UADD_FitCraft, or None without FitCraft. Keyed Code.<hash of the text as FitCraft draws
+    it> (tools/fcr_source.py); our Ukrainian: data/text*.lua. Zone, boss, item, spell and quest names come from the
+    UADD.UALL routes at runtime (Words.lua NAMES), never from our rows."""
+    import fcr_source as S
+    addon = S.addon_dir()
+    rows_en = S.source(addon)[0] if addon else []
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_FitCraft" / "data").glob("text*.lua")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'T\["(Code\.[0-9a-f]{8})"\] = ("(?:[^"\\]|\\.)*")$', line)
+            if m:
+                uk[m.group(1)] = FW.unlua(m.group(2))
+    rows = [(k, en, uk.get(k, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"FitCraft", "WoW", "Forever"} | _ranks()   # Title Case labels

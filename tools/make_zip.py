@@ -20,7 +20,7 @@ FOLDERS = ["UADD", "UADD_Questie", "UADD_DungeonJournal", "UADD_OpenMap", "UADD_
            "UADD_RoadToSixty", "UADD_OneForAll", "UADD_GearQuestForever", "UADD_LeatrixPlus", "UADD_LeatrixMaps",
            "UADD_LeatrixSounds", "UADD_ShortestPathForever", "UADD_EllesmereUI", "UADD_Details", "UADD_TellMeWhen",
            "UADD_LiminalPassage", "UADD_DBM", "UADD_GTFO", "UADD_ForeverUwU", "UADD_BigWigs", "UADD_AtlasLoot", "UADD_SpellActivationOverlay",
-           "UADD_Plater"]
+           "UADD_Plater", "UADD_FitCraft"]
 EXTRA = {"UADD": ["LICENSE.txt", "CHANGELOG.md", "Logo.tga", "fonts/UADDSans.ttf", "fonts/OFL.txt"],"UADD_Questie": [], "UADD_DungeonJournal": [], "UADD_OpenMap": [],
          "UADD_DialogueUI": [], "UADD_ForeverXPBar": [], "UADD_Auctionator": [], "UADD_Attune": [], "UADD_LayerSwap": [],
          "UADD_AutoPotion": [], "UADD_Bagnon": [], "UADD_Mastercraft": [],
@@ -32,7 +32,8 @@ EXTRA = {"UADD": ["LICENSE.txt", "CHANGELOG.md", "Logo.tga", "fonts/UADDSans.ttf
          "UADD_LeatrixSounds": [], "UADD_ShortestPathForever": [], "UADD_EllesmereUI": [], "UADD_Details": [],
          "UADD_TellMeWhen": [], "UADD_LiminalPassage": [], "UADD_DBM": [], "UADD_GTFO": [], "UADD_ForeverUwU": [],
          "UADD_AtlasLoot": [],
-         "UADD_BigWigs": [], "UADD_SpellActivationOverlay": [], "UADD_Plater": []}
+         "UADD_BigWigs": [], "UADD_SpellActivationOverlay": [], "UADD_Plater": [],
+         "UADD_FitCraft": []}
 # files from the repo root that go into a folder of the zip: the notices for the OpenMap (MIT) and Questie (GPL)
 # texts we copy must ship with the copies
 FROM_ROOT = {"UADD": ["THIRD-PARTY-NOTICES.md"]}

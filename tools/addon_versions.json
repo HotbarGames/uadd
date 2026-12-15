@@ -1760,6 +1760,33 @@
    "ids": "13771b544f0cbaf05f36be4484ec912ad0b516fa",
    "code": "a8c1b8c4abd7bd9cbaec04d3602871dfaced8cb7"
   },
+  "UADD_FitCraft": {
+   "addon": "FitCraft",
+   "version": "1.5.41",
+   "interface": "16001",
+   "files": [
+    "Announce.lua",
+    "Commands.lua",
+    "FitCraft.lua",
+    "Goal.lua",
+    "Options.lua",
+    "Popouts.lua",
+    "Popup.lua",
+    "Prompts.lua",
+    "Sharing.lua",
+    "Snooze.lua",
+    "Triggers.lua",
+    "Tutorial.lua",
+    "Widgets.lua",
+    "Windows.lua"
+   ],
+   "count": 536,
+   "tags": {
+    "C": 536
+   },
+   "ids": "d9bb481642e7e8d2af897338fcda96f5a3fbcfc6",
+   "code": "de69a38cb3cce47251a87ea8b8b16439cc3b01b1"
+  },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
    "version": "v1.5.3",

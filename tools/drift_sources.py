@@ -213,6 +213,7 @@ MODULES = {
     "UADD_BigWigs": ("BigWigs", lambda p: __import__("drift_bw").extract(p), None, ()),   # TOC: All Rights Reserved; our data holds hashes only
     "UADD_SpellActivationOverlay": ("SpellActivationOverlay", lambda p: __import__("drift_sao").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
     "UADD_Plater": ("Plater", lambda p: __import__("drift_pl").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
+    "UADD_FitCraft": ("FitCraft", lambda p: __import__("drift_fcr").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }
 

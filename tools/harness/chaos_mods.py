@@ -10,8 +10,9 @@ import os
 
 import session
 from chaos_mods2 import _att, _bs, _bw, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
-from chaos_mods3 import _lmaps, _lp, _ofa     # OneForAll, Leatrix Plus, Leatrix Maps
-from chaos_rs import _rs       # with a shake of its wanted-rare wrap first (Wanted.lua)
+from chaos_mods3 import _gtfo, _lmaps, _lp, _ofa, _uwu     # OneForAll, Leatrix Plus and Maps, GTFO, Forever UwU
+from chaos_fcr import _fcr    # FitCraft
+from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
 
 SKIPPED = {"UADD_Questie": "needs the real Questie and UALL Forever (flow.py)",
            "UADD_DungeonJournal": "needs the real ForeverDungeonJournal and UALL Forever (flow_dj_module.py)"}
@@ -203,18 +204,6 @@ def _lim():
     return F.shown() if F.module_there() and F.pinned_there() else None
 
 
-def _uwu():
-    """Forever UwU: the stand-in with its window built late (first open), the rows refreshed, the popup asked, the bubble
-    and the counter drawn, so the module has changed texts on every kind of surface (Mochiy lines stay English)."""
-    import flow_uwu as F
-    if not F.module_there():
-        return None
-    c = F.shown()
-    c.lua.execute("local S = ForeverUwUStandIn S.Open() S.ShowSounds() S.Refresh() S.Popup() S.Bubble() S.Counter(3)")
-    c.H.uwu.wait(0.3)
-    return c
-
-
 def _sao():
     """SpellActivationOverlay: the stand-in panel with its first open done (class labels, dropdown) and both popups asked,
     so the module has changed texts on every kind of surface."""
@@ -226,11 +215,6 @@ def _sao():
                   "for _, cb in pairs(S.boxes) do S.Toggle(cb, false) S.Toggle(cb, true) end")
     c.H.sao.wait(0.3)
     return c
-
-
-def _gtfo():
-    import flow_gtfo as F
-    return F.shown() if F.module_there() else None
 
 
 def _repo(name):
@@ -282,6 +266,7 @@ RECIPES = [
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
     ("UADD_GTFO", "GTFO", _gtfo),
+    ("UADD_FitCraft", "FitCraft", _fcr),
     ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),

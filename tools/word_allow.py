@@ -147,4 +147,8 @@ ALLOW = {
     ("EllesmereUI", "9181842b", "налаштування панелі"): ("SENSE", "its data bars page (ui.databars «Панелі даних»), not BigWigs's timer bars (ui.status_bar «Смуга»)"),
     ("ForeverUwU", "7c9d77d9", "рик"): ("SENSE", "the UwU word for a roar sound, not a boss roar attack (raid.roar)"),
     ("WaypointUI", "9df3caba", "наближення"): ("SENSE", "audio proximity: how near a sound source is, not a window of players standing too close (raid.proximity)"),
+    ("FitCraft", "7c96292b", "правка"): ("SHORT", "Edit button, 50 px: «Правка» 42.6 px fits, the glossary's «Змінити» 47.1 px leaves no room for the insets"),
+    ("FitCraft", "1304dc16", "опції"): ("SHORT", "Settings tab, 74 px: «Опції» 29.9 px fits, the glossary's «Налаштування» is 86.8 px"),
+    ("FitCraft", "bc24fbec", "окремо"): ("SHORT", "Pop out button, 70 px, and its tip: «Окремо» 45.8 px fits, the glossary's «Відокремити» is 75.3 px"),
+    ("FitCraft", "7c9f9060", "переглянути"): ("SENSE", "a popup button that opens a workout another player sent (a verb: look at it), not the look or appearance setting «Вигляд»"),
 }

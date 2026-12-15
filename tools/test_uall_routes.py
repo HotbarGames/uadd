@@ -71,6 +71,7 @@ SHOWS = {
     "UADD_BigWigs": {"Spell", "Npc", "Item", "Zone"},  # n slots of messages, bars and option lines (Words.lua, Gui.lua)
     "UADD_SpellActivationOverlay": {"Spell", "Item"},  # spell and item names of its option lists (Labels.lua)
     "UADD_Details": {"Spell", "Npc", "Zone"},          # its bar tooltip and breakdown rows, segments menu (Names.lua)
+    "UADD_FitCraft": {"Zone", "Npc", "Item", "Spell", "Quest"},  # n slots of prompts and chat lines (Words.lua NAMES)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

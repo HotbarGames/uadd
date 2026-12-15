@@ -130,8 +130,8 @@ def said(*where):
 
 
 def testing(text, m):
-    """Any of the three test guides has its heading or a step that looks for it in /uadd."""
-    docs = [text] + [(m.root / "docs" / f"TESTING{x}.md").read_text(encoding="utf-8") for x in ("", "-ADDONS")]
+    """Any of the test guides has its heading or a step that looks for it in /uadd."""
+    docs = [text] + [p.read_text(encoding="utf-8") for p in sorted((m.root / "docs").glob("TESTING*.md"))]
     return any(f"### {m.title}\n" in d or f'lists "{m.title}"' in d for d in docs)
 
 
@@ -206,7 +206,7 @@ PLACES = [
         p.read_text(encoding="utf-8") for p in sorted((m.root / H).glob("chaos_mods*.py"))),
      lambda t, m: t.rstrip("\n") + chaos_def(m), ALL),
     ("harness segment", H + "run.py", in_runner, runner, ALL),
-    ("TESTING", "docs/TESTING-ADDONS2.md", testing, lambda t, m: t.rstrip("\n") + f"\n\n### {m.title}\n\n{MARK} steps"
+    ("TESTING", "docs/TESTING-ADDONS3.md", testing, lambda t, m: t.rstrip("\n") + f"\n\n### {m.title}\n\n{MARK} steps"
      f"\n\nOnly in the real client: {MARK}\n", ALL),
     ("CurseForge list", CF, lambda t, m: f"- **{m.title}**" in t.partition("\n# Українською")[0],
      lambda t, m: _row(t, m, CFQ, "- **{m.title}**\n"), ALL),

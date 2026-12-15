@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 rem Copies UADD, UADD_Questie, UADD_DungeonJournal, UADD_OpenMap, UADD_DialogueUI, UADD_ForeverXPBar, UADD_Auctionator, UADD_Attune, UADD_LayerSwap, UADD_AutoPotion, UADD_Bagnon, UADD_Mastercraft, UADD_WhatsTraining, UADD_TomTom, UADD_RareScanner, UADD_Pawn, UADD_GatherMate2, UADD_Scrap, UADD_SpeedyAutoLoot, UADD_WaypointUI
 rem UADD_ForeverQuestPins, UADD_LiteMount, UADD_WhatTheWhisper, UADD_LootTriage, UADD_DeleteCheapestItem, UADD_WowheadQuickLink, UADD_BugSack, UADD_RoadToSixty, UADD_OneForAll, UADD_GearQuestForever, UADD_LeatrixPlus, UADD_LeatrixMaps, UADD_LeatrixSounds, UADD_ShortestPathForever, UADD_EllesmereUI,
-rem UADD_Details, UADD_TellMeWhen, UADD_LiminalPassage, UADD_DBM, UADD_GTFO, UADD_ForeverUwU, UADD_AtlasLoot, UADD_BigWigs, UADD_SpellActivationOverlay and UADD_Plater into the WoW Forever AddOns folder. See docs\TESTING.md.
+rem UADD_Details, UADD_TellMeWhen, UADD_LiminalPassage, UADD_DBM, UADD_GTFO, UADD_ForeverUwU, UADD_AtlasLoot, UADD_BigWigs, UADD_SpellActivationOverlay, UADD_Plater and UADD_FitCraft into the WoW Forever AddOns folder. See docs\TESTING.md.
 rem
 rem   install.bat            -> _forever_
 rem
@@ -26,7 +26,7 @@ if not exist "%ADDONS%" mkdir "%ADDONS%"
 
 set "MODS=UADD UADD_Questie UADD_DungeonJournal UADD_OpenMap UADD_DialogueUI UADD_ForeverXPBar UADD_Auctionator UADD_Attune UADD_LayerSwap UADD_AutoPotion UADD_Bagnon UADD_Mastercraft UADD_WhatsTraining UADD_TomTom UADD_RareScanner UADD_Pawn UADD_GatherMate2 UADD_Scrap"
 set "MODS=%MODS% UADD_SpeedyAutoLoot UADD_WaypointUI UADD_ForeverQuestPins UADD_LiteMount UADD_WhatTheWhisper UADD_LootTriage UADD_DeleteCheapestItem UADD_WowheadQuickLink UADD_BugSack UADD_RoadToSixty UADD_OneForAll UADD_GearQuestForever UADD_LeatrixPlus UADD_LeatrixMaps UADD_LeatrixSounds UADD_ShortestPathForever UADD_EllesmereUI UADD_Details"
-set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage UADD_DBM UADD_GTFO UADD_ForeverUwU UADD_AtlasLoot UADD_BigWigs UADD_SpellActivationOverlay UADD_Plater"
+set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage UADD_DBM UADD_GTFO UADD_ForeverUwU UADD_AtlasLoot UADD_BigWigs UADD_SpellActivationOverlay UADD_Plater UADD_FitCraft"
 for %%A in (%MODS%) do (
     echo Installing %%A ...
     robocopy "%~dp0%%A" "%ADDONS%\%%A" /MIR /NFL /NDL /NJH /NJS /NP /R:1 /W:1
@@ -261,6 +261,11 @@ if exist "%ADDONS%\Plater\" (
     echo   ok       Plater ^(for UADD_Plater^)
 ) else (
     echo   optional Plater not installed: the Plater module stays off
+)
+if exist "%ADDONS%\FitCraft\" (
+    echo   ok       FitCraft ^(for UADD_FitCraft^)
+) else (
+    echo   optional FitCraft not installed: the FitCraft module stays off
 )
 echo.
 echo Done: %ADDONS%

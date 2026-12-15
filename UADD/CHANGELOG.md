@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Нові:
+
+- **FitCraft**: нагадування про вправи, налаштування, смуга цілі й рядки в чаті. Віджиматися доведеться так само, зате тепер вас просять українською.
+
+---
+
+New:
+
+- **FitCraft**: exercise prompts, settings, the goal bar and chat lines. The push-ups are still yours to do, but now you're asked in Ukrainian.
+
 ## 1.6.1
 
 Свіжі версії:

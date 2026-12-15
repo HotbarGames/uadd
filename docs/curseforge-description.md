@@ -46,6 +46,7 @@
 - **BigWigs**
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
+- **FitCraft**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -119,6 +120,7 @@ Write the English text, our Ukrainian, and what it should say.
 - BigWigs by Funkeh, Nebula, Justwait, Delk and the BigWigs team: https://www.curseforge.com/wow/addons/big-wigs
 - SpellActivationOverlay 3.1.5 by ennvina: https://www.curseforge.com/wow/addons/spellactivationoverlay
 - Plater by Terciob: https://www.curseforge.com/wow/addons/plater-nameplates
+- FitCraft by TheWisestGuy: https://www.curseforge.com/wow/addons/fitcraft
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -177,6 +179,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **BigWigs**
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
+- **FitCraft**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

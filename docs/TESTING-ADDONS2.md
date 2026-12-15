@@ -1,8 +1,8 @@
 # Testing in the game: the other addons, part 2
 
-Steps 149 and on of `docs/TESTING.md` (steps 42-148: `docs/TESTING-ADDONS.md`). Install and turn on Lua errors
-as `docs/TESTING.md` says. Type `/uadd missed on` first, then `/reload`. Each part needs its addon on an English
-client. Only what the real client can show is here; the harness covers the rest.
+Steps 149-222 of `docs/TESTING.md` (42-148: `docs/TESTING-ADDONS.md`; 223 on: `docs/TESTING-ADDONS3.md`). Install
+and turn on Lua errors as `docs/TESTING.md` says. Type `/uadd missed on` first, then `/reload`. Each part needs its
+addon on an English client. Only what the real client can show is here; the harness covers the rest.
 
 ### Waypoint UI
 

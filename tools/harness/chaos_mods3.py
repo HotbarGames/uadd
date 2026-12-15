@@ -112,3 +112,20 @@ def _lmaps():
                   "S.TipDiscovery('Fizzle Marsh', 'Zorp Gardens') S.HoverLabel('Fizzle Marsh', true) S.ZoneLabel('Fizzle Marsh', 1, 10)")
     M.wait(0.5)
     return c
+
+
+def _gtfo():
+    import flow_gtfo as F
+    return F.shown() if F.module_there() else None
+
+
+def _uwu():
+    """Forever UwU: the stand-in with its window built late (first open), the rows refreshed, the popup asked, the bubble
+    and the counter drawn, so the module has changed texts on every kind of surface (Mochiy lines stay English)."""
+    import flow_uwu as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute("local S = ForeverUwUStandIn S.Open() S.ShowSounds() S.Refresh() S.Popup() S.Bubble() S.Counter(3)")
+    c.H.uwu.wait(0.3)
+    return c
