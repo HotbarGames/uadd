@@ -1,5 +1,4 @@
--- UADD - GearQuest Forever: the spec lines of its item tooltips are whole Ukrainian or whole English (lessons 6, 9,
--- 15).
+-- UADD - GearQuest Forever: the spec lines of its item tooltips are whole Ukrainian or whole English (lessons 6, 9, 15).
 --
 -- GearQuest puts its spec labels (its own English, GQ.Spec.CLASS_SPECS) into three parts of an item's tooltip: the
 -- score line (the spec on screen and its rank, maybe a note on an off-hand pair), the grey line of the spec on
@@ -70,7 +69,8 @@ local function Word(en)
     if not (R and type(R.Text) == "function") then return nil end
     local ok, uk, later = pcall(R.Text, en)
     if not ok or later then return nil end                            -- "not now": ask again next time
-    local good = type(uk) == "string" and uk:find(CYR) and not uk:find("%a") and not uk:find("[|\n]") and uk or false
+    local good = type(uk) == "string" and uk:find(CYR) and not uk:find("%a") and not uk:find("[|\n]")
+        and ns.Glued.Drawable(uk) or false              -- a mark our file lacks (ʼ · −): core CharFix (lesson 76)
     if nwords >= 200 then wipe(words); nwords = 0 end
     words[en], nwords = good, nwords + 1
     if good then back[good] = en end

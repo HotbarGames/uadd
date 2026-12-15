@@ -1,7 +1,8 @@
 -- UADD - GearQuest Forever: its Orders rows. Since 1.4.1 a row's text is the item name alone; its skill is a number
 -- in a column of its own (no words), under column headers from its L.
 --
---   * The item is a game name: ClassicUA or UALL Forever name it (UADD.UALL.Item), we write none.
+--   * The item is a game name: ClassicUA or UALL Forever name it (UADD.UALL.Item), we write none. A mark the drawn
+--     file lacks (ʼ · −) goes through core U.CharFix (Glued.lua Drawable, lesson 76); a letter it lacks: English.
 --   * Known: the row is ours, on UADD's Cyrillic face through the core helpers (lessons 18, 32; the row's own font
 --     has no Cyrillic). Unknown, or any odd text (a link, a code, its own fallback name): its English, its own font.
 --   * A header ("asked by <name>", from its L, the name as typed: lesson 13) and the column headers (made once, on
@@ -80,7 +81,13 @@ local function PaintRow(fs)
     if not text or text == "" then return FontBack(fs) end
     local uk, en, wait = Row(text)
     if wait then pending = true end
-    if uk and CyrOn(fs) and SetRaw(fs, uk) then
+    if uk and CyrOn(fs) then
+        local ok, face = pcall(fs.GetFont, fs)
+        uk = G.Drawable(uk, ok and face or nil)           -- a mark the drawn file lacks: core CharFix (lesson 76)
+    else
+        uk = nil
+    end
+    if uk and SetRaw(fs, uk) then
         rows[fs] = { en, uk }
         made = made + 1
         return
@@ -116,9 +123,12 @@ local function Retry()
 end
 
 -- A label of its own words (ours from its L): UADD's face while ours shows Cyrillic, else its own font back.
+-- A header's name is as typed (lesson 13) and may hold a mark our file lacks (· ʼ −): core U.Glue swaps it while our
+-- file draws it, and gives the exact text back once its font goes back (lesson 51).
 local function Label(fs)
     local t = GetText(fs)
-    if not (InForce() and t and t:find(CYR) and CyrOn(fs)) then FontBack(fs) end
+    if not (InForce() and t and t:find(CYR) and CyrOn(fs)) then return FontBack(fs) end
+    if U.Glue then pcall(U.Glue.Watch, fs, KEY) end
 end
 
 local function Columns(page)

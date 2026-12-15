@@ -14,6 +14,20 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-15, found by our checks (no in-game look, rule of 2026-12-02): GearQuest Forever, its Orders page, a
+header «Замовник: <name>» whose name, as the player typed it, held a mark our Cyrillic file lacks (· ʼ −) drew a box:
+Rows.lua Label put our font on it, nothing swapped the mark. Fixed (lesson 51): Label calls core U.Glue.Watch on a
+header that took our font (the exact text back when its font goes back); Screen.lua's walk reads through
+U.Glue.Real. Check: `flow_gqf_marks.py --prove` (mutant `glue`).
+
+Closed 2026-12-15, found by our checks (no in-game look, rule of 2026-12-02): GearQuest Forever, a game name from
+the sources with a mark our Cyrillic file lacks (ʼ U+02BC, ClassicUA's apostrophe; · U+00B7; − U+2212) drew a box:
+its Orders rows (an item name, UADD.UALL.Item), its profession filter rows and its context line's spec word
+(UADD.UALL.Text). The module set them by its own SetText (Glued.lua SetRaw), which no core hook sees, with no
+U.CharFix. Fixed: Glued.lua Drawable (core U.CharFix.Fix; a letter it lacks: English), used by Rows.lua, Window.lua
+ProfWord and Specs.lua Word. Check: `flow_gqf_marks.py --prove` (mutant `charfix` fails box_cases and "no boxes on
+screen").
+
 Not a case, 2026-12-13 (cause known, a harness artifact): the harness box check flagged 2 LiteMount texts after
 a dropped flow change opened the hidden panels at each read: «Новий профіль» on a protected button
 (LiteMountProfilesPanel) and «Квікс-дрейф» on a Falling row the box guard gave up on. Both are the `sgiveup` step's

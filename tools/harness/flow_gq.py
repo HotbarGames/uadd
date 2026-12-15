@@ -186,6 +186,8 @@ def run(check, facts):
     flow_gq_specs.run(check)                    # its spec lines: whole Ukrainian or whole English (Specs.lua)
     import flow_gq_window
     flow_gq_window.run(check)                   # its simulator headings and context line (Window.lua)
+    import flow_gqf_marks
+    flow_gqf_marks.run(check)                   # marks our file lacks (ʼ · −) in the sources' words: no box
     for langs in (None, "on", "off"):
         c, M = game(saved=UKUA, langs=langs)
         S.language(check, Run(c, M, E, ref), langs)

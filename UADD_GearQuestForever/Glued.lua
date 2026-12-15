@@ -69,7 +69,27 @@ end
 
 local function Addon() return ns.Loc.Addon() end
 
+-- A source's word as our Cyrillic file draws it (lessons 76, 77): SetRaw is our own SetText, which no core hook
+-- sees, so a mark the file lacks (ʼ ClassicUA's apostrophe, · −) goes through core U.CharFix here: a look-alike,
+-- else the mark dropped. nil: a letter it cannot draw (the caller keeps its whole English). path: the file the
+-- text is drawn in (read back); none: our Cyrillic file.
+local function Drawable(text, path)
+    local CF = U.CharFix
+    if type(text) ~= "string" or not CF then return text end
+    if type(path) ~= "string" then
+        local ok, p = pcall(U.CyrFontPath)
+        path = ok and type(p) == "string" and p or CF.CYR
+    end
+    local s, _, uses = CF.Fix(text, path, true)
+    for _, u in ipairs(uses or {}) do
+        if u[2] == "keep" then return nil end
+    end
+    pcall(CF.Note, uses, KEY, path)
+    return type(s) == "string" and s or nil
+end
+
 G.InForce, G.Guard, G.GetText, G.Shown, G.SetRaw, G.Split = InForce, Guard, GetText, Shown, SetRaw, Split
+G.Drawable = Drawable
 
 -- ── The guide ─────────────────────────────────────────────────────────────────────────────────
 

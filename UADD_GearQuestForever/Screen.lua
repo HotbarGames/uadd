@@ -166,6 +166,7 @@ S.Other = Other
 local function Text(fs, toEnglish)
     local ok, text = pcall(fs.GetText, fs)
     if not ok or type(text) ~= "string" or text == "" then return end
+    if U.Glue then text = U.Glue.Real(fs, text) end          -- the text before core's mark swap (lesson 51)
     local mine = set[fs]
     if mine and mine ~= text then set[fs] = nil end         -- it drew something else since: not ours to undo
     local out = Other(text, toEnglish)
