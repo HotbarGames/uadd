@@ -13,7 +13,8 @@ its colour, a body the F.A.Q. search marked  11 a popup with a slot,
 bullets and line breaks  12 the player's edit box text  13 5 errors turn the module off, the English back.
 Then up to 5 real texts of the installed addon (read at run time, never written down), its head rows glued to a time
 in English units (unit_tails), and its half-translation check (halves_wff.py). Then, on a fresh game, "cells"
-(flow_wff_cells.lua, Cells.lua): label cells, grouped numbers, money, professions, the roster card. Boxes: boxes.py
+(flow_wff_cells.lua, Cells.lua): label cells, grouped numbers, money, professions, the roster card; then "feed"
+(flow_wff_feed.lua, Feed.lua): the Live Feed's achievement and rank lines, its rows' English read at run time. Boxes: boxes.py
 watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
@@ -23,6 +24,7 @@ import sys
 
 import halves_mods
 import session
+from flow_wff_feed import feed
 from loader import Addon, Client, lua_str, read_text, txt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -32,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_WoWForeverFitness", "WoWForeverFitness"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "wff", TARGET), session.FLAVOR)
 LAST = 13
-LUA = ("flow_wff.lua", "flow_wff2.lua", "flow_wff_cells.lua")     # helpers and steps 1-7, 13; steps 8-12; cells
+LUA = ("flow_wff.lua", "flow_wff2.lua", "flow_wff_cells.lua", "flow_wff_feed.lua")   # helpers, steps 1-7, 13; 8-12; cells; feed
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false, list = {} }
@@ -75,7 +77,13 @@ MUTANTS = {
     "popups": ("Chat.lua", "names = POPUPS,", "names = {},", 11),
     "fault": ("Words.lua", 'if U.Fault then pcall(U.Fault, "wff", tostring(uk)) end', "", 13),
     "picker": ("Screen.lua", 'if type(f) == "table" then W.Walk(f) end', "", 11),
-    "cells look":("Words.lua", "if C then return C.Look(s) end", "", "cells"),
+    "cells look":("Words.lua", "if C then return C.Look(s) or Feed(s) end", "", "cells"),
+    "feed": ("Words.lua", "local F = ns.Feed return F and F(s) or nil", "return nil", "feed"),
+    "feed long": ("Words.lua", "local ok, uk = pcall(Feed, s) return ok and uk or nil", "return nil", "feed"),
+    "feed slot": ("Feed.lua", "local xuk = P.Exact(x)", "local xuk = P.Exact(x) or x", "feed"),
+    "feed name": ("Feed.lua", 'elseif find(who, "%a") and not P.OneName(who) then', "elseif false then", "feed"),
+    "feed day": ("Feed.lua", "tuk = U.DateUk and U.DateUk(t)", "tuk = t", "feed"),
+    "feed lines": ("Feed.lua", "out[n] = uk or l", "if not uk then return nil end out[n] = uk", "feed"),
     "label": ("Cells.lua", "local uk = ns.WFF[Key(x .. t)]", "local uk = nil", "cells"),
     "groups": ("Cells.lua", "return digits .. sub(x, #core + 1)", "return nil", "cells"),
     "money": ("Cells.lua", "if not coins or #g > 7", "if true or #g > 7", "cells"),
@@ -176,7 +184,7 @@ def cells(check, c):
         check("cells: " + txt(r[1]), r[2], txt(r[3]).replace("\n", "\\n") if r[3] is not None else "")
 
 
-EXTRA = {"halves": halves_mods.wff, "units": unit_tails, "cells": cells}    # checks a mutant may name instead of a step number
+EXTRA = {"halves": halves_mods.wff, "units": unit_tails, "cells": cells, "feed": feed}    # checks a mutant may name instead of a step number
 
 
 def steps(check):
@@ -202,6 +210,9 @@ def steps(check):
     del c
     c, M, _ = game()
     cells(check, c)
+    del c
+    c, M, _ = game()
+    feed(check, c)
 
 
 def reach(step, cut=None):

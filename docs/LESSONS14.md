@@ -72,3 +72,16 @@ Check: `flow_button.py --prove` step 20 (`flow_button_member.lua` `memberObject`
 object, `H.memberKeepsObject` in `family_member.lua`; a save under our copy), mutant `stateobject`;
 `flow_selftest.py --prove` st 11d (`flow_selftest5.lua`: our file by hand, an object on, the client's drop, the
 member draws: not ours), cut `hand object`.
+
+**Lesson 6 again, a feed line cut by its own colours (WoW Forever Fitness, 2026-12-16).** What went wrong: its Live
+Feed's achievement and rank lines stayed English while both template rows and the rank names were ours. A line is the
+time, a dash, the player's name, then the sentence in the event's colour, which the addon closes around the white slot
+and opens again after it. Words.lua's pieces stopped at the player's name (no row, rightly), and the verb cut from its
+slot fit no template. A full feed (150 lines) is also past Words.lua's length cap, so it was never asked.
+Rule: a line the addon colours around its slots gets a reader of its shape (`UADD_WoWForeverFitness/Feed.lua`): the
+verb and slot read back as the template, the slot ours only by its exact row, the name kept (lesson 13), a weekday by
+`U.DateUk`, every colour code back in its place. One part missing: that line stays English as drawn; each feed line
+stands alone. Asked only after the other readers found nothing, and past the cap only for a feed.
+Check: `python3 tools/harness/flow_wff.py --prove`, the "feed:" checks (`tools/harness/flow_wff_feed.lua`, the rows'
+English read at run time): one line and many, a slot with no row, odd names and times, a long feed under 5 ms, the
+window held, off and on. Mutants `feed`, `feed long`, `feed slot`, `feed name`, `feed day`, `feed lines`.

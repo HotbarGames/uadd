@@ -233,7 +233,8 @@ local function Look2(s)       -- as it is first (its own texts in that orange ar
     local plain = Unlight(s)
     return plain ~= s and Look1(plain) or nil
 end
-local function Look(s) local C = ns.Cells if C then return C.Look(s) end return Look2(s) end    -- Cells.lua: cells, then 1-5
+local function Feed(s) local F = ns.Feed return F and F(s) or nil end      -- Feed.lua: the Live Feed's lines, asked last
+local function Look(s) local C = ns.Cells if C then return C.Look(s) or Feed(s) end return Look2(s) or Feed(s) end    -- Cells.lua: cells, then 1-5
 
 -- True when the last Translate's answer waited for a game name (asked again later, never kept).
 function W.Waited() return waited end
@@ -242,7 +243,8 @@ function W.Waited() return waited end
 function W.Translate(en)
     waited = false
     local s = U.Plain(en)
-    if not s or s == "" or #s > MAXLEN or find(s, CYR) or not find(s, "%a") then return nil end
+    if not s or s == "" or find(s, CYR) or not find(s, "%a") then return nil end
+    if #s > MAXLEN then local ok, uk = pcall(Feed, s) return ok and uk or nil end   -- past the cap: only a long Live Feed (Feed.lua), never kept
     local hit = cache[s]
     if hit ~= nil then return hit or nil end
     P.asked = false
