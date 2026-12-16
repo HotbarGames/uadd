@@ -21,6 +21,7 @@ E{ id = "fit.mountain_climbers", en = "Mountain Climbers", uk = "Біг у пл�
 E{ id = "fit.wall_sit", en = "Wall Sit", uk = "Стільчик біля стіни", note = "Exercise name. FitCraft. " .. T }
 E{ id = "fit.water_break", en = "Water Break", uk = "Перерва на воду", note = "A short pause to drink. FitCraft. " .. T }
 E{ id = "fit.eye_break", en = "Eye Break", uk = "Перерва для очей", note = "A short pause to rest the eyes. FitCraft. " .. T }
+E{ id = "fit.water_eye_break", en = "Water & Eye Break", uk = "Перерва: вода й очі", note = "FitCraft's one trigger for both pauses; keeps 'break' and fits its 110 px label (2026-12-16; was «Вода й очі», which lost 'break'). " .. T }
 E{ id = "fit.stretch", en = "Stretch", uk = "Розтяжка", note = "Not meter.stretch (a bar setting). " .. T }
 E{ id = "fit.reps", en = { "Reps", "Repetitions" }, uk = "Повторення", note = "Count of moves in a set. " .. T }
 E{ id = "fit.per_side", en = { "per side", "each side" }, uk = "на кожен бік", note = "Reps per side: Повторень на кожен бік. " .. T }
