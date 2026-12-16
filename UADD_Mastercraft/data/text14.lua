@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.9. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.4.2. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -13,7 +13,7 @@ T[#T + 1] = { id = "35:2c13edcb", len = { 5, 16, 10 }, hash = { "0e886394", "a26
 T[#T + 1] = { id = "35:3fbc8176", len = { 0, 14, 17 }, hash = { "00001505", "c090c962", "67bb5138" }, kinds = { "s", "d" }, uk = { 1, " - вивчається на ", 2, ", одразу сіре" }, sort = { "n", "v" } }
 T[#T + 1] = { id = "35:543e7fc1", len = { 5, 25, 1 }, hash = { "0e1ba877", "d6629a80", "0002b5d3" }, kinds = { "d", "s" }, uk = { "Продано торговцю ", 1, " {предмет|предмети|предметів} за ", 2, "." }, sort = { "v", "v" } }
 T[#T + 1] = { id = "35:8fad60ae", len = { 0, 3, 16, 10 }, hash = { "00001505", "0b8767bf", "a2605a4c", "b6f0bb14" }, kinds = { "s", "s", "d" }, uk = { "Посібник ", 2, " персонажа ", 1, " використовує всі ", 3, ", що ви маєте." }, sort = { "f", "n", "v" } }
-T[#T + 1] = { id = "35:aab6e6bf", len = { 10, 21, 0 }, hash = { "0e1ff567", "bd16dc2d", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  розчаклування дає ", 2 }, sort = { "n", "v" } }
+T[#T + 1] = { id = "35:aab6e6bf", len = { 10, 21, 0 }, hash = { "0e1ff567", "bd16dc2d", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  розчаклування дає ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "35:badbae33", len = { 24, 1, 4, 0 }, hash = { "38a0e796", "0002b5d2", "7c70811a", "00001505" }, kinds = { "d", "d", "d" }, uk = { "Прокрутіть, щоб побачити більше - рядки ", 1, "-", 2, " з ", 3 }, sort = { "v", "v", "v" } }
 T[#T + 1] = { id = "35:ff0972c0", len = { 33, 0 }, hash = { "3dd31bd7", "00001505" }, kinds = { "d" }, uk = { "Ваш наставник навчає цього за вміння ", 1 }, sort = { "v" } }
 T[#T + 1] = { id = "36:0b74e2c6", len = { 34, 0 }, hash = { "01e4220e", "00001505" }, kinds = { "s" }, uk = { "На 125: вивчіть «Експерт» (рівень 20) - ", 1 }, sort = { "n" } }

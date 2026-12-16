@@ -18,13 +18,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scan_boxes  # noqa: E402
 import scan_more  # noqa: E402
 import scan_names  # noqa: E402
+import scan_picker  # noqa: E402
 import scan_text  # noqa: E402
 import scan_xml  # noqa: E402
 from scan_font import cyr_status, game_file  # noqa: E402
 from scan_lua import LuaFile  # noqa: E402
 
 KINDS = ["toc", "locale", "global", "text", "font", "gamename", "namesite", "popup", "menu", "settings", "saved",
-         "copies", "boxes"]
+         "copies", "boxes", "picker"]
 ABOUT = {"toc": "TOC files vs files present (lesson 29)", "locale": "locale tables and keys",
          "global": "game globals shown as text (<where>)", "text": "text setters and text fields, not from L",
          "font": "fonts: files, objects, Cyrillic", "gamename": "game names from game APIs",
@@ -32,7 +33,8 @@ ABOUT = {"toc": "TOC files vs files present (lesson 29)", "locale": "locale tabl
          "popup": "popups and their fields", "menu": "menus, dropdowns, World Map hooks",
          "settings": "Settings / options registrations", "saved": "locale texts written into saved data (lesson 14)",
          "copies": "locale words read at load, outside functions (lesson 15)",
-         "boxes": "box risks: menus, late SetFont, font copies, joiner marks, input boxes, long text, string cuts"}
+         "boxes": "box risks: menus, late SetFont, font copies, joiner marks, input boxes, long text, string cuts",
+         "picker": "its own language picker: locale lists, a saved language, its own GetLocale (lesson 101)"}
 LANGS = re.compile(r"(deDE|esES|esMX|frFR|itIT|koKR|ptBR|ptPT|ruRU|zhCN|zhTW)")
 SHORT = {"de", "es", "fr", "it", "ko", "kr", "pt", "br", "ru", "zh", "cn", "tw", "mx"}
 LIBDIR = re.compile(r"(?i)^(libs?|externallibs|libraries|embeds)$")
@@ -191,6 +193,8 @@ def scan(root):
             luas += [(rel, LuaFile(s), False) for s in scan_xml.scripts(text)]
         else:
             luas.append((rel, LuaFile(text), is_lang(rel, text)))
+            if not luas[-1][2]:
+                scan_picker.find_pickers(rel, text, ctx)
     for _ in range(2):  # twice: locale tables named in one file are read in another
         for rel, lf, _lang in luas:
             scan_text.pass1(lf, rel, ctx)

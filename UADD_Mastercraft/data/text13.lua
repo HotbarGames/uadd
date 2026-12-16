@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.9. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.4.2. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -31,7 +31,7 @@ T[#T + 1] = { id = "29:0fb815bd", len = { 5, 19, 1 }, hash = { "0e162db5", "b663
 T[#T + 1] = { id = "29:1166e2d7", len = { 0, 27 }, hash = { "00001505", "37c6135f" }, kinds = { "s" }, uk = { 1, " просить принести матеріали" }, sort = { "f" } }
 T[#T + 1] = { id = "29:187e5fbc", len = { 6, 5, 4, 8 }, hash = { "d146dc24", "0a546012", "7c70811a", "70343c80" }, kinds = { "d", "d", "d" }, uk = { "Навичка ", 1, "  -  вивчено ", 2, " із ", 3 }, sort = { "v", "v", "v" } }
 T[#T + 1] = { id = "29:2257e937", len = { 27, 0 }, hash = { "ff53888e", "00001505" }, kinds = { "d" }, uk = { "З розчаклувань гравців: ", 1 }, sort = { "v" } }
-T[#T + 1] = { id = "29:267abb0e", len = { 10, 15, 0 }, hash = { "0e1ff567", "21be7c3c", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  продається за ", 2 }, sort = { "n", "v" } }
+T[#T + 1] = { id = "29:267abb0e", len = { 10, 15, 0 }, hash = { "0e1ff567", "21be7c3c", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  продається за ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "29:378164be", len = { 0, 27 }, hash = { "00001505", "05048bf5" }, kinds = { "d" }, uk = { 1, " лише для іншої фракції" }, sort = { "v" } }
 T[#T + 1] = { id = "29:3a551cb0", len = { 15, 12 }, hash = { "3dd146ce", "d7f030af" }, kinds = { "s" }, uk = { "Не вдалося знайти на карті: ", 1, "." }, sort = { "n" } }
 T[#T + 1] = { id = "29:3a8ee254", len = { 26, 1 }, hash = { "0fc24cae", "0002b5d3" }, kinds = { "s" }, uk = { "Ви скасували свій запит до гравця ", 1, "." }, sort = { "f" } }
@@ -94,7 +94,7 @@ T[#T + 1] = { id = "32:bec50883", len = { 27, 1, 0 }, hash = { "32d4b7c2", "0002
 T[#T + 1] = { id = "32:c6edbfbc", len = { 5, 13, 9 }, hash = { "0e885c5c", "231351d3", "b4289a60" }, kinds = { "d", "d" }, uk = { "Ви: закидань тут: ", 1, ", вдалих: ", 2, "%." }, sort = { "v", "v" } }
 T[#T + 1] = { id = "32:f2775b5a", len = { 30, 0 }, hash = { "130765a2", "00001505" }, kinds = { "s" }, uk = { "Нове замовлення на виготовлення, яке ви можете виконати: ", 1 }, sort = { "n" } }
 T[#T + 1] = { id = "33:1a97050b", len = { 31, 0 }, hash = { "67b19f62", "00001505" }, kinds = { "d" }, uk = { "Матеріал  -  на акаунті: ", 1 }, sort = { "v" } }
-T[#T + 1] = { id = "33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  торговець платить ", 2 }, sort = { "n", "v" } }
+T[#T + 1] = { id = "33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  торговець платить ", 2 }, sort = { "v", "v" } }
 T[#T + 1] = { id = "33:53a904d5", len = { 0, 10, 6, 6, 0, 1 }, hash = { "00001505", "2f42aee7", "7103ef69", "71031ef8", "00001505", "0002b5d3" }, kinds = { "d", "s", "s", "s", "s" }, uk = { 1, " дн.: надходження ", 2, ", витрати ", 3, ", підсумок ", 4, 5, "." }, sort = { "v", "v", "v", "v", "n" } }
 T[#T + 1] = { id = "33:738b1248", len = { 6, 11, 10, 0 }, hash = { "a6aa95e0", "4df19cdd", "a07cc38b", "00001505" }, kinds = { "d", "s", "d" }, uk = { "Приблизно ", 1, " {раз|рази|разів} виготовити ", 2, ", щоб досягти ", 3 }, sort = { "v", "n", "v" } }
 T[#T + 1] = { id = "33:758f38f4", len = { 10, 21 }, hash = { "831aca6b", "78aa30d6" }, kinds = { "s" }, uk = { "|cff3dc773", 1, "|r  |cff8a93a6(ви)|r" }, sort = { "f" } }

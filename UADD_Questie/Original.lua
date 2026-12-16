@@ -14,7 +14,7 @@
 --   the open options window and Journey: their shown words swapped (OriginalWindows.lua).
 -- Not switched: those names elsewhere in Questie's data (QuestieDB keeps its own copies;
 -- changing its language is too heavy for a key press).
--- The tracker is always drawn in English (Tracker.lua), so the key never redraws it.
+-- The tracker is drawn in English (Tracker.lua); only its recipe lines are ours, Recipes.lua redraws them.
 -- No item or unit tooltip is touched, so Shift still compares items.
 --
 -- Shift is also Questie's own key: held over a map pin it shows a fuller tooltip. With Shift as

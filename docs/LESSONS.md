@@ -22,7 +22,7 @@ Two rules in `CLAUDE.md` already have their own checks. They are not repeated he
    from the banned list (lesson 4). When the owner picks a word, add it to the glossary and ban the word
    it replaces in the same turn (lesson 8).
 5. Open every window and tab of the addon. Write down every English text you see, not only the texts in
-   its locale tables (lesson 1).
+   its locale tables (lesson 1). Its own language picker (`scan_addon.py <Addon> --kind picker`) gets ours (lesson 101).
 6. If the module changes a font, test that the change really shows, also in windows made later (lesson 2).
 7. Look for lines that share a row with another text, and for names the addon glues extra text onto
    (lessons 5, 6 and 7).

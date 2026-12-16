@@ -32,7 +32,17 @@ def ttf(ranges):
 
 FILES = {
     "Wobble.toc": "## Title: Wobble\n## SavedVariables: WobbleDB\nLocale.lua\nLocale/deDE.lua\nMain.lua\n"
-                  "UI.xml\nGone.lua\n#Old.lua\n",
+                  "UI.xml\nGone.lua\n#Old.lua\nPick.lua\n",
+    "Pick.lua": "\n".join([
+        "local LANGS = {",
+        '  en = { code = "EN", name = "Wobblish" },',
+        '  de = { code = "DE", name = "Gizmish" },',
+        '  fr = { code = "FR", name = "Sprocketese" },',
+        '  ru = { code = "RU", name = "Fluffish" },',
+        "}",
+        "local function Pick(code) WobbleDB.language = code end",
+        "function GetLocale() return WobbleDB.language end",
+        ""]),
     "Locale.lua": 'local _, ns = ...\nns.L = {}\nlocal L = ns.L\nL.HELLO = "Wobbly gizmo here"\n'
                   'L.BYE = "Fluffy sprocket gone"\nL.GROUP = "Default wobble group"\n',
     "Locale/deDE.lua": 'if GetLocale() ~= "deDE" then return end\nlocal L = {}\nL.HELLO = "Wackel"\n',
@@ -168,9 +178,34 @@ class MadeUp(unittest.TestCase):
     def test_copies(self):
         self.assertTrue(has(self.ctx, "copies", "WORDS: 2 L word(s) at load"))
 
+    def test_picker(self):
+        c = self.ctx
+        self.assertIn(("Pick.lua", 2, "locale list: 4 languages (a language picker? lesson 101)"), rows(c, "picker"))
+        self.assertTrue(has(c, "picker", "language saved: WobbleDB.language", rel="Pick.lua"))
+        self.assertTrue(has(c, "picker", "GetLocale of its own", rel="Pick.lua"))
+
+    def test_picker_not_a_list(self):
+        """A word table keyed by locale, tests of the game's locale, three languages: no list."""
+        class Ctx:
+            found = []
+
+            def add(self, *row):
+                self.found.append(row)
+        for text in ('L = {\n ["deDE"] = "a",\n ["frFR"] = "b",\n ["ruRU"] = "c",\n ["koKR"] = "d",\n}',
+                     'if GetLocale() == "deDE" then x = 1\nelseif GetLocale() == "frFR" then x = 2\n'
+                     'elseif GetLocale() == "ruRU" then x = 3\nelseif GetLocale() ~= "koKR" then x = 4 end',
+                     'local t = { "deDE", "frFR", "ruRU" }', "if db.language == x then end\ndb.language = nil"):
+            c = Ctx()
+            scan_addon.scan_picker.find_pickers("x.lua", text, c)
+            self.assertEqual(c.found, [], text)
+        c = Ctx()
+        scan_addon.scan_picker.find_pickers("x.lua", 'local t = { "deDE", "frFR",\n "ruRU", "ukUA" }', c)
+        self.assertEqual(c.found, [("picker", "x.lua", 1, "locale list: 4 languages with uk (a language picker? "
+                                    "lesson 101)")])
+
     def test_no_english_printed(self):
         for _, _, _, tag in self.ctx.found:
-            for word in ("Wobbly", "Fluffy", "Default wobble", "Wobble Options", "Wackel"):
+            for word in ("Wobbly", "Fluffy", "Default wobble", "Wobble Options", "Wackel", "Wobblish", "Gizmish"):
                 self.assertNotIn(word, tag)
 
 
@@ -234,6 +269,12 @@ class RealAddons(unittest.TestCase):
         c = real("RareScanner")
         self.assertTrue(has(c, "saved", "L.CUSTOM_NPC_GROUP_DEFAULT"))
         self.assertTrue(has(c, "saved", "holds L.CONTAINER"))
+
+    def test_9_mastercraft_picker(self):
+        # lesson 101: its globe list of languages, and where it saves the one picked
+        c = real("Mastercraft")
+        self.assertTrue(has(c, "picker", "locale list", rel="Locale.lua"))
+        self.assertTrue(has(c, "picker", "language saved: settings.lang", rel="Locale.lua"))
 
 
 if __name__ == "__main__":

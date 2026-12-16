@@ -268,7 +268,7 @@ end
 
 -- For TooltipHold.lua: the records, and Settle back (a tooltip cleared, filled again or off), T.Sync, T.Restore.
 local I = { changed = changed, said = said, english = english, mate = mate, pending = pending, NOFONT = NOFONT,
-    CYR = CYR, Put = Put, Back = Back, Unfix = Unfix }
+    CYR = CYR, Put = Put, Back = Back, Unfix = Unfix, From = FromMastercraft }
 T.inner = I
 
 -- A kept line (above) first, also with our words off: one table look for the game's other lines.

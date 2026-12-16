@@ -1,40 +1,47 @@
 -- UADD - Mastercraft: «Українська» in Mastercraft's own language menu (the globe button, top right).
 --
 -- Mastercraft lists its languages as rows: a flag, the name, a tick on the one in use. We add one more
--- row of the same shape under them. Picking it: Mastercraft on its English (its own English row is
--- pressed for that), and our words over it. Picking any other row: the module does nothing, that
--- language is whole, until «Українська» is picked again. The button shows "UA" while ours is in use.
+-- row of the same shape under them (LangRow.lua: our own two-colour flag, no image file). Picking it:
+-- Mastercraft on its English (its own English row is pressed for that), and our words over it. Picking any
+-- other row: the module does nothing, that language is whole, until «Українська» is picked again. The
+-- button shows "UA" and our row the tick while ours is in use, also before the list was ever opened.
 --
--- Our choice lives in UADD_DB.modules.mastercraft.choice: nil (never picked: on, as before this menu
--- entry), "uk" or "other". Mastercraft's saved data is only read, never written (lesson 14).
--- A menu that does not look like the one we know is left as it was (lesson 19). Which language
--- Mastercraft draws in: LangCodes.lua.
+-- Our choice lives in UADD_DB.modules.mastercraft.choice, so it outlives /reload: nil (never picked: on,
+-- as on a first install), "uk" or "other". "/uadd mastercraft off" and "on" keep their own switch (enabled);
+-- "on" also takes back an "other". Mastercraft's saved data is only read, never written (lesson 14).
+-- Since 2.4.2 Mastercraft makes the list on the button's first click, not with its window: the button is
+-- known by its own shape, and our row goes in right after the click that made the list (lesson 101).
+-- A list that does not look like the one we know is left as it was (lesson 19). None of it is protected,
+-- so a pick in combat is Mastercraft's and ours as out of it. Which language it draws in: LangCodes.lua.
 
 local ADDON, ns = ...
 local U = UADD
 local L = ns.Lang
 
 local done = setmetatable({}, { __mode = "k" })     -- menu -> our entry
-local buttons = setmetatable({}, { __mode = "k" })  -- lang button -> its menu
+local buttons = setmetatable({}, { __mode = "k" })  -- lang button -> true: its Paint and OnClick hooked
 local watched = setmetatable({}, { __mode = "k" })  -- Mastercraft's window: OnShow hooked
 local pressing = false                             -- we press Mastercraft's English row ourselves
-
-local FLAG_TOP = { 0, 0.34, 0.72 }                  -- the Ukrainian flag: blue over yellow
-local FLAG_BOTTOM = { 1, 0.84, 0 }
-local NAME = "Українська"
 
 local function Safe(fn) return U.Safe and U.Safe("mastercraft", fn) or fn end
 local function Active() return ns.On and ns.On() == true end
 
--- ── Finding the menu ──────────────────────────────────────────────────────────────────────────
+-- ── Finding the button and its list ───────────────────────────────────────────────────────────
 
--- The language button: a Button with .menu (a frame with .rows and :Paint) and .code (a FontString).
+-- The language button: a Button with :Paint, .code (a FontString) and .arrow; its list may not be made yet.
+local function IsButton(b)
+    if type(b) ~= "table" or type(rawget(b, "Paint")) ~= "function" or type(rawget(b, "arrow")) ~= "table" then
+        return false
+    end
+    local code, menu = rawget(b, "code"), rawget(b, "menu")
+    return type(code) == "table" and type(code.SetText) == "function" and (menu == nil or type(menu) == "table")
+end
+
+-- Its list, made: a frame with .rows and :Paint, an English row, no Ukrainian of its own.
 local function Menu(b)
-    if type(b) ~= "table" or type(rawget(b, "menu")) ~= "table" or type(rawget(b, "Paint")) ~= "function" then return end
-    local code = rawget(b, "code")
-    if type(code) ~= "table" or type(code.SetText) ~= "function" then return end
-    local menu = b.menu
-    local rows = rawget(menu, "rows")
+    if not IsButton(b) then return end
+    local menu = rawget(b, "menu")
+    local rows = type(menu) == "table" and rawget(menu, "rows")
     if type(rows) ~= "table" or #rows < 2 or type(rawget(menu, "Paint")) ~= "function" then return end
     local en
     for _, r in ipairs(rows) do
@@ -51,40 +58,13 @@ local function Find(root, depth, left)
     if depth > 4 or left[1] <= 0 then return end
     for _, kid in ipairs(U.Children(root)) do
         left[1] = left[1] - 1
-        if Menu(kid) then return kid end
+        if IsButton(kid) then return kid end
         local hit = Find(kid, depth + 1, left)
         if hit then return hit end
     end
 end
 
 -- ── Our row ───────────────────────────────────────────────────────────────────────────────────
-
--- A region's first point offsets (x, y): the last two numbers GetPoint gives, so the short form
--- SetPoint("LEFT", 7, 0) reads the same as the long one.
-local function Offs(r)
-    if type(r) ~= "table" or type(r.GetPoint) ~= "function" then return end
-    local function Last(...)
-        local n = select("#", ...)
-        local x, y = select(n - 1 > 0 and n - 1 or 1, ...)
-        if n >= 2 and type(x) == "number" and type(y) == "number" then return x, y end
-    end
-    return Last(r:GetPoint(1))
-end
-local function X(r) return (Offs(r)) end
-local function Y(r) return select(2, Offs(r)) end
-
-local function Copy(dst, src)                       -- a texture like one of Mastercraft's
-    if type(src) ~= "table" or not src.GetObjectType or src:GetObjectType() ~= "Texture" then return false end
-    local tex = src:GetTexture()
-    if tex == nil then return false end
-    dst:SetTexture(tex)
-    dst:SetTexCoord(src:GetTexCoord())
-    dst:SetVertexColor(src:GetVertexColor())
-    dst:SetAlpha(src:GetAlpha())
-    local w, h = src:GetSize()
-    if w and w > 0 then dst:SetSize(w, h) end
-    return true
-end
 
 local function Paint(menu, hover)
     local e = done[menu]
@@ -112,7 +92,10 @@ local function Paint(menu, hover)
     e.hl:SetShown(hover == e)
 end
 
+-- "UA" while ours is in use; a list made that we did not take (not the shape we know) keeps its own code.
 local function ButtonPaint(b)
+    local menu = rawget(b, "menu")
+    if menu ~= nil and not done[menu] then return end
     if Active() then b.code:SetText("UA") end
 end
 
@@ -154,74 +137,33 @@ local function Other(row)
     L.Redraw()
 end
 
-local function Add(button, menu, rows, en)
-    local first, last = rows[1], rows[#rows]
-    local y1, y2, yl = Y(rows[1]), Y(rows[2]), Y(last)
-    local w, h = first:GetSize()
-    if not (y1 and y2 and yl and w and h and h > 0) then return end
-    local step = y1 - y2
-    if step <= 0 then return end
-    local x = X(first) or 5
-
-    local e = CreateFrame("Button", nil, menu)
-    e:SetSize(w, h)
-    e:SetPoint("TOPLEFT", menu, "TOPLEFT", x, yl - step)
-    e.hl = e:CreateTexture(nil, "BACKGROUND")
-    e.hl:SetAllPoints()
-    if not Copy(e.hl, rawget(first, "hl")) then e.hl:SetColorTexture(1, 0.74, 0.36, 0.22) end
-    e.hl:SetAllPoints()
-    e.hl:Hide()
-    -- the flag: two halves, the size and place of Mastercraft's flags
-    local fw, fh, fx = 20, 13, 7
-    local flag = rawget(first, "flag")
-    if type(flag) == "table" and flag.GetSize then
-        local a, b = flag:GetSize()
-        if a and a > 0 and b and b > 0 then fw, fh = a, b end
-        fx = X(flag) or fx
-    end
-    local top = e:CreateTexture(nil, "ARTWORK")
-    top:SetColorTexture(FLAG_TOP[1], FLAG_TOP[2], FLAG_TOP[3], 1)
-    top:SetSize(fw, fh / 2)
-    top:SetPoint("BOTTOMLEFT", e, "LEFT", fx, 0)
-    local bottom = e:CreateTexture(nil, "ARTWORK")
-    bottom:SetColorTexture(FLAG_BOTTOM[1], FLAG_BOTTOM[2], FLAG_BOTTOM[3], 1)
-    bottom:SetSize(fw, fh / 2)
-    bottom:SetPoint("TOPLEFT", e, "LEFT", fx, 0)
-    -- the name: a game font object (its family has Cyrillic letters), at the place of the others
-    e.label = e:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    e.label:SetPoint("LEFT", e, "LEFT", X(first.label) or 35, 0)
-    e.label:SetText(NAME)
-    -- the tick: a copy of Mastercraft's; without one the colour alone says it is in use
-    local tick = rawget(first, "tick")
-    local t = e:CreateTexture(nil, "OVERLAY")
-    if Copy(t, tick) then
-        t:SetPoint("RIGHT", e, "RIGHT", X(tick) or -6, 0)
-        e.tick = t
-    else
-        t:Hide()
-    end
-    t:Hide()
-    -- a thin line above it, as between Mastercraft's rows
-    local sep = menu:CreateTexture(nil, "ARTWORK")
-    sep:SetColorTexture(0.6, 0.5, 0.3, 0.35)
-    sep:SetHeight(1)
-    sep:SetPoint("LEFT", menu, "TOPLEFT", 8, yl - step + 1)
-    sep:SetPoint("RIGHT", menu, "TOPRIGHT", -8, yl - step + 1)
-
-    e:SetScript("OnEnter", Safe(function() menu:Paint(e) end))
-    e:SetScript("OnLeave", Safe(function() menu:Paint() end))
-    e:SetScript("OnClick", Safe(function() Pick(menu, en) end))
+local function Add(menu, rows, en)
+    local e
+    local step
+    e, step = L.Row(menu, rows, { OnEnter = Safe(function() menu:Paint(e) end),
+        OnLeave = Safe(function() menu:Paint() end), OnClick = Safe(function() Pick(menu, en) end) })
+    if not e then return end
     menu:SetHeight(menu:GetHeight() + step)
     done[menu] = e
-    buttons[button] = menu
-
     hooksecurefunc(menu, "Paint", Safe(Paint))
-    hooksecurefunc(button, "Paint", Safe(function(b) L.Check() ButtonPaint(b) end))
     for _, r in ipairs(rows) do r:HookScript("PreClick", Safe(Other)) end
     return e
 end
 
--- Mastercraft's window now: its language button, once per menu (a new window style builds a new one).
+-- The button's list, made now or before: our row in it, once per list.
+local function Adopt(b)
+    local menu, rows, en = Menu(b)
+    if not menu then                                -- a list made that we do not know: its own code back
+        if rawget(b, "menu") ~= nil then pcall(b.Paint, b) end
+        return
+    end
+    if done[menu] then return end
+    L.Learn(rows)
+    if Add(menu, rows, en) then L.Redraw() end
+    L.Check()
+end
+
+-- Mastercraft's window now: its language button, once per button (a new window style builds a new one).
 -- Mastercraft sets the window's own OnShow after it made it, and SetScript drops a hook put on before:
 -- so ours goes on again after each such SetScript.
 local OnShow = Safe(function() L.Install() end)
@@ -249,9 +191,11 @@ function L.Install()
     Watch(root)
     local b = Find(root, 1, { 400 })
     if not b or buttons[b] then return end
-    local menu, rows, en = Menu(b)
-    if menu then L.Learn(rows) end
-    if menu and not done[menu] then Add(b, menu, rows, en) L.Redraw() end
+    buttons[b] = true
+    hooksecurefunc(b, "Paint", Safe(function(x) L.Drawn(x.code:GetText()) L.Check() ButtonPaint(x) end))
+    b:HookScript("OnClick", Safe(function() Adopt(b) end))   -- the click that makes the list (2.4.2)
+    Adopt(b)                                                  -- a list made with the window (before 2.4.2)
+    pcall(b.Paint, b)
     -- its codes now known: a saved code it does not know turned out to be English (ours on), or another
     -- language it really draws (the player's pick)
     L.Check()
@@ -260,9 +204,10 @@ end
 
 -- The button and the list painted again (after on, off, or a pick).
 function L.Redraw()
-    for b, menu in pairs(buttons) do
+    for b in pairs(buttons) do
         pcall(b.Paint, b)
-        pcall(menu.Paint, menu)
+        local menu = rawget(b, "menu")
+        if menu ~= nil and done[menu] then pcall(menu.Paint, menu) end
     end
 end
 
@@ -274,5 +219,8 @@ U.OnNewFrame(function(_, name)
 end)
 
 function L.Entry()                                 -- for the harness: our row, if it is there
-    for _, menu in pairs(buttons) do return done[menu] end
+    for b in pairs(buttons) do
+        local menu = rawget(b, "menu")
+        if menu ~= nil and done[menu] then return done[menu] end
+    end
 end

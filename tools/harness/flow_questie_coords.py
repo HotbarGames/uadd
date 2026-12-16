@@ -15,7 +15,8 @@ coordinates" is on (QuestieCoordinates.lua WriteCoords). UADD_Questie/Coords.lua
   * qcoords: 9 errors: the title's setter draws, then throws: after the limit the module is off, the exact English
     and the title's own font back, no error reaches Questie.
   * qcoords: 10 off at login: the English, its own font.
-  Plus the half-translation check (halves_mods.questie) and no Lua errors in any game.
+  Plus the half-translation check (halves_mods.questie), no Lua errors in any game, and the tracker's recipes
+  (flow_questie_recipes.py, "qrecipes: N").
 
 The mutant (flow_questie_coords.lua CUTS) takes the WriteCoords hook out and wants step 1 to fail; it runs with
 every plain run.
@@ -189,6 +190,8 @@ def run_checks(cut=None):
         _off(check)
     finally:
         _cut[0] = None
+    import flow_questie_recipes                     # the tracker's recipes, its own games and mutants
+    checks.extend(flow_questie_recipes.run_checks())
     for name, step in MUTANTS:
         try:
             sub, _ = run_checks(name)

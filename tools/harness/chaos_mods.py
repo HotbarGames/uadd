@@ -78,6 +78,10 @@ def _mc():
     src = F.rows()
     if not src:
         return None
+    import chaos_mc_lang                    # its language list shaken first (Language.lua, lesson 101)
+    bad = chaos_mc_lang.shake()
+    if bad:
+        raise AssertionError(f"language list shake ({len(bad)}): " + "; ".join(bad))
     p = F.picks(src, *F.shipped())
     if not p:
         return None

@@ -1,4 +1,4 @@
--- UADD - Questie: the quest tracker (the list of quests on the screen) stays English.
+-- UADD - Questie: the quest tracker (the list of quests on the screen) stays English; its recipes: Recipes.lua.
 --
 -- UALL Forever translates the tracker (its QuestieHooks.lua) and picks a Cyrillic font for each
 -- line it translates. It skips a line that already has Cyrillic letters. Questie builds tracker

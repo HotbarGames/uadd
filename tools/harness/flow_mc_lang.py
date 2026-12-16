@@ -12,6 +12,8 @@ its font strings come from the installed Mastercraft (flow_mastercraft.picks); E
   mcl 8  "/uadd mastercraft off" while Mastercraft is on another language: that language, never English.
   mcl 9  Mastercraft saved a code it does not know or cannot draw ("zh" without its font): it draws English,
          so ours is on, and «Українська» picked stays on.
+  mcl 11-16 (flow_mc_lang_more.py): the list made on the first click, our flag, /reload, combat, an eager list,
+         no Cyrillic font for our name.
 Also: its own English row picked, off/on, a saved choice, Mastercraft saved in another language.
 
 python3 tools/harness/flow_mc_lang.py           the checks
@@ -22,6 +24,7 @@ import os
 import sys
 
 import flow_mastercraft as F
+import flow_mc_lang_more
 import flow_mc_lang_proofs
 import loader
 from loader import Client, lua_str, read_text, txt
@@ -170,6 +173,7 @@ def _run(check, facts):
           not M.on() and _shown(M, 3) == de and M.cyr() == 0, f"on {M.on()} {_shown(M, 3)}")
     F._errors(c, check, "mcl game")
     facts["mcl: saved languages"] = " ".join(langs)
+    flow_mc_lang_more.run(check, _game, en, uk, de, F._errors)        # mcl 11-15
 
     # 5: menus we do not know
     for codes, shape, why in (("uk,en,de", "", "it has its own Ukrainian"), ("fr,de", "", "no English row"),
@@ -183,6 +187,7 @@ def _run(check, facts):
 
     # A saved choice of another language: inert at login, the row there, its English.
     c, M = _game(en, saved={"UADD": "UADD_DB = { modules = { mastercraft = { enabled = true, choice = \"other\" } } }"})
+    M.height()                              # the list made, as on a first click
     check("saved choice 'other': inert at login, our row there, its English, EN",
           not M.on() and M.entry() and _shown(M, 3) == en and txt(M.code()) == "EN" and M.cyr() == 0,
           f"on {M.on()} entry {M.entry()} code {txt(M.code())}")

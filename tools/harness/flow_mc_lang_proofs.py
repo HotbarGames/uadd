@@ -7,6 +7,7 @@ import session
 LANG = os.path.join(session.REPO, F.MODULE, "Language.lua")
 SCREEN = os.path.join(session.REPO, F.MODULE, "Screen.lua")
 CODES = os.path.join(session.REPO, F.MODULE, "LangCodes.lua")
+ROW = os.path.join(session.REPO, F.MODULE, "LangRow.lua")
 
 
 def _replace(*pairs):
@@ -51,8 +52,20 @@ def proofs():
         ("mcl 7", _screen(*OLD_RESTORE)),
         ("mcl 8", _screen(OLD_RESTORE[1])),
         ("mcl 1", _replace('pcall(self.HookScript, self, "OnShow", OnShow)', "local _ = OnShow")),
-        ("mcl 1", _replace("if menu and not done[menu] then Add(b, menu, rows, en) L.Redraw() end",
-                           "if menu and not done[menu] then L.Redraw() end")),
+        ("mcl 1", _replace("    if Add(menu, rows, en) then L.Redraw() end\n", "")),
+        # the list made on the first click (2.4.2): no hook on that click; the button not painted by us at once
+        ("mcl 11", _replace('    b:HookScript("OnClick", Safe(function() Adopt(b) end))', "")),
+        ("mcl 11", _replace("    pcall(b.Paint, b)\n    -- its codes", "    -- its codes")),
+        ("mcl 12", _edit(ROW, [("top:SetColorTexture(L.FLAG_TOP", "top:SetColorTexture(L.FLAG_BOTTOM")])),
+        ("mcl 12", _edit(ROW, [("bottom:SetSize(fw, fh / 2)", "bottom:SetSize(fw, fh)")])),
+        # our name left in the game's font (boxes on an English client); its font not read back
+        ("mcl 12", _edit(ROW, [("    local ok, took = pcall(U.CyrOnLocked, fs)\n", "    local ok, took = true, true\n")])),
+        ("mcl 16", _edit(ROW, [("if ok and took and U.IsCyrFont((fs:GetFont())) then", "if true then")])),
+        ("mcl 13", _replace('    db.choice = "uk"\n', "    db.choice = nil\n")),
+        # a pick refused in combat (a guard the list does not need: none of it is protected)
+        ("mcl 14", _replace("local function Pick(menu, en)\n",
+                            "local function Pick(menu, en)\n    if InCombatLockdown() then return end\n")),
+        ("mcl 15", _replace("    Adopt(b)                                                  -- a list made", "    -- ")),
         # (its rows' PreClick and L.Check both see another language picked: both taken out)
         ("mcl 2", _replace('for _, r in ipairs(rows) do r:HookScript("PreClick", Safe(Other)) end', "",
                            'if db and db.choice ~= "other" and sure and lang ~= "en" then', "if false then")),
@@ -61,7 +74,10 @@ def proofs():
                            '    MastercraftDB.settings.lang = "uk"\n    if ns.Begin then ns.Begin() end\n    L.Redraw()')),
         ("mcl 5", _replace('        if r.code == "uk" then return end', "", "    if not en then return end\n", "")),
         ("mcl 6", _codes(('db.choice ~= "other" and L.MastercraftEnglish()', 'db.choice == "uk" and L.MastercraftEnglish()'))),
-        ("mcl 9", _codes(("    local k = Known()\n", "    local k = nil\n"))),
+        ("mcl 9", _codes(("    local k = Known()\n", "    local k = nil\n"),
+                         ("if not k and drawnFor == lang then", "if false then"))),
+        # before the first click only the button's own code tells (2.4.2)
+        ("mcl 9", _replace("L.Drawn(x.code:GetText()) ", "")),
         # (no proof for mcl 10: its stand-in's own SetText for German sets its own font, so End unforced
         # passes too; the forced End is kept for strings and tooltip lines whose font it does not set)
     ]

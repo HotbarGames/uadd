@@ -1,4 +1,4 @@
--- Made by tools/make_mc_text.py build from Mastercraft 2.3.9. Do not edit: change the review files
+-- Made by tools/make_mc_text.py build from Mastercraft 2.4.2. Do not edit: change the review files
 -- (local/mastercraft/NN.txt) and build again. No English here: only hashes of it (UADD/Hash.lua) and
 -- our Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, b blank.
 local _, ns = ...
@@ -56,10 +56,10 @@ E["3:0b8827b3"] = "Вт"
 E["3:0b883265"] = "Ср"
 E["3:0b8833b9"] = "Виграно"
 E["3:0b883802"] = "ВИ"
-E["3:9dcda0ca"] = "Так"
 E["3:0b883c42"] = "Ви"
 E["3:0b8898a0"] = "вимк."
 E["3:0b88a540"] = "червоні"
+E["3:9dcda0ca"] = "Так"
 E["40:140d0a71"] = "Авто: найкраще спорядження для риболовлі у ваших сумках"
 E["40:19eb4e74"] = "Виберіть, що Mastercraft додає під предметом"
 E["40:1f87d1d0"] = "Спорядження: одягніть, продайте або розчаклуйте."

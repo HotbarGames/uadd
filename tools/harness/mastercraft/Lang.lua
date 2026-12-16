@@ -3,7 +3,8 @@
 -- file before the game starts (Mastercraft.toc is the main stand-in's); the window is made by S.Build().
 --   * MastercraftDB.settings.lang: its saved language; only S.SetLanguage writes it (S.writes lists each).
 --   * The window: made on first open, hidden, filled, its own OnShow set after it was made, then shown.
---   * The button: .code (a font string), :Paint, .menu (a frame with .rows and :Paint). Each row: .code,
+--   * The button: .code (a font string), .arrow, :Paint, .menu (a frame with .rows and :Paint), made on its
+--     first click as Mastercraft 2.4.2 does (shape "eager": with the window, as before). Each row: .code,
 --     .flag, .label, .tick, .hl; a click sets that language, a known code only.
 --   * Its font strings (S.texts) show a stand-in "German" (a "[de] " mark) when the language is "de".
 
@@ -66,7 +67,8 @@ end
 -- Its saved language changed with nothing drawn again (as a setting that is read the next time a text is set).
 function S.SaveOnly(lang) Settings().lang = lang end
 
--- The list. shape: "noPaint" (no menu:Paint), "noCode" (a row's code is not a string).
+-- The list. shape: "noPaint" (no menu:Paint), "noCode" (a row's code is not a string), "eager" (made with
+-- the window; its button's click set here).
 local function Menu(button, codes, shape)
     local menu = CreateFrame("Frame", nil, button)
     menu:SetSize(W, PAD * 2 + ROW_H * #codes)
@@ -118,7 +120,7 @@ local function Menu(button, codes, shape)
     end
     menu:SetScript("OnShow", function(self) if self.Paint then self:Paint() end button:Paint() end)
     menu:SetScript("OnHide", function() button:Paint() end)
-    button:SetScript("OnClick", function() menu:SetShown(not menu:IsShown()) end)
+    if shape == "eager" then button:SetScript("OnClick", function() menu:SetShown(not menu:IsShown()) end) end
     return menu
 end
 
@@ -139,25 +141,25 @@ function S.Build(opt)
     lang:SetSize(58, 22)
     lang.code = lang:CreateFontString(nil, "OVERLAY")
     lang.code:SetFont(PATH, 11, "")
+    lang.arrow = lang:CreateTexture(nil, "OVERLAY")
     function lang:Paint()
         self.code:SetText(INFO[S.Lang()].code)
     end
-    lang.menu = Menu(lang, opt.codes or { "en", "de" }, opt.shape)
+    local codes = opt.codes or { "en", "de" }
+    if opt.shape == "eager" then                     -- before 2.4.2: the list made with the window
+        lang.menu = Menu(lang, codes, opt.shape)
+    else                                             -- 2.4.2: the list made on the button's first click
+        lang:SetScript("OnClick", function()
+            if not lang.menu then lang.menu = Menu(lang, codes, opt.shape) end
+            lang.menu:SetShown(not lang.menu:IsShown())
+        end)
+    end
     lang:Paint()
     S.buttons[#S.buttons + 1] = lang
     frame:SetScript("OnShow", function() end)      -- its own OnShow, set after the window was made
     S.frame, S.lang = frame, lang
     frame:Show()
     return frame
-end
-
--- Children of the list that are not its rows (an entry someone added).
-function S.Extra(menu)
-    menu = menu or S.lang.menu
-    local rows, out = {}, {}
-    for _, r in ipairs(menu.rows) do rows[r] = true end
-    for _, k in ipairs({ menu:GetChildren() }) do if not rows[k] then out[#out + 1] = k end end
-    return out
 end
 
 -- A click the way the game does it: PreClick, OnClick, PostClick.
@@ -168,6 +170,21 @@ function S.Click(w)
     end
 end
 
+-- The list, made as a player makes it (the button clicked open and shut) when it is not made yet.
+function S.Menu()
+    if not S.lang.menu then S.Click(S.lang) S.Click(S.lang) end
+    return S.lang.menu
+end
+
+-- Children of the list that are not its rows (an entry someone added).
+function S.Extra(menu)
+    menu = menu or S.Menu()
+    local rows, out = {}, {}
+    for _, r in ipairs(menu.rows) do rows[r] = true end
+    for _, k in ipairs({ menu:GetChildren() }) do if not rows[k] then out[#out + 1] = k end end
+    return out
+end
+
 function S.Row(code)
-    for _, r in ipairs(S.lang.menu.rows) do if r.code == code then return r end end
+    for _, r in ipairs(S.Menu().rows) do if r.code == code then return r end end
 end

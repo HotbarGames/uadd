@@ -1,7 +1,7 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`.
 Must read: module Lua: its groups' lessons in full, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
-A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
+A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
@@ -11,12 +11,12 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
 - 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked/CyrOnLocked, read back; else its object/EN
 - 44* P Hand-set font: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
-- 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
-- 46*+ A Button states: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
+- 45*+ A Cyr: Cyr font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
+- 46*+ A Button states: all Cyr (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
-- 54+ P Family's Cyrillic member draws our file: U.Glue.Watch, Cyrillic or not; new rows: same frame
-- 70 P Others' frames: game family+Cyrillic=our file (U.Glue); core guards frames, tip (Glue.Once)
+- 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
+- 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip (Glue.Once)
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
@@ -35,7 +35,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
 - 36 P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state
 - 37+ P Install only if ns.On(); test: off restores its function
-- 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyrillic 1st byte
+- 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyr 1st byte
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, next frame. Post-hook: U.SafeCall
 - 57 P Secure child protects window (2nd return false): walk, skip U.WalkFrames.Protected
@@ -58,13 +58,13 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 - 98 A Secret answer: U.Yes/Secret 1st
 
-## Finding and matching texts
+## Finding texts
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN
-- 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyrillic. Updates: new `..` near L
+- 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..` near L
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages: by parent links, not name; rename while ours/EN
 - 31*+ P Cell of our word+name/note/money/age: reader per kind swaps ours only; 1 missing=all EN
@@ -73,7 +73,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 52 P Slot naming addon's own set (spec, scale): not free; sources' word/EN
 - 55 P Word in another sense, right one later: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Item name alone in row: row data, Item route; collect drawn; gate lets new shapes in
-- 78 P Our slot: Cyrillic only whole (our L/Lf output). News file's every-time popup: its block only
+- 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
 
 ## Words and game names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
@@ -89,7 +89,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 100 A Unclear word: everyday words; ban old
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice (news_texts KEEP)
 
-## Generator, checks, records
+## Checks, records
 - 10 A Checks read untracked files; local-only: ignored
 - 11 A addon_versions.json: each record a version (VERSION_FROM); owner checks client view only
 - 29 A New Lua file: in TOC, same change (path test)
@@ -113,4 +113,5 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## New addon and release
 - Before a new addon* (LESSONS.md): that list first
+- 101 P Addon's language picker: ours in it; lazy list
 - 24 A TOC Title in README, TOC Notes, CF text+Thanks; no "coming next". Release: paste, stamp

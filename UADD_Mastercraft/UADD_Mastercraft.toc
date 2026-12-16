@@ -50,9 +50,12 @@ Kept.lua
 Screen.lua
 Find.lua
 Raw.lua
+Share.lua
 Tooltip.lua
 TooltipHold.lua
+TipTitle.lua
 Chat.lua
 LangCodes.lua
+LangRow.lua
 Language.lua
 Module.lua

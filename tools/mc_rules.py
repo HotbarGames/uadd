@@ -182,6 +182,10 @@ OVERRIDE = {
     "29:74e4b581": "N", "77:0a93341a": "-V", "35:543e7fc1": "-V", "62:c8998cf5": "--V", "53:c2722c5e": "--V",
     "61:ed8bbfd7": "-FN--", "64:12c40058": "-N--", "37:3f77213c": "N-", "28:11cdb3cb": "NN",
     "42:bb6e26e1": "NVNV",
+    # Mastercraft 2.4.2 (owner's shot, 2026-12-16), RecipePanel.lua: the recipe card's cost line, by its sale way
+    # (sells for, a vendor pays, disenchants for). Both slots ns.Money; the first may end in our "(you paid)" or
+    # "(cheapest way)" (Glue.lua Paid), never a game name.
+    "29:267abb0e": "VV", "33:3abb9270": "VV", "35:aab6e6bf": "VV",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the

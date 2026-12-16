@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Виправлено:
+
+- Questie: рецепти, які ви відстежуєте, і їхні матеріали тепер українською в трекері. Нитки, як і раніше, треба знайти самому.
+- Mastercraft: «Українська» з'явилась у його власному меню мов, з прапором. Ще українською тепер назва матеріалу в підказці, рядок про витрати й прибуток і кнопка «Поділитися».
+
+---
+
+Fixed:
+
+- Questie: the recipes you track and their materials are now in Ukrainian in the tracker. You still have to find the thread yourself.
+- Mastercraft: «Українська» is now in its own language menu, flag included. Also in Ukrainian now: the material's name in its tooltip, the cost and profit line, and the Share button.
+
 ## 1.6.2
 
 Нові:

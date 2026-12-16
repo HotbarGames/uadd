@@ -104,6 +104,31 @@ end
 
 function S.TipAdd(left) GameTooltip:AddLine(left) end    -- its block at the bottom of an item's tooltip
 
+-- Its share button on the recipe card (2.4.x): the game's button, its label none of the mc* fields, its English
+-- kept in mcShareText, sized for the English.
+function S.ShareButton(en)
+    local card = rawget(_G, "MastercraftRecipePanel") or CreateFrame("Frame", "MastercraftRecipePanel", UIParent)
+    local b = CreateFrame("Button", nil, card)
+    b.mcShareText = en
+    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    b.label:SetText(en)
+    local path, _, flags = b.label:GetFont()
+    b.label:SetFont(path, 10, flags)                 -- its fitter sets the label's size by hand
+    b:SetSize(b.label:GetStringWidth() + 20, 18)
+    card:Show()
+    S.share = b
+    return b
+end
+
+-- A material's "where to get it" tooltip (its magnifier on a recipe's reagent row): the item's name first, in
+-- its gold, then its own lines (r, g, b given: a line in another colour, as its other lines are).
+function S.WhereTip(name, line, r, g, b)
+    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(name, r or 1, g or 0.82, b or 0.25)
+    if line then GameTooltip:AddLine(line, 0.6, 0.63, 0.7) end
+    GameTooltip:Show()
+end
+
 function S.Print(text) DEFAULT_CHAT_FRAME:AddMessage(S.PREFIX .. text) end
 
 -- Its craft orders board and cards (2.0.8), made after login, every cell a RawText, found by its fields:

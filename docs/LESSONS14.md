@@ -110,3 +110,78 @@ word. A slot that must take our word is not free: change its mark, never the ord
 Check: `python3 tools/harness/flow_wff.py --prove`, the "names: print 1-2" checks (two real prints, a rank row as the
 name), mutant `free first` (the old order back in core); `python3 -m unittest tools.test_shapes` (made-up words, a free
 and a non-free slot), mutant `free first`.
+
+**Lesson 56 again, a new block of game names in a tracker another addon translates (Questie, 2026-12-16).** What went
+wrong: Questie 12.20 added the tracked recipes under the quests: a recipe's name, then "<item>: <have>/<need>" per
+reagent. The owner saw them English under a Ukrainian «Рецепти» header. UALL Forever's tracker hook translates the
+zone headers (so the block's header) and quest lines only (it reads `line.Quest`, nil on a recipe line), and we had
+left the whole tracker to it.
+Rule: "another addon translates this window" covers only the lines its hook reads; a new kind of line in that window
+is ours unless its hook reads it too (lesson 3: read its *Hooks.lua again). Each name is known by its source, the
+line's own recipe (`line.Recipe`): the title by the recipe's name (Spell route, then Item), a reagent line by one of
+its reagents and a "<have>/<need>" rest (Item route); anything else, or a name no source has, stays whole English.
+Ours runs after the other hook and reads what shows: a line it already made Ukrainian is left
+(`UADD_Questie/Recipes.lua`).
+Check: `python3 tools/harness/flow_questie_recipes.py` (also run by `flow_questie_coords.py`): steps 1-9 in a game
+with UALL Forever and one with stubbed routes (title, reagents, made-up names, 10 redraws ask nothing, held, UALL
+first, off, font, "not now"). Mutants `hook`, `reagent`, `count`, `memo`, `hold`, `arg`, `off`, `fix`, `later`.
+
+## 101. An addon's own language picker gets ours, and a stand-in that builds it as the addon does (Mastercraft, 2026-12-16)
+
+**What went wrong.** Mastercraft has its own language list (a globe button, "EN" on it). The owner saw our Ukrainian
+in its windows while the button said EN, and «Українська» was not in the list. Our module had a row for that list
+since 2.3.x, but it found the button through its list (`button.menu`). Mastercraft 2.4.2 makes the list only on the
+button's first click, so the module never found the button in the game. The harness stand-in still made the list
+with the window, so every flow passed. The owner (2026-12-16): an addon with a language picker gets ours in it.
+
+**Rule.** When an addon has its own language picker (a dropdown, a list of locales, a flag menu), «Українська» goes
+in it, with our flag (blue `#0057B7` over yellow `#FFD700`), picked and saved like its other languages:
+
+- Ours picked: the addon on its English, our module on. Another picked: the module steps aside, that language whole.
+  First install (nothing saved): ours. The choice is ours to save (our saved data); the addon's saved language is
+  only ever one it knows, written only by its own code.
+- Find the picker by its button (its own fields and its paint function), never by a list that may not exist yet; add
+  our row when the addon makes the list (hook the click that makes it), and also to a list made with the window.
+- Before the list exists, the button's own code tells what the addon draws (its "EN" means English, also for a code
+  it cannot draw).
+- Our row's name is ours: in our Cyrillic font (`U.CyrOnLocked`), never the game's font object as it is (an English
+  client's GameFontHighlight has no Cyrillic: boxes; the chaos game's box check caught it).
+- A pick in combat: our part is never refused; work on others' frames waits for the end of combat (lesson 36).
+- A stand-in makes a list when the addon does (lazy or with the window, both shapes in a flow).
+Mapping a new addon looks for such a picker: `python3 tools/scan_addon.py <Addon> --kind picker` (locale lists in a few
+lines, a saved language, its own GetLocale). Pickers that only work after a reload (Leatrix, WoW Fitness, OneForAll,
+EllesmereUI, Plater) need a reload-time hook on their saved language to add ours.
+
+**Check.** `python3 tools/harness/flow_mc_lang.py --prove`: mcl 1-15 (`flow_mc_lang_more.py`: the list made on the first
+click, the flag, /reload, combat, a list made with the window), each with a mutant in `flow_mc_lang_proofs.py`; the
+stand-in's list is lazy by default (`tools/harness/mastercraft/Lang.lua`, shape "eager" for the old way). The chaos
+shake (`tools/harness/chaos_mc_lang.py`, from `chaos_mods._mc`): 200 random picks, off/on, hold, combat, errors, every
+text whole. `python3 -m unittest tools.test_scan_addon` (`test_picker`, `test_picker_not_a_list`,
+`test_9_mastercraft_picker`; code `tools/scan_picker.py`).
+
+**Lesson 56 again, a tooltip's title is an item's name (Mastercraft, 2026-12-16).** What went wrong: a material's
+source tooltip (the magnifier on a recipe's reagent row) showed its title English while the row said
+«Рунна Нитка» and the lines under the title were ours. Mastercraft adds the item's name as the first line in gold
+with the game's AddLine; our words have no row for an item's name, and nothing asked the Item route.
+Rule: a gold first line that Mastercraft's own code adds to a tooltip is asked through the Item route (ClassicUA
+first, then UALL Forever); no answer, a "not now", another addon's line or another colour: as it was. The same path
+covers its fish and next-material tooltips (`UADD_Mastercraft/TipTitle.lua`).
+Check: `python3 tools/harness/flow_mc_shot1216.py --prove` (also from `flow_mastercraft.py`): tt 1-7, mutants
+`tt-put`, `tt-source`, `tt-gold`.
+
+**Lesson 31 again, a slot sorted by a word near it (Mastercraft cost line, 2026-12-16).** What went wrong: a recipe
+card's cost line (the materials' price, then a bracket saying the player paid it, then what a vendor pays, then the
+profit) stayed English. `tools/mc_rules.py` sorted its money slots as game names, because the line's first word
+matched the name rule, and the bracket after the money had no shape in `Glue.lua`.
+Rule: a slot is sorted by what it holds (here money: `v`, by `OVERRIDE` of its key and hash), never by a word next to
+it; a money slot with our bracket after it reads as a value and the bracket as ours (`Glue.lua` `Paid`); a bracket
+that is not ours keeps the line English.
+Check: `flow_mc_shot1216.py` mat 1-2, mutants `mat-paid`, `mat-sort`; the halves check in `run.py`.
+
+**Lesson 50 again, our word on the game's own button (Mastercraft share button, 2026-12-16).** What went wrong: the
+recipe card's share button stayed English beside our «Стежити». It is the game's button template, so its label has
+none of the fields our Screen.lua looks for; the words were in our data, but no reader reached it.
+Rule: a label the addon makes through a game template is marked by its own field (`mcShareText`, the English) and
+handed to the same screen code (font, hold, off); the button is sized for the English, so a short word (lesson 5:
+«Поділитися»), only for that English (`UADD_Mastercraft/Share.lua`).
+Check: `flow_mc_shot1216.py` share 1-2, mutants `share-look`, `share-short`.

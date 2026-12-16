@@ -136,10 +136,21 @@ function ns.Glue(H)
         return t and head .. t or nil
     end
 
+    -- a value, then a whole text of ours in brackets: the recipe card's cost, "<money> (<you paid>)" (owner's shot,
+    -- 2026-12-16). The value has no English; the brackets are ours as they are, else the whole line stays English.
+    local function Paid(s)
+        local p = LastParen(s)
+        if not p or p < 2 or #s > 300 or s:sub(-1) ~= ")" then return nil end
+        local head = s:sub(1, p - 1)
+        if HasLatin(head) then return nil end
+        local t = H.Ours(s:sub(p + 1))
+        return t and (head .. " " .. t) or nil
+    end
+
     local function Code(s)
         if SPEC[s] then return One(s, { "Spell" }) end
         return Lead(s) or Ago(s) or About(s) or Level(s) or Suffix(s) or Counts(s) or Row(s) or Slash(s) or Gap(s)
-            or Step(s)
+            or Step(s) or Paid(s)
     end
 
     -- "<X> to <Y>, <X> to <Y>": the transmutes' names, each as the spell "Transmute: <X> to <Y>"
