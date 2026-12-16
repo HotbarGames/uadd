@@ -10,6 +10,7 @@
 --   * each feed line stands alone: ours whole, or English as drawn (one part missing: the whole line); other feed
 --     lines stay as they are. Every colour code goes back where it was, around our words.
 -- A long feed (up to 150 lines) is past Words.lua's length cap: Words.Translate asks here for it, never cached.
+-- A text with a feed line named by letters is read only here (ns.FeedNamed): the name is kept by its place.
 -- No English of WoW Forever Fitness is here: its rows are known by their keys.
 
 local _, ns = ...
@@ -83,6 +84,23 @@ function ns.Feed(s)
         pos = a + 1
     end
     return any and concat(out, "\n") or nil
+end
+
+-- True when a line of the text is a feed line whose name has letters (a player's, or the addon's "You"): that name
+-- position is this file's (lesson 13), so Words.lua asks only ns.Feed for the text, never its pieces, which would look
+-- a name named like a row of ours up. A name with no letters ("?") leaves Words.lua's tries as they were.
+function ns.FeedNamed(s)
+    if type(s) ~= "string" or byte(s, 1) ~= 124 or not find(s, "-|r  ", 1, true) then return false end
+    local pos, len, n = 1, #s, 0
+    while pos <= len and n < MAXLINES do
+        local a = find(s, "\n", pos, true)
+        local _, c, rest = Head(sub(s, pos, (a or len + 1) - 1))
+        local who = c and match(rest, "^|c%x%x%x%x%x%x%x%x([^|]*)|r ")
+        if who and find(who, "%a") then return true end
+        if not a then break end
+        pos, n = a + 1, n + 1
+    end
+    return false
 end
 
 ns.FeedLine = Line         -- for the checks

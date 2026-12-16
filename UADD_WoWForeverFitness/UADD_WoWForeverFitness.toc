@@ -30,8 +30,10 @@ data/index01.lua
 data/index02.lua
 Workout.lua
 Words.lua
+Pieces.lua
 Cells.lua
 Feed.lua
+Names.lua
 Index.lua
 Screen.lua
 Chat.lua

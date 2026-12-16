@@ -85,3 +85,18 @@ stands alone. Asked only after the other readers found nothing, and past the cap
 Check: `python3 tools/harness/flow_wff.py --prove`, the "feed:" checks (`tools/harness/flow_wff_feed.lua`, the rows'
 English read at run time): one line and many, a slot with no row, odd names and times, a long feed under 5 ms, the
 window held, off and on. Mutants `feed`, `feed long`, `feed slot`, `feed name`, `feed day`, `feed lines`.
+
+**Lesson 13 again, a player named like one of our words (WoW Forever Fitness, 2026-12-16).** What went wrong: a
+player may be named like a row of ours (an exercise, a rank). Words.lua's pieces read each coloured part alone, so in a
+Live Feed line, a leaderboard line with the player's own name in gold, a name label (a champion card, the kill-on-sight
+toast, the account debt card's headers, the heat map's list of names) such a name came out in Ukrainian. A real name
+has no row, so the same lines with it stayed as they were, and no check fed one.
+Rule: the name slot is free, so it is taken by its place in the line's shape or by its frame, never by looking the word
+up. A Live Feed text with a named line is read only by Feed.lua (`ns.FeedNamed`; the addon's own "You" may still use its
+row there); a board line (a rank mark, the name, " - ", a number) only by its template, each slot as it is
+(`UADD_WoWForeverFitness/Names.lua` Board); a name label is kept by its frame (Names.lua Label, from Screen.lua), but
+for the addon's own placeholder rows (a card with nobody yet), known by their keys. Words anywhere else translate as before. Open in core: U.Shapes' tail try
+fills an `f` slot at a line's end with the word's row ("... for %s."), so two of its prints still swap such a name.
+Check: `python3 tools/harness/flow_wff.py --prove`, the "feed:" name cases and the "names:" checks
+(`tools/harness/flow_wff_names.lua`; a rank row's English, read at run time, is the name). Mutants `feed named`,
+`board`, `name label`, `place`.

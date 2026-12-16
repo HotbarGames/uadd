@@ -14,8 +14,9 @@ bullets and line breaks  12 the player's edit box text  13 5 errors turn the mod
 Then up to 5 real texts of the installed addon (read at run time, never written down), its head rows glued to a time
 in English units (unit_tails), and its half-translation check (halves_wff.py). Then, on a fresh game, "cells"
 (flow_wff_cells.lua, Cells.lua): label cells, grouped numbers, money, professions, the roster card; then "feed"
-(flow_wff_feed.lua, Feed.lua): the Live Feed's achievement and rank lines, its rows' English read at run time. Boxes: boxes.py
-watches every step.
+(flow_wff_feed.lua, Feed.lua): the Live Feed's achievement and rank lines, its rows' English read at run time; then "names"
+(flow_wff_names.lua, Names.lua): a player named like a row of ours keeps the name in each name position (lesson 13).
+Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
 import gc
@@ -24,7 +25,7 @@ import sys
 
 import halves_mods
 import session
-from flow_wff_feed import feed
+from flow_wff_feed import feed, names
 from loader import Addon, Client, lua_str, read_text, txt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -34,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_WoWForeverFitness", "WoWForeverFitness"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "wff", TARGET), session.FLAVOR)
 LAST = 13
-LUA = ("flow_wff.lua", "flow_wff2.lua", "flow_wff_cells.lua", "flow_wff_feed.lua")   # helpers, steps 1-7, 13; 8-12; cells; feed
+LUA = ("flow_wff.lua", "flow_wff2.lua", "flow_wff_cells.lua", "flow_wff_feed.lua", "flow_wff_names.lua")   # helpers, 1-7, 13; 8-12; cells; feed; names
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false, list = {} }
@@ -90,6 +91,10 @@ MUTANTS = {
     "prof": ("Cells.lua", "local uk = ProfName(name or x)", "local uk = nil", "cells"),
     "roster": ("Cells.lua", "if Roster(s) then return Again(s, true) end", "", "cells"),
     "roster names": ("Cells.lua", "if inner and Wd.P.OneName(inner) then", "if false then", "cells"),
+    "feed named": ("Words.lua", "if Named(s) then return Feed(s) end", "", "feed"),
+    "board": ("Names.lua", "local rank, name, num, tail = Shape(l)", "local rank, name, num, tail = nil", "names"),
+    "name label": ("Screen.lua", "if N and N.Label(fs, en) then return nil, false end", "", "names"),
+    "place": ("Names.lua", "return not (s and PLACE[Key(s)])", "return true", "names"),
 }
 
 
@@ -184,7 +189,7 @@ def cells(check, c):
         check("cells: " + txt(r[1]), r[2], txt(r[3]).replace("\n", "\\n") if r[3] is not None else "")
 
 
-EXTRA = {"halves": halves_mods.wff, "units": unit_tails, "cells": cells, "feed": feed}    # checks a mutant may name instead of a step number
+EXTRA = {"halves": halves_mods.wff, "units": unit_tails, "cells": cells, "feed": feed, "names": names}    # checks a mutant may name instead of a step number
 
 
 def steps(check):
@@ -213,6 +218,9 @@ def steps(check):
     del c
     c, M, _ = game()
     feed(check, c)
+    del c
+    c, M, _ = game()
+    names(check, c)
 
 
 def reach(step, cut=None):

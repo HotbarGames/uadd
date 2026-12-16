@@ -13,7 +13,8 @@
 --     our Cyrillic font on after the text and reads it back (lessons 2, 32, 44); the core SetFont hook keeps ours over
 --     a later file (lessons 77, 83). Off gives the addon's own font back by its record (lessons 18, 45).
 --   * The player's own text is never changed (lesson 13): the walker skips text boxes (only their hints are ours), a
---     text with Cyrillic, and the export window's text (what the player copies out).
+--     text with Cyrillic, the export window's text (what the player copies out), and the labels that show a player's
+--     name, told by their frame (Names.lua Label).
 --   * Saved English (a debt's type, a workout, an achievement's name) is only swapped where drawn (lesson 14).
 -- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
@@ -71,6 +72,8 @@ local W = U.Walk({
     skip = Skip,
     Lookup = function(en, fs)
         if type(fs) == "table" and PlayerLabel(fs) then return nil, false end
+        local N = ns.Names
+        if N and N.Label(fs, en) then return nil, false end            -- a label of a player's name (Names.lua)
         if Readout(fs) and ns.WFF["Code." .. U.Hash(en)] == nil then return nil end
         local uk = ns.Words.Translate(en)
         if uk == nil and ns.Words.Waited() then return nil, false end   -- a game name not ready: asked again

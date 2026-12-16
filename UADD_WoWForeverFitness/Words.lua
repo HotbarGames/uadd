@@ -8,10 +8,7 @@
 --      then the plural marks {one|few|many} after its last number (U.Plural);
 --   3. a workout text, read by its shape (Workout.lua: counts as values, each exercise through its own row);
 --   4. a text of several lines: each line alone, by 1-3, then by 5; every line with letters ours, else 5 on the whole;
---   5. pieces, the last resort (lessons 6, 15): cut at colour codes and line breaks, and a piece with a value or
---      another piece glued on is cut at a space (the longest known head first, then the longest known tail). A piece's
---      line breaks may belong to its literal ("text.\n\n"): that twin is asked too. Every piece with letters must be
---      ours, else the whole text stays English (no half lines, lesson 27); pieces with no letters stay as they are.
+--   5. pieces, the last resort (Pieces.lua, loaded right after this file).
 -- The F.A.Q. search marks each match in its own colour inside the body (FAQ.lua HighlightText): a text with no answer
 -- as it is is asked again with that colour out (the search itself stays on the English: lead's decision).
 -- Saved English (a debt's type, a workout, a difficulty) is never changed where it is kept: only where it is drawn.
@@ -27,7 +24,7 @@ local W = {}
 ns.Words = W
 
 local CYR = "[\208-\210]"
-local MAXLEN, MAXLINE, MAXPARTS, MAXCACHE, MAXCUTS, MAXLINES = 8000, 400, 400, 400, 24, 80
+local MAXLEN, MAXLINE, MAXCACHE, MAXLINES = 8000, 400, 400, 80
 local P
 
 local function Key(s) return "Code." .. U.Hash(s) end
@@ -80,114 +77,6 @@ local function Value(x)
     if x ~= "" and not Wordy(x) then return x end
     return nil
 end
-local function Rest(x) return Value(x) or Whole(x) end
-
--- 3a. A piece with a value or another piece glued on: the longest known head first, then the longest known tail.
-local function Glued(s)
-    if #s > MAXLINE then return nil end
-    local cuts, i = 0, #s - 1
-    while i > 1 and cuts < MAXCUTS do
-        if byte(s, i) == 32 then
-            cuts = cuts + 1
-            local head = P.Exact(sub(s, 1, i))
-            if head then
-                local rest = Rest(sub(s, i + 1))
-                if rest then return U.Plural(head .. rest, true) end
-            end
-        end
-        i = i - 1
-    end
-    cuts = 0
-    for j = 2, #s do
-        if cuts >= MAXCUTS then break end
-        local c = byte(s, j)
-        if c == 32 or c == 44 then
-            cuts = cuts + 1
-            local tail = P.Exact(sub(s, j))
-            if tail then
-                local lead = Rest(sub(s, 1, j - 1))
-                if lead then return U.Plural(lead .. tail, true) end
-            end
-        end
-    end
-    return nil
-end
-
--- One piece (no colour code, no line break in it): whole, dressed (Atom), its edge marks off (": ", " - "), glued.
-local EDGE_L, EDGE_R = "^[%s:;,%-]+", "[%s:;,]+$"
-local function Edged(s)
-    local uk
-    local a = match(s, EDGE_L) or ""
-    local z = match(s, EDGE_R) or ""
-    if #a + #z > 0 and #a + #z < #s then
-        local core = sub(s, #a + 1, #s - #z)
-        uk = Whole(core) or Dressed(core)
-        if uk then return a .. uk .. z end
-    end
-    return Workout(s) or Glued(s)
-end
-local function Atom(s) return Whole(s) or Dressed(s) or Edged(s) end
-
--- A piece whose literal also held the line breaks next to it ("text.\n\n" or "\ntext"): ours without them, since
--- they stay in the line as they are.
-local function Trim(uk, lead)
-    if lead then return (uk:gsub("^\n+", "")) end
-    return (uk:gsub("\n+$", ""))
-end
-local function Piece(t, before, after)
-    local uk = Atom(t)
-    if uk then return uk end
-    if after ~= "" then
-        uk = P.Exact(t .. after) or (#after > 1 and P.Exact(t .. "\n")) or nil
-        if uk then return Trim(uk, false) end
-    end
-    if before ~= "" then
-        uk = P.Exact(before .. t) or (#before > 1 and P.Exact("\n" .. t)) or nil
-        if uk then return Trim(uk, true) end
-    end
-    return nil
-end
-
--- 3. The whole text cut at its colour codes and line breaks; each piece with letters ours, or nil.
-local function Parts(s)
-    local out, n, any, pos, len = {}, 0, false, 1, #s
-    local function Add(x) n = n + 1 out[n] = x return n <= MAXPARTS end
-    -- one run between colour codes: cut at its line breaks
-    local function Run(r)
-        local p, rl = 1, #r
-        while p <= rl do
-            local a, b = find(r, "\n+", p)
-            local text = sub(r, p, (a or rl + 1) - 1)
-            if text ~= "" then
-                if not Wordy(text) then
-                    if not Add(text) then return false end
-                else
-                    local before = (p > 1) and match(sub(r, 1, p - 1), "\n+$") or ""
-                    local after = a and sub(r, a, b) or ""
-                    local uk = Piece(text, before, after)
-                    if not uk then return false end
-                    any = true
-                    if not Add(uk) then return false end
-                end
-            end
-            if not a then break end
-            if not Add(sub(r, a, b)) then return false end
-            p = b + 1
-        end
-        return true
-    end
-    while pos <= len do
-        local a, b = find(s, "|c%x%x%x%x%x%x%x%x", pos)
-        local r1, r2 = find(s, "|r", pos, true)
-        if r1 and (not a or r1 < a) then a, b = r1, r2 end
-        local run = sub(s, pos, (a or len + 1) - 1)
-        if run ~= "" and not Run(run) then return nil end
-        if not a then break end
-        if not Add(sub(s, a, b)) then return nil end
-        pos = b + 1
-    end
-    return any and table.concat(out) or nil
-end
 
 local Unlight = ns.Unlight     -- the F.A.Q. search's own marks out (Workout.lua)
 
@@ -195,11 +84,15 @@ local Unlight = ns.Unlight     -- the F.A.Q. search's own marks out (Workout.lua
 local function Rest1(l)
     local uk = Workout(l)
     if uk then return uk end
-    if find(l, "|", 1, true) then return Parts(l) end
-    return Edged(l)
+    if find(l, "|", 1, true) then return W.Parts(l) end
+    return W.Edged(l)
 end
 
--- 4. Each line alone: whole, dressed, template, workout, then its pieces. Every line with letters ours, or nil.
+-- A leaderboard line: ours, false (English) or nil (no such line). Its name is kept by its place (Names.lua, lesson 13).
+local function OneBoard(l) local N = ns.Names if N then return N.Board(l) end return nil end
+
+-- 4. Each line alone: a board line by its shape, else whole, dressed, template, workout, then its pieces. Every line
+-- with letters ours, or nil.
 local function Lines(s)
     local out, n, pos, len = {}, 0, 1, #s
     while pos <= len + 1 do
@@ -207,7 +100,8 @@ local function Lines(s)
         local l = sub(s, pos, (a or len + 1) - 1)
         local uk = l
         if Wordy(l) then
-            uk = Whole(l) or Dressed(l) or Rest1(l)
+            local b = OneBoard(l)
+            if b == nil then uk = Whole(l) or Dressed(l) or Rest1(l) else uk = b end
             if not uk then return nil end
         end
         n = n + 1
@@ -219,11 +113,22 @@ local function Lines(s)
     return table.concat(out, "\n")
 end
 
+-- A text that is, or holds, a board line: read only by Lines (each board line by its shape), never whole or in pieces.
+local function Board(s, multi)
+    if not multi then return OneBoard(s) end
+    local N = ns.Names
+    if not (N and N.Has(s)) then return nil end
+    return Lines(s) or false
+end
+
 local function Look1(s)
+    local multi = find(s, "\n", 1, true)
+    local b = Board(s, multi)
+    if b ~= nil then return b or nil end
     local uk = Whole(s) or Dressed(s)
     if uk then return uk end
-    if find(s, "\n", 1, true) then
-        return Workout(s) or Lines(s) or Parts(s)
+    if multi then
+        return Workout(s) or Lines(s) or W.Parts(s)
     end
     return Rest1(s)
 end
@@ -234,7 +139,11 @@ local function Look2(s)       -- as it is first (its own texts in that orange ar
     return plain ~= s and Look1(plain) or nil
 end
 local function Feed(s) local F = ns.Feed return F and F(s) or nil end      -- Feed.lua: the Live Feed's lines, asked last
-local function Look(s) local C = ns.Cells if C then return C.Look(s) or Feed(s) end return Look2(s) or Feed(s) end    -- Cells.lua: cells, then 1-5
+local function Named(s) local F = ns.FeedNamed return F and F(s) or false end    -- a feed line's name: Feed.lua's place
+local function Look(s)
+    if Named(s) then return Feed(s) end           -- its name kept by its place, never looked up as a word (lesson 13)
+    local C = ns.Cells if C then return C.Look(s) or Feed(s) end return Look2(s) or Feed(s)    -- Cells.lua: cells, then 1-5
+end
 
 -- True when the last Translate's answer waited for a game name (asked again later, never kept).
 function W.Waited() return waited end
@@ -296,5 +205,6 @@ function W.Forget()
     pcall(P.Forget)
 end
 function W.CacheSize() return ncache end
-W.Parts, W.Unlight, W.Atom, W.Lines, W.Workout = Parts, Unlight, Atom, Lines, Workout     -- for the checks
+W.Unlight, W.Lines, W.Workout = Unlight, Lines, Workout                                   -- for the checks
 W.Wordy, W.Look1, W.Look2 = Wordy, Look1, Look2                                          -- for Cells.lua
+W.Whole, W.Dressed, W.Value = Whole, Dressed, Value                                      -- for Pieces.lua

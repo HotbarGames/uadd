@@ -2,7 +2,7 @@
 -- addon's LiveFeed.lua EntryLine draws them (the event colour closed around each white slot, opened again after).
 -- The two templates' English and one rank name of ours are the addon's real rows, read by Python from the installed addon
 -- at run time and passed in (never written here); the rest is made up. M.feed(ach, rank, known) returns a list of
--- {name, ok, detail}.
+-- {name, ok, detail}. The rank row (known) is also the made-up player's name that is one of our rows (lesson 13).
 local H = HARNESS
 local M = H.wff
 
@@ -54,6 +54,11 @@ function M.feed(ach, rank, known)
             Entry("14:03", you, Fill("здобуваєте досягнення %s", knownUk)) .. "\n" .. achUa .. "\n"
                 .. Entry("09:15", you, Fill("отримуєте ранг %s", knownUk)))
     end
+    -- lesson 13: a player named like a row of ours (the rank row) keeps the name, taken by its place after the dash
+    Is("a name that is one of our rows: kept as typed", Entry("09:15", known, Fill(rank, known)), Entry("09:15", known, Fill(rankUk, knownUk)))
+    Is("a name that is one of our rows, a line of another kind in our words: whole English", Entry("09:15", known, known), nil)
+    Is("a name that is one of our rows, in a feed", achEn .. "\n" .. Entry("09:15", known, Fill(rank, known)),
+        achUa .. "\n" .. Entry("09:15", known, Fill(rankUk, knownUk)))
     Is("a name in small letters: whole English", Entry("14:03", "quix wobble", Fill(ach, known)), nil)
     Is("a name with English glued on: whole English", Entry("14:03", "Quix - wobble", Fill(ach, known)), nil)
     Is("a time with an English word not a weekday: whole English", Entry("14:03 PM", "Quix", Fill(ach, known)), nil)
