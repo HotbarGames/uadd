@@ -110,7 +110,10 @@ function S.Build()
     f:SetPoint("CENTER")
     table.insert(UISpecialFrames, f:GetName())
     S.main = f
-    S.brand = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")       -- the addon's name: never L, stays
+    if rawget(_G, "LEA_LANG") and LeaLangStand then       -- flow_lea_lang.py: its Language drop-down and list
+        S.lang = LeaLangStand.Make({ kind = "maps", parent = f, saved = "LeaMapsDB", rows = LEA_LANG.rows })
+    end
+    S.brand =f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")       -- the addon's name: never L, stays
     S.brand:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -16)
     S.brand:SetText(T.brand)
     S.title = MakeTx(f, T.title, 146, -40)

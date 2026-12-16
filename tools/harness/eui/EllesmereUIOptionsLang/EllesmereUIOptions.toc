@@ -1,0 +1,7 @@
+## Interface: 16001, 16000
+## Title: EllesmereUI Options
+## Notes: Harness stand-in for the language row of EllesmereUI's options (flow_eui_lang.py). Not the addon.
+## Version: 0
+## LoadOnDemand: 1
+
+Lang.lua

@@ -62,4 +62,5 @@ TrackerRead.lua
 Tracker.lua
 Chat.lua
 Plates.lua
+Language.lua
 Module.lua

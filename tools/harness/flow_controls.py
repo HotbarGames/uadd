@@ -35,6 +35,13 @@ def first(f, c, step):
             bool(txt(did)) and n > 0 and ok == n, f"{ok}/{n}, search {txt(did) or 'did nothing'}")
 
 
+def combat_first(f, c, step):
+    """Every tab first opened in a fight: its Ukrainian in our font while the fight lasts (no box until its end)."""
+    ok, n, bad = c.F.controlCombat()
+    f.check(f"{step}: options tabs first opened in combat: every Ukrainian text in our font, no box suspect",
+            n > 0 and ok == n, f"{ok}/{n}" + (f"; {txt(bad)}" if txt(bad) else ""))
+
+
 def snapshot(c):
     """Before "/uadd questie off": how many control texts are in our font."""
     return c.F.controlSnapshot()
@@ -62,6 +69,17 @@ MUTANTS = {
                      "HeaderFont.lua"),
     "searchhint": ('if type(box) == "table" then ns.ControlFont.Label(rawget(box, "Instructions")) end', "",
                    "first login: Questie window: search word", "HeaderFont.lua"),
+    # A tab first opened in a fight (docs/OPEN-BOXES.md, 2026-12-16): combatwalk, the canvas walk waits for the
+    # fight's end; combatset, a text decided in combat gets no font; combatbutton, a button label waits.
+    "combatwalk": ("        rescan = true\n        Wait()\n", "        rescan = true\n        return Wait()\n",
+                   "combat: options tabs"),
+    "combatset": ("        if want then C.Set(fs, Decide) end\n        pending[fs] = true\n",
+                  "        pending[fs] = true\n", "combat: options tabs"),
+    "combatbutton": ("    if not fs then return end\n", "    if not fs or InCombat() then return end\n",
+                     "combat: options tabs", "HeaderButtons.lua"),
+    # A tab's controls showed in their own fonts until our timed look, 0.1 s later (docs/OPEN-BOXES.md, 2026-12-16):
+    # lookshow, no look when its scroll box shows (HeaderBorn.lua's hook, HeaderFont.lua passes it).
+    "lookshow": (",\n        function(canvas) H.LookNow(canvas) end)", ")", "boxes: options tabs", "HeaderFont.lua"),
 }
 
 
@@ -70,7 +88,11 @@ def run_checks():
     import flow
     f = flow.Flow()
     c = f.start()
+    combat_first(f, c, "combat")
     first(f, c, "first login")
+    n, hit = c.F.controlBoxHits()
+    f.check("boxes: options tabs, at every step (also the frame their controls show in): no box", n == 0,
+            f"{n} texts" + (f"; {txt(hit)}" if n else ""))
     before = snapshot(c)
     c.slash("questie off")
     after_off(f, c, before, "off")

@@ -20,4 +20,6 @@ data/text07.lua
 Words.lua
 Screen.lua
 Chat.lua
+LangRow.lua
+Lang.lua
 Module.lua

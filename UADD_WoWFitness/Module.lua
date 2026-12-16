@@ -34,7 +34,8 @@ local function AddonEnglish()
     return lang == nil or lang == false or lang == "enUS"
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and english and AddonEnglish() end
+-- db.choice (Language.lua): "other" when the player picked another language in its own list.
+function ns.On() return ready and db ~= nil and db.enabled == true and english and AddonEnglish() and db.choice ~= "other" end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -97,6 +98,9 @@ end
 local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
+    -- Drawn in another language at load: the player's pick (its list), until «Українська» is picked there.
+    if not AddonEnglish() and db.choice ~= "other" then db.choice = "other" end
+    if english then U.SafeCall(ns.Lang.Install) end  -- ours in its language list, whatever the choice
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
         test = function(t) return W.Translate(t) ~= nil end })
     Begin()
@@ -143,6 +147,7 @@ local function Status()
     if not ready then return "чекає: WoW Fitness не завантажено" end   -- SayOn glues these after ", але "
     if not AddonEnglish() then return "не працює: у WoW Fitness вибрано не англійську мову" end
     if not db.enabled then return "вимкнено (/uadd wfit on)" end
+    if db.choice == "other" then return "не працює: у списку мов WoW Fitness обрано іншу мову («Українська» там - знову)" end
     return ("увімкнено: WoW Fitness українською; рядків у вікнах: %d"):format(Screen.Count())
 end
 
@@ -163,8 +168,9 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return SayOn("вже увімкнено") end
+        if db.enabled and db.choice ~= "other" then return SayOn("вже увімкнено") end
         db.enabled = true
+        if db.choice == "other" then db.choice = "uk" end   -- "on" also takes back another language picked
         Begin()
         SayOn("увімкнено")
     elseif cmd == "off" then

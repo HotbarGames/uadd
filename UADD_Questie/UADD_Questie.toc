@@ -12,6 +12,7 @@
 ui/strings.lua
 Shared.lua
 Locale.lua
+Language.lua
 Names.lua
 Tracker.lua
 Recipes.lua

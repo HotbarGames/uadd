@@ -108,14 +108,17 @@ local function LangList(f)
     if not okS or strata ~= "FULLSCREEN_DIALOG" then return false end
     local kids = U.Children(f)
     if #kids < 2 then return false end
-    for i = 1, #kids do
-        local c = kids[i]
-        if type(c) ~= "table" or rawget(c, "value") ~= i or type(rawget(c, "Check")) ~= "table"
-            or type(rawget(c, "Text")) ~= "table" then
-            return false
+    local i = 0
+    for _, c in ipairs(kids) do
+        if not (type(c) == "table" and rawget(c, "uaddLang")) then   -- our «Українська» row (Lang.lua) is not its
+            i = i + 1
+            if type(c) ~= "table" or rawget(c, "value") ~= i or type(rawget(c, "Check")) ~= "table"
+                or type(rawget(c, "Text")) ~= "table" then
+                return false
+            end
         end
     end
-    return true
+    return i >= 2
 end
 
 local function AddPopup(f)
@@ -154,6 +157,7 @@ local function Roots()
 end
 
 local function Skip(f)
+    if ns.Pick and ns.Pick.IsDrop(f) then return true end    -- its language button: ours or its own text (Lang.lua)
     return Hidden(f)
 end
 
@@ -234,6 +238,7 @@ function S.Remove()
 end
 function S.Later() W.Later() end
 function S.Count() return W.Count() end
+function S.Roots() return Roots() end               -- Lang.lua: its language drop-down and list are under these
 function S.Shown() return W.Shown() end
 S.Random, S.LangList, S.OnNewFrame = Random, LangList, OnNewFrame   -- for the checks
 function S.Made(name) return made[name] == true end

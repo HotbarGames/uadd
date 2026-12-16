@@ -115,6 +115,7 @@ class WtwClient(Client):
         for rel in REAL:
             self.run_lua(real, rel)
         self.run_lua(a, "Stand.lua")
+        self.run_lua(a, "StandLang.lua")
         state.loading = False
         state.loaded = True
 

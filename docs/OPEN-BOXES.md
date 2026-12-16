@@ -14,6 +14,34 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-16, found by our checks (harness boxes.lua, run.py "no boxes on screen: ql" and "qctl"; no in-game
+look, rule of 2026-12-02): Questie, any options tab opened for the first time (Settings > AddOns > Questie, or its
+own window), in or out of a fight: Questie builds the tab's controls in a hidden scroll box and shows them all when
+the build ends; our look came up to 0.1 s later, so for those frames our Ukrainian showed in Questie's own fonts.
+Boxes there: titles with a size set by hand (SetFontHeight pins the Latin file, lesson 44) and button labels
+(lesson 46); 50 texts. Plain GameFont* labels may draw whole in the family's Cyrillic member (family_member.lua),
+not proven for every setup, so the fix covers them too. Fixed: UADD_Questie/HeaderBorn.lua hooks that scroll box's
+OnShow at its birth and runs the look at once (HeaderWait.lua H.LookNow). Check: `flow_controls.py --prove` step
+"boxes: options tabs" (mutant `lookshow`).
+
+Closed 2026-12-16, found by our checks (harness boxes.lua, "no boxes on screen: pll" and "chaos UADD_Plater"; no
+in-game look, rule of 2026-12-02): Plater, its options window's language list: «Українська» picked again in a fight
+after another language showed «Українська» in its Latin file until the fight ended. Its dropdown's Selected sets the
+language's font by hand when the language changed since the label's last pick (the pinned framework's dropdown.lua
+does the same), and our font fix ran only in our redraw, which waits for combat. Fixed: UADD_Plater/Language.lua
+Fix, a post-hook on that dropdown's Selected: our name in our file at once (U.CyrOnLocked, then U.CyrOnOwn, read
+back; else "Ukrainian"), in combat too (lesson 36 again). Check: `flow_pl_lang.py --prove` step "pll 7 ours picked
+again in the fight" (its mutant cuts the hook).
+
+Closed 2026-12-16, found by our checks (harness boxes.lua; no in-game look, rule of 2026-12-02): Questie, its
+options (Settings > AddOns > Questie, or its own window) opened for the first time during a fight: every tab built
+then showed our Ukrainian titles, descriptions, slider texts and buttons in Questie's own fonts (GameFontNormal,
+GameFontNormalMed1, GameFontNormalSmall2, GameFontHighlight) until the fight ended (8 of 295 texts in ours):
+UADD_Questie/ControlFont.lua and HeaderButtons.lua did nothing in combat. Fixed: in combat a Ukrainian text gets our
+font at once (one FontString of an options window, no secure frame); only a give-back and the full look again wait
+for the fight's end. Check: `flow_controls.py --prove` step "combat: options tabs" (mutants `combatwalk`,
+`combatset`, `combatbutton`).
+
 Closed 2026-12-15, found by our checks (no in-game look, rule of 2026-12-02): GearQuest Forever, its Orders page, a
 header «Замовник: <name>» whose name, as the player typed it, held a mark our Cyrillic file lacks (· ʼ −) drew a box:
 Rows.lua Label put our font on it, nothing swapped the mark. Fixed (lesson 51): Label calls core U.Glue.Watch on a

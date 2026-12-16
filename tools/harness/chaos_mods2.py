@@ -62,6 +62,10 @@ def _wtw():
     import flow_wtw as F
     if not (F.installed() and F.module_there()):
         return None
+    import chaos_wtw_lang                   # its language list shaken first (Language.lua, lesson 101)
+    bad = chaos_wtw_lang.shake()
+    if bad:
+        raise AssertionError(f"language list shake ({len(bad)}): " + "; ".join(bad))
     c, _ = F.game()
     return c
 

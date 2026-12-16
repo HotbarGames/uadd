@@ -29,7 +29,8 @@ local function Loaded(name)
     return ok and yes and true or false
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and english end
+-- Also only while «Українська» is the pick in its language menu and it draws English (Language.lua).
+function ns.On() return ready and db ~= nil and db.enabled == true and english and ns.Lang.Mine() end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 local function Begin()
@@ -39,13 +40,16 @@ local function Begin()
     U.SafeCall(ns.Popup.Install)
     U.SafeCall(ns.Screen.Install)
     U.SafeCall(ns.Screen.Scan)
+    U.SafeCall(ns.Lang.Install)
 end
 
 local function End()
     ns.Screen.Stop()
     U.SafeCall(ns.Chat.Stop)
     if not ns.Screen.WaitCombat() then ns.Screen.Restore() end   -- else when combat ends
+    U.SafeCall(ns.Lang.Paint)
 end
+ns.Begin, ns.End = Begin, End
 
 -- ForeverXP Bar is there (loaded before us, or now): build the word tables once and start.
 local function Ready()
@@ -55,6 +59,7 @@ local function Ready()
     -- English texts it shows without our words are noted (UADD/Missed.lua); fixed ones go now.
     U.SafeCall(U.MissedModule, "fxpb", { addon = TARGET, test = function(t) return ns.Words.Text(t) end,
         index = function() return ns.Words.Index() end })
+    U.SafeCall(ns.Lang.Watch)
     Begin()
 end
 
@@ -96,6 +101,7 @@ local function Status()
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: ForeverXP Bar не завантажено" end
     if not db.enabled then return "вимкнено (/uadd fxpb on)" end
+    if not ns.On() then return "чекає: у меню мов ForeverXP Bar вибрано іншу мову; українська - коли вибрано «Українська»" end
     return ("увімкнено: ForeverXP Bar українською; слів: %d, текстів перекладено: %d, шрифтів виправлено: %d")
         :format(ns.Words.Count(), ns.Texts.Count(), ns.Fonts.Count())
 end
@@ -111,8 +117,8 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = args:lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
-        db.enabled = true
+        if db.enabled and ns.On() then return Say("вже увімкнено.") end
+        db.enabled, db.choice = true, "uk"           -- "on" also takes back another language's pick
         Begin()
         Say("увімкнено.")
     elseif cmd == "off" then

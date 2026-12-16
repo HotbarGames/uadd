@@ -18,4 +18,6 @@ PinText.lua
 Pins.lua
 Menu.lua
 Chat.lua
+LangRow.lua
+Lang.lua
 Module.lua

@@ -74,6 +74,7 @@ LEFT_OUT = {
     "flow_gq": "over 25 s under load, not timed alone",
     "flow_gq_specs": "over 25 s under load, not timed alone",
     "flow_mc_lang": "over 25 s under load, not timed alone",
+    "flow_pl_lang": "20 s alone (2026-12-16), 19 cuts: over 25 s under load",
     "flow_mastercraft": "over 25 s under load, not timed alone",
     "flow_dj_pvp_dots": "over 30 s under load",
     "flow_dj_pvp_member": "44 s under load; its proof line is '11/11 ok'",

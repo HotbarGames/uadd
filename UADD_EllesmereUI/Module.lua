@@ -9,6 +9,7 @@
 -- never in a fight: lesson 36; the tab stays: lesson 67). Off gives its own font back after the English (lesson 45).
 -- Its prints go to the chat as it writes them (not translated yet).
 -- A language picked in EllesmereUI's own setting keeps its words and font: the module steps aside (Status says so).
+-- Its language list has «Українська» too (Language.lua); our choice is saved in our data (db.choice).
 -- Its saved data and the game's globals are never written. On a client that is not English the module does nothing.
 -- No English of EllesmereUI is stored here.
 
@@ -42,7 +43,7 @@ local function OwnLanguage()
     return type(loc) == "string" and loc ~= "enUS" and loc ~= "enGB" and loc or nil
 end
 
-function ns.On() return ready and db ~= nil and db.enabled == true and english end
+function ns.On() return ready and db ~= nil and db.enabled == true and db.choice ~= "other" and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -157,6 +158,7 @@ end
 local function Ready()
     if ready or not db or not Loaded(TARGET) then return end
     ready = true
+    U.SafeCall(ns.Lang.Install)                  -- «Українська» in its own language list (Language.lua)
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
         roots = function() return Screen.Top() end,
         test = function(t) return Engine.Tr(t) ~= nil or W.Translate(t) ~= nil end })
@@ -203,6 +205,7 @@ local function Status()
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: EllesmereUI не завантажено" end
     if not db.enabled then return "вимкнено (/uadd eui on)" end
+    if db.choice == "other" then return "не працює: у списку мов EllesmereUI вибрано іншу мову (там же «Українська»)" end
     local own = OwnLanguage()
     if own then return ("не працює: у налаштуваннях EllesmereUI вибрано мову %s"):format(own) end
     return ("увімкнено: EllesmereUI українською; наших рядків показано: %d"):format(Engine.Served())
@@ -219,8 +222,9 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
+        if db.enabled and db.choice ~= "other" then return Say("вже увімкнено.") end
         db.enabled = true
+        db.choice = "uk"                         -- "on" also takes back another language picked in its list
         Begin()
         Say("увімкнено.")
     elseif cmd == "off" then

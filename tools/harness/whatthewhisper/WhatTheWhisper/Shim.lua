@@ -12,7 +12,9 @@ for i, d in ipairs(DAYS) do
 end
 
 -- Its settings: only what the files read (the language picker's choice and the date style).
-ns.db = { profile = { appearance = { locale = "auto" }, general = {}, sounds = {} } }
+-- WhatTheWhisperStandInLocale: its saved language, set by a flow before the game starts (a /reload).
+ns.db = { profile = { appearance = { locale = rawget(_G, "WhatTheWhisperStandInLocale") or "auto" }, general = {},
+    sounds = {} } }
 function ns.Setting(path)
     local node = ns.db and ns.db.profile
     for key in string.gmatch(path, "[^%.]+") do

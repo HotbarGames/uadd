@@ -20,8 +20,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import luatok  # noqa: E402
-import hook_scan  # noqa: E402
-from hook_scan import args_at, chain_end, function_defs, safe_hits_in_text, top_strings  # noqa: E402
+from hook_scan import chain_end, function_defs, safe_hits_in_text, top_strings  # noqa: E402
+from hook_guards_extra import (ENDER_HIT, ENDER_OPEN, SHOW_HIT, SHOW_OPEN, ender_hits_in_text,  # noqa: E402,F401
+                               show_hits_in_text)
 import test_no_editbox  # noqa: E402
 
 CALLERS = {"pcall", "xpcall", "securecall"}
@@ -29,11 +30,6 @@ WIDE = {"CreateFrame": "hooksecurefunc(\"CreateFrame\"): use U.OnNewFrame",
         "CreateFontString": "a CreateFontString hook: use U.OnNewFontString"}
 STRING_FNS = {"sub", "find", "match", "gmatch", "gsub", "byte", "len", "lower", "upper", "format", "rep"}
 SAFE_OK = {}                     # text hooks that may stay under U.Safe: path -> why (none today)
-SHOWS, SHOW_HIT = {"hooksecurefunc": "Show", "HookScript": "OnShow"}, "a show hook under U.Safe"
-# Show hooks under U.Safe found at the widening (2026-12-01), lesson-19 gaps: fix with a Guard, take out; add none.
-SHOW_OPEN = {"UADD_Mastercraft/Language.lua": "its window's OnShow (language button install) and a menu's Paint path",
-             "UADD_WowheadQuickLink/Module.lua": "its config window's OnShow (Apply)"}
-
 
 def files():
     """Module files (not the core UADD/ folder) that a UADD_*/*.toc loads."""
@@ -157,28 +153,6 @@ def _string_op_at(toks, k):
     return prev == "(" and prev2 in STRING_FNS
 
 
-def _show_hooks(toks):
-    """[(line, (start, end) of the handler)] of each Show or OnShow hook: hook_scan's _text_hooks, for shows."""
-    out = []
-    for i, (kind, value, line) in enumerate(toks):
-        if kind == luatok.NAME and value in SHOWS and i + 2 < len(toks) and toks[i + 1][1] in ("(", ","):
-            args = args_at(toks, i + 2)
-            at = [k for k, (a, b) in enumerate(args[:3]) if b - a == 1 and toks[a][:2] == (luatok.STR, SHOWS[value])]
-            if at and at[0] + 1 < len(args):
-                out.append((line, args[at[0] + 1]))
-    return out
-
-
-def show_hits_in_text(path, text):
-    """[(path, line, what)]: a Show or OnShow hook under U.Safe, read as hook_scan reads a text hook (lesson 19 again,
-    Leatrix Maps 2026-12-01: its pin tooltip's Show hook stayed dead after "/uadd lm on")."""
-    was, hook_scan._text_hooks = hook_scan._text_hooks, _show_hooks
-    try:
-        return [(p, n, SHOW_HIT + w.split("U.Safe", 1)[1]) for p, n, w in safe_hits_in_text(path, text)]
-    finally:
-        hook_scan._text_hooks = was
-
-
 def scan(*kinds):
     """[(path, line, what)]: each scan of `kinds` over every module file."""
     found = []
@@ -191,11 +165,14 @@ def scan(*kinds):
 
 class HookGuards(unittest.TestCase):
     def test_no_text_hook_under_safe(self):
-        found = scan(safe_hits_in_text, show_hits_in_text)
+        found = scan(safe_hits_in_text, show_hits_in_text, ender_hits_in_text)
         bad = [f"{p}:{n}: {w} (lesson 19)" for p, n, w in found
-               if p not in SAFE_OK and not (w.startswith(SHOW_HIT) and p in SHOW_OPEN)]
+               if p not in SAFE_OK and not (w.startswith(SHOW_HIT) and p in SHOW_OPEN)
+               and not (w == ENDER_HIT and p in ENDER_OPEN)]
         self.assertEqual(bad, [], "\n".join(bad))
         self.assertEqual(sorted(set(SAFE_OK) - {p for p, _, _ in found}), [], "SAFE_OK entries that hit nothing")
+        enders = {p for p, _, w in found if w == ENDER_HIT}
+        self.assertEqual(sorted(set(ENDER_OPEN) - enders), [], "ENDER_OPEN entries that hit nothing: take them out")
         shows = {p for p, _, w in found if w.startswith(SHOW_HIT)}
         self.assertEqual(sorted(set(SHOW_OPEN) - shows), [], "SHOW_OPEN entries that hit nothing: take them out")
 

@@ -4,7 +4,7 @@ Must read: module Lua: its groups' lessons in full, again after compaction; flow
 A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 
 ## Fonts and drawing
-- 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
+- 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
 - 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale; measure
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/-Forced/FontOursOn
@@ -16,7 +16,7 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
-- 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip (Glue.Once)
+- 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
@@ -33,7 +33,7 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to string
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
 - 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
-- 36 P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state
+- 36+ P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state
 - 37+ P Install only if ns.On(); test: off restores its function
 - 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyr 1st byte
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow
@@ -57,9 +57,10 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 94 P Walk to deepest page; read mainline files
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 - 98 A Secret answer: U.Yes/Secret 1st
+- 102 P Own menu frames: SetText post-hook pre-measure; lib extractor
 
 ## Finding texts
-- 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
+- 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
@@ -87,7 +88,7 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday words; ban old
-- 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice (news_texts KEEP)
+- 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice
 
 ## Checks, records
 - 10 A Checks read untracked files; local-only: ignored
@@ -113,5 +114,5 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 
 ## New addon and release
 - Before a new addon* (LESSONS.md): that list first
-- 101 P Addon's language picker: ours in it; lazy list
+- 101+ P Addon's language picker: ours in it, lazy
 - 24 A TOC Title in README, TOC Notes, CF text+Thanks; no "coming next". Release: paste, stamp

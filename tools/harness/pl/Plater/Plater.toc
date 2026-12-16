@@ -2,7 +2,9 @@
 ## Title: Plater
 ## Notes: Harness stand-in, not Plater. It draws a few frames shaped as that addon's, with made-up English.
 ## Version: 0
+## SavedVariables: PlaterLanguage
 
 Stand.lua
 Options.lua
 Scripts.lua
+Lang.lua

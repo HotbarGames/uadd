@@ -226,7 +226,9 @@ function H.Start()
     if ns.ControlFont then ns.ControlFont.Start() end
     AF.Register("Questie", function() return active end)
     -- A tab name gets ours in the SetText that sets it, before it is drawn (HeaderBorn.lua, Questie 12.16).
-    ns.HeaderBorn.Install(function() return active end, function(canvas) if active then Apply(canvas) end end)
+    -- Its controls get ours in the frame they show in (the tab's scroll box's OnShow: HeaderBorn.lua, H.LookNow).
+    ns.HeaderBorn.Install(function() return active end, function(canvas) if active then Apply(canvas) end end,
+        function(canvas) H.LookNow(canvas) end)
     local E = Engine()
     if E and not engineHooked and type(E.ShowFrame) == "function" then
         engineHooked = true

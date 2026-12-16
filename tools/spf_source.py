@@ -1,7 +1,8 @@
 """Reads Shortest Path Forever's texts for UADD_ShortestPathForever. Shortest Path Forever is GPL-3.0-or-later.
 
 Its texts live in a private ns.L keyed by English, used in code only as L["<English>"]; so this reads those
-tokens (tools/luatok.py), not every literal. Left out: FILES_OUT (the embedded ForeverCore library with its own
+tokens (tools/luatok.py), not every literal, and a game global's English fallback (`rawget(_G, "OFF") or "Off"`, a
+menu row of the tracker). Left out: FILES_OUT (the embedded ForeverCore library with its own
 locale, the locale files, the Data tables of dock, taxi and portal names, which are game names), EXCLUDE, the
 rules' keep (tools/spf_rules.py) and news (lesson 43, tools/news_texts.py: UI/WhatsNew.lua; a key it shares with
 another file stays). Hard-coded English outside L (developer prints, the chat prefix) stays English.
@@ -21,9 +22,10 @@ import spf_rules as R  # noqa: E402
 
 FOLDER, TOC = "ShortestPathForever", "ShortestPathForever.toc"
 FILES_OUT = ("Libs/", "libs/", "Locales/", "locales/", "Data/")
-# Files of the embedded ForeverCore library that draw a text on the addon's own windows (its tab tooltip and menu):
-# read like its own files, though the TOC lists them under Libs/. Its other texts stay out.
-LIB_FILES = ("Libs/ForeverCore/UI/QuestLogTabs.lua",)
+# Files of the embedded ForeverCore library that draw a text on the addon's own windows (its tab tooltip and menu; the
+# tracker's right-click menu rows, TrackerHost.lua): read like its own files, though the TOC lists them under Libs/.
+# Its other texts stay out.
+LIB_FILES = ("Libs/ForeverCore/UI/QuestLogTabs.lua", "Libs/ForeverCore/UI/TrackerHost.lua")
 EXCLUDE = {}         # file -> [(first, last)] line ranges left out
 
 
@@ -60,6 +62,10 @@ def l_keys(path):
             ctx = toks[i - 2][1] if i > 1 and toks[i - 1][1] == "=" and toks[i - 2][0] == T.NAME else \
                 (calls[-1] if calls else "")
             out.append((toks[i + 2][1], line, ctx))
+        elif kind == T.NAME and value == "rawget" and i + 8 < len(toks) and toks[i + 2][1] == "_G" \
+                and toks[i + 4][0] == T.STR and toks[i + 5][1] == ")" and toks[i + 6][1] == "or" \
+                and toks[i + 7][0] == T.STR:
+            out.append((toks[i + 7][1], line, "global"))     # a game global with its English fallback (a menu row)
     return out
 
 

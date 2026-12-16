@@ -34,6 +34,10 @@ def _lsw():
 
 def _fxpb():
     import flow_fxpb as F
+    import chaos_fxpb_lang                  # its language menu shaken first (Language.lua, lesson 101)
+    bad = chaos_fxpb_lang.shake()
+    if bad:
+        raise AssertionError(f"language menu shake ({len(bad)}): " + "; ".join(bad))
     c, M = F._game([F.STAND_IN, F._addon("UADD"), F._addon(F.MODULE)])
     F._seed(c, M)
     return c
@@ -187,8 +191,8 @@ def _spf():
 
 
 def _eui():
-    import flow_eui as F
-    return F.shown() if F.module_there() else None
+    import chaos_eui_lang                       # its language row shaken first (Language.lua, lesson 101)
+    return chaos_eui_lang.game()
 
 
 def _dt():
@@ -197,8 +201,8 @@ def _dt():
 
 
 def _pl():
-    import flow_pl as F
-    return F.shown() if F.module_there() else None
+    import chaos_pl_lang                    # its language list shaken first (Language.lua, lesson 101), then the game
+    return chaos_pl_lang.recipe()
 
 
 def _tmw():

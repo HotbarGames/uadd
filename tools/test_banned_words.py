@@ -69,6 +69,8 @@ BANNED = {
     r"\bне відомо\b": ("невідомо (glossary ui.unknown)", "lead's choice 2026-12-05: one word"),
     r"боєприпас": ("набої (glossary vendor.ammo)", "lead's choice 2026-12-05, as «Набої» at vendors"),
     r"сеанс": ("сесія (glossary ui.session)", "lead's choice 2026-12-05"),
+    r"заблокувати трекер": ("Закріпити трекер (glossary ui.lock_frame: stop a frame from moving)",
+                            "SPF's tracker menu, 2026-12-16: the glossary's «Закріпити», as WoW Forever Fitness has it"),
     r"винагород": ("нагорода, нагороди (glossary game.reward, game.rewards)", "lead's choice 2026-12-05"),
     r"розхідн": ("витратні матеріали (glossary bag.consumables)", "lead's choice 2026-12-05"),
     r"соціум": ("спілкування (glossary ui.social)", "lead's choice 2026-12-05"),

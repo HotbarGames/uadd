@@ -45,6 +45,8 @@ NOT_GAME = {"UALLF", "ClassicUA", "QuestieDB"}   # translators and data: they na
 
 # Missing targets that are not bugs, per module: name -> why. Identifiers only, never the addon's English.
 ALLOW = {
+    "UADD_EllesmereUI": {"ukUA": "a check that its language list has no Ukrainian of its own yet; found again = "
+                                 "it got one, and Language.lua steps aside (lesson 101)"},
     "UADD_LeatrixPlus": {"ActionStatusText": "game frame (the action bar status line), not Leatrix Plus's"},
     "UADD_Questie": {"UpdateScrollLayout": "the canvas field before Questie 12.16: the wait accepts both names "
                                            "(HeaderFont.lua, lesson 2 again in part 7)"},

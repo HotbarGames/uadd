@@ -6,9 +6,10 @@
 -- window, every text). Screen.lua does the few texts it wrote once, Days.lua the weekday names, Gaps.lua the
 -- labels its enUS table lacks (the profile panel's rows, settings captions) and the History page's size line,
 -- Lines.lua the zone alert, the export window's title and the icon picker.
---   * Only while English is the language in force in it: when the player picks another language in its
---     list, its English goes back first (its other languages fall back to that table), and ours comes back
---     when English is picked again. Its saved setting is never changed by us.
+--   * Only while «Українська» is picked in its language list (Language.lua; a first install too) and English is
+--     the language in force in it: when the player picks another language there (its English too), its English
+--     goes back first (its other languages fall back to that table), and ours comes back when «Українська» is
+--     picked again. Its saved setting is only ever one of its own languages, set by its own code.
 --   * Off, and while the hold key is held (UADD/Original.lua): its English everywhere it went in.
 --   * Never in combat (lesson 36): a switch then waits for the fight's end and happens whole, so its windows
 --     are all ours or all English, never a mix. One part goes at once: when the player picks another language
@@ -38,6 +39,7 @@ end
 
 function ns.On() return ready and db ~= nil and db.enabled == true and english end
 function ns.WordsWanted()
+    if not ns.Lang.Mine() then return false end           -- another language picked in its list (Language.lua)
     return ns.On() and not U.originalShown and ns.Swap.Active() == "enUS"
 end
 
@@ -107,7 +109,7 @@ end
 Sync = function(force)
     local want = ns.WordsWanted()
     if not force and want == ns.Swap.On() then return end
-    if not want and not (ns.On() and ns.Swap.Active() == "enUS") then return U.FontsForced(Apply, want) end
+    if not want and not (ns.On() and ns.Swap.Active() == "enUS" and ns.Lang.Mine()) then return U.FontsForced(Apply, want) end
     Apply(want)
 end
 ns.Sync = Sync
@@ -145,6 +147,7 @@ end
 local function Begin()
     if not ns.On() then return end
     U.SafeCall(Hook)
+    U.SafeCall(ns.Lang.Install)
     U.SafeCall(ns.Days.Install)
     U.SafeCall(ns.Swap.Install)
     U.SafeCall(ns.Gaps.Install)
@@ -213,8 +216,8 @@ local function Status()
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: WhatTheWhisper не завантажено" end
     if not db.enabled then return "вимкнено (/uadd wtw on)" end
-    if ns.Swap.Active() ~= "enUS" then
-        return "чекає: у налаштуваннях WhatTheWhisper вибрано іншу мову; українська - коли вибрано англійську"
+    if ns.Swap.Active() ~= "enUS" or not ns.Lang.Mine() then
+        return "чекає: у списку мов WhatTheWhisper вибрано іншу мову; українська - коли вибрано «Українська»"
     end
     return ("увімкнено: WhatTheWhisper українською; текстів наших: %d, змінено у вікнах: %d, з нашим шрифтом: %d")
         :format(ns.Swap.Count(), ns.Screen.Count(), ns.Screen.Fonts())
@@ -225,7 +228,7 @@ end
 local HELP = {
     "/uadd wtw on - WhatTheWhisper українською",
     "/uadd wtw off - вимкнути, WhatTheWhisper знову англійською",
-    "Українська діє, коли в списку мов WhatTheWhisper вибрано англійську (або автоматично).",
+    "Українська діє, коли в списку мов у налаштуваннях WhatTheWhisper вибрано «Українська».",
     "Ваші повідомлення, імена і швидкі відповіді не змінюються.",
 }
 
@@ -233,8 +236,8 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
-        db.enabled = true
+        if db.enabled and ns.Lang.Mine() then return Say("вже увімкнено.") end
+        db.enabled, db.choice = true, "uk"                  -- "on" also takes back another language's pick
         Begin()
         Say("увімкнено.")
     elseif cmd == "off" then

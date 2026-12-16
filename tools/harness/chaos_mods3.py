@@ -15,6 +15,10 @@ def _ofa():
     from chaos_steps import SEED
     if not F.module_there():
         return None
+    import chaos_ofa_lang                   # its language list shaken first (Language.lua, lesson 101)
+    bad = chaos_ofa_lang.shake()
+    if bad:
+        raise AssertionError(f"OneForAll language list shake (seed {SEED}, {len(bad)}): " + "; ".join(bad))
     c, M, _ = F.game()
     M.inject()
     bad = M.capsShake(SEED)
@@ -90,6 +94,10 @@ def _lp():
     import flow_lp as F
     if not F.module_there():
         return None
+    import chaos_lea_lang                   # the Language drop-down of Plus, Maps and Sounds shaken first (lesson 101)
+    bad = chaos_lea_lang.shake()
+    if bad:
+        raise AssertionError(f"language drop-down shake ({len(bad)}): " + "; ".join(bad))
     c, M, _ = F.game()
     M.inject()
     c.lua.execute("local S = Leatrix_PlusStandIn S.Late() S.Panel() S.ShowPage() S.Hover(S.cb) GameTooltip:ClearLines() "

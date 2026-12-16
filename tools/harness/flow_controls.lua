@@ -74,6 +74,9 @@ end
 
 local function Blizz(key) return rawget(_G, "QuestieOptionsTab_Blizz_" .. key) end
 
+-- What flow_controls_combat.lua (loaded after this file) shares.
+H.ctl = { Engine = Engine, Blizz = Blizz, Built = Built, HasCyr = HasCyr, IsCyr = IsCyr, Font = Font }
+
 -- Builds every settings-panel tab; per kind: texts in our font at their size / all Ukrainian texts.
 -- Then only the general tab stays shown. Returns "kind ok/n ..." and up to 3 wrong ones.
 function F.controlFonts()

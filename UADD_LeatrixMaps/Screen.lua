@@ -164,6 +164,7 @@ local function Copies(f)
 end
 
 local function Skip(f)
+    if ns.Pick and ns.Pick.IsDrop(f) then return true end    -- its language button: ours or its own text (Lang.lua)
     if Hidden(f) then return true end
     local ok, err = pcall(Copies, f)
     if not ok then                                   -- reported and counted (5: off), the walk goes on
@@ -226,5 +227,6 @@ function S.Remove()
 end
 function S.Later() W.Later() end
 function S.Count() return W.Count() end
+function S.Roots() return Roots() end               -- Lang.lua: its language drop-down and list are under these
 function S.Shown() return W.Shown() end
 S.Random, S.Its, S.Panel = Random, Its, Panel      -- for the checks

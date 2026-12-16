@@ -108,6 +108,9 @@ def run_all(cache=None):
     import flow_bagnon
     import flow_mastercraft
     import flow_mc_lang
+    import flow_pl_lang
+    import flow_wtw_lang
+    import flow_fxpb_lang
     import flow_tomtom
     import flow_tomtom_arrow
     import flow_tomtom_place
@@ -147,6 +150,8 @@ def run_all(cache=None):
     import flow_tmw
     import flow_lim
     import flow_wfit
+    import flow_wfit_lang
+    import flow_ofa_lang
     import flow_dbm
     import flow_gtfo
     import flow_wff
@@ -161,6 +166,8 @@ def run_all(cache=None):
     import flow_classicua
     import flow_qtag
     import flow_questie_coords
+    import flow_questie_lang
+    import flow_controls
     import flow_keynotice
     import flow_focus
     import chaos
@@ -182,7 +189,7 @@ def run_all(cache=None):
     checks, facts, notes, missing = jobs.run_all((
         ("dialogueui", flow_dialogueui), ("fxpb", flow_fxpb), ("auc", flow_auc), ("aucpop", flow_auc_popup),
         ("att", flow_att), ("lsw", flow_lsw), ("ap", flow_autopotion), ("bgn", flow_bagnon), ("mc", flow_mastercraft),
-        ("mcl", flow_mc_lang), ("wt", flow_whatstraining), ("tt", flow_tomtom), ("tta", flow_tomtom_arrow),
+        ("mcl", flow_mc_lang), ("pll", flow_pl_lang),("wtwl", flow_wtw_lang), ("fxpbl", flow_fxpb_lang), ("wt", flow_whatstraining), ("tt", flow_tomtom), ("tta", flow_tomtom_arrow),
         ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("wpobj", flow_wp_obj), ("wpobj2", flow_wp_obj2),
         ("fqp", flow_fqp),
         ("rs", flow_rarescanner), ("pawn", flow_pawn), ("gm", flow_gm), ("scrap", flow_scrap),
@@ -191,10 +198,11 @@ def run_all(cache=None):
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
         ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("pl", flow_pl), ("tmw", flow_tmw), ("lim", flow_lim), ("wfit", flow_wfit),
+        ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo), ("wff", flow_wff),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
         ("fcr", flow_fcr), ("fpf", flow_fpf), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
-        ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("keynotice", flow_keynotice),
+        ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("keynotice", flow_keynotice),
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),

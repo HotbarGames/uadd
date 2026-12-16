@@ -116,7 +116,10 @@ function S.Build()
     f.mt:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -16)
     f.mt:SetText("Leatrix Plus")
     S.main = f
-    S.title = MakeTx(f, T.title, 146, -16)
+    if rawget(_G, "LEA_LANG") and LeaLangStand then       -- flow_lea_lang.py: its Language drop-down and list
+        S.lang = LeaLangStand.Make({ kind = "plus", parent = f, saved = "LeaPlusDB", rows = LEA_LANG.rows })
+    end
+    S.title =MakeTx(f, T.title, 146, -16)
     S.button = CreateButton(f, T.button, T.tip, 16, -60).f
     S.cb = MakeCB(f, T.cb, T.tip, true, 16, -100)
     S.cb2 = MakeCB(f, T.cb, T.tip, false, 200, -100)

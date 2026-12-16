@@ -2,5 +2,7 @@
 ## Title: WoW Fitness
 ## Notes: Harness stand-in, not WoW Fitness. It draws a few frames shaped as that addon's, with made-up English.
 ## Version: 0
+## SavedVariables: WoWFitnessDB
 
 Stand.lua
+Lang.lua

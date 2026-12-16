@@ -3,8 +3,9 @@
 load(c): runs flow_spf4.lua (steps 17-19) and flow_spf5.lua (step 20: the addon's own UI/Broker.lua, its LibDataBroker
 launcher's tooltip), and hands step 20 that file, read at run time from the pinned or installed addon (tools/spf_source.py,
 addons_path: lesson 58); never kept in the repo. No file: step 20 is a named SKIP.
-It runs flow_spf6.lua too (step 21: its section of the shared Forever tracker, on spf/.../Tracker.lua).
-MUTANTS: the cuts that must fail step 20 or 21 (merged into flow_spf.MUTANTS).
+It runs flow_spf6.lua too (step 21: its section of the shared Forever tracker, on spf/.../Tracker.lua), and
+flow_spf7.lua (step 22: the tracker's right-click menu in ForeverCore's own frames, on spf/.../Menu.lua).
+MUTANTS: the cuts that must fail step 20, 21 or 22 (merged into flow_spf.MUTANTS).
 """
 import os
 
@@ -34,6 +35,12 @@ MUTANTS = {
     "kinded": ("Words.lua", "    if hit then return uk end", "", 21),
     # a distance with tenths ("1.2k yd") is no longer read: the header stays English
     "tenths": ("Journey.lua", "    local d = Tenths(dist)", "    local d = nil", 21),
+    # step 22 (flow_spf7.lua), ForeverCore's own menu: a row's text is no longer hooked, every row stays English
+    "popup": ("ForeverMenu.lua", '    hooksecurefunc(row, "SetText", OnText)\n', "", 22),
+    # a row's exact text no longer goes first: "Use Hearthstone" goes the "Use <item>" way and stays English
+    "popexact": ("ForeverMenu.lua", "return W.P.Exact(en) or W.Translate(en)", "return W.Translate(en)", 22),
+    # the hold key no longer gives the menu's English back
+    "popheld": ("ForeverMenu.lua", "            elseif not want and t == r[2] then", "            elseif false then", 22),
 }
 
 
@@ -48,7 +55,7 @@ def broker():
 
 
 def load(c):
-    for name in ("flow_spf4.lua", "flow_spf5.lua", "flow_spf6.lua"):
+    for name in ("flow_spf4.lua", "flow_spf5.lua", "flow_spf6.lua", "flow_spf7.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     code = broker()
     if code is not None:

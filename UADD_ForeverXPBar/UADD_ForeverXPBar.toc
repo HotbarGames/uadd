@@ -17,4 +17,5 @@ Screen.lua
 Chat.lua
 Tooltip.lua
 Popup.lua
+Language.lua
 Module.lua

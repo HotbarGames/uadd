@@ -15,4 +15,6 @@ Words.lua
 Screen.lua
 Chat.lua
 Menu.lua
+LangRow.lua
+Lang.lua
 Module.lua

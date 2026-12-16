@@ -174,7 +174,8 @@ local W = U.Walk({
         if item == nil then item = ns.Words.CharGear(fs, s) end   -- a character row's gear name (Readers.lua)
         if item == nil then item = ns.Words.Cards(fs, s) end      -- buff cards, loot feed, flight bar (Cards.lua)
         if item == false then return nil, false end
-        local uk = item or ns.Words.Translate(s)
+        -- last: its language button while ours (Language.lua); an error there leaves only that label English
+        local uk = item or ns.Words.Translate(s) or ns.Lang.Label(fs, s)
         -- its trainer footer and legend: the fit hangs on the other's drawn width (Trained.lua), so never kept
         local keep = not ns.Words.TrainedPair(fs) and nil
         if uk and not ns.Fit.Label(fs, s, uk) then return nil, keep end   -- a pet zone label too narrow (lesson 5)

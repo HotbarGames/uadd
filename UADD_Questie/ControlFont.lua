@@ -18,7 +18,9 @@
 --     entries of an open Questie dropdown, and comes off when such a frame shows other text.
 --   * "/uadd questie off": C.Stop (from HeaderFont.Stop) puts back the fonts of labels that show
 --     English; one still Ukrainian keeps ours until its text turns English (the font follows the text).
---   * Nothing in combat: what was asked for then is done on PLAYER_REGEN_ENABLED.
+--   * Combat: a Ukrainian text gets ours at once (one FontString of an options window, no secure frame; else
+--     a tab first opened in a fight showed boxes until its end, docs/OPEN-BOXES.md 2026-12-16). Only giving a
+--     font back waits (English in our font draws whole), and so does a whole look again: PLAYER_REGEN_ENABLED.
 -- Questie before 12.8 has no canvas.content: left to HeaderFont.lua and UADD/AceFont.lua.
 --
 -- The font (docs/LESSONS4.md, lesson 18 again after lesson 44): the client keeps a file set by hand
@@ -95,7 +97,7 @@ local function OnFont(fs)
         end
     end
     local f = again[fs]
-    if f and not InCombat() then UADD.SafeCall(f, fs) end
+    if f then UADD.SafeCall(f, fs) end      -- Decide: ours at once on Ukrainian, in combat too
 end
 
 -- Ours on fs, at its size and flags; `redecide(fs)` runs after someone else sets a font on it.
@@ -160,13 +162,15 @@ end
 -- in an open Questie dropdown while we are on; off, one still ours keeps it while its text is Ukrainian.
 local Decide
 Decide = function(fs)
-    if InCombat() then
+    local cyr, menu = HasCyr(fs), kindOf[fs] == "menu"
+    local want = cyr and (not menu or active and MenuOpen())
+    if InCombat() then                      -- ours now (never a box); a give-back waits for the fight's end
+        if want then C.Set(fs, Decide) end
         pending[fs] = true
         return Wait()
     end
     pending[fs] = nil
-    local cyr, menu = HasCyr(fs), kindOf[fs] == "menu"
-    if cyr and (not menu or active and MenuOpen()) then
+    if want then
         C.Set(fs, Decide)
     elseif not (cyr and menu and not active and rec[fs]) then
         C.Back(fs)
@@ -198,8 +202,7 @@ end
 
 -- A Questie dropdown opened its menu: ours on the entries that show Ukrainian.
 local function OnOpen(dropdown)
-    if not active then return end
-    if InCombat() then return end           -- a menu opened in combat keeps the game's font
+    if not active then return end           -- in combat too: our font object on a menu row (lesson 38)
     openDrop = dropdown
     if not dropdown:IsMenuOpen() then return end
     local menu = rawget(dropdown, "menu")
@@ -235,12 +238,13 @@ local function Texts(control)
     return out
 end
 
--- Every control of a Questie 12.8 canvas: hook and decide each of its texts once (once per "on").
+-- Every control of a Questie 12.8 canvas: hook and decide each of its texts once (once per "on"). In combat
+-- too (a tab first opened in a fight: its Ukrainian gets ours now), and the whole look runs again at its end.
 function C.Canvas(canvas)
     if not active or rawget(canvas, "content") == nil then return end
     if InCombat() then
         rescan = true
-        return Wait()
+        Wait()
     end
     for _, control in ipairs(type(canvas.controls) == "table" and canvas.controls or {}) do
         if type(control) == "table" and control.GetRegions and not walked[control] then
@@ -265,7 +269,7 @@ end)
 
 -- One more Questie label outside canvas.controls (the search label of its own window): tracked as a control.
 function C.Label(fs)
-    if active and IsFs(fs) and not InCombat() then Track(fs, "control") end
+    if active and IsFs(fs) then Track(fs, "control") end
 end
 
 function C.Start() active = true end

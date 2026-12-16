@@ -46,7 +46,8 @@ local function OfaLanguage()
     return "enUS"
 end
 
-function ns.On() return ready and ofaEnglish and db ~= nil and db.enabled == true and english end
+-- db.choice (Language.lua): "other" when the player picked another language in OneForAll's own list.
+function ns.On() return ready and ofaEnglish and db ~= nil and db.enabled == true and english and db.choice ~= "other" end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -103,6 +104,9 @@ local function Ready()
     if type(IsLoggedIn) == "function" and not IsLoggedIn() then return end
     ready = true
     ofaEnglish = OfaLanguage() == "enUS"
+    -- Drawn in another language at login: the player's pick (its list, its profile), until «Українська» is picked.
+    if not ofaEnglish and db.choice ~= "other" then db.choice = "other" end
+    if english then U.SafeCall(ns.Lang.Install) end  -- ours in its language list, whatever the choice
     if not ofaEnglish then return end
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
         test = function(t) return W.Translate(t) ~= nil end })
@@ -151,6 +155,7 @@ local function Status()
     if not ready then return "чекає: OneForAll не завантажено" end
     if not ofaEnglish then return "не працює: мова OneForAll не англійська (після зміни - /reload)" end
     if not db.enabled then return "вимкнено (/uadd oneforall on)" end
+    if db.choice == "other" then return "не працює: у списку мов OneForAll обрано іншу мову («Українська» там - знову)" end
     return ("увімкнено: OneForAll українською; рядків у вікнах: %d, у чаті: %d, у підказках: %d")
         :format(Screen.Count(), Chat.Prints(), Chat.Tips())
 end
@@ -167,8 +172,9 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
+        if db.enabled and db.choice ~= "other" then return Say("вже увімкнено.") end
         db.enabled = true
+        if db.choice == "other" then db.choice = "uk" end   -- "on" also takes back another language picked
         Begin()
         Say("увімкнено.")
     elseif cmd == "off" then

@@ -51,5 +51,6 @@ Cards.lua
 Caps.lua
 Screen.lua
 Chat.lua
+Language.lua
 Module.lua
 SelfTest.lua

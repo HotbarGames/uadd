@@ -24,6 +24,15 @@ local watched = setmetatable({}, { __mode = "k" })  -- Mastercraft's window: OnS
 local pressing = false                             -- we press Mastercraft's English row ourselves
 
 local function Safe(fn) return U.Safe and U.Safe("mastercraft", fn) or fn end
+-- A hook that ends our module is not under U.Safe (lesson 19: dead after 5 errors): an error is reported and counted.
+local function Guard(fn)
+    return function(...)
+        local ok, err = pcall(fn, ...)
+        if ok then return end
+        U.ReportError(err)
+        U.Fault("mastercraft", err)
+    end
+end
 local function Active() return ns.On and ns.On() == true end
 
 -- ── Finding the button and its list ───────────────────────────────────────────────────────────
@@ -146,7 +155,7 @@ local function Add(menu, rows, en)
     menu:SetHeight(menu:GetHeight() + step)
     done[menu] = e
     hooksecurefunc(menu, "Paint", Safe(Paint))
-    for _, r in ipairs(rows) do r:HookScript("PreClick", Safe(Other)) end
+    for _, r in ipairs(rows) do r:HookScript("PreClick", Guard(Other)) end
     return e
 end
 

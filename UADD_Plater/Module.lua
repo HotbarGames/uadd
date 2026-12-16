@@ -12,7 +12,8 @@
 -- wrap, put back at off while ours is on top: Chat.lua), GameCooltip2.ShowCooltip/ShowSub and the framework's
 -- BuildMenuVolatile (hooksecurefunc post-hooks: Cooltip.lua, Screen.lua). Plater has a language picker of its own: the
 -- module is ours only while Plater's language is English (read at login and after each change of it; a change made
--- while ours shows gives the English back first). On a client that is not English the module does nothing.
+-- while ours shows gives the English back first). Its list has «Українська» too (Language.lua): picked, Plater's own
+-- language call sets its English (its callback saves it). On a client that is not English the module does nothing.
 -- No English of Plater is stored here.
 
 local ADDON, ns = ...
@@ -50,7 +51,8 @@ local function PlaterLanguage()
 end
 ns.PlaterLanguage = PlaterLanguage
 
-function ns.On() return ready and platerEnglish and db ~= nil and db.enabled == true and english end
+-- db.choice: «Українська» or another language picked in Plater's own list (Language.lua); nil (never picked) is ours.
+function ns.On() return ready and platerEnglish and db ~= nil and db.enabled == true and db.choice ~= "other" and english end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -112,6 +114,7 @@ ns.Begin, ns.End = Begin, End
 -- Plater's language changed (its picker): ours only while it is English.
 local function Language()
     if not ready then return end
+    U.SafeCall(ns.Lang.Check)                     -- a language of its own: the player's pick of another
     local now = PlaterLanguage() == "enUS"
     if now == platerEnglish then return end
     platerEnglish = now
@@ -144,6 +147,7 @@ local function Ready()
     if type(IsLoggedIn) == "function" and not IsLoggedIn() then return end
     ready = true
     platerEnglish = PlaterLanguage() == "enUS"
+    U.SafeCall(ns.Lang.Install)                  -- «Українська» in its own language list (Language.lua)
     U.SafeCall(HookLanguage)
     U.SafeCall(U.MissedModule, KEY, { addon = TARGET, keep = Keep,
         test = function(t) return W.Translate(t) ~= nil end })
@@ -191,6 +195,7 @@ local function Status()
     if not ready then return "чекає: Plater не завантажено" end
     if not platerEnglish then return "не працює: мова Plater не англійська (її вибір у вікні Plater)" end
     if not db.enabled then return "вимкнено (/uadd pl on)" end
+    if db.choice == "other" then return "не працює: у списку мов Plater вибрано іншу мову (там же «Українська»)" end
     return ("увімкнено: Plater українською; рядків у вікнах: %d"):format(Screen.Count() + Cool.Count() + Prompt.Count())
 end
 
@@ -205,15 +210,18 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
+        if db.enabled and db.choice ~= "other" then return Say("вже увімкнено.") end
         db.enabled = true
+        db.choice = "uk"                         -- "on" also takes back another language picked in its list
         U.SafeCall(HookLanguage)
         Begin()
+        U.SafeCall(ns.Lang.Redraw)
         Say("увімкнено.")
     elseif cmd == "off" then
         if not db.enabled then return Say("вже вимкнено.") end
         db.enabled = false
         End()
+        U.SafeCall(ns.Lang.Redraw)
         Say("вимкнено. Plater знову англійською.")
     else
         Say(Status())

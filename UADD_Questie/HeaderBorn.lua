@@ -8,6 +8,13 @@
 -- Every CreateFontString of the game passes here (core U.OnNewFontString, under U.SafeCall, lesson 35): with the
 -- module off, or on a frame met before, it leaves at a table look-up; the game's busy frames by their name only
 -- (U.GameMade); any other frame once, by its parent's content field and name. No walk: only that frame's regions.
+--
+-- The tab's controls: Questie makes them in a hidden scroll box ("<canvas>_Scroll") and shows it once the build ends
+-- (QuestieOptionsEngine.lua:206, 257, 309). Our look came up to 0.1 s later, so for those frames the titles, slider
+-- texts and buttons showed our Ukrainian in its own fonts: a size set by hand (SetFontHeight, :145) or a button's
+-- label pins a Latin file (lessons 44, 46): boxes (docs/OPEN-BOXES.md, 2026-12-16). So that scroll box's OnShow
+-- runs the look at once (HeaderWait.lua's LookNow). Found by its name at birth (core U.OnNewFrame: a type test
+-- and one byte for any other frame) with its parent the canvas's content.
 
 local _, ns = ...
 local U = UADD
@@ -48,9 +55,27 @@ local function OnNewText(f)
 end
 B.OnNewText = OnNewText   -- for the checks
 
-local hooked = false
+local SUFFIX, Q = "_Scroll", ("Q"):byte()   -- QuestieOptionsEngine.lua:253: canvas:GetName() .. "_Scroll"
+local hookedBox = setmetatable({}, { __mode = "k" })  -- scroll box -> true once its OnShow is hooked
+local onShown                                 -- fn(canvas): the look at once (HeaderWait.lua's LookNow)
+
+local function OnNewFrame(_, name, parent)
+    if type(name) ~= "string" or not (isOn and isOn()) then return end
+    name = U.Plain(name)
+    if not name or name:byte(1) ~= Q or name:sub(1, #PREFIX) ~= PREFIX or name:sub(-#SUFFIX) ~= SUFFIX then return end
+    local canvas, box = rawget(_G, name:sub(1, -#SUFFIX - 1)), rawget(_G, name)
+    if type(canvas) ~= "table" or type(box) ~= "table" or parent == nil or rawget(canvas, "content") ~= parent
+        or hookedBox[box] or U.HookRefused(box) then return end
+    hookedBox[box] = true
+    box:HookScript("OnShow", function() U.SafeCall(onShown, canvas) end)
+end
+B.OnNewFrame = OnNewFrame -- for the checks
+
+local hooked, hookedFrame = false, false
 -- on: true while the module is on. fn(canvas): our font on that canvas's tab name (HeaderFont.lua's Apply).
-function B.Install(on, fn)
-    isOn, onText = on, fn
+-- shown(canvas): the whole look at once, when the tab's controls show (its scroll box's OnShow).
+function B.Install(on, fn, shown)
+    isOn, onText, onShown = on, fn, shown
     if not hooked then hooked = U.OnNewFontString(OnNewText) end
+    if not hookedFrame and shown then hookedFrame = U.OnNewFrame(OnNewFrame) end
 end

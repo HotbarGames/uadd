@@ -40,7 +40,10 @@ local function Loaded(name)
     return ok and yes and true or false
 end
 
-function ns.On() return ready and lpEnglish and db ~= nil and db.enabled == true and english end
+-- db.choice (Lang.lua, its Language drop-down): nil (first install: ours), "uk", or "other" (another language picked).
+function ns.On()
+    return ready and lpEnglish and db ~= nil and db.enabled == true and db.choice ~= "other" and english
+end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -99,6 +102,8 @@ local function Ready()
     if type(IsLoggedIn) == "function" and not IsLoggedIn() then return end
     ready = true
     lpEnglish = LpEnglish()
+    U.SafeCall(ns.Pick.Start)                         -- its saved language another one: the player's pick
+    if EnglishClient() then U.SafeCall(ns.Pick.Install) end   -- «Українська» in its list, on or not
     if not lpEnglish then
         if EnglishClient() and db.enabled then
             Say("мова Leatrix Plus не англійська, тож переклад вимкнено. Після зміни мови - /reload.")
@@ -124,14 +129,18 @@ frame:SetScript("OnEvent", function(_, event, name)
             db = U.DB(KEY)
             ns.db = db
             if db.enabled == nil then db.enabled = true end
+            ns.Pick.Setup({ key = KEY, saved = "LeaPlusDB" })
         elseif name ~= TARGET then
             return
         end
         U.SafeCall(Ready)
     else
         U.SafeCall(Ready)
-        -- Frames it makes at login: walk again on the next frame.
+        -- Frames it makes at login: walk again on the next frame (its language drop-down too).
         if ns.On() and C_Timer and C_Timer.After then C_Timer.After(0, function() U.SafeCall(Begin) end) end
+        if ready and EnglishClient() and C_Timer and C_Timer.After then
+            C_Timer.After(0, function() U.SafeCall(ns.Pick.Install) end)
+        end
     end
 end)
 
@@ -149,8 +158,9 @@ local function Status()
     if not db then return "ще не завантажено" end
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: Leatrix Plus не завантажено" end
-    if not lpEnglish then return "не працює: мова Leatrix Plus не англійська (після зміни - /reload)" end
     if not db.enabled then return "вимкнено (/uadd lp on)" end
+    if db.choice == "other" then return "не працює: у списку мов Leatrix Plus вибрано іншу мову (/uadd lp on)" end
+    if not lpEnglish then return "не працює: мова Leatrix Plus не англійська (після зміни - /reload)" end
     return ("увімкнено: Leatrix Plus українською; рядків у вікнах: %d"):format(Screen.Count())
 end
 
@@ -165,14 +175,17 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled then return Say("вже увімкнено.") end
+        if db.enabled and db.choice ~= "other" then return Say("вже увімкнено.") end
         db.enabled = true
+        if db.choice == "other" then db.choice = "uk" end   -- "on" takes back another language picked in its list
         Begin()
+        U.SafeCall(ns.Pick.Redraw)
         Say("увімкнено.")
     elseif cmd == "off" then
         if not db.enabled then return Say("вже вимкнено.") end
         db.enabled = false
         End()
+        U.SafeCall(ns.Pick.Redraw)
         Say("вимкнено. Leatrix Plus знову англійською.")
     else
         Say(Status())

@@ -28,6 +28,15 @@ local function Look(canvas, left)
 end
 H.Look = Look
 
+-- The look at once, with no wait: a tab's controls just showed (HeaderBorn.lua, its scroll box's OnShow). In combat
+-- too (ControlFont puts ours on a Ukrainian text at once; give-backs wait). Later looks skip what this one did.
+function H.LookNow(canvas)
+    if not H.Active() then return end
+    pcall(H.Apply, canvas)
+    pcall(Buttons, canvas)
+    if ns.ControlFont then UADD.SafeCall(ns.ControlFont.Canvas, canvas) end
+end
+
 -- Questie 12.13's search (SetSearchText) builds each shown popup tab again while the old content stays
 -- shown, then swaps the new content and controls in (QuestieOptionsEngine.lua:532-574): no OnShow, and
 -- canvas.UpdateScrollLayout stays set. So we look at such a tab every step until its new content is in,

@@ -27,4 +27,5 @@ Cooltip.lua
 Prompt.lua
 Chat.lua
 Wake.lua
+Language.lua
 Module.lua

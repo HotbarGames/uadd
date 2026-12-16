@@ -205,6 +205,7 @@ local function Init()
     end
     local cache = N.LoadCache(db)
     local state = L.Prepare(cache.zones)
+    if state == "on" and ns.Lang.Aside(db) then return end      -- another language picked in Questie's list
     if state == "on" then
         T.Install()
         N.PublishCached(cache)
@@ -229,6 +230,7 @@ end)
 local function Status()
     if not db then return "ще не завантажено" end
     if L.state == "off" then return "вимкнено (/uadd questie on)" end
+    if L.state == "aside" then return ns.Lang.Status() end
     if L.state == "no-questie" then return "не знайдено Questie" end
     if L.state == "conflict" then return "не працює: Questie вже перекладає інший аддон" end
     local s, c = L.stats, N.counts
@@ -258,11 +260,12 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = args:lower():match("^(%S*)")
     if cmd == "on" then
-        db.enabled = true
+        db.enabled = true; U.SafeCall(ns.Lang.Want)
         if L.state == "on" then return Say("вже увімкнено.") end
         Say("увімкнено. Введіть /reload, щоб Questie заговорив українською.")
     elseif cmd == "off" then
         db.enabled = false
+        if L.state == "aside" then return ns.Lang.Off() end
         if L.state ~= "on" then return Say("вже вимкнено.") end
         N.Stop()
         CancelApply()

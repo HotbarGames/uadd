@@ -19,14 +19,14 @@ local hookedButton = {}
 local function ApplyButton(button)
     local fs = button:GetFontString()
     local text = fs and UADD.Plain(fs:GetText())
-    if not fs or InCombat() then return end
+    if not fs then return end
     local C = ns.ControlFont                 -- its C.Set / C.Back: right whether or not the client keeps a hand-set file
     -- The font follows the text, off too: Ukrainian left until /reload keeps ours (ControlFont's Decide).
-    if type(text) == "string" and text:find(CYR) then C.Set(fs) else C.Back(fs) end
+    -- In combat ours goes on at once (never a box); a give-back waits for ControlFont's look after the fight.
+    if type(text) == "string" and text:find(CYR) then C.Set(fs) elseif not InCombat() then C.Back(fs) end
 end
 
 function ns.HeaderButtons(canvas)
-    if InCombat() then return end
     for _, control in ipairs(type(canvas.controls) == "table" and canvas.controls or {}) do
         local b = type(control) == "table" and control.widget
         if type(b) == "table" and b.GetFontString then

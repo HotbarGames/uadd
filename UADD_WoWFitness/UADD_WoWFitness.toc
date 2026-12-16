@@ -17,4 +17,5 @@ Glued.lua
 Screen.lua
 Chat.lua
 Menu.lua
+Language.lua
 Module.lua

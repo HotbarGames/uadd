@@ -159,6 +159,37 @@ shake (`tools/harness/chaos_mc_lang.py`, from `chaos_mods._mc`): 200 random pick
 text whole. `python3 -m unittest tools.test_scan_addon` (`test_picker`, `test_picker_not_a_list`,
 `test_9_mastercraft_picker`; code `tools/scan_picker.py`).
 
+**Lesson 101 again, one list frame for every drop-down (OneForAll, 2026-12-16).** OneForAll's Language list is its
+shared drop-down frame (UI.OpenDropDown), reused by all its lists, and a pick there applies after a reload. Rule: know
+the language list by the options it is given (its LANGUAGES table), add our row on that open only and hide it on any
+other; press its own pick function for English, never a row whose click another list may own; its language is read at
+login. Check: `python3 tools/harness/flow_ofa_lang.py --prove` (ofl 1-8), chaos `chaos_ofa_lang.py` (from `_ofa`).
+
+**Lesson 101 again, a game dropdown's radios (WoW Fitness, 2026-12-16).** Its Language list is a game dropdown
+(WowStyle1DropdownTemplate), built again through Menu.PopulateDescription at each open and each update of its shown
+text; a pick applies after a reload. Rule: an always-on post-hook knows the list by its owner's `options` (its
+LANGUAGE_OPTIONS) and the radios' data, adds our radio ("Ukrainian" as its element text, so the dropdown's shown text
+never boxes; «Українська» drawn by U.MenuRow), makes its radios read as not picked while ours is (SetIsSelected), and
+wraps each radio's responder so the module steps aside before its own code saves; its English radio's own responder
+saves English when ours is picked. Check: `python3 tools/harness/flow_wfit_lang.py --prove` (wfl 1-8), chaos
+`chaos_wfit_lang.py` (from `chaos_wfit._wfit`).
+
+**Lesson 101 again, our End rebuilds its page before its setter wrote (EllesmereUI, 2026-12-16).** Picking another
+language ran our Other (End, which builds its open page again) before its own setter wrote the language, so the row
+showed the old pick. Rule: after its setter, build the page once more (`ns.Pages`, waits in combat). A label whose
+builder set a file by hand: our object does not take, so `U.CyrOnOwn` after `U.CyrOnLocked` (lesson 44), else
+"Ukrainian". Check: `python3 tools/harness/flow_eui_lang.py --prove` (eul 1-11, stand-in
+`tools/harness/eui/EllesmereUIOptionsLang`), chaos `chaos_eui_lang.py` (from `_eui`).
+
+**Lesson 101 again, a list that names ours itself (Questie, 2026-12-16).** Questie's "Select UI Locale" list already
+showed «Українська» (from our QUESTIE_LOCALES_OVERRIDE), but a pick of ours saved "ukUA" in Questie's own settings,
+another pick left our module running, and after "/uadd questie off" or in combat the row's Cyrillic sat in Questie's
+font (our font code was off or waiting for the fight's end: boxes, found by the chaos shake). Rule: ours picked hands
+its own setter its English and saves our choice; at load a wrap of its locale start makes ours the one in force; another
+pick: the module stands aside (only our font code for the row); the row's name is plain "Ukrainian" whenever our font
+code cannot put our font on it. Check: `python3 tools/harness/flow_questie_lang.py --prove` (ql 1-10), chaos
+`chaos_questie_lang.py` (from that flow's run_checks: UADD_Questie has no chaos.py recipe).
+
 **Lesson 56 again, a tooltip's title is an item's name (Mastercraft, 2026-12-16).** What went wrong: a material's
 source tooltip (the magnifier on a recipe's reagent row) showed its title English while the row said
 «Рунна Нитка» and the lines under the title were ours. Mastercraft adds the item's name as the first line in gold
@@ -185,3 +216,38 @@ Rule: a label the addon makes through a game template is marked by its own field
 handed to the same screen code (font, hold, off); the button is sized for the English, so a short word (lesson 5:
 «Поділитися»), only for that English (`UADD_Mastercraft/Share.lua`).
 Check: `flow_mc_shot1216.py` share 1-2, mutants `share-look`, `share-short`.
+
+**Lesson 36 again: a wait that leaves boxes (Questie, 2026-12-16).** UADD_Questie's ControlFont did nothing in
+combat, so an options tab first opened in a fight showed our Ukrainian in Questie's fonts until its end (boxes).
+Rule: putting our font on a Cyrillic text is never what waits (lesson 45 comes first); only a give-back, a big walk
+again or a secure frame waits. Check: `python3 tools/harness/flow_controls.py --prove`, step "combat: options tabs".
+
+**Lesson 15 again, a page title set only by the full draw (Dungeon Journal, 2026-12-16).** The owner held Shift on a
+dungeon's page: its name stayed Ukrainian. The journal sets the title only in its full page draw; our hold key runs
+the light redraw (lists, not the header), so the title kept the words of its draw both ways: ours while held, and a
+page opened while held kept its English after the release (lesson 71). Rule: on each hold and release (off and on
+run the full draw), a header text the light redraw skips gets the words of now, by the addon's own path in each state (`Head.lua`
+`Named`: the name with our hold flag set and unset), and only while it shows the other state's word.
+Check: `python3 tools/harness/flow_dj_title.py --prove` steps 1-6, mutants `title` (step 2), `release` (step 4).
+
+**Lesson 54 again, a tab's controls shown before our timed look (Questie, 2026-12-16).** Questie builds an options
+tab's controls in a hidden scroll box and shows it when the build ends; our look came every 0.1 s, so for those frames
+a title with a size set by hand and the button labels showed our Ukrainian in Latin files (boxes). The flows read
+fonts only after a wait, so only the game-wide box check saw it, once `flow_controls` ran in run.py. Rule as before:
+look in the frame the texts show (`UADD_Questie/HeaderBorn.lua` hooks that scroll box's OnShow at birth, HeaderWait.lua
+`H.LookNow`). Check: `flow_controls.py --prove` step "boxes: options tabs" (mutant `lookshow`).
+
+## 102. A library's own right-click menu was nobody's (Shortest Path Forever, 2026-12-16)
+
+The owner's shot: the journey tracker's right-click menu had our title, but every row was English (Guide me, Use
+Hearthstone, Lock the tracker, the Tracker submenu). Its library, ForeverCore, draws menus in its own frames
+(`ForeverCoreContextMenu`, `...2` for a submenu), not in the game's Menu: Menu.lua's hooks never saw them, and no walker
+root held them. The submenu's words live in the library's TrackerHost.lua, which our extractor did not read, and one row
+is the game global `OFF`. The menu sets each row's text, then measures it and sizes itself to the widest row, so a
+word put on later (a walk on the next frame) would be cut or overflow.
+Rule: when an addon brings its own menu or popup frames, list them as a surface of their own. Put ours on in the
+row's own SetText post-hook (per object, found as the row makes its label: `U.OnNewFontString`), so the measure
+already sees ours; leave clicks, ticks and arrows alone. Look up a row's whole text exactly first: the same English
+may also be the start of a template ("Use Hearthstone" against "Use <item>"). The extractor reads the library files
+that hold its rows (`tools/spf_source.py` LIB_FILES, and `rawget(_G, "OFF") or "Off"`).
+Check: `python3 tools/harness/flow_spf.py --prove` step 22, mutants `popup`, `popexact`, `popheld`.

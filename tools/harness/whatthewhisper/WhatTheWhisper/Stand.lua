@@ -210,6 +210,33 @@ function S.render()
 end
 S.render()
 
+-- Its settings' Get and Set (by a dotted path into its profile; Set writes, then Options.Apply) and its language
+-- list (Options.LocaleOptions: "auto", then each of its locales by its own name, an option table each, made new on
+-- each call). Its settings page builds the language row (S.langRow) each time it opens: the list, and the value
+-- Options.Get gives, shown with its label and font; a pick is Options.Set of that value (its dropdown's onChange).
+local function Resolve(path)
+    local node, last = ns.db.profile, nil
+    for key in string.gmatch(path, "[^%.]+") do
+        if last then
+            node = node[last]
+            if type(node) ~= "table" then return nil end
+        end
+        last = key
+    end
+    return node, last
+end
+function ns.Options.Get(path)
+    local node, key = Resolve(path)
+    return node and node[key]
+end
+S.writes = {}
+function ns.Options.Set(path, value)
+    local node, key = Resolve(path)
+    if not node or node[key] == value then return end
+    node[key] = value
+    S.writes[#S.writes + 1] = tostring(value)
+    ns.Options.Apply(path, value)
+end
 S.print = ns.Print          -- its own, from before any module
 
 -- The icon picker and the export window: each writes its texts when it opens (keys from the feed), not redrawn.

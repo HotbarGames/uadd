@@ -9,7 +9,7 @@ Steps: 1 panel is ours, Cyrillic font, no box  2 hold key  3 off: English, font 
 later  5 print with its prefix  6 tooltips  7 Map Filter menu rows  8 settings page  9 arrow set every frame (cheap)
 10 glued lines: whole Ukrainian or whole English  11 off and on x100  12 combat  13 game names (UADD.UALL routes)  14 settings sub-pages' names (flow_spf3.lua)  16 a row whose NPC name is Cyrillic already (flow_spf3.lua)
 20 its launcher's tooltip (its own UI/Broker.lua, flow_spf5)  21 its section of the shared Forever tracker: header,
-block title, step rows, pooled blocks (spf/.../Tracker.lua, flow_spf6.lua)  15 5 errors turn the module off (run last: ORDER).
+block title, step rows, pooled blocks (spf/.../Tracker.lua, flow_spf6.lua)  22 its right-click menu (flow_spf7.lua)  15 5 errors turn the module off (run last: ORDER).
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its half-translation check
 (halves_spf.py; it runs once halves_mods.spf and COVERED know the module, else it is a SKIP).
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -30,7 +30,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_ShortestPathForever", "ShortestPathForever"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "spf", TARGET), session.FLAVOR)
-ORDER = list(range(1, 15)) + [16, 17, 18, 19, 20, 21, 15]    # 15 turns the module off for good: it runs last
+ORDER = list(range(1, 15)) + [16, 17, 18, 19, 20, 21, 22, 15]    # 15 turns the module off for good: it runs last
 
 
 def upto(step):

@@ -62,11 +62,39 @@ local function QuestsLabel()
     if label and label.GetText then Pair(label:GetText(), toEn[label:GetText()] and nil or H.WORDS.quests) end
 end
 
+-- The page's name for the key in one state of ours (held: the journal's English), through FDJ's own path
+-- (its page wrappers too), so the pair is exactly what its full draw would write in each state.
+local function Named(name, page, held)
+    local was = ns.held
+    ns.held = held
+    local ok, r = pcall(name, page)
+    ns.held = was
+    return ok and type(r) == "string" and r ~= "" and r or nil
+end
+
+-- The dungeon page's title (owner's report, 2026-12-16; lesson 15 again): FDJ sets it only in its full page
+-- draw, and the light redraw (the hold key) redoes the lists, not the header, so held it kept our name, and a
+-- page opened while held kept its English after the release. While our language is chosen, a title that shows
+-- the page's name in the other state gets the name of now; any other text (a recipe's item, a blank) is FDJ's.
+local function Title(f)
+    local fdj, t = FDJ(), rawget(f, "dungeonTitle")
+    if not (ns.Lang.Wants() and fdj and type(t) == "table" and t.GetText and type(fdj.GetSelectedDungeon) == "function"
+        and type(fdj.LocalizeDungeonName) == "function") then return end
+    local page = fdj.GetSelectedDungeon()
+    local d = page ~= nil and type(fdj.DB) == "table" and fdj.DB[page]
+    if type(d) ~= "table" or d.recipeSearchTitle then return end
+    local uk, en = Named(fdj.LocalizeDungeonName, page, false), Named(fdj.LocalizeDungeonName, page, true)
+    local want = ns.Lang.Active() and uk or en
+    local other = want == uk and en or uk
+    if want and other and want ~= other and t:GetText() == other then t:SetText(want) end
+end
+
 -- The header's texts in the language of the moment (on, off, the hold key).
 local TEXTS = { "dungeonMeta", "stockadeItemsTBD", "stockadeLootTBD", "questsTBD" }
 function H.Texts()
     local f = Frame()
     if not f then return end
+    UADD.SafeCall(Title, f)
     QuestsLabel()
     local uk = on and ns.Lang.Active()
     for _, key in ipairs(TEXTS) do

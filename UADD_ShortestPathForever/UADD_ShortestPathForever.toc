@@ -19,5 +19,6 @@ Journey.lua
 Screen.lua
 Chat.lua
 Menu.lua
+ForeverMenu.lua
 Pages.lua
 Module.lua

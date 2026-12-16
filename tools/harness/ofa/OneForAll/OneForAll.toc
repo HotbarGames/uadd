@@ -5,3 +5,4 @@
 ## SavedVariables: OneForAllDB
 
 Stand.lua
+Lang.lua

@@ -3,7 +3,8 @@
 -- Words.lua knows ours by the hash of each English text. Where they show:
 --   * its windows: Screen.lua (the core walker, U.Walk);
 --   * its prints, its tooltip lines and its popups: Chat.lua (U.PrintHook, U.TipLines, U.Popups);
---   * its settings sub-pages' names in the game's settings tree: Pages.lua (lesson 30).
+--   * its settings sub-pages' names in the game's settings tree: Pages.lua (lesson 30);
+--   * the game's menus it adds rows to: Menu.lua; its own right-click menus (ForeverCore's frames): ForeverMenu.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its saved data and the game's globals are
 -- never written. On a client that is not English the module does nothing. No English of Shortest Path Forever is stored here.
 -- It has no language setting of its own: its Locales/*.lua follow the game's GetLocale, so EnglishClient covers it.
@@ -42,12 +43,13 @@ function ns.Guard(fn)
 end
 
 local Screen, W = ns.Screen, ns.Words
-local Chat, Menu, Pages = ns.Chat, ns.Menu, ns.Pages
+local Chat, Menu, Pages, FMenu = ns.Chat, ns.Menu, ns.Pages, ns.ForeverMenu
 
 local function Sync()
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
     U.SafeCall(Menu.Sync)
+    U.SafeCall(FMenu.Sync)
     U.SafeCall(Pages.Sync)
 end
 ns.Sync = Sync
@@ -61,6 +63,7 @@ local function Begin()
     if type(InCombatLockdown) == "function" and InCombatLockdown() then waited = true end
     U.SafeCall(Chat.Install)
     U.SafeCall(Menu.Install)
+    U.SafeCall(FMenu.Install)
     U.SafeCall(Screen.Install)
     U.SafeCall(Pages.Install)
     Sync()
@@ -70,6 +73,7 @@ end
 local function End()
     U.SafeCall(Chat.Remove)
     U.SafeCall(Menu.Remove)
+    U.SafeCall(FMenu.Remove)
     U.SafeCall(Screen.Remove)
     U.SafeCall(Pages.Remove)
     W.Forget()

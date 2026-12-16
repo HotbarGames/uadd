@@ -68,6 +68,9 @@ function S.Build()
     f:SetPoint("CENTER")
     table.insert(UISpecialFrames, f:GetName())
     S.main = f
+    if rawget(_G, "LEA_LANG") and LeaLangStand then       -- flow_lea_lang.py: its Language drop-down and list
+        S.lang = LeaLangStand.Make({ kind = "sounds", parent = f, saved = "LeaSoundsDB", rows = LEA_LANG.rows })
+    end
     S.title = Text(f, "GameFontNormal", Key(T.title), 146, -16)
     local tab = CreateFrame("Button", nil, f)
     tab:SetSize(80, 20)

@@ -56,6 +56,7 @@ class Flow:
         c.lua.execute(read_text(os.path.join(HERE, "flow_dropdown.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_dropdown_app.lua")))
         c.lua.execute(read_text(os.path.join(HERE, "flow_controls.lua")))
+        c.lua.execute(read_text(os.path.join(HERE, "flow_controls_combat.lua")))
         c.F = c.H.flow
         c.F.spyReset()
         c.seen_errors = 0

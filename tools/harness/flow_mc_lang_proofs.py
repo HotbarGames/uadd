@@ -67,7 +67,7 @@ def proofs():
                             "local function Pick(menu, en)\n    if InCombatLockdown() then return end\n")),
         ("mcl 15", _replace("    Adopt(b)                                                  -- a list made", "    -- ")),
         # (its rows' PreClick and L.Check both see another language picked: both taken out)
-        ("mcl 2", _replace('for _, r in ipairs(rows) do r:HookScript("PreClick", Safe(Other)) end', "",
+        ("mcl 2", _replace('for _, r in ipairs(rows) do r:HookScript("PreClick", Guard(Other)) end', "",
                            'if db and db.choice ~= "other" and sure and lang ~= "en" then', "if false then")),
         ("mcl 3", _replace('local ok = pcall(fn, en, "LeftButton", false)', "local ok = true")),
         ("mcl 4", _replace("    if ns.Begin then ns.Begin() end\n    L.Redraw()",
