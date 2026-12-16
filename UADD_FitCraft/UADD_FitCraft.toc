@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: FitCraft українською: нагадування про вправи, цілі, налаштування, навчання, повідомлення. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.6.1
+## Version: 1.6.2
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, FitCraft
 ## X-Category: Localization
