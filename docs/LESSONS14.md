@@ -251,3 +251,12 @@ already sees ours; leave clicks, ticks and arrows alone. Look up a row's whole t
 may also be the start of a template ("Use Hearthstone" against "Use <item>"). The extractor reads the library files
 that hold its rows (`tools/spf_source.py` LIB_FILES, and `rawget(_G, "OFF") or "Off"`).
 Check: `python3 tools/harness/flow_spf.py --prove` step 22, mutants `popup`, `popexact`, `popheld`.
+
+**Lesson 34 again, a buff card's title set once (OneForAll, 2026-12-17).** The owner's shot: a weapon oil's card
+showed its item in English over our weapon line. Both sources have the item (ClassicUA's 20744, UALL Forever's
+Items.lua) and it fits (about 150 of 176 pixels). But OneForAll sets a title only when an aura or an item changes; its
+ticker repaints only the line below. A card shown at login or a /reload, before ClassicUA settles, or in combat, got
+"not now"; the miss was not kept, but nothing asked again. P.Item and the Spell piece drop the "not now" too.
+Rule: a text set once with a game name asks again after a "not now": every 3 s, at most 10 times, never in combat,
+while it still shows that English, through the walker (`W.Apply`). Fix: `UADD_OneForAll/Cards.lua` (`NotNow`,
+`Later`, `Again`). Check: `python3 tools/harness/flow_ofa.py --prove` step 24 "title: not now", mutant `cardwait`.
