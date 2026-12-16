@@ -45,11 +45,50 @@ local MISS = false
 
 local function Key(s) return "Code." .. U.Hash(s) end
 
+-- 2b. One capitalised word of ours inside the line (a workout type: "... on <type>; ..."), its numbers as %d: no
+-- try of the core cuts a word out of a line's middle. At most MAXWORD words looked at.
+local MAXWORD = 8
+local function Word(s)
+    local codes, pos, n = P.Codes(s), 1, 0
+    while n < MAXWORD do
+        local a, b = find(s, "%u[%a'%-]*", pos)
+        if not a then return nil end
+        n = n + 1
+        local x = sub(s, a, b)
+        if not P.InCode(codes, a, b) and P.Exact(x) then
+            local uk = P.Fill(s, P.With(P.Base(s, codes, { { a, b } }), { a = a, b = b, en = x }))
+            if uk then return uk end
+        end
+        pos = b + 1
+    end
+    return nil
+end
+
+-- 2c. One number as the slot, the other numbers kept as written ("day <n> of 7"): the core's tries make every number
+-- a slot. As %s, then as %d; at most MAXNUM numbers looked at.
+local MAXNUM = 4
+local function OneNum(s)
+    local codes, pos, n = P.Codes(s), 1, 0
+    while n < MAXNUM do
+        local a, b = find(s, "%d+", pos)
+        if not a then return nil end
+        n = n + 1
+        if not P.InCode(codes, a, b) then
+            for _, d in ipairs({ false, true }) do
+                local uk = P.Fill(s, { { a = a, b = b, kind = "num", d = d, en = sub(s, a, b) } })
+                if uk then return uk end
+            end
+        end
+        pos = b + 1
+    end
+    return nil
+end
+
 local function Whole(s)
     if s == "" then return nil end
     local uk = P.Exact(s)
     if uk then return uk end
-    uk = P.Shapes(s)
+    uk = P.Shapes(s) or Word(s) or OneNum(s)
     if type(uk) == "string" and uk ~= "" then return U.Plural(uk, true) end
     return nil
 end
@@ -108,12 +147,44 @@ end
 
 -- Cheap (lesson 12): may this tooltip line of the game be ours? Hashes only, no fill, no cache growth: the whole text,
 -- or, for a short line with a number, its count shape (each number as %d, then as %s): "25 <exercise>" in a double line.
+-- A short line also tries one slot (U.TipLines keeps each answer by text, lesson 53): a capitalised word that is a
+-- whole text of ours (a workout type: "Current: <type>", "Active (<type>)", "... on <type>; ..."), each number alone,
+-- the rest after ": " or after the last space. Never more than MAXWORDS words or MAXNUMS numbers.
+local MAXPROBE, MAXWORDS, MAXNUMS = 160, 8, 4
+local function Has(s) return ns.FCR[Key(s)] ~= nil end
+local function Counts(s) return Has((gsub(s, "%d+", "%%d"))) or Has((gsub(s, "%d+", "%%s"))) end
+local function OneSlot(s)
+    local pos, n = 1, 0
+    while n < MAXWORDS do
+        local a, b = find(s, "%u[%a'%-]*", pos)
+        if not a then break end
+        n = n + 1
+        if Has(sub(s, a, b)) then
+            local t = sub(s, 1, a - 1) .. "%s" .. sub(s, b + 1)
+            if Has(t) or (find(t, "%d") and Counts(t)) then return true end
+        end
+        pos = b + 1
+    end
+    pos, n = 1, 0
+    while n < MAXNUMS do
+        local a, b = find(s, "%d+", pos)
+        if not a then break end
+        n = n + 1
+        local head, tail = sub(s, 1, a - 1), sub(s, b + 1)
+        if Has(head .. "%s" .. tail) or Has(head .. "%d" .. tail) then return true end
+        pos = b + 1
+    end
+    local c = find(s, ": ", 1, true)
+    if c and Has(sub(s, 1, c + 1) .. "%s") then return true end
+    local sp = find(s, " [^ ]+$")
+    return sp ~= nil and Has(sub(s, 1, sp) .. "%s")
+end
 function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
-    if ns.FCR[Key(s)] ~= nil then return true end
-    if #s > MAXCOUNT or not find(s, "%d") then return false end
-    return ns.FCR[Key((gsub(s, "%d+", "%%d")))] ~= nil or ns.FCR[Key((gsub(s, "%d+", "%%s")))] ~= nil
+    if Has(s) then return true end
+    if #s <= MAXCOUNT and find(s, "%d") and Counts(s) then return true end
+    return #s <= MAXPROBE and OneSlot(s)
 end
 
 -- A field the game formats itself (a popup's text with its %s): our template as it is, only when each slot is a

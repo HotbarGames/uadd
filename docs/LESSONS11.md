@@ -143,3 +143,16 @@ alike calls needs a gap that is not fixed. Fix: `tools/harness/load_bench.lua` G
 mean P). After: 48265 with the new module, 47334 without; mutants 58065-61642. Check:
 `tools/test_load_bench.py` test_sampler_not_in_step (a probe's sampled share near its exact share for 16 lengths;
 with `LB.FIXED`, the old gap, it must fail).
+
+**Lesson 12 again, a word slot behind the tooltip gate (FitCraft, 2026-12-16).** The owner's check showed the
+minimap tip's "Active (Standard)" and the menu tip's "Current: Standard" English, and missed.py the quest trigger's
+"Stacks up to 12 quests on Standard; ...", though our data had all three templates. The tooltip gate (W.Maybe) let
+a line in only by its whole hash or its numbers as %d, so a line whose slot holds a word (the workout type) never
+reached Translate. And the third had no shape in the core at all: U.Shapes cuts a word slot only at a line's end,
+never in its middle beside a number, so "day 3 of 7" (one number the slot, the 7 written in the template) failed too.
+Rule: the gate lets in every shape the module's Translate can fill, each by one hash (a capitalised word of ours
+as %s, each number alone, the rest after ": " or the last space), kept by text (lesson 53); a shape the core lacks
+is a module try built on P.Fill. Fix: `UADD_FitCraft/Words.lua` OneSlot (the gate), Word and OneNum (the tries).
+Check: `python3 tools/harness/flow_fcr.py --prove`, "real tooltip templates with ours pass the tooltip gate" (every
+real tooltip template whose slots are values and our texts, filled, must be ours and pass the gate), mutants
+`gate`, `word`, `onenum`; 5 FitCraft templates left `UNFIT` in `tools/halves_unfit.py`.

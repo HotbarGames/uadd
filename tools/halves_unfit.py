@@ -104,11 +104,9 @@ UNFIT = {
         "Code.f9e70fb0": "no Ukrainian for it yet: the 2026-12-12 rows are being translated (local/alf drafts); drop this once it lands",
         **{"Code." + k: "stays English by rule: a slot holds an English ending or suffix (u: 'recipe' + 's', a tail)" for k in ("51fbcd04", "3889fa94")}},
     "UADD_FitCraft": {
-        **{"Code." + k: "a real gap: a word slot (t: a prompt title, a workout type) beside a number slot; U.Shapes finds a word slot only alone at an end, so the whole line stays English" for k in ("5cf9c2a6", "5a101e63", "c7645062")},
         "Code.43363a32": "a real gap: its slot holds a glued status line (a count template of its own) or nothing; no reader for the glued pair, so the hint stays English",
         **{"Code." + k: "stays English by rule: a slot holds a game name glued with the dungeon progress (n and t, lesson 6); no reader for the glued parts" for k in ("9e6e7b05", "ca294bf8")},
         "Code.0dcd5087": "a real gap: its tail slot is a slash word (' | custom', kept English) or a list of typed workout names; no reader for that tail",
-        **{"Code." + k: "stays English: the sentence's own 7 reads as a value slot, so it never matches its template" for k in ("2f7437bc", "a6049ce7")},
     },
     # WoW Forever Fitness (all rights reserved: keys only). Sorts: tools/wff_sorts.py; mid-line word slots: Index.lua
     "UADD_WoWForeverFitness": {

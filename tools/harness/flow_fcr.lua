@@ -153,6 +153,17 @@ function M.real(en)               -- a real text of the addon's (read by Python 
     S.popup.title:SetText(en)
     return S.popup.title:GetText(), want
 end
+-- A real tooltip line filled as the addon fills it (Python fills a real template): the gate's answer, then ours.
+-- M.sorts: a real template's slot letters in our data (nil: not ours or no slot).
+function M.gate(en)
+    if not S then M.inject() end
+    return ns.Words.Maybe(en) == true, ns.Words.Translate(en)
+end
+function M.sorts(template)
+    if not S then M.inject() end
+    local s = ns.SORT[Key(template)]
+    return type(s) == "string" and s or nil
+end
 
 -- Box cases (seeded by tools/new_module.py): texts with marks our fonts may lack, and one 250-character text. Every risk
 -- goes through the prompt's title (the module's main text path, step 14 of the same walk); the line must be whole and in a
