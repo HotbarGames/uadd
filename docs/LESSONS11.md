@@ -155,4 +155,13 @@ as %s, each number alone, the rest after ": " or the last space), kept by text (
 is a module try built on P.Fill. Fix: `UADD_FitCraft/Words.lua` OneSlot (the gate), Word and OneNum (the tries).
 Check: `python3 tools/harness/flow_fcr.py --prove`, "real tooltip templates with ours pass the tooltip gate" (every
 real tooltip template whose slots are values and our texts, filled, must be ours and pass the gate), mutants
-`gate`, `word`, `onenum`; 5 FitCraft templates left `UNFIT` in `tools/halves_unfit.py`.
+`gate`, `word`, `onenum`; 5 FitCraft templates left `UNFIT` in `tools/halves_unfit.py`. The checks moved to
+`tools/harness/flow_fcr_lines.py`.
+
+**Lesson 6 again, a reminder title glued from parts (FitCraft, 2026-12-16).** The owner's shot showed the reminder
+window's title, a quest with the water and eye break, English while every row under it was ours. When several
+triggers share one popup, FitCraft joins each part's name by " + " (a stacked part gets " x<n>"); each part was ours
+alone, the joined line has no key. Rule: a line glued from parts is read part by part, all ours or the whole line
+English. Fix: `UADD_FitCraft/Words.lua` Parts. Check: `python3 tools/harness/flow_fcr.py --prove`, "a reminder title
+of several parts is ours, or English whole" (parts and joiner read from the installed Prompts.lua; a part not ours
+keeps the exact English), mutant `parts`.

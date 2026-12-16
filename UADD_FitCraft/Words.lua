@@ -8,6 +8,7 @@
 --   2. as a template with its slots filled (U.Shapes: values; game names only through the names core, ClassicUA and
 --      UALL Forever; free names as typed, never one with small letters or glue: lesson 7), then the plural marks
 --      {one|few|many} after its number (U.Plural): a count drawn as "25 <exercise>" is the template "%d <exercise>";
+--   2d. a reminder title of parts joined by " + ": each part as above (a stacked one "<part> x<n>"), all or nothing;
 --   3. a text of several lines: each line as above; one line with English words left: the whole text stays English.
 -- Anything else: nil, the English stays (no half lines, lesson 27). A game name a route asked to wait for: nil, not
 -- kept (lesson 34), asked again on the next walk.
@@ -93,6 +94,32 @@ local function Whole(s)
     return nil
 end
 
+-- 2d. A reminder title made of parts (a cause and its extras: "<cause> + <extra>"), each part ours, a stacked part as
+-- "<part> x<n>"; one part not ours: the whole title stays English (lesson 6). At most MAXPARTS parts, plain finds.
+local JOIN, MAXPARTS = " + ", 12
+local function Part(p)
+    local uk = Whole(p)
+    if uk then return uk end
+    local a = find(p, " x%d+$")
+    if not a or a == 1 then return nil end
+    uk = Whole(sub(p, 1, a - 1))
+    return uk and uk .. sub(p, a) or nil
+end
+local function Parts(s)
+    if not find(s, JOIN, 1, true) then return nil end
+    local out, pos = {}, 1
+    while true do
+        if #out >= MAXPARTS then return nil end
+        local a = find(s, JOIN, pos, true)
+        local uk = Part(sub(s, pos, (a or #s + 1) - 1))
+        if not uk then return nil end
+        out[#out + 1] = uk
+        if not a then break end
+        pos = a + #JOIN
+    end
+    return table.concat(out, JOIN)
+end
+
 -- 3. Several lines: each one ours, or one with no words at all.
 local function Lines(s)
     local out, n, any, pos = {}, 0, false, 1
@@ -114,7 +141,7 @@ local function Lines(s)
 end
 
 local function Look(s)
-    local uk = Whole(s)
+    local uk = Whole(s) or Parts(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
     return uk
 end

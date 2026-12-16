@@ -14,10 +14,10 @@ mutants(check) cuts one fix out of the module in memory and wants its step to fa
 """
 import gc
 import os
-import re
 import sys
 
 import boxes
+import flow_fcr_lines as lines
 import halves_mods
 import session
 from loader import Addon, Client, lua_str, read_text, txt
@@ -121,49 +121,6 @@ def real_keys(check, M):
     check(name, not bad, f"{n} real texts; wrong: {bad}")
 
 
-TIP_CALL = ("GameTooltip", "extraTip", "AddLine", "AddDoubleLine")
-
-
-def tip_gate(check, M):
-    """Every real template a tooltip shows whose slots are only values and our texts (`v`, `t`), filled as the addon
-    fills it (a number; a real workout type of ours), must come out ours and pass the tooltip gate (Words.Maybe): a line
-    the gate keeps out stays English in the game (2026-12-16: "Current: <type>", "Active (<type>)", "... on <type>;
-    ...", and "day <n> of 7", where one number is the slot and the other is written in the template)."""
-    name = "real tooltip templates with ours pass the tooltip gate"
-    try:
-        import fcr_source as S
-        addon = S.addon_dir()
-        rows, why = S.source(addon)
-    except Exception as e:  # noqa: BLE001
-        return check(name, None, f"SKIP: addon not readable ({type(e).__name__})")
-    word = next((r[1] for r in rows if r[0] == "Code.e0b24476"), None)    # a workout type of ours (FitCraft.lua label=)
-    if not word:
-        return check(name, None, "SKIP: no workout type in the addon")
-    lines = {}
-    n, bad = 0, []
-    for key, en, _b, places, _note in rows:
-        if "%s" not in en and "%d" not in en:
-            continue
-        tip = False
-        for f, line in places:
-            if f not in lines:
-                lines[f] = (addon / f).read_text(encoding="utf-8", errors="replace").split("\n")
-            if 0 < line <= len(lines[f]) and any(w in lines[f][line - 1] for w in TIP_CALL):
-                tip = True
-        sorts = M.sorts(lua_str(en))
-        if not tip or not sorts or set(sorts) - set("tv"):
-            continue
-        it = iter(sorts)
-        filled = re.sub(r"%[sd]", lambda m: "12" if next(it, "v") == "v" else word, en)
-        ok, ours = M.gate(lua_str(filled))
-        n += 1
-        if not ok or ours is None:
-            bad.append(f"{key} {'gate' if ok else 'kept out'} {'ours' if ours is not None else 'English'}")
-    if not n:
-        return check(name, None, f"SKIP: no real tooltip template ({why})")
-    check(name, not bad, f"{n} lines; wrong: {bad}")
-
-
 def box_cases(check, M):
     """Every seeded box case (M.BOX_CASES: marks and a 250-character text) through the prompt's title (M.boxcase).
     Whole means the case as the core's char fix gives it for the line's font (lesson 76: ʼ · − swapped or dropped)."""
@@ -174,12 +131,6 @@ def box_cases(check, M):
             if not ours or not got or not want or txt(want) not in txt(got):
                 bad.append(f"{case.risk}@{txt(case.at)}: {txt(text)[:12]}")
     check("box cases: marks and a long text on the prompt are whole and in a Cyrillic font", not bad, bad[:3])
-
-TIP_CUTS = {        # name: (file, old text, new text), each wants tip_gate to fail
-    "gate": ("Words.lua", "return #s <= MAXPROBE and OneSlot(s)", "return false"),       # the gate's one-slot shapes
-    "word": ("Words.lua", "P.Shapes(s) or Word(s) or OneNum(s)", "P.Shapes(s) or OneNum(s)"),   # a word slot mid-line
-    "onenum": ("Words.lua", "P.Shapes(s) or Word(s) or OneNum(s)", "P.Shapes(s) or Word(s)"),   # one number the slot
-}
 
 
 def steps(check):
@@ -195,7 +146,7 @@ def steps(check):
     del c
     c, M, _ = game()
     real_keys(check, M)
-    tip_gate(check, M)
+    lines.checks(check, M)
     box_cases(check, M)
     import fcr_source as S
     halves_mods.fcr(check, c if (S.addon_dir() / S.TOC).is_file() else None)
@@ -230,16 +181,7 @@ def mutants(check):
             continue
         ok, was, bad = reach(step, (f, old, new))
         check(f"mutant {name}: {f} fix cut, step {step} fails", was and not ok, f"cut={was}; failing: {bad[:3]}")
-    # the tooltip lines' fixes (2026-12-16) cut one at a time: the real tooltip templates check fails
-    for name, cut in TIP_CUTS.items():
-        got = []
-        c, M, box = game(None, cut)
-        tip_gate(lambda _n, ok, detail="": got.append((ok, detail)), M)
-        was = bool(box.wasCut)
-        del c
-        gc.collect()
-        check(f"mutant {name}: {cut[0]} fix cut, the tooltip templates check fails",
-              was and bool(got) and got[0][0] is False, f"cut={was}; {got[:1]}")
+    lines.mutants(check, game)
 
 
 def run_checks(prove=False):
