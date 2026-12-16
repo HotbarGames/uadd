@@ -12,7 +12,9 @@ new is walked in a fight  8 mark and long texts (boxes)
 its colour, a body the F.A.Q. search marked  11 a popup with a slot,
 bullets and line breaks  12 the player's edit box text  13 5 errors turn the module off, the English back.
 Then up to 5 real texts of the installed addon (read at run time, never written down), its head rows glued to a time
-in English units (unit_tails), and its half-translation check (halves_wff.py). Boxes: boxes.py watches every step.
+in English units (unit_tails), and its half-translation check (halves_wff.py). Then, on a fresh game, "cells"
+(flow_wff_cells.lua, Cells.lua): label cells, grouped numbers, money, professions, the roster card. Boxes: boxes.py
+watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
 import gc
@@ -30,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_WoWForeverFitness", "WoWForeverFitness"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "wff", TARGET), session.FLAVOR)
 LAST = 13
-LUA = ("flow_wff.lua", "flow_wff2.lua")     # helpers and steps 1-7, 13; steps 8-12
+LUA = ("flow_wff.lua", "flow_wff2.lua", "flow_wff_cells.lua")     # helpers and steps 1-7, 13; steps 8-12; cells
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false, list = {} }
@@ -72,6 +74,14 @@ MUTANTS = {
     "fight": ("Module.lua", "        if ns.On() then U.SafeCall(Screen.Install) end\n", "", 7),
     "popups": ("Chat.lua", "names = POPUPS,", "names = {},", 11),
     "fault": ("Words.lua", 'if U.Fault then pcall(U.Fault, "wff", tostring(uk)) end', "", 13),
+    "picker": ("Screen.lua", 'if type(f) == "table" then W.Walk(f) end', "", 11),
+    "cells look":("Words.lua", "if C then return C.Look(s) end", "", "cells"),
+    "label": ("Cells.lua", "local uk = ns.WFF[Key(x .. t)]", "local uk = nil", "cells"),
+    "groups": ("Cells.lua", "return digits .. sub(x, #core + 1)", "return nil", "cells"),
+    "money": ("Cells.lua", "if not coins or #g > 7", "if true or #g > 7", "cells"),
+    "prof": ("Cells.lua", "local uk = ProfName(name or x)", "local uk = nil", "cells"),
+    "roster": ("Cells.lua", "if Roster(s) then return Again(s, true) end", "", "cells"),
+    "roster names": ("Cells.lua", "if inner and Wd.P.OneName(inner) then", "if false then", "cells"),
 }
 
 
@@ -160,7 +170,13 @@ def unit_tails(check, c):
     check(name, not bad, f"{len(heads)} heads x {len(TAILS) * 2} lines; ours with English units: {bad[:5]}")
 
 
-EXTRA = {"halves": halves_mods.wff, "units": unit_tails}    # checks a mutant may name instead of a step number
+def cells(check, c):
+    """Cells.lua (flow_wff_cells.lua): label cells, grouped numbers, money, professions, the roster card."""
+    for r in c.H.wff.cells().values():
+        check("cells: " + txt(r[1]), r[2], txt(r[3]).replace("\n", "\\n") if r[3] is not None else "")
+
+
+EXTRA = {"halves": halves_mods.wff, "units": unit_tails, "cells": cells}    # checks a mutant may name instead of a step number
 
 
 def steps(check):
@@ -183,6 +199,9 @@ def steps(check):
         halves_mods.wff(check, c if have else None)
     except (SystemExit, TypeError) as e:        # the generator's tables are not finished: a named skip, not a pass
         check("halves", None, f"SKIP: generator tables not ready ({e})")
+    del c
+    c, M, _ = game()
+    cells(check, c)
 
 
 def reach(step, cut=None):

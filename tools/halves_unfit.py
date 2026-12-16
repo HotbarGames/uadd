@@ -110,7 +110,7 @@ UNFIT = {
     # WoW Forever Fitness (all rights reserved: keys only). Sorts: tools/wff_sorts.py; mid-line word slots: Index.lua
     "UADD_WoWForeverFitness": {
         **{"Code." + k: "nothing to translate: no word but XP or AP, which our Ukrainian keeps as they are" for k in (
-            "63357ee0 6f0a05d0 daecffbf 16c9a22c").split()},
+            "63357ee0 6f0a05d0").split()},
         **{"Code." + k: "not text a player reads: an addon message, a unit token, a saved week key or a slash command"
            for k in "0dcb4d49 0dd75d9f 0dd41359 18e1a7bd 9bcf242d 18c6bc61 2e0327c5".split()},
         "Code.70856a21": "stays English: a guild-list line printed with no [WFF] prefix, which Chat.lua never reads (open: "

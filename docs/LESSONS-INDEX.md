@@ -1,18 +1,18 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`.
-Must read: module Lua: its groups' lessons in full, again after compaction; harness/flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
+Must read: module Lua: its groups' lessons in full, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
 A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Fonts and drawing
 - 2*+ P Read font back from text, not SetFont's return. Cover later windows, nameless pages, L copies
 - 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale; measure
-- 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: hand-set U.CyrOnOwn label only
+- 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/FontsForced/FontOursOn
 - 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
 - 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked, U.CyrOnLocked, read back; else its object/EN
-- 44* P Hand-set font label: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
+- 44* P Hand-set font: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
 - 45*+ A Cyrillic: Cyrillic font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter
-- 46*+ A Button hover/press/grey: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
+- 46*+ A Button states: all Cyrillic (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch, Cyrillic or not; new rows: same frame
@@ -26,8 +26,8 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
 - 53+ A Refilled tip: answers by text (U.TextMemo) or EXEMPT why
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods
-- 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core. EN-back hook after off: pcall, U.ReportError/Fault, ns.On()
-- 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, own errors. No geterrorhandler
+- 19*+ A Hooks in U.Safe (5 errors: off); game-wide state: core. EN-back after off: pcall, U.ReportError/Fault, ns.On()
+- 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, errors. No geterrorhandler
 - 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: step budget
 - 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): by its object (arg1/arg2)
 - 26* P Addon's SetText may draw, then throw: read back, U.Fault each; setter fails: EN to string
@@ -58,7 +58,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 
 ## Finding and matching texts
-- 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
+- 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
@@ -76,7 +76,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Words and game names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
-- 4 A Word decided against: BANNED (test_banned_words.py), right one in glossary
+- 4 A Word decided against: BANNED (test_banned_words), right one in glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
 - 9*+ P No game name by us: runtime ClassicUA, UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
@@ -85,6 +85,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 40*+ A Name cache: ProviderSig(), per-kind sources; no partial save; wait ClassicUA. Objectives: UALL.Objective/Item, else EN
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
+- 100 A Unclear word: everyday words; ban old
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice (news_texts KEEP)
 
 ## Generator, checks, records

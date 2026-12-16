@@ -8,6 +8,8 @@ _RAW = """
 # batch 1
 f817cfad=vt cf59dc42=vt cdb6c347=vvt 84bc90ba=vvt 0ad3ee06=vt bac2c915=vt fb3f29e0=vt
 657f1359=vt
+# twins made by wff_source.TWINS: the line with the accumulated output's slot taken off
+232efcee=vvv 118a6095=vvv
 # batch 5
 c06e21d6=f ee8c986f=f
 # batch 6
@@ -25,7 +27,7 @@ abbaf37c=t 216a503f=t 63357ee0=vv 2aa554ca=tvv
 73c18765=v 2921513f=v 58f53be4=v a2e4146d=v 85ce08bc=v 422bf231=v cb8c0363=v 5a0f030b=t b0986a52=v b3f02ee2=t
 e424c3ef=v e3836e77=v 72dd442e=v 7b65a614=v 73178aed=v a73560ae=v 2ca65726=v 5f8a2f3d=v 2cf62e55=v 7e5baecc=v
 87006586=v 3f961bd4=v 395c5038=v 29a478dc=v 210d0b95=v e93a2486=v 0b227e3f=v f8c9cff8=v 59af32db=v 0fd0c3b2=v
-25a5e66c=v 0b4dffcc=v 26d26b98=v cd0040fb=t 310b04e8=v 5557c958=v 87b85b4b=v a2ad3809=v ba6748e7=vv daecffbf=v
+25a5e66c=v 0b4dffcc=v 26d26b98=v cd0040fb=t 310b04e8=v 5557c958=v 87b85b4b=v a2ad3809=v ba6748e7=vt daecffbf=v
 e780dd05=v 6594bdbd=v bb93d466=tvvv bae994d9=nn 2a11721b=v fdbdf2fb=v 0d68f276=v dc341864=v 45e23790=u
 f95c1185=v 86b5b0ff=v 4b3ddd0a=v beb9d21b=vvv 86d8898f=f ab95cdd2=f a895db54=tv 32a8e5bb=t 34b50c6a=t
 b3a43118=t ad62fe3e=f ae216253=f

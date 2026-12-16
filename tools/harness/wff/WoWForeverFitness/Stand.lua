@@ -127,6 +127,58 @@ function S.Say(text) print(S.PREFIX .. text) end
 
 function S.Pop(n) return StaticPopup_Show("WFF_BANKRUPTCY", n or "3") end
 
+-- The daily picker, made as the addon makes it: the frame on its first show (late, after login), its title, help line
+-- and buttons (UIPanelButtonTemplate, nameless) set by a step function; its skin's post-hook on the global show
+-- function then gives the buttons its own Latin font objects, reserves room for a logo and lays the step out again
+-- (Relayout: every text set again, the same English).
+S.T.pickTitle, S.T.pickHelp = "Wobbly pick of today?", "Each gizmo today comes from this pick."
+S.T.pickSide, S.T.pickNever = "Plonk side", "Never plonk again - random gizmos"
+local pickFont
+local function PickStep(f)
+    local pad = f.headerPad or 0
+    f.title:ClearAllPoints()
+    f.title:SetPoint("TOP", f, "TOP", 0, -14 - pad)
+    f.title:SetText(S.T.pickTitle)
+    f.help:SetText(S.T.pickHelp)
+    f.buttons[1]:SetText(S.T.pickSide)
+    f.buttons[2]:SetText(S.T.pickNever)
+end
+function WFF_ShowCategoryPicker()
+    local f = WFF_CategoryPicker
+    if not f then
+        f = CreateFrame("Frame", "WFF_CategoryPicker", UIParent)
+        WFF_CategoryPicker = f
+        f:SetSize(300, 260)
+        f:SetPoint("CENTER")
+        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        f.help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        f.help:SetWidth(260)
+        f.buttons = {}
+        for i = 1, 2 do
+            local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+            b:SetSize(250, 26)
+            b:SetPoint("TOP", 0, -80 - (i - 1) * 30)
+            f.buttons[i] = b
+        end
+        f.Relayout = function(self) PickStep(self) end
+    end
+    PickStep(f)
+    f:Show()
+end
+hooksecurefunc("WFF_ShowCategoryPicker", function()
+    local f = WFF_CategoryPicker
+    if not f or f.skinned then return end
+    f.skinned = true
+    if not pickFont then
+        pickFont = CreateFont("WFF_StandInBtnFont")
+        pickFont:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
+    end
+    for _, b in ipairs(f.buttons) do b:SetNormalFontObject(pickFont) b:SetHighlightFontObject(pickFont) end
+    f.headerPad = 44
+    f:Relayout()
+end)
+function S.Picker() WFF_ShowCategoryPicker() return WFF_CategoryPicker end
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:SetScript("OnEvent", function() S.Build() end)

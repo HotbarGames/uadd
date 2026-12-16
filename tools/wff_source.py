@@ -62,7 +62,13 @@ QTY_LINE = re.compile(r"^(\d+)(x\d+s?|s| Seconds?| Miles?|) (?=[A-Z])(.+)$")
 QTY = {"x": "%dx%d %s", "xs": "%dx%ds %s", "s": "%ds %s", "": "%d %s", " Second": "%d Second %s",
        " Seconds": "%d Seconds %s", " Mile": "%d Mile %s", " Miles": "%d Miles %s"}
 QTY_PLAIN = {"%d %s", "%dx%d %s"}         # forms with no letter of a unit: filled as they are (Workout.lua PLAIN)
-BOSS_HEAD = re.compile(r"^[A-Z]+ BOSS$")
+# A template that starts with a label and its colon, then a slot ("Label: %s", "|cff...Label:|r %s (%s)").
+LABEL = re.compile(r"^(?:\|c[0-9a-fA-F]{8})?([A-Za-z0-9][A-Za-z0-9' ./+-]*?):(?:\|r)? %s")
+# Not a card row's label: a slot's own text, a tooltip or chat line, a button, a bar.
+TWINS = {"Code.bb93d466"}        # "<earlier output>Played: ..." (UI.lua account roster): also its own line alone
+HIDDEN_LABELS ={"pick", "step", "Sound", "Four-hit drum rhythm", "Includes", "Quest XP earned", "DEADPOOL", "DEATHROLL",
+                 "Bet now", "Guess the number", "Your bet", "Level XP", "XP", "Reward"}
+BOSS_HEAD =re.compile(r"^[A-Z]+ BOSS$")
 UPPER_FIELDS = {("FAQ.lua", "category="), ("Achievements.lua", "Category="), ("Database.lua", "Category=")}
 
 
@@ -189,7 +195,35 @@ def source(addon):
     rows = N.drop(list(found.values()))
     if len(rows) < len(found):
         why["news"] = len(found) - len(rows)
+    rows += labels(rows)
     return R.split(sorted(rows, key=lambda r: r[2])), why
+
+
+def labels(rows):
+    """Rows of the label alone ("<label>:" with the colon and value left off) for each template that starts with one.
+    The addon's card lists (WFF_CreateRowList, UI.lua WFF_SplitRow) cut "<label>: <value>" at the colon and draw the
+    label and the value as two texts: the template never fits either, but Words.lua Dressed asks "<label>" + ":"."""
+    have = {r[0] for r in rows}
+    out = []
+    for key, en, batch, places, _ in rows:
+        if key == "Code.beb9d21b":                       # the value cell of "Account Played" (drawn apart from its label)
+            k = "Code." + H.djb2(en.split(": ", 1)[1])
+            if k not in have:
+                have.add(k)
+                out.append([k, en.split(": ", 1)[1], batch, list(places), "the played-time value of a card row"])
+        if key in TWINS and en.startswith("%s"):         # the card's line alone, when the page splits the text at "\n"
+            k = "Code." + H.djb2(en[2:])
+            if k not in have:
+                have.add(k)
+                out.append([k, en[2:], batch, list(places), "the line alone (the code glues earlier lines before it)"])
+        m = LABEL.match(en)
+        if not m or m.group(1) in HIDDEN_LABELS:
+            continue
+        k = "Code." + H.djb2(m.group(1))
+        if k not in have:
+            have.add(k)
+            out.append([k, m.group(1), batch, list(places), "label of a card row (the text before its colon)"])
+    return out
 
 
 if __name__ == "__main__":

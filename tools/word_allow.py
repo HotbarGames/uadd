@@ -24,6 +24,7 @@ ALLOW = {
     # SENSE: another meaning
     ("Attune", "3f2a3809", "розгорнути"): ("SENSE", "restore a minimised window (expand it), not restore settings"),
     ("EllesmereUI", "105f2796", "рухливість"): ("SENSE", "the character sheet's movement speed stat, not how fast a window or animation runs"),
+    ("EllesmereUI", "607de70e", "мобільність"): ("SENSE", "a settings-search term for movement abilities (blink, gap closers), not the fitness modules' range of motion «рухливість»"),
     ("Mastercraft", "108d5742", "вартість"): ("SENSE", "an item's money worth, not a number on a bar or counter"),
     ("Mastercraft", "0f35a363", "закидання"): ("SENSE", "casting a fishing line, not a count of spell casts"),
     ("EllesmereUI", "7c96f1d9", "від"): ("SENSE", "a threshold direction paired with «До» (up to), not the start of a date range"),
@@ -156,6 +157,7 @@ ALLOW = {
     ("WoWForeverFitness", "1e1ac62a", "ступінь 1"): ("SENSE", "a workout difficulty tier, not a raid gear set tier («Тір»)"),
     ("WoWForeverFitness", "1e1ac62b", "ступінь 2"): ("SENSE", "a workout difficulty tier, not a raid gear set tier («Тір»)"),
     ("WoWForeverFitness", "1e1ac62c", "ступінь 3"): ("SENSE", "a workout difficulty tier, not a raid gear set tier («Тір»)"),
+    ("WoWForeverFitness", "7c9e7799", "ступінь"): ("SENSE", "a workout difficulty tier (a card row's label), not a raid gear set tier («Тір»)"),
     ("WoWForeverFitness", "f8bbf8b0", "головне"): ("SENSE", "a Live Feed view of the best moments, not marking items with a colour («Підсвічування»)"),
     ("WoWForeverFitness", "106148dd", "внесок"): ("SENSE", "the XP a player puts into a bet, kept apart from the bet itself («Ставка») in the same window"),
     ("TellMeWhen", "7c9d7ab0", "рядки"): ("SENSE", "rows of icons in a group, not the rowing exercise of the fitness modules («Тяга»)"),

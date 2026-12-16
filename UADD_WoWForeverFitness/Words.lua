@@ -227,12 +227,13 @@ local function Look1(s)
     end
     return Rest1(s)
 end
-local function Look(s)        -- as it is first (its own texts in that orange are keyed with it), then the F.A.Q. marks out
+local function Look2(s)       -- as it is first (its own texts in that orange are keyed with it), then the F.A.Q. marks out
     local uk = Look1(s)
     if uk then return uk end
     local plain = Unlight(s)
     return plain ~= s and Look1(plain) or nil
 end
+local function Look(s) local C = ns.Cells if C then return C.Look(s) end return Look2(s) end    -- Cells.lua: cells, then 1-5
 
 -- True when the last Translate's answer waited for a game name (asked again later, never kept).
 function W.Waited() return waited end
@@ -294,3 +295,4 @@ function W.Forget()
 end
 function W.CacheSize() return ncache end
 W.Parts, W.Unlight, W.Atom, W.Lines, W.Workout = Parts, Unlight, Atom, Lines, Workout     -- for the checks
+W.Wordy, W.Look1, W.Look2 = Wordy, Look1, Look2                                          -- for Cells.lua

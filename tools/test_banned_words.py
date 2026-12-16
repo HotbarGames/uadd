@@ -164,6 +164,10 @@ BANNED_IN = {
                             "lead's choice 2026-12-01: it undoes «Заглушити звук»; the game's sound stays on either way"),
     },
 }
+from banned_plain import FITNESS, PLAIN, PLAIN_IN  # noqa: E402  (fitness plain words, lesson 100)
+BANNED.update(PLAIN)
+for _folder in FITNESS:
+    BANNED_IN.setdefault(_folder, {}).update(PLAIN_IN)
 RULES = [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in BANNED.items()]
 RULES_IN = {folder: [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in rules.items()]
             for folder, rules in BANNED_IN.items()}

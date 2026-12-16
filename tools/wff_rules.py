@@ -15,7 +15,10 @@ from test_banned_words import BANNED
 import wff_sorts as W   # noqa: E402  (tools/wff_sorts.py: sorts and fixed boxes, made by hand from the code)
 SORTS = W.SORTS
 BOX, LONG = getattr(W, "BOX", set()), getattr(W, "LONG", {})
-STAY = {}           # key -> why it stays English (lesson 14: a saved or compared word)
+# rows kept though a slot is a game name (n): the profession lines of the Adventures and Account cards. The module
+# must give the name by a route (U.Spell, lesson 17); until it does, a line with an n slot stays whole English.
+N_OK = {"Code.88fadc20", "Code.03035dac", "Code.bae994d9"}
+STAY = {}         # key -> why it stays English (lesson 14: a saved or compared word)
 WORDS = set()       # one lower-case word texts that are shown
 NOTES = {}          # key -> where it shows
 MAXLEN = 34         # a fixed box (tab, button, tile label): the UA at most this long unless in LONG
@@ -119,7 +122,7 @@ def keep(key, en, ctx=""):
         return False, "machine word"
     if re.fullmatch(r"/\S+|\S*[:=]", en):
         return False, "command or key"
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in N_OK:
         return False, "game name in a slot"
     return True, ""
 
@@ -140,7 +143,7 @@ def check(key, en, ua):
     problems += K.base_check(en, plain, sorts(key, en))
     if key in STAY:
         problems.append("not a shown text (STAY)")
-    if "n" in sorts(key, en):
+    if "n" in sorts(key, en) and key not in N_OK:
         problems.append("a game name slot: the line stays English")
     words, uwords = K.SPECIAL.sub("", en), K.SPECIAL.sub("", plain)
     if re.search(r"[A-Z]{3}", words) and words == words.upper() and uwords != uwords.upper():

@@ -105,6 +105,48 @@ R[11] = function()
     Uadd("on")
     StaticPopup_Hide("WFF_BANKRUPTCY")
     Res(out, "off: the popup is English, a new one too", off == string.format(T.pop, "3") and shown == off, tostring(shown))
+    return M.picker(out)
+end
+
+-- 11 (on): the daily picker, made late as the addon makes it (its skin's post-hook lays it out again: every text set
+-- again). Title, help line and both buttons ours, in a Cyrillic font; hold, off and on.
+local PICK = { pickTitle = "Хитка добірка сьогодні?", pickHelp = "Кожен гаджет сьогодні — з цієї добірки.",
+    pickSide = "Бік плонку", pickNever = "Більше не плонкати — випадкові гаджети" }
+function M.picker(out)
+    local S, T, U, ns = M.S, M.T, UADD, H.ns.UADD_WoWForeverFitness
+    for k, uk in pairs(PICK) do ns.WFF["Code." .. U.Hash(T[k])] = uk end
+    ns.Words.Forget()
+    -- As at login: a roots walk over its kept hidden pages (3000 frames) still goes on when the picker is made.
+    local bulk = CreateFrame("Frame", nil, S.main)
+    bulk:Hide()
+    for _ = 1, 3000 do CreateFrame("Frame", nil, bulk) end
+    ns.Screen.W.Later() M.wait(0.05)
+    local f = S.Picker() M.wait(0.2)
+    bulk:SetParent(UIParent)          -- out of the roots again: the later steps walk as before
+    local function Get() return { f.title:GetText(), f.help:GetText(), f.buttons[1]:GetText(), f.buttons[2]:GetText() } end
+    local function Is(list, src)
+        for i, k in ipairs({ "pickTitle", "pickHelp", "pickSide", "pickNever" }) do if list[i] ~= src[k] then return false end end
+        return true
+    end
+    local function Cyr() return CyrFont(f.title) and CyrFont(f.help) and CyrFont(f.buttons[2]:GetFontString()) end
+    local got = Get()
+    Res(out, "picker made late, laid out again by its skin: title, help, buttons ours, in a Cyrillic font",
+        Is(got, PICK) and Cyr(), table.concat(got, " | "))
+    f:Hide() S.Picker() M.wait(0.2)
+    Res(out, "picker shown again: ours", Is(Get(), PICK), table.concat(Get(), " | "))
+    M.key(true)
+    local held = Get()
+    M.key(false)
+    Res(out, "picker, hold key: English", Is(held, T), table.concat(held, " | "))
+    Res(out, "picker, release: ours", Is(Get(), PICK), table.concat(Get(), " | "))
+    Uadd("off")
+    local off = Get()
+    f:Relayout() M.wait(0.2)
+    local again = Get()
+    Uadd("on")
+    Res(out, "picker, off: English, laid out again too", Is(off, T) and Is(again, T), table.concat(again, " | "))
+    Res(out, "picker, on: ours", Is(Get(), PICK), table.concat(Get(), " | "))
+    f:Hide()
     return out
 end
 

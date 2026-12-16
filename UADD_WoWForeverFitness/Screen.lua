@@ -90,9 +90,27 @@ local function NewText(owner)
 end
 S.NewText = NewText
 
+-- The daily picker (WFF_CategoryPicker) is made on its first show, 5 s after login, while the login's roots walk may
+-- still go on (its kept pages: thousands of frames, sliced, the frame's walk time shared by every walker). A new root
+-- then waits for that whole walk to end (WalkJob "again"): the owner saw it all English (2026-12-16). So each show
+-- of it walks only it at once (W.Walk: its own part, a few frames), after its skin's post-hook laid it out again;
+-- later texts on it (its steps, the skin's Relayout) go through the walker's SetText hooks.
+local pickHook = false
+local function Picked()
+    if not ns.On() then return end
+    local f = rawget(_G, "WFF_CategoryPicker")
+    if type(f) == "table" then W.Walk(f) end
+end
+local function PickHook()
+    if pickHook or type(rawget(_G, "WFF_ShowCategoryPicker")) ~= "function" then return end
+    pickHook = true
+    hooksecurefunc("WFF_ShowCategoryPicker", function() U.SafeCall(Picked) end)
+end
+
 function S.Install()
     if not ns.On() then return end
     if not fontHook and type(U.OnNewFontString) == "function" then fontHook = U.OnNewFontString(NewText) end
+    PickHook()
     W.Install()
 end
 -- On: walk again; off or held: the English back where ours shows.

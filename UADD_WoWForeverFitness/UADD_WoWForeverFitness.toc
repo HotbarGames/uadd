@@ -30,6 +30,7 @@ data/index01.lua
 data/index02.lua
 Workout.lua
 Words.lua
+Cells.lua
 Index.lua
 Screen.lua
 Chat.lua
