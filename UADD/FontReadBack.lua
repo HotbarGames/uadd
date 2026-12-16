@@ -17,6 +17,35 @@ local oursOn = setmetatable({}, { __mode = "k" })    -- FontString -> true while
 local uaddAt = setmetatable({}, { __mode = "k" })    -- FontString -> "size|flags" UADD's own call last set
 local hand = setmetatable({}, { __mode = "k" })      -- FontString -> true: the last file set by hand was ours
 local selfSet, faults = 0, 0                          -- selfSet: up while the core sets a font itself
+local objHooked = setmetatable({}, { __mode = "k" }) -- FontString -> true once a mark of `hand` hooked its SetFontObject
+local waiting = setmetatable({}, { __mode = "k" })   -- FontString -> true: marked inside a take, U.Hooks decides
+
+-- `hand` goes with any object put on since (the addon's, a give-back's): a hand-set file kept over it shows that
+-- object (GetFontObject), so the mark is not needed; one the client dropped left the label on a game family whose
+-- member draws Ukrainian in our file with no object, and the stale mark took that for ours (the self-test of
+-- 2026-12-16: "held, English not in UADD's font" on WoW Forever Fitness's, GTFO's, DCI's labels; lesson 45 again).
+-- One SetFontObject hook a label: U.Hooks' (Hooks.lua HookFont calls U.FontHandOff), which every text our font took
+-- on gets a frame later; our own only on a label it never gets (the 2nd hook cost ALF's off/on x100 110 KB, step 11).
+function U.FontHandOff(fs, o) if o ~= nil then hand[fs] = nil end end
+local function Own(fs)
+    if objHooked[fs] then return end
+    objHooked[fs] = true
+    pcall(hooksecurefunc, fs, "SetFontObject", U.FontHandOff)
+end
+local function Hand(fs, yes)
+    hand[fs] = yes or nil
+    if not yes or objHooked[fs] or U.Locked(fs) then return end
+    local h = U.Hooks
+    if h and h.Hooked(fs) then return end                         -- its hook clears the mark
+    if h and h.Taking() then waiting[fs] = true return end       -- a take (U.CyrOnOwn): U.FontHandTaken below
+    Own(fs)
+end
+-- The take is over (Hooks.lua Took): U.Hooks hooks the label a frame later (adopted), else our own hook goes on.
+function U.FontHandTaken(fs, adopted)
+    if not waiting[fs] then return end
+    waiting[fs] = nil
+    if not adopted then Own(fs) end
+end
 
 local function SamePath(a, b)
     if a == b then return type(a) == "string" end
@@ -42,7 +71,7 @@ function U.SetFontSelf(fs, path, size, flags)
     local ok, err = pcall(fs.SetFont, fs, path, size, flags)
     selfSet = selfSet - 1
     if not ok then error(err, 0) end
-    hand[fs] = U.IsCyrFont(path) or nil
+    Hand(fs, U.IsCyrFont(path))
 end
 
 -- Did UADD's own code make this call? The first addon file on the stack past this one decides (as Guard.lua's).
@@ -65,7 +94,7 @@ local function ByPath(was) return (was.own or was.byhand) and not U.IsCyrFont(wa
 -- After their SetFont: cheapest tests first (lesson 12); the stack only when a record would change, once per size.
 local function OnTheirFont(fs, path)
     if selfSet > 0 then return end
-    if oursOn[fs] then hand[fs] = U.IsCyrFont(path) or nil end   -- ours read back and pinned by hand (U.FontWatched)
+    if oursOn[fs] then Hand(fs, U.IsCyrFont(path)) end   -- ours read back and pinned by hand (U.FontWatched)
     local list = records[fs]
     if not list or not oursOn[fs] then return end
     local cyr = U.CyrFontPath()

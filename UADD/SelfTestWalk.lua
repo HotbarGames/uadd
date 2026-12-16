@@ -149,11 +149,11 @@ function T.Walk(roots, fn)
             frames = frames + 1
             if frames > MAX_FRAMES then return end
             local okV, shown = pcall(function() return f:IsVisible() end)
-            if okV and shown and not Nowhere(f) then
+            if okV and U.Yes(shown) and not Nowhere(f) then     -- a secret answer: not shown (lesson 98)
                 local okR, regions = pcall(U.Regions, f)
                 for _, r in ipairs(okR and type(regions) == "table" and regions or {}) do
                     local ok, kind, vis = pcall(function() return r:GetObjectType(), r:IsVisible() end)
-                    if ok and kind == "FontString" and vis then
+                    if ok and kind == "FontString" and U.Yes(vis) then
                         texts = texts + 1
                         if texts > MAX_TEXTS then return end
                         fn(r)

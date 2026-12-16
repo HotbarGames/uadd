@@ -62,7 +62,7 @@ end
 
 function J.Typing()
     local ok, focus = pcall(GetCurrentKeyBoardFocus)
-    return ok and focus ~= nil
+    return ok and (U.Secret(focus) or focus ~= nil)     -- a box we may not read (lesson 98): typing, no look
 end
 
 local function Cut(t)

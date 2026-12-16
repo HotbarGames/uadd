@@ -62,11 +62,11 @@ function FIRE(e) for _, f in ipairs(frames) do if f.events[e] and f.onEvent then
 UADD_DB = {}
 UADD = {}
 function UADD.SafeCall(fn, ...)
-    local r = { pcall(fn, ...) }
-    if not r[1] then ERRORS = ERRORS + 1 end
+    local r = { pcall(fn, ...) }; if not r[1] then ERRORS = ERRORS + 1 end
     return unpack(r)
 end
-function UADD.Plain(v) return type(v) == "string" and v or nil end
+function UADD.Plain(v) return type(v) == "string" and v or nil end function UADD.Secret() return false end
+function UADD.Yes(v) return v and true or false end UADD.IsSecret = UADD.Secret   -- Core's, no secret values
 function UADD.Safe(_, fn) return function(...) return UADD.SafeCall(fn, ...) end end
 '''
 

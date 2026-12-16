@@ -66,6 +66,40 @@ R[11] = function()
         ("took %s set %s %s %s watched %s"):format(tostring(took), tostring(okP), tostring(p),
         tostring(pin:GetFontObject()), tostring(U.FontWatched(pin))))
     pin:Hide()
+    -- 11d (2026-12-16): the core pinned our file by hand, then an object went on and the client drew the game family
+    -- again (model: the hand-set file dropped, no hook sees it); the member draws the Ukrainian in our file, no object.
+    -- The old mark (`hand`, cleared only by SetFont) took that label for ours: "held, English not in UADD's font".
+    local st = fm.frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    st:SetText("Застарілий знак")
+    H.MemberOn()
+    pcall(U.SetFontSelf, st, U.CyrFontPath(), 12, "")
+    local was = U.FontWatched(st)
+    st:SetFontObject(GameFontNormal)
+    H.Widget.SetFont(st, "Fonts\\FRIZQT__.TTF", 12, "")   -- the client's own drop, past every hook
+    rawset(st, "__hand", nil)
+    local drawn = st:GetFont() == "Fonts\\FRIZQT___CYR.TTF" and st:GetFontObject() == nil
+    Res(out, "st 11d an object put on since our hand-set file, the member draws it: not UADD's font",
+        was == true and drawn and U.FontWatched(st) == false,
+        ("pinned %s drawn %s watched %s"):format(tostring(was), tostring(drawn), tostring(U.FontWatched(st))))
+    H.MemberOff()
+    st:Hide()
+    -- 11e: the same through a take (U.CyrOnOwn): the label's one SetFontObject hook is U.Hooks' (a frame later),
+    -- which ends the mark too; FontReadBack puts no second hook on (ALF's off/on x100 memory, step 11).
+    local tk = fm.frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    tk:SetText("Знак через узяття")
+    H.MemberOn()
+    local took = U.CyrOnOwn(tk, { own = true, size = 12, flags = "" }) == true
+    H.step(0.05)
+    local was2, hooked = U.FontWatched(tk), U.Hooks.Hooked(tk)
+    tk:SetFontObject(GameFontNormal)
+    H.Widget.SetFont(tk, "Fonts\\FRIZQT__.TTF", 12, "")
+    rawset(tk, "__hand", nil)
+    Res(out, "st 11e a take's hand-set file, then an object: U.Hooks' one hook ends the mark, not UADD's font",
+        took and was2 == true and hooked and U.FontWatched(tk) == false,
+        ("took %s pinned %s hooked %s watched %s"):format(tostring(took), tostring(was2), tostring(hooked),
+        tostring(U.FontWatched(tk))))
+    H.MemberOff()
+    tk:Hide()
     fm.frame:Hide()
     H.step(0.016)
     return out

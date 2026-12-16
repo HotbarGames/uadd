@@ -117,8 +117,8 @@ def step1(check, g):
         f = g.open(who)
         good, d = _is(g, f, g.want(who, "uk"))
         n = g.P.count(key)
-        ok = ok and good and cyr(d[1]) and n == 1
-        got.append(d + ("core count", n))
+        ok = ok and good and cyr(d[1]) and n == 1 and g.P.secretCount(f, key) == 0    # lesson 98: secret IsShown
+        got.append(d + ("core count", n, "secret", g.P.secretCount(f, key)))
         g.P.release(f)
         f2 = g.open(who)                                  # the pool gives the same frame back
         good, d = _is(g, f2, g.want(who, "uk"))
@@ -254,7 +254,7 @@ def game_b(check, cut=None):
 
 # cut -> (the step it must break, the game that reaches it)
 MUTANTS = {"fields": (1, game_a), "shown": (1, game_a), "owner": (4, game_a), "cyr": (5, game_b),
-           "release": (1, game_a), "seen": (4, game_a), "body": (2, game_a), "sync": (2, game_a)}
+           "release": (1, game_a), "seen": (4, game_a), "body": (2, game_a), "sync": (2, game_a), "secret": (1, game_a)}
 
 
 def mutants(check):

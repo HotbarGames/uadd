@@ -16,6 +16,8 @@ local CUTS = {
     ours = { "UADD", "Popups.lua", 'if type(which) ~= "string" then return false end', "do return true end" },
     cyr = { "UADD", "Popups.lua", ' or en:find(CYR)', "" },
     names = { "UADD", "Popups.lua", "    if s.names[which] then return true end\n", "" },
+    secret = { "UADD", "Popups.lua", "return ok and not U.IsSecret(yes) and yes and true or false end   -- secret",
+               "return ok and yes end   -- secret" },
     lmhold = { "UADD_LiteMount", "Module.lua", "        U.Popups.Sync(KEY)\n        U.SafeCall(ns.Tables.Sync)", "        U.SafeCall(ns.Tables.Sync)" },
     ttoff = { "UADD_TomTom", "Settings.lua", "    U.Popups.Off(KEY)\nend", "end" },
     fqpoff = { "UADD_ForeverQuestPins", "Module.lua", "    U.SafeCall(ns.Chat.Restore)\n    U.Popups.Off(KEY)\n",
@@ -138,6 +140,19 @@ function P.other()
     return got
 end
 
+-- Step 8's end (lesson 98): a dialog of ours shown while off whose IsShown answers a secret value counts as not
+-- shown: on leaves its English, no error. Returns its buttons once IsShown answers plainly again.
+function P.secret(cmd, which)
+    P.uadd(cmd .. " off")
+    P.show(which)
+    local d = Open(which)
+    d.IsShown = function() return H.SecretValue() end
+    P.uadd(cmd .. " on")
+    d.IsShown = nil
+    local got = P.shown(which)
+    P.hide(which)
+    return got
+end
 function P.wait(seconds) for _ = 1, math.ceil(seconds / 0.05 - 1e-6) do H.step(0.05) end end
 -- The hold key down or up, then a second (it counts after 0.25 s).
 function P.hold(on) P.held = on UADD.KeyHeld = function() return P.held end UADD.CheckOriginal() P.wait(1) end

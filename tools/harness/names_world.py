@@ -12,6 +12,9 @@ local U = UADD
 STATS = { faults = 0, errors = 0, asks = 0, badask = 0, hooks = 0, glue = 0 }
 OFF, WAIT, BOOM = {}, {}, { Boom = true, ["Boom Bolt"] = true }
 function U.Plain(v) return type(v) == "string" and v or nil end
+function U.Secret() return false end                       -- Core.lua's, on a client with no secret values
+function U.Yes(v) return v and true or false end
+function U.IsSecret() return false end
 function U.ReportError() STATS.errors = STATS.errors + 1 end
 function U.Fault() STATS.faults = STATS.faults + 1 end
 function U.IsTurnedOff(key) return OFF[key] == true end

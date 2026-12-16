@@ -16,6 +16,9 @@ OneForAll stand-in (flow_ofa.game()); steps in flow_keyjudge.lua, run in order i
   kj 10 a record of an older UADD version starts again; /uadd missed clear wipes it.
   kj 11 a fail in a chat frame keeps no text.
   kj 12 the key going down while typing starts no look.
+  kj 13 secret answers (lesson 98: IsVisible, IsShown, IsForbidden, IsProtected, a tab, a tooltip's unit and
+        owner) read as the safe "no"; a press over a window whose IsVisible is secret looks past it, no error; the
+        guard (Guard.lua) keeps the keyboard of a typed-in box whose IsVisible is secret.
   shake (the chaos recipe, chaos_more.py): 300 random presses, fights, odd and throwing labels, recording off/on, a
         broken record; no error reported, the record bounded, the key let go at the end.
 
@@ -34,7 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = 12
+STEPS = 13
 KJ = "UADD/KeyJudge.lua"
 KJL = "UADD/KeyJudgeLook.lua"
 KJP = "UADD/KeyJudgePress.lua"
@@ -60,8 +63,8 @@ CUTS = {
                                "kj 7 a row left with another English"),
     "back, words for it": (KJ, "if t == p.en[i] and Words(p, t) then", "if t == p.en[i] then",
                            "kj 7 an English no module"),
-    "tooltip owner": (KJL, "    return ok and owner ~= nil and owner == p.tipOwner\n", "    return true\n",
-                      "kj 7 the tooltip moved"),
+    "tooltip owner": (KJL, "    return ok and not Secret(owner) and owner ~= nil and owner == p.tipOwner\n",
+                      "    return true\n", "kj 7 the tooltip moved"),
     "tab looked at again": (KJP, "C_Timer.After(AGAIN, function() U.SafeCall(TabsAgain, p, moved) end)",
                             "TabsAgain(p, moved)", "kj 8 a tab back"),
     "tab click": (KJP, "    if press then press.clicked = true end\n", "", "kj 8 a tab the player clicked"),
@@ -80,10 +83,23 @@ CUTS = {
               "local function Live(p) return press == p and U.MissedOn() end", "kj 3 a fight while held"),
     "opt-in": (KJP,"function U.KeyJudge(show)\n    if not U.MissedOn() then return end",
                "function U.KeyJudge(show)\n    U.MissedCommand(\"on\")", "kj 4 recording off"),
-    "tooltip": ("UADD/KeyJudgeLook.lua", "        if ok and OwnerIn(set, owner) then", "        if false then",
+    "tooltip": (KJL, "        if ok and not Secret(owner) and OwnerIn(set, owner) then", "        if false then",
                 "kj 5 a tooltip line"),
     "bound": (KJ, "    if #r.fails >= MAX_FAILS then Bump(r, \"dropped\") return end",
               "    if false then return end", "kj 6 the record keeps 20"),
+    # lesson 98: the owner's line as it was (UADD 1.6.1), a secret owner compared, and the core walker's read. The
+    # other secret tests (F.Forbidden, F.Protected, J.Tab, J.TipUnit) have no cut: the fake secret is a truthy table,
+    # so the old code already gave the safe answer there; step 13 still checks each.
+    "secret visible": (KJL, "J.Visible = F.Visible\n",
+                       'function J.Visible(f)\n    local ok, yes = pcall(Call, f, "IsVisible")\n'
+                       "    return ok and yes and true or false\nend\n",
+                       "kj 13 a secret IsVisible: J.Visible"),
+    "secret owner": (KJL, "    return ok and not Secret(owner) and owner ~= nil", "    return ok and owner ~= nil",
+                     "kj 13 a secret tooltip owner"),
+    "walker visible": ("UADD/WalkFrames.lua", "    if isSecret(v) then return false end\n", "",
+                       "kj 13 a secret IsVisible: F.Visible"),
+    "guard unseen": ("UADD/Guard.lua", "    if not ok or U.Secret(v) then return false end\n",
+                     "    if not ok then return false end\n", "kj 13 a typed-in box with a secret IsVisible"),
 }
 
 
@@ -115,7 +131,7 @@ def _game(cut=None):
         if plain:
             loader.read_text = plain
     c.lua.execute(read_text(os.path.join(HERE, "flow_keyjudge.lua")))       # setup, helpers, steps 1-6
-    c.lua.execute(read_text(os.path.join(HERE, "flow_keyjudge2.lua")))      # steps 7-12, shake
+    c.lua.execute(read_text(os.path.join(HERE, "flow_keyjudge2.lua")))      # steps 7-13, shake
     c.H.kj.setup()
     return c
 

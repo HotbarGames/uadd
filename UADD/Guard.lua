@@ -64,7 +64,16 @@ local function Note(kind, sample)
 end
 U.GuardNote = Note
 
-local function Forbidden(f) return type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) end
+-- A secret answer: forbidden (lesson 98). On every walked frame (U.Regions, U.Children, U.NumKids), so the client's
+-- issecretvalue is asked straight (it takes any value), not through U.Secret's pcall; callers pcall this.
+local isSecret = rawget(_G, "issecretvalue")
+local function Forbidden(f)
+    if type(f) ~= "table" then return true end
+    if not f.IsForbidden then return false end
+    local no = f:IsForbidden()
+    if isSecret and isSecret(no) then return true end
+    return no and true or false
+end
 
 -- A frame's regions / child frames as a list; empty for a forbidden frame (any call on one throws).
 -- Module walks over the game's frames use these (tools/test_shared_state.py, kind "walk").
@@ -230,10 +239,16 @@ end
 
 -- ── Keyboard ──────────────────────────────────────────────────────────────────────────────────
 
+-- A secret or throwing answer counts as seen: the box keeps its focus (lesson 98: a guard that throws is worse
+-- than none, and one that clears a live box's focus breaks typing).
 local function Unseen(f)
-    if not f:IsVisible() then return true end
-    local w, h = f.GetWidth and f:GetWidth() or 1, f.GetHeight and f:GetHeight() or 1
-    return f:GetParent() == nil and ((w or 0) < 1 or (h or 0) < 1)
+    local ok, v = pcall(f.IsVisible, f)
+    if not ok or U.Secret(v) then return false end
+    if not v then return true end
+    local ok2, w, h, p = pcall(function() return f.GetWidth and f:GetWidth() or 1, f.GetHeight and f:GetHeight() or 1,
+        f:GetParent() end)
+    if not ok2 or U.Secret(w) or U.Secret(h) or U.Secret(p) then return false end
+    return p == nil and ((w or 0) < 1 or (h or 0) < 1)
 end
 
 local function Keyboard()

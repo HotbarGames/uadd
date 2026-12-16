@@ -31,6 +31,8 @@
  19. A button's label whose Ukrainian the game family's Cyrillic member drew before our font (family_member.lua):
      U.SaveFont keeps the button's state object, so the hold key keeps the record and off gives the button its own
      objects back (GTFO's and Auto Potion's buttons, the self-test of 2026-12-14).
+ 20. The same with the member reported with its object, and a save while our copy is on: the object's file is saved,
+     never ours, so the hold keeps the record and off gives each label its own back (the self-test of 2026-12-16).
   * Mutants (--prove): each step fails with its fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_button.py [--prove]
@@ -94,6 +96,8 @@ box_sweep = _step("17 box guard: the slow sweep reaches every shown text, also p
 box_retry = _step("18 box guard: a file that did not take at first is tried again after the flush", "boxRetry")
 member = _step("19 a label its game family's member drew: held keeps the record, off gives the button's own back",
                "memberButton")
+member_object = _step("20 the member reported with its object, a save under our copy: the object's file; off gives "
+                      "the button's own back", "memberObject")
 
 
 def late_game(check, c, M):
@@ -138,6 +142,7 @@ def run(check, facts):
 
     c, M = game()
     member(check, c, M)
+    member_object(check, c, M)
     errors(c, check, "game G (member)")
 
 
@@ -221,8 +226,11 @@ CUTS = {
     "retry": ("UADD:BoxGuard.lua", " for k in pairs(tried) do probes[k] = nil end", "", box_retry),
     # Lesson 45 again (2026-12-14): the member's Cyrillic file saved as a button label's own; held drops the record.
     "statefont": ("UADD:Font.lua",
-                  "    if o == nil and not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, p, s, f) end\n",
+                  "    if not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, o, p, s, f) end",
                   "", member),
+    # Lesson 45 again (2026-12-16): only a label with no object reported was read by its state object.
+    "stateobject": ("UADD:Font.lua", "    if not unsafe and U.IsCyrFont(p) then o, p",
+                    "    if o == nil and not unsafe and U.IsCyrFont(p) then o, p", member_object),
 }
 
 

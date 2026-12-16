@@ -33,7 +33,7 @@ end
 
 local function Shown(f)
     local ok, yes = pcall(function() return f:IsVisible() end)
-    return ok and yes and true or false
+    return ok and U.Yes(yes)                      -- a secret answer: not shown (lesson 98)
 end
 
 -- Once a run (SelfTest.lua, at its start): the top frames by name, as the net's own pass finds them.

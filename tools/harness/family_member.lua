@@ -29,8 +29,9 @@ W.GetFont = function(self, ...)
     end
     return getFont(self, ...)
 end
+-- H.memberKeepsObject: the member reported with its object (unknown in the client; flow_button step 20 covers both).
 W.GetFontObject = function(self, ...)
-    if Member(self) then return nil end
+    if Member(self) and not H.memberKeepsObject then return nil end
     return getObject(self, ...)
 end
 

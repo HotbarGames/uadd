@@ -123,7 +123,7 @@ def proofs():
     """(step, cuts): each step with its fix taken out, in memory only."""
     return [("obj 13", {SC: ("    if U.AfterCombat(Retry) then return end\n", "")}),             # a try each 3 s
             ("obj 14", {SC: ("    if fresh or q ~= triesFor then tries, triesFor = 0, q end\n", "")}),   # no reset
-            ("obj 15", {OBJ: ("return ok and isFS and Owned(fs)", "return ok and isFS")}),     # any hooked string
+            ("obj 15", {OBJ: ("return ok and UADD.Yes(isFS) and Owned(fs)", "return ok and UADD.Yes(isFS)")}),     # any hooked string
             ("obj 15", {OBJ: ('return Field(p, "HeaderText") ~= fs end', "return true end")})]  # a block's title
 
 

@@ -108,6 +108,13 @@ local function Wanted(s)
     return ok and yes and true or false
 end
 
+-- A pop-up shown now; a secret or throwing answer counts as not shown (lesson 98: the test of one throws).
+local function Up(f)
+    if type(f.IsShown) ~= "function" then return false end
+    local ok, yes = pcall(f.IsShown, f)
+    return ok and U.Yes(yes)
+end
+
 -- The addon folder that opened this pop-up, or nil (a library alone, UADD, the game).
 local function Owner()
     local ok, st = pcall(debugstack, 2, 30, 0)
@@ -167,7 +174,7 @@ function P.Register(key, spec)
         s.new = U.Safe(key, function(f) if Wanted(s) then Fill(f, s, true) end end)
         s.sync = U.Safe(key, function()
             for f, o in pairs(mine) do
-                if o == s and type(f.IsShown) == "function" and f:IsShown() then Fill(f, s, true) end
+                if o == s and Up(f) then Fill(f, s, true) end
             end
         end)
     end
@@ -183,7 +190,7 @@ function P.Off(key)
     local s = specs[key]
     if not s then return end
     for f, o in pairs(mine) do
-        if o == s and type(f.IsShown) == "function" and f:IsShown() then pcall(Fill, f, s, false) end
+        if o == s and Up(f) then pcall(Fill, f, s, false) end
     end
 end
 
@@ -199,7 +206,7 @@ end
 function P.Count(key)
     local n = 0
     for f, o in pairs(mine) do
-        if o == specs[key] and type(f.IsShown) == "function" and f:IsShown() then n = n + 1 end
+        if o == specs[key] and Up(f) then n = n + 1 end
     end
     return n
 end

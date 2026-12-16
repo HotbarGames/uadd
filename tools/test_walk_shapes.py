@@ -30,6 +30,7 @@ UADD = {}
 local U = UADD
 STATS = { faults = 0, lookups = 0 }
 function U.Plain(v) return type(v) == "string" and v or nil end
+function U.Secret() return false end function U.Yes(v) return v and true or false end U.IsSecret = U.Secret  -- no secrets
 function U.ReportError() end
 function U.Fault() STATS.faults = STATS.faults + 1 end
 function U.IsCyrFont(p) return p == "CYR" end

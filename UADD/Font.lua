@@ -66,7 +66,7 @@ function U.SaveFont(fs)
     local o, unsafe = U.SafeFontObject(fs)
     o = U.FontBase(o)
     if U.OurObject(o) then o, unsafe = nil, nil end
-    if o == nil and not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, p, s, f) end
+    if not unsafe and U.IsCyrFont(p) then o, p, s, f = U.LabelStateFont(fs, o, p, s, f) end   -- a button's label
     local was = { object = o, path = p, size = s, flags = f, unsafe = unsafe or nil }
     if type(o) == "table" and o.GetFont and not U.LabelButton(fs) then
         local op, osize, oflags = o:GetFont()
@@ -198,7 +198,7 @@ end
 -- (English in our font is safe; Ukrainian in a Latin file is boxes). The caller puts the English back first.
 local function ShowsCyr(fs)
     local okV, vis = pcall(fs.IsVisible, fs)
-    if not okV or not vis then return false end   -- hidden: nothing drawn; the game sets its text again on show
+    if not okV or (not U.Secret(vis) and not vis) then return false end   -- hidden (secret: maybe shown, lesson 98)
     local ok, t = pcall(fs.GetText, fs)
     t = ok and U.Plain(t) or nil
     return t ~= nil and t:find("[\208\209\210][\128-\191]") ~= nil

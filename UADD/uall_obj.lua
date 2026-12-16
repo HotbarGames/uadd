@@ -78,10 +78,10 @@ local function Pinned(fs)
     if type(fs) ~= "table" or type(rawget(fs, "SetText")) ~= "function" then return false end
     if fs.IsForbidden then
         local ok, no = pcall(fs.IsForbidden, fs)
-        if not ok or no then return false end
+        if not ok or UADD.Secret(no) or no then return false end     -- secret: as forbidden (lesson 98)
     end
     local ok, isFS = pcall(fs.IsObjectType, fs, "FontString")
-    return ok and isFS and Owned(fs)
+    return ok and UADD.Yes(isFS) and Owned(fs)
 end
 
 -- The first pinned line in the tracker: a short walk, at most every 10 s while none is found.

@@ -10,17 +10,39 @@ U.WalkFrames = F
 
 F.CYR = "[\208-\210]"
 
-local function IsForbidden(f) return f.IsForbidden and f:IsForbidden() end
-local function IsProtected(f) if f.IsProtected then return f:IsProtected() end end
+-- A secret answer (lesson 98: even its boolean test throws, outside the pcall) is the safe side: forbidden,
+-- protected, not shown. Each question asks the client's issecretvalue straight, inside its own pcall (a busy path:
+-- U.Secret's call and pcall on every frame cost the key judge ~30k steps a press, lesson 84). The kind is never
+-- secret (no setter can make it so): it costs no test.
+local isSecret = U.IsSecret
+local function IsForbidden(f)
+    if not f.IsForbidden then return false end
+    local v = f:IsForbidden()
+    if isSecret(v) then return true end
+    return v and true or false
+end
+local function IsProtected(f)
+    if not f.IsProtected then return nil end
+    local yes, own = f:IsProtected()
+    if isSecret(yes) then return true, true end
+    if not yes then return false end
+    if isSecret(own) then return true, true end
+    return yes, own
+end
 local function GetName(f) return f.GetName and f:GetName() end
 local function GetKind(f) return f.GetObjectType and f:GetObjectType() end
 local function GetLabel(b) return b.GetFontString and b:GetFontString() end
-local function IsVisible(f) return f.IsVisible and f:IsVisible() end
+local function IsVisible(f)
+    if not f.IsVisible then return false end
+    local v = f:IsVisible()
+    if isSecret(v) then return false end
+    return v and true or false
+end
 
 function F.Forbidden(f)
     if type(f) ~= "table" then return true end
     local ok, yes = pcall(IsForbidden, f)
-    return not ok or yes and true or false
+    return not ok or yes
 end
 
 -- True only for a frame that is secure itself (lesson 57). A window with one secure button inside reads protected
@@ -46,7 +68,7 @@ end
 -- Shown with all its parents (IsVisible); a question that throws: not shown.
 function F.Visible(f)
     local ok, yes = pcall(IsVisible, f)
-    return ok and yes and true or false
+    return ok and yes
 end
 
 -- A Button's label (it draws into it without the label's SetText).

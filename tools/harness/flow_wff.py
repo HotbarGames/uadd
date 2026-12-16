@@ -43,9 +43,11 @@ H.wffcut = cut
 function cut.add(file, old, new) cut.list[#cut.list + 1] = { file, old, new } end
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_WoWForeverFitness" then
+    local mine = addon == "UADD_WoWForeverFitness"
+    if mine or addon == "UADD" then                     -- a core file: its key is "../UADD/<file>"
+        local p = mine and path or "../UADD/" .. path
         for _, e in ipairs(cut.list) do
-            if path:sub(-#e[1]) == e[1] then
+            if (mine or e[1]:sub(1, 3) == "../") and p:sub(-#e[1]) == e[1] then
                 local a, b = code:find(e[2], 1, true)
                 if a then code, cut.wasCut = code:sub(1, a - 1) .. e[3] .. code:sub(b + 1), true end
             end
@@ -95,6 +97,8 @@ MUTANTS = {
     "board": ("Names.lua", "local rank, name, num, tail = Shape(l)", "local rank, name, num, tail = nil", "names"),
     "name label": ("Screen.lua", "if N and N.Label(fs, en) then return nil, false end", "", "names"),
     "place": ("Names.lua", "return not (s and PLACE[Key(s)])", "return true", "names"),
+    "free first": ("../UADD/Shapes.lua", "return uk or sl.uk or (sl.get and sl.get(x)) or nil",
+                   "return sl.uk or (sl.get and sl.get(x)) or uk or nil", "names"),     # core: the old order back
 }
 
 

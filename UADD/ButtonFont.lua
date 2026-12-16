@@ -48,21 +48,27 @@ function U.FontBase(o) return o ~= nil and base[o] or o end
 -- U.SaveFont of a button's label read as our file with no object: one that shows Cyrillic in its game family's member
 -- reports the member's file and no object (lesson 45 again), so its own font is its button's state object and that
 -- object's file, never the member's Cyrillic file (the hold key's give-back then dropped the record, and off left our
--- copies on the button: GTFO's and Auto Potion's buttons, the self-test of 2026-12-14). Else nil and p, s, f as given.
-function U.LabelStateFont(fs, p, s, f)
+-- copies on the button: GTFO's and Auto Potion's buttons, the self-test of 2026-12-14). Read as our file WITH an
+-- object `o` (the member reported with its object, or our copy's base: U.FontBase): its own file is that object's, any
+-- text (the walker's Unfont dropped a record whose path was Cyrillic at the hold, and off had nothing to give: the
+-- same buttons and Flight Path Fitness's and WoW Forever Fitness's, the self-test of 2026-12-16; lesson 45 again).
+-- Else o, p, s, f as given.
+function U.LabelStateFont(fs, o, p, s, f)
     local btn = U.LabelButton(fs)
-    local t = btn and U.Plain(fs:GetText())
-    if type(t) ~= "string" or not t:find("[\208\209][\128-\191]") then return nil, p, s, f end
-    local ok, o = pcall(function()
+    if not btn then return o, p, s, f end
+    local t = o == nil and U.Plain(fs:GetText())
+    if o == nil and (type(t) ~= "string" or not t:find("[\208\209][\128-\191]")) then return o, p, s, f end
+    local ok, so = pcall(function()
+        if o ~= nil then return o end
         local on = not btn.IsEnabled or btn:IsEnabled()
-        local so = on and btn:GetNormalFontObject() or btn:GetDisabledFontObject() or btn:GetNormalFontObject()
-        if type(so) == "string" then so = rawget(_G, so) end
-        return U.FontBase(so)
+        local x = on and btn:GetNormalFontObject() or btn:GetDisabledFontObject() or btn:GetNormalFontObject()
+        if type(x) == "string" then x = rawget(_G, x) end
+        return U.FontBase(x)
     end)
-    if not ok or type(o) ~= "table" or U.OurObject(o) or not U.FontObjectOK(fs, o) then return nil, p, s, f end
-    local op = o:GetFont()
-    if type(op) ~= "string" or U.IsCyrFont(op) then return nil, p, s, f end
-    return o, op, s, f
+    if not ok or type(so) ~= "table" or U.OurObject(so) or not U.FontObjectOK(fs, so) then return o, p, s, f end
+    local op = so:GetFont()
+    if type(op) ~= "string" or U.IsCyrFont(op) then return o, p, s, f end
+    return so, op, s, f
 end
 
 local function IsCyr(o) return U.IsCyrFont((o:GetFont())) end
@@ -99,7 +105,7 @@ local function Free(btn)
     local ok, no = pcall(function()
         return (btn.IsForbidden and btn:IsForbidden()) or (btn.IsProtected and btn:IsProtected())
     end)
-    return ok and not no
+    return ok and not U.IsSecret(no) and not no       -- a secret answer: protected, left alone (lesson 98)
 end
 
 local function Get(btn, s)                  -- the object (a name, as the setters take one, is looked up)

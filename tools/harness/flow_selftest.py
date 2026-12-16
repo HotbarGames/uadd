@@ -27,7 +27,8 @@ flow_selftest.lua, run in order in one game:
         login; not opted in, the saved file holds only a mark mid-run, and a run cut short with nothing off is gone.
   st 11 (flow_selftest5.lua, family_member.lua) a label a game family draws in its Cyrillic member, never fonted
         by UADD: held, counted as never fonted, no failure (the owner's run of 2026-12-11); 11b one the core fonted
-        once, its game object put back since while Ukrainian (the owner's run of 2026-12-14), the same.
+        once, its game object put back since while Ukrainian (the owner's run of 2026-12-14), the same; 11d our
+        file pinned by hand, an object put on since and the member drawing it: not UADD's font (2026-12-16).
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
@@ -84,7 +85,8 @@ CUTS = {
                      "st 6 off: the record"),
     "names told": ("UADD/SelfTest.lua", '#t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or ""', '""',
                    "st 1 one closing chat line"),
-    "scanner left out": ("UADD/SelfTestWalk.lua", "if okV and shown and not Nowhere(f) then", "if okV and shown then",
+    "scanner left out": ("UADD/SelfTestWalk.lua", "if okV and U.Yes(shown) and not Nowhere(f) then",
+                         "if okV and U.Yes(shown) then",
                          "st 8 sweep: a tooltip drawn nowhere"),
     "member Ours": ("UADD/SelfTestKey.lua",
                     "return fs:GetFontObject() ~= nil or (U.FontWatched and U.FontWatched(fs)) or false",
@@ -94,8 +96,13 @@ CUTS = {
                       "    if oursOn[fs] ~= true then return false end\n    local o = fs.GetFontObject and fs:GetFontObject() or nil\n"
                       "    return o ~= nil and (U.OurObject(o) or U.FontBase(o) ~= o)\n",
                       "    return oursOn[fs] == true\n", "st 11b a label ours left"),
-    "pinned ours": ("UADD/FontReadBack.lua", "    if oursOn[fs] then hand[fs] = U.IsCyrFont(path) or nil end", "",
+    "pinned ours": ("UADD/FontReadBack.lua", "    if oursOn[fs] then Hand(fs, U.IsCyrFont(path)) end", "",
                     "st 11c our file pinned"),
+    # the owner's run of 2026-12-16: `hand` stayed after an object went on, the member drawing our file
+    "hand object": ("UADD/FontReadBack.lua", '    pcall(hooksecurefunc, fs, "SetFontObject", U.FontHandOff)\n', "",
+                    "st 11d an object put on since"),
+    "hooks hand": ("UADD/Hooks.lua", "    if o ~= nil and U.FontHandOff then U.FontHandOff(fs, o) end\n", "",
+                   "st 11e a take's hand-set file"),
     "best page": ("UADD/SelfTest.lua", "if best ~= nil and best ~= last then Page(best, state) end", "", "st 5"),
     "recover first": ("UADD/SelfTest.lua", "    Recover()                                         -- a run cut short",
                       "    -- a run cut short", "st 7"),

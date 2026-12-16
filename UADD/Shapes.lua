@@ -11,7 +11,7 @@
 -- or " - " gluing more text on), n a game name (a
 -- link, a count and a link, digits, an item's name from UALL Forever or ClassicUA), t our text (opts.Line) or a
 -- link, u a duration in English units (the line stays English). With kind: "empty" (""), "num", "link", "piece"
--- (uk, or get(en), or the English when the letter is f and Free). Any nil keeps the whole line English.
+-- (letter f: the English when OneName, never a word for a name, lesson 13; else uk, or get(en)). Any nil: all English.
 -- The last try, loose, puts numbers in a %s, a dotted version ("1.15.7") in one %s, and the rest after a space in
 -- one slot beside the numbers before it.
 
@@ -50,9 +50,9 @@ function U.Shapes(T, SORT, opts)
             if k == "empty" then return "" end
             if k == "num" then return sl.d and tonumber(x) or x end
             if k == "link" then return Link(x) end
-            if k then
-                local uk = sl.uk or (sl.get and sl.get(x))
-                return uk or (letter == "f" and OneName(x)) or nil
+            if k then                                    -- f: a name as it is, before any word for it (lesson 13)
+                local uk = letter == "f" and OneName(x) or nil
+                return uk or sl.uk or (sl.get and sl.get(x)) or nil
             end
             if letter == "v" then return sl.d and tonumber(x) or Val(x)
             elseif letter == "f" then

@@ -1,7 +1,8 @@
 -- The "names" check of flow_wff.py (Names.lua, Screen.lua; lesson 13): a player named like a row of ours keeps the name
 -- as typed in each name position, taken by its place, never by its words. The name (a rank row), the loserboard
 -- template and a champion placeholder are the addon's real rows, read by Python from the installed addon at run time
--- and passed in (never written here); the rest is made up. M.names(name, board, place) returns a list of {name, ok, detail}.
+-- and passed in (never written here); the rest is made up. M.names(name, board, place, ...) returns a list of {name, ok,
+-- detail}; ...: real print templates that end in a free name slot, filled by core U.Shapes (UADD/Shapes.lua Resolver).
 local H = HARNESS
 local M = H.wff
 
@@ -11,7 +12,7 @@ local OTHER = "Quix"                   -- a name that is no row of ours
 local function Key(en) return "Code." .. UADD.Hash(en) end
 local function Cyr(s) return type(s) == "string" and s:find("[\208-\210]") ~= nil end
 
-function M.names(name, board, place)
+function M.names(name, board, place, ...)
     local ns, out, Res = H.ns.UADD_WoWForeverFitness, {}, M.Res
     local W = ns.Words
     if type(ns.WFF[Key(name)]) ~= "string" or type(ns.WFF[Key(board)]) ~= "string" or type(ns.WFF[Key(place)]) ~= "string" then
@@ -34,6 +35,16 @@ function M.names(name, board, place)
     end
     local odd = GOLD .. "#1|r " .. name .. " - 1.50 wobbles"
     Res(out, "board, a line with no template of ours: English", T(odd) == nil, tostring(T(odd)))
+
+    -- prints that end in a free name slot ("... for %s."), read by core U.Shapes: ours, the name as typed
+    local COIN = "5|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"   -- a money value for a `v` slot before the name
+    for i, p in ipairs({ ... }) do
+        local two = select(2, p:gsub("%%s", "")) == 2
+        local function F(who) if two then return p:format(COIN, who) end return p:format(who) end
+        local want = Swap(T(F(OTHER)), name)
+        local got = T(F(name))
+        Res(out, "print " .. i .. " with a free name slot: ours, the name as typed", Cyr(want) and got == want, tostring(got))
+    end
 
     -- labels that show only a name, told by their frame
     local main = WFF_MainFrame

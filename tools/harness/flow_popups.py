@@ -16,7 +16,7 @@ real journal, flow_fxpb) with the popup stand-in (flow_popups.lua) put in as it 
              buttons flip both ways (held, off); another language in the journal's menu puts the English on the
              button fields, ours again when ours is picked.
   * pops: 8  a dialog shown in combat (no record, our words from the fields): English on the hold key and off,
-             ours after.
+             ours after; one shown while off whose IsShown answers a secret value (lesson 98) stays English on on.
 Each mutant cuts one fix out of the core helper or a module file (in memory, flow_popups.lua) and wants its
 step to fail. Auctionator's popups: flow_auc_popup.py. Run by run.py.
 """
@@ -64,7 +64,7 @@ STEPS = {
     5: "5 the game's globals are never written; another addon's dialog keeps the game's words",
     6: "6 a source word already Cyrillic stays as it is, on and off",
     7: "7 the journal's minimap question: text and buttons flip both ways; another language: English fields",
-    8: "8 a dialog shown in combat: English on the hold key and off, ours after",
+    8: "8 a dialog shown in combat: English on the hold key and off, ours after; a secret IsShown: English",
 }
 
 
@@ -138,6 +138,7 @@ def combat_shown(check, P, tag, cmd, dialogs):
     P.uadd(cmd + " on")
     got["on"] = (txt(P.shown(first)), txt(P.expect(first, "uk")))
     P.hide(first)
+    got["secret"] = (txt(P.secret(cmd, first)), txt(P.expect(first, "en")))
     check(tag + STEPS[8], all(a == b for a, b in got.values()) and cyr(got["combat"][0]), got)
 
 
@@ -248,7 +249,8 @@ def module(check, name, make, cut=None):
 MUTANTS = {"fields": ("litemount", 2), "shown": ("litemount", 1), "restore": ("litemount", 4),
            "rescan": ("litemount", 4), "ours": ("litemount", 5), "cyr": ("litemount", 6), "names": ("fqp", 1),
            "lmhold": ("litemount", 3), "ttoff": ("tomtom", 4), "fqpoff": ("fqp", 4), "english": ("dj", 7),
-           "djhold": ("dj", 3), "djlang": ("dj", 7), "fxglobals": ("fxpb", 1), "unrecorded": ("litemount", 8)}
+           "djhold": ("dj", 3), "djlang": ("dj", 7), "fxglobals": ("fxpb", 1), "unrecorded": ("litemount", 8),
+           "secret": ("litemount", 8)}
 
 
 def mutants(check, make):

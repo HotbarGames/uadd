@@ -128,10 +128,26 @@ function SetDesaturation() end
 -- "Secret" strings like the client's in combat: H.Secret(true) makes H.secret's strings throw when
 -- indexed (s:match and the like) and issecretvalue true for them; H.Secret(false) undoes it.
 -- (Plain Lua cannot make == throw too; the module asks issecretvalue first, so this covers it.)
+-- Not only strings (UADD 1.6.1, 2026-12-16: an addon frame's IsVisible gave a secret boolean, and `ok and yes`
+-- threw, lesson 98): H.SecretValue() is a value issecretvalue says is secret; any index, compare, `..`, `#` or call
+-- on it throws. Plain Lua cannot make a boolean test (`if v`, `v and`, `not v`) throw: the fake is truthy, so code
+-- that tests it without asking U.Secret / U.Yes first reads "yes" (shown, forbidden...), and the checks want "no".
 H.secret = {}
 local stringMeta = getmetatable("")
 local plainIndex = stringMeta.__index
-function issecretvalue(v) return type(v) == "string" and H.secret[v] == true end
+local secretAny = setmetatable({}, { __mode = "k" })
+local function SecretThrow() error("attempt to perform boolean test on a secret boolean value", 2) end
+local secretMeta = { __index = SecretThrow, __newindex = SecretThrow, __eq = SecretThrow, __lt = SecretThrow,
+                     __le = SecretThrow, __concat = SecretThrow, __len = SecretThrow, __call = SecretThrow,
+                     __tostring = function() return "<secret>" end }
+function H.SecretValue()
+    local v = setmetatable({}, secretMeta)
+    secretAny[v] = true
+    return v
+end
+function issecretvalue(v)                   -- a C call in the client: kept to a few steps (load_bench counts them)
+    return H.secret[v] == true or secretAny[v] == true
+end
 function H.Secret(on)
     if on then
         stringMeta.__index = function(s, k)

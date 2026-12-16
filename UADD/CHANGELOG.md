@@ -13,6 +13,11 @@
 
 - **Shortest Path Forever** оновився, а ми за ним. Трекер маршруту тепер теж українською: іти, летіти, повертатися додому.
 
+Виправлено:
+
+- Затиснутий Shift більше не сипле помилками в новому клієнті, а кнопки після вимкнення модуля знову мають свій шрифт. Дрібниця, але кнопки помітили.
+- Гравця на ім'я Veteran ми більше не перекладаємо. Імена — справа батьків, не наша.
+
 ---
 
 New:
@@ -25,6 +30,11 @@ New:
 Fresh versions:
 
 - **Shortest Path Forever** updated, and we followed. Its route tracker is in Ukrainian too: walk, fly, head home.
+
+Fixed:
+
+- Holding Shift no longer throws errors in the new client, and buttons get their own font back after a module is turned off. A small thing, but the buttons noticed.
+- A player named Veteran no longer gets translated. Names are their parents' business, not ours.
 
 ## 1.6.1
 

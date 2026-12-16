@@ -7,16 +7,19 @@
 -- (U.CyrUnfix, the walker's Unfont) then dropped the record as "its own font is Cyrillic", while the button's states
 -- kept our copies (held); on release the label held Cyrillic in every state, so nothing saved again, and off had
 -- nothing to give back. Rule: such a label's own font is its button's state object (U.SaveFont: U.LabelStateFont, ButtonFont.lua).
+-- Step 20, M.memberButton(true): the same with the member reported WITH its object, and a save under our copy (the
+-- self-test of 2026-12-16: GTFO, Auto Potion, Flight Path Fitness, WoW Forever Fitness): the object's file, not ours.
 local H = HARNESS
 local M = H.btn
 local Bad, Name, Objects, Same, Pump = M.h.Bad, M.h.Name, M.h.Objects, M.h.Same, M.h.Pump
 
 local function Font(fs) local p, s = fs:GetFont() return tostring(p) .. " " .. tostring(s) .. " " .. Name(fs:GetFontObject()) end
 
-function M.memberButton()
+function M.memberButton(keep)
     local U, bad = UADD, {}
     H.MemberOn()
-    local b = CreateFrame("Button", "FlowMemberBtn", UIParent, "UIPanelButtonTemplate")
+    H.memberKeepsObject = keep
+    local b = CreateFrame("Button", keep and "FlowMemberObjBtn" or "FlowMemberBtn", UIParent, "UIPanelButtonTemplate")
     b:SetPoint("CENTER")
     b:SetSize(120, 22)
     b:Show()
@@ -27,7 +30,7 @@ function M.memberButton()
     end
     local ok, err = pcall(function()
         b:SetText(M.UK)                     -- our words first, then our font (UADD/Walk.lua Apply)
-        Bad(bad, fs:GetFont() == "Fonts\\FRIZQT___CYR.TTF" and fs:GetFontObject() == nil,
+        Bad(bad, fs:GetFont() == "Fonts\\FRIZQT___CYR.TTF" and (keep or fs:GetFontObject() == nil),
             "the member does not draw the label: " .. Font(fs))
         Bad(bad, Fix() == true, "on: our font did not take: " .. Font(fs))
         local rec = kept[fs]
@@ -43,6 +46,11 @@ function M.memberButton()
         U.OriginalSet(false)
         b:SetText(M.UK)
         Bad(bad, Fix() == true and kept[fs] ~= nil, "released: ours not on, or no record: " .. Font(fs))
+        if keep then                        -- saved again while our copy is on: its base's file, never ours
+            local again = U.SaveFont(fs)
+            Bad(bad, again.object == own[1] and not U.IsCyrFont(again.path),
+                "saved under our copy: " .. tostring(again.path) .. " " .. Name(again.object))
+        end
 
         b:SetText(M.EN)                     -- off: the English, then the button's own fonts
         U.FontsForced(U.CyrUnfix, fs, kept)
@@ -52,8 +60,10 @@ function M.memberButton()
     end)
     if not ok then bad[#bad + 1] = "error: " .. tostring(err) end
     pcall(U.OriginalSet, nil)
+    H.memberKeepsObject = nil
     H.MemberOff()
     b:Hide()
     H.step(0.016)
     return bad
 end
+function M.memberObject() return M.memberButton(true) end

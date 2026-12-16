@@ -207,7 +207,7 @@ function U.TipWait(o, W, Line, Put, Waited)
         later = {}
         for tip, lines in pairs(now) do
             local ok, shown = pcall(tip.IsShown, tip)
-            if ok and shown then
+            if ok and U.Yes(shown) then                 -- a secret answer: not shown (lesson 98)
                 if o.wanted() then
                     for i, w in pairs(lines) do U.SafeCall(Retry, tip, i, w) end
                 else

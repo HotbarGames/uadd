@@ -22,6 +22,7 @@
 local U = UADD
 local F = U.WalkFrames
 local Forbidden, Kind = F.Forbidden, F.Kind
+local isSecret = U.IsSecret                 -- asked straight on every frame (lesson 98; its pcall'd U.Secret: lesson 84)
 -- In load_bench_walk.py a unit is about 1700 VM steps: 200 units a frame are about 340k steps (the 4000-frame
 -- window's walk, 19.5M steps, at 72 ms in the owner's game: about 1.3 ms). But the owner's record showed 400-unit
 -- slices at 14-78 ms (0.04-0.2 ms a unit: the client's C work, SetFont, SetText, GetChildren), so units alone can
@@ -67,7 +68,7 @@ function U.WalkJob(o)
     function J.New() return { seen = { n = 0 }, nf = {}, nd = {}, nn = 0, hf = {}, hd = {}, hn = 0 } end
     function J.Shows(f)
         local ok, yes = pcall(function() return f:IsShown() end)
-        return not ok or yes and true or false        -- no answer: as shown (walked as before)
+        return not ok or isSecret(yes) or yes and true or false   -- no answer, a secret one (98): as shown
     end
     function J.Push(j, f, depth, hid)
         if hid then j.hn = j.hn + 1 j.hf[j.hn], j.hd[j.hn] = f, depth

@@ -22,6 +22,9 @@ STATS = { errors = 0, gets = 0, asks = 0, frames = 0, overflows = 0 }
 COMBAT, INSTANCE, WAIT, NOW, CLOCK, COST = false, false, false, 100, 0, 0
 function U.DB() return UADD_DB end
 function U.Plain(v) return type(v) == "string" and v or nil end
+function U.Secret() return false end                       -- Core.lua's, on a client with no secret values
+function U.Yes(v) return v and true or false end
+function U.IsSecret() return false end
 function U.Meta(addon, field) if field == "Version" then return "1.0" end return addon end
 function U.Hash(s) local h = 0 for i = 1, #s do h = (h * 31 + s:byte(i)) % 4294967296 end return ("%08x"):format(h) end
 function U.Print() end

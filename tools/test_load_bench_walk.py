@@ -31,8 +31,7 @@ MUTANTS = {
     "no shared share": ("UADD/WalkJob.lua", "if now == nil or now ~= at then", "if true then", "pages"),
     "roots one frame": ("UADD/WalkJob.lua", "local STEP = Room()", "local STEP = math.huge", "roots"),
     # the shared fan's tests cut: every walker asked for each nameless frame, or for each named one
-    "fan known": ("UADD/Walk.lua", 'elseif type(parent) == "table" and anyKnown[parent] then',
-                  'elseif type(parent) == "table" then', "fan"),
+    "fan known": ("UADD/Walk.lua", "elseif anyKnown[parent] then", 'elseif type(parent) == "table" then', "fan"),
     "fan byte": ("UADD/Walk.lua", "local list = fanByByte[byte(pn, 1) or -1]", "local list = fanAll", "named"),
 }
 

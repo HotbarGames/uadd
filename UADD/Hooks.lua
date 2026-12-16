@@ -25,7 +25,7 @@ U.Hooks = H
 local MAX, FAULTS, ALL = 8, 5, 50
 local function Weak() return setmetatable({}, { __mode = "k" }) end
 local hooked, keys, tries, faults, latest = Weak(), Weak(), Weak(), Weak(), Weak()
-local busy, own, total = false, 0, 0
+local busy, own, total, taking = false, 0, 0, 0
 local CYRL = "[\208\209][\128-\191]"
 
 local function Norm(p) return type(p) == "string" and (p:gsub("/", "\\")):lower() or nil end
@@ -74,12 +74,20 @@ local function OnFont(fs)
 end
 H.OnFont = OnFont
 
+-- The label's one SetFontObject hook also ends FontReadBack's hand mark (U.FontHandOff: an object put on since).
+local function OnObject(fs, o)
+    if o ~= nil and U.FontHandOff then U.FontHandOff(fs, o) end
+    OnFont(fs)
+end
+
 local function HookFont(fs)
     if hooked[fs] then return end
     hooked[fs] = true
     pcall(hooksecurefunc, fs, "SetFont", OnFont)
-    pcall(hooksecurefunc, fs, "SetFontObject", OnFont)
+    pcall(hooksecurefunc, fs, "SetFontObject", OnObject)
 end
+function H.Hooked(fs) return hooked[fs] == true end
+function H.Taking() return taking > 0 end
 
 -- A module's own call, after its own hooks: U.Glue (CharFix on its later SetText) and the font hook at once.
 function H.Watch(fs, key)
@@ -100,10 +108,10 @@ end
 -- The wrap's font hook goes on one frame later: after the hooks the module puts on right after its take.
 local later, queued = Weak(), false
 local function Later(fs)
-    if type(fs) ~= "table" or U.Locked(fs) or (fs.IsForbidden and fs:IsForbidden()) or TipLine(fs) then return end
-    if not (C_Timer and C_Timer.After) then return HookFont(fs) end
+    if type(fs) ~= "table" or U.Locked(fs) or (fs.IsForbidden and fs:IsForbidden()) or TipLine(fs) then return false end
+    if not (C_Timer and C_Timer.After) then HookFont(fs) return true end
     later[fs] = true
-    if queued then return end
+    if queued then return true end
     queued = true
     C_Timer.After(0, function()
         queued = false
@@ -112,6 +120,7 @@ local function Later(fs)
         later = Weak()
         for _, f in ipairs(list) do pcall(HookFont, f) end
     end)
+    return true
 end
 
 -- UADD's own font calls are never the addon's: while one runs (`own`), OnFont does nothing, so a module's off gives
@@ -123,11 +132,20 @@ local function Own(ok, ...)
     if not ok then error((...), 0) end
     return ...
 end
+-- `taking`: a take runs; a hand mark it makes waits for its end (U.FontHandTaken: hooked here, or by FontReadBack).
+local function Done(fs, ok, ...)
+    taking = taking - 1
+    if not ok and U.FontHandTaken then pcall(U.FontHandTaken, fs, false) end
+    return ok, ...
+end
 local function Took(fs, ...)
+    local adopted = false
     if (...) and not busy then
         tries[fs] = nil
-        pcall(Later, fs)
+        local ok, yes = pcall(Later, fs)
+        adopted = ok and yes == true
     end
+    if U.FontHandTaken then pcall(U.FontHandTaken, fs, adopted) end
     return ...
 end
 for _, name in ipairs({ "FontBack", "CyrUnfix", "ButtonBack", "CyrOnLocked", "CyrOnOwn" }) do
@@ -135,7 +153,10 @@ for _, name in ipairs({ "FontBack", "CyrUnfix", "ButtonBack", "CyrOnLocked", "Cy
     if type(base) == "function" then
         U[name] = function(fs, ...)
             own = own + 1
-            if take then return Took(fs, Own(pcall(base, fs, ...))) end
+            if take then
+                taking = taking + 1
+                return Took(fs, Own(Done(fs, pcall(base, fs, ...))))
+            end
             if name == "FontBack" and type(fs) == "table" and latest[fs] then
                 Own(pcall(base, fs, latest[fs], select(2, ...)))
                 if not U.IsCyrFont((fs:GetFont())) then latest[fs] = nil end    -- given back (held: kept)

@@ -95,8 +95,18 @@ Rule: the name slot is free, so it is taken by its place in the line's shape or 
 up. A Live Feed text with a named line is read only by Feed.lua (`ns.FeedNamed`; the addon's own "You" may still use its
 row there); a board line (a rank mark, the name, " - ", a number) only by its template, each slot as it is
 (`UADD_WoWForeverFitness/Names.lua` Board); a name label is kept by its frame (Names.lua Label, from Screen.lua), but
-for the addon's own placeholder rows (a card with nobody yet), known by their keys. Words anywhere else translate as before. Open in core: U.Shapes' tail try
-fills an `f` slot at a line's end with the word's row ("... for %s."), so two of its prints still swap such a name.
+for the addon's own placeholder rows (a card with nobody yet), known by their keys. Words anywhere else translate as before. Its two prints that end in a name
+("... for %s.") went through core U.Shapes: the next entry.
 Check: `python3 tools/harness/flow_wff.py --prove`, the "feed:" name cases and the "names:" checks
 (`tools/harness/flow_wff_names.lua`; a rank row's English, read at run time, is the name). Mutants `feed named`,
 `board`, `name label`, `place`.
+
+**Lesson 13 again, the core's free slot asked our words first (U.Shapes, 2026-12-16).** What went wrong: in
+`UADD/Shapes.lua`'s Resolver, a slot that a try had cut out as a piece (the tail try's last word, a bracket group)
+was filled by its word row first, and only then, for a free slot (`f`), as it is. So a print that ends in a player's
+name ("... for %s.") put our Ukrainian for a player named like one of our words. Every module on U.Shapes shared it.
+Rule: a free slot keeps one name as it is (OneName) before any word lookup; a slot that is not free still takes our
+word. A slot that must take our word is not free: change its mark, never the order back.
+Check: `python3 tools/harness/flow_wff.py --prove`, the "names: print 1-2" checks (two real prints, a rank row as the
+name), mutant `free first` (the old order back in core); `python3 -m unittest tools.test_shapes` (made-up words, a free
+and a non-free slot), mutant `free first`.

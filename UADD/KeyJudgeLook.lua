@@ -24,15 +24,23 @@ local function Call(o, m)
     return fn(o)
 end
 
-function J.Visible(f)
-    local ok, yes = pcall(Call, f, "IsVisible")
-    return ok and yes and true or false
+-- A secret answer (lesson 98: its boolean test throws) is "no": not shown, not ours, no tab, not the same owner.
+-- The busy reads (every frame and text of a look) ask the client's issecretvalue straight, inside the pcall: U.Yes's
+-- call and pcall cost the press ~30k steps in the bench (lesson 84). Shown with all its parents: the walker's own
+-- question (WalkFrames.lua F.Visible), one secret-safe read for both.
+local Secret, isSecret = U.Secret, U.IsSecret
+local function Ask(o, m)                    -- a yes/no question; secret: "no"
+    local v = o[m](o)
+    if isSecret(v) then return false end
+    return v and true or false
 end
+
+J.Visible = F.Visible
 local Visible = J.Visible
 
 function J.Shown(f)
-    local ok, yes = pcall(Call, f, "IsShown")
-    return ok and yes and true or false
+    local ok, yes = pcall(Ask, f, "IsShown")
+    return ok and yes
 end
 
 function J.TextOf(fs)
@@ -45,7 +53,7 @@ function J.Cyr(t) return t ~= nil and t:find(CYR) ~= nil end
 local Cyr = J.Cyr
 
 function J.OursFont(fs)
-    local ok, yes = pcall(U.FontOursOn, fs)
+    local ok, yes = pcall(U.FontOursOn, fs)     -- our own answer, always a plain boolean (a secret file throws in it)
     return ok and yes and true or false
 end
 local OursFont = J.OursFont
@@ -58,7 +66,7 @@ local function Field(o, k) return o[k] end
 
 function J.Tab(f)
     local ok, tab = pcall(Field, f, "selectedTab")
-    return ok and type(tab) == "number" and tab or nil
+    return ok and not isSecret(tab) and type(tab) == "number" and tab or nil
 end
 
 -- ── Roots ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -171,10 +179,10 @@ end
 
 local function OwnerIn(set, o)
     for _ = 1, 20 do
-        if type(o) ~= "table" then return false end
+        if Secret(o) or type(o) ~= "table" then return false end
         if set[o] then return true end
         local ok, parent = pcall(Call, o, "GetParent")
-        o = ok and parent or nil
+        o = ok and not Secret(parent) and parent or nil
     end
     return false
 end
@@ -186,7 +194,7 @@ function J.TipSame(p, i)
     local tip = p.tipFrame
     if not Visible(tip) then return false end
     local ok, owner = pcall(Call, tip, "GetOwner")
-    return ok and owner ~= nil and owner == p.tipOwner
+    return ok and not Secret(owner) and owner ~= nil and owner == p.tipOwner
 end
 
 -- The tooltip shows a unit (a player's or a creature's name): its lines are never saved as text.
@@ -194,7 +202,9 @@ function J.TipUnit(p)
     local tip = p.tipFrame
     if type(tip) ~= "table" then return false end
     local ok, name, unit = pcall(Call, tip, "GetUnit")
-    return ok and (name ~= nil or unit ~= nil)
+    if not ok then return false end
+    if Secret(name) or Secret(unit) then return true end   -- a unit we may not read: still a unit, no text kept
+    return name ~= nil or unit ~= nil
 end
 
 -- A new press: its roots' tabs noted now, its texts by J.Look after.
@@ -212,7 +222,7 @@ function J.Begin()
     local tip = rawget(_G, "GameTooltip")
     if type(tip) == "table" and Visible(tip) then
         local ok, owner = pcall(Call, tip, "GetOwner")
-        if ok and OwnerIn(set, owner) then
+        if ok and not Secret(owner) and OwnerIn(set, owner) then
             p.tipFrame, p.tipOwner = tip, owner
             p.top = p.top + 1
             p.stack[p.top], p.mark[p.top] = tip, true

@@ -155,6 +155,55 @@ R[12] = function()
     return out
 end
 
+-- 13: secret answers (lesson 98; UADD 1.6.1, 2026-12-16: an addon frame's IsVisible gave a secret boolean and
+-- KeyJudgeLook's `ok and yes` threw). H.SecretValue() (wow_api2.lua) is truthy here, as no boolean test can throw in
+-- plain Lua: a read that skips U.Secret / U.Yes takes it as "yes". Each read must take it as the safe "no".
+R[13] = function()
+    local out, J, F = {}, UADD.KeyJudgeParts, UADD.WalkFrames
+    local Sv = H.SecretValue
+    local odd = {
+        IsVisible = function() return Sv() end, IsShown = function() return Sv() end,
+        IsForbidden = function() return Sv() end, IsProtected = function() return Sv(), Sv() end,
+        selectedTab = Sv(),
+    }
+    Res(out, "kj 13 a secret IsVisible: J.Visible says not shown", J.Visible(odd) == false, tostring(J.Visible(odd)))
+    Res(out, "kj 13 a secret IsShown: J.Shown says not shown", J.Shown(odd) == false, tostring(J.Shown(odd)))
+    Res(out, "kj 13 a secret selectedTab: J.Tab says none", J.Tab(odd) == nil, tostring(J.Tab(odd)))
+    Res(out, "kj 13 a secret IsVisible: F.Visible says not shown", F.Visible(odd) == false, tostring(F.Visible(odd)))
+    Res(out, "kj 13 a secret IsForbidden: F.Forbidden says forbidden", F.Forbidden(odd) == true, "")
+    Res(out, "kj 13 a secret IsProtected: F.Protected says protected", F.Protected(odd) == true, "")
+    local tip = { GetUnit = function() return Sv(), Sv() end, GetOwner = function() return Sv() end,
+                  IsVisible = function() return true end }
+    Res(out, "kj 13 a secret unit on the tooltip: J.TipUnit says a unit (no text kept)",
+        J.TipUnit({ tipFrame = tip }) == true, "")
+    local ok, same = pcall(J.TipSame, { tip = { true }, tipFrame = tip, tipOwner = Sv() }, 1)
+    Res(out, "kj 13 a secret tooltip owner: J.TipSame says not the same, no error", ok and same == false, tostring(same))
+    -- a press over a module window whose IsVisible is secret: not looked at, no fail, no error
+    UADD_DB.health.keyjudge = nil
+    local f = Pin("OneForAllMapPinKJs")
+    M.Label(f, "Таємний гаджет", "Stuck gizmo", "stuck")
+    f.IsVisible = function() return Sv() end
+    local before, reported = #H.errors, UADD.ReportedCount()
+    M.press(1.8)
+    M.gen = M.gen + 1
+    f.IsVisible = nil
+    f:Hide()
+    Res(out, "kj 13 a press over a window with a secret IsVisible: not looked at, no fail", Count() == 0, Fails())
+    Res(out, "kj 13 a press over a window with a secret IsVisible: no error",
+        #H.errors == before and UADD.ReportedCount() == reported, (H.errors[before + 1] or {}).msg)
+    -- Guard.lua's keyboard look (Unseen): a typed-in box with no parent, no size, a secret IsVisible is seen
+    local e = CreateFrame("EditBox")
+    e:SetAutoFocus(false) e:SetSize(0, 0) e:SetFocus()
+    e.IsVisible = function() return Sv() end
+    O.wait(2.5)
+    Res(out, "kj 13 a typed-in box with a secret IsVisible: the guard keeps its keyboard",
+        GetCurrentKeyBoardFocus() == e, tostring(GetCurrentKeyBoardFocus()))
+    e.IsVisible = nil
+    e:ClearFocus() e:Hide()
+    UADD_DB.health.keyjudge = nil
+    return out
+end
+
 -- The chaos recipe (lesson 21): 300 random acts. Returns a problem text, or nil.
 function M.shake(seed)
     local U = UADD

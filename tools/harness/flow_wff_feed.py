@@ -5,7 +5,8 @@ the installed addon at run time (never written down); a missing addon or row is 
 from loader import lua_str, txt
 
 FEED_KEYS = ("Code.0c282436", "Code.f69fa14b", "Code.d3d57c5a")    # the feed's achievement and rank rows, a rank of ours
-NAME_KEYS = ("Code.d3d57c5a", "Code.6a47c839", "Code.0e3144e3")    # a rank of ours (the name), the loserboard line, a placeholder
+# a rank of ours (the name), the loserboard line, a placeholder; prints with a free name slot (core U.Shapes; the last: money, name)
+NAME_KEYS = ("Code.d3d57c5a", "Code.6a47c839", "Code.0e3144e3", "Code.b1a678a3", "Code.cee6faab", "Code.0281de96")
 _en = {}
 
 

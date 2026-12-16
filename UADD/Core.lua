@@ -84,6 +84,32 @@ else
     end
 end
 
+-- ── Secret: any value, not only a text (lesson 98) ────────────────────────────────────────────
+-- Another addon's frame may answer IsVisible, IsShown, IsForbidden, GetOwner and the like with a secret value
+-- (UADD 1.6.1, 2026-12-16: "attempt to perform boolean test on local 'yes' (a secret boolean value"). Even a
+-- boolean test on one (`ok and yes`, `not no`, `if v`) throws, and it runs outside the pcall that read it.
+-- U.Secret(v): true when v is secret (or the question throws). U.Yes(v): true only for a set value that is not
+-- secret. Ask before any test of a value read from a frame; a secret one counts as "no" (not shown, no text).
+-- U.IsSecret(v): the client's issecretvalue itself (a C call that takes any value), or a "no" without it. Busy paths
+-- (a walk's or the key judge's question on every frame) keep it as a local and ask it straight: U.Secret's call and
+-- pcall cost the key judge's press ~30k steps in the bench (lesson 84).
+U.IsSecret = type(isSecret) == "function" and isSecret or function() return false end
+if type(isSecret) == "function" then
+    function U.Secret(v)
+        local ok, secret = pcall(isSecret, v)
+        if not ok or secret then return true end
+        return false
+    end
+    function U.Yes(v)
+        local ok, secret = pcall(isSecret, v)
+        if not ok or secret then return false end
+        return v and true or false
+    end
+else
+    function U.Secret() return false end
+    function U.Yes(v) return v and true or false end
+end
+
 -- The client's language never changes in a session, and every module's ns.On() runs on each hook of a busy
 -- path (lesson 84): it is read once here, and each module keeps this answer (true: an English client).
 do

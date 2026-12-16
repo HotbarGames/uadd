@@ -121,7 +121,7 @@ local function Show(d, rec, uk)
     if h and h0 and h1 and h1 ~= h0 then d:SetHeight(h + h1 - h0) end
 end
 local function Locked() local ok, yes = pcall(InCombatLockdown) return ok and yes and true or false end
-
+local function Up(d) local ok, yes = pcall(d.IsShown, d) return ok and not U.IsSecret(yes) and yes and true or false end   -- secret: not shown (98)
 local later = {}   -- dialog frame -> its record, forgotten in combat (drawn again after it)
 local waiter = CreateFrame("Frame")
 local function Forget(d)
@@ -142,7 +142,7 @@ end
 -- each of its lines shown in Cyrillic (the fields' words, an addon's own) gets a font with it, the rest their own font.
 local bare, HookHide = setmetatable({}, { __mode = "k" }), nil   -- dialog -> spec, while shown that way
 local function Follow(d, s)
-    bare[d] = d:IsShown() and s or nil
+    bare[d] = Up(d) and s or nil
     HookHide(d)
     for _, fs in pairs({ rawget(d, "text") or rawget(_G, (d.GetName and d:GetName() or "") .. "Text"), Button(d, 1),
         Button(d, 2), Button(d, 3), Button(d, 4) }) do U.CyrFollow(fs, fonts, s.fix, s.back) end
@@ -156,8 +156,8 @@ end
 local function ShowOne(s, which)
     if not Wanted(s) then return end
     for _, d in ipairs(Dialogs()) do
-        if d:IsShown() and rawget(d, "which") == which and Locked() then Follow(d, s)
-        elseif d:IsShown() and rawget(d, "which") == which then
+        if Up(d) and rawget(d, "which") == which and Locked() then Follow(d, s)
+        elseif Up(d) and rawget(d, "which") == which then
             HookHide(d)
             if open[d] then Forget(d) end      -- shown again: the game set its English again
             local name = d.GetName and d:GetName() or ""
@@ -184,7 +184,7 @@ end
 
 local function OnShow(which)
     for d, rec in pairs(open) do               -- the game put another question in one of ours
-        if not d:IsShown() or rawget(d, "which") ~= rec.which then pcall(Forget, d) end
+        if not Up(d) or rawget(d, "which") ~= rec.which then pcall(Forget, d) end
     end
     for _, key in ipairs(order) do
         local s = specs[key]
@@ -196,7 +196,7 @@ end
 local function Rescan(s)
     for _, d in ipairs(Dialogs()) do
         local which = rawget(d, "which")
-        if not open[d] and d:IsShown() and Ours(s, which) then ShowOne(s, which) end
+        if not open[d] and Up(d) and Ours(s, which) then ShowOne(s, which) end
     end
 end
 
@@ -206,7 +206,7 @@ local function AfterCombat(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
     for d, rec in pairs(later) do
         later[d] = nil
-        local again = d:IsShown() and rawget(d, "which") == rec.which and Wanted(rec.spec)
+        local again = Up(d) and rawget(d, "which") == rec.which and Wanted(rec.spec)
         if again and not open[d] then pcall(Rescan, rec.spec) elseif not open[d] then pcall(U.FontsForced, Show, d, rec, false) end
     end
 end
@@ -216,7 +216,7 @@ waiter:SetScript("OnEvent", function(self) pcall(AfterCombat, self) end)
 -- its buttons that still hold our word get the English back (SetText on a button's text only).
 local function Unrecorded(s)
     for _, d in ipairs(Dialogs()) do
-        if not open[d] and d:IsShown() and Ours(s, rawget(d, "which")) then
+        if not open[d] and Up(d) and Ours(s, rawget(d, "which")) then
             for i = 1, 4 do
                 local fs = Button(d, i)
                 local t = fs and fs.GetText and U.Plain(fs:GetText())

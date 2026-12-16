@@ -218,3 +218,37 @@ also shown as Ukrainian options, the label lists our words.
 
 **Check.** `python3 -m unittest tools.test_fpf_text` (`test_english_only_with_a_reason`: the pinned addon's rows
 minus our data and STAY must equal `ENGLISH`; a row with no reason and a stale entry both fail).
+
+## 98. A frame's answer was secret, and our test of it threw (core key judge, 2026-12-16)
+
+**What went wrong.** The player's saved data of UADD 1.6.1 held, twice: "KeyJudgeLook.lua:29: attempt to perform
+boolean test on local 'yes' (a secret boolean value ...". The key judge asked another addon's frame
+`pcall(Call, f, "IsVisible")` and then `return ok and yes and true or false`. The client answers some frame
+questions with a secret value, not only texts (lesson 35), and any test of one throws: not only a compare, `#` or
+`..`, but a plain boolean test (`if v`, `v and`, `not v`). The pcall guarded the call, not the test after it. The
+same `ok and yes` stood in the core walker's questions (WalkFrames Visible, Forbidden, Protected) and in the
+self-test, tooltip wait, walk job and button reads. U.Plain covered only strings, and the harness faked only
+secret strings.
+
+**Rule.** A value read from another addon's frame (IsVisible, IsShown, IsForbidden, IsProtected, GetOwner, GetUnit,
+GetParent, a field) goes through `U.Yes(v)` (true only for a set value that is not secret) or `U.Secret(v)`
+(`UADD/Core.lua`) before any test, compare or index; a text still through U.Plain. A secret answer takes the safe
+side: not shown, forbidden, protected, no tab, not the same owner, a unit (no text kept), typing (no look). The
+object type is left untested: no setter can make it secret, and F.Kind runs on every region of a walk (its test
+cost the key judge 18k steps in the bench). Each test costs a call (lesson 84): the bench's key judge went
+325k -> 348k steps run alone (its fake issecretvalue is Lua; the client's is a C call). Fix: `UADD/Core.lua` U.Secret, U.Yes; `UADD/KeyJudgeLook.lua` (Visible, Shown, OursFont, Tab,
+OwnerIn, TipSame, TipUnit, Begin), `KeyJudge.lua` Typing, `WalkFrames.lua`, `Original.lua` Typing, `ButtonFont.lua`
+Free, `uall_obj.lua` Pinned, `WalkJob.lua` Shows, `TipWait.lua` Tick, `Font.lua` ShowsCyr, `SelfTestSweep.lua`,
+`SelfTestWalk.lua`.
+
+**Check.** `python3 tools/harness/flow_keyjudge.py --prove`, step 13: H.SecretValue() (`tools/harness/wow_api2.lua`:
+issecretvalue says yes; an index, compare, `..`, `#` or call on it throws; plain Lua cannot make a boolean test
+throw, so it is truthy and a read that skips U.Yes takes it as "yes") as IsVisible, IsShown, IsForbidden,
+IsProtected, the tab, the tooltip's unit and owner: each read gives the safe answer; a press over a window
+whose IsVisible is secret looks past it with no fail and no error. Mutants `secret visible` (the owner's line as it
+was), `secret owner`, `walker visible` each fail it. The popup helpers and the keyboard guard too (a guard that
+throws is worse than none): `Popups.lua` and `SushiPopups.lua` ask `Up(d)` (a secret IsShown: not shown, its English
+stays), `Guard.lua` Forbidden (secret: forbidden) and Unseen (secret: seen, the box keeps the keyboard). Checks:
+`flow_popups.py` step 8 (a dialog shown while off, a secret IsShown, then on: English), mutant `secret`;
+`flow_sushi_popup.py` step 1 (the core's count with a secret IsShown is 0), mutant `secret`; `flow_keyjudge.py`
+step 13 (a typed-in box with no parent or size and a secret IsVisible keeps the keyboard), mutant `guard unseen`.

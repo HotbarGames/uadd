@@ -51,7 +51,7 @@ local function Fan(kind, name, parent)
         local list = fanByByte[byte(pn, 1) or -1]
         if list then FanRun(list, kind, name, parent) end
         if fanEmpty[1] then FanRun(fanEmpty, kind, name, parent) end
-    elseif type(parent) == "table" and anyKnown[parent] then
+    elseif anyKnown[parent] then       -- keys are frames: nil, a name or a number reads nil (no type() call: busy path)
         FanRun(fanAll, kind, name, parent)
     end
 end

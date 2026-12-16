@@ -19,6 +19,7 @@ local CUTS = {
     seen = { " or seen[f] then return end", " then return end" },
     body = { "if not en and not want and s.en then", "if false then" },
     sync = { "    if Wanted(s) then s.sync() else P.Off(key) end\n", "" },
+    secret = { "    return ok and U.Yes(yes)\nend", "    return ok and yes\nend" },
 }
 
 local SUSHI = [==[
@@ -113,6 +114,13 @@ end
 function P.release(f) f:Release() end
 -- The core helper's count of a module's shown pop-ups (nil: the helper is not loaded).
 function P.count(key) return UADD.SushiPopups and UADD.SushiPopups.Count(key) end
+-- The same while the pop-up's IsShown answers a secret value (lesson 98): not shown, no error.
+function P.secretCount(f, key)
+    f.IsShown = function() return H.SecretValue() end
+    local ok, n = pcall(P.count, key)
+    f.IsShown = nil
+    return ok and n or tostring(n)
+end
 function P.active() return #C().Active end
 
 -- The words a pop-up should show: "uk" -> the glossary's word while the global is English, the global
