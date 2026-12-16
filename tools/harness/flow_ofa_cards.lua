@@ -37,6 +37,12 @@ R.cards = function()
     local function O(en) return ns.OFA[Key(en)] end
     local mh = O("main hand")
     local MH = UADD.UpperUk(mh:sub(1, 2)) .. mh:sub(3)
+    local OH = UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3)
+    -- its weapon line as one sentence (the owner's shot, 2026-12-16: «Основна рука  сплив»): «<Рука>: <стан>», the
+    -- state's first letter small (А-Я only here: our "Running out" starts with one of them)
+    local run = O("Running out")
+    local b2 = run:byte(2)
+    run = (b2 >= 144 and b2 <= 159 and "\208" .. string.char(b2 + 32) or "\209" .. string.char(b2 - 32)) .. run:sub(3)
     local charges = ns.Words.Translate("5 charges")
     local GREY, RED, GOLD = "|cff9d9d9d", "|cffff6040", "|cffffd100"
 
@@ -175,15 +181,14 @@ R.cards = function()
     for _, fs in ipairs(docks) do labels[#labels + 1] = fs end
     for i, fs in ipairs(labels) do en[i] = fs:GetText() end
     local want = {
-        "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. "  " .. O("run out"),
-        "Олія зубчика", charges and (UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  "
-            .. O("Running out") .. "  " .. GOLD .. "12:05|r  " .. GREY .. charges .. "|r"),
+        "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. ": " .. O("run out"),
+        "Олія зубчика", charges and (OH .. ": " .. run .. " " .. GOLD .. "12:05|r, " .. GREY .. charges .. "|r"),
         "Wobble Ward", "", "Олія зубчика", "Main hand  wobbled out", "Олія зубчика",
         "Main hand  run out  " .. GREY .. "wobbly gizmo|r", "Sprocket Oil", "",
         "Олія зубчика", "Main hand  run out  |cffffffff5 charges|r",
-        "Олія зубчика", MH .. "  " .. O("run out") .. "  " .. RED .. O("none in bags") .. "|r",
-        "Олія зубчика", charges and (UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  "
-            .. O("Running out") .. "  " .. GOLD .. "12:05|r  " .. GREY .. charges .. "|r  " .. RED .. O("none in bags") .. "|r"),
+        "Олія зубчика", MH .. ": " .. O("run out") .. ", " .. RED .. O("none in bags") .. "|r",
+        "Олія зубчика", charges and (OH .. ": " .. run .. " " .. GOLD .. "12:05|r, " .. GREY .. charges .. "|r, " .. RED
+            .. O("none in bags") .. "|r"),
         "", "Main hand  run out",
         tailor .. " 205", "Щит плонку 12", "Wobbly Gizmo 5", "Wobble Ward 7", "Мис плонку", "Plonk Point", "Wobble Point",
         "Plonk Shield", "Wobbly Gizmo",
@@ -222,6 +227,16 @@ R.cards = function()
         Res(out, NAMES[i], want[i] ~= nil and fs:GetText() == want[i] and (want[i] == en[i] or CyrFont(fs)),
             Plain(fs:GetText() or ""))
     end
+    -- its weapon lines (run out, all its extras): one sentence, never its wide gap, whole Ukrainian (no Latin letter)
+    local function Sentence(fs)
+        local p = (fs:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        return not p:find("  ", 1, true) and not p:find("%a") and p:find("^[\208-\210]") ~= nil and p:find(": ", 1, true)
+            ~= nil
+    end
+    local subs = { cards[3].sub, cards[4].sub, cards[10].sub, cards[11].sub }
+    local bad = {}
+    for _, fs in ipairs(subs) do if not Sentence(fs) then bad[#bad + 1] = Plain(fs:GetText() or "") end end
+    Res(out, "sub: a weapon's line is one sentence, single-spaced and whole Ukrainian", #bad == 0, table.concat(bad, " | "))
     -- its feed labels set by hand at 14, "OUTLINE" (lessons 32, 45, 48): ours in the Cyrillic member at that size and
     -- flags; held, the English stays in our font (lesson 32); off, each gets its own font back exactly
     local function Fonts() local t = {} for i, fs in ipairs(feeds) do t[i] = table.concat({ tostring((fs:GetFont())),
@@ -244,8 +259,7 @@ R.cards = function()
     -- its clock ticks: each second a new line, read again (its last answer per label only)
     cards[4].sub:SetText("Off hand  Running out  " .. GOLD .. "12:04|r")
     M.wait(0.1)
-    local tick = UADD.UpperUk(O("off hand"):sub(1, 2)) .. O("off hand"):sub(3) .. "  " .. O("Running out") .. "  "
-        .. GOLD .. "12:04|r"
+    local tick = OH .. ": " .. run .. " " .. GOLD .. "12:04|r"
     Res(out, "a new second: ours again", cards[4].sub:GetText() == tick, Plain(cards[4].sub:GetText()))
     -- its bar's tooltip (Flights.lua:192-196): each stop's taxi name "<stop>, <zone>" (Routed.lua Node), the stop known
     -- only as its area; one unknown: English

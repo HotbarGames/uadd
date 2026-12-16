@@ -1,0 +1,32 @@
+"""The mutants of flow_ofa.py's step 24 (Cards.lua: its small windows outside the main one), merged into
+flow_ofa_mut.MUTANTS."""
+
+# name: (file, old text, new text, the step that must fail)
+MUTANTS = {
+    # the 2026-12-04 missed log (Cards.lua): buff card titles, the weapon line, loot feed skill-ups, the flight place
+    "cards": ("Screen.lua", "        if item == nil then item = ns.Words.Cards(fs, s) end", "", 24),
+    "cardsub": ("Cards.lua", "    if uk == nil then uk = W.BuffSub(fs, s) end\n", "", 24),
+    "cardfeed": ("Cards.lua", "    if uk == nil then uk = W.FeedSkill(fs, s) end\n", "", 24),
+    "cardflight": ("Cards.lua", "    if uk == nil then uk = W.FlightDest(fs, s) end\n", "", 24),
+    "cardfield": ("Cards.lua", "rawget(c, field) ~= fs then", "false then", 24),
+    "cardroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false", "return uk", 24),
+    "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
+    "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
+    "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),
+    # the owner's shot of 2026-12-10: its flight bar's "Next: <stop>" line, and a stop the sources know as "The <stop>"
+    "flightnext": ("Cards.lua", "    if uk == nil then uk = W.FlightNext(fs, s) end\n", "", 24),
+    "stopthe": ("Cards.lua", "    return J.Zone(THE .. p) or J.Text(THE .. p)\n", "    return nil\n", 24),
+    # "To <stop>, <zone>" (2026-12-10): its form, whole taxi name, taxi alias, dock fit, dock rows' short word
+    "tostop": ("Routed.lua", ' or find(s, "^To %u[%a\' %-]*%a, %u[%a\' %-]*%a$")', "", 24),
+    "placewhole": ("Routed.lua", "    return J.Zone(x) or (AS_TAXI", "    return (AS_TAXI", 24),
+    "astaxi": ("Routed.lua", " or (AS_TAXI[x] and J.Zone(AS_TAXI[x]))", "", 24),
+    "tofit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n    end\n    if not (W.IsPetZone",
+              "        return true\n    end\n    if not (W.IsPetZone", 24),
+    "dockto": ("Cards.lua", "    local uk = W.DockTo(fs, s)\n", "    local uk = nil\n", 24),
+    "dockrow": ("Cards.lua", "        if l == fs then return true end\n", "        do return true end\n", 24),
+    "cardextra": ("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),
+    # the owner's shot of 2026-12-16 («Основна рука  сплив»): its weapon line one sentence, single-spaced
+    "subgap": ("Cards.lua", '{ Upper(handUk), ": ", Lower(state), clock }', '{ Upper(handUk), "  ", state, clock }', 24),
+    "subextragap": ("Cards.lua", 'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"',
+                    'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"', 24),
+}

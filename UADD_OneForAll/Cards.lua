@@ -3,7 +3,9 @@
 --   its buff reminder cards (QoL.lua `card`, 6.7.1 and 6.8.0): `c.title` is the card's buff (`c.spell`): a spell
 --     through the Spell route; a weapon key "<item>@mh|oh" shows the item, through the Item route (ClassicUA first).
 --     `c.sub` of a weapon card (`paintCard`): "<Hand>  run out|Running out  <clock>[  <charges>][  none in bags]":
---     each part ours, the clock kept; one unknown: whole English
+--     each part ours, the clock kept; one unknown: whole English. Its wide gaps ("  ") are its layout, not words:
+--     ours reads as one sentence, single-spaced («<Рука>: <стан>[ <годинник>][, <заряди>][, <немає в сумках>]»; the
+--     owner's shot of 2026-12-16 showed «Основна рука  сплив»)
 --   its loot feed's skill-up line (QoL.SkillMessage): "<skill> <rank>": a profession from the glossary (UALL
 --     Forever's word, lesson 17), else the Spell route; the rank kept
 --   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: J.Stop (the Zone route)
@@ -82,6 +84,18 @@ local function Upper(uk)                           -- its hand word starts the l
     return U.UpperUk(sub(uk, 1, n)) .. sub(uk, n + 1)
 end
 
+-- its state after our colon: a small first letter («Спливає» -> «спливає»); a letter we do not know: as it is
+local LOWER = { ["\208\132"] = "\209\148", ["\208\134"] = "\209\150", ["\208\135"] = "\209\151",
+    ["\210\144"] = "\210\145" }
+local function Lower(uk)
+    local b1, b2 = uk:byte(1, 2)
+    if b1 ~= 208 and b1 ~= 210 or not b2 then return uk end
+    local low = LOWER[sub(uk, 1, 2)]
+    if not low and b1 == 208 and b2 >= 144 and b2 <= 159 then low = "\208" .. string.char(b2 + 32)
+    elseif not low and b1 == 208 and b2 >= 160 and b2 <= 175 then low = "\209" .. string.char(b2 - 32) end
+    return low and (low .. sub(uk, 3)) or uk
+end
+
 function W.BuffSub(fs, s)
     local c, spell = Card(fs, "sub")
     local hand = c and HANDS[spell:match("^.+@(%a%a)$") or ""]
@@ -97,17 +111,17 @@ function W.BuffSub(fs, s)
     elseif sub(rest, 1, #RUNNING) == RUNNING then
         local m = rest:match("^%d+:%d%d", #RUNNING + 1)
         if not m or sub(rest, #RUNNING + #m + 1, #RUNNING + #m + 2) ~= CLOCK then return false end
-        state, clock = P.Exact("Running out"), "  |cffffd100" .. m .. CLOCK
+        state, clock = P.Exact("Running out"), " |cffffd100" .. m .. CLOCK
         rest = sub(rest, #RUNNING + #m + 3)
     end
     if not state then return false end
-    local out, n = { Upper(handUk), "  ", state, clock }, 4
+    local out, n = { Upper(handUk), ": ", Lower(state), clock }, 4
     while rest ~= "" do
         local code, piece, tail = rest:match("^  (|c%x%x%x%x%x%x%x%x)([^|]+)|r(.*)$")
         if not code or not EXTRA[code] or n > 12 then return false end
         local uk = W.Atom(piece)
         if not Good(uk, piece) then return false end
-        out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"
+        out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"
         n, rest = n + 4, tail
     end
     local line = table.concat(out)

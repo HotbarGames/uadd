@@ -205,28 +205,7 @@ MUTANTS = {
     "gearsource": ("Readers.lua", 'rawget(r, "name") == fs and rawget(r, "link")', 'rawget(r, "link") or "|Hitem:1|h[" .. s .. "]|h"', 23),
     "gearmatch": ("Readers.lua", 'if type(name) ~= "string" or name ~= s then return nil end', "name = s", 23),
     "gearlink": ("Readers.lua", "    return e and sub(link, b + 3, e - 1) or nil\n", "    return nil\n", 23),
-    # the 2026-12-04 missed log (Cards.lua): buff card titles, the weapon line, loot feed skill-ups, the flight place
-    "cards": ("Screen.lua", "        if item == nil then item = ns.Words.Cards(fs, s) end", "", 24),
-    "cardsub": ("Cards.lua", "    if uk == nil then uk = W.BuffSub(fs, s) end\n", "", 24),
-    "cardfeed": ("Cards.lua", "    if uk == nil then uk = W.FeedSkill(fs, s) end\n", "", 24),
-    "cardflight": ("Cards.lua", "    if uk == nil then uk = W.FlightDest(fs, s) end\n", "", 24),
-    "cardfield": ("Cards.lua", "rawget(c, field) ~= fs then", "false then", 24),
-    "cardroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false", "return uk", 24),
-    "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
-    "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
-    "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),
-    # the owner's shot of 2026-12-10: its flight bar's "Next: <stop>" line, and a stop the sources know as "The <stop>"
-    "flightnext": ("Cards.lua", "    if uk == nil then uk = W.FlightNext(fs, s) end\n", "", 24),
-    "stopthe": ("Cards.lua", "    return J.Zone(THE .. p) or J.Text(THE .. p)\n", "    return nil\n", 24),
-    # "To <stop>, <zone>" (2026-12-10): its form, whole taxi name, taxi alias, dock fit, dock rows' short word
-    "tostop": ("Routed.lua", ' or find(s, "^To %u[%a\' %-]*%a, %u[%a\' %-]*%a$")', "", 24),
-    "placewhole": ("Routed.lua", "    return J.Zone(x) or (AS_TAXI", "    return (AS_TAXI", 24),
-    "astaxi": ("Routed.lua", " or (AS_TAXI[x] and J.Zone(AS_TAXI[x]))", "", 24),
-    "tofit": ("Fit.lua", "        return F.Room(fs, s, uk, box)\n    end\n    if not (W.IsPetZone",
-              "        return true\n    end\n    if not (W.IsPetZone", 24),
-    "dockto": ("Cards.lua", "    local uk = W.DockTo(fs, s)\n", "    local uk = nil\n", 24),
-    "dockrow": ("Cards.lua", "        if l == fs then return true end\n", "        do return true end\n", 24),
-    "cardextra":("Cards.lua", "if not code or not EXTRA[code] or n > 12 then", "if not code or n > 12 then", 24),
+    # step 24 (Cards.lua): flow_ofa_mut_cards.py, merged below
     # "Target: <pet or player>" kept by the tooltip's unit (lesson 13), never by its words
     "targetkept": ("Joined.lua", "        local kind = Kept(x)\n", "        local kind = nil\n", 13),
     "targetnow": ("Words.lua", "if (uk and not W.now) or not P.asked then", "if uk or not P.asked then", 13),
@@ -269,4 +248,6 @@ from flow_ofa_mut_sets import MUTANTS as _SETS  # noqa: E402  step 27 (6.11 gear
 MUTANTS.update(_SETS)
 from flow_ofa_mut_books import MUTANTS as _BOOKS  # noqa: E402  step 28 (6.13.0 books, quest prep)
 MUTANTS.update(_BOOKS)
+from flow_ofa_mut_cards import MUTANTS as _CARDS  # noqa: E402  step 24 (Cards.lua: buff cards, feed, flights, dock)
+MUTANTS.update(_CARDS)
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder
