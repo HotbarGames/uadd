@@ -203,3 +203,18 @@ jobs.py still does it per segment, so a full run reports the same).
 
 **Check.** `python3 -m unittest tools.test_flow_boxes` (each flow with `box_cases`: a `boxes.segment` call in code,
 no shape test inside `box_cases`; self-check cases: the loose allowance and a missing call fail).
+
+## 97. Texts left English by oversight among the ones English on purpose (Flight Path Fitness, 2026-12-16)
+
+**What went wrong.** The custom exercise form's five field labels ("Difficulty (beginner/...)") held lists of
+machine keys from the addon's old typed form, so the words batch left them empty along with the slash-command
+messages that must stay English. But the form now has dropdowns in Ukrainian under them: the labels were plain
+texts to translate. The build only counted "untranslated 11", with no reason per row, so nobody saw which ones were
+English on purpose and which were not. The owner found them in the game.
+
+**Rule.** Every row the build leaves English has its reason, by hash, in the module's rules (`ENGLISH` in
+`tools/fpf_rules.py`); an empty row with no reason is a gap to fill, not a count. When a list of keys in a label is
+also shown as Ukrainian options, the label lists our words.
+
+**Check.** `python3 -m unittest tools.test_fpf_text` (`test_english_only_with_a_reason`: the pinned addon's rows
+minus our data and STAY must equal `ENGLISH`; a row with no reason and a stale entry both fail).

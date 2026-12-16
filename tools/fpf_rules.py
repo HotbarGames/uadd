@@ -20,6 +20,10 @@ STAY = {            # key -> why it stays English (lesson 14 / the brand, lead d
     "Code.4de0498c": "the addon name, upper case",
     "Code.0d1ec31b": "the FPF chat prefix",
 }
+# Rows the build leaves English (no Ukrainian in the review file), each with why (lesson 97): an empty row with no entry
+# here fails test_fpf_text, so nothing ships English by oversight (the custom form labels did, owner check 2026-12-16).
+_TYPED = "names the keys the player types (a slash command's or the old typed form's values), which stay English"
+ENGLISH = {"Code." + h: _TYPED for h in ("84bfc480", "563615f7", "449cf056", "1fa105e9", "74d19fc8", "767a2816")}
 # Raw keys the addon shows as they are (difficulty, category, position, unit, equipment, workout length): display only,
 # the data stays English. Underscored ones are shown with the _ as a space too (the module builds that from the key).
 WORDS = {

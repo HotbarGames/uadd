@@ -19,8 +19,8 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 70 P Others' frames: game family+Cyrillic=our file (U.Glue); core guards frames, tip (Glue.Once)
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
-- 95 P Addon's hand-set font file after update: hook its redraw, Fix lines
-- 96 A Box check: glyphs/CharFix'd text, not shape; flow alone: boxes.segment
+- 95 P Addon's hand-set font file after update: hook redraw, Fix lines
+- 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 
 ## Hooks and game-wide state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
@@ -88,25 +88,26 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice (news_texts KEEP)
 
 ## Generator, checks, records
-- 10 A Checks read untracked files too; local-only: ignored
+- 10 A Checks read untracked files; local-only: ignored
 - 11 A addon_versions.json: each record a version (VERSION_FROM); owner checks client view only
 - 29 A New Lua file: in TOC, same change (path-reading test)
 - 41+ A Faster check: same checks, order; dead job=FAIL+repro; old code compared
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown (\n, \\)
 - 58 A Tools read addons by addons_path.py (pin), not live; game newer: drift note
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
-- 63+ A Missing addon: named skip or FAIL. Ignore pin/main input. Cheap --prove: test_prove. Read all spec forms
+- 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. Cheap --prove: test_prove. All spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
 - 65 A Only tools/land.py lands: splits, no hand strip
 - 68 A Installed facts (version, guardLast): live folder, not pin
 - 69 A Tool refuses unused input (run.py --fresh only); short keys unique (ALIAS)
-- 74+ P Client probe: read at load, before addons' login, marked; unmarked mismatch: named skip
+- 74+ P Client probe: at load, before addons' login, marked; unmarked mismatch: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN
 - 81 A Globbed addon folders: in pin_addons SUITES
-- 82 P Addon fill call (`{1} min`): extractor reads through; harness runs it pinned
+- 82 P Addon fill call (`{1} min`): extractor reads through; harness runs pinned
 - 86 A Profiler peak outlives /reload, bills hooks to frame owner: own timers
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
+- 97 P Row left EN: why by hash
 
 ## New addon and release
 - Before a new addon* (LESSONS.md): that list first

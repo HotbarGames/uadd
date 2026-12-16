@@ -93,6 +93,19 @@ class Files(unittest.TestCase):
         self.assertEqual([f for f in listed if f.startswith("data/")],
                          [f"data/text{n:02d}.lua" for n in range(1, M.FILES + 1)])
 
+    def test_english_only_with_a_reason(self):
+        """Every row of the pinned addon is in our data, stays English by STAY, or is in ENGLISH with why (lesson 97)."""
+        a = S.addon_dir(None)
+        if not (a and (Path(a) / S.TOC).is_file()):
+            self.skipTest(f"{S.FOLDER} is not installed or pinned: no rows to compare")
+        ours = set()
+        for p in (MOD / "data").glob("*.lua"):
+            ours |= set(re.findall(r'^[TS]\["(Code\.[0-9a-f]{8})"\]', p.read_text(encoding="utf-8"), re.M))
+        left = {r[0] for r in S.source(a)[0]} - ours - set(R.STAY)
+        self.assertEqual(sorted(left - set(R.ENGLISH)), [], "English with no reason: translate it or add it to "
+                         "fpf_rules.ENGLISH with why")
+        self.assertEqual(sorted(set(R.ENGLISH) - left), [], "stale ENGLISH entries: ours now, or gone from the addon")
+
     def test_data_holds_hashes_only(self):
         for p in (MOD / "data").glob("*.lua"):
             for line in p.read_text(encoding="utf-8").split("\n"):
