@@ -17,13 +17,16 @@ ns.Screen = S
 -- starts a walk by itself (U.Walk's OnNewFrame); its arrow is found at birth (below). Its settings sub-pages'
 -- names: Pages.lua. Left English: the rows of its settings pages (a vertical layout, UI/Settings.lua: made in secure
 -- code, a field of ours would taint them; it has no canvas of its own to walk), its key binding names (only its
--- globals hold them; never written), ns.Notice's line (the game's own UIErrorsFrame), its section of the shared
--- Forever tracker (ForeverCore's column, owner not proven: lesson 66).
+-- globals hold them; never written), ns.Notice's line (the game's own UIErrorsFrame).
+-- Its section of the shared Forever tracker (1.59.4, UI/Tracker.lua: Section.Create with its own fixed name) is a root
+-- too: the header, the block titles and the step rows, read by Journey.lua. ForeverCore lends blocks from one pool to
+-- every section of its column, so a text is ours only while it sits under that frame (Tracked below, lesson 66).
 local PANEL = "ShortestPathForeverServicesPanel"
+local TRACKER = "ShortestPathForeverObjectiveTracker"
 local ROOTS = {
     PANEL, "ShortestPathForeverJourneyStops", "ShortestPathForeverFarming",
     "ShortestPathForeverCompass", "ShortestPathForeverDestinationPin", "ShortestPathForeverMinimapPins",
-    "ShortestPathForeverNpcArrows",
+    "ShortestPathForeverNpcArrows", TRACKER,
 }
 -- Its What's New window (UI/WhatsNew.lua, lesson 43) is a nameless frame outside every root: no walk reaches it.
 local SKIP = {}
@@ -62,6 +65,23 @@ local function PlayerLabel(fs)
     return mine ~= nil and mine ~= "" and mine == U.Plain(fs:GetText())
 end
 
+-- Where a text sits: "in" under its tracker section now (its parents, at most 7: line, block, contents, the scroll
+-- wrapper, the section), "out" once under it and now lent to another section (never ours there), else nil.
+local tracked = setmetatable({}, { __mode = "k" })   -- FontString -> true once seen under the section
+local function Tracked(fs)
+    local sec = rawget(_G, TRACKER)
+    if type(sec) ~= "table" then return nil end
+    local p, ui = fs, rawget(_G, "UIParent")
+    for _ = 1, 7 do
+        if type(p.GetParent) ~= "function" then break end
+        p = p:GetParent()
+        if p == sec then tracked[fs] = true return "in" end
+        if p == nil or p == ui or type(p) ~= "table" then break end
+    end
+    return tracked[fs] and "out" or nil
+end
+S.Tracked = Tracked
+
 local W = U.Walk({
     key = "spf",
     title = "Shortest Path Forever",
@@ -73,6 +93,9 @@ local W = U.Walk({
         if type(fs) == "table" then
             local ok, mine = pcall(PlayerLabel, fs)
             if not ok or mine then return nil, false end
+            local okT, where = pcall(Tracked, fs)
+            if not okT or where == "out" then return nil, false end
+            if where == "in" then return ns.Journey.Translate(en) end
         end
         return ns.Words.Translate(en)
     end,
@@ -221,16 +244,34 @@ local function Details(fn)
     for f in pairs(rows) do U.SafeCall(fn, f) end
 end
 
+-- Its tracker lends its blocks and lines from ForeverCore's shared pools: one that comes back from another section is
+-- no new frame, so no walk would meet it. After each layout of the section (its LayoutContents, a post-hook put in
+-- once, while on: lesson 37) the section is walked again (sliced, never in combat: lesson 36). A text our walk met
+-- after its line was measured is measured again at the next tick (UpdateText sets it again: ours differs).
+local laid = false
+local function Laid(sec)
+    if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
+    W.Walk(sec)
+end
+local function HookLayout()
+    local sec = rawget(_G, TRACKER)
+    if laid or type(sec) ~= "table" or type(sec.LayoutContents) ~= "function" or not ns.On() then return end
+    laid = true
+    hooksecurefunc(sec, "LayoutContents", function(self) U.SafeCall(Laid, self) end)
+end
+
 function S.Install()
     if not ns.On() then return end
     W.Install()
     U.SafeCall(Sweep)
     Details(HookRow)
+    U.SafeCall(HookLayout)
 end
 -- On: walk again; off or held: the English back where ours shows.
 function S.Sync()
     W.Sync()
     Details(HookRow)
+    U.SafeCall(HookLayout)
 end
 function S.Remove()
     W.Sync()

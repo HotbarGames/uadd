@@ -9,6 +9,10 @@
 - **WoW Fitness**: головне вікно з усіма вкладками, швидка панель, сповіщення вгорі екрана й рядки в чаті. Присідання тепер українською. Легше не стало, зате видно, скільки ще.
 - **WoW Forever Fitness**: головне вікно з усіма вкладками, трекер, завдання й досягнення, ставки й дуелі. Борг тренувань тепер українською, а от списати його ми не можемо.
 
+Свіжі версії:
+
+- **Shortest Path Forever** оновився, а ми за ним. Трекер маршруту тепер теж українською: іти, летіти, повертатися додому.
+
 ---
 
 New:
@@ -17,6 +21,10 @@ New:
 - **Flight Path Fitness**: in-flight exercises, the exercise library, history and settings. The gryphon flies, you work out, all in Ukrainian. Exercises you wrote yourself stay as you typed them.
 - **WoW Fitness**: the main window with all its tabs, the quick panel, the alerts at the top of the screen and chat lines. Squats are now in Ukrainian. They're no easier, but you can see how many are left.
 - **WoW Forever Fitness**: the main window with all its tabs, the tracker, quests and achievements, bets and duels. Your workout debt is now in Ukrainian. Writing it off is beyond us.
+
+Fresh versions:
+
+- **Shortest Path Forever** updated, and we followed. Its route tracker is in Ukrainian too: walk, fly, head home.
 
 ## 1.6.1
 

@@ -26,8 +26,8 @@ SORTS = {
     "Code.19d8c725": "n", "Code.0093c1d3": "n", "Code.80a22351": "n", "Code.ece2fd2d": "n",
     "Code.d67e73ca": "n", "Code.13e31428": "n", "Code.da9c8f91": "nn", "Code.e3ded06f": "n",
     "Code.2d45910b": "n", "Code.366f41b7": "n", "Code.c294f58f": "n", "Code.08507169": "v",
-    "Code.d0c53c8f": "v", "Code.f2ef0794": "v", "Code.d6782aaf": "vn", "Code.e886e403": "n",
-    "Code.a6056771": "nn", "Code.9819a857": "n", "Code.38596e40": "nv", "Code.89ad16a4": "nv",
+    "Code.d0c53c8f": "v", "Code.f2ef0794": "v", "Code.d6782aaf": "vn", "Code.e886e403": "t",
+    "Code.a6056771": "tn", "Code.9819a857": "n", "Code.38596e40": "nv", "Code.89ad16a4": "nv",
     "Code.c56fc7c6": "nv", "Code.50dae54c": "n", "Code.29b00937": "n", "Code.36891c19": "n",
     "Code.c0c67ef2": "n", "Code.06d0040f": "f", "Code.4af17a52": "f", "Code.52f0e9fb": "n",
     "Code.c5c36c29": "f", "Code.4b5b82bd": "n", "Code.357332b2": "nv", "Code.e42f5bf2": "t",
@@ -43,6 +43,12 @@ NAMED = {
     "Code.60534ee7",                                                              # UI/Map.lua: the dock pin's zone
     "Code.7bc713e6", "Code.fec816c7", "Code.868f418f", "Code.0722f1f4", "Code.5e9343d2",   # a ride's title
     "Code.50dae54c",                                                              # the journey's heading
+    # Journey/JourneySteps.lua, the tracker's step rows: a mode and its place (zone route through the names core)
+    "Code.e3ded06f", "Code.2d45910b", "Code.366f41b7", "Code.c294f58f",
+    "Code.d67e73ca", "Code.13e31428",       # a teleport step: the item (item route) or the spell (spell route) alone
+    "Code.19d8c725",                        # UI/Tracker.lua: the ride's title, a dock's title
+    "Code.a6056771",                        # a step, then the water-walking spell in brackets (spell route)
+    "Code.9819a857", "Code.38596e40", "Code.89ad16a4", "Code.c56fc7c6",   # Journey/Hazards.lua: a zone (and its level)
 }
 STAY = {}           # key -> why it stays English (lesson 14: a saved or compared word); none found in 1.51.5
 # One lower-case word texts that are shown: the timetable states, the transport kinds of the sync line, the

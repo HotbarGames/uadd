@@ -8,7 +8,6 @@ UNFIT = {
     "UADD_ShortestPathForever": {
         "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
         "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",
-        "Code.ceba6bda": "its second slot holds one of our own texts (sort t); same as above, the sample is none of ours",
         "Code.411d066a": "its slot is an item name (an engineering device) with no item route here: the line stays English",
         "Code.c0174fad": "its slot is an item name (an engineering device) with no item route here: the line stays English",
         "Code.b8e570df": "not a template: the '0% s' in its sentence reads as a slot; the whole sentence "

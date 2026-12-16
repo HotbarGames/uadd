@@ -183,6 +183,8 @@ local function Name(s)
     return uk
 end
 
+-- 6b. "Use <item>", "Cast <spell>": W.Kinded, in Journey.lua (its steps); asked here at run time.
+
 -- 7. A place list as it labels a flight master ("<town>, <zone>", its taxi data; a stop, a row): each part a place
 -- name of the routes (U.NameText, the zone route only: lesson 49 again, no other sense), all or nothing. Only a text
 -- with ", " and no digit, so no other line of its asks a route.
@@ -199,6 +201,9 @@ end
 local function Look(s)
     local uk = Name(s)
     if uk ~= nil then return uk end
+    local hit
+    if W.Kinded then uk, hit = W.Kinded(s) end
+    if hit then return uk end
     uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
     if uk == nil and find(s, DOT, 1, true) then uk = Glued(s) or Named(s) end

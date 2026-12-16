@@ -3514,7 +3514,7 @@
   },
   "UADD_ShortestPathForever": {
    "addon": "ShortestPathForever",
-   "version": "1.54.2",
+   "version": "1.59.4",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -3525,6 +3525,7 @@
     "Core/Core.lua",
     "Core/Distance.lua",
     "Core/Dugi.lua",
+    "Core/FojjiCore.lua",
     "Core/ForeverRequire.lua",
     "Core/GatherMate.lua",
     "Core/Guidelime.lua",
@@ -3532,6 +3533,7 @@
     "Core/Objectives.lua",
     "Core/OpenXP.lua",
     "Core/PlanContext.lua",
+    "Core/PortalProviders.lua",
     "Core/Progress.lua",
     "Core/Report.lua",
     "Core/Require.lua",
@@ -3668,6 +3670,7 @@
     "Routing/Planner.lua",
     "Routing/QuestDestination.lua",
     "Routing/Savings.lua",
+    "Transport/CompanionTimetables.lua",
     "Transport/Model.lua",
     "Transport/Observer.lua",
     "Transport/PartyPortals.lua",
@@ -3719,18 +3722,19 @@
     "UI/Smooth.lua",
     "UI/StopPin.lua",
     "UI/Strokes.lua",
+    "UI/TownServiceFilters.lua",
     "UI/TownServices.lua",
     "UI/Tracker.lua",
     "UI/Tracker.xml",
     "UI/TurnAround.lua",
     "UI/WhatsNew.lua"
    ],
-   "count": 487,
+   "count": 508,
    "tags": {
-    "C": 487
+    "C": 508
    },
-   "ids": "5bc792e8720bf097c7ac0a10fe2f6ff26a35c52c",
-   "code": "8a0338bdf6cad62ba6fad0587d0d4fd6e16bd9b1"
+   "ids": "4c3010313bb2392bf8d26c00dbd399ea3466b33e",
+   "code": "119130a29c7284cf36c13c1a435def0587cd4e62"
   },
   "UADD_SpeedyAutoLoot": {
    "addon": "SpeedyAutoLoot",

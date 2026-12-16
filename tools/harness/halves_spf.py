@@ -33,9 +33,12 @@ def parts(c, note=""):
     if c is None:
         return [], None, note or SKIP
     ns = c.H.ns.UADD_ShortestPathForever
-    W = ns.Words
+    W, J = ns.Words, ns.Journey
 
     def tr(tp, t):
+        # its windows' reader (Words.lua), then its tracker section's (Journey.lua: the step rows, their brackets)
         out = W.Translate(lua_str(t))
+        if out is None:
+            out = J.Translate(lua_str(t))
         return t if out is None else _t(out)
     return templates(S.addon_dir(), {_t(k) for k in ns.SPF.keys()}), tr, note
