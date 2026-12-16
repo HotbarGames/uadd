@@ -1,0 +1,48 @@
+"""The precheck's export of the would-be tree (tools/land.py, lesson 65), made the way the pre-push hook exports a
+commit: git archive into a folder, a git repo there whose objects borrow ours (alternates, so tools/addons_path.py
+finds our addon pin) and whose index is that tree (the repo guards read git ls-files). Never the working tree.
+
+Warm caches: the WARM files of our tools/.cache are copied in, nothing else that git ignores. Only a cache whose key
+holds the content of every tree file it reads may be listed, so a changed tree never gets an old answer. What the
+run writes there dies with the export (land.py deletes it); our tools/.cache is never written back.
+- copy_check.json (tools/copy_scan.py): keyed by the sha1 of copy_scan.py + copy_code.py (the code that decides),
+  the pin's path and its files' path, size and time (the pin is outside the tree: the files the working tree reads
+  too). Measured 2026-12-16: test_check_repo 31 s cold, 10 s warm; copy_code.py changed in a warm copy: the scan
+  follows the file (77720 texts -> 0), not the cache.
+Not listed: drift.json and drift_hooks.json (keyed by absolute path, size and time of our tools: never a hit in an
+export, and not content), jobs/ (off under CI), hash_twins.json (content-keyed, but no PRECHECK module reads it).
+"""
+import shutil
+import subprocess
+import tarfile
+from pathlib import Path
+
+from land_index import Refuse
+
+WARM = ["copy_check.json"]
+
+
+def export(root, tree, w, env):
+    """Export tree into the new folder w as a git repo whose index is that tree; copy the WARM caches in."""
+    def run(*args, cwd=None):
+        r = subprocess.run(["git", "-C", str(cwd or w), *args], capture_output=True, text=True, check=False, env=env)
+        if r.returncode:
+            raise Refuse(f"git {args[0]} (precheck export) failed: {(r.stderr or r.stdout).strip()}")
+        return r.stdout
+    objects = Path(run("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root).strip()) / "objects"
+    w.mkdir()
+    tar = w.parent / "tree.tar"
+    run("archive", "--format=tar", "-o", str(tar), tree, cwd=root)
+    with tarfile.open(tar) as t:
+        t.extractall(w, **({"filter": "fully_trusted"} if hasattr(tarfile, "fully_trusted_filter") else {}))
+    tar.unlink()
+    run("init", "-q")
+    (w / ".git" / "objects" / "info" / "alternates").write_text(str(objects) + "\n", encoding="utf-8")
+    run("update-ref", "--no-deref", "HEAD", run("commit-tree", tree, "-m", "land precheck").strip())
+    run("read-tree", "HEAD")
+    subprocess.run(["git", "-C", str(w), "update-index", "-q", "--refresh"], capture_output=True, check=False, env=env)
+    for name in WARM:
+        src = Path(root) / "tools" / ".cache" / name
+        if src.is_file():
+            (w / "tools" / ".cache").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, w / "tools" / ".cache" / name)

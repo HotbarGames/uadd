@@ -1,49 +1,52 @@
 """The one way to commit and push uadd while other sessions work in this same checkout.
 
-  python3 tools/land.py -F <message file> PATH...        (paths from the repo root)
+  python3 tools/land.py -F <message file> PATH... [--ok PATH]... [--as PATH=FILE]...   (paths from the repo root)
 
 Under the landing lock (tools/land_lock.py; a second lander waits and says for whom):
 1. refuse when not on main, or when origin/main..HEAD has a commit (nobody leaves one unpushed: the push would
    carry it);
 2. refuse a glob or pathspec magic, a path that matches nothing, and an untracked file a path sweeps in without
    naming it (another session's module folder UADD_*/ gets its own line);
-3. check the would-be commit's tree in a temporary index (never the real one): every UADD_* that install.bat MODS,
-   tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS name is a folder in it, and no file in it holds
-   new_module's skeleton mark;
-4. precheck: the fast tests in PRECHECK (about 30 s) on that same would-be tree, exported the way the pre-push
-   hook exports a commit (never the working tree, so other sessions' unfinished files do not count); one fails:
-   refuse before any commit. It saves a 5-7 min hook run on a failure these catch; it never replaces the hook;
-5. git add + git commit --only of just those paths (TZ=UTC), then git push origin main (the pre-push hook runs the
-   full check, ~5-7 min, and installs into the game). A failed push: git reset --soft HEAD~1, so nothing stays
-   unpushed; the changes stay staged.
-Never stash, never --no-verify, never a whole-tree add. Lesson 65; tests: tools/test_land.py.
+3. build the would-be commit in a temporary index (never the real one; the working tree is never touched): HEAD +
+   the named paths; a named file whose changes name another session's module (a UADD_*/ HEAD lacks, not named) goes
+   in split, as HEAD + this landing's hunks (tools/land_split.py, land_index.py), no hand strip or restore. A split
+   that met a change naming no module FLAGS the file: refused until --ok PATH (after reading the printed diff) or
+   --as PATH=FILE (FILE's bytes land as PATH). The working file keeps the others' lines (git status: modified);
+4. check that tree: every UADD_* that install.bat MODS, tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS
+   name is a folder in it, and no file in it holds new_module's skeleton mark;
+5. precheck: the tests in PRECHECK (~1.5 min) on that same tree, exported the way the pre-push hook exports a
+   commit (never the working tree; tools/land_export.py, its warm caches); one fails: refuse before any commit. It never replaces the hook;
+6. git commit of that index (TZ=UTC; commit hooks run), the real index follows HEAD for the named paths, then git
+   push origin main (the hook runs the full check, ~5-7 min, and installs into the game). A failed push:
+   git reset --soft HEAD~1, so nothing stays unpushed; the landed changes stay staged.
+Never stash, never --no-verify, never a whole-tree add. Lesson 65; tests: tools/test_land.py, test_land_split.py.
 """
 import argparse
 import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import land_export  # noqa: E402
 import land_lock  # noqa: E402
+import land_index  # noqa: E402
+from land_index import Refuse  # noqa: E402
 
 ROOT = HERE.parent
 MARK = "TODO(" + "new_module)"          # in two parts, so this file does not hold the mark
 GLOB = re.compile(r"[*?\[\]]")
-# Fast tests that failed pushes in the hook (2 of 7 update runs): run before the commit, in the hook's own order
-# (sorted, as unittest discover runs them). Lesson 41: the same checks as the hook, never instead of it.
-PRECHECK = ["test_banned_words", "test_game_names", "test_game_names_cover", "test_lessons_index",
-            "test_uall_routes", "test_word_consistency"]
+# Tests that caught 11 of 12 failed pushes of two waves, in the hook's order (sorted, as discover runs them);
+# test_load_bench(_walk) stay with the hook. Lesson 41: never instead of the hook.
+PRECHECK = ["test_banned_words", "test_check_repo", "test_drift", "test_game_names", "test_game_names_cover",
+            "test_glossary_follow", "test_halves", "test_hook_targets", "test_lessons_index", "test_listing",
+            "test_new_module", "test_open_boxes", "test_popups", "test_secret_order", "test_shared_state",
+            "test_tip_fan", "test_tip_memo_all", "test_uall_routes", "test_word_consistency"]
 PRECHECK_TIMEOUT = 600
-
-
-class Refuse(Exception):
-    pass
 
 
 def git(root, *args, env=None, tries=5):
@@ -90,16 +93,18 @@ def swept(root, paths):
             out.append(f"{p}: matches nothing git can commit (typo? ignored?)")
     if out:
         return out
-    named = {norm(p) for p in paths}
-    new_dirs = {d for d in named if not git(root, "ls-files", "-c", "--", d).stdout.strip()}
-    for f in git(root, "ls-files", "-o", "--exclude-standard", "--", *paths).stdout.split("\n"):
-        if not f or f in named or any(f.startswith(d + "/") for d in new_dirs):
+    named, head = {norm(p) for p in paths}, land_index.head_tops(root)
+    new_dirs = {d for d in named if not git(root, "ls-tree", "--name-only", "HEAD", "--", d).stdout.strip()}
+    new = (git(root, "ls-files", "-o", "--exclude-standard", "--", *paths).stdout.split("\n") +   # new to HEAD:
+           git(root, "diff", "--cached", "--name-only", "--diff-filter=A", "HEAD", "--", *paths).stdout.split("\n"))
+    for f in new:                                                     # untracked, or staged (a failed push's undo)
+        if not f or f in named or any(f.startswith(d + "/") for d in new_dirs) or not (Path(root) / f).exists():
             continue
         top = f.split("/")[0]
-        if top.startswith("UADD_") and not git(root, "ls-files", "-c", "--", top).stdout.strip():
-            out.append(f"{top}/ is another module's untracked folder (another session's?); name {top} to land it")
+        if top.startswith("UADD_") and top not in head:
+            out.append(f"{top}/ is another module's folder HEAD lacks (another session's?); name {top} to land it")
         else:
-            out.append(f"{f} is untracked and a path sweeps it in unnamed: name new files (or their new folder)")
+            out.append(f"{f} is new to HEAD and a path sweeps it in unnamed: name new files (or their new folder)")
     return sorted(set(out))
 
 
@@ -135,18 +140,6 @@ def consistency(root, env):
     return out
 
 
-def would_be(root, paths):
-    """(problems, changed?, tree id) of HEAD plus these paths, in a throwaway index; the real index is not touched."""
-    with tempfile.TemporaryDirectory() as d:
-        env = {"GIT_INDEX_FILE": str(Path(d) / "index")}
-        must(git(root, "read-tree", "HEAD", env=env), "git read-tree HEAD (temporary index)")
-        must(git(root, "add", "--all", "--", *paths, env=env), "git add (temporary index, named paths only)")
-        changed = git(root, "diff", "--cached", "--quiet", "HEAD", env=env).returncode != 0
-        problems = consistency(root, env)
-        tree = must(git(root, "write-tree", env=env), "git write-tree (temporary index)").strip()
-        return problems, changed, tree
-
-
 def run_tests(cwd, modules, env):
     """(exit code, output) of python3 -m unittest tools.<module>... in cwd. Tests replace it."""
     try:
@@ -159,37 +152,19 @@ def run_tests(cwd, modules, env):
 
 
 def precheck(root, tree, say):
-    """Run PRECHECK on the would-be tree, exported as the pre-push hook exports a commit: git archive into a temp
-    folder, a git repo there whose objects borrow ours (alternates, so tools/addons_path.py finds our addon pin) and
-    whose index is that tree. CI=true and no GIT_* of ours, as in the hook. The folder is always deleted."""
+    """Run PRECHECK on the would-be tree, exported as the pre-push hook exports a commit (tools/land_export.py, with
+    its content-keyed warm caches) into a temp folder under the user's home, always deleted. CI=true and no GIT_* of
+    ours, as in the hook."""
     start = time.monotonic()
     root = Path(root).resolve()
-    objects = Path(must(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"),
-                        "git rev-parse --git-common-dir").strip()) / "objects"
     local = set(git(root, "rev-parse", "--local-env-vars").stdout.split())
     env = {k: v for k, v in os.environ.items() if k not in local}
     env.update(CI="true", GIT_AUTHOR_NAME="land precheck", GIT_AUTHOR_EMAIL="precheck@localhost",
                GIT_COMMITTER_NAME="land precheck", GIT_COMMITTER_EMAIL="precheck@localhost")
-    with tempfile.TemporaryDirectory(prefix="uadd-precheck.") as d:
-        w = Path(d) / "tree"
-        w.mkdir()
-        tar = Path(d) / "tree.tar"
-        must(git(root, "archive", "--format=tar", "-o", str(tar), tree), "git archive (precheck)")
-        with tarfile.open(tar) as t:
-            t.extractall(w, **({"filter": "fully_trusted"} if hasattr(tarfile, "fully_trusted_filter") else {}))
-        tar.unlink()
-
-        def wgit(*args):
-            r = subprocess.run(["git", "-C", str(w), *args], capture_output=True, text=True, check=False, env=env)
-            return must(r, "git " + args[0] + " (precheck copy)")
-        wgit("init", "-q")
-        (w / ".git" / "objects" / "info" / "alternates").write_text(str(objects) + "\n", encoding="utf-8")
-        commit = wgit("commit-tree", tree, "-m", "land precheck").strip()
-        wgit("update-ref", "--no-deref", "HEAD", commit)
-        wgit("read-tree", "HEAD")
-        subprocess.run(["git", "-C", str(w), "update-index", "-q", "--refresh"], capture_output=True, check=False,
-                       env=env)
-        rc, out = run_tests(w, PRECHECK, env)
+    (Path.home() / ".cache").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="uadd-precheck.", dir=str(Path.home() / ".cache")) as d:
+        land_export.export(root, tree, Path(d) / "tree", env)
+        rc, out = run_tests(Path(d) / "tree", PRECHECK, env)
     secs = time.monotonic() - start
     if rc:
         lines = out.rstrip().split("\n")
@@ -221,7 +196,7 @@ def push(root, say):
     return 1
 
 
-def land(root, paths, msg, say=print):
+def land(root, paths, msg, say=print, ok=(), given=None):
     if not Path(msg).is_file():
         raise Refuse(f"-F {msg}: no such message file")
     why = unpushed(root)
@@ -230,18 +205,23 @@ def land(root, paths, msg, say=print):
     bad = swept(root, paths)
     if bad:
         raise Refuse("\n".join(bad[:12] + ([f"... and {len(bad) - 12} more"] if len(bad) > 12 else [])))
-    bad, changed, tree = would_be(root, paths)
-    if bad:
-        raise Refuse("the would-be commit is not whole:\n" + "\n".join(bad))
-    if not changed:
-        raise Refuse("nothing to commit in those paths")
-    precheck(root, tree, say)
-    # a path already staged as a deletion (a retry after a failed push) is gone from index and tree: add would refuse it
-    live = [p for p in paths if git(root, "ls-files", "-c", "-o", "--exclude-standard", "--", p).stdout.strip()]
-    if live:
-        must(git(root, "add", "--all", "--", *live), "git add (named paths only)")
-    must(git(root, "commit", "--only", "-q", "-F", str(Path(msg).resolve()), "--", *paths, env={"TZ": "UTC"}),
-         "git commit --only")
+    head = must(git(root, "rev-parse", "HEAD"), "git rev-parse HEAD").strip()
+    with tempfile.TemporaryDirectory() as d:        # the would-be commit's index; the real one is not touched
+        env = {"GIT_INDEX_FILE": str(Path(d) / "index")}
+        must(git(root, "read-tree", "HEAD", env=env), "git read-tree HEAD (temporary index)")
+        must(git(root, "add", "--all", "--", *paths, env=env), "git add (temporary index, named paths only)")
+        land_index.apply(root, env, paths, ok, given, say)
+        bad = consistency(root, env)
+        if bad:
+            raise Refuse("the would-be commit is not whole:\n" + "\n".join(bad))
+        if git(root, "diff", "--cached", "--quiet", "HEAD", env=env).returncode == 0:
+            raise Refuse("nothing to commit in those paths")
+        precheck(root, must(git(root, "write-tree", env=env), "git write-tree (temporary index)").strip(), say)
+        if git(root, "rev-parse", "HEAD").stdout.strip() != head:
+            raise Refuse("HEAD moved while landing (a commit not by land.py?): land again")
+        must(git(root, "commit", "-q", "-F", str(Path(msg).resolve()), env=dict(env, TZ="UTC")),
+             "git commit (the would-be index)")
+    must(git(root, "reset", "-q", "--", *paths), "git reset (the real index follows HEAD for the named paths)")
     return push(root, say)
 
 
@@ -249,11 +229,19 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+")
     ap.add_argument("-F", dest="msg", required=True, metavar="FILE")
+    ap.add_argument("--ok", action="append", default=[], metavar="PATH",
+                    help="a FLAGGED file's split is right (read its diff first); once per file")
+    ap.add_argument("--as", dest="given", action="append", default=[], metavar="PATH=FILE",
+                    help="PATH lands with FILE's bytes instead of its working file or split")
     ap.add_argument("--root", default=str(ROOT))
     a = ap.parse_args(argv)
+    given = dict(g.split("=", 1) for g in a.given if "=" in g)
+    if len(given) != len(a.given):
+        print("land: refused: --as wants PATH=FILE, once per PATH")
+        return 2
     try:
         with land_lock.held(a.root, "land " + " ".join(a.paths)):
-            return land(a.root, a.paths, a.msg)
+            return land(a.root, a.paths, a.msg, ok=a.ok, given=given)
     except Refuse as e:
         print(f"land: refused: {e}")
         return 2

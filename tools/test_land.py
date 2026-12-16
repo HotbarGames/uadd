@@ -27,7 +27,9 @@ FILES = {"install.bat": '@echo off\r\nset "MODS=UADD UADD_A"\r\nset "MODS=%MODS%
          "UADD/core.lua": "-- core\n", "UADD_A/a.lua": "-- a\n", "UADD_C/c.lua": "-- c\n"}
 
 
-class Land(unittest.TestCase):
+class LandRepo(unittest.TestCase):
+    """The throwaway repo, origin and faked precheck run; no tests of its own (tools/test_land_split.py uses it)."""
+
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
@@ -54,11 +56,13 @@ class Land(unittest.TestCase):
         real = land.run_tests
 
         def fake(cwd, modules, env):
-            self.ran.append({"modules": list(modules), "ci": env.get("CI"),
+            self.ran.append({"modules": list(modules), "ci": env.get("CI"), "cwd": str(cwd),
                              "files": {str(p.relative_to(cwd)).replace("\\", "/"): p.read_text(encoding="utf-8")
                                        for p in Path(cwd).rglob("*") if p.is_file() and ".git" not in p.parts},
                              "ls": subprocess.run(["git", "-C", str(cwd), "ls-files"], capture_output=True,
                                                   text=True, check=False).stdout.split()})
+            if (Path(cwd) / "tools" / ".cache").is_dir():                 # a test run writes its cache there
+                (Path(cwd) / "tools" / ".cache" / "copy_check.json").write_text("written in the export\n")
             return self.precheck_result
         land.run_tests = fake
         self.addCleanup(setattr, land, "run_tests", real)
@@ -98,6 +102,9 @@ class Land(unittest.TestCase):
         self.assertEqual(self.head("origin/main"), self.start)
         self.assertEqual(self.git("diff", "--cached", "--name-only"), "", "the real index was touched")
 
+
+class Land(LandRepo):
+
     def test_lands_named_paths_only(self):
         self.hook('[ "$UADD_LAND_LOCK_HELD" = 1 ] || exit 1')     # land.py tells the hook it holds the lock
         self.put("UADD_A/a.lua", "-- a2\n")
@@ -123,7 +130,20 @@ class Land(unittest.TestCase):
         self.put("UADD_B/b.lua", "-- b\n")
         self.put("UADD_A/a.lua", "-- a2\n")
         rc, out = self.land(".")
-        self.assert_refused(rc, out, "UADD_B/ is another module's untracked folder")
+        self.assert_refused(rc, out, "UADD_B/ is another module's folder HEAD lacks")
+
+    def test_refuses_other_staged_module(self):                  # a failed push's reset --soft, a session's git add
+        self.put("UADD_B/b.lua", "-- b\n")
+        self.git("add", "--", "UADD_B")
+        self.put("UADD_A/a.lua", "-- a2\n")
+        rc, out = self.land(".")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("UADD_B/ is another module's folder HEAD lacks", out)
+        self.assertEqual((self.head(), self.head("origin/main")), (self.start, self.start))
+
+    def test_refuses_a_named_path_with_no_change(self):         # lesson 69
+        self.put("UADD_A/a.lua", "-- a2\n")
+        self.assert_refused(*self.land("UADD_A", "UADD_C"), "UADD_C: nothing of it lands")
 
     def test_refuses_glob(self):
         self.assert_refused(*self.land("UADD_*"), "no glob")
@@ -131,8 +151,9 @@ class Land(unittest.TestCase):
     def test_mods_line_without_its_folder(self):
         self.put("UADD_B/b.lua", "-- b\n")
         self.put("install.bat", FILES["install.bat"].replace("UADD_C", "UADD_C UADD_B"))
-        rc, out = self.land("install.bat")
-        self.assert_refused(rc, out, "install.bat MODS names UADD_B, but UADD_B/ is not in this commit")
+        rc, out = self.land("install.bat")                   # UADD_B is another session's: its item is split off
+        self.assert_refused(rc, out, "split: install.bat: lines of UADD_B stay",
+                            "install.bat: nothing of it lands")
         rc, out = self.land("install.bat", "UADD_B")         # with its folder it lands
         self.assertEqual(rc, 0, out)
         self.assertEqual(self.head("origin/main"), self.head())
@@ -180,9 +201,10 @@ class Land(unittest.TestCase):
         self.put("UADD_A/a.lua", "-- a2\n")
         self.put("UADD_C/c.lua", "-- c2, another session's\n")
         self.put("UADD_B/b.lua", "-- b, another session's untracked\n")
+        self.put("tools/harness/x/Old/Old.toc", "## stale stand-in, untracked\n")   # load_bench globs these
         rc, out = self.land("UADD_A")
         self.assertEqual(rc, 0, out)
-        self.assertIn("precheck: 3 tests (6 modules)", out)
+        self.assertIn(f"precheck: 3 tests ({len(land.PRECHECK)} modules)", out)
         self.assertEqual(len(self.ran), 1)
         got = self.ran[0]
         self.assertEqual(got["modules"], land.PRECHECK)
@@ -190,7 +212,21 @@ class Land(unittest.TestCase):
         self.assertEqual(got["files"]["UADD_A/a.lua"], "-- a2\n")       # ours, from the working tree
         self.assertEqual(got["files"]["UADD_C/c.lua"], "-- c\n")        # theirs, as HEAD has it
         self.assertNotIn("UADD_B/b.lua", got["files"])
+        self.assertNotIn("tools/harness/x/Old/Old.toc", got["files"])
+        self.assertNotEqual(Path(got["cwd"]).resolve(), self.root.resolve())
         self.assertIn("UADD_A/a.lua", got["ls"])                          # its index is the tree (repo guards)
+
+    def test_precheck_export_gets_only_the_content_keyed_caches(self):
+        self.put("UADD_A/a.lua", "-- a2\n")
+        for name in ("copy_check.json", "drift.json", "drift_hooks.json", "scratch.py"):
+            self.put(f"tools/.cache/{name}", f"real {name}\n")
+        rc, out = self.land("UADD_A")
+        self.assertEqual(rc, 0, out)
+        cache = {k[len("tools/.cache/"):]: v for k, v in self.ran[0]["files"].items() if k.startswith("tools/.cache/")}
+        self.assertEqual(cache, {"copy_check.json": "real copy_check.json\n"})    # land_export.WARM, nothing else
+        self.assertEqual(land.land_export.WARM, ["copy_check.json"])
+        self.assertEqual((self.root / "tools/.cache/copy_check.json").read_text(encoding="utf-8"),
+                         "real copy_check.json\n")                               # the export's write stays there
 
     def test_failed_precheck_refuses_before_any_commit(self):
         self.hook("exit 1")

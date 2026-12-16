@@ -1,6 +1,6 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`.
-Must read: module Lua: its groups' lessons, in full, again after compaction; harness/flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
+Must read: module Lua: its groups' lessons in full, again after compaction; harness/flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
 A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## Fonts and drawing
@@ -16,7 +16,7 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 47* A Saved font object: back only by U.SetFontObject (U.SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyrillic member draws our file: U.Glue.Watch, Cyrillic or not; new rows: same frame
-- 70 P Others' frames: game family + Cyrillic = our file (U.Glue); core guards frames, tip (Glue.Once)
+- 70 P Others' frames: game family+Cyrillic=our file (U.Glue); core guards frames, tip (Glue.Once)
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook its redraw, Fix lines
@@ -52,25 +52,25 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 85 P Wrap over ours left at off: on takes no new orig; re-entry: orig once
 - 88 P Tip filled on enter: note answers; EN back on shown lines at hold/off
 - 89 A Walkers: 1 new-frame fan (FanJoin)
-- 90 P Key-up: cache picks + inputs; off forgets
+- 90 P Key-up: cache picks+inputs; off forgets
 - 91 P Budget walk: check per text/part; resume
 - 94 P Walk to deepest page; read mainline files
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 
 ## Finding and matching texts
 - 1*+ P List all EN shown: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups/SushiPopups
-- 6*+ P Glued line: each part; 1 unknown = all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
+- 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global word: while Cyrillic. Updates: new `..` near L
 - 27*+ P Our word glued in line that may stay EN: its EN back 1st, off and held too
 - 30 P Settings sub-pages: by parent links, not name; rename while ours/EN
-- 31*+ P Cell of our word + name/note/money/age: reader per kind swaps ours only; 1 missing = all EN
+- 31*+ P Cell of our word+name/note/money/age: reader per kind swaps ours only; 1 missing=all EN
 - 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only. No kept "wait"
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
 - 52 P Slot with name of addon's own set (spec, scale): not free; sources' word, else EN
-- 55 P Word in another sense, right one later: SENSE + glossary word. "<set> (<spec>)": both or EN
+- 55 P Word in another sense, right one later: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Item name alone in row: row data, Item route; collect drawn; gate lets new shapes in
 - 78 P Our slot: Cyrillic only whole (our L/Lf output). News file's every-time popup: its block only
 
@@ -91,15 +91,15 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 - 10 A Checks read untracked files too; local-only: ignored
 - 11 A addon_versions.json: each record a version (VERSION_FROM); owner checks client view only
 - 29 A New Lua file: in TOC, same change (path-reading test)
-- 41+ A Faster check: same checks, order; dead job = FAIL + repro; old code compared
+- 41+ A Faster check: same checks, order; dead job=FAIL+repro; old code compared
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown (\n, \\)
-- 58 A Tools read addons via addons_path.py (pin), never live; game newer: drift note
+- 58 A Tools read addons by addons_path.py (pin), not live; game newer: drift note
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip or FAIL. Ignore pin/main input. Cheap --prove: test_prove. Read all spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
-- 65 A Land only by tools/land.py
+- 65 A Only tools/land.py lands: splits, no hand strip
 - 68 A Installed facts (version, guardLast): live folder, not pin
-- 69 A Tool refuses unused input (run.py: --fresh only); short keys unique (ALIAS)
+- 69 A Tool refuses unused input (run.py --fresh only); short keys unique (ALIAS)
 - 74+ P Client probe: read at load, before addons' login, marked; unmarked mismatch: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN
 - 81 A Globbed addon folders: in pin_addons SUITES
@@ -110,4 +110,4 @@ A: all modules; P: some/once; N: none. EN/UA: English/Ukrainian.
 
 ## New addon and release
 - Before a new addon* (LESSONS.md): that list first
-- 24 A TOC Title in README, TOC Notes, CF text + Thanks; no "coming next". Release: paste, stamp
+- 24 A TOC Title in README, TOC Notes, CF text+Thanks; no "coming next". Release: paste, stamp

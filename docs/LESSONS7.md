@@ -269,20 +269,20 @@ whose folder B has not committed: A's commit of that file breaks the install and
 
 **Rule.**
 
-- Commit and push only with `python3 tools/land.py -F <message file> <paths>`: the paths are named one by
-  one (a new file, or its new folder), never a glob, `.` sweeping others' files, `git add -A`, a stash or
-  `--no-verify`.
-- One lander at a time: land.py and `--register` hold the lock `.git/uadd-land.lock` (`tools/land_lock.py`);
-  a second one waits and prints "waiting for <who>". The pre-push hook should take the same lock for plain
-  pushes (land.py sets `UADD_LAND_LOCK_HELD=1` for its own push).
-- land.py refuses: a commit on main that origin lacks (nobody leaves one unpushed); another module's untracked
-  `UADD_*/` swept in; a would-be tree (a temporary index, never the real one) where install.bat MODS,
-  drift_sources.py MODULES or make_zip.py FOLDERS names a folder it lacks, or a file holds new_module's mark.
-- A failed push undoes its commit (`git reset --soft HEAD~1`); the changes stay staged.
-- A shared file with another session's line: land that session's folder with it, or wait for it.
+- Commit and push only with `python3 tools/land.py -F <message file> <paths>`: paths named one by one (a new file,
+  or its new folder), never a glob, `.` sweeping others' files, `git add -A`, a stash or `--no-verify`. One lander
+  at a time: land.py, `--register` and the pre-push hook (plain pushes) hold `.git/uadd-land.lock` (`land_lock.py`;
+  a second waits, "waiting for <who>"; land.py sets `UADD_LAND_LOCK_HELD=1` for its own push).
+- land.py refuses: a commit on main that origin lacks; another module's `UADD_*/` HEAD lacks (untracked or staged)
+  swept in; a named path of which nothing lands; a would-be tree (a temporary index) where MODS, MODULES or FOLDERS
+  names a folder it lacks, or with new_module's mark. A failed push undoes its commit; its changes stay staged.
+- Never strip and restore another session's lines by hand (2026-12-16, two waves: ~950 tool calls, 3 failed pushes):
+  land.py splits (`tools/land_split.py`). A named file whose changes name a `UADD_*/` HEAD lacks and it does not name
+  lands as HEAD + this landing's hunks (the diff that lands is printed: read it); the working tree keeps the others'
+  lines. A change naming no module FLAGS the file: `--ok <path>` or `--as <path>=<file>`. A changed tracked module
+  is not split by (its names are in half of all commits' shared lines): a warning and the diff. Precheck: lesson 41.
 
-**Check.** `python3 -m unittest tools.test_land` (a throwaway repo and bare origin: each refusal, a failed push
-leaves no commit, a second lander waits).
+**Check.** `python3 -m unittest tools.test_land tools.test_land_split` (refusals; a split; a flag; a wave B replay).
 
 ## 66. A root picked by its name's shape alone took a sibling addon's windows
 
