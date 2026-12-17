@@ -22,6 +22,7 @@ import re
 import sys
 import types
 
+import flow_bw_lw
 import halves_mods
 import session
 from flow_bw_cuts import GAPS
@@ -33,7 +34,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_BigWigs", "BigWigs"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "bw", TARGET), session.FLAVOR)
-LAST = 13
+LAST = 14                                                # 14: LittleWigs on the same runtime (flow_bw5.lua, flow_bw_lw.py)
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -69,10 +70,11 @@ MUTANTS = {
     "gui stack gate: any caller counts": ("Gui.lua", "return addon == OPT", "return true", 12),
     "gui hook survives a newer AceGUI": ("Gui.lua", 'or t[key] == hooked[name] then return end', 'or hooked[name] ~= nil then return end', 12),
     "gui: Create not hooked": ("Gui.lua", 'HookOne(gui, "Create", "Create", OnCreate)', "", 10),
+    "gui: a boss row asks no NPC route": ("Gui.lua", 'KINDS, WHOLE = { "spell", "npc" }', 'KINDS, WHOLE = { "spell" }', 14),
 }
 MUTANTS.update(GAPS)                                     # flow_bw_cuts.py: the gap fixes' cuts
 
-STAND_LATE = ("BigWigs_Core", "BigWigs_Plugins", "BigWigs_Options")
+STAND_LATE = ("BigWigs_Core", "BigWigs_Plugins", "BigWigs_Options", "LittleWigs_Forever")
 LIBS_FIRST = ("BigWigs/Libs/LibStub/LibStub.lua", "BigWigs/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua")
 SKIP_LIBS = ("LibDDI", "SharedDropdown", "AceDBOptions")
 
@@ -163,9 +165,10 @@ def game(saved=None, cut=None):
         if "/" in f:                                     # a core file (UADD/Font.lua): the core addon's
             box.addon, f = lua_str(f.split("/")[0]), f.split("/")[1]
         box.file, box.old, box.new = (lua_str(x) for x in (f, *cut[1:3]))
-    for name in ("menu_compositor.lua", "flow_bw.lua", "flow_bw2.lua", "flow_bw3.lua", "flow_bw4.lua"):
+    for name in ("menu_compositor.lua", "flow_bw.lua", "flow_bw2.lua", "flow_bw3.lua", "flow_bw4.lua", "flow_bw5.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     boot(c)
+    flow_bw_lw.give(c, lua_str)                          # LittleWigs' real texts, read now, for step 14
     c.H.pump(20)
     return c, c.H.bw, box
 

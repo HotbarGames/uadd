@@ -43,7 +43,7 @@
 - **GTFO**
 - **Forever UwU**
 - **AtlasLoot Forever**
-- **BigWigs**
+- **BigWigs**: with LittleWigs
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
 - **WoW Fitness**
@@ -121,6 +121,7 @@ Write the English text, our Ukrainian, and what it should say.
 - Forever UwU by Ashtar Senior: https://www.curseforge.com/wow/addons/forever-uwu
 - AtlasLoot Forever by sliccer: https://www.curseforge.com/wow/addons/atlasloot-forever
 - BigWigs by Funkeh, Nebula, Justwait, Delk and the BigWigs team: https://www.curseforge.com/wow/addons/big-wigs
+- LittleWigs by Funkeh and Delk: https://www.curseforge.com/wow/addons/little-wigs
 - SpellActivationOverlay 3.1.5 by ennvina: https://www.curseforge.com/wow/addons/spellactivationoverlay
 - Plater by Terciob: https://www.curseforge.com/wow/addons/plater-nameplates
 - WoW Fitness by Pierre: https://www.curseforge.com/wow/addons/wow-fitness
@@ -182,7 +183,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **GTFO**
 - **Forever UwU**
 - **AtlasLoot Forever**
-- **BigWigs**
+- **BigWigs**: разом з LittleWigs
 - **SpellActivationOverlay 3.1.5**
 - **Plater**
 - **WoW Fitness**

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Нові:
+
+- **LittleWigs**: таймер до початку бою і рядок боса в налаштуваннях BigWigs тепер українською. У Forever LittleWigs поки має одного боса, тож ми переклали їх усіх.
+
 Виправлено:
 
 - Questie: рецепти, які ви відстежуєте, і їхні матеріали тепер українською в трекері. Нитки, як і раніше, треба знайти самому.
@@ -10,6 +14,10 @@
 - Dungeon Journal: Shift на сторінці підземелля тепер показує й оригінальну назву. Shortest Path Forever: меню трекера подорожі (правий клік) теж українською, тож і блукати тепер можна рідною мовою. OneForAll: назва олії чи бафу на картці нагадування більше не застрягає англійською після входу в гру.
 
 ---
+
+New:
+
+- **LittleWigs**: the countdown before the fight and the boss's row in BigWigs' options are now in Ukrainian. In Forever, LittleWigs has just one boss so far, so we translated all of them.
 
 Fixed:
 
@@ -244,57 +252,7 @@ Fixed:
 - Pawn and GearQuest Forever no longer mix languages in their tooltips.
 - Mastercraft no longer slows the game when you hover an item in your bags. Its What's New stays English: news gets old faster than we can translate it.
 
-## 1.3.0
+## 1.3.0 and older
 
-**П'ять аддонів вивчили українську. Ще тринадцять підтягнули вимову.**
-
-Нові:
-
-- **BugSack**: вікно помилок українською. Тексти самих помилок лишаються англійською, щоб їх можна було надіслати автору аддона.
-- **Road to Sixty**: ваш шлях до 60-го на карті.
-- **OneForAll**: професії, підземелля, спорядження й таланти в одному вікні. Аддон розміром з рейд, тож англійська там ще жива. Добиваємо.
-- **GearQuest Forever**: підкаже, яке спорядження шукати далі.
-- **Wowhead Quick Link**: вікно з посиланням на Wowhead.
-
-Свіжі версії:
-
-- Mastercraft, Questie, Dungeon Journal, OpenMap, Forever Quest Pins, LayerSwap, WhatTheWhisper, Attune, RareScanner.
-- Auctionator, ForeverXP Bar, What's Training?: менше англійської.
-- Waypoint UI показує назву завдання над міткою українською, якщо її знає UALL Forever або ClassicUA.
-
-Полагодили:
-
-- Квадратики замість літер: влаштували на них полювання. Побачите хоч один, скажіть нам.
-- Dungeon Journal: назви завдань і рядки «0/6 ...» більше не лишаються англійською.
-- TomTom, Forever Quest Pins, Waypoint UI: назви більше не застрягають після помилки.
-- «Що нового» в аддонах лишаємо англійською: поки ми перекладемо, воно вже старе.
-
----
-
-**Five addons learned Ukrainian. Thirteen more polished their accent.**
-
-New:
-
-- **BugSack**: the error window is in Ukrainian. The errors themselves stay English, so you can send them to the addon's author.
-- **Road to Sixty**: your way to 60 on a map.
-- **OneForAll**: professions, dungeons, gear and talents in one window. It is the size of a raid, so some English is still alive in there. We are finishing it off.
-- **GearQuest Forever**: tells you which gear to go for next.
-- **Wowhead Quick Link**: the window with a Wowhead link.
-
-Fresh versions:
-
-- Mastercraft, Questie, Dungeon Journal, OpenMap, Forever Quest Pins, LayerSwap, WhatTheWhisper, Attune, RareScanner.
-- Auctionator, ForeverXP Bar, What's Training?: less English.
-- Waypoint UI shows the quest's name over its pin in Ukrainian when UALL Forever or ClassicUA knows it.
-
-Fixed:
-
-- Boxes instead of letters: we went hunting. If you see one, tell us.
-- Dungeon Journal: quest names and "0/6 ..." lines no longer stay English.
-- TomTom, Forever Quest Pins, Waypoint UI: names no longer get stuck after an error.
-- What's New windows stay English: by the time we translate them, they are old news.
-
-## 1.2.3 and older
-
-Notes for 1.0.0 to 1.2.3: docs/CHANGELOG-1.0.0.md, docs/CHANGELOG-1.1.md and docs/CHANGELOG-1.2.md in the GitHub repo.
-Опис версій від 1.0.0 до 1.2.3: docs/CHANGELOG-1.0.0.md, docs/CHANGELOG-1.1.md і docs/CHANGELOG-1.2.md у репозиторії на GitHub.
+Notes for 1.0.0 to 1.3.0: docs/CHANGELOG-1.0.0.md, docs/CHANGELOG-1.1.md, docs/CHANGELOG-1.2.md and docs/CHANGELOG-1.3.md in the GitHub repo.
+Опис версій від 1.0.0 до 1.3.0: docs/CHANGELOG-1.0.0.md, docs/CHANGELOG-1.1.md, docs/CHANGELOG-1.2.md і docs/CHANGELOG-1.3.md у репозиторії на GitHub.

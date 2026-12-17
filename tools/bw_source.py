@@ -1,14 +1,15 @@
 """Reads BigWigs's texts for UADD_BigWigs. BigWigs is all rights reserved (its TOC says so): nothing here names its
 English; it is read from the pinned addons (tools/addons_path.py) and goes only to local/bw/.
 
-Five addons, siblings in the AddOns folder: BigWigs (the folder passed in: loader, API, tools, locale files),
-BigWigs_Core, BigWigs_Plugins, BigWigs_Options and BigWigs_Forever. Only the files the Forever client loads: the TOC's
+Seven addons, siblings in the AddOns folder: BigWigs (the folder passed in: loader, API, tools, locale files),
+BigWigs_Core, BigWigs_Plugins, BigWigs_Options, BigWigs_Forever, and the dungeon boss pack LittleWigs (no file loads
+on Forever, all gated "standard") with LittleWigs_Forever (boss files like BigWigs_Forever's). Only the files the Forever client loads: the TOC's
 own list with its per-file gates read for game type "camelot" of family "mainline" (GAMES: `[AllowLoadGameType ...]`
 must name one, `[ExcludeLoadGameType ...]` none; `[TextLocale]` lines are other locales; `Init_[Game].lua` is
 Init_Camelot.lua),
 less FILES_OUT. Two kinds of places, both keyed "Code." + UADD.Hash of the text AS DRAWN (lesson 42):
   - a value of its English locale tables (L: Locales/enUS.lua, CL: enUS_common.lua; tools/bw_locale.py) that a
-    loaded file reads (L.key, L["key"], CL.key, GetLocale("BigWigs").key; in BigWigs_Forever `L` is the boss file's
+    loaded file reads (L.key, L["key"], CL.key, GetLocale("BigWigs").key; in BOSS_PACKS `L` is the boss file's
     own locale: its boss name is a game name, never a row), or one read by a name built at run time (R.DYNAMIC);
   - a string literal of a loaded file in a place that draws it (bw_rules.SHOWN_CALLS, SHOWN_FIELDS).
 The drawn form (bw_rules.shown): a texture `|T...|t` or atlas `|A...|a` stays inside the key as it is.
@@ -30,7 +31,10 @@ import bw_rules as R  # noqa: E402
 from bw_locale import locales, uses  # noqa: E402
 
 FOLDER, TOC = "BigWigs", "BigWigs.toc"
-ADDONS = ("BigWigs", "BigWigs_Core", "BigWigs_Plugins", "BigWigs_Options", "BigWigs_Forever")
+ADDONS = ("BigWigs", "BigWigs_Core", "BigWigs_Plugins", "BigWigs_Options", "BigWigs_Forever",
+          "LittleWigs", "LittleWigs_Forever")
+# Boss packs: each boss file's own `L` holds its boss names (game names, never rows); only CL reads count.
+BOSS_PACKS = ("BigWigs_Forever/", "LittleWigs_Forever/")
 GAME = "camelot"
 # The names a gate may give Forever by: its own and its family's. The game showed it (2026-12-14): Forever loads the
 # files gated `[AllowLoadGameType mainline]` (the Auras page, the aura sounds tab), not those gated "classic" or
@@ -110,7 +114,7 @@ def places(addon):
         whole = out_reason(rel)
         if whole or not p.is_file():
             continue
-        for use, line in uses(p, own_l=rel.startswith("BigWigs_Forever/")):
+        for use, line in uses(p, own_l=rel.startswith(BOSS_PACKS)):
             for path in [k for k in loc if k == use or k.startswith(use + ".")] or [use]:
                 if path not in seen:
                     seen.add(path)

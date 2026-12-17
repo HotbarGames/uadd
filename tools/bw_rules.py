@@ -70,7 +70,7 @@ PATH_GROUPS = ((r"CL\..*", 1),)
 FILE_GROUPS = (
     (4, ("BigWigs/Tools/",)),
     (2, ("BigWigs/",)),
-    (8, ("BigWigs_Core/", "BigWigs_Forever/")),
+    (8, ("BigWigs_Core/", "BigWigs_Forever/", "LittleWigs_Forever/")),
     (3, ("BigWigs_Plugins/",)),
     (7, ("BigWigs_Options/Sharing.lua", "BigWigs_Options/InstanceSharing.lua")),
     (6, ("BigWigs_Options/",)),

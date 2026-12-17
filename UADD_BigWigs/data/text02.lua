@@ -1,10 +1,11 @@
--- Made by tools/make_bw_text.py build from BigWigs v430.1. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v431.1. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BW or {}; ns.BW = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.55ea6283"] = "Блокувати спливні вікна місій супутників"
 T["Code.b4009594"] = "Спливні вікна місій супутників показуються з кількох причин, але переважно коли місію супутника завершено.\n\nЦі вікна можуть закривати важливі частини інтерфейсу під час бою з босом, тому ми радимо їх блокувати."
 T["Code.7cb39a0f"] = "Блокувати спливні вікна гільдійних випробувань"
 T["Code.e7388009"] = "Спливні вікна гільдійних випробувань показуються з кількох причин, переважно коли група вашої гільдії проходить героїчне підземелля або підземелля в режимі випробувань.\n\nЦі вікна можуть закривати важливі частини інтерфейсу під час бою з босом, тому ми радимо їх блокувати."
@@ -260,4 +261,3 @@ T["Code.b52f9d0b"] = "Гільдія та друзі"
 T["Code.4d06397b"] = "Усі інші"
 T["Code.668d99b0"] = "Автороль"
 T["Code.8bd34d1b"] = "Коли ви вступаєте в групу або змінюєте спеціалізацію талантів у групі, BigWigs сам змінює вашу роль у групі (танк, цілитель, боєць).\n\n"
-T["Code.6e228b0a"] = "Звуки аур"

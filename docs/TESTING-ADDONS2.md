@@ -258,7 +258,8 @@ are never touched.
 210. Hover the minimap button (or the LDB display): its tooltip is Ukrainian. Type `/bw`: the options window opens;
      walk the Options tab, the Tools tab, a boss tab and its statistics, and open the share window: labels, check
      boxes and drop-downs are Ukrainian, with letters, not boxes, and fit their rows. Hover an option: its tooltip is
-     Ukrainian or whole English.
+     Ukrainian or whole English. With LittleWigs: its tab lists Pyroguard Emberseer by ClassicUA's or UALL Forever's
+     name, and in Upper Blackrock Spire his warmup bar (after his emote) reads «Активний».
 211. Check that what BigWigs sends stays English: a raid warning, the pull and break countdown in chat, and an
      auto-invite whisper (if you use it). Raid chat of other players is never changed.
 212. Hold Shift: English, in UADD's font; let go: Ukrainian (also while the minimap tooltip or the window is open).

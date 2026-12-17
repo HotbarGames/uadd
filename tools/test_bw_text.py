@@ -41,6 +41,8 @@ L.outOfDateGizmo = "Your gizmo is old"
 L.green = "Greenish gizmo"
 L.pullStartedBy = "Plonk started by %s"
 L.theOtherTankDesc = "Gizmo tank now: %s"
+L.wardenName = "Warden gizmo"
+L.gizmoMidnight = "Midnight gizmo"
 L.gizmoTable = {
     entry = "Tabled gizmo",
 }
@@ -49,6 +51,7 @@ L.gizmoTable = {
 local L = addonTbl.API:NewLocale("BigWigs: Common", "enUS")
 L.you = "%s on gizmo"
 L.bombs = "Gizmo bombs"
+L.wobbling = "Wobbling gizmo"
 ''',
     "BigWigs/Locales/ruRU.lua": '''local _, addonTbl = ...
 local L = addonTbl.API:NewLocale("BigWigs", "ruRU")
@@ -80,6 +83,23 @@ L.bossName = "Gizmo King"
 mod:Message(L.bossName)
 mod:Message(CL.bombs)
 ''',
+    # LittleWigs: the parent's files are all gated "standard" (none loads on Forever); LittleWigs_Forever's boss file
+    # has its own L (the boss name: a game name, even when the BigWigs locale has the same key) and reads CL.
+    "LittleWigs/LittleWigs.toc": "Midnight\\!Locales\\[TextLocale].lua [AllowLoadGameType standard]\n"
+                                 "Midnight\\Boss.lua [AllowLoadGameType standard]\n",
+    "LittleWigs/Midnight/Boss.lua": "print(L.gizmoMidnight)\n",
+    "LittleWigs_Forever/LittleWigs_Forever.toc":
+        "!Locales\\[TextLocale].lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]\n"
+        "Spire\\Warden.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]\n"
+        "!Options.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]\n",
+    "LittleWigs_Forever/Spire/Warden.lua": '''local mod, CL = BigWigs:NewBoss("Warden gizmo", 229)
+local L = mod:SetDefaultLocale({
+    wardenName = "Warden gizmo",
+})
+mod.displayName = L.wardenName
+mod:Bar("warmup", 66, CL.wobbling)
+''',
+    "LittleWigs_Forever/!Options.lua": 'BigWigs:AddColors("Warden gizmo", {})\n',
 }
 
 
@@ -133,6 +153,17 @@ class Text(unittest.TestCase):
             self.assertIn(batch, [b[0] for b in R.BATCHES])
             self.assertTrue(places)
         self.assertEqual([r[1] for r in D.extract(self.addon)], [r[0] for r in self.rows])
+
+    def test_littlewigs(self):
+        root = Path(self.dir.name)
+        self.assertEqual(S.toc_files(root / "LittleWigs", "LittleWigs.toc"), [], "LittleWigs loads no file on Forever")
+        self.assertEqual(S.toc_files(root / "LittleWigs_Forever", "LittleWigs_Forever.toc"),
+                         ["Spire/Warden.lua", "!Options.lua"], "its locale line is another locale's; boss file and options load")
+        row = next((r for r in self.rows if r[1] == "Wobbling gizmo"), None)
+        self.assertIsNotNone(row, "a CL word a LittleWigs_Forever boss file reads is a row")
+        self.assertEqual((row[2], row[3][0][0]), (1, "LittleWigs_Forever/Spire/Warden.lua"))
+        self.assertNotIn("Warden gizmo", self.en, "its own L is the boss name: a game name, never a row")
+        self.assertNotIn("Midnight gizmo", self.en, "a LittleWigs file gated 'standard' never loads on Forever")
 
     def test_batches(self):
         self.assertTrue(all(n <= R.MAX_BATCH for n in

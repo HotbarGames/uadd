@@ -1,10 +1,11 @@
--- Made by tools/make_bw_text.py build from BigWigs v430.1. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v431.1. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BW or {}; ns.BW = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.6e228b0a"] = "Звуки аур"
 T["Code.bb0dae34"] = "Здібності, які ви знаєте, можна додати за назвою, але найкраще брати ID здібності з логів."
 T["Code.31ee4b8e"] = "Додати закляття"
 T["Code.0cd95321"] = "Аури"

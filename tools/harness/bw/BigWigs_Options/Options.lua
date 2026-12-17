@@ -83,6 +83,17 @@ function S.BossTab(container, boss, spell)
     return w
 end
 
+-- The dungeon tab (LittleWigs): a boss module's row (its displayName alone: a game name, as the tree shows it) and its
+-- options, each a CheckBox with the option's name and description (getDefaultToggleOption).
+function S.DungeonTab(container, mod)
+    container:ReleaseChildren()
+    local w = { row = AceGUI:Create("Label") }
+    w.row:SetText(mod.displayName) container:AddChild(w.row)
+    for _, key in ipairs(mod.options) do w[key] = Box(container, mod:Option(key)) end
+    S.dungeon = w
+    return w
+end
+
 -- A dropdown whose list holds names the player typed (a profile named like a spell), its list opened as the player
 -- does it (the widget's own toggle: Open, then AceGUI:SetFocus).
 function S.Dropdown(container, list)
@@ -115,6 +126,9 @@ function S.OpenOptions()
         elseif group == "raid" then
             local g = AceGUI:Create("SimpleGroup") g:SetLayout("List") g:SetFullWidth(true) widget:AddChild(g)
             S.BossTab(g, S.BOSS, S.SPELLS[1])
+        elseif group == "dungeon" and S.lw then
+            local g = AceGUI:Create("SimpleGroup") g:SetLayout("List") g:SetFullWidth(true) widget:AddChild(g)
+            S.DungeonTab(g, S.lw)
         end
     end)
     f:AddChild(tabs)

@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: LittleWigs [Forever]
+## Notes: Harness stand-in, not LittleWigs. One dungeon boss module on BigWigs' runtime (its texts given at run time).
+## Version: 0
+## LoadOnDemand: 1
+## Dependencies: BigWigs
+
+Boss.lua

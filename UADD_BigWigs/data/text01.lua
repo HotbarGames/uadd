@@ -1,4 +1,4 @@
--- Made by tools/make_bw_text.py build from BigWigs v430.1. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v431.1. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -97,6 +97,7 @@ T["Code.7c852ca3"] = "Страх"
 T["Code.0e1a6321"] = "Удар"
 T["Code.b2d7a726"] = "Фіксація"
 T["Code.d3ea51a1"] = "Тотеми"
+T["Code.a6bf39c1"] = "Активний"
 T["Code.9c6aaf98"] = "Під ВАМИ: %s"
 S["Code.9c6aaf98"] = "n"
 T["Code.e518f167"] = "Над ВАМИ: %s"
@@ -276,4 +277,3 @@ T["Code.b2757479"] = "Блокувати емоції посеред екран�
 T["Code.60a32d4c"] = "Деякі боси показують емоції для певних здібностей, і ці повідомлення надто довгі та докладні. Ми намагаємося робити коротші й доречніші повідомлення, які не заважають грі й не підказують, що саме робити.\n\nЗверніть увагу: емоції босів і далі видно в чаті, якщо ви захочете їх прочитати."
 T["Code.6f715b4d"] = "Блокувати повторні відеоролики"
 T["Code.a0fbc1d8"] = "Відеоролики битв з босами показуватимуться лише один раз (щоб ви могли переглянути кожен), а потім блокуватимуться."
-T["Code.55ea6283"] = "Блокувати спливні вікна місій супутників"

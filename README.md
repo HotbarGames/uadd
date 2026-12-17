@@ -46,7 +46,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - GTFO
 - Forever UwU
 - AtlasLoot Forever
-- BigWigs
+- BigWigs: with LittleWigs
 - SpellActivationOverlay 3.1.5
 - Plater
 - WoW Fitness
@@ -209,7 +209,7 @@ Two tools tell you what needs work. They need no network.
 
 Do not copy another addon's text or code into this repo in bulk, unless its licence allows it.
 
-- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods and BigWigs (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so), Pawn (CC BY-NC-ND 3.0: no derivatives),
+- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs and LittleWigs (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so), Pawn (CC BY-NC-ND 3.0: no derivatives),
   GatherMate2 (its TOC says all rights reserved,
   its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,

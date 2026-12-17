@@ -40,14 +40,15 @@ local function New()
     return bar
 end
 
-function plugin:Start(text, other)                   -- BigWigs_StartBar (other: a bar of another addon on the library)
+function plugin:Start(text, other, module)           -- BigWigs_StartBar (other: a bar of another addon on the library)
     local bar = New()
+    local mod = module or S.mod or { displayName = S.BOSS }      -- the boss module (BigWigs' own or a LittleWigs one)
     bar.data = nil
-    if not other then bar:Set("bigwigs:module", S.mod or { displayName = S.BOSS }) end   -- another addon's bar has none
+    if not other then bar:Set("bigwigs:module", mod) end   -- another addon's bar has none
     bar.frame:Show()
     bar:SetFont(FACE, 10, "")
     bar:SetLabel(text)
-    if not other then S.Send("BigWigs_BarCreated", plugin, bar, S.mod or { displayName = S.BOSS }, "key", text) end
+    if not other then S.Send("BigWigs_BarCreated", plugin, bar, mod, "key", text) end
     active[#active + 1] = bar
     return bar
 end
