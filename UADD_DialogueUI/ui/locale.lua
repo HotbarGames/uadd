@@ -127,7 +127,7 @@ ns.UA = {
 
     ["Quest"] = G"game.quest",
     ["Gossip"] = "Розмова",
-    ["Theme"] = "Тема",
+    ["Theme"] = G"ui.theme",
     ["Theme Desc"] = "Виберіть колірну тему інтерфейсу.",
     ["Theme Brown"] = "Коричнева",
     ["Theme Dark"] = "Темна",

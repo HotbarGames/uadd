@@ -64,6 +64,8 @@ COVERED = {
     "UADD_BigWigs": ("flow_bw.py", "bw"),
     "UADD_AtlasLoot": ("flow_alf.py", "alf"),
     "UADD_FlightPathFitness": ("flow_fpf.py", "fpf"),
+    "UADD_Baganator": ("flow_bgt.py", "bgt"),
+    "UADD_Syndicator": ("flow_syn.py", "syn"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

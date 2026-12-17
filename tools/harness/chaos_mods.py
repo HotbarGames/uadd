@@ -14,6 +14,8 @@ from chaos_mods3 import _gtfo, _lmaps, _lp, _ofa, _uwu     # OneForAll, Leatrix 
 from chaos_fcr import _fcr    # FitCraft
 from chaos_wff import _wff    # WoW Forever Fitness
 from chaos_fpf import _fpf    # Flight Path Fitness
+from chaos_bgt import _bgt    # Baganator
+from chaos_syn import _syn    # Syndicator
 from chaos_wfit import _wfit  # WoW Fitness
 from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
 
@@ -285,6 +287,8 @@ RECIPES = [
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),
     ("UADD_BigWigs", "BigWigs", _bw),
+    ("UADD_Baganator", "Baganator", _bgt),
+    ("UADD_Syndicator", "Syndicator", _syn),
 ]
 
 

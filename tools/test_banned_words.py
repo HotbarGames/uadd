@@ -165,7 +165,23 @@ BANNED_IN = {
         r"увімкн\w* звук": ("зняти заглушення (glossary ui.unmute)",
                             "lead's choice 2026-12-01: it undoes «Заглушити звук»; the game's sound stays on either way"),
     },
+    # Baganator + Syndicator word fixes, lead's plain-word pass, 2026-12-17 (stage 6b).
+    "UADD_Baganator": {
+        r"нещодавності": ("Скільки предмет вважається новим (glossary bag.recent_timer)", "plain word, 2026-12-17"),
+        r"Нічого зберігати": ("Немає чого зберегти", "plain word, 2026-12-17"),
+        r"Блимати на дублікатах": ("Блимання однакових предметів (glossary bag.flash_duplicates)", "plain word, 2026-12-17"),
+        r"улюбленц": ("вихованець (glossary game.pet)", "ClassicUA's word, 2026-12-17"),
+        r"Простий режим": ("Текстовий режим (glossary bag.raw_mode)", "plain word, 2026-12-17"),
+    },
+    "UADD_Syndicator": {
+        r"нещодавності": ("Скільки предмет вважається новим (glossary bag.recent_timer)", "plain word, 2026-12-17"),
+        r"улюбленц": ("вихованець (glossary game.pet)", "ClassicUA's word, 2026-12-17"),
+        r"Простий режим": ("Текстовий режим (glossary bag.raw_mode)", "plain word, 2026-12-17"),
+    },
 }
+# A global ban that is wrong in one module (word: folder -> the pattern left out there, with why).
+# Baganator's slider is named Transparency (how see-through the window is), so «Прозорість» is right there (lead, 2026-12-17).
+EXEMPT_IN = {"UADD_Baganator": [r"\bпрозор(?:ість|ості|істю)\b"]}
 from banned_plain import FITNESS, PLAIN, PLAIN_IN  # noqa: E402  (fitness plain words, lesson 100)
 BANNED.update(PLAIN)
 for _folder in FITNESS:
@@ -177,7 +193,8 @@ RULES_IN = {folder: [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in r
 
 def rules_for(path):
     """[(regex, pattern, use instead)] that apply to a repo-relative path."""
-    return RULES + RULES_IN.get(path.replace("\\", "/").split("/", 1)[0], [])
+    folder = path.replace("\\", "/").split("/", 1)[0]
+    return [r for r in RULES if r[1] not in EXEMPT_IN.get(folder, ())] + RULES_IN.get(folder, [])
 
 
 def lua_files():

@@ -6,7 +6,7 @@ import os
 import sys
 
 from halves import run, tpl
-from halves_mods2 import NAME, SKIP, _s_slots, _t, gm, pawn, rs, rts, scrap  # noqa: F401  (flows call halves_mods.<name>)
+from halves_mods2 import NAME, SKIP, _s_slots, _t, bgt, gm, pawn, rs, rts, scrap, syn  # noqa: F401  (flows call halves_mods.<name>)
 from halves_shapes import ATT_BY_KEY, ATT_FREE, ATT_LUA, DUI_FREE, OM_LABEL, OM_SHAPES, bgn_value, named, parts
 from loader import lua_str, txt
 

@@ -45,6 +45,7 @@ ALLOW = {
                                                     "English (Mochiy has no Cyrillic, lesson 83); in pcall"),
     ("UADD_Scrap/Swap.lua", "global write"): (2, SWAP), ("UADD_WhatTheWhisper/Swap.lua", "global write"): (1, SWAP),
     ("UADD_WowheadQuickLink/Module.lua", "global write"): (1, SWAP),
+    ("UADD_Baganator/Bindings.lua", "global write"): (2, SWAP),
     ("UADD/Lines.lua", "chat replace"): (2, "core chat bus (U.ChatHook): one wrap for all modules, lesson 35"),
 }
 # "walk": none allowed. Every list of a frame's regions or children goes through U.Regions / U.Children

@@ -29,6 +29,7 @@ REVIEWS = {
     "UADD_Pawn": ["pawn/*.txt"], "UADD_RareScanner": ["rs/*.txt"], "UADD_Scrap": ["scrap/*.txt"],
     "UADD_SpeedyAutoLoot": ["sal/*.txt"], "UADD_TomTom": ["tomtom/*.txt"], "UADD_WaypointUI": ["waypointui/*.txt"],
     "UADD_WhatsTraining": ["whatstraining/*.txt"],
+    "UADD_Baganator": ["bgt/review_*.txt"], "UADD_Syndicator": ["syn/review_*.txt"],
 }
 
 

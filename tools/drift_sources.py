@@ -17,8 +17,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import copy_scan as C  # noqa: E402
-import news_texts as N  # noqa: E402
+import copy_scan as C, news_texts as N  # noqa: E401,E402
 
 REPO = HERE.parent
 UALLF_FILES = ("NpcNames.lua", "Items.lua", "World.lua", "Quests.lua")   # what the DJ prose reads of UALLF
@@ -217,6 +216,8 @@ MODULES = {
     "UADD_FitCraft": ("FitCraft", lambda p: __import__("drift_fcr").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_WoWForeverFitness": ("WoWForeverFitness", lambda p: __import__("drift_wff").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_FlightPathFitness": ("FlightPathFitness", lambda p: __import__("drift_fpf").extract(p), None, ()),   # LICENSE.txt: all rights reserved; our data holds hashes only
+    "UADD_Baganator": ("Baganator", lambda p: __import__("drift_bgt").extract(p), None, ()),   # LICENSE: All Rights Reserved; our data holds hashes only
+    "UADD_Syndicator": ("Syndicator", lambda p: __import__("drift_syn").extract(p), None, ()),   # LICENSE: All Rights Reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
 }
 

@@ -33,6 +33,7 @@ flowchart LR
   - `plates.lua` – Plater: nameplate bars, auras, glows, animations, hooks and mods, unit kinds.
   - `fitness.lua` – fitness addons (Flight Path Fitness, ...): exercises, muscles, body parts, workout gear (ids `fit.*`). General words a fitness addon uses in its own sense (Core, Start, Hard) are not here: they are SENSE entries in `tools/word_allow.py`.
   - `fitness2.lua` – fitness, part 2: the exercise words WoW Forever Fitness added (ids `fit.*`).
+  - `bags.lua` – Baganator, Syndicator: banks, bag views, categories, sorting, item search chips, transfers, guild bank logs (ids `bag.*`).
 - `tools/glossary.py` – the checker.
 
 ## One entry
@@ -144,6 +145,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Loot terms (AtlasLoot Forever: Heroic, Dungeon Sets, Plans, Set Favourite, ...) | more rows in `docs/GLOSSARY-LOOT.md` (same meaning rules) | `UADD/glossary/loot.lua` and others |
 | Meter terms (Segment, Healing Done, Uptime, Row, Title Bar, ...) | Details! Damage Meter words | `UADD/glossary/meter.lua` |
 | Plater terms (Health Bar, Hook, Mod, Aura Frame, Pixel Glow, Execute Range, ...) | nameplate words | `UADD/glossary/plates.lua` |
+| Bag terms (Bank, Guild Bank, Backpack, Section, Sort method, Deposit, Withdraw, ANY/ALL/NOT chips «АБО»/«І»/«НЕ», ...) | bag and bank addon words; warband is «ватага» (`game.warband`), bag «сумка» | `UADD/glossary/bags.lua` |
 | Fitness terms (Workout, Reps, Plank, Glute Bridge, Dead Bug, ...) | exercise, muscle and body-part words | `UADD/glossary/fitness.lua`, `fitness2.lua` |
 | Equipment Slot | where one piece of gear is worn ("Слот спорядження"; a bag's place is «комірка») | `gear.equipment_slot` |
 | Click (verb) | "Клацніть, щоб ..."; the noun stays «клік» («Лівий клік») | `ui.click`, `ui.left_click` |

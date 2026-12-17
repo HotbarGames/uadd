@@ -30,6 +30,10 @@ import test_tip_shared as shared  # noqa: E402
 # (HEAD cea53f8) 1.676M; one fan a module (mutant SPLIT) more again.
 # 2026-12-15: four fitness modules since, about 9k steps each through the one fan; WoW Forever Fitness's push measured
 # 1.451M. Raised to 1.55M; the SPLIT mutant must still break it (asserted below).
+# 2026-12-17: Baganator and Syndicator, two more TipLines members: 1.456M without them, 1.566M with (about 55k each,
+# in the core's per-line memo path). Not raised: each got a cheap first test (lesson 12): Baganator's wanted reads its
+# tooltip owner once a fill (Tips.lua), Syndicator's Maybe hashes no line (Words.lua: a count text's shape or one of
+# its few tooltip texts). With them 1.526M.
 REFILL_STEPS = 1550000
 FILLS = 20
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")

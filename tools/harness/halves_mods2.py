@@ -101,3 +101,7 @@ def rts(check, W, tps, note=""):
     """Road to Sixty: Words.Translate (W) on each whole line, as its hooks hand them over (glue=True: a free slot
     at an edge is fed glued text too). tps: flow_rts_halves.templates() (slot sorts from the module's ns.SORT)."""
     run(check, "UADD_RoadToSixty", tps, W and (lambda tp, t: _t(W.Translate(lua_str(t)))), note, glue=True)
+
+
+def syn(check, c, note=""): run(check, "UADD_Syndicator", *__import__("halves_syn").parts(c, note))  # noqa: E704,E501  Syndicator: its templates (syn_source, syn_rules.SORTS) through the module's Words.Translate (halves_syn.py); c None: not installed
+def bgt(check, c, note=""): run(check, "UADD_Baganator", *__import__("halves_bgt").parts(c, note), glue=True)  # noqa: E704,E501  Baganator: its templates (bgt_source, bgt_rules.SORTS) through the module's Words.Translate (halves_bgt.py); c None: not installed

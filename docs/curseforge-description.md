@@ -50,6 +50,8 @@
 - **FitCraft**
 - **WoW Forever Fitness**
 - **Flight Path Fitness**
+- **Baganator**
+- **Syndicator**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -128,6 +130,8 @@ Write the English text, our Ukrainian, and what it should say.
 - FitCraft by TheWisestGuy: https://www.curseforge.com/wow/addons/fitcraft
 - WoW Forever Fitness by SideEffects: https://www.curseforge.com/wow/addons/wow-forever-fitness
 - Flight Path Fitness by Crealgood: https://www.curseforge.com/wow/addons/flight-path-fitness
+- Baganator by plusmouse: https://www.curseforge.com/wow/addons/baganator
+- Syndicator by plusmouse: https://www.curseforge.com/wow/addons/syndicator
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -190,6 +194,8 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **FitCraft**
 - **WoW Forever Fitness**
 - **Flight Path Fitness**
+- **Baganator**
+- **Syndicator**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

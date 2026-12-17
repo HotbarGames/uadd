@@ -44,6 +44,7 @@ HARNESS_TOTAL = 20
 # FlightPathFitness 80 (same ruling): 54 labels in UADD/glossary/fitness.lua, exercise names our shared glossary
 # keys for every fitness module.
 # WoWForeverFitness 90 (same ruling): 63 labels in UADD/glossary/fitness2.lua, exercise names of the shared glossary.
+# Baganator 60 (same ruling): 42 labels in UADD/glossary/bags.lua, common bag and bank words of the shared glossary.
 LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar": 20,
                "ForeverDungeonJournal": 115, "LayerSwap": 20, "AutoPotion": 20,
                "Bagnon": 20, "BagBrother": 20, "Mastercraft": 20, "Mastercraft_Inbox": 20,
@@ -55,7 +56,8 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "LiminalPassage": 20, "DBM-Core": 20, "GTFO": 20,
                "BigWigs": 75, "BigWigs_Core": 20, "BigWigs_Plugins": 20, "BigWigs_Options": 20, "BigWigs_Forever": 20,
                "LittleWigs": 20, "LittleWigs_Forever": 20,
-               "Plater": 90, "WoWFitness": 20, "FitCraft": 20, "WoWForeverFitness": 90, "FlightPathFitness": 80}
+               "Plater": 90, "WoWFitness": 20, "FitCraft": 20, "WoWForeverFitness": 90, "FlightPathFitness": 80,
+               "Baganator": 60, "Syndicator": 20}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)

@@ -162,6 +162,8 @@ def run_all(cache=None):
     import flow_sao
     import flow_fcr
     import flow_fpf
+    import flow_bgt
+    import flow_syn
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
@@ -203,7 +205,7 @@ def run_all(cache=None):
         ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo), ("wff", flow_wff),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
-        ("fcr", flow_fcr), ("fpf", flow_fpf), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
+        ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("keynotice", flow_keynotice),
         ("cuaapi", flow_cua_api),
         ("focus", flow_focus),

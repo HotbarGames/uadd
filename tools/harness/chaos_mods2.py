@@ -221,3 +221,11 @@ def _fcr():
 def _wff():
     from chaos_wff import _wff as recipe    # WoW Forever Fitness's recipe lives in chaos_wff.py (size budget)
     return recipe()
+
+def _bgt():
+    from chaos_bgt import _bgt as recipe    # Baganator's recipe lives in chaos_bgt.py (size budget)
+    return recipe()
+
+def _syn():
+    from chaos_syn import _syn as recipe    # Syndicator's recipe lives in chaos_syn.py (size budget)
+    return recipe()

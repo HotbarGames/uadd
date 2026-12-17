@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from game_names_allow_dbm import DBM_ALLOW  # noqa: E402
 from game_names_allow_bw import BW_ALLOW  # noqa: E402
+from game_names_allow_bgt import BGT_ALLOW, SYN_ALLOW  # noqa: E402
 from game_names_allow_dt import DT_ALLOW  # noqa: E402
 from game_names_allow_dui import DUI_ALLOW  # noqa: E402
 from game_names_allow_eui import EUI_ALLOW  # noqa: E402
@@ -63,3 +64,4 @@ ALLOW["UADD_Details"] = dict(DT_ALLOW)              # read on the pin (12-10)
 ALLOW["UADD_DialogueUI"] = dict(DUI_ALLOW)          # read 12-12
 ALLOW["UADD_FitCraft"] = dict(FCR_ALLOW)            # read on the pin (12-15)
 ALLOW["UADD_BigWigs"] = dict(BW_ALLOW)              # read 12-12 on the pin
+ALLOW["UADD_Baganator"], ALLOW["UADD_Syndicator"] = dict(BGT_ALLOW), dict(SYN_ALLOW)   # read 12-17 on the pin

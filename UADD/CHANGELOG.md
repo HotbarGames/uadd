@@ -5,6 +5,7 @@
 Нові:
 
 - **LittleWigs**: таймер до початку бою і рядок боса в налаштуваннях BigWigs тепер українською. У Forever LittleWigs поки має одного боса, тож ми переклали їх усіх.
+- **Baganator** і **Syndicator** заговорили українською: сумки, банк, пошук і навіть підказки з кількістю предметів.
 
 Виправлено:
 
@@ -19,6 +20,7 @@
 New:
 
 - **LittleWigs**: the countdown before the fight and the boss's row in BigWigs' options are now in Ukrainian. In Forever, LittleWigs has just one boss so far, so we translated all of them.
+- **Baganator** and **Syndicator** now speak Ukrainian: bags, bank, search and even the item-count tooltips.
 
 Fixed:
 

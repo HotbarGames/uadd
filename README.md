@@ -53,6 +53,8 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - FitCraft
 - WoW Forever Fitness
 - Flight Path Fitness
+- Baganator
+- Syndicator
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -71,7 +73,7 @@ Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_Di
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
 `UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_GTFO`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs`, `UADD_SpellActivationOverlay`, `UADD_Plater`, `UADD_WoWFitness`, `UADD_FitCraft`,
-`UADD_WoWForeverFitness` and `UADD_FlightPathFitness` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_WoWForeverFitness`, `UADD_FlightPathFitness`, `UADD_Baganator` and `UADD_Syndicator` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -183,6 +185,10 @@ Questie builds that list only once, when it starts.
 | `/uadd wff on` / `off` | Turns the WoW Forever Fitness translation on or off, at once. Off gives WoW Forever Fitness back as it is without UADD. What it sends to guild chat, and its news popups, stay English. |
 | `/uadd fpf` | Shows the Flight Path Fitness module's status and commands. |
 | `/uadd fpf on` / `off` | Turns the Flight Path Fitness translation on or off, at once. Off gives Flight Path Fitness back as it is without UADD. Exercises you wrote yourself stay as you typed them. |
+| `/uadd bgt` | Shows the Baganator module's status and commands. |
+| `/uadd bgt on` / `off` | Turns the Baganator translation on or off, at once. Off gives Baganator back as it is without UADD. |
+| `/uadd syn` | Shows the Syndicator module's status and commands. |
+| `/uadd syn on` / `off` | Turns the Syndicator translation on or off, at once. Off gives Syndicator back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -209,7 +215,8 @@ Two tools tell you what needs work. They need no network.
 
 Do not copy another addon's text or code into this repo in bulk, unless its licence allows it.
 
-- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs and LittleWigs (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so), Pawn (CC BY-NC-ND 3.0: no derivatives),
+- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs and LittleWigs (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so),
+  Baganator and Syndicator (their LICENSE files say so), Pawn (CC BY-NC-ND 3.0: no derivatives),
   GatherMate2 (its TOC says all rights reserved,
   its LICENSE.txt says GPL; we keep to the stricter one),
   and Attune, Dialogue UI,

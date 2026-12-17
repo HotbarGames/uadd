@@ -107,7 +107,7 @@ ns.UA = {
     Healer = G"role.healer",
     ["Melee DPS"] = G"role.melee_dps",
     ["Ranged DPS"] = G"role.ranged_dps",
-    ["Bank"] = "Банк",
+    ["Bank"] = G"bag.bank",
 
     -- Quest rewards panel
     ["External link"] = "Посилання на онлайн-базу даних",

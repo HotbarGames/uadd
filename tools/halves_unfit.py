@@ -5,6 +5,12 @@ under the size limit as modules are added).
                not a bug (halves.py fails on one missing here, and on a stale entry)
 """
 UNFIT = {
+    "UADD_Baganator": {
+        "Code.8d701756": "its two t slots hold a coloured count or one of our words in the game; the fit sample feeds a t slot an icon string, which Ours rightly refuses (harness shape, not seen in the module)",
+    },
+    "UADD_Syndicator": {
+        "Code.3670bd09": "no Ukrainian for it: «Void» names the mainline Void Storage, a game name no source has (lesson 9)",
+    },
     "UADD_ShortestPathForever": {
         "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
         "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",

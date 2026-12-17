@@ -81,3 +81,41 @@ Only in the real client: the popup's height after the Ukrainian text, dropdown w
 form's edit boxes, and the minimap tooltip over other addons' tips. English on purpose: the two login lines, the
 addon's name and the "FPF" mark, and exercises you wrote yourself. English for now: routes with a flight point that
 neither UALL Forever nor ClassicUA names.
+
+### Baganator
+
+237. Log in with Baganator on. `/uadd` lists "Baganator". Open the bags (B): the window title, the category headers
+     with their "(N)" counts, the search box hint and the buttons are Ukrainian, with letters, not boxes, and the
+     buttons fit. Item class headers (weapons, armour, trade goods) take UALL Forever's or ClassicUA's words, or stay
+     English. A category or section you named yourself keeps its name as typed.
+238. Open the bank, and the guild bank if you have one: the tabs, the deposit buttons and the money lines are
+     Ukrainian. A guild bank tab keeps its name as typed. Hover the toolbar buttons and a bank tab: the tooltips are
+     Ukrainian.
+239. Open its options (the cog, or `/bgr`): every tab and its labels, sliders, checkboxes and dropdown menus are
+     Ukrainian and fit. On the Layout tab, tick and untick "lock windows": the windows lock and unlock. Change the
+     theme once: the new window is Ukrainian too. Type `/bgr help`: the help lines are Ukrainian, with the commands
+     kept.
+240. Hold Shift on an open window: English, in UADD's font; let go: Ukrainian. `/uadd bgt off`: English, in
+     Baganator's own font; `/uadd bgt on`: Ukrainian. Key Bindings > Baganator: Ukrainian.
+
+Only in the real client: the options tab widths with our words, its MenuUtil menus, item class headers through UALL
+Forever or ClassicUA, the ElvUI, GW2 and NDui themes' windows, and a guild bank tab named like one of our texts.
+English on purpose: search words and keywords you type, the short corner marks (BoE, BoA, BoU, WuE), theme and addon
+names, slash command words, and an error popup that lists item names.
+
+### Syndicator
+
+241. Log in with Syndicator on. `/uadd` lists "Syndicator". Hover an item another character of yours holds: the
+     count lines (bags, bank, mail, auctions, the guild, all characters) are Ukrainian, the numbers and character
+     names kept, with letters, not boxes. Hover a currency: its count line is Ukrainian.
+242. Options > AddOns > Syndicator: the page is Ukrainian. Type `/syns <an item you own>`: the header and the
+     result lines are Ukrainian, names, links and counts kept, and the links still open on click. Search for
+     something nobody holds: the "no results" line is Ukrainian.
+243. In Baganator, open its search builder (the button next to the search box): the group headings and menu rows
+     are Ukrainian; the search words it puts in the box stay English, and the search still finds items.
+244. Hold Shift with a count tooltip shown: English; let go: Ukrainian. `/uadd syn off`: English, in Syndicator's
+     own font; `/uadd syn on`: Ukrainian. With `/uadd bgt off`, Syndicator's lines stay Ukrainian.
+
+Only in the real client: the tooltip line widths with our words, other tooltips the count lines go into, the real
+Settings page lookup, and menu row widths. English on purpose: search keywords, the `/syn` debug lines, and price
+source names. English for now: the Void Storage count line (no source names it).

@@ -1,0 +1,20 @@
+## Interface: 16001, 16000
+## Title: UADD - Syndicator
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Syndicator українською: підказки з кількістю предметів у персонажів, налаштування, /syns і конструктор пошуку в Baganator. Частина UADD.
+## Author: HotbarGames
+## Version: 1.6.2
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, Syndicator
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+Names.lua
+Words.lua
+Replies.lua
+Screen.lua
+Chat.lua
+Menu.lua
+Module.lua

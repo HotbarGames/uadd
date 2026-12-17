@@ -57,6 +57,8 @@ move-folders:
   UADD/UADD_FitCraft: UADD_FitCraft
   UADD/UADD_WoWForeverFitness: UADD_WoWForeverFitness
   UADD/UADD_FlightPathFitness: UADD_FlightPathFitness
+  UADD/UADD_Baganator: UADD_Baganator
+  UADD/UADD_Syndicator: UADD_Syndicator
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:
