@@ -33,13 +33,16 @@ function Q.collect()
     return N.Progress() == nil
 end
 function Q.sig() local c = ns().db.cache return c and c.sig or "" end
--- Quest titles ClassicUA has a word for: how many the journal shows as ClassicUA's, how many not.
+-- Quest titles ClassicUA has a word for: how many the journal shows as ClassicUA's, how many not. With
+-- ClassicUA_API on (lesson 103) its title by quest id comes first, the probe's by English only after it.
 function Q.titles()
     local N, cua = ns().Names, UADD.UALL.cua
     local hit, stale, sample = 0, 0, nil
     for _, e in ipairs(N.Sources().Quest) do
         local en = type(e.en) == "string" and cua.Fit(e.en)
-        local ua = en and cua.Ask(en)
+        local used, api = false, nil
+        if en and cua.api.On() then used, api = cua.api.Word("quest", en, e.id) end
+        local ua = (used and type(api) == "string") and api or (en and cua.Ask(en))
         if type(ua) == "string" then
             if N.Quest(e.id) == cua.Cap(en, ua) then hit = hit + 1
             else stale = stale + 1 sample = sample or (tostring(e.id) .. "=" .. tostring(N.Quest(e.id))) end
@@ -72,7 +75,7 @@ end
 class CuaSession(DJSession):
     """The journal's game with ClassicUA first in the load order (Camelot TOC, as on Forever)."""
 
-    def __init__(self, saved=None, cua=True, hook=True):
+    def __init__(self, saved=None, cua=True, hook=True, api=True):
         d = session.addons_dir()
         ads = ([Addon("ClassicUA", os.path.join(d, "ClassicUA"), "Camelot")] if cua else []) + \
               [Addon(n, os.path.join(session.REPO, n) if n.startswith("UADD") else os.path.join(d, n),
@@ -88,6 +91,8 @@ class CuaSession(DJSession):
         self.H = self.client.H
         self.DJ = self.H.dj
         self.seen_errors = 0
+        if not api:                        # an old ClassicUA, no public API: only the probe answers
+            self.lua.execute(flow_classicua.NO_API)
         self.client.start()
         if cua and hook:
             flow_classicua.run_as(self.client, "ClassicUA", flow_classicua.HOOK, False)
@@ -148,8 +153,9 @@ def run(check, facts):
 
 
 def late(check, game, mutant=False):
-    """Game 3: a fresh start, ClassicUA's hook on only after UADD's first try to find it."""
-    s = CuaSession(hook=False)
+    """Game 3: a fresh start, ClassicUA's hook on only after UADD's first try to find it. An old ClassicUA
+    (no public API): with ClassicUA_API the names come by id at once and nothing waits for the hook."""
+    s = CuaSession(hook=False, api=False)
     cua = s.lua.globals().UADD.UALL.cua
     # The collector does BUDGET_MS of real-clock work per frame, but ClassicUA's retry waits game seconds: on a
     # busy PC (the push runs checks in parallel) fewer names got done before the retry, and the mutant saw 0

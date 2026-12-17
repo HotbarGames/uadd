@@ -66,7 +66,7 @@ local function Ask(kind, x, id)                          -- one name (Spend firs
     local f = type(R) == "table" and R[ROUTE[kind]]
     if type(f) ~= "function" then return nil end
     local ok, uk, wait
-    if kind == "quest" then ok, uk, wait = pcall(f, id, x) else ok, uk, wait = pcall(f, x) end
+    if kind == "quest" then ok, uk, wait = pcall(f, id, x) else ok, uk, wait = pcall(f, x, id) end
     if not ok then st.bad, st.stop = true, true pcall(U.ReportError, tostring(uk)) return nil end
     if uk == nil and wait then
         if NoSource(R) then st.none, st.stop = true, true return nil end
@@ -142,7 +142,9 @@ local function Link(code)                                -- one whole link, its 
     if not (e and LINK[kind]) then return nil end
     local name = sub(code, o + 3, e - 1)
     if sub(name, -3) == "..." then return nil end        -- cut short: never asked
-    local id = kind == "quest" and tonumber(match(code, "|Hquest:(%d+)")) or nil
+    -- A quest's or an item's id goes with its name (ClassicUA's word for that very one); a spell's does not: some
+    -- spell ids are Forever's own spells now, so ClassicUA's word for the id can name another spell.
+    local id = (kind == "quest" or kind == "item") and tonumber(match(code, "|H%a+:(%d+)")) or nil
     local uk = Spend(name) and Ask(LINK[kind], name, id)
     return uk and sub(code, 1, o + 2) .. uk .. sub(code, e) or nil
 end

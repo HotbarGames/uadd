@@ -9,7 +9,8 @@ its real glossary (entries.get_glossary_text). The real hook on the real widgets
 Cases: both addons, ClassicUA only, UALLF only, neither; ClassicUA's options off one by one; a stand-in that
 throws; another addon's hook that writes Cyrillic; text that must not be asked; the game's zone text never
 written; before login and in combat; a bounded cache; the public API (Providers, HasProvider, ProviderSig,
-RouteOff). Skipped with a note when ClassicUA or UALLF is not installed.
+RouteOff). Skipped with a note when ClassicUA or UALLF is not installed. All with ClassicUA's own API hidden (NO_API:
+an old ClassicUA), so the probe answers; ClassicUA_API's cases are flow_cua_api.py's.
 
 python3 tools/harness/flow_classicua.py
 """
@@ -60,6 +61,16 @@ SPY = r'''
 SPY = { n = 0 }
 hooksecurefunc(ZoneTextString, "SetText", function(self) if self == ZoneTextString then SPY.n = SPY.n + 1 end end)
 '''
+# An old ClassicUA, with no public API: its api.prepare does nothing at PLAYER_LOGIN, so ClassicUA_API never appears
+# and every name goes through the probe. The API's own cases: flow_cua_api.py.
+NO_API = r'''
+local fire = HARNESS.fire
+HARNESS.fire = function(ev, ...)
+    local ns = HARNESS.ns.ClassicUA
+    if ev == "PLAYER_LOGIN" and ns and ns.use then ns.use("api").prepare = function() end end
+    return fire(ev, ...)
+end
+'''
 
 
 def missing():
@@ -79,6 +90,7 @@ def game(cua=True, uallf=True, throw=False, pump=2.0, hook=True):
           ([Addon("UALLF", os.path.join(d, "UALLF"), session.FLAVOR)] if uallf else []) + \
           [Addon("UADD", os.path.join(session.REPO, "UADD"), session.FLAVOR)]
     c = Client(ads, None, "enUS")
+    c.lua.execute(NO_API)
     c.start()
     if cua and hook:
         run_as(c, "ClassicUA", HOOK, throw)
@@ -142,6 +154,8 @@ def run(check, facts):
 
     c = game()                                                # both
     U = c.lua.globals().UADD.UALL
+    check("both: ClassicUA's API is hidden (an old ClassicUA): the probe answers here",
+          c.lua.globals().ClassicUA_API is None and not U.cua.api.On())
     check("both: before the zone hooks are on, a name waits", not c.early["ready"] and c.early_ask == (None, True),
           f"{c.early} {c.early_ask}")
     run_as(c, "Spy", SPY)

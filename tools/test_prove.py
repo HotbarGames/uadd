@@ -86,6 +86,8 @@ LEFT_OUT = {
     "flow_tomtom_menu": "flaky: once 'PROOF BAD tt: menu C' under load 100, then 'proof ok' twice (2026-12-01); time it on an idle PC",
     "flow_lp": "another session's file",
     "flow_selftest": "46 s alone, 41 cuts (2026-12-11); over 90 s under load in the push",
+    "flow_cua_api": "20 s alone, 8 cuts (2026-12-17); over 90 s under load in the push. Its no-wait, sig, id and "
+                    "TOC-order mutants also run in tools/test_classicua.py",
 }
 
 

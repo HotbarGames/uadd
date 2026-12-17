@@ -7,13 +7,11 @@
 -- with our own hidden font string as self and keep what ClassicUA writes. A game widget is never written
 -- to, so nothing on screen flickers. UALL Forever hooks the same widgets, so an answer counts only when
 -- debugstack names ClassicUA. We never copy its data, never write into its tables or options.
--- See docs/research-classicua-names.md.
---
--- Text with "[", "(", "|", a line break or spaces at its edges is not asked: ClassicUA reads such text in
--- other ways and could answer for half of it. Any error or unknown state means "ClassicUA is not active":
--- the routes then work as uall.lua alone does (UALL Forever, or the English as it was).
---
--- Loaded after Collector.lua, so it wraps the routes of uall.lua, QuestVariants.lua and Routes.lua.
+-- See docs/research-classicua-names.md. Text with "[", "(", "|", a line break or spaces at its edges is not
+-- asked: ClassicUA reads such text in other ways and could answer for half of it. Any error or unknown state
+-- means "ClassicUA is not active": the routes work as uall.lua alone does (UALL Forever, or the English).
+-- ClassicUA's public API, when there, answers first (cua_api.lua, U.cua.api: zones, names by id); the probe
+-- stays for the rest. Loaded after Collector.lua: it wraps uall.lua's, QuestVariants.lua's and Routes.lua's.
 
 local U = UADD.UALL
 if type(U) ~= "table" then return end
@@ -50,10 +48,21 @@ local function OptionsOn()
     return true
 end
 
-local function Active()
+local function ProbeOn()
     if broken then return false end
     local ok, on = pcall(OptionsOn)
     return ok and on == true
+end
+
+local function Api()   -- cua_api.lua's part (On, Waiting, Word) once it has loaded; else nil
+    local a = U.cua and U.cua.api
+    if type(a) == "table" and type(a.On) == "function" and type(a.Word) == "function" then return a end
+end
+
+local function Active()   -- ClassicUA answers: through its API or through the probe
+    local a, ok, on = Api()
+    if a then ok, on = pcall(a.On) end
+    return (ok and on == true) or ProbeOn()
 end
 
 -- ── The probe ─────────────────────────────────────────────────────────────────────────────────
@@ -194,10 +203,21 @@ local function UallfOn()
     return ok and on == true
 end
 
+-- ClassicUA's word: its API when that can answer this name (a zone, a name with its id), else the probe.
+local function Word(kind, en, id)
+    local a = Api()
+    if a then
+        local used, ua, wait = a.Word(kind, en, id)
+        if used == true then return ua, wait end
+    end
+    if not ProbeOn() then return nil end
+    return Cua(en)
+end
+
 -- ClassicUA first; on a miss UALL Forever when it can answer; with ClassicUA not active, as before.
-local function Pick(kind, en, uallf, ...)
+local function Pick(kind, en, id, uallf, ...)
     if not Active() then return uallf(...) end
-    local ok, ua, wait = pcall(Cua, en)
+    local ok, ua, wait = pcall(Word, kind, en, id)
     if not ok then broken = true return uallf(...) end
     if ua then return ua end
     if wait then return nil, true end
@@ -205,17 +225,18 @@ local function Pick(kind, en, uallf, ...)
     return nil
 end
 
-local function Wrap(kind, old)
+-- byId: the route takes the thing's id after its English (U.Item(en, itemId)), for ClassicUA's API.
+local function Wrap(kind, old, byId)
     if type(old) ~= "function" then return old end
-    return function(en)
-        local ok, ua, wait = pcall(Pick, kind, en, old, en)
+    return function(en, id)
+        local ok, ua, wait = pcall(Pick, kind, en, byId and id or nil, old, en)
         if ok then return ua, wait end
         return nil
     end
 end
 
-U.Zone, U.Npc, U.Item = Wrap("zone", U.Zone), Wrap("npc", U.Npc), Wrap("item", U.Item)
-U.Text, U.Class, U.Spell = Wrap("quest", U.Text), Wrap("quest", U.Class), Wrap("spell", U.Spell)
+U.Zone, U.Npc, U.Item = Wrap("zone", U.Zone), Wrap("npc", U.Npc, true), Wrap("item", U.Item, true)
+U.Text, U.Class, U.Spell = Wrap("quest", U.Text), Wrap("quest", U.Class), Wrap("spell", U.Spell, true)
 
 local quest = U.Quest
 if type(quest) == "function" then
@@ -229,7 +250,7 @@ if type(quest) == "function" then
     function U.Quest(questId, englishTitle)
         local ok, ua, wait = pcall(function()
             local okT, en = pcall(Title, questId, englishTitle)
-            return Pick("quest", okT and en or nil, quest, questId, englishTitle)
+            return Pick("quest", okT and en or nil, questId, quest, questId, englishTitle)
         end)
         if ok then return ua, wait end
         return nil
@@ -241,31 +262,7 @@ local routeOff = U.RouteOff
 if type(routeOff) == "function" then
     function U.RouteOff(kind) if Active() then return false end return routeOff(kind) end
 end
-
--- ── Public ────────────────────────────────────────────────────────────────────────────────────
-
--- The name sources UADD asks, in ask order: { "ClassicUA", "UALLF" }, one of them, or {}.
-function U.Providers()
-    local out = {}
-    if Active() then out[#out + 1] = NAME end
-    if UallfOn() then out[#out + 1] = "UALLF" end
-    return out
-end
-
-function U.HasProvider(name)
-    for _, p in ipairs(U.Providers()) do if p == name then return true end end
-    return false
-end
-
-function U.IsAvailable() return Active() or UallfOn() end
-
--- Part of the saved-cache signatures: "" without ClassicUA, so caches saved before it stay valid.
-function U.ProviderSig()
-    if not Active() then return "" end
-    local ok, v = pcall(function() return UADD.Meta(NAME, "Version") end)
-    return NAME .. "=" .. tostring(ok and v or nil)
-end
-
+-- U.Providers, U.HasProvider, U.IsAvailable and U.ProviderSig: cua_api.lua.
 -- ── When to ask ───────────────────────────────────────────────────────────────────────────────
 
 pcall(function()
@@ -282,7 +279,7 @@ end)
 local function TestAsk(en)
     if not ready then return nil, "not ready yet" end
     if InCombatLockdown and InCombatLockdown() then return nil, "in combat" end
-    local fs = not probing and Active() and Route()
+    local fs = not probing and ProbeOn() and Route()
     if fs then return Ask(fs, en) end
     return nil, (not broken and tries > 0) and "not ready yet" or nil
 end
@@ -290,11 +287,14 @@ end
 -- For the Collector (docs/LESSONS4.md lesson 40): false while ClassicUA's hook is still looked for, when a
 -- name it knows falls to UALL Forever and a saved cache would keep that word for good.
 local function Settled()
-    if not Active() or chosen or broken then return true end
+    local a = Api()
+    if a and type(a.Waiting) == "function" and a.Waiting() == true then return false end   -- its API comes at login
+    if not ProbeOn() or chosen or broken then return true end
     if not ready or probing or (InCombatLockdown and InCombatLockdown()) then return false end
     pcall(Route) return chosen ~= nil or broken
 end
 
-U.cua = { Active = Active, Ask = TestAsk, Settled = function() local ok, s = pcall(Settled) return not ok or s end,
+U.cua = { Active = Active, ProbeOn = ProbeOn, Loaded = Loaded, UallfOn = UallfOn, Ask = TestAsk,
+          Settled = function() local ok, s = pcall(Settled) return not ok or s end,
           State = function() return ready, broken, chosen ~= nil end, Fit = Fit, Cap = Cap,
           CacheSize = function() return cacheN end }

@@ -13,6 +13,9 @@ UADD*/*.toc loads:
      core U.NewWords reaches core Words.lua's NAMES (and SPELLS with { spells = true }). Every module whose
      data has a game-name slot (sort "n") must be in SHOWS or KNOWN.
 
+  3. uall_cua.lua's Npc, Item and Spell routes pass their caller's id to ClassicUA's API, and Quest its questId
+     (id_problems, lesson 103); with no id given, the probe asks by English as before.
+
 KNOWN lists files of other work still broken the same way; the test fails once they are fixed, so the entry
 goes. The mutant tests take a fix out (in memory) and want the check to fail.
 
@@ -198,6 +201,26 @@ def shipped_texts():
     return out
 
 
+CUA = "UADD/uall_cua.lua"
+BY_ID = {"npc": "Npc", "item": "Item", "spell": "Spell"}
+
+
+def id_problems(texts):
+    """ClassicUA's API (lesson 103) answers NPCs, items and spells by id, quests by questId: uall_cua.lua's routes
+    pass the id their caller gives (U.Item(english, itemId)); a zone, a text or a class has none."""
+    text = re.sub(r"--[^\n]*", "", texts.get(CUA, ""))
+    out = []
+    for kind, route in BY_ID.items():
+        if not re.search(rf'U\.{route}\s*=\s*Wrap\("{kind}",\s*U\.{route},\s*true\)'
+                         rf'|,\s*Wrap\("{kind}",\s*U\.{route},\s*true\)', text):
+            out.append((CUA, f"U.{route} is not wrapped by id: ClassicUA's API never gets its id"))
+    if not re.search(r'Pick\("quest",\s*[^,\n]+,\s*questId\s*,', text):       # its id: Pick's third value
+        out.append((CUA, "U.Quest does not pass questId to ClassicUA's API"))
+    if re.search(r'Wrap\("(zone|quest)",\s*U\.\w+,\s*true\)', text):
+        out.append((CUA, "a zone, text or class route passes a second value as an id"))
+    return out
+
+
 class UallRoutes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -206,6 +229,20 @@ class UallRoutes(unittest.TestCase):
     def test_routes_reached_through_uall(self):
         bad = problems(self.texts)
         self.assertFalse(bad, "\n".join(f"{w}: {m}" for w, m in bad))
+
+    def test_routes_pass_ids(self):
+        self.assertEqual(id_problems(self.texts), [])
+
+    def test_mutant_item_without_id_fails(self):
+        texts = dict(self.texts)
+        texts[CUA] = texts[CUA].replace('Wrap("item", U.Item, true)', 'Wrap("item", U.Item)')
+        self.assertTrue(id_problems(texts))
+
+    def test_mutant_quest_without_id_fails(self):
+        texts = dict(self.texts)
+        self.assertEqual(texts[CUA].count("okT and en or nil, questId,"), 1, "uall_cua.lua changed; move the mutant")
+        texts[CUA] = texts[CUA].replace("okT and en or nil, questId,", "okT and en or nil, nil,")
+        self.assertTrue(id_problems(texts))
 
     def test_known_still_broken(self):
         for path, why in KNOWN.items():

@@ -11,7 +11,8 @@
   * the key judge (UADD/KeyJudge.lua) shaken: 300 random presses, fights, odd and throwing labels, recording
     off/on, a broken record (flow_keyjudge.shake): no error, the record bounded, the key let go;
   * the passive watch (UADD/Watch.lua) shaken: 120 odd texts, 60 rounds of key, off/on and clear (chaos_watch.shake):
-    no error out, the name net on, the record bounded, each noted text whole, the key let go.
+    no error out, the name net on, the record bounded, each noted text whole, the key let go;
+  * ClassicUA's public API (UADD/cua_api.lua) shaken (chaos_cua_api.shake): each name whole, never an error.
 """
 import os
 import re
@@ -228,6 +229,7 @@ def run(check, notes, spied, seed, only, hooks=None):
              ("BugSack font records", lambda: bugsack_fonts(check, seed, only)),
              ("key judge", lambda: _keyjudge(check, seed, only)),
              ("watch", lambda: _watch(check, seed, only)),
+             ("ClassicUA API", lambda: _cua_api(check, seed, only)),
              ("selftest sweep", lambda: _selftest(check, seed, only)),
              ("objective route", lambda: _objective(check, seed, only))]
     for name, fn in cases:
@@ -249,6 +251,13 @@ def _watch(check, seed, only):
         return
     import chaos_watch
     chaos_watch.shake(check, seed)
+
+
+def _cua_api(check, seed, only):
+    if only:                       # a core part: the whole run only
+        return
+    import chaos_cua_api
+    chaos_cua_api.shake(check, seed)
 
 
 def _selftest(check, seed, only):

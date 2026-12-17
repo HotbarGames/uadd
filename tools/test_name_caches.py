@@ -4,7 +4,8 @@
    `ProviderSig()` and saves no task marked `unsaved` or `partial`.
 2. The core runner (UADD/Collector.lua) asks nothing while ClassicUA is not settled (`C.Settled()` before the
    lookup), marks a task unsaved when the name sources changed while it ran (`job.psig`), and uall_cua.lua
-   exports `Settled`.
+   exports `Settled`, which waits while ClassicUA's API may still come; ProviderSig lives in cua_api.lua and
+   ends in "+api1" while the API answers, the same before login as last time (UADD_DB.cuaApi; lesson 103).
 3. The Dungeon Journal collects once more when the signature changed by the end of a collection.
 The mutant tests take each fix out (in memory) and want the check to fail.
 
@@ -67,6 +68,24 @@ def cua_problems(text):
         ["uall_cua.lua: U.cua has no Settled"]
 
 
+def api_sig_problems(api_text, cua_text):
+    """ProviderSig lives in cua_api.lua (lesson 103): "+api1" while ClassicUA answers through its API, the same before
+    login as last time (UADD_DB.cuaApi); uall_cua.lua's Settled waits while the API may still come."""
+    api, cua = code(api_text), code(cua_text)
+    out = []
+    if not re.search(r"function\s+U\.ProviderSig\s*\(", api):
+        out.append("cua_api.lua: no U.ProviderSig")
+    elif not re.search(r'"\+api"\s*\.\.\s*VERSION', api):
+        out.append("cua_api.lua: ProviderSig has no +api part")
+    if not re.search(r"db\.cuaApi\s*=\s*version", api) or not re.search(r"return\s+db\.cuaApi\s*==\s*version", api):
+        out.append("cua_api.lua: the API's use is not kept for the next login (UADD_DB.cuaApi)")
+    if re.search(r"function\s+U\.ProviderSig\s*\(", cua):
+        out.append("uall_cua.lua: a second ProviderSig (it lives in cua_api.lua)")
+    if not re.search(r"local\s+function\s+Settled\(\).*?a\.Waiting\(\)\s*==\s*true\s+then\s+return\s+false", cua, re.S):
+        out.append("uall_cua.lua: Settled does not wait while ClassicUA's API may still come")
+    return out
+
+
 def dj_problems(text):
     text = code(text)
     ok = re.search(r"db\.cache\.sig\s*~=\s*sig", text) and re.search(r"C_Timer\.After\([^\n]*Collect", text) \
@@ -76,6 +95,7 @@ def dj_problems(text):
 
 COLLECTOR = os.path.join(REPO, "UADD", "Collector.lua")
 CUA = os.path.join(REPO, "UADD", "uall_cua.lua")
+API = os.path.join(REPO, "UADD", "cua_api.lua")
 DJ = os.path.join(REPO, "UADD_DungeonJournal", "Module.lua")
 
 
@@ -94,6 +114,9 @@ class NameCaches(unittest.TestCase):
 
     def test_dj_collects_again(self):
         self.assertEqual(dj_problems(read(DJ)), [])
+
+    def test_sig_marks_the_api(self):
+        self.assertEqual(api_sig_problems(read(API), read(CUA)), [])
 
 
 class Mutants(unittest.TestCase):
@@ -118,6 +141,16 @@ class Mutants(unittest.TestCase):
     def test_settled_only_in_comment(self):
         text = re.sub(r"Settled\s*=\s*function", "-- Settled = function", read(CUA))
         self.assertTrue(cua_problems(text))
+
+    def test_sig_without_api(self):
+        self.assertTrue(api_sig_problems(read(API).replace('"+api" .. VERSION', '""'), read(CUA)))
+
+    def test_sig_not_kept_for_login(self):
+        self.assertTrue(api_sig_problems(read(API).replace("return db.cuaApi == version", "return false"), read(CUA)))
+
+    def test_settled_ignores_api_wait(self):
+        text = read(CUA).replace("a.Waiting() == true then return false end", "false then return false end")
+        self.assertTrue(api_sig_problems(read(API), text))
 
     def test_dj_no_rerun(self):
         text = read(DJ).replace("C_Timer.After(1, function() if db and db.enabled then U.SafeCall(Collect",

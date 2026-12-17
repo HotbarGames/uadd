@@ -49,7 +49,8 @@ UADD_FlightPathFitness's checks run next, on a stand-in for Flight Path Fitness 
 UADD/Missed.lua's checks (texts noted in English, flow_missed.py) run next, on the LayerSwap stand-in.
 UADD/Hash.lua's checks (texts by hash, flow_hash.py) run next.
 ClassicUA as the first name source (flow_classicua.py, lesson 25: its zone hook is a harness stand-in that calls
-ClassicUA's real options and glossary) runs next, then Questie's level letter (flow_qtag.py, lesson 39: also with
+ClassicUA's real options and glossary; ClassicUA's own API hidden) runs next, and ClassicUA's public API (flow_cua_api.py:
+ClassicUA_API first, the probe second, lesson 103), then Questie's level letter (flow_qtag.py, lesson 39: also with
 another addon's Ukrainian for Questie first), then Questie's map coordinates (flow_questie_coords.py), then the key
 notice (flow_keynotice.py).
 The keyboard check (flow_focus.py: every stand-in and the modules that load with them; after login no text
@@ -164,6 +165,7 @@ def run_all(cache=None):
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
+    import flow_cua_api
     import flow_qtag
     import flow_questie_coords
     import flow_questie_lang
@@ -203,6 +205,7 @@ def run_all(cache=None):
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
         ("fcr", flow_fcr), ("fpf", flow_fpf), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("keynotice", flow_keynotice),
+        ("cuaapi", flow_cua_api),
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),

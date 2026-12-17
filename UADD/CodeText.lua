@@ -90,7 +90,7 @@ function U.CodeText(T, SORT)
         local name, kind = sub(text, o + 3, c - 1), match(text, "|H(%a+):")
         local uk
         H.asked = true
-        if kind == "item" and type(R.Item) == "function" then uk = R.Item(name)
+        if kind == "item" and type(R.Item) == "function" then uk = R.Item(name, tonumber(match(text, "|Hitem:(%d+)")))
         elseif kind == "quest" and type(R.Quest) == "function" then
             uk = R.Quest(tonumber(match(text, "|Hquest:(%d+)")), name)
         end
@@ -155,12 +155,12 @@ function U.CodeText(T, SORT)
         l = q and #q < #x and OneLink(sub(x, #q + 1))
         return l and q .. l or nil
     end
-    local function Item(x)                               -- an item's plain name (never cut short, no codes)
+    local function Item(x, id)                           -- an item's plain name (never cut short, no codes); its id
         if #x > 80 or find(x, "[|\n%[%]]") or sub(x, -3) == "..." or not find(x, "%a") then return nil end
         local R = U.UALL
         if type(R) ~= "table" or type(R.Item) ~= "function" then return nil end
         H.asked = true
-        local ok, uk = pcall(R.Item, x)
+        local ok, uk = pcall(R.Item, x, id)
         if ok and type(uk) == "string" and find(uk, CYR) then return uk end
         return nil
     end

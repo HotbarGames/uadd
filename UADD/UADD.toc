@@ -84,6 +84,7 @@ QuestVariants.lua
 Routes.lua
 Collector.lua
 uall_cua.lua
+cua_api.lua
 uall_obj.lua
 Names.lua
 NameCells.lua

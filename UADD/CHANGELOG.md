@@ -12,6 +12,7 @@
 - Mastercraft: «Українська» з'явилась у його власному меню мов, з прапором. Ще українською тепер назва матеріалу в підказці, рядок про витрати й прибуток і кнопка «Поділитися».
 - Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar і Questie: у їхніх власних меню мов тепер є «Українська». Обрали іншу мову — аддон говорить своєю, ми не ображаємось.
 - Dungeon Journal: Shift на сторінці підземелля тепер показує й оригінальну назву. Shortest Path Forever: меню трекера подорожі (правий клік) теж українською, тож і блукати тепер можна рідною мовою. OneForAll: назва олії чи бафу на картці нагадування більше не застрягає англійською після входу в гру.
+- З новою версією ClassicUA назви НІП, предметів і місць з'являються одразу після входу в гру, навіть посеред бою. А Questie більше не плутає НІП із заклинанням, що зветься так само. З UALL Forever усе працює, як і раніше.
 
 ---
 
@@ -25,6 +26,7 @@ Fixed:
 - Mastercraft: «Українська» is now in its own language menu, flag included. Also in Ukrainian now: the material's name in its tooltip, the cost and profit line, and the Share button.
 - Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar and Questie: their own language menus now have «Українська». Pick another language and the addon speaks its own again; no hard feelings.
 - Dungeon Journal: Shift on a dungeon's page now shows its original name too. Shortest Path Forever: the journey tracker's right-click menu is in Ukrainian too, so even getting lost feels like home. OneForAll: an oil's or buff's name on a reminder card no longer gets stuck in English after you log in.
+- With ClassicUA's new version, the names of NPCs, items and places show up right after you log in, even mid-fight. And Questie no longer mixes up an NPC with a spell of the same name. With UALL Forever, everything works as before.
 
 ## 1.6.2
 

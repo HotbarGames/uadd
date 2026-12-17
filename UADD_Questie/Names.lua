@@ -144,9 +144,10 @@ local function EntityTask(dt)
     local ok, ids = pcall(entity.GetAllIds)
     if not ok or type(ids) ~= "table" then return nil end
     local task = { kind = dt, items = ids }
+    -- QuestieDB's id with its English: ClassicUA's word for that very NPC or item (cua_api.lua), by English if none.
     local ask = dt == "Quest" and function(id, en) return ns.UALL.Quest(id, en) end
-        or dt == "Npc" and function(_, en) return ns.UALL.Npc(en) end
-        or function(_, en) return ns.UALL.Item(en) end
+        or dt == "Npc" and function(id, en) return ns.UALL.Npc(en, id) end
+        or function(id, en) return ns.UALL.Item(en, id) end
     local function Try(id, en)
         if type(en) ~= "string" or en == "" then return nil end
         local uk, wait = Ask(ask, id, en)

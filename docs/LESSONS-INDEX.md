@@ -1,7 +1,7 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`.
 Must read: module Lua: its groups' lessons in full, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
-A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
+A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 
 ## Fonts and drawing
 - 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
@@ -26,7 +26,7 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
 - 53+ A Refilled tip: answers by text (U.TextMemo) or EXEMPT why
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods
-- 19*+ A Hooks in U.Safe (5 errors: off); shared state: core. EN-back after off: pcall, U.ReportError/Fault, ns.On()
+- 19*+ A Hooks in U.Safe (5 errors: off); shared state: core. EN-back after off: pcall, U.ReportError/Fault, ns.On
 - 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, errors. No geterrorhandler
 - 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: step budget
 - 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): its object (arg1/arg2)
@@ -34,7 +34,7 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
 - 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
 - 36+ P Redraw, walk, popups: not in combat; core Tell/U.AfterCombat, once, last state
-- 37+ P Install only if ns.On(); test: off restores its function
+- 37+ P Install only if ns.On; test: off restores its function
 - 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyr 1st byte
 - 48+ P Hidden pages fill 4000-frame walk: skip, walk OnShow
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, next frame. Post-hook: U.SafeCall
@@ -62,9 +62,9 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 ## Finding texts
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. Popups: U.Popups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
-- 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line module: glue=True
+- 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
 - 13*+ P Player's text stays as typed (lists, labels); known by source, not words
-- 14*+ P Word addon saves/compares: EN (STAY). Saved and shown: wrap saving call for EN
+- 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saving call for EN
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..` near L
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages: by parent links, not name; rename while ours/EN
@@ -80,11 +80,12 @@ A: all modules; P: some/once; N: none. EN/UA/Cyr: English/Ukrainian/Cyrillic.
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
 - 4 A Word decided against: BANNED (test_banned_words), right one in glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
-- 9*+ P No game name by us: runtime ClassicUA, UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
+- 9*+ P No game name by us: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
-- 20+ A Game names only via U.UALL routes; stubs patch it; module in SHOWS (test_uall_routes)
-- 25*+ A ClassicUA, then UALLF. Never ask with [ ( | newline, edge spaces. Both: TOCs' OptionalDeps. Game frame: names by source
-- 40*+ A Name cache: ProviderSig(), per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item, else EN
+- 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS (test_uall_routes)
+- 25*+ A ClassicUA, then UALLF. Never ask [ ( | newline, edge spaces. Both: TOCs' OptionalDeps. Game frame: names by source
+- 103 A ClassicUA_API 1st, probe 2nd
+- 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item, else EN
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday words; ban old

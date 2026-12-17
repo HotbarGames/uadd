@@ -91,7 +91,7 @@ function W.RowItem(fs, s)
     if sub(s, 1, #e.name) ~= e.name or (tail ~= "" and (tail ~= QMARK or not e.qid)) then return nil end
     if #e.name > 80 or find(e.name, "[|%[%(%)\n]") or find(e.name, "^%s") or find(e.name, "%s$") then return false end
     P.asked = true                                 -- a game name, as in Hand
-    local ok, uk = pcall(P.Item, e.name)
+    local ok, uk = pcall(P.Item, e.name, e.id)       -- its id: ClassicUA's word for that very item
     if not ok or type(uk) ~= "string" or uk == e.name or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
     return uk .. tail
 end
@@ -115,7 +115,7 @@ function W.CharGear(fs, s)
     if type(name) ~= "string" or name ~= s then return nil end
     if #s > 80 or find(s, "[|%[%(%)\n]") or find(s, "^%s") or find(s, "%s$") then return false end
     P.asked = true                                 -- a game name, as in Hand
-    local ok, uk = pcall(P.Item, s)
+    local ok, uk = pcall(P.Item, s, tonumber(string.match(link, "item:(%d+)")))
     if not ok or type(uk) ~= "string" or uk == s or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
     return uk
 end

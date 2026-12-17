@@ -102,6 +102,8 @@ def deps_problems(tocs):
                 out.append(f"{path}: uall_cua.lua is not loaded")
             elif any(f in files and files.index(f) > files.index("uall_cua.lua") for f in AFTER):
                 out.append(f"{path}: uall_cua.lua must load after {', '.join(AFTER)}")
+            elif "cua_api.lua" not in files[files.index("uall_cua.lua") + 1:]:
+                out.append(f"{path}: cua_api.lua must load after uall_cua.lua (it extends U.cua; lesson 29)")
     return out
 
 
@@ -136,8 +138,108 @@ def behaviour_problems(source):
     return out
 
 
+API = os.path.join(REPO, "UADD", "cua_api.lua")
+STUB = os.path.join(HERE, "harness", "cua_api_stub.lua")
+# What cua_api.lua reads of the core, and ClassicUA's API as it is after login (the stub's made-up words).
+API_WORLD = r'''
+LOGGED, DBT = true, {}
+function IsLoggedIn() return LOGGED end
+UADD.Secret = function() return false end
+UADD.Yes = function(v) return v and true or false end
+UADD.Plain = function(v) if type(v) == "string" then return v end end
+UADD.DB = function() return DBT end
+UADD.UALL.Quest = function(id, en) return "UALLF:" .. tostring(en) end
+ClassicUA_API = CUA_STUB.Make(1)
+for _, k in ipairs({ "npc", "item", "spell", "quest" }) do ClassicUA_Options["translate_" .. k] = true end   -- its defaults
+'''
+
+
+def api_world(cua_src, api_src, before=""):
+    """uall_cua.lua then cua_api.lua (UADD.toc's order) in the small world, with ClassicUA's API set."""
+    L = LUA.LuaRuntime(unpack_returned_tuples=True)
+    L.execute(WORLD)
+    L.globals().STACK = "Interface/AddOns/ClassicUA/scripts/frame_hooks.lua:870"
+    L.execute(read(STUB))
+    L.execute(API_WORLD + before)
+    L.execute(cua_src)
+    L.execute(api_src)
+    L.execute("FIRE()")
+    return L
+
+
+def ask(L, route, en, id=None):
+    """(Ukrainian or None, wait or None)"""
+    got = L.eval("function(r, en, id) local ua, w if r == 'Quest' then ua, w = UADD.UALL.Quest(id, en) "
+                 "else ua, w = UADD.UALL[r](en, id) end return ua, w or nil end")(route, en, id)
+    return (tuple(got) + (None, None))[:2] if isinstance(got, tuple) else (got, None)
+
+
+def api_problems(cua_src, api_src):
+    """[problem] when the API path (lesson 103) breaks: routes with and without an id, Providers, ProviderSig."""
+    out = []
+    L = api_world(cua_src, api_src)
+    want = {("Zone", "Wobbly Gizmo Vale", None): "Хиткий Ґизмо-дол", ("Npc", "Gizmo Grump", 101): "Ґизмо Бурчун",
+            ("Item", "Wobbly Gadget", 201): "Хиткий ґаджет", ("Spell", "Rusty Spark", 301): "Іржавий вогник",
+            ("Quest", "Gadget Hunt", 401): "Пошук ґаджета",
+            ("Item", "Wobbly Gadget", None): "UALLF:Wobbly Gadget",      # no id: the API is not asked
+            ("Item", "Linen Cloth", 999): "Лляна тканина",               # the API misses: the probe answers
+            ("Item", "Durotar Gadget", 999): "UALLF:Durotar Gadget"}     # both miss: UALL Forever
+    for (r, en, i), w in want.items():
+        got = ask(L, r, en, i)[0]
+        if got != w:
+            out.append(f"{r}({en!r}, {i}) gave {got!r}, not {w!r}")
+    if list(L.eval("UADD.UALL.Providers()").values()) != ["ClassicUA", "UALLF"]:
+        out.append("Providers() is not ClassicUA, then UALLF")
+    if L.eval("UADD.UALL.ProviderSig()") != "ClassicUA=7.1.1+api1" or L.eval("DBT.cuaApi") != "7.1.1":
+        out.append("ProviderSig() has no +api1 with the API on, or UADD_DB.cuaApi is not kept")
+    L.globals().ClassicUA_Options.translate_item = False
+    if ask(L, "Item", "Wobbly Gadget", 201)[0] != "UALLF:Wobbly Gadget":
+        out.append("translate_item off: ClassicUA's word still given")
+    L = api_world(cua_src, api_src, "LOGGED, ClassicUA_API, DBT.cuaApi = false, nil, '7.1.1'")
+    if ask(L, "Zone", "Wobbly Gizmo Vale") != (None, True) or L.eval("UADD.UALL.cua.Settled()"):
+        out.append("before login, with ClassicUA loaded and no API yet, a name is not 'not now'")
+    if L.eval("UADD.UALL.ProviderSig()") != "ClassicUA=7.1.1+api1":
+        out.append("before login, ProviderSig() is not the one saved last time (UADD_DB.cuaApi)")
+    L.globals().LOGGED = True
+    if L.eval("UADD.UALL.ProviderSig()") != "ClassicUA=7.1.1" or L.eval("DBT.cuaApi") is not None:
+        out.append("after login with no API, ProviderSig() keeps +api1 or UADD_DB.cuaApi stays")
+    if ask(L, "Zone", "Durotar") != ("Дуротар", None):
+        out.append("after login with no API (an old ClassicUA), the probe does not answer")
+    return out
+
+
 @unittest.skipIf(LUA is None, "lupa is not installed")
 class ClassicUA(unittest.TestCase):
+    def test_api_path(self):
+        self.assertEqual(api_problems(read(CUA), read(API)), [])
+
+    def _api_mutant(self, path, old, new):
+        src = {CUA: read(CUA), API: read(API)}
+        self.assertEqual(src[path].count(old), 1, f"{os.path.basename(path)} changed; update this mutant")
+        src[path] = src[path].replace(old, new)
+        return api_problems(src[CUA], src[API])
+
+    def test_mutant_api_ignored_fails(self):
+        self.assertTrue(self._api_mutant(CUA, "local function Word(kind, en, id)\n    local a = Api()\n",
+                                         "local function Word(kind, en, id)\n    local a = nil\n"))
+
+    def test_mutant_id_dropped_fails(self):
+        self.assertTrue(self._api_mutant(CUA, 'Wrap("item", U.Item, true)', 'Wrap("item", U.Item)'))
+
+    def test_mutant_no_api_sig_fails(self):
+        self.assertTrue(self._api_mutant(API, '"+api" .. VERSION', '""'))
+
+    def test_mutant_no_wait_fails(self):
+        self.assertTrue(self._api_mutant(
+            API, "    return not dead and not LoggedIn() and Loaded() and OptionsOk() and Api() == nil\n",
+            "    return false\n"))
+
+    def test_mutant_toc_api_first_fails(self):
+        t = tocs()
+        path = next(p for p in t if p.endswith(os.sep + "UADD.toc"))
+        t[path] = t[path].replace("uall_cua.lua\ncua_api.lua", "cua_api.lua\nuall_cua.lua")
+        self.assertTrue(deps_problems(t))
+
     def test_tocs_list_classicua(self):
         self.assertEqual(deps_problems(tocs()), [])
 
