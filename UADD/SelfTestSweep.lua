@@ -18,7 +18,8 @@ function T.Ctx(key, recipe)
     recipe = recipe or NOREC
     return { seen = setmetatable({}, { __mode = "k" }),
              test = recipe.test or (type(ms) == "table" and ms.test) or nil,
-             keep = recipe.keep or (type(ms) == "table" and ms.keep) or nil }
+             keep = recipe.keep or (type(ms) == "table" and ms.keep) or nil,
+             title = type(ms) == "table" and type(ms.title) == "string" and ms.title or nil }
 end
 
 -- Every shown text under `roots` looked at once (T.Look); returns how many read Ukrainian.
@@ -83,6 +84,7 @@ function T.Sweep(st, key, m)
     m.roots = #roots
     local ctx = T.Ctx(key, nil)
     T.Over(m, ctx, roots)
+    if T.audit then T.AuditPage(m, "shown") T.AuditEnglish(st, nil, roots) end
     local list = T.Snap(roots)
     local hold, held = T.Hold(st, list)
     local offon, off = T.OffOn(st, key, NOREC, list)

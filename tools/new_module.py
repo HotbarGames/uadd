@@ -36,6 +36,7 @@ LIC = {"arr": "{t} is all rights reserved (its TOC says so).", "none": "{t} has 
 # template -> the file it makes
 FILES = {"toc": "{F}/{F}.toc", "data.lua": "{F}/data/text01.lua", "words.lua": "{F}/Words.lua",
          "screen.lua": "{F}/Screen.lua", "chat.lua": "{F}/Chat.lua", "module.lua": "{F}/Module.lua",
+         "selftest.lua": "{F}/SelfTest.lua",
          "make.py": "tools/make_{x}_text.py", "rules.py": "tools/{x}_rules.py", "source.py": "tools/{x}_source.py",
          "drift.py": "tools/drift_{x}.py", "test.py": "tools/test_{x}_text.py",
          "halves.py": "tools/harness/halves_{x}.py", "flow.py": "tools/harness/flow_{x}.py",

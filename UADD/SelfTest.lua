@@ -73,7 +73,15 @@ local function Module(st, key, recipe, m)
     end
     if type(ready) == "function" and not Wait(OPEN_WAIT, ready) then m.err = "open: the window did not show" return end
     Wait(SETTLE)
+    if T.audit then                                  -- what the recipe cannot open (a bank needs its NPC): listed
+        local okU, list = pcall(function() return type(recipe.unopened) == "function" and recipe.unopened(state) end)
+        if okU and type(list) == "table" then
+            m.unopened = {}
+            for _, s in ipairs(list) do m.unopened[#m.unopened + 1] = Cut(s, 60) end
+        end
+    end
     Over(Roots(recipe, state))
+    if T.audit then T.AuditPage(m, "open") T.AuditEnglish(st, recipe, Roots(recipe, state)) end
     m.pages = 0
     local best, most, last = nil, -1, nil               -- the key and off/on run on the page with most Ukrainian
     if type(recipe.pages) == "function" and type(recipe.page) == "function" then
@@ -82,6 +90,7 @@ local function Module(st, key, recipe, m)
             if i > MAX_PAGES then break end
             Page(id, state)
             local n = Over(Roots(recipe, state))
+            if T.audit then T.AuditPage(m, id) T.AuditEnglish(st, recipe, Roots(recipe, state)) end
             if n > most then best, most = id, n end
             last = id
             m.pages = m.pages + 1
@@ -122,40 +131,7 @@ local function Restore(st, final)
     return not st.off and not st.opened
 end
 
-local function Totals(rec)
-    local t = { mods = 0, texts = 0, boxes = 0, cut = 0, english = 0, hold = 0, offon = 0, none = 0, errs = 0, names = {} }
-    for key, m in pairs(rec.modules) do
-        if m.skip == "not shown" then t.none = t.none + 1
-        elseif not m.skip then
-            t.mods = t.mods + 1
-            local spec = U.modules[key]                      -- the chat line names each checked module by its title
-            t.names[#t.names + 1] = type(spec) == "table" and type(spec.title) == "string" and spec.title or tostring(key)
-            t.texts = t.texts + (m.checked or 0)
-            t.boxes = t.boxes + (m.counts.boxes or 0)
-            t.cut = t.cut + (m.counts.cut or 0)
-            t.english = t.english + (m.counts.english or 0)
-            if m.hold and m.hold.result == "fail" then t.hold = t.hold + 1 end
-            if m.offon and m.offon.result == "fail" then t.offon = t.offon + 1 end
-            if m.err then t.errs = t.errs + 1 end
-        end
-    end
-    table.sort(t.names)
-    return t
-end
-U.SelfTestTotals = Totals                              -- for the checks
-
-local function Told(rec)
-    local t = Totals(rec)
-    local head = rec.stopped == "combat" and "зупинено: почався бій; що встигла, у звіті. "
-        or rec.err and "зупинилась на помилці (вона у звіті). " or ""
-    local function Fails(n) return n == 0 and "добре" or ("збої (" .. n .. ")") end
-    Say(head .. ("модулів %d%s, написів %d. Квадратики: %d, обрізані: %d, англійська: %d, клавіша: %s, вимк./увімк.: %s")
-        :format(t.mods, #t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or "", t.texts,t.boxes, t.cut, t.english, Fails(t.hold), Fails(t.offon))
-        .. (t.errs > 0 and (", помилки: " .. t.errs) or "")
-        .. (t.none > 0 and ("; не на екрані: " .. t.none) or "")
-        .. (rec.notOn and ("; не ввімкнувся: %s (/uadd %s on)"):format(tostring(rec.notOn), tostring(rec.notOn)) or "")
-        .. (rec.saved and ". Звіт запишеться після /reload." or ". Звіт не записано: він пишеться лише з /uadd missed on."))
-end
+local Told = T.Told                                    -- the totals and the closing chat line (SelfTestTold.lua)
 
 -- The walk is over (done, an error, a fight): all back, then the chat line. What waits for the fight's end comes
 -- back at PLAYER_REGEN_ENABLED.
@@ -173,6 +149,8 @@ local function Finish()
     local notOn = r.st.notOn                          -- an "on" that failed twice: Recover tries again at login
     r.rec.notOn, mark.restore = notOn, nil
     run, last = nil, r.rec
+    T.audit, T.shots = false, false
+    if T.clips then wipe(T.clips) end
     local db = U.DB()
     if type(db.health) ~= "table" then db.health = {} end
     if Saving() then
@@ -256,18 +234,24 @@ local function Recover()
     if not Saving() then Drop(rec) end                -- a cut-short run's record, not opted in: all back, now gone
 end
 
--- /uadd selftest [module]
-function U.SelfTestCommand(arg)
+-- /uadd selftest [module]; /uadd audit [module] [shots] (audit: SelfTestAudit.lua, English left and cut text listed
+-- with their frame paths; "shots": a screenshot of each window and page it opens).
+function U.SelfTestCommand(arg, audit)
     if run then return Say("вже йде, зачекайте кінця.") end
     if InCombat() then return Say("не працює в бою: спробуйте після бою.") end
     Recover()                                         -- a run cut short before: put it back, before a new record
-    local only = (type(arg) == "string" and arg or ""):lower():match("^(%S+)")
-    if only and not U.modules[only] then return Say("немає модуля " .. only .. ". Усі: /uadd selftest") end
+    local words = (type(arg) == "string" and arg or ""):lower()
+    local shots = audit and (words:find("%f[%a]shots%f[%A]") ~= nil) or false
+    if shots then words = words:gsub("%f[%a]shots%f[%A]", "") end
+    local only = words:match("^%s*(%S+)")
+    local cmd = audit and "/uadd audit" or "/uadd selftest"
+    if only and not U.modules[only] then return Say("немає модуля " .. only .. ". Усі: " .. cmd) end
+    T.audit, T.shots, T.shotN = audit and true or false, shots, 0
     local db = U.DB()
     if type(db.health) ~= "table" then db.health = {} end
     local iface, client = Build()
     local rec = { version = U.version, build = iface, client = client, at = time(), done = false, only = only,
-                  modules = {} }
+                  audit = audit and true or nil, modules = {} }
     local mark = Saving() and rec or { at = rec.at, done = false }   -- not opted in: no samples in the saved file
     db.health.selftest = mark
     local keys = {}

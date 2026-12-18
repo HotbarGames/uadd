@@ -125,8 +125,9 @@ function T.Look(m, fs, ctx)
         if boxed then Note(m, "boxes", fs, type(boxed) == "string" and boxed or nil) end
         if fs.IsTruncated and fs:IsTruncated() then T.cuts[fs] = m end
     elseif ctx.test and plain:find("%a%a") then
-        if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) end
+        if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) return end
     end
+    if T.audit and T.AuditLook then T.AuditLook(m, fs, ctx, t, plain) end   -- /uadd audit (SelfTestAudit.lua)
 end
 
 -- Shown but drawn nowhere: a tooltip with no point (an addon's scanner: SetOwner(UIParent, "ANCHOR_NONE"), never

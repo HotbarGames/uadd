@@ -10,6 +10,7 @@ the game, and the font facts the in-client probe recorded (UADD_DB.health.probe,
     quiet too (2026-11-27: 209 tooltip repairs from 2026-11-20..23, lesson 18 again, shouted after the fix).
   * UADD_DB.health.selftest: the newest /uadd selftest run (UADD/SelfTest.lua), per module (selftest()).
   * The boxed characters (printed first), module errors and the box detector's looks: tools/health_boxes.py.
+  * --audit [module] [UADD.lua ...]: the newest /uadd audit run (UADD/SelfTestAudit.lua): tools/health_audit.py.
 Standard library only."""
 import math
 import os
@@ -233,3 +234,15 @@ def selftest(saved_dbs):
     if any(_num(_dict(_dict(m).get("counts")).get("boxes")) for m in mods.values()):
         print("  BOXES stop the release: each case goes into docs/OPEN-BOXES.md now.")
     return problems
+
+
+def main(argv):
+    """python3 tools/health_report.py --audit [module] [UADD.lua ...]: the newest /uadd audit run (tools/health_audit.py)."""
+    import health_audit
+    return health_audit.main(argv)
+
+
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.exit(main(sys.argv[1:]))

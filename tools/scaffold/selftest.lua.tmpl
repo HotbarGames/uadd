@@ -1,0 +1,25 @@
+-- /uadd selftest and /uadd audit (UADD/SelfTest.lua): how UADD opens @TITLE@'s windows by itself, and puts them back.
+-- Only @TITLE@'s own public calls (its toggles, its callbacks, its slash command), never a protected frame.
+-- @TODO@ list every window and page a player can open, then fill the recipe (UADD_Baganator/SelfTest.lua is one):
+--   [ ] the main window: open (its own toggle), ready (shown), close (hidden again when it was hidden)
+--   [ ] each tab or page of it: pages() -> ids the player can see, page(id) -> ready
+--   [ ] its options window and each of its tabs
+--   [ ] its other windows (editors, lists, popups it opens by itself)
+--   [ ] what needs an NPC or a group (a bank, a vendor): unopened() lists it, never a pass
+--   [ ] what open and page change that the addon saves (a view, a last tab): close puts it back; saved/recover
+--       put it back after a /reload mid-run
+-- Until it is filled the module is swept (what it shows now): no recipe is registered below.
+local _, ns = ...
+local U = UADD
+if type(U.SelfTestRecipe) ~= "function" then return end
+do return end                 -- @TODO@ take this line out once the recipe below is filled
+
+U.SelfTestRecipe("@key@", {
+    on = function() return ns.On() end,
+    open = function() return {}, function() return false end end,
+    frames = function() return {} end,
+    pages = function() return {} end,
+    page = function() return nil end,
+    unopened = function() return {} end,
+    close = function() end,
+})

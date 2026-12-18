@@ -13,6 +13,8 @@ GLYPHS = "the glyph probe (UADD/Glyphs.lua): only the one FontString of its own 
 ALLOW = {
     ("UADD/Probe.lua", "set font"): (2, PROBE), ("UADD/Probe.lua", "new font"): (1, PROBE),
     ("UADD/Glyphs.lua", "set font"): (1, GLYPHS),
+    ("UADD/SelfTestAudit.lua", "set font"): (1, "the audit's width probe (/uadd audit): only the one FontString of "
+                                                "its own hidden frame"),
     ("UADD/BoxChars.lua", "set font"): (1, "the box probe (U.BoxChars): only the FontString of its own hidden frame, "
                                            "read back"),
     ("UADD/CharFix.lua", "new font"): (1, OWN_FONT + ": UADD_AltFont<n>, 64 at most"),

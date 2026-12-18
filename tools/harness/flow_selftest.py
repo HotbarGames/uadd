@@ -29,6 +29,13 @@ flow_selftest.lua, run in order in one game:
         by UADD: held, counted as never fonted, no failure (the owner's run of 2026-12-11); 11b one the core fonted
         once, its game object put back since while Ukrainian (the owner's run of 2026-12-14), the same; 11d our
         file pinned by hand, an object put on since and the member drawing it: not UADD's font (2026-12-16).
+  st 12 (flow_selftest6.lua) /uadd audit (UADD/SelfTestAudit.lua): English with no words of ours listed with its frame
+        path, a link, a value and the player's name not; a truncated label, one line past its box and a wrap flagged
+        against a short English, one whose English is cut there too not; no list from a plain selftest; "shots": one
+        screenshot per page, none without the word.
+  st 13 (flow_selftest7.lua) the audit's own hold of the key: every text of the page exactly back (text, font) right
+        after each hold; one the release leaves English listed (m.back); an error mid-hold lets the key go at once;
+        a fight mid-hold never holds it in the fight and all is back after it; called in a fight, no hold at all.
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
@@ -41,12 +48,13 @@ import sys
 import loader
 import session
 from loader import read_text, txt
+from selftest_cuts_audit import AUDIT_CUTS
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = 11
+STEPS = 13
 
 # name: (file under the repo, its fix, the fix cut, the check that must fail)
 CUTS = {
@@ -73,7 +81,8 @@ CUTS = {
     "IsTruncated": ("UADD/SelfTestWalk.lua", "if fs.IsTruncated and fs:IsTruncated() then T.cuts[fs] = m end",
                     "", "st 2 cut: a cut Ukrainian"),
     "English test": ("UADD/SelfTestWalk.lua",
-                     'if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) end', "",
+                     'if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) return end',
+                     "",
                      "st 2 English"),
     "hold judge": ("UADD/SelfTestKey.lua", 'Line(hold, "held, still ours", fs)', "", "st 2 hold"),
     "off judge": ("UADD/SelfTestKey.lua", 'Line(offon, "off, still ours", fs)', "", "st 2 off/on"),
@@ -83,7 +92,7 @@ CUTS = {
                     "st 2 a slow label"),
     "restore mark": ("UADD/SelfTestKey.lua", 'if type(st.rec) == "table" then st.rec.restore = key end', "",
                      "st 6 off: the record"),
-    "names told": ("UADD/SelfTest.lua", '#t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or ""', '""',
+    "names told": ("UADD/SelfTestTold.lua",'#t.names > 0 and (" (" .. table.concat(t.names, ", ") .. ")") or ""', '""',
                    "st 1 one closing chat line"),
     "scanner left out": ("UADD/SelfTestWalk.lua", "if okV and U.Yes(shown) and not Nowhere(f) then",
                          "if okV and U.Yes(shown) then",
@@ -153,6 +162,7 @@ CUTS = {
     "cut-short drop": ("UADD/SelfTest.lua", "if not Saving() and rec.done ~= true then Drop(rec) end", "",
                        "st 10 at login a run cut short with nothing off"),
 }
+CUTS.update(AUDIT_CUTS)          # steps 12 and 13, /uadd audit (selftest_cuts_audit.py)
 
 
 def _reader(cuts):
@@ -181,7 +191,7 @@ def _game(cut=None):
     if cut:
         c.H.boxQuiet = True              # a mutant's boxes are wanted (its step fails), not in the segment's check
     for name in ("flow_selftest.lua", "flow_selftest2.lua", "flow_selftest3.lua", "flow_selftest4.lua",
-                 "family_member.lua", "flow_selftest5.lua"):
+                 "family_member.lua", "flow_selftest5.lua", "flow_selftest6.lua", "flow_selftest7.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     return c
 

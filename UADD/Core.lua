@@ -241,6 +241,8 @@ SlashCmdList.UADD = function(msg)
         if U.TestPanel then U.SafeCall(U.TestPanel.Sync) end    -- an open /uadd test window shows the new state
     elseif first == "selftest" and not spec and U.SelfTestCommand then
         U.SafeCall(U.SelfTestCommand, rest)
+    elseif first == "audit" and not spec and U.SelfTestCommand then
+        U.SafeCall(U.SelfTestCommand, rest, true)   -- the selftest that lists English left and cut text (SelfTestAudit.lua)
     elseif first == "test" and not spec and (rest or ""):lower() == "fonts" and U.TestCommand then
         U.SafeCall(U.TestCommand, "")               -- the glyph window alone (TestWindow.lua), unlisted
     elseif first == "test" and not spec and U.TestPanelCommand then

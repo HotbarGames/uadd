@@ -20,3 +20,4 @@ Menu.lua
 Bindings.lua
 Chat.lua
 Module.lua
+SelfTest.lua

@@ -7,7 +7,10 @@ same line from other code stays English  7 turned on in a fight: ours when it en
 code and count kept, one unknown part = whole line English, held)  9 the options window: the lock checkbox is found by
 comparing its drawn text to English (Main.lua:1076) while ours is on, held, off, built first and its Layout tab picked
 later  10 the toolbar tooltip fed by a BAGANATOR_L_* global, the key binding global  11 odd texts and values  12 a window
-made in a fight  13 off/on 25 times  14 5 errors turn the module off, the English back. Then the box cases (one per
+made in a fight  13 off/on 25 times  14 5 errors turn the module off, the English back  15 (flow_bgt_audit.lua, a
+game of its own) /uadd audit with the real recipe (UADD_Baganator/SelfTest.lua): both bag views and each options tab
+opened, bank and guild bank listed as not opened, a planted English and a planted cut flagged, all closed and the view
+swapped back. Then the box cases (one per
 risk kind), up to 5 real texts of the installed addon (read at run time, never written down) and its half-translation
 check (halves_bgt.py). Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -27,7 +30,8 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_Baganator", "Baganator"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "bgt", TARGET), session.FLAVOR)
-LAST = 14
+LAST = 15
+ALONE = {15}         # steps that run in a game of their own (step 14 leaves the module off)
 BOX = "box"
 
 CUT_LUA = r"""
@@ -79,6 +83,12 @@ MUTANTS = {
     "prints": ("Chat.lua", "    U.SafeCall(prints.Start)\n", "", 5),
     "from": ("Chat.lua", "from = FROM,", "", 6),
     "owner": ("Tips.lua", "function() return over and ns.WordsWanted() end", "function() return ns.WordsWanted() end", 6),
+    # the selftest/audit recipe: the view not swapped back at close; the bank and guild bank not listed
+    "recipe swap back": ("SelfTest.lua", "if state.back.swapped and Swap() then state.back.swapped = false end", "", 15),
+    "recipe unopened": ("SelfTest.lua", 'return { "bank (opens only at a banker)", "guild bank (opens only at a guild banker)" }',
+                        "return {}", 15),
+    "recipe tab": ("SelfTest.lua", 'if type(dd) == "table" and type(dd.SetIndex) == "function" then pcall(dd.SetIndex, dd, i) end',
+                   "", 15),
 }
 
 
@@ -97,7 +107,7 @@ def game(saved=None, cut=None):
     box = c.H.bgtcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
-    for f in ("flow_bgt.lua", "flow_bgt_steps.lua"):     # helpers and steps 1-9, then steps 10-14
+    for f in ("flow_bgt.lua", "flow_bgt_steps.lua", "flow_bgt_audit.lua"):   # helpers and steps 1-9, 10-14, 15
         c.lua.execute(read_text(os.path.join(HERE, f)))
     c.start()
     c.H.pump(20)
@@ -166,6 +176,10 @@ def box_cases(check, M):
 def steps(check):
     c, M, _ = game()
     for n in range(1, LAST + 1):
+        if n in ALONE:
+            del c, M
+            gc.collect()
+            c, M, _ = game()
         try:
             res = results(M, n)
         except Exception as e:  # noqa: BLE001
@@ -203,7 +217,7 @@ def reach(step, cut=None):
             M.R[1]()
             boxes.take()                                  # only what the box cases draw
             bad += _boxes(M)
-        for n in range(1, (0 if step == BOX else step) + 1):
+        for n in ([step] if step in ALONE else range(1, (0 if step == BOX else step) + 1)):
             bad += [f"{n} {name}" for name, ok, _ in results(M, n) if ok is False]
     except Exception as e:  # noqa: BLE001
         bad.append(str(e)[:120])
