@@ -222,6 +222,8 @@ def main(argv):
             print(f"--check: {m.folder}: not in {rel} ({place})")
         if not a.dry:
             print(f"--check: {len(gap)} missing")
+            print(f"then: python3 tools/coverage_list.py --list {m.folder}: each GAP translated, STAYed, or in "
+                  "tools/coverage_allow.py ALLOW with a reason")
         return 1 if left or gap else 0
     if not a.addon or not a.short:
         ap.error("give the addon's folder and --short, or --register, or --check")

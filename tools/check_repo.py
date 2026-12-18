@@ -12,7 +12,7 @@ TOC check: for every addon folder X/X.toc, each file the TOC lists is there (tra
 in X/ is listed, and all TOCs share one ## Version and one ## Interface.
 
 Glossary check (when UADD/Glossary.lua exists): the problems tools/glossary.py finds fail the check too;
-its warnings are a one-line note.
+its warnings are a one-line note. Gates (tools/check_gates.py): coverage and width; their problems fail.
 
 Copy check (tools/copy_check.py): no bulk copies of an all-rights-reserved addon's texts or files (the rule is
 in README.md and CLAUDE.md). Reads the addons ($UADD_ADDONS_DIR, else the pin, else the game: addons_path.py);
@@ -224,6 +224,7 @@ def check(root, budget):
         problems += ["glossary: " + p for p in g_problems]
         if g_warnings:
             notes.append(f"glossary: {len(g_warnings)} warning(s); python3 tools/glossary.py lists them")
+    problems, notes = [a + b for a, b in zip((problems, notes), __import__("check_gates").run(root))]
     files = budget["files"]
     for path, m in sizes.items():
         rec = files.get(path, {})

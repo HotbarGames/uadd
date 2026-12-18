@@ -42,3 +42,21 @@ Check: `python3 tools/harness/flow_cua_api.py --prove` (by hand: in test_prove's
 the `cua_api` chaos recipe (API missing, function missing, numbers, tables, secrets, throws, version 2, late, off/on
 x100); `python3 -m unittest tools.test_uall_routes tools.test_cua_api_drift`. A changed `ClassicUA_API` (version or
 functions) or a Ukrainian addon that now translates one we have a module for: `python3 tools/cua_api_drift.py`.
+
+## 104. Our checks passed what the owner then found in the game (coverage and width, 2026-12-18)
+
+From 2026-11-15 to 2026-12-18 the owner found 74 problems in the game that all our checks had passed: texts left
+English, labels cut in tabs and buttons (Baganator's options tabs at 3fa841a). Each check fed our stand-in: a harness
+copy of the addon with the texts and shapes we thought of. A text or a place we did not think of was in no stand-in,
+so no check could fail on it.
+Rule: a check reads what the player sees, or the real addon's full list of texts, never only our stand-in.
+- What is drawn: `/uadd audit <key>` reads the texts on screen in the game and names each one still English.
+- What the addon can show: `tools/coverage_list.py` lists every text of the pinned addon (its enUS locale, the game
+  globals it shows, item classes, its drift extractor) and judges each: ours, STAY, news, a game name, or a GAP.
+  A GAP that is in neither the todo list nor ALLOW (with a reason) fails; so does an empty source (lesson 63).
+- Where it sits: `tools/width_check.py` measures each pair in the client's own glyph widths, at the place the
+  addon's code puts it.
+Check: `python3 -m unittest tools.test_coverage_list` (gate: `tools/coverage_list.py`, `tools/coverage_allow.py`,
+todo in `tools/coverage_todo/`), `python3 -m unittest tools.test_width`, and in the game `/uadd audit <key>`
+(`UADD/SelfTestAudit.lua`, a recipe per module in `UADD_<Name>/SelfTest.lua`). check_repo runs both gates
+(`tools/check_gates.py`).

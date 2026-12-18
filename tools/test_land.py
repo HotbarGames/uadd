@@ -218,13 +218,14 @@ class Land(LandRepo):
 
     def test_precheck_export_gets_only_the_content_keyed_caches(self):
         self.put("UADD_A/a.lua", "-- a2\n")
-        for name in ("copy_check.json", "drift.json", "drift_hooks.json", "scratch.py"):
+        for name in ("copy_check.json", "coverage.json", "width.json", "drift.json", "drift_hooks.json", "scratch.py"):
             self.put(f"tools/.cache/{name}", f"real {name}\n")
         rc, out = self.land("UADD_A")
         self.assertEqual(rc, 0, out)
         cache = {k[len("tools/.cache/"):]: v for k, v in self.ran[0]["files"].items() if k.startswith("tools/.cache/")}
-        self.assertEqual(cache, {"copy_check.json": "real copy_check.json\n"})    # land_export.WARM, nothing else
-        self.assertEqual(land.land_export.WARM, ["copy_check.json"])
+        self.assertEqual(cache, {"copy_check.json": "real copy_check.json\n",    # land_export.WARM, nothing else
+                                 "coverage.json": "real coverage.json\n", "width.json": "real width.json\n"})
+        self.assertEqual(land.land_export.WARM, ["copy_check.json", "coverage.json", "width.json"])
         self.assertEqual((self.root / "tools/.cache/copy_check.json").read_text(encoding="utf-8"),
                          "real copy_check.json\n")                               # the export's write stays there
 

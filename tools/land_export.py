@@ -9,6 +9,10 @@ run writes there dies with the export (land.py deletes it); our tools/.cache is 
   the pin's path and its files' path, size and time (the pin is outside the tree: the files the working tree reads
   too). Measured 2026-12-16: test_check_repo 31 s cold, 10 s warm; copy_code.py changed in a warm copy: the scan
   follows the file (77720 texts -> 0), not the cache.
+- coverage.json (tools/coverage_list.py, the coverage gate): keyed by the content of tools/*.py, data/*.json,
+  UADD/HashTwins.lua and each module's folder; the pin by path, size and time.
+- width.json (tools/width_check.py, tools/test_width.py): the same keys (coverage_cache), plus the glyph table,
+  the glossary and the review files of local/ (read from the main checkout, addons_path.roots()).
 Not listed: drift.json and drift_hooks.json (keyed by absolute path, size and time of our tools: never a hit in an
 export, and not content), jobs/ (off under CI), hash_twins.json (content-keyed, but no PRECHECK module reads it).
 """
@@ -19,7 +23,7 @@ from pathlib import Path
 
 from land_index import Refuse
 
-WARM = ["copy_check.json"]
+WARM = ["copy_check.json", "coverage.json", "width.json"]
 
 
 def export(root, tree, w, env):

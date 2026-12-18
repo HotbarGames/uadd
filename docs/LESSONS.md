@@ -125,18 +125,18 @@ font bug, but the addon draws that line big (size 15) on purpose. The fix was sh
 fit at the addon's own font size on a narrow window. Make the words shorter. Never make the font smaller: the size
 is the addon's and the player's choice. Try to keep such texts no longer than the English.
 
-**Check.** Auctionator's column headers: `python3 -m unittest tools.test_auc_headers`. Each header's
-Ukrainian may be at most 2 letters longer than its English; a longer one gets a short form in
-`ns.UA_HEAD` (`UADD_Auctionator/ui/locale.lua`, used only on headers, so the same English elsewhere keeps
-the full words) or goes in `LONG` with a reason. It was added after the Selling tab cut «Рівень предмета»
-to «Рівень пред...». Everything else is manual: in the game, make the window or bar as narrow as it goes
-and look at each row with two texts. `python3 tools/harness/run.py` only checks that the module keeps the
-addon's font size and outline ("keeps its own size and outline, also on resize").
+**Check.** Every Ukrainian label of 25 letters or fewer, in a tab, a button, a width fitted to the English or a one-line text, may
+be at most 10% + 3 px wider than its English in the client's own glyph widths: `python3 -m unittest tools.test_width`. A new flag
+is shortened or listed in `tools/width_allow.py` (hashes only) with a reason; an entry no longer flagged fails too. Older checks:
+Auctionator's headers (`python3 -m unittest tools.test_auc_headers`): each may be at most 2 letters longer than its English; a longer
+one gets a short form in `ns.UA_HEAD` (`UADD_Auctionator/ui/locale.lua`, headers only) or goes in `LONG` with a reason (after the
+Selling tab cut «Рівень предмета» to «Рівень пред...»). A row with two texts: in the game, make the window or bar as narrow as it
+goes and look. `python3 tools/harness/run.py` only checks that the module keeps the addon's font size and outline.
 LayerSwap's fixed boxes: `python3 -m unittest tools.test_lsw_strings` (`test_box_texts_not_much_longer_than_english`).
 Each text of the panel's status box (2 lines) and host line (3 lines) may be at most 10% longer than its
 English (read from the installed addon), or up to 50 / 75 letters. It was added after the help line
 «Хост вимкнено до виходу з гри. Увімкнений хост допомагає гравцям LayerSwap змінити ша...» was cut.
-DCI, TomTom, BugSack, OneForAll and Road to Sixty have limits in their rules; the rest are not measured: a gap.
+DCI, TomTom, BugSack, OneForAll and Road to Sixty have limits in their rules.
 
 ## 6. A name with extra text glued on
 
