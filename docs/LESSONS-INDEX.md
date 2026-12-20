@@ -112,7 +112,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash
-- 104 A Check drawn text (/uadd audit), full addon list (coverage_list), not stand-in
+- 104+ A Drawn text (/uadd audit, tips), full addon list (coverage_list), not stand-in
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): that list first

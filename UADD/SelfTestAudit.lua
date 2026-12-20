@@ -104,9 +104,12 @@ local function Over(o)
         and true or false
 end
 
--- Called by T.Look (under its pcall) on every shown text, while T.audit.
-function T.AuditLook(m, fs, ctx, t, plain)
+-- Called by T.Look (under its pcall) on every shown text, while T.audit. `known`: English the module has words for
+-- (tagged "has words": it shows English where it could show ours). ctx.tipOf: the line is in the tooltip of that frame
+-- (SelfTestTips.lua): its path is the frame's; a tooltip is hidden again before the page's hold, so no cut is measured.
+function T.AuditLook(m, fs, ctx, t, plain, known)
     if plain:find(CYR) then
+        if ctx.tipOf then return end
         local o = Measure(fs)
         if Candidate(o) then T.clips[fs] = { m = m, ours = o, sample = U.BoxSample(fs) } end   -- ours, as drawn
         return
@@ -118,7 +121,8 @@ function T.AuditLook(m, fs, ctx, t, plain)
     ctx.left[s] = true
     local MT = U.MissedText
     local name = MT and MT.NameLike and MT.NameLike(s) and MT.UallKind and MT.UallKind(s)
-    Add(m, "left", LEFT_CAP, { p = Path(fs), t = s, k = name and "game name" or nil })
+    Add(m, "left", LEFT_CAP, { p = ctx.tipOf and (Path(ctx.tipOf) .. " (tooltip)") or Path(fs), t = s,
+        k = known and "has words" or name and "game name" or nil })
 end
 
 -- The probe: one hidden FontString of our own, made once (lesson 16: no throwaway frames).

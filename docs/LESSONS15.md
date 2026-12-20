@@ -60,3 +60,17 @@ Check: `python3 -m unittest tools.test_coverage_list` (gate: `tools/coverage_lis
 todo in `tools/coverage_todo/`), `python3 -m unittest tools.test_width`, and in the game `/uadd audit <key>`
 (`UADD/SelfTestAudit.lua`, a recipe per module in `UADD_<Name>/SelfTest.lua`). check_repo runs both gates
 (`tools/check_gates.py`).
+
+**Lesson 104 again, the audit that saw no English (Baganator, 2026-12-20).** The owner's shots showed about 10 kinds of
+English in Baganator's windows, and the saved run listed none. Three causes: (1) the run saved was a plain `/uadd
+selftest` (no `only`, no `audit`, all modules, no screenshots), and both share one slot, so a later selftest overwrites
+an audit; (2) even with the audit on, tooltips were never hovered, so a button's tip was never read; (3) English the
+module has words for was only noted as "english" and the look returned before the audit listed it, and the report
+printed neither that nor the cut texts left unmeasured. `health_report.py --audit` also crashed: it gave svread a str.
+Rule: the audit reads what a player reaches (hover too), lists every English it sees with its path whatever check
+saw it first, keeps its record in its own slot, and its report is tested on a saved file read from disk.
+Fix: `UADD/SelfTestTips.lua` (`T.AuditTips`: OnEnter of each shown frame, not protected, no item/spell/unit tip),
+`UADD/SelfTestWalk.lua` (`known`), `UADD/SelfTestAudit.lua` ("has words", tooltip path), `UADD/SelfTest.lua`
+(`UADD_DB.health.audit`), `tools/health_audit.py` (bytes, both slots, `clipOpen`). Check: `python3
+tools/harness/flow_selftest.py --prove` st 14 (mutants `audit known`, `audit tips call`, `audit tip item`, `audit tip
+protected`, `audit tip hide`, `audit slot` and more), `python3 -m unittest tools.test_health_audit`.

@@ -41,8 +41,9 @@ def _stays(text, stay):
 def audit(saved_dbs, only=None, stay_of=stay_words):
     """Prints the newest /uadd audit run: per module the English left (frame path, text) without its STAY words, the
     cut and wrapped texts, the pages it opened and what it could not open. Returns the number of problems."""
-    recs = [h["selftest"] for h in (_dict(_dict(s).get("UADD_DB")).get("health") for s in saved_dbs)
-            if isinstance(h, dict) and isinstance(h.get("selftest"), dict) and h["selftest"].get("audit")]
+    # its own slot (health.audit: a later plain /uadd selftest cannot overwrite it), else the shared one
+    recs = [h[slot] for h in (_dict(_dict(s).get("UADD_DB")).get("health") for s in saved_dbs) if isinstance(h, dict)
+            for slot in ("audit", "selftest") if isinstance(h.get(slot), dict) and h[slot].get("audit")]
     if not recs:
         print("audit: no /uadd audit run saved (it is saved only with /uadd missed on, after /reload or logout)")
         return 0
@@ -74,11 +75,14 @@ def audit(saved_dbs, only=None, stay_of=stay_words):
         more_left = max(0, _num(counts.get("left")) - len(_list(m.get("left"))))
         more_clip = max(0, _num(counts.get("clip")) - len(clips))
         backs = [_dict(e) for e in _list(m.get("back"))]
-        n = len(left) + more_left + len(clips) + more_clip + max(len(backs), _num(counts.get("back")))
+        unmeasured = _num(counts.get("clipOpen"))     # maybe cut, its English never read (hold cap, a fight)
+        n = len(left) + more_left + len(clips) + more_clip + unmeasured + max(len(backs), _num(counts.get("back")))
         problems += n
-        print("  %s%s: %d texts; English left %d, cut or wrapped %d%s"
-              % ("!!! " if n else "", key, _num(m.get("checked")), len(left) + more_left, len(clips) + more_clip,
-                 (" (%d STAY dropped)" % dropped) if dropped else ""))
+        print("  %s%s: %d texts, %d tooltips; English left %d, cut or wrapped %d%s"
+              % ("!!! " if n else "", key, _num(m.get("checked")), _num(m.get("tips")), len(left) + more_left,
+                 len(clips) + more_clip, (" (%d STAY dropped)" % dropped) if dropped else ""))
+        if unmeasured:
+            print("    maybe cut, not measured: %d Ukrainian texts (past the 5 key holds a module, or a fight)" % unmeasured)
         opened = [s for s in map(lambda v: _text(v, 40), _list(m.get("opened"))) if s]
         if opened:
             print("    opened: " + ", ".join(opened) + ((" (%d screenshots)" % _num(m.get("shots"))) if m.get("shots") else ""))
@@ -114,7 +118,7 @@ def main(argv):
     parsed = []
     for _, path in find_files(args):
         try:
-            with open(path, encoding="utf-8", errors="replace") as f:
+            with open(path, "rb") as f:     # svread.parse reads bytes (a str here crashed with TypeError)
                 parsed.append(parse(f.read()))
         except (OSError, ValueError) as e:
             print("cannot read %s: %s" % (path, type(e).__name__))

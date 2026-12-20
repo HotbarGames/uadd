@@ -84,7 +84,7 @@ function T.Sweep(st, key, m)
     m.roots = #roots
     local ctx = T.Ctx(key, nil)
     T.Over(m, ctx, roots)
-    if T.audit then T.AuditPage(m, "shown") T.AuditEnglish(st, nil, roots) end
+    if T.audit then T.AuditPage(m, "shown") T.AuditEnglish(st, nil, roots) T.AuditTips(m, ctx, roots) end
     local list = T.Snap(roots)
     local hold, held = T.Hold(st, list)
     local offon, off = T.OffOn(st, key, NOREC, list)

@@ -1,9 +1,10 @@
-"""The /uadd audit cuts of flow_selftest.py --prove (steps 12 and 13), kept here for size.
+"""The /uadd audit cuts of flow_selftest.py --prove (steps 12 to 14), kept here for size.
 name: (file under the repo, its fix, the fix cut, the check that must fail)"""
 
 AUDIT_CUTS = {
     # /uadd audit (UADD/SelfTestAudit.lua): English left and cut text read from what is drawn
-    "audit look": ("UADD/SelfTestWalk.lua", "if T.audit and T.AuditLook then T.AuditLook(m, fs, ctx, t, plain) end",
+    "audit look": ("UADD/SelfTestWalk.lua",
+                   "if T.audit and T.AuditLook then T.AuditLook(m, fs, ctx, t, plain, known) end",
                    "", "st 12 English left"),
     "audit mask": ("UADD/SelfTestAudit.lua", "local masked = MT and MT.Mask and MT.Mask(t) or t", "local masked = t",
                    "st 12 a link"),
@@ -42,4 +43,20 @@ AUDIT_CUTS = {
                        "st 13 holds capped per module"),
     "audit command": ("UADD/Core.lua", "U.SafeCall(U.SelfTestCommand, rest, true)", "U.SafeCall(U.SelfTestCommand, rest)",
                       "st 12 English left"),
+    # st 14: what the audit missed on the owner's run of 2026-12-20
+    "audit known": ("UADD/SelfTestWalk.lua", "if not T.audit then return end", "return",
+                    "st 14 English it has words for"),
+    "audit known tag": ("UADD/SelfTestAudit.lua", 'k = known and "has words" or name', "k = name",
+                        "st 14 English it has words for"),
+    "audit tips call": ("UADD/SelfTest.lua", "        T.AuditTips(m, ctx, Roots(recipe, state))\n", "",
+                        "st 14 a tooltip"),
+    "audit tip path": ("UADD/SelfTestTips.lua", "    ctx.tipOf = f\n", "", "st 14 a tooltip"),
+    "audit tip item": ("UADD/SelfTestTips.lua", '{ "GetItem", "GetSpell", "GetUnit" }', '{ "GetSpell", "GetUnit" }',
+                       "st 14 an item's"),
+    "audit tip protected": ("UADD/SelfTestTips.lua", " and not Protected(f) then", " then", "st 14 a protected"),
+    "audit tip hide": ("UADD/SelfTestTips.lua",
+                       "pcall(function() if tip:GetOwner() == f and U.Yes(tip:IsShown()) then tip:Hide() end end)",
+                       "", "st 14 a tip with no OnLeave"),
+    "audit slot": ("UADD/SelfTest.lua", "if r.rec.audit then db.health.audit = r.rec end", "",
+                   "st 14 the audit kept"),
 }

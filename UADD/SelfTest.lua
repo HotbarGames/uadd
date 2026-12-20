@@ -16,7 +16,7 @@
 --   to be put back). Opt-in (owner, 2026-12-10; samples may hold a whisper): the record is saved only with /uadd
 --   missed on. Without it the saved file holds only a mark { at, done, restore, back } while the run goes (what a
 --   /reload needs), gone at the end; the run says its totals in chat (U.SelfTestLast keeps the record for the checks).
---   tools/health_report.py prints it.
+--   tools/health_report.py prints it. A /uadd audit's record is kept in UADD_DB.health.audit too (its own slot).
 
 local U = UADD
 local T = U.SelfTestKit
@@ -80,8 +80,13 @@ local function Module(st, key, recipe, m)
             for _, s in ipairs(list) do m.unopened[#m.unopened + 1] = Cut(s, 60) end
         end
     end
+    local function Audit(id)                         -- /uadd audit: the page named, its cuts, its tooltips
+        T.AuditPage(m, id)
+        T.AuditEnglish(st, recipe, Roots(recipe, state))
+        T.AuditTips(m, ctx, Roots(recipe, state))
+    end
     Over(Roots(recipe, state))
-    if T.audit then T.AuditPage(m, "open") T.AuditEnglish(st, recipe, Roots(recipe, state)) end
+    if T.audit then Audit("open") end
     m.pages = 0
     local best, most, last = nil, -1, nil               -- the key and off/on run on the page with most Ukrainian
     if type(recipe.pages) == "function" and type(recipe.page) == "function" then
@@ -90,7 +95,7 @@ local function Module(st, key, recipe, m)
             if i > MAX_PAGES then break end
             Page(id, state)
             local n = Over(Roots(recipe, state))
-            if T.audit then T.AuditPage(m, id) T.AuditEnglish(st, recipe, Roots(recipe, state)) end
+            if T.audit then Audit(id) end
             if n > most then best, most = id, n end
             last = id
             m.pages = m.pages + 1
@@ -156,6 +161,7 @@ local function Finish()
     if Saving() then
         r.rec.saved, r.rec.restore = true, notOn
         db.health.selftest = r.rec
+        if r.rec.audit then db.health.audit = r.rec end   -- its own slot too: a later /uadd selftest keeps it
     elseif db.health.selftest == mark then           -- not opted in: only what the next login puts back, no samples
         db.health.selftest = notOn and { at = r.rec.at, done = true, restore = notOn } or nil
     end

@@ -36,6 +36,10 @@ flow_selftest.lua, run in order in one game:
   st 13 (flow_selftest7.lua) the audit's own hold of the key: every text of the page exactly back (text, font) right
         after each hold; one the release leaves English listed (m.back); an error mid-hold lets the key go at once;
         a fight mid-hold never holds it in the fight and all is back after it; called in a fight, no hold at all.
+  st 14 (flow_selftest8.lua) what the audit missed on the owner's run of 2026-12-20: English the module has words
+        for listed and tagged; a button's tooltip read on hover (SelfTestTips.lua) with the button's path, an item's
+        tip, a protected button and a plain selftest not hovered, a tip with no OnLeave hidden after; the audit's
+        record kept in its own slot (UADD_DB.health.audit), so a later plain selftest leaves it.
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL
@@ -54,7 +58,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEPS = 13
+STEPS = 14
 
 # name: (file under the repo, its fix, the fix cut, the check that must fail)
 CUTS = {
@@ -81,8 +85,8 @@ CUTS = {
     "IsTruncated": ("UADD/SelfTestWalk.lua", "if fs.IsTruncated and fs:IsTruncated() then T.cuts[fs] = m end",
                     "", "st 2 cut: a cut Ukrainian"),
     "English test": ("UADD/SelfTestWalk.lua",
-                     'if not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) then Note(m, "english", fs) return end',
-                     "",
+                     "known = not (ctx.keep and ctx.keep(t, plain)) and ctx.test(t) and true or false",
+                     "known = false",
                      "st 2 English"),
     "hold judge": ("UADD/SelfTestKey.lua", 'Line(hold, "held, still ours", fs)', "", "st 2 hold"),
     "off judge": ("UADD/SelfTestKey.lua", 'Line(offon, "off, still ours", fs)', "", "st 2 off/on"),
@@ -191,7 +195,8 @@ def _game(cut=None):
     if cut:
         c.H.boxQuiet = True              # a mutant's boxes are wanted (its step fails), not in the segment's check
     for name in ("flow_selftest.lua", "flow_selftest2.lua", "flow_selftest3.lua", "flow_selftest4.lua",
-                 "family_member.lua", "flow_selftest5.lua", "flow_selftest6.lua", "flow_selftest7.lua"):
+                 "family_member.lua", "flow_selftest5.lua", "flow_selftest6.lua", "flow_selftest7.lua",
+                 "flow_selftest8.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     return c
 
