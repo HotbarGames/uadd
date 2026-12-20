@@ -10,7 +10,8 @@
 --   its loot feed's skill-up line (QoL.SkillMessage): "<skill> <rank>": a profession from the glossary (UALL
 --     Forever's word, lesson 17), else the Spell route; the rank kept
 --   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: J.Stop (the Zone route)
---   its flight bar's line below (`bar.next`): "Next: <stop>" in white, "Landing at <stop>", or the zone alone
+--   its flight bar's line below (`bar.next`): "Next: <stop>" in white, "Landing at <stop>", or the zone alone; with no
+--     time under its clock, up to its button (FlightRoom.lua)
 -- Each must fit (lesson 5, Fit.Room): within its room, else no wider than its English. A name no source has: English.
 
 local _, ns = ...
@@ -200,7 +201,8 @@ local function Template(t, name, lead, tail)
     return sub(uk, 1, a - 1) .. lead .. place .. tail .. sub(uk, b + 1)
 end
 function W.FlightNext(fs, s)
-    if not Own(fs, "next", "OneForAllFlightTimer") then return nil end
+    local bar = Own(fs, "next", "OneForAllFlightTimer")
+    if not bar then return nil end
     if #s > 160 or P.Exact(s) then return nil end  -- a whole text of ours: Translate
     local out
     local a = find(s, WHITE, 1, true)
@@ -223,6 +225,13 @@ function W.FlightNext(fs, s)
         end
     end
     if not out then return false end
+    -- no time under its clock on this line (no white run): the room up to its button (FlightRoom.lua)
+    local R = W.FlightRoom
+    local room = not a and R.Room(bar)
+    if room and ns.Fit.Room(fs, s, out, room, true) then
+        R.Note(fs, bar, out)
+        return out
+    end
     return ns.Fit.Room(fs, s, out, Width(fs)) and out or false
 end
 

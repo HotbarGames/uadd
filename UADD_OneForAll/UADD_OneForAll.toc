@@ -48,6 +48,7 @@ Sets.lua
 Reals.lua
 Fit.lua
 CardWait.lua
+FlightRoom.lua
 Cards.lua
 Caps.lua
 Screen.lua

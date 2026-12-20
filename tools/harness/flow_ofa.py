@@ -31,7 +31,7 @@ category and who knows it), built as the pinned code builds them: all ours whole
 English; the card's realm kept as it is by its place, also one named like a text of ours; held, off, on again.
 24 (flow_ofa_cards.lua, lessons 5, 31, 56; measured as step 21) its buff cards (a spell, a weapon's item, the weapon
 line), its loot feed's skill-ups and its flight bar's place, each known by its frame: whole Ukrainian that fits, or
-whole English.
+whole English; its zone line with no time under its clock up to its button (flow_ofa_flight.lua).
 25 (flow_ofa_trainer.lua, lessons 5, 6, 9, 17, 31, 78; measured as step 21) its trainer window: the title's class
 from the glossary, the rows' spell, rank, TP, talent, side and demon tails, a spell alone known by its row, the
 footer's cost with its tail (" + ?" or none): whole Ukrainian that fits its room (the footer beside its legend as
@@ -109,6 +109,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_chars.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cards.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cardtitle.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_flight.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_trainer.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_extras.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_sets.lua")))

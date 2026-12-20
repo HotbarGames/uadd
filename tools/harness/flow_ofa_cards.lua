@@ -283,6 +283,7 @@ R.cards = function()
     node = ns.Words.Translate("To Grom'gol, Wobbly Gizmo")
     Res(out, "pin tooltip: a zone no source has: English", node == nil, tostring(node))
     M.cardTitles(out, Card)                         -- its titles' game names asked again or by id (flow_ofa_cardtitle.lua)
+    M.flightRoom(out, bar, ZONES)                   -- its zone line up to its button (flow_ofa_flight.lua)
     holder:Hide() feed:Hide() bar:Hide() dock:Hide()
     A.Spell, A.Item, A.Zone, A.Text = spell, item, zone, text
     ns.Words.Forget()

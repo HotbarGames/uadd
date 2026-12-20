@@ -32,6 +32,12 @@ MUTANTS = {
     # the owner's shot of 2026-12-20 ("Minor Wizard Oil" English with ClassicUA on): the item's id for ClassicUA's API
     "cardid": ("Cards.lua", "        local ok, v = pcall(P.Item, s, id)\n", "        local ok, v = pcall(P.Item, s)\n", 24),
     "cardidname": ("CardWait.lua", 'and n ~= "" and n ~= en then return nil end', 'and n == "" then return nil end', 24),
+    # the owner's shot of 2026-12-20 (the zone line English): with no time under its clock, up to its button
+    "flightzone": ("Cards.lua", "    local room = not a and R.Room(bar)\n", "    local room = nil\n", 24),
+    "flightwide": ("FlightRoom.lua", "if room and room ~= Num(fs, \"GetWidth\") then", "if false then", 24),
+    "flightback": ("FlightRoom.lua", "        if base and base > 0 then Set(fs, base) end\n", "", 24),
+    "flighttime": ("FlightRoom.lua", "if now == e.uk and ns.On() and NoTime(e.bar) then",
+                   "if now == e.uk and ns.On() then", 24),
     "subextragap":("Cards.lua", 'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"',
                     'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"', 24),
 }
