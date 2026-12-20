@@ -84,7 +84,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS (test_uall_routes)
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: TOCs' OptionalDeps. Game frame: names by source
-- 103 A ClassicUA_API 1st, probe 2nd
+- 103+ A ClassicUA_API 1st, probe 2nd
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item or EN
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why

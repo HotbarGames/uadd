@@ -1,7 +1,8 @@
 -- UADD - OneForAll: its small windows outside the main one, each label known by its own frame and field (lessons 31,
 -- 56), never by its words. Called by Screen.lua's walker (ours, false: whole English, nil: not one of these).
 --   its buff reminder cards (QoL.lua `card`, 6.7.1 and 6.8.0): `c.title` is the card's buff (`c.spell`): a spell
---     through the Spell route; a weapon key "<item>@mh|oh" shows the item, through the Item route (ClassicUA first).
+--     through the Spell route; a weapon key "<item>@mh|oh" shows the item, through the Item route with its id
+--     (ClassicUA's API first).
 --     `c.sub` of a weapon card (`paintCard`): "<Hand>  run out|Running out  <clock>[  <charges>][  none in bags]":
 --     each part ours, the clock kept; one unknown: whole English. Its wide gaps ("  ") are its layout, not words:
 --     ours reads as one sentence, single-spaced («<Рука>: <стан>[ <годинник>][, <заряди>][, <немає в сумках>]»; the
@@ -57,42 +58,9 @@ local function Card(fs, field)
     return c, spell
 end
 
--- A title's "not now" asked again (lesson 34 again, the owner's shot of 2026-12-17: an oil's name English). OneForAll
--- sets a title only when an aura or an item changes (QoL.lua checkBuffs), so one shown before ClassicUA settles (login,
--- /reload) or in combat stayed English. Every 3 s, at most 10 times, never in combat (lesson 36), while it still shows
--- that English, through the walker (its miss is never kept): fit, font, held and off as ever.
-local RETRY, TRIES = 3, 10
-local waits = {}                                   -- title FontString -> { en, n, timer } (its 4 cards are kept)
-
-local function NotNow(item, s)                     -- the route's own "not now" (a miss of P.Item and J.Spell hides it)
-    local R = U.UALL
-    if type(R) ~= "table" then return false end
-    local route = item and R.Item or R.Spell
-    if type(route) ~= "function" then return false end
-    local ok, _, later = pcall(route, s)
-    return ok and later == true
-end
-
-local function Again(fs, en)
-    local w = waits[fs]
-    if not w or w.en ~= en or not ns.On() or U.AfterCombat(function() Again(fs, en) end) then return end
-    local ok, t = pcall(fs.GetText, fs)
-    local S = ns.Screen
-    if not ok or t ~= en or type(S) ~= "table" or type(S.W) ~= "table" or type(S.W.Apply) ~= "function" then
-        waits[fs] = nil
-        return
-    end
-    S.W.Apply(fs)
-end
-
-local function Later(fs, en)
-    if not (C_Timer and C_Timer.After) then return end
-    local w = waits[fs]
-    if not w or w.en ~= en then w = { en = en, n = 0, timer = false } waits[fs] = w end
-    if w.timer or w.n >= TRIES then return end
-    w.n, w.timer = w.n + 1, true
-    C_Timer.After(RETRY, function() w.timer = false U.SafeCall(Again, fs, en) end)
-end
+-- its title's game name: the item's id for ClassicUA's API, a "not now" asked again (CardWait.lua)
+local T = W.CardWait
+local NotNow, Later, ItemId = T.NotNow, T.Later, T.ItemId
 
 function W.BuffTitle(fs, s)
     local c, spell = Card(fs, "title")
@@ -101,18 +69,19 @@ function W.BuffTitle(fs, s)
     if s ~= (item or spell) then return nil end
     if Bad(s) then return false end
     P.asked = true                                 -- a game name: a miss now may be an answer later
-    local uk
+    local uk, id
     if item then
-        local ok, v = pcall(P.Item, s)
+        id = ItemId(spell, s)
+        local ok, v = pcall(P.Item, s, id)
         uk = ok and v or nil
     else
         uk = J.Spell(s)
     end
     if not Good(uk, s) then
-        if NotNow(item, s) then Later(fs, s) end
+        if NotNow(item, s, id) then Later(fs, s) end
         return false
     end
-    waits[fs] = nil
+    T.Done(fs)
     return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false
 end
 

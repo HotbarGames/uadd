@@ -28,7 +28,10 @@ MUTANTS = {
     # the owner's shot of 2026-12-16 («Основна рука  сплив»): its weapon line one sentence, single-spaced
     "subgap": ("Cards.lua", '{ Upper(handUk), ": ", Lower(state), clock }', '{ Upper(handUk), "  ", state, clock }', 24),
     # the owner's shot of 2026-12-17 ("Minor Wizard Oil" English): a title's "not now" asked again
-    "cardwait": ("Cards.lua", "        if NotNow(item, s) then Later(fs, s) end\n", "", 24),
+    "cardwait": ("Cards.lua", "        if NotNow(item, s, id) then Later(fs, s) end\n", "", 24),
+    # the owner's shot of 2026-12-20 ("Minor Wizard Oil" English with ClassicUA on): the item's id for ClassicUA's API
+    "cardid": ("Cards.lua", "        local ok, v = pcall(P.Item, s, id)\n", "        local ok, v = pcall(P.Item, s)\n", 24),
+    "cardidname": ("CardWait.lua", 'and n ~= "" and n ~= en then return nil end', 'and n == "" then return nil end', 24),
     "subextragap":("Cards.lua", 'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"',
                     'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"', 24),
 }

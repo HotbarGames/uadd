@@ -282,17 +282,7 @@ R.cards = function()
         tostring(node))
     node = ns.Words.Translate("To Grom'gol, Wobbly Gizmo")
     Res(out, "pin tooltip: a zone no source has: English", node == nil, tostring(node))
-    -- a title shown before the sources settle: English; ours with no new SetText within 3 s (owner's shot, 2026-12-17)
-    local settled, itemNow = false, A.Item
-    A.Item = function(n)
-        if n ~= "Gizmo Grease" then return itemNow(n) elseif settled then return "Мастило гізмо" end return nil, true end
-    local late = Card("Gizmo Grease@mh", "Gizmo Grease", "Main hand  run out")
-    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
-    local before = late.title:GetText()
-    settled = true M.wait(3.5)
-    local now = late.title:GetText() or ""
-    Res(out, "title: not now at first (sources settling): English, then ours with no new SetText", before == "Gizmo Grease"
-        and now == "Мастило гізмо" and CyrFont(late.title), Plain(before or "") .. " -> " .. Plain(now))
+    M.cardTitles(out, Card)                         -- its titles' game names asked again or by id (flow_ofa_cardtitle.lua)
     holder:Hide() feed:Hide() bar:Hide() dock:Hide()
     A.Spell, A.Item, A.Zone, A.Text = spell, item, zone, text
     ns.Words.Forget()

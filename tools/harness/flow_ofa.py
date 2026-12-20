@@ -108,6 +108,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_recipes.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_chars.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cards.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_cardtitle.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_trainer.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_extras.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_sets.lua")))

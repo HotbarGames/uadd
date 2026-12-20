@@ -1,0 +1,42 @@
+-- Step 24 of flow_ofa.py, its buff card titles' game names (UADD_OneForAll/CardWait.lua), called by flow_ofa_cards.lua
+-- with its cards' maker (a card 270 wide in "OneForAllBuffReminder", its title set as QoL.lua sets it). The Item route
+-- is the step's stub; each case puts it back.
+local H = HARNESS
+local M = H.ofa
+local h = M.h
+local Plain, CyrFont, Res = h.Plain, h.CyrFont, h.Res
+
+function M.cardTitles(out, Card)
+    local ns = H.ns.UADD_OneForAll
+    local A = UADD.UALL
+    local itemNow = A.Item
+    -- a title shown before the sources settle: English; ours with no new SetText within 3 s (owner's shot, 2026-12-17)
+    local settled = false
+    A.Item = function(n)
+        if n ~= "Gizmo Grease" then return itemNow(n) elseif settled then return "Мастило гізмо" end return nil, true end
+    local late = Card("Gizmo Grease@mh", "Gizmo Grease", "Main hand  run out")
+    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    local before = late.title:GetText()
+    settled = true M.wait(3.5)
+    local now = late.title:GetText() or ""
+    Res(out, "title: not now at first (sources settling): English, then ours with no new SetText", before == "Gizmo Grease"
+        and now == "Мастило гізмо" and CyrFont(late.title), Plain(before or "") .. " -> " .. Plain(now))
+    -- an item only ClassicUA's API knows, by its id (the owner's shot, 2026-12-20: "Minor Wizard Oil" English with
+    -- ClassicUA on): by English alone its probe, still looking for its zone text, gives nothing (no "not now"). The id
+    -- is OneForAll's own (OneForAllCharDB.buffIDs, QoL.lua AddBuffReminder); one the game names otherwise is not passed
+    local chardb, byName = rawget(_G, "OneForAllCharDB"), C_Item.GetItemNameByID
+    OneForAllCharDB = { buffIDs = { ["Gizmo Oil@mh"] = "i20744", ["Gizmo Oil@oh"] = "i20745" } }
+    C_Item.GetItemNameByID = function(id) if id == 20745 then return "Sprocket Grease" end return byName(id) end
+    A.Item = function(n, id)
+        if n == "Gizmo Oil" and (id == 20744 or id == 20745) then return "Слабка олія гізмо" end
+        return itemNow(n, id)
+    end
+    local byId = Card("Gizmo Oil@mh", "Gizmo Oil", "Main hand  run out")
+    local otherId = Card("Gizmo Oil@oh", "Gizmo Oil", "Off hand  run out")
+    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    local t1, t2 = byId.title:GetText() or "", otherId.title:GetText() or ""
+    Res(out, "title: an item ClassicUA's API knows by its id (OneForAll's own): ours", t1 == "Слабка олія гізмо"
+        and CyrFont(byId.title), Plain(t1))
+    Res(out, "title: an id the game names as another item is not passed: English", t2 == "Gizmo Oil", Plain(t2))
+    OneForAllCharDB, C_Item.GetItemNameByID, A.Item = chardb, byName, itemNow
+end
