@@ -14,6 +14,13 @@ FLT.DUNGEONS = {}
 OneForAllDB = OneForAllDB or {}
 OneForAllDB.profiles = OneForAllDB.profiles or { Zorp = {} }
 
+-- The game's font objects its frames use, at the client's own sizes (lesson 5 again, 2026-12-20: a stand-in that drew
+-- GameFontNormalLarge at the harness's default 12 measured its buff card title at 110 where the client drew about 180)
+for name, size in pairs({ GameFontNormalLarge = 16, GameFontHighlightLarge = 16, GameFontNormal = 12,
+    GameFontHighlight = 12, GameFontNormalSmall = 10, GameFontHighlightSmall = 10, GameFontDisableSmall = 10 }) do
+    if not rawget(_G, name) then CreateFont(name):SetFont("Fonts\\FRIZQT__.TTF", size, "") end
+end
+
 function FLT.Language()
     local lang = OneForAllDB.language or "game"
     if lang == "game" then lang = GetLocale() end
@@ -118,19 +125,13 @@ function S.Say(text) FLT.Msg(text) end
 FLT.UI = FLT.UI or {}
 local UI = FLT.UI
 function UI.Upper(s) return (s:upper()) end
--- Its pieces measured as the client draws them: by letters (the harness widget counts bytes, so a Cyrillic letter
--- would count twice), 6 wide at size 12, in proportion to the piece's size.
-local function Letters(fs)
-    local t = fs:GetText() or ""
-    local _, size = fs:GetFont()
-    return select(2, t:gsub("[^\128-\191]", "")) * 6 * (tonumber(size) or 12) / 12
-end
+-- Its pieces measured as the client draws them: the harness's glyph table (wow_glyphs.lua: the client's own widths of
+-- each letter in the piece's file, at its size).
 function UI.SmallCaps(parent, text, big, small, color, template)
     local holder = CreateFrame("Frame", nil, parent)
     local total, gap = 0, math.floor(small * 0.35 + 0.5)
     local function add(str, size, spacing)
         local fs = holder:CreateFontString(nil, "OVERLAY", template or "GameFontNormal")
-        rawset(fs, "GetStringWidth", Letters)
         local font, _, flags = fs:GetFont()
         if font then fs:SetFont(font, size, flags) end
         fs:SetText(str)

@@ -79,4 +79,20 @@ function M.flightRoom(out, parent, ZONES)
     Res(out, "flight zone: ours wider than up to its button: English in its own room", b.next:GetText() == FAR
         and b.next:GetWidth() == room, State())
     b:Hide()
+    -- its place at its first paint (lesson 5 again, 2026-12-20): paint sets bar.dest's text before its width, so its
+    -- label has no width yet; ours (wider than its English, within the room set next) asked again after its SetWidth
+    local DEST, DESTUK = "Gizmo Rest", "Відпочинок гізмо"
+    ZONES[DEST] = DESTUK
+    local d = CreateFrame("Frame", nil, parent)
+    d:SetSize(W, 44)
+    d.dest = d:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    d.dest:SetWordWrap(false)
+    d.dest:SetText(DEST)
+    ns.Screen.Sync() M.wait(0.1)
+    local first = d.dest:GetText()
+    d.dest:SetWidth(140)
+    M.wait(0.1)
+    Res(out, "flight place: painted before its width: English, then ours after its SetWidth", first == DEST
+        and d.dest:GetText() == DESTUK and CyrFont(d.dest), Plain(first or "") .. " -> " .. Plain(d.dest:GetText() or ""))
+    d:Hide()
 end

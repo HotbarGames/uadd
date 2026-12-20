@@ -63,7 +63,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_OneForAll", "OneForAll"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "ofa", TARGET), session.FLAVOR)
 LAST = 8                                     # the steps in the main game; 9 real texts; 10 its own game
-WIDE = (21, 24, 25, 29)                      # the steps measured by the letters drawn (game(widths=True))
+WIDE = (21, 24, 25, 29, 30)                  # the steps measured by the letters drawn (game(widths=True))
+CUR = {}                                     # the game now (step 30 hands it its cases)
 OTHER = 'OneForAllDB = { language = "deDE", profiles = { Zorp = {} } }'
 
 CUT_LUA = r"""
@@ -80,6 +81,7 @@ end
 """
 
 from flow_ofa_mut import CORE_CUTS, MUTANTS  # noqa: E402,F401
+from flow_ofa_shapes import bis_shapes, born_shapes  # noqa: E402  steps 13 and 29: the pinned code's shapes
 
 
 def module_there():
@@ -119,6 +121,8 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_sets.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_books.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_born.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_room.lua")))
+    CUR["c"] = c
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -126,7 +130,33 @@ def game(saved=None, cut=None, widths=False):
     return c, c.H.ofa, box
 
 
+def room(M):
+    """Step 30 (ofa_room.py): every OneForAll room, the module's answers judged by the client's glyph widths."""
+    import glyph_table
+    import ofa_room as OR
+    name = "every OneForAll room fits by Fit.lua's rule (ofa_room.py)"
+    table = glyph_table.load()
+    if not table:
+        return [(name, None, "SKIP: no glyph table (tools/data/client_glyphs.json)")]
+    miss = OR.shapes()
+    if miss is None:
+        return [(name, None, "SKIP: OneForAll is not installed")]
+    out = [("its rooms are built as the pinned code builds them (ofa_room.SHAPES)", not miss, str(miss)[:300])]
+    g = OR.Glyphs(table)
+    clock_w = g.width(OR.CLOCK, 14, OR.LATIN)
+    cards, flights = OR.names()
+    CUR["c"].lua.execute(OR.lua_cases(cards, flights, clock_w))
+    got = M.roomRun()
+    caps = {int(k): {"ours": bool(v.ours), "uk": txt(v.uk) if v.uk else None} for k, v in got.caps.items()}
+    names = {txt(k): bool(v) for k, v in got.names.items()}
+    res, count = OR.judge(g, {"caps": caps, "names": names}, cards, flights, clock_w)
+    CUR["room"] = count
+    return out + res
+
+
 def results(M, n):
+    if n == 30:
+        return room(M)
     f = M.R.lang if n == 10 else M.R.gear if n == 11 else M.R.joined if n == 12 else M.R.tips if n == 13 \
         else M.R.pages if n == 14 else M.R.gather if n == 15 \
         else M.R.reopen if n == 16 else M.R.pets if n == 17 \
@@ -162,54 +192,6 @@ def real_keys(check, M):
     if not n:
         return check(name, None, f"SKIP: no plain real text ({why})")
     check(name, not bad, f"{n} real texts; wrong: {bad}")
-
-
-# Step 13 feeds its BiS rows in these shapes (lesson 60: from the pinned code): QoL.BisLines, 6.7.1.
-BIS_SHAPES = ('L["BiS"] .. "  " .. FLT.DOT .. "  " .. label', 'string.format(L["%s - all specs"], cname)',
-              '(L[e[2]] .. " " .. cname)', 'names[e[1]] or e[1]')
-
-
-def bis_shapes(check):
-    name = "13 its BiS rows are built as the flow feeds them (the pinned QoL.lua)"
-    try:
-        import ofa_source
-        path = os.path.join(ofa_source.addon_dir(), "QoL.lua")
-    except Exception as e:  # noqa: BLE001
-        return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
-    if not os.path.isfile(path):
-        return check(name, None, "SKIP: OneForAll is not installed (no QoL.lua)")
-    code = read_text(path)
-    missing = [s for s in BIS_SHAPES if s not in code]
-    check(name, not missing, f"not in QoL.lua any more: {missing}")
-
-
-# Step 29 builds its labels on game frames in these shapes (lesson 60: from the pinned code; Born.lua).
-BORN_SHAPES = {
-    "UI/MapButton.lua": ('local parent = WorldMapFrame.ScrollContainer or WorldMapFrame',
-                         'local f = CreateFrame("Frame", nil, parent); f:SetSize(1, 1)',
-                         'zoneText:SetText(string.format(L["Level %s"], rangeText(lo, hi)))',
-                         'return lo == hi and tostring(lo) or (lo .. " - " .. hi)'),
-    "QoLExtras.lua": ('label = CreateFrame("Frame", nil, UIParent); label:SetSize(200, 16)',
-                      'self.text:SetText(string.format(L["%d left - %d:%02d"], leftN or 0, math.floor(left / 60), '
-                      'math.floor(left % 60)))'),
-}
-
-
-def born_shapes(check):
-    name = "29 its labels on game frames are built as the flow builds them (the pinned MapButton.lua, QoLExtras.lua)"
-    try:
-        import ofa_source
-        root = ofa_source.addon_dir()
-    except Exception as e:  # noqa: BLE001
-        return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
-    missing = []
-    for f, shapes in BORN_SHAPES.items():
-        path = os.path.join(root, *f.split("/"))
-        if not os.path.isfile(path):
-            return check(name, None, f"SKIP: OneForAll is not installed (no {f})")
-        code = read_text(path)
-        missing += [f"{f}: {s}" for s in shapes if s not in code]
-    check(name, not missing, f"not in the addon any more: {missing}")
 
 
 def steps(check):

@@ -39,6 +39,14 @@ class HealthLost(unittest.TestCase):
         self.assertIn("(OneForAllBuffReminder.FontString)", out)
         self.assertIn("4 more not kept", out)
 
+    def test_width_numbers(self):                   # lesson 5 again: a "width" row says ours / room / English
+        r = row("width", "Minor Wizard Oil")
+        r["px"] = "180/176/146"
+        n, out = run({"v": "1", "list": {"1": r, "2": row("width", "No numbers")}}, current="1")
+        self.assertEqual(n, 2)
+        self.assertIn("ours/room/en 180/176/146 px", out)
+        self.assertEqual(out.count("ours/room/en"), 1)
+
     def test_no_cap_line_below_cap(self):
         n, out = run({"v": "1", "fonts": "12/0", "list": {"1": row("font", "x")}}, current="1")
         self.assertEqual(n, 1)

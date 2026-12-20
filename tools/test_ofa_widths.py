@@ -63,8 +63,9 @@ class NavNames(unittest.TestCase):
 
 
 class SmallCapsTitles(unittest.TestCase):
-    """UI/ProfessionRecipes.lua section(): UI.SmallCaps(b, title, 15, 11): a big first letter, the rest at 11.
-    Caps.lua shows our twin only when it is not wider than the English (Fit.Wider: 5% and 2 more)."""
+    """UI/ProfessionRecipes.lua section(): UI.SmallCaps(b, title, 15, 11): a big first letter, the rest at 11, from 12
+    in on a box 400 wide. Caps.lua shows our twin when it fits that room (Fit.lua's rule, lesson 5 again; every site:
+    flow_ofa.py step 30, harness/ofa_room.py)."""
 
     def caps(self, big, small, text):
         return sum(big.getlength(w[0].upper()) + small.getlength(w[1:].upper()) for w in text.split())
@@ -73,10 +74,11 @@ class SmallCapsTitles(unittest.TestCase):
         big, small = fonts(15, 11)
         recipes = source("UI/ProfessionRecipes.lua")
         self.assertIn('section(L["Details"]', recipes)
+        self.assertIn("b:SetWidth(400)", recipes)
         uk = ours().get("Code." + H.djb2("Details"))
         self.assertTrue(uk)
-        en_w, uk_w = self.caps(big, small, "Details"), self.caps(big, small, uk)
-        self.assertLessEqual(uk_w, en_w * 1.05 + 2, f"{uk}: {uk_w:.1f} against {en_w:.1f}")
+        uk_w, room = self.caps(big, small, uk), 400 - 12 - 4
+        self.assertLessEqual(uk_w, room + 2, f"{uk}: {uk_w:.1f} against its room {room}")
 
 
 if __name__ == "__main__":

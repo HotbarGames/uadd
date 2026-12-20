@@ -141,6 +141,9 @@ end
 --   shown: ours within width - 40 - the other's drawn width - 24, never only "no wider than its English". The other
 --   hidden: ours within width - 40, else no wider than its English.
 --   Its answer hangs on the other's drawn width, so it is never kept (W.TrainedPair: Screen.lua's Lookup, lesson 12).
+--   Each the rule of Fit.Room (lesson 5 again, 2026-12-20): ours in its room, else no wider than an English that would
+--   not fit there either; a window not laid out yet (width 0) is no room known: asked again, never a final no.
+--   Returns its answer (true, false, nil: ask again) and true when fs is one of its labels.
 local function Pair(fs)
     local okp, f = pcall(fs.GetParent, fs)
     if not okp or type(f) ~= "table" then return nil end
@@ -165,20 +168,21 @@ function W.TrainedFit(fs, s, uk)
     if type(fs) ~= "table" or type(s) ~= "string" or not Fit then return nil end
     local pf, other = Pair(fs)
     if pf then
-        local room, strict = Beside(pf, other)
-        return Fit.Room(fs, s, uk, room, strict)
+        local room = Beside(pf, other)
+        return Fit.Room(fs, s, uk, Num(pf, "GetWidth") > 0 and room or nil), true
     end
     local okp, f = pcall(fs.GetParent, fs)
     if okp and type(f) == "table" and rawget(f, "title") == fs then
         local okn, name = pcall(f.GetName, f)
-        if okn and name == WINDOW then return Fit.Room(fs, s, uk, Num(f, "GetWidth") - 74 - 40) end
+        local fw = Num(f, "GetWidth")
+        if okn and name == WINDOW then return Fit.Room(fs, s, uk, fw > 0 and fw - 74 - 40 or nil), true end
     end
     if SpellRow(fs) or (find(s, "  |c", 1, true) and type(Row(s)) == "string") then
         local box = Num(fs, "GetWidth")
-        if box <= 0 then return nil end
-        return Fit.Room(fs, s, uk, box)
+        if box <= 0 then return nil, false end
+        return Fit.Room(fs, s, uk, box), true
     end
-    return nil
+    return nil, false
 end
 
 table.insert(ROUTED, 1, Row)

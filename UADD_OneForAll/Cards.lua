@@ -12,7 +12,9 @@
 --   its flight bar's place (Flights.lua `paint`, `bar.dest`): a flight stop's name, short: J.Stop (the Zone route)
 --   its flight bar's line below (`bar.next`): "Next: <stop>" in white, "Landing at <stop>", or the zone alone; with no
 --     time under its clock, up to its button (FlightRoom.lua)
--- Each must fit (lesson 5, Fit.Room): within its room, else no wider than its English. A name no source has: English.
+-- Each must fit (lesson 5 again, Fit.Room): within its real room, else no wider than an English that would not fit
+-- either; its room not known yet (its card or bar not laid out): asked again (Fit.Again), never a final no. A name no
+-- source has: English.
 
 local _, ns = ...
 local U = UADD
@@ -47,6 +49,7 @@ local function Width(f)
     local ok, w = pcall(f.GetWidth, f)
     return ok and tonumber(w) or 0
 end
+local function Self(fs) local w = Width(fs) return ns.Fit.Known(w, w) end   -- its own width, nil while 0
 
 -- Buff reminder: the room a card's label has, from where it starts (its icon 10 + 46, then 12) to the card's
 -- right edge; the title's row also holds the snooze button (18 wide, 6 from the edge), only while it shows: it is
@@ -94,10 +97,11 @@ function W.BuffTitle(fs, s)
         return false
     end
     -- QoL.lua checkBuffs sets the title before it lays the card out and shows or hides its snooze button
-    -- (c.zz:SetShown), so a "too wide" is asked again too (CardWait.lua), once the card has its final room.
-    if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - Zz(c)) then T.Done(fs) return uk end
+    -- (c.zz:SetShown), so a "too wide" is asked again too (CardWait.lua), once the card has its final room. Fit.Room
+    -- records the "width" with its numbers (lesson 108).
+    local cw = Width(c)
+    if ns.Fit.Room(fs, s, uk, ns.Fit.Known(cw, cw - LEFT - Zz(c))) then T.Done(fs) return uk end
     Later(fs, s)
-    U.Lost("oneforall", s, "width", fs)
     return false
 end
 
@@ -151,7 +155,8 @@ function W.BuffSub(fs, s)
         n, rest = n + 4, tail
     end
     local line = table.concat(out)
-    return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false
+    local cw = Width(c)                            -- a card laid out after its SetText: asked again (Fit.Take)
+    return ns.Fit.Take(fs, s, line, ns.Fit.Known(cw, cw - LEFT - 4))
 end
 
 -- Loot feed: a skill-up "<skill> <rank>" (QoL.SkillMessage: the game's skill name, then its new rank).
@@ -171,8 +176,7 @@ function W.FeedSkill(fs, s)
     end
     uk = uk or J.Spell(name)
     if not Good(uk, name) then return false end
-    local line = uk .. " " .. rank
-    return ns.Fit.Room(fs, s, line, Width(fs)) and line or false
+    return ns.Fit.Take(fs, s, uk .. " " .. rank, Self(fs))
 end
 
 -- A flight master's place, a part of its taxi name ("Crossroads" of "Crossroads, The Barrens": its flight bar and
@@ -194,7 +198,9 @@ function W.FlightDest(fs, s)
     if Bad(s) or find(s, ",", 1, true) then return false end
     local uk = J.Stop(s)
     if not Good(uk, s) then return false end
-    return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false
+    -- Flights.lua paint sets the text before the width (bar.dest:SetText, then SetWidth(room)): the room read now is the
+    -- last second's (or none, at its first paint), so a "no" is asked again after its SetWidth (Fit.Again)
+    return ns.Fit.Take(fs, s, uk, Self(fs))
 end
 
 -- Flight bar, its line below (Flights.lua `paint`, `bar.next`), one of: its next stop in white
@@ -243,11 +249,11 @@ function W.FlightNext(fs, s)
     -- no time under its clock on this line (no white run): the room up to its button (FlightRoom.lua)
     local R = W.FlightRoom
     local room = not a and R.Room(bar)
-    if room and ns.Fit.Room(fs, s, out, room, true) then
+    if room and ns.Fit.Verdict(ns.Fit.Measure(fs, (out:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))), room) then
         R.Note(fs, bar, out)
         return out
     end
-    return ns.Fit.Room(fs, s, out, Width(fs)) and out or false
+    return ns.Fit.Take(fs, s, out, Self(fs))       -- its own room, set after its SetText as bar.dest's
 end
 
 -- Its dock window's rows (MapLandmarks.lua dockLine: "OneForAllDockTimer" .lines, 222 wide, one line): "To <stop>,

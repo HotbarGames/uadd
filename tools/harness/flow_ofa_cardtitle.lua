@@ -40,27 +40,31 @@ function M.cardTitles(out, Card)
     Res(out, "title: an id the game names as another item is not passed: English", t2 == "Gizmo Oil", Plain(t2))
     -- the snooze button's room only while it shows (lesson 5 again, the owner's game of 2026-12-20: "Minor Wizard Oil"
     -- English, U.Lost "width", the button off by default). In QoL.lua checkBuffs' order on a card already hooked:
-    -- c.spell, c.title:SetText, then layoutCard and c.zz:SetShown(false); no SetText after. Ours (about 110 here) fits
-    -- the 122 of a 190 card with no button, not the 96 beside one
+    -- c.spell, c.title:SetText, then layoutCard and c.zz:SetShown(false); no SetText after. At its real card (270) and
+    -- size (GameFontNormalLarge 16): ours (191 by the client's glyphs, twice its English) fits the 202 of a card with no
+    -- button, not the 176 beside one
     A.Item = function(n, id)
-        if n == "Gizmo Tonic" then return "Слабка чарівна олія" end
+        if n == "Gizmo Tonic" then return "Слабка Чаклунська Олія" end
         return itemNow(n, id)
     end
     local function Snooze()                        -- its card(i): the button made shown, hidden later by checkBuffs
         local c = Card("Gizmo Tonic@mh", "", "Main hand  run out")
-        c:SetSize(190, 64)
         c.zz = CreateFrame("Button", nil, c)
         c.zz:SetSize(18, 18)
         return c
     end
+    -- measured by the client's own glyph widths (wow_glyphs.lua), not the flow's hand model (wow_button.lua)
+    local hand = H.glyphWidths
+    H.glyphWidths = false
     local off, on = Snooze(), Snooze()
     M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
     for _, c in ipairs({ off, on }) do c.spell = "Gizmo Tonic@mh" c.title:SetText("Gizmo Tonic") end
     off.zz:SetShown(false) on.zz:SetShown(true)
     M.wait(3.5)
+    H.glyphWidths = hand
     local z1, z2 = off.title:GetText() or "", on.title:GetText() or ""
     Res(out, "title: no snooze button shown: its room is ours, asked again once the card is laid out",
-        z1 == "Слабка чарівна олія" and CyrFont(off.title), Plain(z1))
+        z1 == "Слабка Чаклунська Олія" and CyrFont(off.title), Plain(z1))
     Res(out, "title: ours wider than the room beside its snooze button: English", z2 == "Gizmo Tonic", Plain(z2))
     -- lesson 108: a title that ends English says why, saved only while /uadd missed on (no source: route; too wide)
     UADD.MissedCommand("on")
@@ -72,14 +76,16 @@ function M.cardTitles(out, Card)
     local wide = Card("Gizmo Wide@mh", "Gizmo Wide", "Main hand  run out")
     M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
     local rec = type(UADD_DB.health) == "table" and UADD_DB.health.lost
-    local why = {}
+    local why, px = {}, {}
     for _, e in pairs(type(rec) == "table" and rec.list or {}) do
-        if e.mod == "oneforall" then why[e.en] = e.why end
+        if e.mod == "oneforall" then why[e.en], px[e.en] = e.why, e.px end
     end
     local m, w = miss.title:GetText() or "", wide.title:GetText() or ""
-    Res(out, "title: ends English with /uadd missed on: why saved (no source: route; too wide: width)",
-        m == "Gizmo Nowhere" and w == "Gizmo Wide" and why["Gizmo Nowhere"] == "route" and why["Gizmo Wide"] == "width",
-        Plain(m) .. " / " .. Plain(w) .. ": " .. tostring(why["Gizmo Nowhere"]) .. ", " .. tostring(why["Gizmo Wide"]))
+    Res(out, "title: ends English with /uadd missed on: why saved (no source: route; too wide: width, with its "
+        .. "numbers: ours/room/English px)", m == "Gizmo Nowhere" and w == "Gizmo Wide" and why["Gizmo Nowhere"] == "route"
+        and why["Gizmo Wide"] == "width" and tostring(px["Gizmo Wide"]):find("^%d+/%d+/%d+$") ~= nil,
+        Plain(m) .. " / " .. Plain(w) .. ": " .. tostring(why["Gizmo Nowhere"]) .. ", " .. tostring(why["Gizmo Wide"])
+        .. " " .. tostring(px["Gizmo Wide"]))
     UADD.MissedCommand("clear") UADD.MissedCommand("off")
     OneForAllCharDB, C_Item.GetItemNameByID, A.Item = chardb, byName, itemNow
 end

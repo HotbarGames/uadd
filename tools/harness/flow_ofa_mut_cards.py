@@ -9,16 +9,18 @@ MUTANTS = {
     "cardfeed": ("Cards.lua", "    if uk == nil then uk = W.FeedSkill(fs, s) end\n", "", 24),
     "cardflight": ("Cards.lua", "    if uk == nil then uk = W.FlightDest(fs, s) end\n", "", 24),
     "cardfield": ("Cards.lua", "rawget(c, field) ~= fs then", "false then", 24),
-    "cardroom": ("Cards.lua", "if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - Zz(c)) then T.Done(fs) return uk end",
+    "cardroom": ("Cards.lua", "if ns.Fit.Room(fs, s, uk, ns.Fit.Known(cw, cw - LEFT - Zz(c))) then T.Done(fs) return uk end",
                  "do T.Done(fs) return uk end", 24),
     # the owner's game of 2026-12-20 (U.Lost "width"): the snooze button's room only while it shows, and a "too wide"
     # asked again once QoL.lua checkBuffs has laid the card out (its SetText comes first)
     "cardzz": ("Cards.lua", "return (ok and shown == false) and 0 or ZZ", "return ZZ", 24),
-    "cardwidewait": ("Cards.lua", '    Later(fs, s)\n    U.Lost("oneforall", s, "width", fs)', '    U.Lost("oneforall", s, "width", fs)',
+    "cardwidewait": ("Cards.lua", "T.Done(fs) return uk end\n    Later(fs, s)\n", "T.Done(fs) return uk end\n", 24),
+    "cardsubroom": ("Cards.lua", "return ns.Fit.Take(fs, s, line, ns.Fit.Known(cw, cw - LEFT - 4))", "return line", 24),
+    "cardfeedroom": ("Cards.lua", 'return ns.Fit.Take(fs, s, uk .. " " .. rank, Self(fs))', 'return uk .. " " .. rank',
                      24),
-    "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
-    "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
-    "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),
+    "cardflightroom": ("Cards.lua", "    return ns.Fit.Take(fs, s, uk, Self(fs))\n", "    return uk\n", 24),
+    # lesson 5 again (2026-12-20): its place painted before its width: asked again after the SetWidth (Fit.Again)
+    "flightagain": ("Fit.lua", '        pcall(hooksecurefunc, fs, "SetWidth", OnWidth)\n', "", 24),
     # the owner's shot of 2026-12-10: its flight bar's "Next: <stop>" line, and a stop the sources know as "The <stop>"
     "flightnext": ("Cards.lua", "    if uk == nil then uk = W.FlightNext(fs, s) end\n", "", 24),
     "stopthe": ("Cards.lua", "    return J.Zone(THE .. p) or J.Text(THE .. p)\n", "    return nil\n", 24),
@@ -37,7 +39,8 @@ MUTANTS = {
     "cardwait": ("Cards.lua", "        if later then Later(fs, s) end\n", "", 24),
     # lesson 108: why its title ended English, saved while /uadd missed on (route, width)
     "cardlost": ("Cards.lua", 'U.Lost("oneforall", s, later and "later" or "route", fs)', "local _ = later", 24),
-    "cardlostwide": ("Cards.lua", '    U.Lost("oneforall", s, "width", fs)\n    return false\nend', "    return false\nend", 24),
+    "cardlostwide": ("Fit.lua", "    if v ~= true then F.Lost(fs, s, w, room, en) end\n", "", 24),
+    "lostpx": ("Lost.lua", '    if type(px) ~= "table" then return nil end\n', "    do return nil end\n", 24),
     # the owner's shot of 2026-12-20 ("Minor Wizard Oil" English with ClassicUA on): the item's id for ClassicUA's API
     "cardid": ("Cards.lua", "        local ok, v = pcall(P.Item, s, id)\n", "        local ok, v = pcall(P.Item, s)\n", 24),
     "cardidname": ("CardWait.lua", 'and n ~= "" and n ~= en then return nil end', 'and n == "" then return nil end', 24),

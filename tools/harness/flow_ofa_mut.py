@@ -104,12 +104,16 @@ MUTANTS = {
     "zonetag": ("Pets.lua", "    local word = TAGS[tag] and P.Exact(tag)\n", "    local word = nil\n", 17),
     "petgate": ("Pets.lua", "    return t ~= nil and t ~= false and (t.family[s] or t.ability[s]) == true\n",
                 "    return false\n", 17),
-    # the 2026-11-28 review (step 18): a twin wider than its English, its Where to tame row
-    "capswide": ("Caps.lua", "    if Fit.Wider(w, holder:GetWidth()) then\n", "    if false then\n", 18),
+    # lesson 5 again (2026-12-20, step 30): its small-caps titles by their real room (Fit.lua's one rule)
+    "capswide": ("Caps.lua", "    local v = Fit.Verdict(r.ukW, room, r.enW)\n", "    local v = true\n", 30),
+    "capsroom": ("Caps.lua", "    local v = Fit.Verdict(r.ukW, room, r.enW)\n",
+                 "    local v = not Fit.Wider(r.ukW, r.enW)\n", 30),
+    "fitspill": ("Fit.lua", "    if type(en) == \"number\" and not F.Wider(w, en) and (not room or en > room + PX) then "
+                 "return true end\n", "", 30),
+    "fitenfont": ("Fit.lua", "    local en = Measure(fs, Bare(s), nil, true)\n", "    local en = Measure(fs, Bare(s))\n", 30),
     "where": ("Pets.lua", "table.insert(ROUTED, 1, Where)\n", "", 18),
     "families": ("Pets.lua", "ROUTED[#ROUTED + 1] = Families\n", "", 18),
-    "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then ",
-                "        if false then ", 18),
+    "fitzone": ("Screen.lua", "        if uk and not fit then ", "        if false then ", 18),
     "tamelevel": ("Routed.lua", '    if not x and find(inner, "^%d+%-?%d*$") then x = inner end\n', "", 17),
     "tametag": ("Tames.lua", "    local word = tag and TagWord(tag)\n", "    local word = nil\n", 16),
     # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate
@@ -137,7 +141,7 @@ MUTANTS = {
     "short": ("Tames.lua", "    local w = full and short and Gloss(SHORT[en])\n", "    local w = nil\n", 19),
     "famword": ("Tames.lua", "local function Fam(f) return J.Text(f) or P.Exact(f) end",
                 "local function Fam(f) return J.Text(f) end", 19),
-    "tamefit": ("Fit.lua", "        return w <= box + PX or not F.Wider(w, en)\n", "        return true\n", 19),
+    "tamefit": ("Fit.lua", "        F.Lost(fs, s, w, box, en)\n        return false\n", "        return true\n", 19),
     # the owner's shots and missed log of 2026-11-29 evening (Readers.lua, Joined.lua Prof; steps 13 and 20)
     "hand": ("Readers.lua", "ROUTED[#ROUTED + 1] = Hand\n", "", 13),
     "handgate": ("Readers.lua", "return sub(s, -#HANDS[1]) == HANDS[1] or sub(s, -#HANDS[2]) == HANDS[2]", "return false", 13),
@@ -224,9 +228,10 @@ MUTANTS = {
     "trainedspell": ("Trained.lua", "    if not uk then return false end                -- a spell",
                      "    if not uk then uk = head end                -- a spell", 25),
     "trainedtail": ("Trained.lua", "if not hit then return n > 0 and false or nil end", "if not hit then break end", 25),
-    "trainedroom": ("Trained.lua", "        return Fit.Room(fs, s, uk, box)\n", "        return true\n", 25),
-    "trainedtitleroom": ("Trained.lua", 'return Fit.Room(fs, s, uk, Num(f, "GetWidth") - 74 - 40)', "return true", 25),
-    "trainedfit": ("Fit.lua", "    if trained ~= nil then return trained end\n", "", 25),
+    "trainedroom": ("Trained.lua", "        return Fit.Room(fs, s, uk, box), true\n", "        return true, true\n", 25),
+    "trainedtitleroom": ("Trained.lua", "return Fit.Room(fs, s, uk, fw > 0 and fw - 74 - 40 or nil), true",
+                         "return true, true", 25),
+    "trainedfit": ("Fit.lua", "    if mine then return trained end\n", "", 25),
     "coinstail": ("Routed.lua", "        vals[#vals + 1] = tail\n", "        t = nil\n", 25),
     "fiticons": ("Fit.lua", '    t, n = t:gsub("|T[^|]*|t", "")\n', "    n = 0\n", 25),
     "trainedbare": ("Screen.lua", "        if item == nil then item = ns.Words.TrainedBare(fs, s) end", "", 25),
@@ -247,7 +252,7 @@ MUTANTS = {
     "borninstall": ("Module.lua", "    U.SafeCall(Born.Install)\n", "", 29),
     "bornrange": ("Born.lua", 'local v = lo and (lo .. " - " .. hi) or ', "local v = ", 29),
     "bornfont": ("Born.lua", "    if not U.CyrFix(fs, kept) then return false end\n", "", 29),
-    "bornroom": ("Born.lua", "if F and not F.Room(fs, en, uk, Room(fs, kind), true) then", "if false then", 29),
+    "bornroom": ("Born.lua", "if F and not F.Room(fs, en, uk, Room(fs, kind)) then", "if false then", 29),
     "bornfrom": ("Born.lua", "kind = U.CalledFrom(FROM) == true and k", "kind = k", 29),
     "borncraft": ("Born.lua", ' and f:GetObjectType() == "Frame" then return "craft" end', ' then return nil end', 29),
     "bornhold": ("Module.lua", "        U.SafeCall(Born.Sync)                       -- its labels on game frames (Born.lua)\n",
@@ -261,4 +266,5 @@ from flow_ofa_mut_books import MUTANTS as _BOOKS  # noqa: E402  step 28 (6.13.0 
 MUTANTS.update(_BOOKS)
 from flow_ofa_mut_cards import MUTANTS as _CARDS  # noqa: E402  step 24 (Cards.lua: buff cards, feed, flights, dock)
 MUTANTS.update(_CARDS)
-CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua"}  # in the core UADD folder
+CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua",
+             "Lost.lua"}  # in the core UADD folder

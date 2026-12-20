@@ -5,7 +5,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Fonts, drawing
 - 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
-- 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale
+- 5+ A Fit real room (shown parts); unknown: ask later; no: U.Lost px; not font/scale
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/-Forced/FontOursOn
 - 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
@@ -113,7 +113,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash
-- 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list), not stand-in
+- 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list)
 - 107 A Fix ends in player data (triage.py)
 - 108 A Why EN: U.Lost
 

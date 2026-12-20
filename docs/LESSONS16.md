@@ -201,3 +201,23 @@ test stays. Rule: a room that is nil or 0 is asked again (GearQuest: 2 s timer, 
 `python3 tools/harness/flow_gq_window.py --prove` step "window 6" (`flow_gq_width.py`; mutants `waitnil`, `enbound`,
 `lostcall`, `unknownno`) and `python3 tools/harness/flow_pawn_scales.py --prove` step 14 (`flow_pawn_room.py`;
 mutants `selenglish`, `selunknown`, `sellost`).
+
+**Lesson 5 again, fit the real room, never "no longer than the English" (OneForAll, every site, 2026-12-20).** An
+audit of OneForAll's width tests found the same fault in five forms. Its small-caps titles (`Caps.lua`) were refused
+whenever ours was wider than the English x1.05 + 2, though most stand in rooms far wider (a 400-wide recipe box, a
+600-wide setup window); its column heads always kept 16 px for a sort arrow, also on columns without one, and a
+right-aligned head was held to the column width where OneForAll itself gives it 999. A "no" stuck for good: Caps
+kept `r.bad`, a flight bar's place was judged before its host set its width, a craft label with no room yet was a
+no, a trainer window at width 0 was a no. Only the cards and Screen said why (`U.Lost`), with no numbers. The
+harness drew every font at 12, so nothing showed near the limit. Rule, one for every site (`Fit.lua` `F.Verdict`):
+ours is taken when it fits the real room (only the neighbours shown now: an arrow only where that column has one),
+or when it is no wider than the English x1.05 + 2 where the English does not fit either; a room not known yet is
+"ask later" (after the host's `SetWidth`, or a few short timers, never in combat), never a kept no; each refusal
+calls `U.Lost(mod, en, "width", fs, {ours, room, en})`, saved as "ours/room/en px". Measure the English in its own
+font, not the Cyrillic one. Measured (step 30): small-caps titles English 18 of 45 before, 2 now; card titles 2
+of 58 and flight stops 25 of 67, before and now (those are really too wide). Fix: `UADD_OneForAll/Fit.lua`
+(`Verdict`, `Take`), `Caps.lua`, `CapsRoom.lua`, `Cards.lua`, `Screen.lua`, `Born.lua`, `Trained.lua`,
+`UADD/Lost.lua`. Check: `python3 tools/harness/flow_ofa.py --prove` step 30 (`ofa_room.py`, `flow_ofa_room.lua`:
+every caps title, card title and flight name at its real size and room fails when refused though it fits;
+mutants `capswide`, `capsroom`, `fitspill`, `fitenfont`), step 28 heads (`headroom`, `headopen`, `headlate`,
+`fitunknown`), step 24 (`flightagain`, `cardlostwide`, `lostpx`), `python3 -m unittest tools.test_health_lost`.

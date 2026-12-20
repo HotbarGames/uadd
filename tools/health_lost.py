@@ -4,7 +4,7 @@ game-health report (tools/health_report.py game_health, run by tools/missed.py w
 Saved format, UADD_DB.health.lost (written only while "/uadd missed on"):
   { v = UADD version (a new version starts the record again), since, last, n = rows kept, more = rows past the cap,
     fonts = "<UADD_CyrFont made>/<button copies made>" (each capped at 64),
-    list = { ["why|mod|len:hash"] = { why, mod, en, path, n, at, l } } }
+    list = { ["why|mod|len:hash"] = { why, mod, en, path, n, at, l, px = "<ours>/<room>/<English>" px, "?" unknown } } }
 Prints plain lines, the reasons the player can see fixed first; returns the problem count (rows of the installed
 version; "route" and "later" rows only report: a game name no source has stays English by rule, lesson 9, and a
 "not now" is asked again). Standard library only.
@@ -59,6 +59,8 @@ def lost(saved_dbs, current=None):
                                            WHAT.get(why, ""))
         if e.get("path"):
             line += "  (%s)" % _s(e.get("path"))
+        if _s(e.get("px")):                         # a fit's numbers (lesson 5 again): ours / room / English, px
+            line += "  ours/room/en %s px" % _s(e.get("px"))
         print(line)
         if not old and why not in REPORT:
             problems += 1

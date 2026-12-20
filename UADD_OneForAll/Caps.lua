@@ -15,7 +15,7 @@
 local _, ns = ...
 local U = UADD
 local W = ns.Words
-local Fit = ns.Fit                                  -- Fit.lua, loaded before: a twin wider than its English stays English
+local Fit = ns.Fit                                  -- Fit.lua, loaded before: its one rule of room (lesson 5)
 local C = {}
 ns.Caps = C
 
@@ -25,7 +25,9 @@ local KEY = "oneforall"
 -- Plain tables: frames live for the session anyway, its few UI tables and our few wraps with them.
 local T, mine = {}, {}
 local depth = 0
-local rec = {}                                      -- holder -> { letters = {fs...}, args = {...}, uk =, twin =, bad = }
+-- holder -> { letters = {fs...}, args = {...}, uk =, en =, twin =, bad =, enW =, ukW =, fit = true/false/nil (room
+-- not read yet), center = its point while centred, tries, timer, hooked }
+local rec = {}
 local kept = {}                                     -- U.CyrFix records of the twins' pieces
 local NEWS = { "WhatsNew", "NewsShot" }            -- its news window (Screen.lua SKIP_PREFIX): never ours
 
@@ -57,18 +59,33 @@ local function Pieces(f)
     return out
 end
 
--- Its list's column heads (UI/Dungeons.lua headerCol, 6.13.0: a Button as wide as its column, one title in it, a sort
--- arrow of 16 beside some; the owner's shot of 2026-12-11: "Dungeon", "Key", "Quests", "Prepare" stayed English, each
--- wider in ours than its English). Ours fits within the column with room for an arrow, so its long-name step (a
--- smaller title when one runs past its column) never makes ours smaller (lesson 5).
-local ARROW, PAD = 16, 4
-local function Head(holder, w)
-    local ok, p = pcall(holder.GetParent, holder)
-    if not ok or type(p) ~= "table" or type(p.GetObjectType) ~= "function" or p:GetObjectType() ~= "Button" then
-        return false
+-- Its room (lesson 5 again, 2026-12-20): Fit.lua's one rule on the room where its caller placed the title (CapsRoom.lua;
+-- its caller places it right after the call, so the room is read on the next frame): ours within it, else no wider
+-- than an English that would not fit there either, else the English (recorded with its numbers, lesson 108).
+-- Not placed yet (no point, no width): asked again a few times, then when it shows; never a final no. While its
+-- caller lays it out (the call itself) the holder keeps the English's width, so its long-name step (a smaller title
+-- when one runs past its column) never makes ours smaller (lesson 5).
+local RETRY, TRIES = 1, 5
+local Num, Point, Room = ns.CapsRoom.Num, ns.CapsRoom.Point, ns.CapsRoom.Room
+
+-- Its pieces were placed one after another by their widths in its own font; in ours each keeps its gap after the
+-- one before (so no letters run into each other), and the twin is as wide as its pieces now.
+local function Relay(twin, pieces, pre)
+    local list = {}
+    for i, fs in ipairs(pieces) do
+        local p, rel, rp, x, y = Point(fs)
+        if not p then return end
+        list[#list + 1] = { fs = fs, p = p, rel = rel or twin, rp = rp, x = x, y = y, w0 = pre[i] }
     end
-    local pw = tonumber(p:GetWidth())
-    return pw ~= nil and pw > 0 and w + ARROW <= pw - PAD
+    table.sort(list, function(a, b) return a.x < b.x end)
+    local x, last, total = nil, nil, 0
+    for _, e in ipairs(list) do
+        x = last and (x + Num(last.fs, "GetStringWidth") + (e.x - last.x - last.w0)) or e.x
+        e.fs:ClearAllPoints()                       -- each piece has its one point (UI.SmallCaps)
+        e.fs:SetPoint(e.p, e.rel, e.rp, x, e.y)
+        last, total = e, x + Num(e.fs, "GetStringWidth")
+    end
+    twin:SetWidth(math.max(1, total))
 end
 
 -- The twin of ours, built once, every piece in a Cyrillic font; nil (and the English for good) when one did not take.
@@ -81,38 +98,87 @@ local function Twin(holder, r)
     twin:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", 0, 0)
     twin:Hide()
     local pieces = Pieces(twin)
-    local pre = Fit.Sum(pieces)
+    local pre = {}
+    for i, fs in ipairs(pieces) do pre[i] = Num(fs, "GetStringWidth") end
     for _, fs in ipairs(pieces) do
         if not U.CyrFix(fs, kept) then r.bad = true return nil end
     end
-    -- lesson 5: its gaps and its pieces as our font draws them, against the English it replaces; wider: the English,
-    -- unless it is a column head with room for ours (Head)
-    local w = twin:GetWidth() - pre + Fit.Sum(pieces)
-    if Fit.Wider(w, holder:GetWidth()) then
-        if not Head(holder, w) then r.bad = true return nil end
-        r.enW, r.ukW = holder:GetWidth(), w
-    end
+    Relay(twin, pieces, pre)
+    r.ukW = Num(twin, "GetWidth")
     r.twin = twin
     return twin
 end
 
--- One title: ours (the twin shown, its English letters hidden) or its English (letters shown, the twin hidden). A
--- column head wider in ours: its holder as wide as the title shown (its layout reads it right after the call).
+-- Ours may show: it fit its room (r.fit), or its room is not read yet and ours is no wider than its English.
+local function Fits(r)
+    return r.fit == true or (r.fit == nil and not Fit.Wider(r.ukW, r.enW))
+end
+
+-- The holder as wide as the title shown (its sort arrow sits after it); a centred one centred again.
+local function Place(holder, r, ours)
+    local w = ours and r.ukW or r.enW
+    if Num(holder, "GetWidth") ~= w then holder:SetWidth(w) end
+    local c = r.center
+    if c then                                       -- its one point (Room read it so), moved by half the difference
+        holder:ClearAllPoints()
+        holder:SetPoint(c[1], c[2], c[3], c[4] - (ours and math.floor((r.ukW - r.enW) / 2 + 0.5) or 0), c[5])
+    end
+end
+
+-- One title: ours (the twin shown, its English letters hidden) or its English (letters shown, the twin hidden).
 local function Show(holder, r, ours)
-    local twin = ours and Twin(holder, r) or r.twin
-    ours = ours and twin ~= nil
+    local twin = ours and Twin(holder, r) or nil
+    ours = twin ~= nil and Fits(r)
     for _, fs in ipairs(r.letters) do fs:SetShown(not ours) end
-    if twin then twin:SetShown(ours) end
-    if r.ukW then holder:SetWidth(ours and r.ukW or r.enW) end
+    if r.twin then r.twin:SetShown(ours) end
+    if r.fit ~= nil or not ours then Place(holder, r, ours) end   -- while its caller lays it out: as it made it
+end
+
+-- Its room read once it is placed (the next frame), never in combat; not placed yet: again, TRIES times, then when it
+-- shows.
+local Later
+local function Settle(holder)
+    local r = rec[holder]
+    if not r or r.fit ~= nil or r.bad or not ns.On() then return end
+    if U.AfterCombat(function() Settle(holder) end) then return end
+    if not ns.WordsWanted() then return end        -- held: asked again at the release (C.Sync)
+    if not Twin(holder, r) then return end
+    local room, centred = Room(holder)
+    local v = Fit.Verdict(r.ukW, room, r.enW)
+    if v == nil then Later(holder, r) return end
+    if centred then
+        local p, rel, rp, x, y = Point(holder)
+        if p then r.center = { p, rel or holder:GetParent(), rp, x, y } end
+    end
+    r.fit = v
+    if not v then Fit.Lost(holder, r.en, r.ukW, room, r.enW) end   -- why, with its numbers (lesson 108)
+    Show(holder, r, true)
+end
+local function OnShow(holder)
+    local r = rec[holder]
+    if r and r.fit == nil then r.tries = 0 Later(holder, r) end
+end
+Later = function(holder, r)
+    if r.timer or not (C_Timer and C_Timer.After) then return end
+    if r.tries >= TRIES then
+        if not r.hooked and type(holder.HookScript) == "function" then
+            r.hooked = pcall(holder.HookScript, holder, "OnShow", function(f) U.SafeCall(OnShow, f) end)
+        end
+        return
+    end
+    r.tries, r.timer = r.tries + 1, true
+    C_Timer.After(r.tries == 1 and 0 or RETRY, function() r.timer = false U.SafeCall(Settle, holder) end)
 end
 
 local function Mark(t, holder, parent, text, big, small, color, template)
     if type(holder) ~= "table" or type(text) ~= "string" or News(parent) then return end
     local uk = W.Translate(text)
     if type(uk) ~= "string" or uk == "" then return end
-    local r = { letters = Pieces(holder), args = { big, small, color, template }, uk = uk, t = t }
+    local r = { letters = Pieces(holder), args = { big, small, color, template }, uk = uk, t = t, en = text,
+        enW = Num(holder, "GetWidth"), tries = 0 }
     rec[holder] = r
     Show(holder, r, ns.WordsWanted())
+    Later(holder, r)
 end
 
 local function Finish(t, parent, text, big, small, color, template, ok, ...)
@@ -144,6 +210,7 @@ function C.Sync()
     for holder, r in pairs(rec) do
         local ok, err = pcall(Show, holder, r, ours)
         if not ok then Fail(err) end
+        if ours and r.fit == nil and not r.bad then r.tries = 0 Later(holder, r) end   -- its room not read yet
     end
 end
 

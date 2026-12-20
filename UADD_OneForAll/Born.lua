@@ -72,7 +72,10 @@ local READ = {
 -- Its room: the map's top right third (its own map button sits at the top left), the timer frame's width.
 local function Room(fs, kind)
     local f = fs:GetParent()
-    if kind == "craft" then return f and tonumber(f:GetWidth()) end
+    if kind == "craft" then
+        local w = f and tonumber(f:GetWidth())
+        return w and w > 0 and w or nil
+    end
     local box = f and f:GetParent()
     local w = box and tonumber(box:GetWidth())
     return w and w > 0 and w / 3 or nil
@@ -87,8 +90,11 @@ end
 
 -- Ours on fs in a font with Cyrillic, read back; else its English and its own font.
 local function Put(fs, en, uk, kind)
+    -- Fit.Room's rule: within its room, else no wider than an English that would not fit there either; no room known
+    -- (its map not laid out): no wider than its English, else English until its next SetText (each map change, each
+    -- tick of the timer) asks again (lesson 5 again)
     local F = ns.Fit
-    if F and not F.Room(fs, en, uk, Room(fs, kind), true) then
+    if F and not F.Room(fs, en, uk, Room(fs, kind)) then
         pcall(U.FontsForced, U.CyrUnfix, fs, kept)
         return false
     end

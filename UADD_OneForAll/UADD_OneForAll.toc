@@ -50,6 +50,7 @@ Fit.lua
 CardWait.lua
 FlightRoom.lua
 Cards.lua
+CapsRoom.lua
 Caps.lua
 Born.lua
 Screen.lua

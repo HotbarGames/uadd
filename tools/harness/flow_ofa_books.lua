@@ -176,10 +176,15 @@ R.books = function()
     -- its Dungeons and Raids list's column heads (UI/Dungeons.lua headerCol, 6.13.0; the owner's shot of 2026-12-11:
     -- "Dungeon", "Key", "Quests", "Prepare" stayed English): ours within its column, room left for a sort arrow, its
     -- holder as wide as ours (its layout reads it); a column too narrow for ours: English
-    local function HeadCol(w)
+    -- placed as headerCol places it (after the call: LEFT 10, or RIGHT at -4 less its arrow), its arrow made after
+    -- the call on a sortable column; its room read the next frame (lesson 5 again, 2026-12-20)
+    local function HeadCol(w, arrow, right)
         local b = CreateFrame("Button", nil, main)
         b:SetSize(w, 22)
-        return OneForAll.UI.SmallCaps(b, "Quests", 12, 9, { 1, 0.8, 0.2 })
+        local hd = OneForAll.UI.SmallCaps(b, "Quests", 12, 9, { 1, 0.8, 0.2 })
+        if right then hd:SetPoint("RIGHT", b, "RIGHT", -4 - (arrow and 16 or 0), 0) else hd:SetPoint("LEFT", 10, 0) end
+        if arrow then b.arrow = b:CreateTexture(nil, "OVERLAY") b.arrow:SetSize(12, 12) b.arrow:Show() end
+        return hd
     end
     local function Ours(hd)                          -- a shown twin piece in Cyrillic, its English letters hidden
         for _, r in ipairs(UADD.Regions(hd)) do if r:IsShown() then return false end end
@@ -190,11 +195,29 @@ R.books = function()
         end
         return false
     end
-    local wide, narrow = HeadCol(76), HeadCol(30)
+    local wide, narrow, open = HeadCol(120), HeadCol(30), HeadCol(30, true, true)
     local enW = narrow:GetWidth()
+    M.wait(0.1)
     Res(out, "column heads: ours within its column, its holder as wide as ours; a narrow one English",
         Ours(wide) and wide:GetWidth() > enW and not Ours(narrow), ("%s %.1f / %.1f"):format(tostring(Ours(wide)),
         wide:GetWidth(), enW))
+    Res(out, "column heads: right-aligned, as wide as it likes (headerCol's room 999, its free space on its left)",
+        Ours(open), ("%.1f"):format(open:GetWidth()))
+    -- its sort arrow (16) only on a column that has one: room for ours without it, not with it
+    local ukW = wide:GetWidth()
+    local noArrow, arrowed = HeadCol(ukW + 10 + 4 + 8), HeadCol(ukW + 10 + 4 + 8, true)
+    M.wait(0.1)
+    Res(out, "column heads: no sort arrow: its room is ours; one with an arrow too narrow: English",
+        Ours(noArrow) and not Ours(arrowed), ("%s %s"):format(tostring(Ours(noArrow)), tostring(Ours(arrowed))))
+    -- placed later than the next frame (its room not known yet): asked again, never a final no
+    local late = HeadCol(120)
+    late:ClearAllPoints()
+    M.wait(0.1)
+    local before = Ours(late)
+    late:SetPoint("LEFT", 10, 0)
+    M.wait(1.5)
+    Res(out, "column heads: placed late: English until then, ours once its room is read", not before and Ours(late),
+        ("%s %s"):format(tostring(before), tostring(Ours(late))))
     M.key(true)
     Res(out, "column heads: held, the English at its own width", not Ours(wide) and wide:GetWidth() == enW, "")
     M.key(false)

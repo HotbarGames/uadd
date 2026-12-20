@@ -222,8 +222,8 @@ def _replace(name, *pairs):
 
 def proofs():
     """(step, cuts): each step with its fix taken out."""
-    gate = "function U.Lost(mod, en, why, fs)\n    if not (U.MissedOn and U.MissedOn()) then return end\n"
-    return [("lost 1", {"Lost.lua": _replace("Lost.lua", gate, "function U.Lost(mod, en, why, fs)\n")}),
+    gate = "function U.Lost(mod, en, why, fs, px)\n    if not (U.MissedOn and U.MissedOn()) then return end\n"
+    return [("lost 1", {"Lost.lua": _replace("Lost.lua", gate, "function U.Lost(mod, en, why, fs, px)\n")}),
             ("lost 2", {"Walk.lua": _replace("Walk.lua", 'Lost(t, Text(fs) ~= uk and "back" or nil, fs) if',
                                              "if")}),
             ("lost 3", {"Walk.lua": _replace("Walk.lua", 'Put(fs, r.en) Lost(r.en, "box", fs) end',

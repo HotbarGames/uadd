@@ -171,7 +171,7 @@ class Guards(unittest.TestCase):
 
     def test_files_listed(self):
         self.assertEqual(set(module_code()), {"Words.lua", "Joined.lua", "Routed.lua", "Glued.lua", "Chars.lua", "Tames.lua", "Pets.lua",
-                                                "Trained.lua", "Extras.lua", "Rares.lua", "Readers.lua", "Books.lua", "Gear.lua", "Bis.lua", "Sets.lua", "Reals.lua", "Fit.lua", "CardWait.lua", "FlightRoom.lua", "Cards.lua", "Caps.lua", "Born.lua", "Screen.lua", "Menus.lua", "Chat.lua",
+                                                "Trained.lua", "Extras.lua", "Rares.lua", "Readers.lua", "Books.lua", "Gear.lua", "Bis.lua", "Sets.lua", "Reals.lua", "Fit.lua", "CardWait.lua", "FlightRoom.lua", "Cards.lua", "CapsRoom.lua", "Caps.lua", "Born.lua", "Screen.lua", "Menus.lua", "Chat.lua",
                                                 "Language.lua", "Module.lua", "SelfTest.lua"})
         toc = (MOD / "UADD_OneForAll.toc").read_text(encoding="utf-8")
         for name in module_code():
