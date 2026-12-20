@@ -151,6 +151,43 @@ function UI.SmallCaps(parent, text, big, small, color, template)
 end
 S.SmallCaps = UI.SmallCaps          -- its own function, for the flow's "off gives it back" check (lesson 37)
 
+-- Its zone level on the world map (UI/MapButton.lua zoneLevel, 6.18): a nameless 1x1 frame on the map's scroll
+-- frame, made on first use, its font set by hand (outlined), its text set at each map change, map open and setting
+-- toggle; no level: hidden. fmt: its L["Level %s"], fed by the flow (flow_ofa_born.lua).
+local zoneText
+function S.ZoneLevel(fmt, lo, hi)
+    if not lo then if zoneText then zoneText:Hide() end return zoneText end
+    if not zoneText then
+        if not rawget(_G, "GameFontNormalLarge") then CreateFont("GameFontNormalLarge"):SetFont("Fonts\\FRIZQT__.TTF", 16, "") end
+        local parent = WorldMapFrame.ScrollContainer or WorldMapFrame
+        local f = CreateFrame("Frame", nil, parent)
+        f:SetSize(1, 1) f:SetFrameStrata("HIGH") f:SetFrameLevel(510)
+        f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -12, -10)
+        zoneText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        zoneText:SetPoint("TOPRIGHT")
+        local font, size = zoneText:GetFont()
+        if font then zoneText:SetFont(font, size or 15, "OUTLINE") end
+    end
+    zoneText:SetText(string.format(fmt, lo == hi and tostring(lo) or (lo .. " - " .. hi)))
+    zoneText:Show()
+    return zoneText
+end
+
+-- Its craft timer over the cast bar (QoLExtras.lua makeLabel): a nameless 200x16 frame on UIParent, its text set
+-- each quarter second. fmt: its L["%d left - %d:%02d"], fed by the flow.
+local craft
+function S.CraftLeft(fmt, n, left)
+    if not craft then
+        craft = CreateFrame("Frame", nil, UIParent)
+        craft:SetSize(200, 16) craft:SetFrameStrata("HIGH")
+        craft.text = craft:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        craft.text:SetPoint("CENTER")
+    end
+    craft.text:SetText(string.format(fmt, n, math.floor(left / 60), math.floor(left % 60)))
+    craft:Show()
+    return craft.text
+end
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:SetScript("OnEvent", function() S.Build() end)

@@ -243,6 +243,17 @@ MUTANTS = {
     "extrasheads": ("Extras.lua", '"leaves in ", "arrives in ", "From the addon " }', "}", 26),
     "extrasskill": ("Extras.lua", '"^Herbalism %d+$", "^Mining %d+$" }', "}", 26),
     "dockroot": ("Screen.lua", '"OneForAllDockTimer", ', "", 26),
+    # its labels on game frames (Born.lua): caught at birth, the range a value, font, room, stack, hold, off
+    "borninstall": ("Module.lua", "    U.SafeCall(Born.Install)\n", "", 29),
+    "bornrange": ("Born.lua", 'local v = lo and (lo .. " - " .. hi) or ', "local v = ", 29),
+    "bornfont": ("Born.lua", "    if not U.CyrFix(fs, kept) then return false end\n", "", 29),
+    "bornroom": ("Born.lua", "if F and not F.Room(fs, en, uk, Room(fs, kind), true) then", "if false then", 29),
+    "bornfrom": ("Born.lua", "kind = U.CalledFrom(FROM) == true and k", "kind = k", 29),
+    "borncraft": ("Born.lua", '        kind = "craft"\n', "        return false\n", 29),
+    "bornhold": ("Module.lua", "        U.SafeCall(Born.Sync)                       -- its labels on game frames (Born.lua)\n",
+                 "", 29),
+    "bornoff": ("Module.lua", "    U.SafeCall(Born.Remove)\n", "", 29),
+    "bornon": ("Module.lua", "    U.SafeCall(Born.Sync)\nend", "end", 29),
 }
 from flow_ofa_mut_sets import MUTANTS as _SETS  # noqa: E402  step 27 (6.11 gear sets, Reals)
 MUTANTS.update(_SETS)

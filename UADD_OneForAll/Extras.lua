@@ -9,7 +9,8 @@
 --     MapLandmarks.lua pin tooltip), its plugin tooltip ("From the addon <name>", UI/Plugins.lua) and a herb's or vein's
 --     skill ("<profession> <skill>", QoLExtras.lua nodeTip). Words.lua's Shapes and Glued read those lines themselves.
 --   Its dock window ("OneForAllDockTimer", made late on UIParent) is a root in Screen.lua.
--- Its craft timer over the cast bar (QoLExtras.lua makeLabel) is a frame with no name on UIParent: no walk meets it.
+-- Its craft timer over the cast bar (QoLExtras.lua makeLabel) is a frame with no name on UIParent: no walk meets it;
+-- Born.lua catches its label at birth.
 
 local _, ns = ...
 local U = UADD

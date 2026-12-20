@@ -55,3 +55,13 @@ beside it on the same row): the addon's cut, not ours (lesson 75 again); its ful
 Fix: `UADD_OneForAll/FlightRoom.lua` (new), `Cards.lua` W.FlightNext. Check: `python3 tools/harness/flow_ofa.py
 --prove` step 24 "flight zone:" (`flow_ofa_flight.lua`: the bar built and painted as Flights.lua does), mutants
 `flightzone`, `flightwide`, `flightback`, `flighttime`.
+
+**Lesson 2 again, labels an addon puts on game frames (OneForAll zone level on the world map, 2026-12-20).** The
+owner reported "Level 53 - 60" at the map's top right more than once. OneForAll draws it on a nameless frame on
+WorldMapFrame.ScrollContainer; its craft timer, on a nameless frame on UIParent, had the same gap (and a code comment
+that said so). No walk root and no known parent reaches them, so the words in our data never went in, and a range
+"53 - 60" was no value for the shared reader either. Rule: when mapping an addon, list every frame it makes on a game
+frame (WorldMapFrame, UIParent, Minimap) without a name; each is a root, a birth hook or a reason in the code. A gap
+noted in a comment is a bug to fix, not a note. Fix: `UADD_OneForAll/Born.lua` (new; at birth by place and stack,
+ours within its room in a Cyrillic font). Check: `python3 tools/harness/flow_ofa.py --prove` step 29
+(`flow_ofa_born.lua`, built as the pinned MapButton.lua and QoLExtras.lua build them), mutants `born*`.

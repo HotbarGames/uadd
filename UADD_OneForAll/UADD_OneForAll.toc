@@ -51,6 +51,7 @@ CardWait.lua
 FlightRoom.lua
 Cards.lua
 Caps.lua
+Born.lua
 Screen.lua
 Chat.lua
 Language.lua

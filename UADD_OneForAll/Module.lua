@@ -6,7 +6,8 @@
 -- drawn. Where they show:
 --   * its windows (the main window and its tabs, Settings, the info bar, the minimap and world map buttons, its own
 --     popups and small windows): Screen.lua (the core walker, U.Walk);
---   * its chat lines and its tooltip lines: Chat.lua (U.ChatLines, U.TipLines).
+--   * its chat lines and its tooltip lines: Chat.lua (U.ChatLines, U.TipLines);
+--   * its labels on game frames (the world map's zone level, the craft timer): Born.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its saved data (OneForAllDB,
 -- OneForAllCharDB), the game's globals and its addon messages are never written. On a client that is not English,
 -- or with OneForAll in another language, the module does nothing.
@@ -62,12 +63,13 @@ function ns.Guard(fn)
     end
 end
 
-local Screen, Chat, W, Caps = ns.Screen, ns.Chat, ns.Words, ns.Caps
+local Screen, Chat, W, Caps, Born = ns.Screen, ns.Chat, ns.Words, ns.Caps, ns.Born
 
 local function Sync()
     U.SafeCall(Screen.Sync)
     U.SafeCall(Chat.Sync)
     U.SafeCall(Caps.Sync)
+    U.SafeCall(Born.Sync)
 end
 ns.Sync = Sync
 
@@ -81,6 +83,7 @@ local function Begin()
     U.SafeCall(Chat.Install)
     U.SafeCall(Screen.Install)
     U.SafeCall(Caps.Install)
+    U.SafeCall(Born.Install)
     Sync()
 end
 
@@ -89,6 +92,7 @@ local function End()
     U.SafeCall(Chat.Remove)
     U.SafeCall(Screen.Remove)
     U.SafeCall(Caps.Remove)
+    U.SafeCall(Born.Remove)
     W.Forget()
 end
 ns.Begin, ns.End = Begin, End
@@ -144,6 +148,7 @@ if U.OnOriginal then
         if not ns.On() then return end
         U.SafeCall(Chat.Sync)
         U.SafeCall(Caps.Sync)                       -- its small-caps titles: no walk sees them (Caps.lua)
+        U.SafeCall(Born.Sync)                       -- its labels on game frames (Born.lua)
     end, TITLE)
 end
 

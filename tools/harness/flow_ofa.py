@@ -43,6 +43,9 @@ set line (the set as typed, only one the player has), the delete box and macro n
 a weight profile as typed by their place; its words ours): held, off, on again.
 28 (flow_ofa_books.lua, lessons 6, 9, 12, 56) its 6.13.0 lines: the book tooltip's "<zone> - <subzone>" and server
 flag, a book row's name (by its row's book, Item route), the quest prep window (a root) and its dungeon lines.
+29 (flow_ofa_born.lua, lessons 2, 5, 45, 48; measured as step 21) its labels on game frames, outside its windows: the
+world map's zone level ("Level 53 - 60", "Level 60") and the craft timer: ours whole in a Cyrillic font within its
+room, held, off (its own font), on again; made-up English, a narrow room, the same shape from other code: English.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -60,6 +63,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_OneForAll", "OneForAll"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "ofa", TARGET), session.FLAVOR)
 LAST = 8                                     # the steps in the main game; 9 real texts; 10 its own game
+WIDE = (21, 24, 25, 29)                      # the steps measured by the letters drawn (game(widths=True))
 OTHER = 'OneForAllDB = { language = "deDE", profiles = { Zorp = {} } }'
 
 CUT_LUA = r"""
@@ -114,6 +118,7 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_extras.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_sets.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_books.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_born.lua")))
     if widths:
         c.H.glyphWidths = True
     c.start()
@@ -129,7 +134,7 @@ def results(M, n):
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
         else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
         else M.R.extras if n == 26 else M.R.sets if n == 27 \
-        else M.R.books if n == 28 else M.R[n]
+        else M.R.books if n == 28 else M.R.born if n == 29 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -178,6 +183,35 @@ def bis_shapes(check):
     check(name, not missing, f"not in QoL.lua any more: {missing}")
 
 
+# Step 29 builds its labels on game frames in these shapes (lesson 60: from the pinned code; Born.lua).
+BORN_SHAPES = {
+    "UI/MapButton.lua": ('local parent = WorldMapFrame.ScrollContainer or WorldMapFrame',
+                         'local f = CreateFrame("Frame", nil, parent); f:SetSize(1, 1)',
+                         'zoneText:SetText(string.format(L["Level %s"], rangeText(lo, hi)))',
+                         'return lo == hi and tostring(lo) or (lo .. " - " .. hi)'),
+    "QoLExtras.lua": ('label = CreateFrame("Frame", nil, UIParent); label:SetSize(200, 16)',
+                      'self.text:SetText(string.format(L["%d left - %d:%02d"], leftN or 0, math.floor(left / 60), '
+                      'math.floor(left % 60)))'),
+}
+
+
+def born_shapes(check):
+    name = "29 its labels on game frames are built as the flow builds them (the pinned MapButton.lua, QoLExtras.lua)"
+    try:
+        import ofa_source
+        root = ofa_source.addon_dir()
+    except Exception as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
+    missing = []
+    for f, shapes in BORN_SHAPES.items():
+        path = os.path.join(root, *f.split("/"))
+        if not os.path.isfile(path):
+            return check(name, None, f"SKIP: OneForAll is not installed (no {f})")
+        code = read_text(path)
+        missing += [f"{f}: {s}" for s in shapes if s not in code]
+    check(name, not missing, f"not in the addon any more: {missing}")
+
+
 def steps(check):
     c, M, _ = game()
     for n in range(1, LAST + 1):
@@ -197,9 +231,10 @@ def steps(check):
             check(f"{n} {name}", ok, detail)
     del c
     c, M, _ = game(widths=True)
-    for n in (21, 24, 25):
+    for n in WIDE:
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
+    born_shapes(check)
     del c
     c, M, _ = game(OTHER)
     for name, ok, detail in results(M, 10):
@@ -208,7 +243,7 @@ def steps(check):
 
 def reach(step, cut=None):
     """Steps 1..step on a fresh game (10 and up: that step alone); returns (all passed, cut applied, failing names)."""
-    c, M, box = game(OTHER if step == 10 else None, cut, widths=step in (21, 24, 25))
+    c, M, box = game(OTHER if step == 10 else None, cut, widths=step in WIDE)
     bad = []
     try:
         for n in ((step,) if step >= 10 else range(1, step + 1)):
