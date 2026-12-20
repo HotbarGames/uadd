@@ -13,9 +13,10 @@ module's own data (ns.WP, read by M.want and M.fill in flow_wp.lua). Steps: flow
     9 settings built late, the 1 s walk stops. 10 keyboard free (lesson 16). 11 10 KB speed (lesson 22).
     No half-translated line (halves_mods.wp).
   * Game G: 18 ClassicUA's game font, Waypoint UI's real pinned font code (lesson 104 again, flow_wp_font.py).
+    19 the saved font note means "refusing now": set, gone at the next good login, set again (three sessions).
   * Game B: roots missing. Game E: errors in its SetText (lesson 26). Game C: ruRU client. Game F: 15 five errors
     in its own hooks, then on again: they work (lesson 19, flow_wp_errors.py).
-  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 18 must fail, so they have teeth.
+  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 19 must fail, so they have teeth.
 """
 import collections
 import gc

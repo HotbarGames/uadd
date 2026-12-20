@@ -70,6 +70,13 @@ local function Note(path)
         .. "Вибери в налаштуваннях Waypoint UI перший шрифт у списку, щоб бачити їх українською.")
 end
 
+-- The saved note means "refusing now" (lesson 104 again): once none of its own objects is in a picked font, it
+-- goes, so the gather (tools/health_dead.py) stops calling the module dead, and a later refusal says it again.
+local function Unnote()
+    if next(F.odd) ~= nil or type(ns.db) ~= "table" then return end
+    ns.db.fontNote = nil
+end
+
 -- Is p the game font's file? GameFontNormal's now, or the client's own Latin file: Waypoint UI saves the file its
 -- "Game Font" had at its first run (fontPath) and keeps it, found again in LibSharedMedia's list ("Friz Quadrata
 -- TT"); ClassicUA re-fonts the game font later, so the two differ while the player chose nothing (docs/LESSONS16.md,
@@ -84,7 +91,7 @@ end
 local function Fix(o)
     local p, size, flags = o:GetFont()
     F.odd[o] = nil
-    if U.IsCyrFont(p) then return true end
+    if U.IsCyrFont(p) then Unnote() return true end
     if not GameFile(p) then
         F.odd[o] = true
         Note(Norm(p) or "?")
@@ -96,7 +103,7 @@ local function Fix(o)
     busy = true
     local ok = pcall(function() o:SetFont(cyr, size, flags or "") end)
     busy = false
-    if ok and U.IsCyrFont((o:GetFont())) then return true end   -- read back (lesson 2)
+    if ok and U.IsCyrFont((o:GetFont())) then Unnote() return true end   -- read back (lesson 2)
     Back(o)
     return false
 end

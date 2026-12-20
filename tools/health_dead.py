@@ -29,7 +29,7 @@ SETTINGS = {
 # Keys a module saves when it refused or gave up: what it means for the player.
 SIGNS = {
     "fontNote": "its font check took the font for one the player picked and keeps English: "
-                "its texts on that font draw no Ukrainian (said once in chat, never again)",
+                "its texts on that font draw no Ukrainian (kept only while it refuses: said in chat when it starts)",
 }
 ERR_AT = re.compile(r"(UADD[\w]*/[\w/]+\.lua:\d+)")
 WHY = {"помилка під час запуску": "an error while it set up"}

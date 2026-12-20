@@ -45,6 +45,9 @@ local CUTS = {
     -- ClassicUA's game font, reads as a font the player picked (lesson 104 again, flow_wp_font.py).
     gamefile = { { "    return n ~= nil and (n == CLIENT or n == GamePath())", "\n",
                    "    return n ~= nil and n == GamePath()\n", file = "Fonts.lua" } },
+    -- unnote: the saved font note is never cleared, so the gather calls the module dead after it works again
+    -- (flow_wp_font.py, step 19).
+    unnote = { { "    ns.db.fontNote = nil\n", "\n", "", file = "Fonts.lua" } },
 }
 M.cut, M.wasCut = nil, false
 local hits = 0

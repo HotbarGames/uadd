@@ -7,7 +7,11 @@ LibSharedMedia), while ClassicUA re-fonts GameFontNormal, so the module took tha
 and drew nothing. The stand-in's hand model ("nil: the game font") could not show it. Here the game font is the file
 the installed ClassicUA's override gives GameFontNormal's base (render_oracle.classicua_override), and Waypoint UI's
 font choice is its own pinned code (customFont.lua, enum.lua, Preload.lua's UpdateFonts), run at PLAYER_LOGIN
-before UADD's handlers, as in the game. Mutant `gamefile` (flow_wp.lua CUTS) wants this step to fail."""
+before UADD's handlers, as in the game. Mutant `gamefile` (flow_wp.lua CUTS) wants this step to fail.
+
+Step 19: the saved font note (fontNote) means "refusing now": tools/health_dead.py reads it as a dead module, so it is
+set on a refusal, gone at the next login with the game font, and set and said again on a later refusal (three
+sessions, saved variables carried as on a /reload). Mutant `unnote` (never cleared) wants it to fail."""
 import os
 import re
 
@@ -19,6 +23,7 @@ from loader import lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEP = "18 ClassicUA's game font"
+STEP19 = "19 the font note"
 CLIENT_FILE = "Fonts\\FRIZQT__.TTF"     # the client's game font file: its "Game Font" before ClassicUA's override
 NOTE = "не має українських літер"       # Fonts.lua Note: the chat line for a font the player picked
 
@@ -43,14 +48,18 @@ def cua_file():
     return render_oracle.classicua_override().get(CF.GAME_FONT_BASE.get("GameFontNormal", ""))
 
 
-def _start(game_fn, p, code, cua, cut=None):
+def _start(game_fn, p, code, cua, cut=None, picked=False, saved=None):
+    """A game with the real font code. picked: the player's saved choice is a font from its list (no Cyrillic);
+    saved: {addon: saved variables' Lua source} from an earlier session's dump_saved (a /reload or a new login)."""
     def before(c, M):
+        if saved:
+            c.saved_text = saved
         c.lua.execute(read_text(os.path.join(HERE, "flow_wp_font.lua")))
         F = M.realFont
         F.gameFont(lua_str(cua))
         F.medium(lua_str("Friz Quadrata TT"), lua_str(CLIENT_FILE))   # LibSharedMedia's western default
         F.medium(lua_str("Zorp Sans"), M.CUSTOM)                       # a font of no Cyrillic, from its list
-        F.save(lua_str("fontPath"), lua_str(CLIENT_FILE))              # the owner's saved WaypointUI.lua
+        F.save(lua_str("fontPath"), M.CUSTOM if picked else lua_str(CLIENT_FILE))   # the owner's WaypointUI.lua
         F.load(*[lua_str(x) for x in code])
     return game_fn(p, cut=cut, before=before)
 
@@ -93,6 +102,43 @@ def steps(check, c, M, cua):
     check(f"{STEP}: no Lua errors", not errs, "; ".join(m[:160] for _, m, _ in errs[:3]))
 
 
+def _note(c):
+    """The saved font note (UADD_DB.modules.waypointui.fontNote) as it stands now, or None."""
+    db = c.lua.globals().UADD_DB
+    m = db and db.modules and db.modules.waypointui
+    v = m and m.fontNote
+    return txt(v) if v else None
+
+
+def _chat_notes(M):
+    return len([x for x in txt(M.lastChat(30)).split(" | ") if NOTE in x])
+
+
+def relog(check, game_fn, p, code, cua, cut=None):
+    """Step 19: the saved font note means "refusing now" (tools/health_dead.py reads it as a dead module): set on a
+    refusal, gone at the next login with the game font, set and said again on a later refusal."""
+    c, M = _start(game_fn, p, code, cua, cut=cut, picked=True)
+    custom = txt(M.CUSTOM).lower()
+    first = (_note(c), _chat_notes(M))
+    check(f"{STEP19}: a font the player picked: the note saved, said once in chat", first == (custom, 1), first)
+    saved = c.dump_saved()
+    c, M = _start(game_fn, p, code, cua, cut=cut, saved=saved)
+    put(M, "dist", "140 yds")
+    back = (_note(c), _chat_notes(M), t(M, "dist"))
+    check(f"{STEP19}: the next login with the game font: ours, the note gone", back == (None, 0, "140 ярдів"), back)
+    F = M.realFont
+    F.save(lua_str("fontPath"), M.CUSTOM)
+    F.again()
+    again = (_note(c), _chat_notes(M))
+    check(f"{STEP19}: a later pick of that font: the note saved and said again", again == (custom, 1), again)
+    gone = c.dump_saved()
+    c, M = _start(game_fn, p, code, cua, cut=cut, saved=gone)
+    check(f"{STEP19}: the game font again at the login after it: the note gone", _note(c) is None, _note(c))
+    errs = c.errors()
+    check(f"{STEP19}: no Lua errors", not errs, "; ".join(m[:160] for _, m, _ in errs[:3]))
+    return M
+
+
 def run(check, p, game_fn):
     code, why = real_code()
     cua = cua_file()
@@ -104,4 +150,9 @@ def run(check, p, game_fn):
     c, M = _start(game_fn, p, code, cua, cut="gamefile")
     steps(lambda name, ok, detail="": out.append(ok), c, M, cua)
     check("mutant gamefile (the module without that fix, in memory only): step 18 fails",
+          M.wasCut and not all(out), "cut not found" if not M.wasCut else "it passed" if all(out) else "")
+    relog(check, game_fn, p, code, cua)
+    out = []
+    M = relog(lambda name, ok, detail="": out.append(ok), game_fn, p, code, cua, cut="unnote")
+    check("mutant unnote (the module without that fix, in memory only): step 19 fails",
           M.wasCut and not all(out), "cut not found" if not M.wasCut else "it passed" if all(out) else "")
