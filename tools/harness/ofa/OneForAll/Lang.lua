@@ -3,7 +3,8 @@
 --   * FLT.LANGUAGES: { key, label } in the list's order; the labels are each language's own name.
 --   * UI.OpenDropDown(owner, options, current, onPick): ONE list frame for every drop-down, a nameless child of
 --     UIParent, made on the first call (lazy, as the addon); its rows are reused, each open sets their texts, ticks,
---     colours and OnClick again; the list is #options rows of 22 plus 8 tall, and remembers its owner.
+--     colours and OnClick again; each label is measured right after it is set (the list grows to its longest); the
+--     list is #options rows of 22 plus 8 tall, and remembers its owner.
 --   * S.Settings(): its General box under the main window: the pick button (a label "<name>  |cff9d9d9dv|r", SetLabel),
 --     whose click opens the list with FLT.LANGUAGES; a pick saves OneForAllDB.language through this code only
 --     (S.writes) and offers a reload (S.confirms). The language drawn is the one saved at load (S.loaded).
@@ -51,7 +52,9 @@ function UI.OpenDropDown(owner, options, current, onPick, width)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 22)
         r.text:SetText(o.label)
-        local sel = o.key == current
+        local need = (r.text:GetStringWidth() or 0) + 22 + (o.remove and 24 or 10) + 8   -- it grows to its longest
+        if need > w then w = math.ceil(need) end
+        local sel = not o.header and o.key == current
         r.check:SetShown(sel)
         if sel then r.text:SetTextColor(FLT.TextC(1, 0.82, 0.2)) else r.text:SetTextColor(0.92, 0.90, 0.84) end
         r:SetScript("OnClick", function() ddMenu:Hide() onPick(o.key) end)

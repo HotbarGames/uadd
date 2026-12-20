@@ -75,9 +75,9 @@ local function Paint()
     local on = Lg.Wanted()
     local en = open.en
     if on and en then
-        if en.check:IsShown() then
+        if U.Yes(en.check:IsShown()) then                     -- a secret answer: not shown (lesson 98)
             local r, g, b = en.text:GetTextColor()
-            if type(r) == "number" then ON = { r, g, b } end
+            if type(r) == "number" and not (U.Secret(r) or U.Secret(g) or U.Secret(b)) then ON = { r, g, b } end
             en.check:Hide()
         end
         Colour(en.text, OFF)
@@ -124,7 +124,9 @@ local function Make(m, w)
     e.check:SetPoint("LEFT", 5, 0)
     e.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
     e.check:Hide()
+    Lg.making = true                                -- our row's name: never its list's text (Menus.lua Take)
     e.label = e:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    Lg.making = false
     e.label:SetPoint("LEFT", 22, 0)
     Lg.Name(e.label)
     e:SetScript("OnClick", function() U.SafeCall(Pick) end)

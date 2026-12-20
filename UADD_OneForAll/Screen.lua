@@ -3,8 +3,10 @@
 -- ours still shows (lesson 23). OneForAll's own L, its saved data and the game's globals are never written.
 --   * Roots: its named frames (the main window with its tabs and Settings, the info bar, the minimap and world map
 --     buttons, its popups and small windows). A frame it makes later by its name prefix, or under a root, starts a
---     walk again (U.Walk's OnNewFrame), so windows made on first open are covered (lesson 2). Its drop-down list
---     (UI.OpenDropDown) and its own confirm box are under these roots or by the prefix.
+--     walk again (U.Walk's OnNewFrame), so windows made on first open are covered (lesson 2). Its own confirm box is
+--     under these roots or by the prefix. Its nameless windows on UIParent (its drop-down list, cascade menus, never
+--     lists, dungeon map settings, info bar menus) no root reaches: their texts are caught at birth and hooked here
+--     (Menus.lua).
 --   * Left out: its map pins (OneForAllMapPin*: game names) and its hidden scan tooltip.
 --   * The player's own names stay as typed (lesson 13): a text that is one of the player's profile names (its
 --     saved profile list) is never ours, in any of its frames.
@@ -162,8 +164,9 @@ local W = U.Walk({
     Lookup = function(en, fs)
         local s = U.Plain(en)
         if not s or ProfileName(s) then return nil, false end
-        if Typed(s) then return nil, false end
+        if Typed(s) or ns.Menus.Typed(fs, s) then return nil, false end   -- its menus: the player's names (Menus.lua)
         local item = ns.Words.SetText(fs, s)        -- its Gear Sets page: the player's names as typed (Sets.lua)
+        if item == nil then item = ns.Menus.Row(fs, s) end        -- its never list's row: the item by its id (Menus.lua)
         if item == nil then item = ns.Words.RealsName(fs, s) end -- its Reals token's name (Reals.lua)
         if item == nil then item = ns.Words.RowItem(fs, s) end   -- a Gear Planner row's item name (Readers.lua, lesson 56)
         if item == nil then item = ns.Words.BookRow(fs, s) end    -- a Library Books row's name (Books.lua, lesson 56)

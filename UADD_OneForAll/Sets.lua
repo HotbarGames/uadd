@@ -41,6 +41,7 @@ local function IsSet(s)                            -- one of the player's gear s
     return false
 end
 
+W.IsSet = IsSet                                     -- for Menus.lua: a set's name in its menus stays as typed
 local function Typed(s) return W.GearTyped ~= nil and W.GearTyped(s) or false end
 
 -- The set's name under the character: a label beside the set's icon (a texture of the same frame, GearSets.lua

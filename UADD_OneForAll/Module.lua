@@ -7,7 +7,8 @@
 --   * its windows (the main window and its tabs, Settings, the info bar, the minimap and world map buttons, its own
 --     popups and small windows): Screen.lua (the core walker, U.Walk);
 --   * its chat lines and its tooltip lines: Chat.lua (U.ChatLines, U.TipLines);
---   * its labels on game frames (the world map's zone level, the craft timer): Born.lua.
+--   * its labels on game frames (the world map's zone level, the craft timer): Born.lua;
+--   * its nameless windows on UIParent (its drop-down list, menus, never lists, dungeon map settings): Menus.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its saved data (OneForAllDB,
 -- OneForAllCharDB), the game's globals and its addon messages are never written. On a client that is not English,
 -- or with OneForAll in another language, the module does nothing.

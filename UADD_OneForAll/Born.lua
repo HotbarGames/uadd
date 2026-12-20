@@ -7,6 +7,8 @@
 --          format(L["%d left - %d:%02d"], ...) set four times a second.
 -- Known by their place: a nameless frame of that size on that game frame, made by OneForAll's own files (the stack,
 -- once per frame). Each text read whole: one that is not only its template and numbers stays English.
+-- Its nameless windows on UIParent (its lists, menus, the dungeon map settings) are caught here too, by their marks
+-- (Top), and handed to Menus.lua.
 -- Font: ours by U.CyrFix (its object, or its hand-set file at its own size: lessons 44, 45), read back; none: the
 -- English. Width (lesson 5): ours within its room (the map's top right third; the timer's 200), else English. Held: the English in our font (lesson 48); off: the English and its own font, only where ours
 -- still shows (lesson 23). Every hook is a Guard, not U.Safe (lesson 19): it also puts the English back after an off.
@@ -22,8 +24,8 @@ local KEY = "oneforall"
 local FROM = "AddOns[/\\]OneForAll[/\\]"
 
 local busy = false              -- our own SetText is running: the hook skips it
--- Plain tables (the client never frees a frame): only frames of the two shapes go in, so few.
-local seen = {}                 -- frame of their shape -> its kind ("map", "craft") or false (made by other code)
+-- Plain tables (the client never frees a frame): only frames of these shapes go in, so few.
+local seen = {}                 -- frame of their shape -> its kind ("map", "craft", "menu") or false (other code's)
 local labels = {}               -- fs -> its kind: hooked
 local kept = {}                 -- fs -> its own font (U.CyrFix)
 local st = {}                   -- fs -> { en, uk }: ours on it (or held over it)
@@ -127,23 +129,34 @@ local function OnSet(fs)
     end
 end
 
--- A new FontString: is its frame one of the two? Cheap tests first (lesson 12): no name, its parent, its size; then
--- who made it (the stack, once per frame of that shape).
+-- One of its nameless windows on UIParent (Menus.lua): its lists keep their rows in `rows` (set before their first
+-- text), its dungeon map settings panel is marked `_ofaNoBG`.
+local function Top(f)
+    return rawget(f, "_ofaNoBG") == true or type(rawget(f, "rows")) == "table"
+end
+
+-- A new FontString: is its frame one of the two labels, or a part of one of its nameless windows on UIParent (up to
+-- two nameless frames under it: a row, a row's button)? Cheap tests first (lesson 12): no name, its parent, its size
+-- or its window's mark; then who made it (the stack, once per frame of that shape).
 local function Shape(f)
     local p = f:GetParent()
     if p == nil or f:GetName() ~= nil then return nil end
-    local map = rawget(_G, "WorldMapFrame")
-    local kind
+    local map, ui = rawget(_G, "WorldMapFrame"), rawget(_G, "UIParent")
     if map ~= nil and (p == map or p == rawget(map, "ScrollContainer")) then
         if f:GetWidth() ~= 1 or f:GetHeight() ~= 1 then return nil end
-        kind = "map"
-    elseif p == rawget(_G, "UIParent") then
-        if f:GetWidth() ~= 200 or f:GetHeight() ~= 16 then return nil end
-        kind = "craft"
-    else
-        return nil
+        return f:GetObjectType() == "Frame" and "map" or nil
+    elseif p == ui then
+        if f:GetWidth() == 200 and f:GetHeight() == 16 and f:GetObjectType() == "Frame" then return "craft" end
+        return Top(f) and "menu" or nil
     end
-    return f:GetObjectType() == "Frame" and kind or nil
+    for _ = 1, 2 do
+        if p:GetName() ~= nil then return nil end
+        local g = p:GetParent()
+        if g == ui then return Top(p) and "menu" or nil end
+        if g == nil then return nil end
+        p = g
+    end
+    return nil
 end
 
 local function OnNewText(f)
@@ -156,6 +169,12 @@ local function OnNewText(f)
         kind = U.CalledFrom(FROM) == true and k
         seen[f] = kind
         if not kind then return end
+    end
+    if kind == "menu" then                      -- its windows' texts: the walker's (Menus.lua)
+        for _, r in ipairs(U.Regions(f)) do
+            if r:GetObjectType() == "FontString" then ns.Menus.Take(r) end
+        end
+        return
     end
     for _, r in ipairs(U.Regions(f)) do
         if not labels[r] and r:GetObjectType() == "FontString" then
@@ -189,6 +208,7 @@ end
 -- On, the hold key, off: ours where wanted, else the English.
 function B.Sync()
     if Wanted() then Guard(Again)() else Guard(Back)(false) end
+    Guard(ns.Menus.Sync)()                      -- its nameless windows (Menus.lua)
 end
 function B.Remove() Guard(Back)(U.originalShown ~= true) end
 

@@ -153,6 +153,7 @@ def run_all(cache=None):
     import flow_wfit
     import flow_wfit_lang
     import flow_ofa_lang
+    import flow_ofa_menus
     import flow_dbm
     import flow_gtfo
     import flow_wff
@@ -202,7 +203,7 @@ def run_all(cache=None):
         ("rtsh", flow_rts_halves), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
         ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("pl", flow_pl), ("tmw", flow_tmw), ("lim", flow_lim), ("wfit", flow_wfit),
-        ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang),
+        ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang), ("ofam", flow_ofa_menus),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo), ("wff", flow_wff),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
         ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
