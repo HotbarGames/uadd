@@ -127,5 +127,23 @@ function M.selector()
     end
     return table.concat(out, "\n")
 end
+-- lesson 5 again (2026-12-20): the width the next lines are made with (0: not laid out), every line's width now, and
+-- our "lost" rows as "why|mod|en" lines.
+function M.makeWidth(w) _G.PawnStandInWidth = w end
+function M.lineWidth(w)
+    for i = 1, 500 do
+        local line = rawget(_G, "PawnUIScaleLine" .. i)
+        if type(line) ~= "table" then break end
+        line:SetWidth(w)
+    end
+end
+function M.lost()
+    local db = UADD.DB()
+    local r = type(db.health) == "table" and db.health.lost
+    local out = {}
+    for _, e in pairs(r and r.list or {}) do out[#out + 1] = e.why .. "|" .. e.mod .. "|" .. e.en end
+    table.sort(out)
+    return table.concat(out, "\n")
+end
 -- The name Pawn keeps for a scale (never ours: lesson 14).
 function M.stored(key) local s = PawnCommon.Scales[key]; return s and s.LocalizedName end

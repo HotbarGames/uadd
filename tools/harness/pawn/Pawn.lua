@@ -108,7 +108,7 @@ local PawnUITotalScaleLines = 0
 local function NewLine(text)
     PawnUITotalScaleLines = PawnUITotalScaleLines + 1
     local b = CreateFrame("Button", "PawnUIScaleLine" .. PawnUITotalScaleLines, content)
-    b:SetSize(150, 16)                                       -- PawnUI.xml's ItemTemplate
+    b:SetSize(rawget(_G, "PawnStandInWidth") or 150, 16)                                   -- PawnUI.xml's ItemTemplate
     b:SetFontString(b:CreateFontString())
     b:SetNormalFontObject(GameFontHighlight)
     b:SetHighlightFontObject(GameFontHighlight)

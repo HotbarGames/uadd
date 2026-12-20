@@ -27,7 +27,6 @@ local CYR = "[\208-\211]"
 local HEADS = { "simClassTitle", "simTitle", "simFactionHeader", "simSpecHeader", "simLevelHeader" }
 local CONTEXT = "1c2b90df"                          -- its context line's template (a spec label slot)
 local FACTION = { "simAllianceBtn", "simHordeBtn" } -- its simulator's faction buttons (a literal text each)
-local PAD = 16                                      -- a button's label: its width less this (as its own layout)
 local mine = setmetatable({}, { __mode = "k" })     -- text -> what we set on it
 local hooked, promoted, made = false, false, 0
 
@@ -74,14 +73,7 @@ local function CyrFace(fs)
     return ok and type(face) == "string" and U.IsCyrFont(face)
 end
 
--- Ours inside its button's width, as drawn (lesson 5); a width it cannot tell: no.
-local function Fits(fs, box)
-    if not box then return true end
-    local okW, w = pcall(box.GetWidth, box)
-    local okS, s = pcall(fs.GetStringWidth, fs)
-    if not (okW and okS) or type(w) ~= "number" or type(s) ~= "number" or w <= 0 then return false end
-    return s <= w - PAD
-end
+local StrWidth, Fits, FitLost = ns.Room.StrWidth, ns.Room.Fits, ns.Room.Lost
 
 -- One text to the side of now (on: ours; off or held: its English). box: the button it must fit in.
 local function Switch(fs, on, Other, box)
@@ -103,19 +95,41 @@ local function Switch(fs, on, Other, box)
             if not box then return end
             mine[fs] = t
             pcall(ns.Fonts.Put, fs)
-            if CyrFace(fs) and Fits(fs, box) then return end
+            local face = CyrFace(fs)
+            local fit = nil
+            if face then fit = Fits(fs, box, nil) end
+            if fit then return end
             local en = Other(t, false)
+            if face and en and en ~= t and G.SetRaw(fs, en) then
+                -- its English as drawn here is the bound ours may take (never worse than the English)
+                local enW = StrWidth(fs)
+                if G.SetRaw(fs, t) then
+                    fit = Fits(fs, box, enW)
+                    if fit then return end
+                    G.SetRaw(fs, en)
+                end
+                mine[fs] = nil
+                FitLost(fs, en, fit)
+                return
+            end
             if en and en ~= t and G.SetRaw(fs, en) then mine[fs] = nil end
+            FitLost(fs, en or t, fit)
             return
         end
         local uk = Other(t, true)
-        if not uk or uk == t or not G.SetRaw(fs, uk) then return end
+        if not uk or uk == t then return end
+        local enW = box and StrWidth(fs) or nil                -- the English as drawn now, before ours
+        if not G.SetRaw(fs, uk) then return end
         mine[fs] = uk
         pcall(ns.Fonts.Put, fs)
-        if CyrFace(fs) and Fits(fs, box) then
+        local face = CyrFace(fs)
+        local fit = nil
+        if face then fit = Fits(fs, box, enW) end
+        if fit then
             made = made + 1
-        elseif G.SetRaw(fs, t) then
-            mine[fs] = nil
+        else
+            if G.SetRaw(fs, t) then mine[fs] = nil end
+            FitLost(fs, t, fit)
         end
     elseif mine[fs] then
         local en = Other(t, false)

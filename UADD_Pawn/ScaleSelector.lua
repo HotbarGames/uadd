@@ -51,15 +51,29 @@ local function Line(line, fs, on)
     local pre = cur == " " .. name and " " or cur == name and "" or nil
     local uk = pre and Name(name)
     if not uk then return end
-    local enW, room = Width(fs), line.GetWidth and line:GetWidth() or 0
+    local enW = Width(fs)
+    local okR, room = pcall(line.GetWidth, line)
+    if not okR or type(room) ~= "number" then room = 0 end
     fs:SetText(pre .. uk)
     drawn[line] = { en = cur, uk = pre .. uk }
     if ns.Fonts and ns.Fonts.Look then ns.Fonts.Look(line) end
     local font = fs.GetFont and fs:GetFont()
-    if not (U.IsCyrFont and U.IsCyrFont(font)) or Width(fs) > math.max(room, enW) + 0.5 then
+    local w = Width(fs)
+    local face = U.IsCyrFont and U.IsCyrFont(font)
+    -- Fits: the row's width as Pawn made it, or the English x1.05 + 2 (never worse than the English). A row not laid
+    -- out yet (width 0) is no final no: asked again (the retry below, lesson 5 again 2026-12-20).
+    local fits = face and (w <= room or w <= enW * 1.05 + 2)
+    if not fits then
         -- no Cyrillic font took (lessons 45, 46), or too wide for its row: English
         drawn[line] = nil
         fs:SetText(cur)
+        if not face then
+            U.Lost("pawn", U.Plain(cur), nil, fs)
+        elseif room <= 0 then
+            waited = true
+        else
+            U.Lost("pawn", U.Plain(cur), "width", fs)
+        end
     end
 end
 
@@ -83,9 +97,11 @@ function W.Selector(on)
     end
     if on and waited and tries < 10 and C_Timer then
         tries = tries + 1
-        C_Timer.After(3, function()
+        local function Again()
+            if U.AfterCombat(Again) then return end                       -- lesson 36: not in combat
             if ns.WordsWanted() then U.SafeCall(W.Selector, true) end
-        end)
+        end
+        C_Timer.After(3, Again)
     elseif not waited then
         tries = 0
     end

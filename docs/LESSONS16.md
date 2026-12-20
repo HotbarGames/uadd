@@ -189,3 +189,15 @@ cards had no button. Rule: a room counts only the neighbours shown now; a "no" t
 after its SetText is asked again (CardWait.lua's retry). Measure near the limit in the client's own size, not the
 stand-in's. Fix: `UADD_OneForAll/Cards.lua` (`Zz`; `Later` on width). Check: `python3 tools/harness/flow_ofa.py
 --prove` step 24 "title: no snooze button shown" and "beside its snooze button", mutants `cardzz`, `cardwidewait`.
+
+**Lesson 5 again, a room that is not known is no final no (GearQuest Forever buttons, Pawn scale rows, 2026-12-20).**
+Two sites kept English when they judged ours too wide, and said nothing (no `U.Lost` row). GearQuest's faction and
+spec buttons (`Window.lua` Fits) took width 0 or nil as "no", so a refresh before the layout kept English for good;
+Pawn's rows (`ScaleSelector.lua`) took only the row's width or the English, with no later ask for a row at width 0.
+Both hosts have fixed-size buttons that cut a longer text (`UIPanelButtonTemplate`, a 150-wide line), so a real fit
+test stays. Rule: a room that is nil or 0 is asked again (GearQuest: 2 s timer, 5 times, not in combat; Pawn: its
+3 s retry); ours is also taken when no wider than the English x1.05 + 2; each remaining refusal calls
+`U.Lost(mod, en, "width", fs)`. Fix: `UADD_GearQuestForever/Window.lua`, `UADD_Pawn/ScaleSelector.lua`. Check:
+`python3 tools/harness/flow_gq_window.py --prove` step "window 6" (`flow_gq_width.py`; mutants `waitnil`, `enbound`,
+`lostcall`, `unknownno`) and `python3 tools/harness/flow_pawn_scales.py --prove` step 14 (`flow_pawn_room.py`;
+mutants `selenglish`, `selunknown`, `sellost`).

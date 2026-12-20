@@ -22,6 +22,7 @@ import sys
 
 import session
 from flow_pawn_game import HERE, MODULE, TARGET, PawnClient, cyr, installed, module_there
+from flow_pawn_room import s14
 from flow_pawn_sel import s13                 # step 13 (the selector), split out for the size budget
 from loader import Addon, lua_str, read_text, txt
 
@@ -209,7 +210,7 @@ def s12(check, g):
     return ok
 
 
-STEPS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
+STEPS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
 F = "Scales.lua"
 SEL_F = "ScaleSelector.lua"
 CUTS = {
@@ -230,7 +231,10 @@ CUTS = {
     "selector": (SEL_F, "    local uk = pre and Name(name)\n", "    local uk = nil\n", s13),
     "selprovider": (SEL_F, "if type(sc) ~= \"table\" or not sc.Provider then return nil end",
                     "if type(sc) ~= \"table\" then return nil end", s13),
-    "selfit": (SEL_F, "or Width(fs) > math.max(room, enW) + 0.5 then", "then", s13),
+    "selfit": (SEL_F, "local fits = face and (w <= room or w <= enW * 1.05 + 2)", "local fits = face", s13),
+    "selenglish": (SEL_F, " or w <= enW * 1.05 + 2)", ")", s14),
+    "selunknown": (SEL_F, "            waited = true\n        else", "        else", s14),
+    "sellost": (SEL_F, "U.Lost(\"pawn\", U.Plain(cur), \"width\", fs)", "local _ = fs", s14),
     "selback": (SEL_F, "        if rec then fs:SetText(rec.en); drawn[line] = nil end\n", "", s13),
     "selretry": (SEL_F, "    if on and waited and tries < 10 and C_Timer then\n", "    if false then\n", s13),
 }

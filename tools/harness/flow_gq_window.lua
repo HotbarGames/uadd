@@ -50,6 +50,26 @@ function W.buttons()
 end
 function W.factions() return GearQuestStandInFeed.factions end
 
+-- lesson 5 again (2026-12-20): a button's width set to `w` (0: not laid out yet), then its label drawn again as
+-- its refresh does; the English width of its label as the stand-in draws it (before ours); our "lost" rows.
+local function Btn(k)
+    local f = GearQuest.Log.frame
+    if k == "faction1" then return f.simAllianceBtn end
+    if k == "faction2" then return f.simHordeBtn end
+    for _, b in ipairs(f.simSpecButtons) do if b.specLabel == k then return b end end
+end
+function W.setWidth(k, w) Btn(k):SetWidth(w) end
+function W.text(k) return Btn(k):GetFontString():GetText() or "" end
+function W.width(k) return Btn(k):GetFontString():GetStringWidth() end
+function W.lost()
+    local db = UADD.DB()
+    local r = type(db.health) == "table" and db.health.lost
+    local out = {}
+    for _, e in pairs(r and r.list or {}) do out[#out + 1] = e.why .. "|" .. e.mod .. "|" .. e.en end
+    table.sort(out)
+    return table.concat(out, "\n")
+end
+
 -- Its profession rows: {name: text}, {name: face}, {name: click area fits the text}, and the branch fits each row.
 function W.prof(names)                              -- names: "a,b"
     local list = {}

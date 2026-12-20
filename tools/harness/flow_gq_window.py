@@ -18,6 +18,7 @@ import sys
 
 import flow_gq as Q
 from flow_pawn_game import cyr, errors
+from flow_gq_width import widthroom
 from loader import lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -170,7 +171,7 @@ def prof(check, c, M, W):
     return not bad
 
 
-STEPS = [heads, context, faction, specbtn, prof]
+STEPS = [heads, context, faction, specbtn, prof, widthroom]
 
 
 def run(check):
@@ -190,8 +191,12 @@ CUTS = {
     "faction": ("Window.lua", "Switch(Label(btn), on, HeadOther, btn)", "local _ = btn", "faction"),
     "specbtn": ("Window.lua", "Switch(Label(btn), on, SpecOther(btn), btn)", "local _ = btn", "specbtn"),
     # the new-word path (the adopt path's check above it is the first match, so the cut names the second)
-    "fit": ("Window.lua", "if CyrFace(fs) and Fits(fs, box) then\n            made", "if CyrFace(fs) then\n            made",
+    "fit": ("Window.lua", "if face then fit = Fits(fs, box, enW) end", "if face then fit = true end",
             "specbtn"),
+    "waitnil": ("Room.lua", "    if waiting or waitN >= 5", "    if true or waiting or waitN >= 5", "widthroom"),
+    "enbound": ("Room.lua", "    if enW and s <= enW * 1.05 + 2 then return true end\n", "", "widthroom"),
+    "lostcall": ("Room.lua", "    if fit == false then U.Lost(\"gq\", en, \"width\", fs) end", "", "widthroom"),
+    "unknownno": ("Room.lua", "    Later()\n    return nil\n", "    return false\n", "widthroom"),
     "profhook": ("Window.lua", "hooksecurefunc(log, \"PopulateProfessionBranch\", G.Guard(OnProf))", "local _ = OnProf",
                  "prof"),
     "refit": ("Window.lua", "    Refit(branch)\n", "", "prof"),
