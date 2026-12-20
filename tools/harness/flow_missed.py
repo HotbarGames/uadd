@@ -51,6 +51,7 @@ def game(check, facts):
           f"{ms:.1f} ms, {kb:.2f} KB")
     calls = M.plant("prunemod")
     check("off: a module start reads no stored entry", calls() == 0, calls())
+    M.clock("2026-12-20 10:00", "2026-12-20")
     L.uadd("missed on")
     check("on: the stored entries are checked once, and kept", calls() == 1 and M.has("prunemod", "Old wobbly gizmo"),
           calls())
@@ -65,6 +66,25 @@ def game(check, facts):
           (M.count(key), M.times(key, FAKE)))
     check("its version is the addon's", txt(M.entryVersion(key, FAKE)) == txt(M.version(key)) == "0",
           (txt(M.entryVersion(key, FAKE)), txt(M.version(key))))
+    # Last seen (lesson 107): UTC time and UADD version of its first note this session, its frame path, the load.
+    version = txt(c.lua.eval("UADD.version"))
+    l, lv, p = M.seen(key, FAKE)
+    check("it keeps last seen (UTC), the UADD version and its frame path",
+          txt(l) == "2026-12-20 10:00" and txt(lv) == version and bool(p and txt(p)), (txt(l), txt(lv), txt(p or "")))
+    n_loads, _ = M.loads()
+    check("the session's load time is kept once", n_loads == 1, n_loads)
+    M.clock("2026-12-21 09:30", "2026-12-21")
+    M.setHeading(FAKE, 3)
+    L.wait(0.2)
+    check("seen again in the same session: last seen not moved (set once a session)",
+          txt(M.seen(key, FAKE)[0]) == "2026-12-20 10:00", txt(M.seen(key, FAKE)[0]))
+    M.age(key, FAKE)
+    L.uadd("missed on")              # wipes the session memo, as a new session does
+    M.setHeading(FAKE, 2)
+    L.wait(0.2)
+    l, lv, _ = M.seen(key, FAKE)
+    check("seen in a new session: last seen and version moved", txt(l) == "2026-12-21 09:30" and txt(lv) == version,
+          (txt(l), txt(lv)))
     L.panel(False)
     # A chat line the module has no words for.
     L.say("Wobbly gizmo chat line")

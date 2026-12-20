@@ -12,7 +12,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked/CyrOnLocked, read back; else its object/EN
 - 44* P Hand-set font: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
 - 45*+ A Cyr: Cyr font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
-- 46*+ A Button states: all Cyr (U.ButtonCyr/ButtonBack) or none; protected: EN. BoxGuard: U.BoxGiveUp
+- 46*+ A Button states: all Cyr (U.ButtonCyr/-Back) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
@@ -94,18 +94,18 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Checks, records
 - 10 A Checks read untracked files; local-only: ignored
-- 11 A addon_versions.json: record=version (VERSION_FROM); owner checks client view only
+- 11 A addon_versions.json: record=version (VERSION_FROM); owner: client view only
 - 29 A New Lua file in TOC, same change (path test)
-- 41+ A Faster check: same checks+order; dead job=FAIL+repro; old code compared
+- 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown (\n, \\)
-- 58 A Addons read via addons_path.py (pin), not live; game newer: drift note
+- 58 A Addons via addons_path.py (pin), not live; game newer: drift note
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
-- 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. Cheap --prove: test_prove. All spec forms
+- 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
 - 65 A Only tools/land.py lands: splits, no hand strip
-- 68 A Installed facts (version, guardLast): live folder, not pin
+- 68 A Installed facts (version, guardLast): live, not pin
 - 69 A Tool refuses unused input (run.py --fresh only); short keys unique (ALIAS)
-- 74+ P Client probe: at load, before addons' login, marked; unmarked mismatch: named skip
+- 74+ P Client probe: at load, before addons' login, marked; unmarked: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
 - 82 P Addon fill call (`{1} min`): extractor reads through; harness runs pinned
@@ -113,7 +113,8 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash
-- 104+ A Drawn text (/uadd audit, tips), full addon list (coverage_list), not stand-in
+- 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list), not stand-in
+- 107 A Fix ends in player data (triage.py)
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): that list first

@@ -74,7 +74,18 @@ class Reader(unittest.TestCase):
         self.assertNotIn("a", mods)
         b = mods["b"]
         self.assertEqual((b["dropped"], b["namesDropped"], b["v"]), (0, 0, "3"))
-        self.assertEqual(b["texts"], {"Fine": {"n": 0, "d": "2", "v": None}})
+        self.assertEqual(b["texts"], {"Fine": {"n": 0, "d": "2", "v": None, "l": None, "lv": None, "p": None}})
+
+    def test_last_seen(self):
+        """Lesson 107: last seen (UTC), its UADD version and the frame path read back; two files: the latest."""
+        one = missed.parse(b'UADD_DB = { missed = { mods = { m = { texts = { a = { t = "Wobbly", n = 1, d = "2026-12-01",'
+                           b' l = "2026-12-02 10:00", lv = "1.0", p = "GizmoFrame.Title" } } } } } }')
+        two = missed.parse(b'UADD_DB = { missed = { mods = { m = { texts = { a = { t = "Wobbly", n = 2, d = "2026-12-03",'
+                           b' l = "2026-12-05 08:00", lv = "1.1" } } } } } }')
+        mods = missed.collect_db(two, missed.collect_db(one))
+        e = mods["m"]["texts"]["Wobbly"]
+        self.assertEqual((e["n"], e["d"], e["l"], e["lv"], e["p"]), (3, "2026-12-01", "2026-12-05 08:00", "1.1",
+                                                                     "GizmoFrame.Title"))
         self.assertEqual(missed.collect_db({"UADD_DB": "junk"}), {})
 
     def test_escapes(self):

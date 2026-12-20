@@ -12,7 +12,7 @@
 -- A text is judged on its second look with the same text (one pass later), so a text the module translates a frame
 -- after the addon set it is never judged in between; then once per FontString and text.
 -- Saved: health.watch = { v, since, last, looks, n, more, list = { ["kind|mod|path"] = { kind, mod, path, font,
--- size, text, en, n, at, maybe } }, halves }, at most MAX entries and HALF "half" ones besides (then `more` counts),
+-- size, text, en, n, at (local time), l (UTC, lesson 107), maybe } }, halves }, at most MAX entries and HALF "half" ones besides (then `more` counts),
 -- started again on a new UADD version, wiped by "/uadd missed clear".
 -- Off it costs one boolean test (the net does not run either); any error in it counts, and ERRORS of them turn only
 -- the watch off for the session. It only reads: no text or font is changed.
@@ -61,8 +61,10 @@ local function Note(kind, key, fs, t, en, maybe)
     local id = kind .. "|" .. key .. "|" .. path
     local e = w.list[id]
     w.last = date("%Y-%m-%d %H:%M")
+    local utc = date("!%Y-%m-%d %H:%M")
+    if U.MissedLoad then U.MissedLoad() end         -- this session's load time, for tools/triage.py (lesson 107)
     if e then
-        e.n, e.at, e.text, e.en = (tonumber(e.n) or 0) + 1, w.last, Short(t), Short(en) or e.en
+        e.n, e.at, e.l, e.text, e.en = (tonumber(e.n) or 0) + 1, w.last, utc, Short(t), Short(en) or e.en
         return
     end
     local half, halves = kind == "half", tonumber(w.halves) or 0
@@ -72,7 +74,7 @@ local function Note(kind, key, fs, t, en, maybe)
     end
     local okF, font, size = pcall(fs.GetFont, fs)
     w.list[id] = { kind = kind, mod = key, path = path, font = okF and type(font) == "string" and font or nil,
-        size = okF and tonumber(size) or nil, text = Short(t), en = Short(en), n = 1, at = w.last,
+        size = okF and tonumber(size) or nil, text = Short(t), en = Short(en), n = 1, at = w.last, l = utc,
         maybe = maybe or nil }
     w.n = (tonumber(w.n) or 0) + 1
     if half then w.halves = halves + 1 end

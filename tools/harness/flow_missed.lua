@@ -48,6 +48,28 @@ function M.entryVersion(key, t)
     local m = Mod(key)
     for _, e in pairs(m and m.texts or {}) do if e.t == t then return e.v end end
 end
+-- Last seen (lesson 107): the entry's l (UTC), lv (UADD version) and p (frame path), from texts or game.
+function M.seen(key, t)
+    local m = Mod(key)
+    for _, list in ipairs({ m and m.texts or {}, m and m.game or {} }) do
+        for _, e in pairs(list) do if e.t == t then return e.l, e.lv, e.p end end
+    end
+end
+-- Session load times kept, and the last one.
+function M.loads()
+    local l = type(UADD_DB.missed) == "table" and UADD_DB.missed.loads
+    if type(l) ~= "table" then return 0, nil end
+    return #l, l[#l]
+end
+-- A clock for the harness (the client's date; os.date when none): `utc` the "!" form, `day` the local one.
+function M.clock(utc, day)
+    date = function(f) return type(f) == "string" and f:sub(1, 1) == "!" and utc or day end
+end
+-- The entry's last-seen fields as an older build left them (no l, lv), the session memo wiped (a new session).
+function M.age(key, t)
+    local m = Mod(key)
+    for _, e in pairs(m and m.texts or {}) do if e.t == t then e.l, e.lv = "2026-01-01 00:00", "old" end end
+end
 function M.total()
     local n = 0
     for key in pairs(type(UADD_DB.missed) == "table" and UADD_DB.missed.mods or {}) do n = n + M.count(key) end

@@ -75,11 +75,15 @@ def collect_db(saved, mods=None):
                 if not isinstance(e, dict) or not isinstance(e.get("t"), str):
                     continue
                 had, n, d = mod[bucket].get(e["t"]), _count(e.get("n")), _str(e.get("d")) or "?"
+                l, lv, p = _str(e.get("l")), _str(e.get("lv")), _str(e.get("p"))
                 if had:
                     had["n"] += n
                     had["d"] = min(had["d"], d)
+                    if l and l > (had["l"] or ""):       # last seen (lesson 107): the latest, with its version
+                        had["l"], had["lv"] = l, lv
+                    had["p"] = had["p"] or p
                 else:
-                    mod[bucket][e["t"]] = {"n": n, "d": d, "v": _str(e.get("v"))}
+                    mod[bucket][e["t"]] = {"n": n, "d": d, "v": _str(e.get("v")), "l": l, "lv": lv, "p": p}
                     if bucket == "game":     # the name net's notes: kind, frame path, the whole line
-                        mod[bucket][e["t"]].update({x: _str(e.get(x)) for x in ("k", "p", "w")})
+                        mod[bucket][e["t"]].update({x: _str(e.get(x)) for x in ("k", "w")})
     return mods

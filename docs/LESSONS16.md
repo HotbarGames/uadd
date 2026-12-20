@@ -107,3 +107,30 @@ Fit, Box and Restore, `Kept.lua` Give, `Share.lua`, `Language.lua`, `LangRow.lua
 tools/harness/flow_mc_shot1216.py --prove` step tt 9 (a secret red, green or blue, six times, then a secret line count,
 with type() saying "number" as the client does: the title stays English, no error, the module stays on), mutants
 `tt-secret` (the owner's line back) and `tt-count`.
+
+## 107. A fix is done when the player's data shows it, not when the checks pass (all modules, 2026-12-20)
+
+**What went wrong.** Among the problems the owner reported up to 2026-12-20, 6 were fixes that did not take: the
+checks passed, the commit landed, and the owner's next saved file still held English rows on the very frame the fix
+named (Waypoint UI's pinpoint: rows from 2026-12-13, a week before the owner said it again). 8 more were in the saved
+file days before the report. Nobody read it that way: tools/missed.py listed each module's rows by
+count, with no time, no frame for missed texts, and nothing tying a row to the fix it should have ended. The rows
+kept only their first-seen day.
+
+**Rule.** After each play session the lead runs `python3 tools/triage.py` (it reads the saved file and git log). A
+fix is done only when no row of the frame it names is seen in a session loaded after it. Every new row gets a verdict
+(ours-fix, on-purpose, not-ours, name-no-source, or `fixed <hash>`); a "fixed" row seen again after that commit is
+shown as a fix that did not take. The recorder keeps, per row, when it was last seen (UTC) and the UADD version then,
+and the frame path of missed texts; each session's load time is kept, so a row seen before a /reload into the fix
+does not count against it. It still records only while `/uadd missed on`, once per text per session.
+
+**Fix.** `UADD/Missed.lua` (`l`, `lv`, text rows' `p`, `missed.loads`, `U.MissedLoad`), `UADD/Watch.lua` (`l`),
+`tools/missed_read.py` (reads them), `tools/triage.py` (new: DEAD OR OFF first, FIX DID NOT TAKE by the module's
+folder and a frame word of 5+ letters, not generic and not the addon's own name, in the commit's changed lines or
+message; commits touching more than 4 module folders and the one that made the module are left out; NEW ROWS without
+a verdict; `--mark`, `--brief`; verdicts in git-ignored `local/triage.tsv`). On the owner's file of 2026-12-20 it
+flagged 14 fixes, among them Waypoint UI's from 2026-12-13 and OneForAll's flight bar.
+
+**Check.** `python3 -m unittest tools.test_triage` (a made-up file and git history; mutants: no frame-word rule, no
+session load, verdicts ignored, a "fixed" row never shown again, a verdict that never quiets) and `python3
+tools/harness/flow_missed.py` (last seen, version, path and load kept once a session; moved in a new one).

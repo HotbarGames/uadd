@@ -25,14 +25,18 @@
 --     and an entry the module translates now is removed when the module starts (U.MissedModule).
 --   * "/uadd missed": counts per module; "/uadd missed on|off|clear [module]".
 --   * UADD's CPU record (Perf.lua) runs only while this is on: each change goes to U.PerfFollow.
+--   * Last seen (lesson 107, tools/triage.py): l and lv set at a text's first note in a session (never on memo hits);
+--     missed.loads: each session's load time, so a row is judged against the fix the player had loaded.
 
 local U = UADD
 local T = {}                     -- reading one text (Strip, Mask, NameLike, UallKind, Short, Shape, Worth):
 U.MissedText = T                 -- MissedText.lua, loaded right after this file
 
 local MAX_MOD, MAX_ALL, MAX_NAMES, MAX_LEN, SESS_MAX = 1000, 3000, 500, 300, 4000
-local MAX_GAME, MAX_GAME_ALL = 300, 1500
+local MAX_GAME, MAX_GAME_ALL, LOADS = 300, 1500, 60   -- LOADS: session load times kept
 
+local function Utc() return type(date) == "function" and date("!%Y-%m-%d %H:%M") or "?" end
+local loadAt, loadNoted = Utc(), false   -- when this session read UADD's files; is it in missed.loads
 local on = false                 -- the one check on the miss path
 local mods = {}                  -- key -> { addon = "Folder", version = "1.2", keep = fn, test = fn, index = fn }
 local sess, sessSize = {}, 0     -- key -> { [text] = entry or false }: looked at this session
@@ -42,7 +46,8 @@ local gameSeen, gameN = {}, 0    -- key .. "\1" .. name -> entry or false: game 
 
 -- UADD_DB.missed = { on = true|nil, mods = { [key] = { v = version, dropped = n, namesDropped = n,
 --   texts = { ["len:hash"] = { t = text, n = times, d = "YYYY-MM-DD", v = version } }, names = { same },
---   gameDropped = n, game = { ["len:hash"] = { same, k = kind, w = whole line, p = frame path } } } } }
+--   gameDropped = n, game = { ["len:hash"] = { same, k = kind, w = whole line, p = frame path } } } },
+--   loads = { UTC times } }; every entry also l = last seen (UTC), lv = UADD version then; texts also p.
 local function Saved()
     local db = rawget(_G, "UADD_DB")
     local m = type(db) == "table" and db.missed
@@ -141,10 +146,21 @@ local function Entry(key, spec, t, fs)
         mod.dropped = (mod.dropped or 0) + 1
         return false
     end
-    e = { t = t, n = 0, d = Today(), v = spec and spec.version or nil }
+    e = { t = t, n = 0, d = Today(), v = spec and spec.version or nil, p = T.Short(PathOf(fs)) }
     list[hk], sizes[list] = e, size + 1
     if not name then total = total + 1 end    -- counted by Total() just above
     return e
+end
+
+-- This session's load time goes into missed.loads (once a session, on its first note; the last LOADS kept).
+function U.MissedLoad()
+    if loadNoted or not on then return end
+    loadNoted = true
+    local m = Store()
+    local l = m.loads
+    if type(l) ~= "table" then l = {} m.loads = l end
+    if l[#l] ~= loadAt then l[#l + 1] = loadAt end
+    while #l > LOADS do table.remove(l, 1) end
 end
 
 -- Notes `text` for module `key` (fs: the FontString it showed on, so a text set again each tick counts once).
@@ -165,6 +181,7 @@ function U.Missed(key, text, fs)
         end
         t = T.Mask(t)
         e = T.Worth(spec, t) and Entry(key, spec, t, fs) or false
+        if e then e.l, e.lv = Utc(), U.version U.MissedLoad() end   -- last seen: this session's first note
         if sessSize >= SESS_MAX then wipe(sess) sessSize = 0 seen = {} sess[key] = seen end
         seen[text], sessSize = e, sessSize + 1
     end
@@ -183,6 +200,7 @@ function U.MissedName(key, name, info)
     local e = gameSeen[sk]
     if e == nil then
         e = GameEntry(key, mods[key], name, info) or false
+        if e then e.l, e.lv = Utc(), U.version U.MissedLoad() end
         if gameN >= SESS_MAX then wipe(gameSeen) gameN = 0 end
         gameSeen[sk], gameN = e, gameN + 1
     end
