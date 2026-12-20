@@ -71,7 +71,7 @@ MUTANTS = {
     "hint": ("Routed.lua", "Beasts, Rank, Hint, Coins, To", "Beasts, Rank, Coins, To", 15),
     "coins": ("Routed.lua", "Beasts, Rank, Hint, Coins, To", "Beasts, Rank, Hint, To", 15),
     # core UADD/Font.lua (lesson 44): a label set by hand gets the Cyrillic file by hand
-    "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end',
+    "own": ("Font.lua", 'if type(was) ~= "table" or U.Locked(fs) then return false end',
             "do return false end", 11),
     # core UADD/FontReadBack.lua (lesson 48): its LayoutTabs set our file read back; off and held still give its own
     # off, then on, with the page open (step 16): the deeper walk, and a walk of the open kept pages on each on
@@ -108,8 +108,8 @@ MUTANTS = {
     "capswide": ("Caps.lua", "    if Fit.Wider(w, holder:GetWidth()) then\n", "    if false then\n", 18),
     "where": ("Pets.lua", "table.insert(ROUTED, 1, Where)\n", "", 18),
     "families": ("Pets.lua", "ROUTED[#ROUTED + 1] = Families\n", "", 18),
-    "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then return nil, keep end",
-                "        if false then return nil, keep end", 18),
+    "fitzone": ("Screen.lua", "        if uk and not ns.Fit.Label(fs, s, uk) then ",
+                "        if false then ", 18),
     "tamelevel": ("Routed.lua", '    if not x and find(inner, "^%d+%-?%d*$") then x = inner end\n', "", 17),
     "tametag": ("Tames.lua", "    local word = tag and TagWord(tag)\n", "    local word = nil\n", 16),
     # the 2026-11-28 missed log (step 16): its trainer tooltip, a zone and coordinates, a dungeon wing, the gate

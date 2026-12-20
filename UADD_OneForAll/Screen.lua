@@ -181,7 +181,10 @@ local W = U.Walk({
         local uk = item or ns.Words.Translate(s) or ns.Lang.Label(fs, s)
         -- its trainer footer and legend: the fit hangs on the other's drawn width (Trained.lua), so never kept
         local keep = not ns.Words.TrainedPair(fs) and nil
-        if uk and not ns.Fit.Label(fs, s, uk) then return nil, keep end   -- a pet zone label too narrow (lesson 5)
+        if uk and not ns.Fit.Label(fs, s, uk) then                 -- a pet zone label too narrow (lesson 5)
+            U.Lost("oneforall", s, "width", fs)                       -- why, while /uadd missed on (lesson 108)
+            return nil, keep
+        end
         if uk then TabName(fs) end
         return uk, keep
     end,

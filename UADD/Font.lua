@@ -115,6 +115,11 @@ end
 -- Our own font objects (UADD_CyrFontN): the Cyrillic file alone, one per size and flags. Never a shared font
 -- object of the game's, nor a copy of one: a copied family keeps its members (lesson 46).
 local cyrObjects, cyrMade = {}, 0
+local why                                         -- why no Cyrillic font took, last (U.Lost, Lost.lua): cap, font, ...
+
+function U.FontWhy() local w = why why = nil return w or "font" end
+function U.FontWhyIs(w) why = w end
+function U.FontMade() return cyrMade end           -- our objects made so far (of the 64)
 
 local function CyrObject(fs)
     local path = U.CyrFontPath()
@@ -125,11 +130,11 @@ local function CyrObject(fs)
     -- base too, one module's many sizes and templates used up the 64 and every later label stayed English.
     local key = ("%s|%.1f|%s"):format(path, size, flags)
     if cyrObjects[key] then return cyrObjects[key] end
-    if cyrMade >= 64 then return nil end                   -- never a heap of font objects
+    if cyrMade >= 64 then why = "cap" return nil end      -- never a heap of font objects
     cyrMade = cyrMade + 1
     local o = CreateFont("UADD_CyrFont" .. cyrMade)
     o:SetFont(path, size, flags)
-    if not U.IsCyrFont((o:GetFont())) then return nil end  -- read back (lesson 2): no font, no change
+    if not U.IsCyrFont((o:GetFont())) then why = "font" return nil end   -- read back (lesson 2): no font, no change
     cyrObjects[key] = o
     U.MarkOurObject(o)
     return o
@@ -140,17 +145,18 @@ local Undo = U.FontUndo                           -- FontObject.lua: ours did no
 -- label: its states' own objects first (ButtonFont.lua), so no state puts another font on; a label that keeps a file
 -- set by hand gets ours like any other text. A text the width check found boxes on twice (BoxGuard.lua) gets none.
 function U.CyrOnLocked(fs)
-    if U.BoxBad and U.BoxBad(fs) then return false end
+    why = nil
+    if U.BoxBad and U.BoxBad(fs) then why = "box" return false end
     local btn = U.LabelButton(fs)
     local yes = btn and U.LabelCyr(btn, fs)
-    if btn and yes == nil then return false end             -- a button we may not change: English
+    if btn and yes == nil then why = why or "button" return false end   -- a button we may not change: English
     if not yes then
         local o = CyrObject(fs)
         if not o then return false end
         local before = not U.Locked(fs) and fs.GetFontObject and fs:GetFontObject() or nil   -- menu row: no read
         ObjectOn(fs, o)
         yes = U.IsCyrFont((fs:GetFont()))
-        if not yes then Undo(fs, before, btn) return false, true end   -- 2nd: tried, undone (U.CyrOnOwn)
+        if not yes then why = "font" Undo(fs, before, btn) return false, true end   -- 2nd: tried, undone (U.CyrOnOwn)
     end
     if yes then U.FontWatch(fs) end
     if yes and U.BoxWatch then U.BoxWatch(fs) end
@@ -168,11 +174,12 @@ end
 -- (lesson 44); GetFont cannot tell it when the hand-set size is the object's own. Then the Cyrillic file goes on by
 -- hand, at its own size and flags; U.FontBack puts the addon's file back. Never on a menu region. True: it took.
 function U.CyrOnOwn(fs, was, tried)
-    if type(was) ~= "table" or U.Locked(fs) or (U.BoxBad and U.BoxBad(fs)) then return false end
+    if type(was) ~= "table" or U.Locked(fs) then return false end
+    if U.BoxBad and U.BoxBad(fs) then why = "box" return false end
     local path = U.CyrFontPath()
     if not path then return false end
     local btn = U.LabelButton(fs)
-    if btn and not U.ButtonCyr(btn) then return false end
+    if btn and not U.ButtonCyr(btn) then why = why or "button" return false end
     -- A hand-set file only with proof: `own`, or our object did not take (`tried`: U.CyrOnLocked's just now; not on a
     -- button, ButtonCyr above may change it). No object (64 cap): English, never a file U.FontBack would pin back.
     if not was.own and (tried ~= true or btn) then
@@ -186,6 +193,7 @@ function U.CyrOnOwn(fs, was, tried)
     was.byhand = true                             -- only such a label gets its file back by path (FontBack)
     U.SetFontSelf(fs, path, tonumber(was.size) or 12, was.flags or "")
     local yes = U.IsCyrFont((fs:GetFont()))
+    if not yes then why = "font" end
     if yes then U.FontWatch(fs) end
     if yes and U.BoxWatch then U.BoxWatch(fs) end
     return yes
@@ -253,6 +261,7 @@ function U.CyrFix(fs, kept)
     local ok, took, tried = pcall(U.CyrOnLocked, fs)
     if ok and not took then ok, took = pcall(U.CyrOnOwn, fs, was, tried) end
     if ok and took and U.IsCyrFont((fs:GetFont())) then kept[fs] = was return true end
+    if U.LostFont then U.LostFont(fs) end          -- why, while /uadd missed on (Lost.lua)
     pcall(U.FontsForced, U.FontBack, fs, was)     -- no font took: its own back, also while held
     return false
 end
@@ -276,25 +285,4 @@ function U.CyrFollow(fs, kept, fix, back)
         if fix then pcall(fix, fs) else U.CyrFix(fs, kept) end
     elseif back then pcall(back, fs) else U.CyrUnfix(fs, kept) end
 end
-
-local function LSM()
-    if type(LibStub) ~= "table" and type(LibStub) ~= "function" then return nil end
-    local ok, lib = pcall(LibStub, "LibSharedMedia-3.0", true)
-    return ok and lib or nil
-end
-
--- Registers the font with LibSharedMedia when both are there. Safe to call any number of times.
--- Returns true when "UADD Cyrillic" is in LibSharedMedia's list.
-function U.RegisterFont()
-    if U.fontRegistered then return true end
-    local lsm = LSM()
-    if not lsm then return false end
-    local path = U.CyrFontPath()
-    if not path then return false end
-    local mask = (lsm.LOCALE_BIT_western or 128) + (lsm.LOCALE_BIT_ruRU or 2)
-    local ok = pcall(lsm.Register, lsm, "font", U.FONT_NAME, path, mask)
-    if not ok then return false end
-    local okFetch, got = pcall(lsm.Fetch, lsm, "font", U.FONT_NAME, true)
-    U.fontRegistered = okFetch and got ~= nil
-    return U.fontRegistered
-end
+-- Its LibSharedMedia entry ("UADD Cyrillic"): FontLSM.lua.

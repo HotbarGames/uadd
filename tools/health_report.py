@@ -110,6 +110,8 @@ def game_health(parsed):
     health_boxes.char_fixes(parsed)     # quiet: each was fixed in the game, not a problem
     import health_watch     # the passive watch's notes (UADD/Watch.lua, only while /uadd missed on)
     n += health_watch.watch(parsed, current=current) + health_watch.keyjudge(parsed)
+    import health_lost      # why a text we had words for ended English (UADD/Lost.lua, only while /uadd missed on)
+    n += health_lost.lost(parsed, current=current)
     return n + selftest(parsed)
 
 

@@ -38,6 +38,7 @@ EVIDENCE = {
     "flow_core_tipwait": [PROOF],
     "flow_auc_people": [PROOF],
     "flow_all": [PROOF],
+    "flow_lost": [PROOF],
     "flow_keyjudge": [PROOF, CUTS, PASSED],
     "flow_tomtom_arrow": [PROOF],
     "flow_wql": [CUTS],

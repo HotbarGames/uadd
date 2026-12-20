@@ -144,10 +144,11 @@ function U.Walk(spec)
         return Text(fs) == t
     end
     -- The core's box guard found boxes our font could not put right (BoxGuard.lua): the English again.
+    local function Lost(en, why, fs) if U.Lost then U.Lost(key, en, why, fs) end end   -- ours ends EN: why (Lost.lua)
     English = function(fs)
         local r = rec[fs]
         rec[fs] = nil
-        if r and Text(fs) == r.uk then Put(fs, r.en) end
+        if r and Text(fs) == r.uk then Put(fs, r.en) Lost(r.en, "box", fs) end
         Unfont(fs)
     end
     local function Look(fs, t)
@@ -169,7 +170,7 @@ function U.Walk(spec)
         if Wanted() then
             if r and t == r.uk then
                 if Font(fs) then return end
-                Put(fs, r.en)                           -- the font cannot draw it now: the English, no boxes
+                Lost(r.en, nil, fs) Put(fs, r.en)       -- the font cannot draw it now: the English, no boxes
                 rec[fs] = nil
                 Unfont(fs)
                 return
@@ -184,7 +185,7 @@ function U.Walk(spec)
                 count = count + 1
                 return
             end
-            if Text(fs) ~= t then Put(fs, t) end
+            Lost(t, Text(fs) ~= uk and "back" or nil, fs) if Text(fs) ~= t then Put(fs, t) end   -- nil: the font's why
             Unfont(fs)
         else
             if r and t == r.uk then Put(fs, r.en) end   -- only while it is still ours (lesson 23)

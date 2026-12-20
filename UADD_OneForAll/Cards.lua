@@ -79,11 +79,15 @@ function W.BuffTitle(fs, s)
         uk = J.Spell(s)
     end
     if not Good(uk, s) then
-        if NotNow(item, s, id) then Later(fs, s) end
+        local later = NotNow(item, s, id)
+        if later then Later(fs, s) end
+        U.Lost("oneforall", s, later and "later" or "route", fs)   -- why, while /uadd missed on (lesson 108)
         return false
     end
     T.Done(fs)
-    return ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) and uk or false
+    if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) then return uk end
+    U.Lost("oneforall", s, "width", fs)
+    return false
 end
 
 local HANDS = { mh = "main hand", oh = "off hand" }

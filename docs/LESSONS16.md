@@ -150,3 +150,30 @@ flagged 14 fixes, among them Waypoint UI's from 2026-12-13 and OneForAll's fligh
 **Check.** `python3 -m unittest tools.test_triage` (a made-up file and git history; mutants: no frame-word rule, no
 session load, verdicts ignored, a "fixed" row never shown again, a verdict that never quiets) and `python3
 tools/harness/flow_missed.py` (last seen, version, path and load kept once a session; moved in a new one).
+
+## 108. Ours ended English in the game, and no record said why (all modules, 2026-12-20)
+
+**What went wrong.** OneForAll's oil card title stayed English in the owner's game ("Minor Wizard Oil", ClassicUA on,
+the line below ours), at a commit where every offline run, with the real ClassicUA, the live OneForAll and the
+owner's saved files, showed «Слабка чарівна олія». The route, the width, the fit, the box guard and old code were
+ruled out one by one; the lead left was UADD's 64 Cyrillic font objects (`UADD/Font.lua` CyrObject) used up, since
+the title is the card's only text at its size. Counted with every module loaded (load_bench's game, 47 modules): 2
+objects after login, 4 after every window shown and every bench scenario. The harness's sizes are few and whole, so it
+neither confirms the lead nor rules it out for the real game. Each try cost an agent run, and the owner's saved file
+could not say which of six reasons sent the text back to English.
+
+**Rule.** Where a module's text had our Ukrainian and still ends English, the code that sends it back says why, in
+one short row (`U.Lost(mod, en, why, fs)`, `UADD/Lost.lua`): `route`/`later` (no source, or "not now"), `width`
+(the module's fit), `cap` (our 64 font objects or button copies used up), `font` (a Cyrillic font did not take),
+`button` (protected, or a state kept its font), `box` (the box guard gave it up), `back` (the addon's SetText kept its
+English). Data about play: it records only while `/uadd missed on`, once per text and reason a session, at most 60
+rows, wiped by `/uadd missed clear`; off it is one call and one test, only on paths that already fall back. Font.lua
+keeps the last reason (`U.FontWhy`) and the count made (`U.FontMade`); the core walker (`UADD/Walk.lua` Apply,
+English), `U.CyrFix` and OneForAll's card title and labels (`Cards.lua`, `Screen.lua`) call it.
+`tools/health_lost.py` prints the rows in the «перевірив» report, the font count, and FONT CAP REACHED at 64.
+
+**Check.** `python3 tools/harness/flow_lost.py --prove` (core alone and a made-up walker module: off saves nothing;
+back, box, cap with "64/" said; once a session and 60 rows; the report; clear; a mutant for each),
+`python3 tools/harness/flow_ofa.py --prove` step 24 "title: ends English with /uadd missed on" (route, width; mutants
+`cardlost`, `cardlostwide`), `python3 -m unittest tools.test_health_lost`. Open: the real game's next session with
+`/uadd missed on` names the reason for the oil title.

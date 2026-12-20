@@ -22,6 +22,7 @@ Hash.lua
 Plural.lua
 Missed.lua
 MissedText.lua
+Lost.lua
 Original.lua
 Glossary.lua
 glossary/ui.lua
@@ -48,6 +49,7 @@ glossary/fitness2.lua
 glossary/bags.lua
 FontObject.lua
 Font.lua
+FontLSM.lua
 HtmlFont.lua
 Glue.lua
 FontReadBack.lua

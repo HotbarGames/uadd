@@ -170,7 +170,8 @@ CUTS = {
              "    return gap >= 0.12 * good and math.abs(w - box) <= 0.25 * gap",
              "    return not U.IsCyrFont(path)", box_fine),
     "repair": ("UADD:BoxGuard.lua", "        Repair(fs)\n", "", box_find),
-    "cap": ("UADD:ButtonFont.lua", "        if made >= CAP then return nil end\n", "", cap),
+    "cap": ("UADD:ButtonFont.lua", "        if made >= CAP then if U.FontWhyIs then U.FontWhyIs(\"cap\") end return nil end",
+            "        do end", cap),
     # The old order: the states only once the label shows Cyrillic.
     "empty": ("UADD:ButtonFont.lua", "    local states = U.ButtonCyr(btn)\n    local fs = btn:GetFontString()\n",
               "    local fs = btn:GetFontString()\n    local t0 = fs and U.Plain(fs:GetText())\n"

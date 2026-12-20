@@ -175,6 +175,8 @@ class Report(unittest.TestCase):
         self.assertEqual(out.splitlines(), ["Read: account 1",       # no record told from "0 found" (lesson 63)
                                             "Watch: no record (it records only while /uadd missed on)",
                                             "Key judge: no record (it records only while /uadd missed on)",
+                                            "Lost: no record (it records only while /uadd missed on, when ours "
+                                            "ended English)",
                                             "nothing missed."])
         self.assertEqual(os.listdir(self.out), [])
 

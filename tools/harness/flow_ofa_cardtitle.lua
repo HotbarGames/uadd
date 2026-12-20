@@ -38,5 +38,24 @@ function M.cardTitles(out, Card)
     Res(out, "title: an item ClassicUA's API knows by its id (OneForAll's own): ours", t1 == "Слабка олія гізмо"
         and CyrFont(byId.title), Plain(t1))
     Res(out, "title: an id the game names as another item is not passed: English", t2 == "Gizmo Oil", Plain(t2))
+    -- lesson 108: a title that ends English says why, saved only while /uadd missed on (no source: route; too wide)
+    UADD.MissedCommand("on")
+    A.Item = function(n, id)
+        if n == "Gizmo Wide" then return "Надзвичайно довга назва мастила гізмо, що ніяк не влізе в картку" end
+        return itemNow(n, id)
+    end
+    local miss = Card("Gizmo Nowhere@mh", "Gizmo Nowhere", "Main hand  run out")
+    local wide = Card("Gizmo Wide@mh", "Gizmo Wide", "Main hand  run out")
+    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    local rec = type(UADD_DB.health) == "table" and UADD_DB.health.lost
+    local why = {}
+    for _, e in pairs(type(rec) == "table" and rec.list or {}) do
+        if e.mod == "oneforall" then why[e.en] = e.why end
+    end
+    local m, w = miss.title:GetText() or "", wide.title:GetText() or ""
+    Res(out, "title: ends English with /uadd missed on: why saved (no source: route; too wide: width)",
+        m == "Gizmo Nowhere" and w == "Gizmo Wide" and why["Gizmo Nowhere"] == "route" and why["Gizmo Wide"] == "width",
+        Plain(m) .. " / " .. Plain(w) .. ": " .. tostring(why["Gizmo Nowhere"]) .. ", " .. tostring(why["Gizmo Wide"]))
+    UADD.MissedCommand("clear") UADD.MissedCommand("off")
     OneForAllCharDB, C_Item.GetItemNameByID, A.Item = chardb, byName, itemNow
 end

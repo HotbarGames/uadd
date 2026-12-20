@@ -84,7 +84,7 @@ local function Copy(o)
     if c and c.size == size and c.flags == flags then return c.o end
     local mine = c and c.o
     if not mine then
-        if made >= CAP then return nil end
+        if made >= CAP then if U.FontWhyIs then U.FontWhyIs("cap") end return nil end   -- why (Lost.lua)
         made = made + 1
         mine = CreateFont("UADD_CyrFontB" .. made)
     end

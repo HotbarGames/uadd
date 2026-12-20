@@ -66,7 +66,8 @@ The tooltip line that waits for a game name (flow_core_tipwait.py: no miss in co
 after; the addon's call found under many hooks; `--prove` cuts each fix) runs with them.
 Then /uadd all off and /uadd all on (flow_all.py: every module off and on at once, each font back, a module the
 player turned off stays off; `--prove` cuts each fix), then /uadd selftest (flow_selftest.py, on OneForAll),
-then the key judge (flow_keyjudge.py: each key press judged while /uadd missed on).
+then the key judge (flow_keyjudge.py: each key press judged while /uadd missed on), then why ours ended English
+(flow_lost.py: UADD/Lost.lua's rows while /uadd missed on, the font cap among them, lesson 108).
 After each of these, "tooltip font object back after clear: <key>" (tipfont.py, wow_fontfam.lua, lesson 18):
 no tooltip line that UADD pinned to a font file stays pinned once the tooltip is cleared.
 Each module's flow also runs the half-translation check (halves.py, halves_mods.py); a module in
@@ -185,6 +186,7 @@ def run_all(cache=None):
     import flow_all
     import flow_selftest
     import flow_keyjudge
+    import flow_lost
     import flow_whatstraining
     import flow_openmap_hold
     import flow_openmap_pills
@@ -212,7 +214,7 @@ def run_all(cache=None):
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
-        ("keyjudge", flow_keyjudge),
+        ("keyjudge", flow_keyjudge), ("lost", flow_lost),
         ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's
     checks += [flow.Check(name, False, why) for name, why in halves_guard(checks, skipped)]

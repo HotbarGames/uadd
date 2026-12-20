@@ -84,7 +84,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
-- 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: TOCs' OptionalDeps. Game frame: names by source
+- 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: OptionalDeps. Game frame: names by source
 - 103+ A ClassicUA_API 1st, probe 2nd
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item or EN
 - 62 A Glued words: BANNED regex
@@ -106,15 +106,16 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 68 A Installed facts (version, guardLast): live, not pin
 - 69 A Tool refuses unused input (run.py --fresh only); short keys unique (ALIAS)
 - 74+ P Client probe: at load, before addons' login, marked; unmarked: named skip
-- 80 A Drafts lose edge spaces: [KEY] exact, then edge-space twin; ends from EN
+- 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
 - 82 P Addon fill call (`{1} min`): extractor reads through; harness runs pinned
-- 86 A Profiler peak outlives /reload, bills hooks to frame owner: own timers
+- 86 A Profiler peak outlives /reload, bills hooks to owner: own timers
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash
 - 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list), not stand-in
 - 107 A Fix ends in player data (triage.py)
+- 108 A Why EN: U.Lost
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): that list first
