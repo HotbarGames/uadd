@@ -19,9 +19,9 @@ local function Try(fn, ...)
     return out
 end
 
-local function Shown(tip)
+local function Shown(tip)                           -- a secret answer: not shown (lesson 98)
     local ok, yes = pcall(tip.IsShown, tip)
-    return ok and yes
+    return ok and U.Yes(yes)
 end
 
 -- The tooltip sized again for its new texts (its own Show; GameTooltip is no protected frame, also in combat).

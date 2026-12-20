@@ -3,7 +3,8 @@
   tt     a material's source tooltip (its magnifier on a recipe's reagent row): the title, the item's
          name in Mastercraft's gold, through the Item route (TipTitle.lua); a name no source has, a "not now",
          another addon's gold line and a line of another colour stay as they are; the hold key and off give its
-         English back; its Ukrainian kept by text for refills (lesson 53), never a "no".
+         English back; its Ukrainian kept by text for refills (lesson 53), never a "no"; a colour or line
+         count the client keeps secret leaves it English with no error (lesson 98 again, 2026-12-20).
   share  the recipe card's share button (the game's own button, Share.lua): one short word of ours, no longer
          than its English, in our font; the hold key and off give its English back.
   mat    the recipe card's cost line with "(you paid)" in its first slot (Glue.lua Paid; the slot a value now,
@@ -42,6 +43,48 @@ function M.ttShow(name, other, r, g, b)
 end
 function M.ttRead() return L1():GetText() or "", UADD.IsCyrFont((L1():GetFont())) and true or false end
 function M.ttKept(en) return HARNESS.ns.UADD_Mastercraft.Tooltip.TitleMemo.Get(en) or "" end
+-- The client's secret numbers (lesson 98 again, UADD 1.6.2, 2026-12-20): a tooltip line's colour, and the line
+-- count, handed over as secret. type() still says "number" there (the owner's error was arithmetic, past the
+-- type test), so while a step runs, type() says "number" for the harness's secret value too; any sum, compare,
+-- `..` on it throws (H.SecretValue). n gold lines with a secret colour, then one with a secret line count.
+-- Returns: the title's text after each, whether the module is still on, and the errors of ours raised meanwhile.
+function M.ttSecret(name, n)
+    local rawtype, tip = type, GameTooltip
+    local before = #H.errorList()
+    type = function(v)
+        if rawtype(v) == "table" and issecretvalue(v) then return "number" end
+        return rawtype(v)
+    end
+    local ok, err = pcall(function()
+        for _ = 1, n do
+            tip:Hide()
+            L1():SetText("")
+            tip:SetOwner(UIParent, "ANCHOR_RIGHT")
+            tip:AddLine(name, H.SecretValue(), 0.82, 0.25)
+            tip:AddLine(name, 1, H.SecretValue(), 0.25)
+            tip:AddLine(name, 1, 0.82, H.SecretValue())
+            tip:Show()
+        end
+    end)
+    local colour = L1():GetText() or ""
+    tip:Hide()
+    L1():SetText("")
+    rawset(tip, "NumLines", function() return H.SecretValue() end)
+    local ok2, err2 = pcall(M.S().WhereTip, name)
+    rawset(tip, "NumLines", nil)
+    local count = L1():GetText() or ""
+    type = rawtype
+    local mine = {}
+    local errs = H.errorList()
+    for i = before + 1, #errs do
+        local e = errs[i]
+        local s = tostring(e.where) .. " " .. tostring(e.msg)
+        if s:find("UADD_Mastercraft", 1, true) then mine[#mine + 1] = s end
+    end
+    if not ok then mine[#mine + 1] = tostring(err) end
+    if not ok2 then mine[#mine + 1] = tostring(err2) end
+    return colour, count, not UADD.IsTurnedOff("mastercraft"), table.concat(mine, " | ")
+end
 function M.shareMake(en) M.S().ShareButton(en) M.wait(1) return M.shareRead() end
 function M.shareRead()
     local fs = M.S().share.label
@@ -53,9 +96,15 @@ end
 MUTANTS = {
     "tt-put": ("TipTitle.lua", "    T.inner.Put(tip, fs, ua, text)\n", "    local _ = ua\n", "tt 1"),
     "tt-source": ("TipTitle.lua", "    if not T.inner.From() then return end\n", "", "tt 4"),
-    "tt-gold": ("TipTitle.lua", "if not Gold(r, g, b) or not ns.On() then return end", "if not ns.On() then return end",
+    "tt-gold": ("TipTitle.lua", "if not ns.On() or not Gold(r, g, b) then return end", "if not ns.On() then return end",
                 "tt 5"),
     "tt-memo": ("TipTitle.lua", "        memo.Put(text, ua)\n", "", "tt 8"),
+    # the owner's line of 1.6.2 back: a sum on the colour before asking if it is secret
+    "tt-secret": ("TipTitle.lua", "    if U.Secret(r) or math.abs(r - 1) >= 0.005 then return false end\n"
+                  "    if U.Secret(g) or U.Secret(b) then return false end\n",
+                  "    if math.abs(r - 1) >= 0.005 then return false end\n", "tt 9"),
+    "tt-count": ("TipTitle.lua", "    if not name or type(n) ~= \"number\" or U.Secret(n) then return end\n",
+                 "    if not name then return end\n", "tt 9"),
     "share-look": ("Share.lua", "    if type(f) == \"table\" then Share(f) end\n", "", "share 1"),
     "share-short": ("Share.lua", "if t == en then return SHARE, false end", "local _ = t", "share 1"),
     "mat-paid": ("Glue.lua", "or Step(s) or Paid(s)", "or Step(s)", "mat 1"),
@@ -112,6 +161,12 @@ def steps(check, F, cut=None):
     off = txt(M.ttRead()[0])
     M.uadd("mastercraft on")
     check("tt 7 off: the title's English back", off == ITEM, off)
+    colour, count, alive, errs = M.ttSecret(lua_str(ITEM), 6)
+    got = (txt(colour), txt(count), bool(alive), txt(errs))
+    check("tt 9 secret numbers (lesson 98 again): a secret colour or line count leaves the title English, "
+          "no error, the module stays on", not cyr(got[0]) and not cyr(got[1]) and got[2:] == (True, ""), got)
+    got = tt(lua_str(ITEM))
+    check("tt 10 after the secret numbers: the gold title ours again", got == (ITEM_UK, True), got)
 
     en = _share_en(F)
     if not en:

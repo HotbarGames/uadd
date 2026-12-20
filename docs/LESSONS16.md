@@ -66,6 +66,22 @@ noted in a comment is a bug to fix, not a note. Fix: `UADD_OneForAll/Born.lua` (
 ours within its room in a Cyrillic font). Check: `python3 tools/harness/flow_ofa.py --prove` step 29
 (`flow_ofa_born.lua`, built as the pinned MapButton.lua and QoLExtras.lua build them), mutants `born*`.
 
+**Lesson 2 again, the rest of that list (OneForAll's nameless windows on UIParent, 2026-12-20).** The fix above
+listed two frames; a full sweep of the pinned code found five more nameless windows on UIParent with texts: its
+shared drop-down list (every drop-down of its Settings and Gear Planner), its cascade filter menus, its "never
+suggested" lists, its dungeon map settings and its info bar menus. All English: no root reaches them, and a comment
+in Screen.lua said the drop-down was "under these roots". Rule: the list is the whole pinned code, every
+`CreateFrame(..., nil, <game frame>)` and what hangs under it, each with its verdict in the lesson's commit; a
+comment that says "reached" is checked by a flow. Swept (6.16.1): reached 7 (zone level, craft timer, these five);
+no text 10 (three click catchers, a minimap button frame, the info bar's handle, two model probes, the map's quest
+watcher, its map pins, the minimap border); numbers only 2 (the map's level range, nameplate quest counts); never
+shown 1 (the AH tab's hidden holder). Fix: `UADD_OneForAll/Born.lua` (a nameless window on UIParent with `rows`
+or `_ofaNoBG`, made by its files) hands each text to `Menus.lua` (new: the walker's hooks at birth, so its own
+measure sees ours; an open list widens when ours comes later; the player's set names as typed; the never list's
+title and item rows). Left: with the module off at login, windows built before it is turned on stay English until
+/reload (Born installs only while on, lesson 37). Check: `python3 tools/harness/flow_ofa_menus.py --prove` (stand-in
+`ofa/OneForAll/Menus.lua`, Lang.lua; SHAPES from the pinned Widgets, QoL, DungeonMap, InfoBar).
+
 **Lesson 104 again, the gather that never said a module was dead (Waypoint UI, Mastercraft, 2026-12-20).** The owner
 reported Waypoint UI's English again and again from 2026-11-21; each «перевірив» gather listed English texts one by
 one, and nothing in it said the whole module drew no Ukrainian. The saved file said so all along: its font check's
@@ -77,3 +93,17 @@ means for the player, and the gather's exit code is not 0; a key a module saves 
 sign. Fix: `tools/health_dead.py` (SETTINGS, SIGNS), `tools/missed.py` (block first and last, exit 3). Check:
 `python3 -m unittest tools.test_health_dead` (a fixture of the file's shapes; every key a UADD_*/ module saves must be
 in SETTINGS or SIGNS).
+
+**Lesson 98 again, a secret number in a tooltip line's colour (Mastercraft, 2026-12-20).** The owner's saved data of
+UADD 1.6.2: "TipTitle.lua:30: attempt to perform arithmetic on local 'r' (a secret number value", 31 errors, and the
+kill switch turned Mastercraft off for the session (its English everywhere). Its AddLine hook asks every line of the
+game's tooltip "is this Mastercraft's gold?" by the colour the caller passed; the client passes some colours as
+secret numbers. type() still says "number", so the type test let it through, and the sum threw. Lesson 98 had covered
+frame answers (IsShown, GetOwner), not the numbers a hook is handed. Rule: a number a hook is handed or reads from a
+frame (a colour, a line count, a width, a size, a point) goes through U.Secret before any sum, compare or `..`; a
+secret one takes the safe side (not ours, no fit, the line as it is). Fix: `UADD_Mastercraft/TipTitle.lua` Gold and
+the line count, `Tooltip.lua` Typed and Line, `TooltipHold.lua` Shown, `Find.lua` Forbidden and Inside, `Screen.lua`
+Fit, Box and Restore, `Kept.lua` Give, `Share.lua`, `Language.lua`, `LangRow.lua` Num. Check: `python3
+tools/harness/flow_mc_shot1216.py --prove` step tt 9 (a secret red, green or blue, six times, then a secret line count,
+with type() saying "number" as the client does: the title stays English, no error, the module stays on), mutants
+`tt-secret` (the owner's line back) and `tt-count`.

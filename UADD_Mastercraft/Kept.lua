@@ -77,7 +77,8 @@ function K.Give(fs, path, size, flags, hush)
         hush(was)
     end
     local now, s = fs:GetFont()
-    if U.IsCyrFont(now) or type(s) ~= "number" or math.abs(s - size) >= 0.5 then
+    -- a secret size (lesson 98 again): not read back, so its own setter sets it once more
+    if U.IsCyrFont(now) or type(s) ~= "number" or U.Secret(s) or math.abs(s - size) >= 0.5 then
         fs.mcSetFont(fs, rawget(fs, "mcScript") or path, size, flags)
     end
 end

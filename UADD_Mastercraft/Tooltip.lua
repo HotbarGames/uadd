@@ -48,20 +48,25 @@ end
 -- line 3 what the player wrote. Both stay as typed (docs/LESSONS2.md lesson 13), told apart by where they come
 -- from, never by their words; they are not texts of Mastercraft's we missed either. Line 2 (when) is ours.
 local POST = { "msg", "head", "when", "info", "whisper" }
+-- A secret owner or line count (lesson 98 again): taken as a post, so the line stays as it is.
 local function Typed(tip)
     local owner = tip.GetOwner and tip:GetOwner()
+    if U.Secret(owner) then return true end
     if type(owner) ~= "table" then return false end
     for _, k in ipairs(POST) do
         if rawget(owner, k) == nil then return false end
     end
     local n = tip:NumLines()
+    if U.Secret(n) then return true end
     return n == 1 or n == 3
 end
 T.Typed = Typed
 
+-- The line by its number; none for a secret number or name (lesson 98 again): the line stays as it is.
 local function Line(tip, side, i)
-    local name = tip.GetName and tip:GetName()
-    return name and _G[name .. "Text" .. side .. i] or nil
+    local name = U.Plain(tip.GetName and tip:GetName())
+    if not name or type(i) ~= "number" or U.Secret(i) then return nil end
+    return _G[name .. "Text" .. side .. i] or nil
 end
 
 local function Put(tip, fs, uk, en)
@@ -107,7 +112,7 @@ end
 local function Back(tip, fs, uk, en)
     if not fs then return end
     local ok, t = pcall(fs.GetText, fs)
-    if not ok or t ~= uk then return end
+    if not ok or U.Plain(t) ~= uk then return end
     pcall(fs.SetText, fs, en or "")
     local list = changed[tip]
     if list and list[fs] then Unfix(fs, list) end

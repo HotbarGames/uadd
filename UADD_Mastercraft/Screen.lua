@@ -81,7 +81,7 @@ local function Box(fs)
     local box = rawget(fs, "mcFitTo")
     if type(box) == "table" then return box end
     local p = fs.GetParent and fs:GetParent()
-    if type(p) == "table" and rawget(p, "label") == fs and p.GetWidth then return p end
+    if type(p) == "table" and not U.Secret(p) and rawget(p, "label") == fs and p.GetWidth then return p end
     return nil
 end
 
@@ -91,17 +91,24 @@ local function Fit(fs)
     local size = rawget(fs, "mcSize")
     if type(size) ~= "number" or not fonted[fs] then return end
     local box = Box(fs)
-    local w = box and (box:GetWidth() - 10) or fs:GetWidth()
-    if not w or w <= 1 then return end
+    -- a width, size or answer the client keeps secret (lesson 98 again): no fitting, never a sum or test on it
+    local w
+    if box then w = box:GetWidth() else w = fs:GetWidth() end
+    if type(w) ~= "number" or U.Secret(w) then return end
+    if box then w = w - 10 end
+    if w <= 1 then return end
     local wraps = fs.CanWordWrap and fs:CanWordWrap()
+    if U.Secret(wraps) then return end
     if not box and wraps then return end
     local path, s, flags = fs:GetFont()
     local min = rawget(fs, "mcMinSize") or math.max(8, math.floor(size * 0.75))
+    if U.Secret(s) then return end
     s = s or size
     local function TooWide()
-        if not wraps and fs.IsTruncated and fs:IsTruncated() then return true end
+        if not wraps and fs.IsTruncated and U.Yes(fs:IsTruncated()) then return true end
         if box then
-            return (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()) > w
+            local sw = fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()
+            return type(sw) == "number" and not U.Secret(sw) and sw > w
         end
         return false
     end
@@ -152,7 +159,7 @@ local function Restore(fs)
     local wrote = mine[fs]
     mine[fs] = nil
     local raw = rawget(fs, "mcRaw")
-    local still = type(wrote) == "string" and type(raw) == "string" and fs:GetText() == wrote
+    local still = type(wrote) == "string" and type(raw) == "string" and U.Plain(fs:GetText()) == wrote
     if not ns.Lang or ns.Lang.MastercraftEnglish() then
         if still then fs.mcSetText(fs, raw) end
         Font(fs, false)

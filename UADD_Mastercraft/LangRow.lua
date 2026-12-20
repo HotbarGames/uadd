@@ -33,6 +33,12 @@ function L.Name(fs)
     return false
 end
 
+-- A number read from a frame, or nil when it is none or secret (lesson 98 again: a sum or compare on it throws).
+local function Num(v)
+    if type(v) ~= "number" or UADD.Secret(v) then return nil end
+    return v
+end
+
 -- A region's first point offsets (x, y): the last two numbers GetPoint gives, so the short form
 -- SetPoint("LEFT", 7, 0) reads the same as the long one.
 local function Offs(r)
@@ -40,7 +46,8 @@ local function Offs(r)
     local function Last(...)
         local n = select("#", ...)
         local x, y = select(n - 1 > 0 and n - 1 or 1, ...)
-        if n >= 2 and type(x) == "number" and type(y) == "number" then return x, y end
+        x, y = Num(x), Num(y)
+        if n >= 2 and x and y then return x, y end
     end
     return Last(r:GetPoint(1))
 end
@@ -56,7 +63,8 @@ local function Copy(dst, src)                       -- a texture like one of Mas
     dst:SetVertexColor(src:GetVertexColor())
     dst:SetAlpha(src:GetAlpha())
     local w, h = src:GetSize()
-    if w and w > 0 then dst:SetSize(w, h) end
+    w, h = Num(w), Num(h)
+    if w and h and w > 0 then dst:SetSize(w, h) end
     return true
 end
 
@@ -66,6 +74,7 @@ function L.Row(menu, rows, scripts)
     local first, last = rows[1], rows[#rows]
     local y1, y2, yl = Y(rows[1]), Y(rows[2]), Y(last)
     local w, h = first:GetSize()
+    w, h = Num(w), Num(h)
     if not (y1 and y2 and yl and w and h and h > 0) then return end
     local step = y1 - y2
     if step <= 0 then return end
@@ -84,6 +93,7 @@ function L.Row(menu, rows, scripts)
     local flag = rawget(first, "flag")
     if type(flag) == "table" and flag.GetSize then
         local a, b = flag:GetSize()
+        a, b = Num(a), Num(b)
         if a and a > 0 and b and b > 0 then fw, fh = a, b end
         fx = X(flag) or fx
     end

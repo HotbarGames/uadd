@@ -23,7 +23,13 @@ local ROOTS = { "MastercraftFrame", "MastercraftCompact", "MastercraftMinimapBut
     "MastercraftOrderToast" }
 S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 
-local function Forbidden(f) return f.IsForbidden and f:IsForbidden() end
+-- Another addon's frame may answer with a secret value: forbidden then (lesson 98), never a test on it.
+local function Forbidden(f)
+    if not f.IsForbidden then return false end
+    local v = f:IsForbidden()
+    if U.Secret(v) then return true end
+    return v and true or false
+end
 
 -- How many of a frame's regions are Mastercraft's font strings (hooked now if they were not).
 local function Regions(f)
@@ -58,9 +64,9 @@ local CAP = 200                                     -- frames looked at per game
 -- Inside one of Mastercraft's windows: a frame or a parent whose name starts with "Mastercraft".
 local function Inside(f)
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
-        local name = f.GetName and f:GetName()
-        if type(name) == "string" and name:find("^Mastercraft") then return true end
+        if type(f) ~= "table" or U.Secret(f) then return false end
+        local name = U.Plain(f.GetName and f:GetName())
+        if name and name:find("^Mastercraft") then return true end
         f = f.GetParent and f:GetParent()
     end
     return false

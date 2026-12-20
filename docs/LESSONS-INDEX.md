@@ -57,7 +57,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 91 P Budget walk: check per text/part; resume
 - 94 P Walk to deepest page; read mainline files
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
-- 98 A Secret answer: U.Yes/Secret 1st
+- 98+ A Secret value: U.Yes/Secret 1st
 - 102 P Own menu frames: SetText post-hook pre-measure; lib extractor
 
 ## Finding texts

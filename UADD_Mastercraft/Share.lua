@@ -28,7 +28,7 @@ local function Share(f)
     local set, font = Method(fs, "SetText"), Method(fs, "SetFont")
     if type(set) ~= "function" or type(font) ~= "function" then return end
     local _, size, flags = fs:GetFont()
-    if type(size) ~= "number" or size <= 0 then return end
+    if type(size) ~= "number" or U.Secret(size) or size <= 0 then return end   -- secret: English (lesson 98)
     marked[fs] = true
     rawset(fs, "mcSetText", set)
     rawset(fs, "mcSetFont", font)

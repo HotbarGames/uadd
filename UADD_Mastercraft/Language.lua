@@ -77,13 +77,13 @@ end
 
 local function Paint(menu, hover)
     local e = done[menu]
-    if not e or not e:IsShown() then return end
+    if not e or not U.Yes(e:IsShown()) then return end         -- a secret answer: not shown (lesson 98)
     local on = Active()
     local rows = rawget(menu, "rows")
     local onC, offC
     for _, r in ipairs(rows) do                     -- the colours Mastercraft just used
         local tick = rawget(r, "tick")
-        local shown = type(tick) == "table" and tick.IsShown and tick:IsShown()
+        local shown = type(tick) == "table" and tick.IsShown and U.Yes(tick:IsShown())
         if shown then onC = { r.label:GetTextColor() } elseif r ~= hover then offC = offC or { r.label:GetTextColor() } end
     end
     if on then
@@ -152,7 +152,9 @@ local function Add(menu, rows, en)
     e, step = L.Row(menu, rows, { OnEnter = Safe(function() menu:Paint(e) end),
         OnLeave = Safe(function() menu:Paint() end), OnClick = Safe(function() Pick(menu, en) end) })
     if not e then return end
-    menu:SetHeight(menu:GetHeight() + step)
+    local h = menu:GetHeight()
+    if type(h) ~= "number" or U.Secret(h) then e:Hide() return end    -- a secret height: no row of ours (lesson 98)
+    menu:SetHeight(h + step)
     done[menu] = e
     hooksecurefunc(menu, "Paint", Safe(Paint))
     for _, r in ipairs(rows) do r:HookScript("PreClick", Guard(Other)) end
