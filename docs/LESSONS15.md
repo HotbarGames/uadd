@@ -85,3 +85,19 @@ at once, in combat too. Rule: where the addon keeps a name's id, pass it to the 
 that id, when known, is the English. Fix: `UADD_OneForAll/CardWait.lua` (`ItemId`; the retry of lesson 34 again moved
 there from Cards.lua). Check: `python3 tools/harness/flow_ofa.py --prove` step 24 "title: an item ClassicUA's API
 knows by its id", mutants `cardid`, `cardidname`.
+
+**Lesson 42 again, a line glued from the addon's data tables (Shortest Path Forever, 2026-12-20).** The owner's shot by
+the Undercity lift: the tracker's header «Підйомники» was ours, but the block title "Undercity, south lift, Bottom" and
+the row "Top   no sighting yet" were English. The addon builds a dock's title from plain data (`Data/Transports.lua`: a
+site and a stop, no `L`) and each row from a destination, a wide gap and a status. Our extractor left all of `Data/`
+out as game names, so no row held "south lift" or "Top", the coverage gate counted the module full, and no reader knew
+these shapes. Boat and zeppelin titles ("<town> north pier"), a ride's title ("On board to <dock>"), destinations with
+"then", and a status with two countdowns ("leaves 1:02, then 3:10": U.Shapes fills one cut slot, never two clocks)
+stayed English too. `/uadd missed` never sees labels the walker reads (lesson 6 again); `/uadd audit` sees them only
+when run by a lift. Rule: when an addon builds a shown line from its data tables, read those tables too: its own
+words there become rows (towns stay the zone route's, lesson 9), each shape gets a reader (every piece known, or the
+whole line English), and a template with two or more clock slots gets its own fill. Fix: `tools/spf_source.py`
+`dock_words`, `tools/spf_rules.py` `DOCK_WORDS`, `NAMED`; `UADD_ShortestPathForever/Docks.lua` (`Dock`, `Dest`,
+`Docked`, `Clocks`), Journey.lua's grey row. Check: `python3 tools/harness/flow_spf.py --prove` step 21 "departures:"
+(every dock kind and status, 9 whole-English cases, a tick under 5 ms, the hold key; mutants `dockdest`, `docktitle`,
+`docked`, `dockgrey`, `dockthe`, `docklower`, `clocks`), `python3 -m unittest tools.test_spf_text` (`test_dock_words`).

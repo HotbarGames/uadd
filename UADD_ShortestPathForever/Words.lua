@@ -60,13 +60,19 @@ local function Keyed(s)
     return sub(uk, 1, a - 1) .. key .. sub(uk, b + 1)
 end
 
+-- 2c. A template whose slots are all countdowns ("leaves %s, then %s"): Docks.lua's W.Clocks.
+local function Clocks(s)
+    local f = W.Clocks
+    return f and f(s) or nil
+end
+
 local function Whole(s)
     if s == "" then return nil end
     local uk = P.Exact(s)
     if uk then return uk end
     uk = P.Shapes(s)
     if type(uk) == "string" and uk ~= "" then return U.Plural(uk, true) end
-    return Keyed(s)
+    return Keyed(s) or Clocks(s)
 end
 
 -- 3. Several lines: each one ours, or one with no words at all.

@@ -9,6 +9,8 @@
 --   brackets "<step> (<our word>)" (a walk failure), "%s (<words>)" with a step in its slot, "%s (<words> %s)" with a
 --            step and a spell, "<words> %s (<words> %s)" with a zone and its level ("18-30", or one number).
 --   lines    the current step, a line break and the guide's instruction: each line ours, or the whole text English.
+--   dock     the departures block: a dock's title, "<destination>   <status>" rows (grey while not seen yet), a ride's
+--            title; a lift or pier title in a step's slot (Docks.lua).
 -- Anything else goes to Words.lua as a whole text.
 
 local _, ns = ...
@@ -121,6 +123,12 @@ local function Icon(s)
     return uk and (sub(s, 1, e) .. uk) or nil
 end
 
+-- A dock's title, a departure's destination, a title with a dock in its slot: Docks.lua (lesson 42 again).
+J.Put, J.Name, J.Waited = Put, Name, function() return waited end
+local function Dest(x) return J.Dest(x) end
+local function Dock(x) return J.Dock(x) end
+local function Docked(x) return J.Docked(x) end
+
 -- row: the last wide gap; the time after it in its grey (a |c..|r run with no other code in it) or bare.
 local function Time(x)
     local lead, inner, close = match(x, "^(|c%x%x%x%x%x%x%x%x)(.*)(|r)$")
@@ -137,7 +145,8 @@ local function Gap(s)
         g, at = x, x + #GAP
     end
     if not g or g == 1 or g + #GAP > #s then return nil end
-    local head = Line(sub(s, 1, g - 1))
+    local h = sub(s, 1, g - 1)
+    local head = Line(h) or Dest(h)                        -- a step, or a departure's destination (Docks.lua)
     if not head then return nil end
     local t = Time(sub(s, g + #GAP))
     return t and (head .. GAP .. t) or nil
@@ -206,6 +215,13 @@ end
 -- One line of the tracker, or nil.
 Line = function(s)
     if s == "" or not find(s, "%a") then return nil end
+    if byte(s, 1) == 124 and byte(s, 2) == 99 then                          -- "|c": a departure not seen yet, in grey
+        local lead, inner = match(s, "^(|c%x%x%x%x%x%x%x%x)(.*)|r$")
+        if lead and not find(inner, "|", 1, true) then
+            local uk = Line(inner)
+            return uk and (lead .. uk .. "|r") or nil
+        end
+    end
     if byte(s, 1) == 124 and byte(s, 2) == 84 then return Icon(s) end      -- "|T": the icon and a line, or nothing
     if find(s, GAP, 1, true) then return Gap(s) end                         -- a step and its time, or nothing
     if find(s, DOT, 1, true) and find(s, "  ", 1, true) then
@@ -216,7 +232,7 @@ Line = function(s)
         local uk = Brackets(s)
         if uk then return uk end
     end
-    return Part(s)
+    return Part(s) or Docked(s) or Dock(s)                  -- a dock's title alone or in a title's slot (Docks.lua)
 end
 
 -- Several lines: each one ours (or one with no letters); else the whole text English.

@@ -3,7 +3,8 @@
 Its texts live in a private ns.L keyed by English, used in code only as L["<English>"]; so this reads those
 tokens (tools/luatok.py), not every literal, and a game global's English fallback (`rawget(_G, "OFF") or "Off"`, a
 menu row of the tracker). Left out: FILES_OUT (the embedded ForeverCore library with its own
-locale, the locale files, the Data tables of dock, taxi and portal names, which are game names), EXCLUDE, the
+locale, the locale files, the Data tables of dock, taxi and portal names, which are game names; but the words of a
+lift's stops and sites in Data/Transports.lua: dock_words), EXCLUDE, the
 rules' keep (tools/spf_rules.py) and news (lesson 43, tools/news_texts.py: UI/WhatsNew.lua; a key it shares with
 another file stays). Hard-coded English outside L (developer prints, the chat prefix) stays English.
 `python3 tools/spf_source.py all` prints every L key of its files and why one is left out (for a look, never into
@@ -27,6 +28,7 @@ FILES_OUT = ("Libs/", "libs/", "Locales/", "locales/", "Data/")
 # Its other texts stay out.
 LIB_FILES = ("Libs/ForeverCore/UI/QuestLogTabs.lua", "Libs/ForeverCore/UI/TrackerHost.lua")
 EXCLUDE = {}         # file -> [(first, last)] line ranges left out
+DOCKS = "Data/Transports.lua"   # its docks' stop and lift words (dock_words): the only Data texts read
 
 
 def addon_dir(arg=None):
@@ -69,12 +71,43 @@ def l_keys(path):
     return out
 
 
+def dock_words(path):
+    """(English, line, ctx) of the words a dock's title is made of (Data/Transports.lua, plain data, no L): each
+    `name = "..."` (a lift's stop, a tram station) and of each `site = "..."` the part after its comma ("<town>, <lift
+    word>") or, with no comma, "%s" and its last word ("<town> lift"). The tracker glues them (Core.lua DockTitle:
+    site, a comma, name); UADD_ShortestPathForever/Journey.lua reads them back. Which are ours: spf_rules DOCK_WORDS
+    (the rest are places: the zone route's)."""
+    if not path.is_file():
+        return []
+    toks, out = list(T.tokens(T.read(path))), []
+    for i in range(len(toks) - 2):
+        kind, value, line = toks[i]
+        if kind != T.NAME or value not in ("site", "name") or toks[i + 1][1] != "=" or toks[i + 2][0] != T.STR:
+            continue
+        s = toks[i + 2][1]
+        if value == "name":
+            out.append((s, line, "dock name"))
+        elif ", " in s:
+            out.append((s.rsplit(", ", 1)[1], line, "dock site"))
+        elif " " in s:
+            out.append(("%s " + s.rsplit(" ", 1)[1], line, "dock site"))
+    return out
+
+
 def source(addon):
     """(rows, why). rows: (key, English, batch, [(file, line)], note) in batch order; why: {reason: count}."""
     addon = Path(addon)
     if not (addon / TOC).is_file():
         return [], {}
     found, why = {}, {}
+    for en, line, ctx in dock_words(addon / DOCKS):
+        key = "Code." + H.djb2(en)
+        if key not in R.DOCK_WORDS:
+            why["dock place (zone route)"] = why.get("dock place (zone route)", 0) + 1
+        elif key in found:
+            found[key][3].append((DOCKS, line))
+        else:
+            found[key] = [key, en, R.batch_of(DOCKS), [(DOCKS, line)], R.note(key, DOCKS, ctx)]
     for f in files(addon):
         for en, line, ctx in l_keys(addon / f):
             key = "Code." + H.djb2(en)

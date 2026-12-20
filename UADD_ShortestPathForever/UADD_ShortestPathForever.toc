@@ -16,6 +16,7 @@ data/text03.lua
 Words.lua
 Middle.lua
 Journey.lua
+Docks.lua
 Screen.lua
 Chat.lua
 Menu.lua

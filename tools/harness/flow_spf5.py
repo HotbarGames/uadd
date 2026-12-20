@@ -35,6 +35,19 @@ MUTANTS = {
     "kinded": ("Words.lua", "    if hit then return uk end", "", 21),
     # a distance with tenths ("1.2k yd") is no longer read: the header stays English
     "tenths": ("Journey.lua", "    local d = Tenths(dist)", "    local d = nil", 21),
+    # the departures block (lesson 42 again): a row's destination ("<stop>, then <stop>", a zone) is no longer read
+    "dockdest": ("Journey.lua", "    local head = Line(h) or Dest(h)", "    local head = Line(h)", 21),
+    # a dock's title alone (the block's title), or in a ride's or a step's slot, is no longer read
+    "docktitle": ("Journey.lua", "return Part(s) or Docked(s) or Dock(s)", "return Part(s) or Docked(s)", 21),
+    "docked": ("Journey.lua", "return Part(s) or Docked(s) or Dock(s)", "return Part(s) or Dock(s)", 21),
+    # a departure not seen yet (the whole row in grey) is no longer unwrapped
+    "dockgrey": ("Journey.lua", "    if byte(s, 1) == 124 and byte(s, 2) == 99 then", "    if false then", 21),
+    # a site known only with its article ("Great Lift": "The Great Lift") is no longer asked so
+    "dockthe": ("Docks.lua", '    return Town("The " .. x)', "    return nil", 21),
+    # a status with two countdowns ("leaves %s, then %s") is no longer filled: the row stays English
+    "clocks": ("Docks.lua", "    if #vals < 2 then return nil end", "    do return nil end", 21),
+    # a stop after a comma keeps its capital letter
+    "docklower": ("Docks.lua", "    if s then return Lower1(s) end", "    if s then return s end", 21),
     # step 22 (flow_spf7.lua), ForeverCore's own menu: a row's text is no longer hooked, every row stays English
     "popup": ("ForeverMenu.lua", '    hooksecurefunc(row, "SetText", OnText)\n', "", 22),
     # a row's exact text no longer goes first: "Use Hearthstone" goes the "Use <item>" way and stays English

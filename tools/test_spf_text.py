@@ -88,6 +88,29 @@ class Files(unittest.TestCase):
         self.assertEqual([f for f in listed if f.startswith("data/")],
                          [f"data/text{n:02d}.lua" for n in range(1, M.FILES + 1)])
 
+    def test_dock_words(self):
+        """Lesson 42 again: a dock's stop and lift words in Data/Transports.lua are rows (dock_words), and Docks.lua reads
+        exactly the keys spf_rules.DOCK_WORDS keeps (its STOPS, LIFTS, SITES): a new lift word kept in one only fails."""
+        src = (MOD / "Docks.lua").read_text(encoding="utf-8")
+        lua = set()
+        for name in ("STOPS", "LIFTS", "SITES"):
+            m = re.search(r"(?m)^local " + name + r" = \{(.*?)\}", src, re.S)
+            self.assertIsNotNone(m, name)
+            lua |= set(re.findall(r'\["(Code\.[0-9a-f]{8})"\]', m.group(1)))
+        self.assertEqual(lua, R.DOCK_WORDS)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addon = addon(tmp.name)
+        data = self.addon / S.DOCKS
+        data.parent.mkdir(parents=True, exist_ok=True)
+        data.write_text('ns.Docks[1] = { site = "Wobble Vale, south lift", name = "Top" }\n'
+                        'ns.Docks[2] = { site = "Gizmo lift", name = "Gizmo Post" }\n', encoding="utf-8")
+        got = {en for en, _, _ in S.dock_words(data)}
+        self.assertEqual(got, {"south lift", "Top", "%s lift", "Gizmo Post"})
+        rows = {r[1] for r in S.source(self.addon)[0]}
+        self.assertTrue({"south lift", "Top", "%s lift"} <= rows)
+        self.assertNotIn("Gizmo Post", rows)          # a place: the zone route's, never a row (lesson 9)
+
     def test_data_holds_hashes_only(self):
         for p in (MOD / "data").glob("*.lua"):
             for line in p.read_text(encoding="utf-8").split("\n"):

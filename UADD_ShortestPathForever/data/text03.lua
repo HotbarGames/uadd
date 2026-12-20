@@ -5,3 +5,10 @@
 local _, ns = ...
 local T = ns.SPF or {}; ns.SPF = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.58f47987"] = "південний підйомник"
+T["Code.32abbaec"] = "%s, підйомник"
+S["Code.32abbaec"] = "n"
+T["Code.d4c71b79"] = "західний підйомник на риштуванні"
+T["Code.d2332bb0"] = "Рівень 3"
+T["Code.d2332baf"] = "Рівень 2"
+T["Code.cbd12d23"] = "східний підйомник на риштуванні"

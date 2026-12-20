@@ -35,6 +35,7 @@ SORTS = {
     "Code.92fb0a43": "nv", "Code.4132859c": "f", "Code.babb8e05": "u", "Code.8d9573e4": "vvn",
     "Code.cb4a7bf1": "n", "Code.f5840ac6": "n", "Code.4fa50801": "nn", "Code.41eccc89": "f",
     "Code.ad350b26": "f", "Code.ee253f2b": "v", "Code.ea3f3c3c": "f",
+    "Code.32abbaec": "n",
 }
 # Kept although they hold an n slot: Words.lua reads the slot through the names core (U.Shapes names, U.NameText:
 # ClassicUA first, then UALL Forever; one unknown name and the whole line stays English). Each slot is one place
@@ -47,6 +48,9 @@ NAMED = {
     "Code.e3ded06f", "Code.2d45910b", "Code.366f41b7", "Code.c294f58f",
     "Code.d67e73ca", "Code.13e31428",       # a teleport step: the item (item route) or the spell (spell route) alone
     "Code.19d8c725",                        # UI/Tracker.lua: the ride's title, a dock's title
+    # Transport/Timetable.lua: a departure's calls in order ("<stop>, then <stop>"), a lift's site "<town> lift" (Data):
+    # Journey.lua reads each stop or town (our stop word or the zone route), all or nothing
+    "Code.6b89c730", "Code.32abbaec",
     "Code.a6056771",                        # a step, then the water-walking spell in brackets (spell route)
     "Code.9819a857", "Code.38596e40", "Code.89ad16a4", "Code.c56fc7c6",   # Journey/Hazards.lua: a zone (and its level)
 }
@@ -75,9 +79,18 @@ MAX_BATCH = 150
 SETTINGS = ("UI/Settings.lua", "UI/SettingsMapMarks.lua")
 JOURNEY = ("Journey/", "Core/", "Routing/", "UI/Tracker.lua", "UI/JourneyStops.lua", "UI/Farming.lua", "UI/Arrow.lua",
            "UI/Compass.lua", "UI/Alert.lua", "UI/Route.lua", "UI/CastButton.lua", "UI/AdventureSuggestions.lua")
-BATCH_FILES = {}
+# The words of a dock's title in Data/Transports.lua (spf_source.dock_words): a lift's stops ("Top", "Level 3") and
+# the lift words after a site's comma ("south lift"), "<town> lift" as a template. Its other pieces are places (towns,
+# the tram's stations): the zone route's, never ours (lesson 9).
+DOCK_WORDS = {
+    "Code.0b8826f8", "Code.a9edb65a", "Code.d2332bb0", "Code.d2332baf",
+    "Code.f36dd7d7", "Code.7ffa253f", "Code.11a69241", "Code.58f47987", "Code.d4c71b79", "Code.cbd12d23",
+    "Code.32abbaec",
+}
+BATCH_FILES = {"Data/Transports.lua": 4}
 BATCHES = [(1, "Nearby, the map's filter menu, pins, transport"), (2, "settings"), (3, "settings"),
-           (4, "journey, tracker, arrow, farming"), (5, "journey, tracker, arrow, farming"), (6, "more")]
+           (4, "journey, tracker, arrow, farming"), (5, "journey, tracker, arrow, farming"), (6, "more"),
+           (7, "the lifts' stops and sites (Data/Transports.lua)")]
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
 NUMBER_BEFORE = re.compile(r"(?:%\d*(?:\.\d*)?[df]|%s)\s*$")     # a number slot right before a plural mark
 

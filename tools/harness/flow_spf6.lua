@@ -13,7 +13,8 @@ local Res = h.Res
 local DOT, DASH = " \194\183 ", " \226\128\148 "
 local GREY, GOLD = "|cff808080", "|cffffd100"
 local ICON = "|TInterface\\Minimap\\Wobble:12:12|t "
-local ZONES = { ["Wobble Vale"] = "Хитка Долина", ["Gizmo Post"] = "Пост Ґизмо", ["Later Glen"] = false }
+local ZONES = { ["Wobble Vale"] = "Хитка Долина", ["Gizmo Post"] = "Пост Ґизмо", ["Later Glen"] = false,
+    ["The Great Gizmo"] = "Великий Ґизмо" }
 local ITEMS = { ["Wobblestone"] = "Хиткий камінь" }
 local SPELLS = { ["Plonk Walking"] = "Плонк-хода" }
 
@@ -85,6 +86,75 @@ local function Stub()
         for k, v in pairs(old) do ua[k] = v end
         UADD.NameForget() h.ns.Words.Forget() h.ns.Screen.W.Forget()
     end
+end
+
+-- The departures block (lesson 42 again): built as UI/Tracker.lua builds it from Data/Transports.lua's docks (Core.lua
+-- DockTitle "<site>, <name>", UI/Map.lua DockPierName "<town> <landing>", Timetable.Destination and Status), the real
+-- stop and lift words of the data, made-up towns. key: { block title or row, the English, ours or false (English) }.
+local LIFT, PIER, GOLDP = "Підйомник до: ", "На борту до: ", function(p) return GOLD .. p .. "|r" end
+local DEPART = {
+    { "lift", "Wobble Vale, south lift, Bottom", "Хитка Долина, південний підйомник, унизу" },
+    { "town lift", "Gizmo Post lift, Top", "Пост Ґизмо, підйомник, угорі" },
+    { "scaffold", "Wobble Vale, west scaffold lift, Level 3", "Хитка Долина, західний підйомник на риштуванні, рівень 3" },
+    { "the site", "Great Gizmo, Top", "Великий Ґизмо, угорі" },
+    { "tram", "Wobble Vale, Gizmo Post", "Хитка Долина, Пост Ґизмо" },
+    { "pier", "Gizmo Post north pier", "Пост Ґизмо, причал на півночі" },
+    { "dock", "Gizmo Post dock", "Пост Ґизмо, причал" },
+    { "ride", "On board to Gizmo Post north pier", PIER .. "Пост Ґизмо, причал на півночі" },
+    { "step", Row("Lift to " .. Place("Wobble Vale, south lift, Top"), "1:20"),
+      LIFT .. GOLDP("Хитка Долина, південний підйомник, угорі") .. "   " .. GREY .. "1:20|r" },
+    { "here", "Top   here" .. DOT .. "leaves 0:12", "Угорі   тут" .. DASH .. "відправляється 0:12" },
+    { "unseen", GREY .. "Top   no sighting yet|r", GREY .. "Угорі   ще не бачили|r" },
+    { "calls", "Level 3, then Level 2, then Bottom   arrives 0:30" .. DOT .. "leaves 0:45",
+      "Рівень 3, далі рівень 2, далі унизу   прибуває 0:30" .. DASH .. "відправляється 0:45" },
+    { "boat", "Wobble Vale, then Gizmo Post   docked" .. DOT .. "leaves 1:02",
+      "Хитка Долина, далі Пост Ґизмо   стоїть" .. DASH .. "відправляється 1:02" },
+    { "two times", "Top   here" .. DOT .. "leaves 0:12, then 0:42", "Угорі   тут" .. DASH .. "відправляється 0:12, далі 0:42" },
+    { "rides", "arrives 0:30", "прибуває 0:30" },
+    -- whole English: a town nobody has, a lift word or a stop that is not ours, a call nobody has, odd pier words
+    { "unknown town", "Plonk Mire, south lift, Bottom", false },
+    { "unknown lift", "Wobble Vale, wobbly lift, Bottom", false },
+    { "unknown stop", "Wobble Vale, south lift, Attic", false },
+    { "unknown row", "Attic   here" .. DOT .. "leaves 0:12", false },
+    { "unknown call", "Wobble Vale, then Plonk Mire   docked" .. DOT .. "leaves 1:02", false },
+    { "unknown pier", "Gizmo Post wobbly pier", false },
+    { "unknown dock", "Gizmo Post wobble", false },
+    { "unseen unknown", GREY .. "Attic   no sighting yet|r", false },
+    { "lower town", "wobble Vale, south lift, Top", false },
+}
+
+local function Departures(out)
+    UADD.NameForget() h.ns.Words.Forget() h.ns.Screen.W.Forget()
+    local rows = {}
+    for i, d in ipairs(DEPART) do rows[i] = { text = d[2] } end
+    S.Track("Lifts", { { title = DEPART[1][2], rows = rows } })
+    M.wait(0.5)
+    local b, sec = Block(), S.tracker
+    Res(out, "departures: the section's header", sec.Header.Text:GetText() == "Підйомники", sec.Header.Text:GetText())
+    local ti = b and b.HeaderText:GetText()
+    Res(out, "departures: the block title (a lift's site and stop)", ti == DEPART[1][3], ti)
+    for i, d in ipairs(DEPART) do
+        local got = b and b.lines[i] and b.lines[i].Text:GetText()
+        local want = d[3] or d[2]
+        Res(out, "departures: " .. d[1] .. (d[3] and " is ours" or " stays whole English"), got == want, got)
+    end
+    -- a tick: each second the rows' countdowns change
+    local t0 = os.clock()
+    for n = 1, 50 do
+        local r = {}
+        for i, d in ipairs(DEPART) do r[i] = { text = (d[2]:gsub("0:12", "0:" .. string.format("%02d", n % 60))) } end
+        S.Track("Lifts", { { title = DEPART[1][2], rows = r } })
+    end
+    local ms = (os.clock() - t0) * 1000 / 50
+    Res(out, "departures: a tick costs under 5 ms", ms < 5, string.format("%.2f ms", ms))
+    -- the hold key: English while held, ours on release; off: English
+    M.key(true)
+    local held = b and b.HeaderText:GetText()
+    M.key(false)
+    local back = b and b.HeaderText:GetText()
+    Res(out, "departures: hold key: the title English while held, ours on release",
+        held == DEPART[1][2] and back == DEPART[1][3], tostring(held) .. " | " .. tostring(back))
+    S.Track("Journey", {})
 end
 
 R[21] = function()
@@ -176,6 +246,7 @@ R[21] = function()
         tostring(ot) .. " | " .. tostring(o1) .. " | " .. tostring(o2))
     Res(out, "tracker: the section's header alone", sec.Header.Text:GetText() == "Подорож", sec.Header.Text:GetText())
     S.OtherTrack({})
+    Departures(out)
     back()
     return out
 end
