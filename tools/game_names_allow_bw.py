@@ -13,5 +13,4 @@ BW_ALLOW = {
     "Code.128a4224": "315:81bc83a9",  # the language (English), no game name
     "Code.26ce5625": "115:dd479d2c",  # a date format (Year/Month/Day), no game name
     "Code.51795239": "233:b8b37be7",  # the same date format in a longer line, no game name
-    "Code.8bd34d1b": "233:d0a91d4a",  # group roles (Tank/Healer/Damager): glossary words, no game name
 }

@@ -13,7 +13,8 @@
 --   * The hooks go on only after BigWigs_Options has loaded (its newer AceGUI may replace the library's
 --     functions in place), and again whenever a function is no longer the one we hooked (each Sync, and each
 --     addon's ADDON_LOADED: a newer AceGUI in a later addon is hooked again before anything draws on it).
---   * A label that is a game name alone (a boss page's spell or boss) is asked of the name routes (Name below).
+--   * A label that is a game name alone (a boss page's spell, a boss, a zone) is asked of the name routes (Name below);
+--     an ability row's "<name> (<short name>)" part by part, its role icons moved after our wider label (Rows.lua).
 --   * A text of a window of ours left English for want of our word goes to U.Missed (tools/missed.py lists it).
 -- Never in combat: the walker waits (lesson 36). Values stay as they are: only drawn FontStrings change, never an
 -- option table, a list's keys or a saved word (lesson 14); text boxes (import and export strings, names typed)
@@ -102,19 +103,11 @@ local function Roots()
     return list
 end
 
--- A label that is a game name alone (a boss page's spell, a boss): ClassicUA's, then UALL Forever's word, through the
--- core's routes (lessons 9, 20, 25), the whole label one name (never cut into parts), icons at its ends kept. Only on
--- a window or page of ours, never in an open list (its rows may be names the player typed: lesson 13). A name not
--- known yet ("wait") or no source: nil, the English stays, never kept for this text (lesson 40); the core's memo
--- keeps its misses, so a text asked again costs one look-up. A description (sentences) is no name: it stays English.
-local KINDS, WHOLE = { "spell", "npc" }, { whole = true }
+-- A label that is a game name alone (a boss page's spell, a boss, a zone): Rows.lua asks the name routes. Only on a
+-- window or page of ours, never in an open list (its rows may be names the player typed: lesson 13).
 local function Name(en, at)
     if type(U.NameText) ~= "function" or not at or lists[at] then return nil end
-    local head, core, tail = "", en, ""
-    if find(en, "|", 1, true) then head, core, tail = ns.Words.Peel(en) end
-    local uk, wait = U.NameText(core, KINDS, WHOLE)
-    if uk then return head .. uk .. tail end
-    return nil, wait
+    return ns.Rows.Name(en)
 end
 
 -- The miss path (U.Missed, only while "/uadd missed on"; cheap when off): a text on a window or page of ours that stays
@@ -139,6 +132,7 @@ local GW = U.Walk({
     Lookup = function(en, fs)
         local at = Inside(fs)
         if at then
+            ns.Rows.Watch(fs)                           -- an ability row's role icons follow its label (lesson 106)
             if gen ~= ns.Words.Gen then seenEn, seenUk, gen = setmetatable({}, weak), setmetatable({}, weak), ns.Words.Gen end
             local uk, waited = nil, false
             if seenEn[fs] == en then
@@ -149,6 +143,11 @@ local GW = U.Walk({
                 if uk or not waited then seenEn[fs], seenUk[fs] = en, uk or false end
             end
             if uk then return uk, false end
+            if not lists[at] then
+                local tagged, twait = ns.Rows.Tagged(en)
+                if tagged then return tagged, false end
+                if twait then return nil, false end    -- a part's name not known yet: asked again, never noted missed
+            end
             local name, wait = Name(en, at)
             if not name and not wait and not waited then Miss(en, fs, at) end
             return name, false

@@ -42,7 +42,11 @@ STAY_PATHS = {
     r"L\.addOnLoadFailedWithReason": "developer line",
     r"L\.spell_under_you": "a sound name it registers and compares (lesson 14)",
     r"L\.subzone_\w+": "compared with the game's subzone text (lesson 14)",
-    r"CL\.(garrick|meredy|shuja|crenna|austin|breka|henry)": "NPC name: a game name, never ours (lesson 9)",
+    r"CL\.(garrick|meredy|shuja|crenna|austin|breka|henry)(_short)?": "NPC name: a game name, never ours (lesson 9)",
+    r"L\.(FlagTaken|Beware|Destruction|RunAway)": "a sound name it registers in the shared media list and saves by "
+                                                 "name (lesson 14)",
+    r"L\.forever": "the server's name, the boss tabs' list header (a game name; UALL Forever's word is an adverb: "
+                   "Gui.lua NO_WORD, lesson 106)",
 }
 STAY = {"Code.737e9d6d": "a brand name (the chat service)"}  # Code.<hash> -> why a literal stays English
 LIT_OUT = {}        # (file, call or field) -> why its literals are left out

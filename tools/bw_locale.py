@@ -34,7 +34,10 @@ def uses(path, own_l=False):
     for i in range(len(t)):
         kind, val, _ = t[i]
         table, j = None, i + 1
-        if kind == luatok.NAME and val in names and at(i - 1) not in ((luatok.SYM, "."), (luatok.SYM, ":")):
+        # `x.L` and `x:L` are a field; `"\n" .. L.key` is a concatenation (luatok gives `..` as two "." tokens): a
+        # read of L glued after a piece, missed until 2026-12-20 (its Slash Commands block and GitHub line English)
+        concat = at(i - 1) == (luatok.SYM, ".") and at(i - 2) == (luatok.SYM, ".")
+        if kind == luatok.NAME and val in names and (concat or at(i - 1) not in ((luatok.SYM, "."), (luatok.SYM, ":"))):
             table = names[val]
         elif (kind == luatok.NAME and val == "GetLocale" and at(i + 1) == (luatok.SYM, "(")
               and at(i + 2)[0] == luatok.STR and at(i + 3) == (luatok.SYM, ")")):

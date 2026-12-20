@@ -28,4 +28,17 @@ GAPS = {
     "tip: off leaves ours on a shown tooltip": ("Chat.lua", "U.SafeCall(EachLine, Back) wipe(backed)", "wipe(backed)", 5),
     "tip: the hold key leaves ours on a shown tooltip": ("Chat.lua", "    else\n        EachLine(Back)", "    else", 5),
     "tip: ours not back on release": ("Chat.lua", "if next(backed) then EachLine(Again) wipe(backed) end", "", 5),
+    # 6. Rows.lua (2026-12-20, the owner's look at the /bw window, lesson 106): a boss row's NPC name (step 14); an
+    # ability row's parts, its role icons, the list header, a zone, lines glued after spaces (step 15).
+    "gui: a boss row asks no NPC route": ("Rows.lua", 'KINDS, WHOLE = { "spell", "npc", "zone" }',
+                                          'KINDS, WHOLE = { "spell", "zone" }', 14),
+    "gui: a zone label asks no zone route": ("Rows.lua", 'KINDS, WHOLE = { "spell", "npc", "zone" }',
+                                             'KINDS, WHOLE = { "spell", "npc" }', 15),
+    "gui: the server's name sent to the routes": ("Rows.lua", "    if NO_WORD[U.Hash(core)] then return nil end\n", "", 15),
+    "gui: an ability row's parts never asked": ("Gui.lua", "local tagged, twait = ns.Rows.Tagged(en)",
+                                                "local tagged, twait = nil, false", 15),
+    "gui: a row's '+3' asked as a word": ("Rows.lua", 'if not find(s, "%a") then return s end', "", 15),
+    "gui: role icons left at the English's width": ("Gui.lua", "ns.Rows.Watch(fs) ", "", 15),
+    "gui: icons placed before the font changes": ("Rows.lua", '{ "SetText", "SetFont", "SetFontObject" }', '{ "SetText" }', 15),
+    "words: spaces before a text not peeled": ("Words.lua", 'if not b then _, b = find(s, "^ +") end', "", 15),
 }

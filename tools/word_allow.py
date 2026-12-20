@@ -154,6 +154,8 @@ ALLOW = {
     ("DBM", "fe132c43", "вікна"): ("SENSE", "separate windows the range check shows, not a frame border or layout"),
     ("DBM", "ca03e8d9", "пул через"): ("SENSE", "the pull countdown line «Pull in N sec», not a boss pull-in mechanic (raid.pull_in)"),
     ("BigWigs", "0f173ebd", "сповіщення"): ("SENSE", "the sound type «Alert» of a boss message (next to «Alarm» = «Тривога», raid.alarm), not an alarm sound"),
+    ("BigWigs", "71f05091", "опції"): ("SHORT", "main window's Options tab, about 56 px of text room by the owner's screenshot of 2026-12-20 («Налаштування» 84 px was cut): «Опції» 31 px fits, the glossary's «Параметри» is 66 px"),
+    ("BigWigs", "1070df36", "сервіс"): ("SHORT", "main window's Tools tab, about 41 px of text room by the owner's screenshot of 2026-12-20: «Сервіс» 39 px fits, «Інструменти» is 72 px (was cut)"),
     ("EllesmereUI", "9181842b", "налаштування панелі"): ("SENSE", "its data bars page (ui.databars «Панелі даних»), not BigWigs's timer bars (ui.status_bar «Смуга»)"),
     ("ForeverUwU", "7c9d77d9", "рик"): ("SENSE", "the UwU word for a roar sound, not a boss roar attack (raid.roar)"),
     ("WoWForeverFitness", "cdc15406", "усе тіло"): ("SENSE", "a workout focus (the whole body), not a fullscreen window"),

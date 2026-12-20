@@ -19,6 +19,7 @@ Words.lua
 Screen.lua
 Swap.lua
 Find.lua
+Rows.lua
 Gui.lua
 Chat.lua
 Module.lua

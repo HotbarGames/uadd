@@ -5,7 +5,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Fonts, drawing
 - 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
-- 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale; test_width
+- 5+ P Button, column, shared row: ≤ EN length; shorter words, not font/scale
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/-Forced/FontOursOn
 - 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
@@ -21,6 +21,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
+- 106 P Icon at EN width: re-place at SetText/-Font
 
 ## Hooks, game-wide state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
@@ -78,11 +79,11 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Words, game names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
-- 4 A Word decided against: BANNED (test_banned_words), right one in glossary
+- 4 A Word decided against: BANNED, right one in glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
 - 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
-- 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS (test_uall_routes)
+- 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: TOCs' OptionalDeps. Game frame: names by source
 - 103+ A ClassicUA_API 1st, probe 2nd
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item or EN

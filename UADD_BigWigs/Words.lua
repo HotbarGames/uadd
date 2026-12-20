@@ -12,7 +12,7 @@
 
 local _, ns = ...
 local U = UADD
-local find, sub = string.find, string.sub
+local find, sub, byte = string.find, string.sub, string.byte
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
 -- reported and counted as U.Safe does (5 turn the module off); it never throws. Here, in the first file, because
@@ -109,16 +109,24 @@ end
 
 -- ── Wrapped texts ─────────────────────────────────────────────────────────────────────────────
 
--- Icons at both ends and one colour around the rest: (head, text, tail). Each step is anchored and bounded.
+-- Spaces, icons (|T...|t) and atlas icons (|A...|a) at both ends, and one colour around the rest: (head, text, tail).
+-- Its options glue spaces before a word ("  " .. a slash command's line) and an atlas before a dropdown's word.
+-- Each step is anchored and bounded.
 local function Peel(s)
     local head, tail = "", ""
     for _ = 1, 4 do
         local _, b = find(s, "^ *|T[^|]*|t *")
+        if not b then _, b = find(s, "^ *|A[^|]*|a *") end
+        if not b then _, b = find(s, "^ +") end
         if not b then break end
         head, s = head .. sub(s, 1, b), sub(s, b + 1)
     end
     for _ = 1, 4 do
-        local a = find(s, " *|T[^|]*|t *$")
+        local a = find(s, " *|T[^|]*|t *$") or find(s, " *|A[^|]*|a *$")
+        if not a and byte(s, -1) == 32 then      -- end spaces: counted from the end (no unanchored " +$" scan)
+            a = #s
+            while a > 1 and byte(s, a - 1) == 32 do a = a - 1 end
+        end
         if not a then break end
         tail, s = sub(s, a) .. tail, sub(s, 1, a - 1)
     end
@@ -141,7 +149,7 @@ function W.Text(en)
     local uk = W.Translate(s)
     if P.asked then waited = true end
     if uk then return uk end
-    if not find(s, "|", 1, true) then return nil end
+    if not find(s, "|", 1, true) and byte(s, 1) ~= 32 and byte(s, -1) ~= 32 then return nil end
     local head, core, tail = Peel(s)
     if core == s or core == "" then return nil end
     P.asked = false

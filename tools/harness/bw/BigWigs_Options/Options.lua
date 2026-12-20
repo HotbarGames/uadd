@@ -94,6 +94,34 @@ function S.DungeonTab(container, mod)
     return w
 end
 
+-- A boss page's ability rows as its getDefaultToggleOption builds them: the label is the ability's name, with its short
+-- name in a colour in brackets when it has one; its role icons sit after the label, placed once at the label's width + 5
+-- (not added to a container: given back on the row's release). And a description as its options table glues it
+-- ("  " .. a slash command's line).
+function S.AbilityRows(container, labels)
+    container:ReleaseChildren()
+    local rows = {}
+    for i, label in ipairs(labels) do
+        local check = AceGUI:Create("CheckBox")
+        check:SetLabel(label)
+        check:SetRelativeWidth(0.85)
+        local icon = AceGUI:Create("Icon")
+        icon:SetWidth(16) icon:SetImageSize(16, 16)
+        icon.frame:SetParent(check.frame) icon.frame:Show()
+        icon:SetPoint("LEFT", check.text, "LEFT", check.text:GetStringWidth() + 5, 0)
+        check:SetUserData("icons", { icon })
+        check:SetCallback("OnRelease", function(widget) for _, w in next, widget:GetUserData("icons") do w:Release() end end)
+        container:AddChild(check)
+        rows[i] = check
+    end
+    S.rows = rows
+    return rows
+end
+function S.Line(container, text)
+    local l = AceGUI:Create("Label") l:SetText(text) l:SetFullWidth(true) container:AddChild(l)
+    return l
+end
+
 -- A dropdown whose list holds names the player typed (a profile named like a spell), its list opened as the player
 -- does it (the widget's own toggle: Open, then AceGUI:SetFocus).
 function S.Dropdown(container, list)

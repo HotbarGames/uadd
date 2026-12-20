@@ -43,6 +43,8 @@ L.pullStartedBy = "Plonk started by %s"
 L.theOtherTankDesc = "Gizmo tank now: %s"
 L.wardenName = "Warden gizmo"
 L.gizmoMidnight = "Midnight gizmo"
+L.gizmoAfter = "Gizmo glued after a piece"
+L.gizmoField = "Gizmo of a field"
 L.gizmoTable = {
     entry = "Tabled gizmo",
 }
@@ -69,6 +71,7 @@ frame.x:SetText("Glued gizmo of " .. name)
 core:Print(L.pullStartedBy:format(name))
 frame.tank:SetText(L.theOtherTankDesc:format(tank or L.none))
 local tbl, old = L.gizmoTable, L.outOfDateGizmo
+local args = { name = "\\n".. L.gizmoAfter, other = self.L.gizmoField }
 ''',
     "BigWigs/Gated.lua": "print(L.gizmoGated)\n",
     "BigWigs/Family.lua": "print(L.gizmoFamily)\n",
@@ -132,6 +135,8 @@ class Text(unittest.TestCase):
                    "Gizmo bombs", "%s on gizmo", "Greenish gizmo"):
             self.assertIn(en, self.en)
         self.assertIn("Family gizmo", self.en, "Forever loads a file gated for its family, mainline (seen in the game)")
+        self.assertIn("Gizmo glued after a piece", self.en, "a read of L glued after a piece (\"\\n\".. L.key) is a read")
+        self.assertNotIn("Gizmo of a field", self.en, "x.L.key is another table's field, not the locale")
         for en, why in (("Never read gizmo", "no loaded file reads it"),
                         ("Gated gizmo", "its file is gated off for Forever (AllowLoadGameType)"),
                         ("Unfamily gizmo", "its file is gated off for Forever's family (ExcludeLoadGameType mainline)"),

@@ -44,9 +44,13 @@ ALLOW = {
     "UADD_BigWigs": _base("""
         10:55e9ddcb/13e45047 10:97e9cd2f/1a6079ba 10:b12365f0/16dd4ddb 10:c7e4b8a7/db2c347d 11:2b4fdbad/3124d455
         16:97648864/13194f8f 17:291e7b0d/01138751 4:7c82ec4d/2f064981 4:7c887790/a97ad964 4:7c8cdcea/8a38e3eb
-        5:0e063143/e61d9492 5:0e2dcf16/07ebdc0b 6:ac3e6717/fd736ecc 6:b18dc667/6496a6a7 6:ce876053/e53d571a
-        7:d2a8b871/51b7b779 7:dbfead75/0ea993cc 7:ff262e9a/1572f0af 8:e326e01d/55b2fb32
-    """),
+        5:0e063143/e61d9492 6:ac3e6717/fd736ecc 6:b18dc667/6496a6a7 6:ce876053/e53d571a
+        7:dbfead75/0ea993cc 7:ff262e9a/1572f0af 8:e326e01d/55b2fb32
+    """) | {
+        "5:0e2dcf16/f356df27": "the main window's Tools tab: «Сервіс» is 39 px to the English's 31 px (the rule allows 37); "
+                               "the tab row pads each tab, about 41 px of text room by the owner's screenshot of "
+                               "2026-12-20, where «Інструменти» (72 px) was cut. No shorter whole word",
+    },
     "UADD_BugSack": _base("""
         15:3da8907e/a8d9efc3 4:7c8c4f2f/3c435775 8:f063e92f/3333d7ff
     """),
