@@ -65,3 +65,15 @@ frame (WorldMapFrame, UIParent, Minimap) without a name; each is a root, a birth
 noted in a comment is a bug to fix, not a note. Fix: `UADD_OneForAll/Born.lua` (new; at birth by place and stack,
 ours within its room in a Cyrillic font). Check: `python3 tools/harness/flow_ofa.py --prove` step 29
 (`flow_ofa_born.lua`, built as the pinned MapButton.lua and QoLExtras.lua build them), mutants `born*`.
+
+**Lesson 104 again, the gather that never said a module was dead (Waypoint UI, Mastercraft, 2026-12-20).** The owner
+reported Waypoint UI's English again and again from 2026-11-21; each «перевірив» gather listed English texts one by
+one, and nothing in it said the whole module drew no Ukrainian. The saved file said so all along: its font check's
+one-time note (`modules.waypointui.fontNote`), and for Mastercraft today the kill switch (`health.off`, its last error in
+the installed UADD). Tried on the owner's saved file: these two signs caught both, no false alarm; a third ("many
+English game names we have, none Ukrainian") also hit three live modules, so it was left out. Rule: a module that
+refused, gave up or was turned off in the installed build is printed first and last in the gather, with what it
+means for the player, and the gather's exit code is not 0; a key a module saves that is not a plain setting is such a
+sign. Fix: `tools/health_dead.py` (SETTINGS, SIGNS), `tools/missed.py` (block first and last, exit 3). Check:
+`python3 -m unittest tools.test_health_dead` (a fixture of the file's shapes; every key a UADD_*/ module saves must be
+in SETTINGS or SIGNS).

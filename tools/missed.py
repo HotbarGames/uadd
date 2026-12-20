@@ -4,9 +4,12 @@ Turn the recorder on in the game with /uadd missed on (UADD/Missed.lua); log out
 file then), run python3 tools/missed.py. It reads WTF/Account/*/SavedVariables/UADD.lua under the WoW _forever_ folder ($UADD_WTF_DIR: another WTF
 folder; or give the UADD.lua path as an argument), prints per module the missed texts (most shown first)
 and writes all of them to local/missed/<module>.txt (git-ignored: it holds the addons' English).
-First it prints, loudly, what UADD's guard repaired in the game (tools/health_report.py): each kind with when,
-in which UADD version, and a sample. A kind last seen in an older UADD than the installed one is quiet.
-Exit code: 1 when it lists missed texts or guard repairs, 0 with "nothing missed." when none, 2: no file read.
+First of all it prints the DEAD OR OFF MODULES block (tools/health_dead.py: a module that saved a "refused" note, or
+that its kill switch turned off in the installed UADD), and again at the very end. Then, loudly, what UADD's guard
+repaired in the game (tools/health_report.py): each kind with when, in which UADD version, and a sample. A kind last
+seen in an older UADD than the installed one is quiet.
+Exit code: 3 when a module is dead or off, else 1 when it lists missed texts or guard repairs, 0 with
+"nothing missed." when none, 2: no file read.
   * Kept quiet: a module's STAY texts (English on purpose; a STAY template "%s ..." also hides its filled
     lines; a STAY hash's English is read from the installed addon at run time, never written to a tracked
     file; without the addon only exact texts are dropped), STAY patterns (a diagnostic print), and a colour-
@@ -34,6 +37,7 @@ VALUE = re.compile(r"^\|c(?:[0-9a-fA-F]{8}|n\w+:)[-+]?\d[\d,.]*%?(?:\|r)?$")
 NAME_LIST = re.compile(r"^%s(?:, ?%s)+$" % ((NAME.pattern[1:-1],) * 2))
 sys.path.insert(0, HERE)
 import hashtext  # noqa: E402
+import health_dead  # noqa: E402
 import health_report  # noqa: E402
 from svread import parse  # noqa: E402,F401  (tests and callers use missed.parse)
 # Finding and reading the files (tests and callers use missed.find_files, collect, collect_db).
@@ -235,11 +239,17 @@ def main(argv):
         print(p)
     if len(problems) == len(files):
         return 2
-    repairs = health_report.game_health(list(_parsed(files)))
-    if report(mods, stay_sets(), OUT) == 0:
+    parsed = list(_parsed(files))
+    current = health_dead.installed()
+    dead = health_dead.report(parsed, current)
+    repairs = health_report.game_health(parsed)
+    listed = report(mods, stay_sets(), OUT)
+    if listed == 0:
         print("nothing missed.")
-        return 1 if repairs else 0
-    return 1
+    if dead:                        # again last: a caller that reads only the tail sees it too
+        health_dead.report(parsed, current, quiet_too=False)
+        return 3
+    return 1 if listed or repairs else 0
 
 
 def _parsed(files):
