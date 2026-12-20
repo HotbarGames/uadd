@@ -212,9 +212,32 @@ def push(root, say):
     return 1
 
 
+def hook_problem(root):
+    """Refusal text when git would skip the pre-push hook (missing or not executable: git only prints a hint and
+    pushes with no checks, 2026-12-20, commit d1df4de), else ""."""
+    path = git(root, "config", "--get", "core.hooksPath").stdout.strip()
+    if path:
+        hooks = Path(os.path.expanduser(path))
+        if not hooks.is_absolute():
+            hooks = Path(root) / hooks
+    else:
+        hooks = Path(must(git(root, "rev-parse", "--git-path", "hooks"), "git rev-parse --git-path hooks").strip())
+        if not hooks.is_absolute():
+            hooks = Path(root) / hooks
+    hook = hooks / "pre-push"
+    if not hook.is_file():
+        return f"git would skip the pre-push hook: {hook} is missing (no checks, no game install)"
+    if not os.access(hook, os.X_OK):
+        return f"git would skip the pre-push hook: {hook} is not executable (no checks, no game install). Fix: chmod +x {hook}"
+    return ""
+
+
 def land(root, paths, msg, say=print, ok=(), given=None):
     if not Path(msg).is_file():
         raise Refuse(f"-F {msg}: no such message file")
+    why = hook_problem(root)
+    if why:
+        raise Refuse(why)
     why = unpushed(root)
     if why:
         raise Refuse(why)

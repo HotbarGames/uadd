@@ -36,6 +36,7 @@ class LandRepo(unittest.TestCase):
         self.tmp = Path(d.name)
         self.root, self.hooks = self.tmp / "work", self.tmp / "hooks"
         self.hooks.mkdir()
+        self.hook("exit 0")                    # land.py refuses when the pre-push hook is missing or not executable
         self.run_git(self.tmp, "init", "-q", "--bare", "-b", "main", "origin.git")
         self.run_git(self.tmp, "init", "-q", "-b", "main", "work")
         for k, v in (("user.name", "T"), ("user.email", "t@t"), ("core.hooksPath", str(self.hooks)),
@@ -116,6 +117,20 @@ class Land(LandRepo):
         self.assertEqual(self.head("origin/main"), self.head())
         self.assertEqual(self.git("show", "--name-only", "--format=", "HEAD").split(), ["UADD_A/a.lua"])
         self.assertIn("UADD_C/c.lua", self.git("status", "--short"))
+
+    def test_refuses_pre_push_hook_git_would_skip(self):         # 2026-12-20: hook lost its x bit, git only hinted
+        self.put("UADD_A/a.lua", "-- a2\n")
+        hook = self.hooks / "pre-push"
+        os.chmod(hook, 0o644)
+        rc, out = self.land("UADD_A")
+        self.assert_refused(rc, out, "not executable", "chmod +x " + str(hook))
+        hook.unlink()
+        rc, out = self.land("UADD_A")
+        self.assert_refused(rc, out, "is missing")
+        self.hook("exit 0")
+        self.assertEqual(land.hook_problem(self.root), "")
+        rc, out = self.land("UADD_A")
+        self.assertEqual(rc, 0, out)
 
     def test_refuses_unpushed_commit(self):
         self.put("UADD_C/c.lua", "-- c2\n")
