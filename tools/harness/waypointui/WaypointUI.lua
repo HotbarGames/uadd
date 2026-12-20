@@ -87,7 +87,14 @@ S.fonts.pinpoint = NewFont("WUIPinpointFont", 10, true)
 for i = 1, 3 do S.fonts.ui[i] = NewFont("WaypointUIFont_" .. i, 8 + 2 * i) end
 
 -- Its settings' font choice (nil: the game font) and the two outline settings.
+-- feed.login(S): run at PLAYER_LOGIN before UADD's handlers, as its own FontHandler.Load (flow_wp_font.py runs its
+-- real pinned font code there: the choice it saved, which this hand model does not keep; lesson 104 again).
 FontHandler = { fontPath = nil, footerFlags = "", pinpointFlags = "" }
+if feed.login then
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_LOGIN")
+    f:SetScript("OnEvent", function() feed.login(S) end)
+end
 function FontHandler.UpdateFonts()
     local p = FontHandler.fontPath or (GameFontNormal:GetFont())
     S.fonts.footer:SetFontFile(p)

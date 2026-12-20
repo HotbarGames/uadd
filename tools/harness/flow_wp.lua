@@ -41,6 +41,10 @@ local CUTS = {
     pintip = { { '    hooksecurefunc(GameTooltip, "Show"', "\n", "", file = "Tooltip.lua" } },
     pinhold = { { "        U.SafeCall(ns.Tooltip.Sync)\n", "\n", "", file = "Module.lua" } },
     pinoff = { { "    U.SafeCall(ns.Tooltip.Restore)\n", "\n", "", file = "Module.lua" } },
+    -- gamefile: only GameFontNormal's file counts as the game font, so Waypoint UI's saved client file, under
+    -- ClassicUA's game font, reads as a font the player picked (lesson 104 again, flow_wp_font.py).
+    gamefile = { { "    return n ~= nil and (n == CLIENT or n == GamePath())", "\n",
+                   "    return n ~= nil and n == GamePath()\n", file = "Fonts.lua" } },
 }
 M.cut, M.wasCut = nil, false
 local hits = 0

@@ -12,9 +12,10 @@ module's own data (ns.WP, read by M.want and M.fill in flow_wp.lua). Steps: flow
     17 the map pin's tooltip (GameTooltip, only when its pin owns it; hold key and off; flow_wp_tip.py).
     9 settings built late, the 1 s walk stops. 10 keyboard free (lesson 16). 11 10 KB speed (lesson 22).
     No half-translated line (halves_mods.wp).
+  * Game G: 18 ClassicUA's game font, Waypoint UI's real pinned font code (lesson 104 again, flow_wp_font.py).
   * Game B: roots missing. Game E: errors in its SetText (lesson 26). Game C: ruRU client. Game F: 15 five errors
     in its own hooks, then on again: they work (lesson 19, flow_wp_errors.py).
-  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 17 must fail, so they have teeth.
+  * Mutants (one fix cut from the module, in memory only): steps 2, 3, 12 to 18 must fail, so they have teeth.
 """
 import collections
 import gc
@@ -22,6 +23,7 @@ import os
 import sys
 
 import flow_wp_errors as E
+import flow_wp_font as WF
 import flow_wp_hold as H
 import flow_wp_steps as S
 import flow_wp_tip as T
@@ -34,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOTS = ("WUIWaypointFrame", "WUIPinpointFrame", "WUISettingFrame", "WUINavigatorFrame")
 
 
-def _game(p, locale="enUS", cut=None, miss=()):
+def _game(p, locale="enUS", cut=None, miss=(), before=None):
     addons = [Addon("WaypointUI", os.path.join(HERE, "waypointui"), session.FLAVOR)]
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD", MODULE)]
     c = Client(addons, None, locale)
@@ -48,6 +50,8 @@ def _game(p, locale="enUS", cut=None, miss=()):
     M.feed("pin", lua_str("Quix\n" + p["grey"]))
     for name in miss:
         M.miss(name)
+    if before:
+        before(c, M)
     c.start()
     c.H.pump(60)
     M.after()
@@ -147,7 +151,7 @@ def run(check, facts):
         return halves_mods.wp(check, None, [], halves_mods.SKIP)
     check(f"real texts for each step read from the installed Waypoint UI ({p['n']} shipped)", True, "")
     for game in (lambda: game_a(check, p, src, temps), lambda: game_b(check, p), lambda: game_e(check, p),
-                 lambda: mutants(check, p), lambda: game_c(check, p)):
+                 lambda: mutants(check, p), lambda: game_c(check, p), lambda: WF.run(check, p, _game)):
         game()
         gc.collect()
     facts["shipped"] = p["n"]

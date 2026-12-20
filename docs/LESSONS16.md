@@ -26,6 +26,23 @@ name sent to the routes", "gui: a zone label asks no zone route", "words: spaces
 
 ## Later cases of older lessons
 
+**Lesson 104 again, a stand-in's font model hid a dead module (Waypoint UI, 2026-12-20).** The owner reported the
+in-world waypoint's quest title and objectives English on 2026-11-21; the objectives fix (e3059de) passed the flow,
+and on 2026-12-20 the beam's title ("<quest>") and "140 yds" were still English, ClassicUA on, while the map pin's
+tooltip showed the quest in Ukrainian. Not one Waypoint UI text on its waypoint or pinpoint was ever ours with
+ClassicUA: Waypoint UI saves the file its "Game Font" had at its first run (`fontPath` = Fonts\FRIZQT__.TTF) and
+finds it again in LibSharedMedia's list ("Friz Quadrata TT"), while ClassicUA's override re-fonts GameFontNormal.
+Our Fonts.lua took any file other than GameFontNormal's for a font the player picked, so it kept the English and
+said so once in chat (saved `fontNote`, never again). The stand-in modelled the choice by hand ("nil: the game
+font") and the flow never ran ClassicUA's font, so both always matched. The saved data showed it all along:
+`fontNote`, the missed record "english" on `WUIWaypointFrame.Footer.DistanceText` in FRIZQT__.TTF, the name net's
+English quest titles and objective lines there since 2026-12-03. Rule: a gate that keeps English for the player's
+choice runs on the addon's real code for that choice and with the game font as ClassicUA leaves it; the client's
+own game file counts as the game font. A "kept English" note in saved data is read as a dead module, not as noise.
+Fix: `UADD_WaypointUI/Fonts.lua` (`GameFile`). Check: `python3 tools/harness/flow_wp.py` step 18 (`flow_wp_font.py`:
+the pinned customFont.lua, enum.lua and Preload.lua's UpdateFonts run at login under the installed ClassicUA's game
+font), mutant `gamefile`.
+
 **Lesson 5 again, a room the addon keeps for a column that is empty (OneForAll flight bar, 2026-12-20).** The
 owner's shot: the bar's zone line said "Eastern Plaguelands" under «Каплиця Надії С…». OneForAll gives its place line
 and the line below the room its time column leaves, set each second after the texts. ClassicUA's zone (about 101 px at

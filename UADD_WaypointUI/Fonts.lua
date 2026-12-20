@@ -70,13 +70,22 @@ local function Note(path)
         .. "Вибери в налаштуваннях Waypoint UI перший шрифт у списку, щоб бачити їх українською.")
 end
 
+-- Is p the game font's file? GameFontNormal's now, or the client's own Latin file: Waypoint UI saves the file its
+-- "Game Font" had at its first run (fontPath) and keeps it, found again in LibSharedMedia's list ("Friz Quadrata
+-- TT"); ClassicUA re-fonts the game font later, so the two differ while the player chose nothing (docs/LESSONS16.md,
+-- "Lesson 104 again, Waypoint UI").
+local CLIENT = "fonts\\frizqt__.ttf"
+local function GameFile(p)
+    local n = Norm(p)
+    return n ~= nil and (n == CLIENT or n == GamePath())
+end
+
 -- Our Cyrillic file on one object, when the game font is chosen. true when it draws Cyrillic after.
 local function Fix(o)
     local p, size, flags = o:GetFont()
     F.odd[o] = nil
     if U.IsCyrFont(p) then return true end
-    local game = GamePath()
-    if not game or Norm(p) ~= game then
+    if not GameFile(p) then
         F.odd[o] = true
         Note(Norm(p) or "?")
         return false
