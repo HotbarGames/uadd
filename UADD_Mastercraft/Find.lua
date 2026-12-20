@@ -7,6 +7,10 @@
 --   * Mastercraft's named windows, then every child of UIParent, after login and after "on": a few
 --     hundred frames per game frame, never one big walk (a hitch at login).
 --   * The named windows again when they show.
+--   * A named window made after login (its recipe card: made when the profession window first opens), and a frame
+--     the game makes on one of them later: U.OnNewFrame, a name or parent test, the walk on the next frame. A game
+--     template's label is made with no CreateFontString call (the card's "share" button, Share.lua), so only this
+--     reaches it (the owner's shot, 2026-12-20: its English on the card, lesson 104 again).
 -- A forbidden frame is never asked for its regions or children.
 
 local _, ns = ...
@@ -112,11 +116,59 @@ local function OnCreate(self)
 end
 S.Dry = function(f) return dry[f] == true end
 
+-- Its named windows: a root is walked when it shows, and a frame made on it later is walked on the next frame.
+local ROOT_SET = {}
+for _, n in ipairs(ROOTS) do ROOT_SET[n] = true end
+local rooted = setmetatable({}, { __mode = "k" })  -- root window -> true
+local function Root(f)
+    rooted[f] = true
+    if f.HookScript and not shown[f] then
+        shown[f] = true
+        f:HookScript("OnShow", function(self)
+            if ns.On() then walked[self] = nil U.SafeCall(Walk, self, { 5000 }) end
+        end)
+    end
+end
+
+local fresh, freshQueued = {}, false                -- a root's name or a root frame -> true: walked next frame
+local FreshWalk
+local function SafeFresh() U.SafeCall(FreshWalk) end
+FreshWalk = function()
+    if U.AfterCombat(SafeFresh) then return end     -- no walk in combat: after it, every second
+    local list = fresh
+    fresh, freshQueued = {}, false
+    for k in pairs(list) do
+        local f = type(k) == "string" and rawget(_G, k) or k
+        if type(f) == "table" and not Forbidden(f) then
+            if not rooted[f] then Root(f) end
+            if ns.On() then walked[f] = nil U.SafeCall(Walk, f, { 5000 }) end   -- only what is new: walked stays
+        end
+    end
+end
+-- Every CreateFrame of the game passes here (core U.OnNewFrame, under a pcall): a table look-up for its parent,
+-- and for a named frame its plain name against our window names (lesson 35: U.Plain first).
+local function OnNewFrame(_, name, parent)
+    local key
+    if parent ~= nil and rooted[parent] then
+        key = parent
+    elseif name ~= nil then
+        local n = U.Plain(name)
+        if n and ROOT_SET[n] then key = n end
+    end
+    if not key then return end
+    fresh[key] = true
+    if not freshQueued then
+        freshQueued = true
+        C_Timer.After(0, SafeFresh)
+    end
+end
+
 local installed = false
 function S.Install()
     if installed then return end
     installed = true
     U.OnNewFontString(OnCreate)
+    U.OnNewFrame(OnNewFrame)
 end
 
 -- The scan: a stack of frames, STEP of them per game frame, 30000 at most.
@@ -160,12 +212,7 @@ function S.Scan()
         if type(f) == "table" then
             walked[f] = nil
             pending[#pending + 1] = f
-            if f.HookScript and not shown[f] then
-                shown[f] = true
-                f:HookScript("OnShow", function(self)
-                    if ns.On() then walked[self] = nil U.SafeCall(Walk, self, { 5000 }) end
-                end)
-            end
+            Root(f)
         end
     end
     if not scanning then

@@ -20,7 +20,8 @@ local SMALL = { "GameFontNormalSmall", "GameFontHighlightSmall", "GameFontDisabl
 local TEMPLATES = { UIPanelButtonTemplate = BIG, UIPanelButtonTemplate2 = BIG, GameMenuButtonTemplate = BIG,
     UIPanelDynamicResizeButtonTemplate = BIG, SharedButtonTemplate = BIG, MagicButtonTemplate = BIG,
     PanelTabButtonTemplate = TAB, CharacterFrameTabButtonTemplate = TAB, TabButtonTemplate = TAB,
-    PanelTopTabButtonTemplate = TAB, OptionsButtonTemplate = SMALL, UIMenuButtonStretchTemplate = SMALL }
+    PanelTopTabButtonTemplate = TAB, OptionsButtonTemplate = SMALL, UIMenuButtonStretchTemplate = SMALL,
+    SharedButtonSmallTemplate = SMALL }
 for name, size in pairs({ GameFontNormal = 12, GameFontHighlight = 12, GameFontDisable = 12, GameFontNormalSmall = 10,
     GameFontHighlightSmall = 10, GameFontDisableSmall = 10 }) do
     if not rawget(_G, name) then CreateFont(name):SetFont("Fonts\\FRIZQT__.TTF", size, "") end
@@ -67,6 +68,14 @@ end
 function H.hover(b) Mouse(b, true, "OnEnter") end
 function H.unhover(b) Mouse(b, false, "OnLeave") end
 
+-- H.quietTemplates (a flow sets it): the label is made as the client makes a template's, with no Lua call, so no
+-- CreateFontString hook sees it (Mastercraft's share button, lesson 104 again, 2026-12-20). Off: the old way.
+local makeRaw = W.CreateFontString                 -- the class's own, before any addon hooks it
+local function makeQuiet(w)
+    local fs = makeRaw(w)
+    if H.boxFileBy then pcall(H.boxFileBy, fs, nil) end   -- as boxes_by.lua's wrapper does for every label
+    return fs
+end
 local apply = H.applyTemplate
 function H.applyTemplate(w, template)
     apply(w, template)
@@ -74,7 +83,7 @@ function H.applyTemplate(w, template)
     for part in template:gmatch("[^,%s]+") do
         local st = TEMPLATES[part]
         if st then
-            local fs = rawget(w, "__fs") or w:CreateFontString()
+            local fs = rawget(w, "__fs") or (H.quietTemplates and makeQuiet(w)) or w:CreateFontString()
             rawset(w, "__fs", fs)
             if part:find("Tab") and rawget(w, "Text") == nil then w.Text = fs end
             for i, s in ipairs(STATES) do rawset(w, "__font" .. s, rawget(_G, st[i])) end

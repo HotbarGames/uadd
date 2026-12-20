@@ -6,7 +6,10 @@
          English back; its Ukrainian kept by text for refills (lesson 53), never a "no"; a colour or line
          count the client keeps secret leaves it English with no error (lesson 98 again, 2026-12-20).
   share  the recipe card's share button (the game's own button, Share.lua): one short word of ours, no longer
-         than its English, in our font; the hold key and off give its English back.
+         than its English, in our font; the hold key and off give its English back. As the real one (2026-12-20,
+         lesson 104 again): the card is a named window made after login, the button is made from a template a
+         second later, and its label passes no CreateFontString hook (H.quietTemplates), so only Find.lua's
+         new-frame watch reaches it.
   mat    the recipe card's cost line with "(you paid)" in its first slot (Glue.lua Paid; the slot a value now,
          tools/mc_rules.py): whole Ukrainian, or whole English when the brackets are not ours.
 The item names are made up; the button's English is read from the installed Mastercraft by its key.
@@ -85,7 +88,16 @@ function M.ttSecret(name, n)
     if not ok2 then mine[#mine + 1] = tostring(err2) end
     return colour, count, not UADD.IsTurnedOff("mastercraft"), table.concat(mine, " | ")
 end
-function M.shareMake(en) M.S().ShareButton(en) M.wait(1) return M.shareRead() end
+-- The card first, the button a second later (a later event), its label as the client makes a template's.
+function M.shareMake(en)
+    H.quietTemplates = true
+    M.S().RecipePanel()
+    M.wait(1)
+    M.S().ShareButton(en)
+    H.quietTemplates = nil
+    M.wait(1)
+    return M.shareRead()
+end
 function M.shareRead()
     local fs = M.S().share.label
     return fs:GetText() or "", UADD.IsCyrFont((fs:GetFont())) and true or false
@@ -107,6 +119,11 @@ MUTANTS = {
                  "    if not name then return end\n", "tt 9"),
     "share-look": ("Share.lua", "    if type(f) == \"table\" then Share(f) end\n", "", "share 1"),
     "share-short": ("Share.lua", "if t == en then return SHARE, false end", "local _ = t", "share 1"),
+    # the owner's shot of 2026-12-20 (lesson 104 again): a card made after login, its template button made later
+    "share-frame": ("Find.lua", "    U.OnNewFrame(OnNewFrame)\n", "", "share 1"),
+    "share-root": ("Find.lua", "        if n and ROOT_SET[n] then key = n end\n", "", "share 1"),
+    "share-late": ("Find.lua", "    if parent ~= nil and rooted[parent] then\n        key = parent\n    elseif name ~= nil then",
+                   "    if name ~= nil then", "share 1"),
     "mat-paid": ("Glue.lua", "or Step(s) or Paid(s)", "or Step(s)", "mat 1"),
     "mat-sort": ("data/text13.lua", '"33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, '
                  'kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  торговець платить ", 2 }, sort = { "v", "v" }',

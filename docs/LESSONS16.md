@@ -108,6 +108,22 @@ tools/harness/flow_mc_shot1216.py --prove` step tt 9 (a secret red, green or blu
 with type() saying "number" as the client does: the title stays English, no error, the module stays on), mutants
 `tt-secret` (the owner's line back) and `tt-count`.
 
+**Lesson 104 again, a button the stand-in did not make the real way (Mastercraft, 2026-12-20).** The owner saw the
+share button on Mastercraft's recipe card in English, the module on. Share.lua had our word since 2026-12-16 and its
+flow step passed, but the module never reached the button. Two causes, both in how Find.lua finds texts. The card is
+a named window Mastercraft makes when the profession window first opens: after the login scan, so it was never a
+root and got no walk when it shows. The button is the game's own, made from a template, and the client makes a
+template's label with no CreateFontString call, so the hook that finds new texts never saw it. The stand-in made the
+label with CreateFontString, so the step passed on code that could not work in the game. Rule: a stand-in makes each
+frame the way the pinned code makes it (a template button from its template, a window at the moment the addon makes
+it); a module that finds its texts through its windows also watches for those windows made later, and for frames
+made on them later. Fix: `UADD_Mastercraft/Find.lua` (`Root`, `OnNewFrame` on U.OnNewFrame: a window of ours by its
+name, or a frame made on one; the walk on the next frame, never in combat); `tools/harness/wow_button.lua`
+(`H.quietTemplates`: a template's label made with no hook, as in the client; `SharedButtonSmallTemplate`); the
+stand-in's `RecipePanel` and `ShareButton`. Check: `python3 tools/harness/flow_mc_shot1216.py --prove` step share 1
+(the card made after login, the button a second later), mutants `share-frame`, `share-root`, `share-late`. Open: the
+other flows still make template labels through the hook (the flag is off unless a flow sets it).
+
 ## 107. A fix is done when the player's data shows it, not when the checks pass (all modules, 2026-12-20)
 
 **What went wrong.** Among the problems the owner reported up to 2026-12-20, 6 were fixes that did not take: the

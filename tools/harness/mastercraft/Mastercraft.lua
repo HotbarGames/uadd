@@ -104,18 +104,32 @@ end
 
 function S.TipAdd(left) GameTooltip:AddLine(left) end    -- its block at the bottom of an item's tooltip
 
--- Its share button on the recipe card (2.4.x): the game's button, its label none of the mc* fields, its English
--- kept in mcShareText, sized for the English.
+-- Its recipe card (2.4.x): made after login, when the profession window first opens, named, its title a RawText.
+function S.RecipePanel()
+    local card = rawget(_G, "MastercraftRecipePanel")
+    if card then return card end
+    card = CreateFrame("Frame", "MastercraftRecipePanel", UIParent)
+    card.title = RawText(card, 11)
+    card.title:SetText("Mastercraft")
+    card:Show()
+    return card
+end
+
+-- Its share button on that card: the game's button made from a template (its label made with no CreateFontString
+-- call, as the client makes a template's), none of the mc* fields, its English kept in mcShareText, sized for the
+-- English; made a while after the card (on a later trade skill event).
 function S.ShareButton(en)
-    local card = rawget(_G, "MastercraftRecipePanel") or CreateFrame("Frame", "MastercraftRecipePanel", UIParent)
-    local b = CreateFrame("Button", nil, card)
+    local card = S.RecipePanel()
+    local ok, b = pcall(CreateFrame, "Button", nil, card, "SharedButtonSmallTemplate")
+    if not ok or not b then b = CreateFrame("Button", nil, card, "UIPanelButtonTemplate") end
+    b:SetSize(90, 18)
     b.mcShareText = en
-    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    b:SetText(en)
+    b.label = b:GetFontString() or b.Text
     b.label:SetText(en)
     local path, _, flags = b.label:GetFont()
     b.label:SetFont(path, 10, flags)                 -- its fitter sets the label's size by hand
     b:SetSize(b.label:GetStringWidth() + 20, 18)
-    card:Show()
     S.share = b
     return b
 end

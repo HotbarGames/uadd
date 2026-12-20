@@ -1,7 +1,9 @@
 -- UADD - Mastercraft: «Поділитися» on the share button of its recipe card (Crafters.lua; owner's shot, 2026-12-16:
 -- the button stayed English beside our «Стежити»). The button is the game's own (a template), so its label has
 -- none of the mc* fields Screen.lua looks for; Mastercraft keeps the button's English in mcShareText. Find.lua's
--- walk hands each frame to Raw.Look (wrapped here): the label gets Mastercraft's own setters and our reader, then
+-- walk hands each frame to Raw.Look (wrapped here; the card and its button are made after login, and a template's
+-- label passes no CreateFontString hook, so Find.lua's new-frame watch is what reaches it, 2026-12-20): the
+-- label gets Mastercraft's own setters and our reader, then
 -- Screen.lua does the rest (our font, the hold key, off and on, its English back).
 -- Its window keeps the whole words (data); the button, sized by Mastercraft for its English, gets one short word
 -- (lesson 5: no longer than the English, never a smaller font for it). Only the button's English is ours to
