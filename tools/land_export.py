@@ -24,6 +24,10 @@ from pathlib import Path
 from land_index import Refuse
 
 WARM = ["copy_check.json", "coverage.json", "width.json"]
+# The pre-push hook copies these from the pushing checkout's tools/.cache into its export of each commit (it reads
+# this list from that commit's own tools/land_export.py). hash_twins.json is content-keyed (tools/hash_twins.py
+# stamp(): its tools, HashTwins.lua, every module's Lua, the pin's file stats) and test_hash_twins reads it.
+HOOK_WARM = WARM + ["hash_twins.json"]
 
 
 def export(root, tree, w, env):

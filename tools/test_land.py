@@ -66,6 +66,8 @@ class LandRepo(unittest.TestCase):
             return self.precheck_result
         land.run_tests = fake
         self.addCleanup(setattr, land, "run_tests", real)
+        self.addCleanup(setattr, land, "PASSED", land.PASSED)       # never the real record of passed trees
+        land.PASSED = self.tmp / "prechecked"
 
     def run_git(self, where, *args):
         r = subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True, check=False)
@@ -238,6 +240,15 @@ class Land(LandRepo):
         self.assert_refused(rc, out, "precheck failed", "FAIL: test_index_matches_the_lessons",
                             "the index has 9001 characters")
         self.assertIn("UADD_A/a.lua", self.git("status", "--short"))     # the change stays, unstaged
+        self.assertFalse(land.PASSED.exists() and any(land.PASSED.iterdir()), "a failed precheck left a record")
+
+    def test_passed_precheck_records_the_landed_tree(self):
+        self.put("UADD_A/a.lua", "-- a2\n")
+        rc, out = self.land("UADD_A")
+        self.assertEqual(rc, 0, out)
+        tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        self.assertEqual([p.name for p in land.PASSED.iterdir()], [tree])   # the hook skips these on this tree only
+        self.assertEqual((land.PASSED / tree).read_text(encoding="utf-8").split(), land.PRECHECK)
 
     def test_precheck_names_real_tests_in_hook_order(self):
         for m in land.PRECHECK:

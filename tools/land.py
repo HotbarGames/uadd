@@ -174,6 +174,22 @@ def precheck(root, tree, say):
                      "\nLast lines:\n" + "\n".join(lines[-30:]))
     ran = re.findall(r"^Ran (\d+) tests?", out, re.M)
     say(f"precheck: {ran[-1] if ran else '?'} tests ({len(PRECHECK)} modules), {secs:.1f} s, ok")
+    passed(tree)
+
+
+PASSED = Path.home() / ".cache" / "uadd" / "prechecked"
+
+
+def passed(tree, keep=40):
+    """Record that PRECHECK passed on this tree: the pre-push hook does not run those modules again on a commit with
+    this very tree (tools/testpool.py, UADD_SKIP_MODULES); on any other tree it runs everything. The newest `keep`."""
+    try:
+        PASSED.mkdir(parents=True, exist_ok=True)
+        (PASSED / tree).write_text("\n".join(PRECHECK) + "\n", encoding="utf-8")
+        for old in sorted(PASSED.iterdir(), key=lambda p: p.stat().st_mtime)[:-keep]:
+            old.unlink()
+    except OSError:
+        pass                       # no record: the hook runs every module, as before
 
 
 def push(root, say):

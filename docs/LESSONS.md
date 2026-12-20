@@ -15,7 +15,7 @@ Two rules in `CLAUDE.md` already have their own checks. They are not repeated he
 
 ## Before a new addon
 
-1. Read `docs/LESSONS-INDEX.md` and, in full, the lessons it names for your work.
+1. Use the index (it loads with CLAUDE.md: do not Read it again) and read in full the lessons it names for your work.
 2. Note the licence for `--licence` and `CLAUDE.md`'s lists; nothing to decide (owner, 2026-12-08).
 3. Read what UALL Forever already translates in this addon (lesson 3). Leave those parts out.
 4. Look up each game word in the glossary (`UADD/glossary/*.lua`, `docs/GLOSSARY.md`). Do not use a word

@@ -4,7 +4,7 @@
 
 @docs/LESSONS-INDEX.md
 
-Before you write module code (Lua of `UADD/` or `UADD_*/`, not only words), read the index, then in full
+Before you write module code (Lua of `UADD/` or `UADD_*/`, not only words), use the index above (already loaded: never Read it again), then read in full
 every lesson of the index groups your change touches. Reviewers of module code read all `docs/LESSONS*.md`
 files (not the index) in full.
 
@@ -104,7 +104,7 @@ free-slot mark points to a real `%s` slot. Free slots are marked here, by Englis
   link stay English).
 - Speedy AutoLoot: `SORTS` in `tools/sal_rules.py` (only `v`: the sound's number).
 
-A new module that fills slots gets a function in `halves_mods.py` and a line in `COVERED`. Mark a slot free
+A new module that fills slots gets a function in `tools/harness/halves_mods.py` and a line in `COVERED`. Mark a slot free
 only when the game or the addon puts a name there that has no translation; never one that holds only a
 colour code, a number or a clock. In modules that find whole lines on screen (`glue=True` in
 `halves_mods*.py`), a free slot at a template's start or end is also fed a name glued to made-up English ("   ",

@@ -14,8 +14,17 @@ UADD_TEST_JOBS: files at a time (default: CPU count - 2, at least 2, so the PC s
 the old way: every test in this process, one after another (the reference). A run that is not discovery (a
 `python3 -m unittest tools.test_x`) always runs the old way.
 UADD_TEST_TIMEOUT: seconds a file's process may take (default 900).
+
+Slowest first: each run keeps each file's seconds in a record (UADD_TEST_TIMES, default ~/.cache/uadd/test-times.json;
+empty = none). The next run starts the files the record knows as slow first, and a file it does not know before
+any; with no record, in discovery order. Only the start order changes: the report stays in discovery order.
+Measured 2026-12-20 (8 CPUs, 6 at a time): alphabetical put test_load_bench_walk (167 s) last, so the run waited on it.
+UADD_TEST_RUN_TIMES: a file that gets this run's "seconds<TAB>file" lines (the pre-push hook's log reads it).
+UADD_SKIP_MODULES: test files (space-separated) not run at all: the pre-push hook sets it to the files tools/land.py's
+precheck passed on the very tree it checks (~/.cache/uadd/prechecked/<tree sha>), and to nothing on any other.
 """
 import atexit
+import json
 import os
 import signal
 import sys
@@ -49,10 +58,46 @@ def repro(name):
     return f"repro: UADD_TEST_JOBS=1 python3 -m unittest -v tools.{name}"
 
 
+def times_path():
+    v = os.environ.get("UADD_TEST_TIMES")
+    return v if v is not None else os.path.join(os.path.expanduser("~"), ".cache", "uadd", "test-times.json")
+
+
+def load_times(path):
+    """{file: seconds} of the record at path; {} when there is none or it is unreadable."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return {str(k): float(v) for k, v in d.items()} if isinstance(d, dict) else {}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def save_times(path, took):
+    """Merge this run's {file: seconds} into the record (a file's latest time wins). A failed write only costs order."""
+    if not path or not took:
+        return
+    d = load_times(path)
+    d.update({k: round(v, 2) for k, v in took.items()})
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        tmp = f"{path}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=0, sort_keys=True)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def skipped():
+    return set(os.environ.get("UADD_SKIP_MODULES", "").split())
+
+
 class Job:
     def __init__(self, pid, conn, out, err):
         self.pid, self.conn, self.out, self.err = pid, conn, out, err
-        self.deadline = time.time() + timeout()
+        self.start = time.time()
+        self.deadline = self.start + timeout()
 
 
 def _child(suite, conn, out, err):
@@ -82,12 +127,16 @@ def _status(status):
 
 
 class Pool:
-    def __init__(self):
+    def __init__(self, times=None):
         self.queue, self.running, self.done = [], {}, {}
+        self.times = times or {}             # {file: seconds} of an earlier run: slowest first
+        self.took, self.started = {}, []     # this run's seconds per file; the start order
         atexit.register(self.stop)
 
     def add(self, suite):
         self.queue.append(suite)
+        if self.times:                       # stable: equal times keep discovery order; an unknown file first
+            self.queue.sort(key=lambda s: -self.times.get(s.name, float("inf")))
         self.pump()
 
     def pump(self):
@@ -105,9 +154,11 @@ class Pool:
             _child(suite.inner, theirs, out, err)
         theirs.close()
         self.running[suite] = Job(pid, mine, out, err)
+        self.started.append(suite.name)
 
     def _finish(self, suite, killed=False):
         job = self.running.pop(suite)
+        self.took[suite.name] = time.time() - job.start
         msg = None
         if killed:
             try:
@@ -142,7 +193,7 @@ class Pool:
     def result(self, suite):
         """(events or None, [stdout bytes, stderr bytes], why it has no events) of a file, once its process ended."""
         while suite not in self.done:
-            self.pump()                       # files before this one are done: it is next in the queue
+            self.pump()                       # it starts once the slower files before it in the queue have
             conns = {j.conn: s for s, j in self.running.items()}
             left = min(j.deadline for j in self.running.values()) - time.time()
             for c in wait(list(conns), timeout=max(0.0, min(left, 5.0))):
@@ -194,19 +245,35 @@ class FileSuite(unittest.TestSuite):
 
 def install():
     """From now on each test file discover loads runs in a process of its own. Returns whether it is on."""
-    if workers() < 2:
-        return False
     orig = unittest.TestLoader.loadTestsFromModule
     if getattr(orig, "testpool", False):
-        return True
-    pool = Pool()
+        return orig.testpool == "pool"
+    on = workers() >= 2
+    pool = Pool(load_times(times_path())) if on else None
+    skip = skipped()
+    if skip:
+        print(f"testpool: not run, passed by the land precheck on this tree: {' '.join(sorted(skip))}",
+              file=sys.stderr)
 
     def load(self, module, *args, pattern=None, **kws):
         suite = orig(self, module, *args, pattern=pattern, **kws)
-        if pattern is None or module.__name__ in SERIAL or not suite.countTestCases():
+        if pattern is not None and module.__name__ in skip:
+            return self.suiteClass([])
+        if not on or pattern is None or module.__name__ in SERIAL or not suite.countTestCases():
             return suite
         return FileSuite(suite, module.__name__, pool)
 
-    load.testpool = True
+    if on:
+        def save():
+            save_times(times_path(), pool.took)
+            run = os.environ.get("UADD_TEST_RUN_TIMES")
+            if run:
+                try:
+                    with open(run, "w", encoding="utf-8") as f:
+                        f.writelines(f"{s:.1f}\t{n}\n" for n, s in sorted(pool.took.items(), key=lambda x: -x[1]))
+                except OSError:
+                    pass
+        atexit.register(save)
+    load.testpool = "pool" if on else "skip"
     unittest.TestLoader.loadTestsFromModule = load
-    return True
+    return on

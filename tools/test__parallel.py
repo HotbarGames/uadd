@@ -131,6 +131,48 @@ class Sameness(unittest.TestCase):
         self.assertEqual(serial[0], side[0])
         self.assertEqual(_sums(serial[2]), _sums(side[2]))
 
+    def test_slowest_first_starts_slow_files_first_and_reports_in_order(self):
+        def make(n):
+            class T(unittest.TestCase):
+                def test_x(self):
+                    self.assertTrue(n % 3, f"file {n}")
+            T.__module__ = f"file{n}"
+            T.__qualname__ = f"T{n}"
+            return T
+        serial = _run(unittest.TestSuite(_suite([make(n)]) for n in range(7)))
+        times = {f"file{n}": float(n) for n in range(7) if n != 4}        # file4: not in the record
+        with mock.patch.dict(os.environ, {"UADD_TEST_JOBS": "2"}):
+            pool = testpool.Pool(times)
+            try:
+                side = _run(unittest.TestSuite(testpool.FileSuite(_suite([make(n)]), f"file{n}", pool)
+                                               for n in range(7)))
+            finally:
+                pool.stop()
+        self.assertEqual(serial[0], side[0])
+        self.assertEqual(_sums(serial[2]), _sums(side[2]))
+        # file0 and file1 start as they come (2 at a time); then the unknown file4, then the slowest known first
+        self.assertEqual(pool.started, ["file0", "file1", "file4", "file6", "file5", "file3", "file2"])
+        self.assertEqual(sorted(pool.took), [f"file{n}" for n in range(7)])
+
+    def test_times_record_round_trip(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "sub", "times.json")
+            self.assertEqual(testpool.load_times(path), {})
+            testpool.save_times(path, {"a": 3.333, "b": 1})
+            testpool.save_times(path, {"b": 2})
+            self.assertEqual(testpool.load_times(path), {"a": 3.33, "b": 2.0})
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("[not a dict")
+            self.assertEqual(testpool.load_times(path), {})
+            testpool.save_times("", {"a": 1})            # empty path: no record, no error
+
+    def test_skipped_modules_come_from_the_env(self):
+        with mock.patch.dict(os.environ, {"UADD_SKIP_MODULES": " test_a  test_b\n"}):
+            self.assertEqual(testpool.skipped(), {"test_a", "test_b"})
+        with mock.patch.dict(os.environ, {"UADD_SKIP_MODULES": ""}):
+            self.assertEqual(testpool.skipped(), set())
+
     def test_a_dead_process_is_an_error_with_a_repro(self):
         class D(unittest.TestCase):
             def test_a(self):
