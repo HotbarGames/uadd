@@ -38,6 +38,30 @@ function M.cardTitles(out, Card)
     Res(out, "title: an item ClassicUA's API knows by its id (OneForAll's own): ours", t1 == "Слабка олія гізмо"
         and CyrFont(byId.title), Plain(t1))
     Res(out, "title: an id the game names as another item is not passed: English", t2 == "Gizmo Oil", Plain(t2))
+    -- the snooze button's room only while it shows (lesson 5 again, the owner's game of 2026-12-20: "Minor Wizard Oil"
+    -- English, U.Lost "width", the button off by default). In QoL.lua checkBuffs' order on a card already hooked:
+    -- c.spell, c.title:SetText, then layoutCard and c.zz:SetShown(false); no SetText after. Ours (about 110 here) fits
+    -- the 122 of a 190 card with no button, not the 96 beside one
+    A.Item = function(n, id)
+        if n == "Gizmo Tonic" then return "Слабка чарівна олія" end
+        return itemNow(n, id)
+    end
+    local function Snooze()                        -- its card(i): the button made shown, hidden later by checkBuffs
+        local c = Card("Gizmo Tonic@mh", "", "Main hand  run out")
+        c:SetSize(190, 64)
+        c.zz = CreateFrame("Button", nil, c)
+        c.zz:SetSize(18, 18)
+        return c
+    end
+    local off, on = Snooze(), Snooze()
+    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    for _, c in ipairs({ off, on }) do c.spell = "Gizmo Tonic@mh" c.title:SetText("Gizmo Tonic") end
+    off.zz:SetShown(false) on.zz:SetShown(true)
+    M.wait(3.5)
+    local z1, z2 = off.title:GetText() or "", on.title:GetText() or ""
+    Res(out, "title: no snooze button shown: its room is ours, asked again once the card is laid out",
+        z1 == "Слабка чарівна олія" and CyrFont(off.title), Plain(z1))
+    Res(out, "title: ours wider than the room beside its snooze button: English", z2 == "Gizmo Tonic", Plain(z2))
     -- lesson 108: a title that ends English says why, saved only while /uadd missed on (no source: route; too wide)
     UADD.MissedCommand("on")
     A.Item = function(n, id)

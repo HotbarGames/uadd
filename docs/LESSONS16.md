@@ -175,5 +175,17 @@ English), `U.CyrFix` and OneForAll's card title and labels (`Cards.lua`, `Screen
 **Check.** `python3 tools/harness/flow_lost.py --prove` (core alone and a made-up walker module: off saves nothing;
 back, box, cap with "64/" said; once a session and 60 rows; the report; clear; a mutant for each),
 `python3 tools/harness/flow_ofa.py --prove` step 24 "title: ends English with /uadd missed on" (route, width; mutants
-`cardlost`, `cardlostwide`), `python3 -m unittest tools.test_health_lost`. Open: the real game's next session with
-`/uadd missed on` names the reason for the oil title.
+`cardlost`, `cardlostwide`), `python3 -m unittest tools.test_health_lost`. Answered by the owner's next session: `width`
+(lesson 5 again, below).
+
+**Lesson 5 again, room kept for a button that is not there (OneForAll, 2026-12-20).** The oil card's title stayed
+English after each /reload, the third report. The owner's saved row (lesson 108) said `width`: the route had answered.
+`W.BuffTitle` left room for the card's snooze button always (26 of the 202 beside the icon), but OneForAll hides it by
+default (`buffSnoozeBtn = false`), and «Слабка чарівна олія» took about 180 of the 176 left (the shot: the English about
+146). A "too wide" was never asked again, and OneForAll sets the title only when an aura changes, before it lays the
+card out and shows or hides that button (QoL.lua checkBuffs: `c.spell`, `c.title:SetText`, `layoutCard`,
+`c.zz:SetShown`). Offline it never showed: the harness draws GameFontNormalLarge at 12, so ours took 110 of 176; its
+cards had no button. Rule: a room counts only the neighbours shown now; a "no" that hangs on layout the addon does
+after its SetText is asked again (CardWait.lua's retry). Measure near the limit in the client's own size, not the
+stand-in's. Fix: `UADD_OneForAll/Cards.lua` (`Zz`; `Later` on width). Check: `python3 tools/harness/flow_ofa.py
+--prove` step 24 "title: no snooze button shown" and "beside its snooze button", mutants `cardzz`, `cardwidewait`.

@@ -9,8 +9,13 @@ MUTANTS = {
     "cardfeed": ("Cards.lua", "    if uk == nil then uk = W.FeedSkill(fs, s) end\n", "", 24),
     "cardflight": ("Cards.lua", "    if uk == nil then uk = W.FlightDest(fs, s) end\n", "", 24),
     "cardfield": ("Cards.lua", "rawget(c, field) ~= fs then", "false then", 24),
-    "cardroom": ("Cards.lua", "if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) then return uk end", "do return uk end",
-                 24),
+    "cardroom": ("Cards.lua", "if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - Zz(c)) then T.Done(fs) return uk end",
+                 "do T.Done(fs) return uk end", 24),
+    # the owner's game of 2026-12-20 (U.Lost "width"): the snooze button's room only while it shows, and a "too wide"
+    # asked again once QoL.lua checkBuffs has laid the card out (its SetText comes first)
+    "cardzz": ("Cards.lua", "return (ok and shown == false) and 0 or ZZ", "return ZZ", 24),
+    "cardwidewait": ("Cards.lua", '    Later(fs, s)\n    U.Lost("oneforall", s, "width", fs)', '    U.Lost("oneforall", s, "width", fs)',
+                     24),
     "cardsubroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(c) - LEFT - 4) and line or false", "return line", 24),
     "cardfeedroom": ("Cards.lua", "return ns.Fit.Room(fs, s, line, Width(fs)) and line or false", "return line", 24),
     "cardflightroom": ("Cards.lua", "return ns.Fit.Room(fs, s, uk, Width(fs)) and uk or false", "return uk", 24),

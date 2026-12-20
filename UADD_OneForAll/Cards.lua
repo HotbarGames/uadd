@@ -49,8 +49,17 @@ local function Width(f)
 end
 
 -- Buff reminder: the room a card's label has, from where it starts (its icon 10 + 46, then 12) to the card's
--- right edge; the title's row also holds the snooze button (18 wide, 6 from the edge).
+-- right edge; the title's row also holds the snooze button (18 wide, 6 from the edge), only while it shows: it is
+-- off by default (QoL.lua buffSnoozeBtn = false; the owner's shot of 2026-12-20: «Слабка чарівна олія» about 180 of
+-- the 176 left beside a hidden button, so "width", English).
 local LEFT, ZZ = 68, 26
+
+local function Zz(c)                               -- the snooze button's share of the title's row: 0 while hidden
+    local b = rawget(c, "zz")
+    if type(b) ~= "table" then return ZZ end
+    local ok, shown = pcall(b.IsShown, b)
+    return (ok and shown == false) and 0 or ZZ
+end
 
 local function Card(fs, field)
     local c = Own(fs, field, "OneForAllBuffReminder")
@@ -84,8 +93,10 @@ function W.BuffTitle(fs, s)
         U.Lost("oneforall", s, later and "later" or "route", fs)   -- why, while /uadd missed on (lesson 108)
         return false
     end
-    T.Done(fs)
-    if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - ZZ) then return uk end
+    -- QoL.lua checkBuffs sets the title before it lays the card out and shows or hides its snooze button
+    -- (c.zz:SetShown), so a "too wide" is asked again too (CardWait.lua), once the card has its final room.
+    if ns.Fit.Room(fs, s, uk, Width(c) - LEFT - Zz(c)) then T.Done(fs) return uk end
+    Later(fs, s)
     U.Lost("oneforall", s, "width", fs)
     return false
 end
