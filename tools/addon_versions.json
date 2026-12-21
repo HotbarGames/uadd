@@ -2483,7 +2483,7 @@
   },
   "UADD_Mastercraft": {
    "addon": "Mastercraft",
-   "version": "2.3.9",
+   "version": "2.4.7",
    "interface": "16001",
    "files": [
     "AHPanel.lua",
@@ -2497,6 +2497,7 @@
     "Cost.lua",
     "CraftData.lua",
     "CraftGuides.lua",
+    "CraftTime.lua",
     "CrafterShop.lua",
     "Crafters.lua",
     "DEBandData.lua",
@@ -2518,6 +2519,7 @@
     "GatherItems.lua",
     "GatherLocale.lua",
     "GatherRoute.lua",
+    "GatherSpots.lua",
     "Goals.lua",
     "GuideFacts.lua",
     "GuideLocale.lua",
@@ -2537,6 +2539,10 @@
     "Locales/es_data.lua",
     "Locales/fr.lua",
     "Locales/fr_data.lua",
+    "Locales/hu.lua",
+    "Locales/hu_data.lua",
+    "Locales/it.lua",
+    "Locales/it_data.lua",
     "Locales/ko.lua",
     "Locales/ko_data.lua",
     "Locales/pl.lua",
@@ -2557,10 +2563,13 @@
     "Network.lua",
     "Network2.lua",
     "NoDEData.lua",
+    "NodeArrow.lua",
     "NodeGives.lua",
+    "NodeGlow.lua",
     "NodeIcons.lua",
     "Nodes.lua",
     "Nodes.xml",
+    "OrderTracker.lua",
     "Orders.lua",
     "OrdersArt.lua",
     "OwnLoot.lua",
@@ -2586,8 +2595,10 @@
     "Tabs/AltView.lua",
     "Tabs/Alts.lua",
     "Tabs/Codex.lua",
+    "Tabs/CodexMaterials.lua",
     "Tabs/Cooldowns.lua",
     "Tabs/Crafters.lua",
+    "Tabs/CraftersFlow.lua",
     "Tabs/Forever.lua",
     "Tabs/Gold.lua",
     "Tabs/Home.lua",
@@ -2613,12 +2624,12 @@
     "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 3110,
+   "count": 3581,
    "tags": {
-    "X": 3110
+    "X": 3581
    },
-   "ids": "b9528d8c1cf066ec137b7332cff11c0a5e62899a",
-   "code": "57f274e8d56e967c58530d97fec0a0aae8a585f5"
+   "ids": "8426c7408a3462ec4c79b1021fa8cce279b9ee55",
+   "code": "f52979bd739ce041bd264dd1ebd975aea4e229fe"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",

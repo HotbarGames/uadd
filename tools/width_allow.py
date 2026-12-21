@@ -141,10 +141,23 @@ ALLOW = {
         3:0b8898a0/24a37d73 3:0b88a540/50a3c157 4:7c828ef9/266b2428 4:7c82ea56/c2b1713d 4:7c834188/ee842306
         4:7c83b45e/838fbd74 4:7c84400b/5b727907 4:7c86cb0e/e3900ac9 4:7c8a4b57/70457d70 4:7c8c5c1f/f73add78
         5:0cd81d0d/e0786b91 5:0ce66fb0/f85eefc1 5:0cf88a3b/b3a0942a 5:0e196b84/d551943e 6:12cf302a/cfe5f84d
-        6:a6b5d595/f47f843e 6:ab41f40b/ee8ae3e3 6:c3266907/7a79d921 6:ce876053/e53d571a 7:3a3ece0c/177dd955
+        6:a6b5d595/f47f843e 6:ab41f40b/ee8ae3e3 6:c3266907/7a79d921 7:3a3ece0c/177dd955
         7:50ddfed0/3d7de8e2 7:690d4839/8bf5127e 7:ba5956a8/ff01e5bf 7:e0412919/cd02d87b 7:fabd1b29/fcc0ad80
         9:1cb24333/951379ce 9:1e363afc/18838d79 9:42f7605d/9b66b0bd
-    """),
+    """) | {
+        # Mastercraft 2.4.7 pin (2026-12-21): new places of old labels, or new labels, flagged by the rule's guess
+        # (nowrap / tab / fit-en within 6 lines). Each is the glossary's word or already the shortest whole one
+        # (the longer ones were cut: «Усі рецепти», «Що розчаклувати?», «Відійшов?», «у мережі»). Not seen cut
+        # in the game yet: look at them in the next /uadd audit and shorten what the measure shows cut.
+        "10:f65c7586/a4004aed": "party announce toggle; no shorter verb that keeps 'to the party'",
+        "14:29bf8561/9cb62044": "Gold page total line; «Разом» plus the estimate mark, no shorter whole form",
+        "17:706b42f3/5460fc04": "free-slot line, already cut to «Лишилося 1 місце.»",
+        "18:7167926c/4f298243": "the slot holds a character name; the line's width follows the name",
+        "5:0f3ea775/3887f4ee": "a verb button word; «створити» is the module's word for this sense",
+        "6:d3ea407c/b672f243": "«Підсумки» is the word other modules use (glossary follow); «Разом» would split it",
+        "7:8b227988/246cde51": "the slot holds an age; «бачили» is the shortest whole word",
+        "9:c52819c9/03dc0ed3": "a filter label; no shorter whole phrase for 'can be crafted'",
+    },
     "UADD_OneForAll": _base("""
         10:0df6f7a1/8f4bec8c 10:13a22b9e/8c6e5054 10:71d7112c/23f791da 10:7e64cf6d/84d4517d 10:84b1f05c/ef60ea98
         10:a32ab8c6/59e3add0 11:0af08079/47c69d73 11:40cabab4/5ad73a7f 11:40eb84d3/b82adada 11:9b9f4593/b2a59ce3

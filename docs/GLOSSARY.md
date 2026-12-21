@@ -187,6 +187,7 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Inside, In | Road to Sixty: a place after the colon, name stays nominative ("Усередині: ", "Зона: "; not «Усередині» + name) | `rts.inside_in`, `rts.zone_in`; `map.inside` is a rare inside a cave |
 | Area | OpenMap: open ground ("Місцевість"), not a zone | `map.area` |
 | Net | Mastercraft: profit after costs ("Чисте") | `mc.net` |
+| Waylaid Supplies, Cultivation, bundle (Mastercraft 2.4.7, 2026-12-21) | Mastercraft's own feature words: "Перехоплені припаси" (the crates), "Вирощування" (herb cultivation), "набір" (a bundle of materials) | Mastercraft module data only (no entry) |
 | change | the amount a value changed ("зміна"), not an option set to "Change" | `ui.change` |
 | Opacity, Alpha | how solid a frame is drawn ("Непрозорість", 100% = solid; «прозорість» banned; lead 2026-12-05) | `ui.opacity` |
 | Session | "Сесія" (not «сеанс») | `ui.reset_session`, `ui.time_this_session` |

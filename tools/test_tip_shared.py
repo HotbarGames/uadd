@@ -38,7 +38,7 @@ except ImportError:
 # Measured 2026-12-13 (tip_bench, 20 new items): shared 574 debugstack (28.7 a fill), each module its own 5330
 # (266.5); Hash.lua with missed off 1.47M steps (73k a fill) with kept hashes, about 2.35M (117k) without.
 STACKS_PER_FILL = 40
-HASH_STEPS_PER_FILL = 90000
+HASH_STEPS_PER_FILL = 92000   # 2026-12-22: Mastercraft 2.4.7 data (+92 templates) 89.5k -> 90.9k a fill, data only
 FILLS = 20
 # The old way, cut in at load (the files on disk stay): each module reads the stack itself, no kept hashes.
 FRESH = ("fresh, m, seen[method] = now ~= seen[method], method, now",

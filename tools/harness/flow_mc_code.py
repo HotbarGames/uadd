@@ -11,7 +11,7 @@ are in this file.
   * The Crafters hub's raw strings (Raw.lua): the line under the name, the note (the player's own words
     kept), the tile's empty text, a count and a watched recipe's line are ours; a favourite's name stays
     as it is even when it reads like one of Mastercraft's texts (lesson 13); off gives the English back.
-  * Item tooltip lines from Mastercraft's code: the price per piece (two forms), a chance with its
+  * Item tooltip lines from Mastercraft's code: the price per piece (Mastercraft 2.4.7 dropped its short form), a chance with its
     percent, the crafter with the profession, the disenchant row with an item UALL Forever has; an
     unknown item stays English.
   * Guards: an error inside our write leaves the text English and off still works; a forbidden frame is
@@ -33,7 +33,7 @@ GREY, WHITE = "|cff8c8c8c", "|cffffffff"
 KEYS = {"zone": "17:cf89bec3", "level": "11:c97b8fde", "level3": "14:ea7f7876", "avail": "12:366f0baf",
         "zonecount": "15:e0978530", "notehead": "15:dc527bfc", "nonote": "55:a9bc0646",
         "empty": "24:83c27475", "prof": "9:468c47ae", "likely": "6:c0cf8a0f", "canmake": "27:885d172b",
-        "each": "7:32a7c1ce", "ea": "5:0adc2fe3", "by": "19:d68addfb", "de": "24:a3fbd071"}
+        "each": "7:32a7c1ce", "by": "19:d68addfb", "de": "24:a3fbd071"}
 
 
 def _game(F):
@@ -151,11 +151,11 @@ def tips(check, C, E, want, fill):
     def tip(text):
         return txt(C.tip(lua_str(text)))
     icon = "|TInterface\\Icons\\INV_Misc_QuestionMark:14|t"
-    cases = [(E["each"] % "12s", fill("each", "12s")), (E["ea"] % "3s", fill("ea", "3s")),
+    cases = [(E["each"] % "12s", fill("each", "12s")),
              (E["likely"] + " 75%", want("likely") + " 75%"),
              (E["by"] % ("Hoba", E["prof"]), fill("by", "Hoba", want("prof"))),
              (E["de"] % (icon, ITEM, "2", ""), fill("de", icon, ITEM_UK, "2", ""))]
     bad = [(text, got) for text, exp in cases if (got := tip(text)) != exp]
-    check("code: item tooltip lines: each, ea, a chance, crafted by, a disenchant row", not bad, bad[:2])
+    check("code: item tooltip lines: each, a chance, crafted by, a disenchant row", not bad, bad[:2])
     got = tip(E["de"] % (icon, ITEM_NONE, "2", ""))       # "": the module left the line as it is
     check("code: disenchant row with an item UALL Forever lacks stays English", got == "", got)
