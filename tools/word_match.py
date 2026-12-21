@@ -223,14 +223,19 @@ def compatible(a, b):
     return bool(wa) and all(any(stem_match(x, y) for y in wb) for x in wa)
 
 
-def _units(pairs, by_id):
+def _units(pairs, by_id, texts=False):
     """{normalised short label: {(module without UADD_, our Ukrainian normalised): [pairs]}}, {label: English}.
     A Ukrainian far longer than the label (over 2n+2 words) or with codes is another text under the same key
-    (a locale key that reads like a label), not a label: left out."""
+    (a locale key that reads like a label), not a label: left out.
+    texts: the other texts instead (sentences, slot texts): the same, with no length guard and no short labels."""
     labels, raw = collections.defaultdict(lambda: collections.defaultdict(list)), {}
     for p in pairs:
-        if short_label(p.en) and CYR.search(p.uk) and "|c" not in p.uk and "##" not in p.uk \
-                and len(WORD.findall(p.uk)) <= 2 * len(p.en.split()) + 2:
+        if texts:
+            ok = not short_label(p.en) and CYR.search(p.uk) and "|c" not in p.uk and "##" not in p.uk
+        else:
+            ok = short_label(p.en) and CYR.search(p.uk) and "|c" not in p.uk and "##" not in p.uk \
+                and len(WORD.findall(p.uk)) <= 2 * len(p.en.split()) + 2
+        if ok:
             n = norm(p.en)
             raw.setdefault(n, p.en)
             uk = norm(by_id[p.gid]["uk"]) if p.gid in by_id else norm(p.uk)
@@ -239,6 +244,14 @@ def _units(pairs, by_id):
 
 
 def follow(pairs, entries, allow=None):
+    """(fails, used): the check for short labels (follow_units) and for the other texts of one English that 2+
+    modules have (rule "text": the same logic, with texts_compatible for the wording)."""
+    f1, u1 = follow_units(pairs, entries, allow)
+    f2, u2 = follow_units(pairs, entries, allow, texts=True)
+    return f1 + f2, u1 | u2
+
+
+def follow_units(pairs, entries, allow=None, texts=False):
     """(fails, used). A short label (kind 2's) fails in a module when its Ukrainian is no form of the glossary's
     word for that English, nor of one of its meanings (rule "glossary"); with no glossary word, when it is not the
     word most modules use (rule "majority"; "tie": two words with as many modules, both fail). Forms of one word
@@ -246,11 +259,13 @@ def follow(pairs, entries, allow=None):
     an allowed case is no fail, its key goes in used (an entry never used is stale)."""
     allow = allow or {}
     by_en, by_id = _gloss_by_en(entries), {e["id"]: e for e in entries}
-    labels, raw = _units(pairs, by_id)
+    labels, raw = _units(pairs, by_id, texts)
+    from word_swap import text_compatible   # lesson 109
+    same = text_compatible if texts else compatible
     fails, used = [], set()
     for en, units in labels.items():
         h, meanings = H.djb2(en), by_en.get(en, [])
-        if meanings:
+        if meanings and not texts:
             ids, words = {e["id"] for e in meanings}, [norm(e["uk"]) for e in meanings]
             bad = [u for u, ps in units.items()
                    if not any(p.gid in ids for p in ps) and not any(compatible(u[1], w) for w in words)]
@@ -259,7 +274,7 @@ def follow(pairs, entries, allow=None):
             if len({m for m, _ in units}) < 2:
                 continue   # one module only: kind 1's business
             groups = clusters(sorted({uk for _, uk in units}, key=lambda uk: (-sum(
-                len(ps) for (m, w), ps in units.items() if w == uk), uk)), compatible)
+                len(ps) for (m, w), ps in units.items() if w == uk), uk)), same)
             if len(groups) < 2:
                 continue
 
@@ -268,7 +283,7 @@ def follow(pairs, entries, allow=None):
                 return len({m for m, _ in us}), all((m, h, w) not in allow for m, w in us)
             groups.sort(key=rank, reverse=True)
             top = [g for g in groups if rank(g) == rank(groups[0])]
-            rule = "majority" if len(top) == 1 else "tie"
+            rule = ("majority" if len(top) == 1 else "tie") if not texts else ("text" if len(top) == 1 else "text tie")
             wanted = " | ".join(g[0] for g in top)
             keep = set(top[0]) if len(top) == 1 else set()
             bad = [u for u in units if u[1] not in keep]

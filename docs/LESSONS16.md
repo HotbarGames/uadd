@@ -221,3 +221,26 @@ of 58 and flight stops 25 of 67, before and now (those are really too wide). Fix
 every caps title, card title and flight name at its real size and room fails when refused though it fits;
 mutants `capswide`, `capsroom`, `fitspill`, `fitenfont`), step 28 heads (`headroom`, `headopen`, `headlate`,
 `fitunknown`), step 24 (`flightagain`, `cardlostwide`, `lostpx`), `python3 -m unittest tools.test_health_lost`.
+
+## 109. The word check saw only short labels, so one sentence had two words in two modules (all modules, 2026-12-21)
+
+**What went wrong.** Lesson 79's check (`--follow`) compared modules only for labels of 1-3 words. A sentence or a text
+with a slot was never compared across modules, so 195 English texts shared by 2+ modules read differently, and 8 of
+them were the same meaning in other words: «параметр» (Leatrix Maps) and «опція» (Leatrix Plus) in four sentences;
+«Ви не в групі» and «Ти не в групі» (WoW Fitness spoke to the player as «Ти», 45 texts against 3402 with «Ви»);
+«Усього» and «Разом» for Total; «через» and «за» for a time. A scan of the rest found 14 more (trainer «Тренер» /
+«Вчитель», skill «навичка» / «вміння», Bar «смуга» / «панель», craft, guild members, wait, soon, the Default profile).
+The address form had no glossary entry, so nothing could fail.
+
+**Rule.** The same English text in 2+ modules (a sentence or a slot text too) has one wording. `follow` now also
+compares such texts (rule "text"): two Ukrainian texts of one English fail when they differ at exactly one word place
+(one word with no form in the other, the rest the same: `word_swap.swapped`); forms, one text saying less, other
+wording at 2+ places, agreeing pronouns («цей/цю») and time units («хв») pass. The same `word_allow.py` entries (SENSE
+with a reason) allow a case: the key is the hash of the normalised English. The glossary has the address form
+(`ui.address_you`: «Ви») and `ui.option` («параметр», «опція» banned in Leatrix Plus).
+
+**Fix and check.** `tools/word_swap.py` (`swapped`, `text_compatible`), `tools/word_match.py` (`follow_units(texts=True)`),
+`tools/word_allow_text.py` (the allowed cases),
+the 8 words and the 14 above fixed in each module's review files and rebuilt. Check:
+`python3 -m unittest tools.test_glossary_follow` (mutants: a split sentence, a split slot text and a split «Ви/Ти»
+must fail; forms, rewordings and units must pass; with the text pass removed 4 tests fail).

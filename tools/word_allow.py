@@ -191,3 +191,5 @@ ALLOW = {
     ("FlightPathFitness", "5bb7bf9d", "інвентар"): ("SENSE", "workout gear the player owns (dumbbells, a band: sports «інвентар»), not a character's worn gear «Спорядження»"),
     ("WoWFitness", "1070af06", "нині"): ("SHORT", "the quick panel's preset button, 100 px, the preset name after it: box 9 letters; «Нині: » is 6, the glossary's «Сьогодні: » is 10"),
 }
+from word_allow_text import ALLOW_TEXT  # noqa: E402  (lesson 109: sentences and slot texts)
+ALLOW.update(ALLOW_TEXT)

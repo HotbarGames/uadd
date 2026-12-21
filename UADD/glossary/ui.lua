@@ -46,6 +46,8 @@ E{ id = "ui.information", en = "Information", uk = "Інформація", note 
 
 -- Settings windows: tabs and groups
 E{ id = "ui.settings", en = { "Settings", "Options" }, uk = "Налаштування", note = "Noun: the settings window, tab or menu entry of an addon." }
+E{ id = "ui.option", en = "Option", uk = "Параметр", note = "One option of an addon (a checkbox, a slider): «параметр», never «опція». Plural: параметри. 2026-12-21, LeatrixPlus and LeatrixMaps said it two ways." }
+E{ id = "ui.address_you", en = "Address form (you)", uk = "Ви", note = "Every text speaks to the player as «Ви» (ви, ваш, Натисніть), never «Ти» (ти, твій, Натисни). 2026-12-21: 3402 texts say Ви, 45 said Ти; WoW Fitness and WoW Forever Fitness were changed." }
 E{ id = "ui.options_tab", en = "Options", uk = "Параметри", note = "An Options tab or page inside a window that is itself called Settings, so the two names differ." }
 E{ id = "ui.general", en = "General", uk = "Загальне", note = "Name of the first, general settings tab." }
 E{ id = "ui.advanced", en = "Advanced", uk = "Розширені", note = "Name of the advanced settings tab (short for 'advanced settings')." }

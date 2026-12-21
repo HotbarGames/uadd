@@ -100,6 +100,15 @@ BANNED = {
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {
+    "UADD_LeatrixPlus": {
+        r"\bопці\w*": ("параметр (glossary ui.option)", "2026-12-21: «параметр» is the one word for an option; Leatrix Maps already used it"),
+    },
+    "UADD_WoWFitness": {
+        r"\b(?:ти|тебе|тобі|твій|твоя|твоє|твої|твого)\b": ("Ви, ваш (glossary ui.address_you)", "2026-12-21: the player is addressed as «Ви» in every module"),
+    },
+    "UADD_WoWForeverFitness": {
+        r"\b(?:ти|тебе|тобі|твій|твоя|твоє|твої|твого)\b": ("Ви, ваш (glossary ui.address_you)", "2026-12-21: the player is addressed as «Ви» in every module"),
+    },
     "UADD_Mastercraft": {
         r"чатуван": ("табір (Camping is Forever's camp system: Табір)",
                      "lead's choice 2026-11-19, Mastercraft: «чатування» is waiting at a spawn, the wrong meaning"),

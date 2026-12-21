@@ -95,6 +95,39 @@ class Mutants(unittest.TestCase):
         self.assertIn(f"h:{h('Gizmo')}", "\n".join(lines))
         self.assertIn("NOT CHECKED: UADD_Yy", lines[-1])
 
+    # Sentences and slot texts (rule "text"): one word of the same sentence picked two ways in two modules.
+    def test_split_sentence_fails(self):
+        en = "Turn this wobble on to change its gizmo."
+        fails, _ = W.follow([p("Aa", en, "Увімкніть цей параметр, щоб змінити його."),
+                             p("Bb", en, "Увімкніть цю опцію, щоб змінити її.")], [])
+        self.assertEqual({(f.module, f.rule) for f in fails}, {("Aa", "text tie"), ("Bb", "text tie")})
+
+    def test_split_slot_text_fails(self):
+        fails, _ = W.follow([p("Aa", "Wobble total: %s", "Усього: %s"), p("Bb", "Wobble total: %s", "Разом: %s")], [])
+        self.assertEqual(len(fails), 2)
+
+    def test_split_pronoun_register_fails(self):
+        en = "You are not in a wobble."
+        fails, _ = W.follow([p("Aa", en, "Ви не в групі."), p("Bb", en, "Ти не в групі.")], [])
+        self.assertEqual(len(fails), 2)
+
+    def test_forms_rewordings_and_agreement_pass(self):
+        en = "Turn this wobble on to change its gizmo."
+        same = [p("Aa", en, "Увімкніть цей параметр, щоб змінити його."),
+                p("Bb", en, "Увімкніть цього параметра, щоб змінити його.")]   # a form
+        self.assertEqual(W.follow(same, [])[0], [])
+        other = [p("Aa", "A long wobble sentence here", "Ви можете скасувати це дію у вікні налаштувань"),
+                 p("Bb", "A long wobble sentence here", "Скасуйте дію в налаштуваннях")]   # reworded: 2+ places
+        self.assertEqual(W.follow(other, [])[0], [])
+        units = [p("Aa", "Wobble %s min", "%s хв"), p("Bb", "Wobble %s min", "%sм")]   # units
+        self.assertEqual(W.follow(units, [])[0], [])
+
+    def test_text_allow_passes_and_is_used(self):
+        en = "Wobble total: %s"
+        allow = {("Aa", h(en), "усього: %s"): ("SENSE", "x"), ("Bb", h(en), "разом: %s"): ("SENSE", "x")}
+        fails, used = W.follow([p("Aa", en, "Усього: %s"), p("Bb", en, "Разом: %s")], [], allow)
+        self.assertEqual((fails, used), ([], set(allow)))
+
     def test_compatible(self):
         self.assertTrue(W.compatible("перезавантажити", "перезавантажити зараз"))
         self.assertFalse(W.compatible("сховати", "приховати"))

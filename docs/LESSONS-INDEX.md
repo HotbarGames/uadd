@@ -14,7 +14,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 45*+ A Cyr: Cyr font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
 - 46*+ A Button states: all Cyr (U.ButtonCyr/-Back) or none; protected: EN. BoxGuard: U.BoxGiveUp
 - 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
-- 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; our joiner « — »; boxes.lua
+- 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
 - 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
@@ -29,11 +29,11 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods
 - 19*+ A Hooks in U.Safe (5 errors: off); shared state: core. EN-back after off: pcall, U.ReportError/Fault, ns.On
 - 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, errors. No geterrorhandler
-- 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: step budget
+- 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: budget
 - 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): its object (arg1/arg2)
 - 26* P Addon's SetText may draw then throw: read back, U.Fault each; setter fails: EN to string
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
-- 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate; instance off
+- 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate
 - 36+ P Redraw, walk, popups: no combat; core Tell/U.AfterCombat, once, last state
 - 37+ P Install only if ns.On; test: off restores function
 - 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyr 1st byte
@@ -62,11 +62,11 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Finding texts
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. U.Popups
-- 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". Part: STAY twin uncounted; filled v template
+- 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
 - 13*+ P Player's text as typed (lists, labels); known by source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
-- 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..` near L
+- 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages by parent links, not name; rename while ours/EN
 - 31*+ P Cell of our word+name/note/money/age: reader per kind swaps ours only; 1 missing=all EN
@@ -86,10 +86,11 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: OptionalDeps. Game frame: names by source
 - 103+ A ClassicUA_API 1st, probe 2nd
-- 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item or EN
+- 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday words; ban old
+- 109 A Same EN text in 2+ modules: 1 wording; «Ви»
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice
 
 ## Checks, records
@@ -97,7 +98,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 11 A addon_versions.json: record=version (VERSION_FROM); owner: client view only
 - 29 A New Lua file in TOC, same change (path test)
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
-- 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown (\n, \\)
+- 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown
 - 58 A Addons via addons_path.py (pin), not live; game newer: drift note
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms

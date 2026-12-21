@@ -135,6 +135,8 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Bag | an item bag ("Сумка": the owner's word, 2026-12-05; «торба» and «торбинка» banned; a pouch is «сумочка») | `item.bag`, `bag.reagent_bag` |
 | Zeppelin, Airship | the flying ride between continents ("Дирижабль": the owner's word, 2026-12-05; «цепелін» banned) | `map.zeppelin`, `map.zeppelins` |
 | Spell ID | the label before a spell's number ("ID закляття", as «Закляття») | `id.spell`, `game.spell` |
+| Option | one option of an addon, a checkbox or slider ("Параметр", plural «параметри»; never «опція», banned in Leatrix Plus; 2026-12-21) | `ui.option` |
+| You (address) | how every text speaks to the player: «Ви», «ваш», «Натисніть» (never «Ти», «Натисни»; 2026-12-21, 3402 texts against 45) | `ui.address_you` |
 | Settings, Options | an addon's settings ("Налаштування"; «параметри» only for an Options tab inside Settings) | `ui.settings`, `ui.options_tab` |
 | Equipped | an item is worn ("Вдягнено"; lead 2026-12-05) | `ui.equipped` |
 | Select, Choose | pick from a list ("Вибрати", "Виберіть ..."; not «обрати») | `ui.select` |
