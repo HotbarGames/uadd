@@ -59,3 +59,4 @@ LangCodes.lua
 LangRow.lua
 Language.lua
 Module.lua
+SelfTest.lua
