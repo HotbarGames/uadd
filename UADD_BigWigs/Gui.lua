@@ -104,8 +104,10 @@ local function Roots()
 end
 
 -- A label that is a game name alone (a boss page's spell, a boss, a zone): Rows.lua asks the name routes. Only on a
--- window or page of ours, never in an open list (its rows may be names the player typed: lesson 13).
-local function Name(en, at)
+-- window or page of ours, never in an open list (its rows may be names the player typed: lesson 13) but a boss-select
+-- list's row that is a boss module's name (Rows.Boss, lesson 13 again): the same word as the chosen boss on its button.
+local function Name(en, at, fs)
+    if at and lists[at] and ns.Rows.Boss(fs, en) then return ns.Rows.Name(en) end
     if type(U.NameText) ~= "function" or not at or lists[at] then return nil end
     return ns.Rows.Name(en)
 end
@@ -148,7 +150,7 @@ local GW = U.Walk({
                 if tagged then return tagged, false end
                 if twait then return nil, false end    -- a part's name not known yet: asked again, never noted missed
             end
-            local name, wait = Name(en, at)
+            local name, wait = Name(en, at, fs)
             if not name and not wait and not waited then Miss(en, fs, at) end
             return name, false
         end

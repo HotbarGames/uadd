@@ -1,5 +1,6 @@
 -- UADD - BigWigs: a boss page's labels that are game names or glued from parts, and the role icons after them.
--- Gui.lua asks these only for a text inside a window of ours, never an open list's rows (lesson 13). Lesson 106.
+-- Gui.lua asks these only for a text inside a window of ours, never an open list's rows (lesson 13) but a boss's
+-- (Rows.Boss). Lesson 106.
 
 local _, ns = ...
 local U = UADD
@@ -27,6 +28,24 @@ function Rows.Name(en)
     local uk, wait = U.NameText(core, KINDS, WHOLE)
     if uk then return head .. uk .. tail end
     return nil, wait
+end
+
+-- An open list's row that is a boss's name (the boss-select dropdown of the raid and dungeon tabs, lesson 13 again):
+-- known by where it comes from, never by what it says. Its AceGUI item (the row's frame's `obj`) holds a list key
+-- that is a boss module's key in BigWigs, and the row's English is that module's displayName, as BigWigs lists it. Then
+-- the row asks Rows.Name, like the chosen boss on the dropdown's button. A player's name (a profile) is no boss module's
+-- key: it stays as typed. Read only: the key, the item and the module are never changed (BigWigs selects by the key).
+function Rows.Boss(fs, en)
+    if type(U.NameText) ~= "function" or type(en) ~= "string" then return false end
+    local ok, f = pcall(fs.GetParent, fs)
+    local item = ok and type(f) == "table" and rawget(f, "obj")
+    if type(item) ~= "table" or rawget(item, "text") ~= fs then return false end
+    local data = rawget(item, "userdata")
+    local key = type(data) == "table" and rawget(data, "value")
+    local core = rawget(_G, "BigWigs")
+    if type(key) ~= "string" or type(core) ~= "table" then return false end
+    local okM, m = pcall(core.GetBossModule, core, key, true)
+    return okM and type(m) == "table" and rawget(m, "displayName") == en or false
 end
 
 -- One part of a boss page's label: ours (its common words), a game name, or a part with no letters ("+3") as it is.

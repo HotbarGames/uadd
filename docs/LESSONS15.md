@@ -101,3 +101,17 @@ whole line English), and a template with two or more clock slots gets its own fi
 `Docked`, `Clocks`), Journey.lua's grey row. Check: `python3 tools/harness/flow_spf.py --prove` step 21 "departures:"
 (every dock kind and status, 9 whole-English cases, a tick under 5 ms, the hold key; mutants `dockdest`, `docktitle`,
 `docked`, `dockgrey`, `dockthe`, `docklower`, `clocks`), `python3 -m unittest tools.test_spf_text` (`test_dock_words`).
+
+**Lesson 13 again, a boss list kept English with the player's names (BigWigs, 2026-12-21).** The owner's shot: the
+LittleWigs tab's «Виберіть битву» dropdown showed the chosen boss ours on its button («Вогнестраж Вуглегляд»), but its
+open list showed the boss's English name. To keep the player's names (profiles) as typed, Gui.lua sent no row of any
+open list to the name routes, so a list of boss names stayed English too, next to its own button in Ukrainian.
+Rule: tell a list's rows apart by where they come from, row by row, not the whole list at once. A row of an AceGUI
+list whose item holds a key that is a boss module's key in BigWigs (`BigWigs:GetBossModule(key, true)`) and whose
+English is that module's displayName is a boss's name: it asks the same route as the button. Any other row stays as
+typed. Only the drawn text changes; the key, the list and the module stay English (BigWigs selects by the key).
+Fix: `UADD_BigWigs/Rows.lua` (`Rows.Boss`), `UADD_BigWigs/Gui.lua` (`Name`). Check: `python3 tools/harness/flow_bw.py
+--prove` step 16 (`tools/harness/flow_bw7.lua`: a boss select on AceGUI's real DropdownGroup, its list opened: a boss
+row ours in a Cyrillic font, a boss no source has and a row whose key is no boss module English, the keys English, a
+pick reports its key, hold key, off), mutants "gui: a boss select's list rows ask no name route" and "gui: any list
+row named like a boss asks the route".

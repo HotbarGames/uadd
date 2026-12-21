@@ -131,6 +131,20 @@ function S.Dropdown(container, list)
     return d
 end
 
+-- The boss select of a raid or dungeon tab (onZoneShow): BossDropdownGroup is AceGUI's DropdownGroup whose list is each
+-- boss module's displayName by its key (moduleName), in an order, the first picked; the group picked is reported by key
+-- (S.picked). Its list opened as the player does it.
+function S.BossSelect(container, list, order)
+    local g = AceGUI:Create("DropdownGroup")
+    g:SetLayout("Flow") g:SetFullWidth(true)
+    g:SetCallback("OnGroupSelected", function(_, _, key) S.picked = key end)
+    g:SetGroupList(list, order) container:AddChild(g) g:SetGroup(order[1])
+    local d = g.dropdown
+    d.button:GetScript("OnClick")(d.button)
+    S.bossSelect = g
+    return g
+end
+
 function S.OpenOptions()
     if S.opt then return S.opt end
     local f = AceGUI:Create("Frame")

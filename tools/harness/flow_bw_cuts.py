@@ -10,7 +10,7 @@ GAPS = {
     "chat copy: the drawn message not noted": ("Swap.lua", "if plug[fs] then W.Note(t, uk) end", "", 1),
     "chat copy: the gate knows no drawn message": ("Chat.lua", "return W.Maybe(s) or W.Copy(s) ~= nil end",
                                                    "return W.Maybe(s) end", 1),
-    "gui: a bare spell label asks no name route": ("Gui.lua", "local name, wait = Name(en, at)",
+    "gui: a bare spell label asks no name route": ("Gui.lua", "local name, wait = Name(en, at, fs)",
                                                    "local name, wait = nil, nil", 10),
     "gui: a name not known yet is kept on its text": ("Gui.lua", "return name, false\n", "return name\n", 10),
     "gui: an open list's rows get names": ("Gui.lua", "or not at or lists[at] then return nil end",
@@ -41,4 +41,10 @@ GAPS = {
     "gui: role icons left at the English's width": ("Gui.lua", "ns.Rows.Watch(fs) ", "", 15),
     "gui: icons placed before the font changes": ("Rows.lua", '{ "SetText", "SetFont", "SetFontObject" }', '{ "SetText" }', 15),
     "words: spaces before a text not peeled": ("Words.lua", 'if not b then _, b = find(s, "^ +") end', "", 15),
+    # 7. Gui.lua, Rows.lua (2026-12-21, the owner's shot: the boss select's open list English, lesson 13 again): a list
+    # row that is a boss module's name asks the name route; a row whose key is no boss module stays as typed. Step 16.
+    "gui: a boss select's list rows ask no name route": (
+        "Gui.lua", "    if at and lists[at] and ns.Rows.Boss(fs, en) then return ns.Rows.Name(en) end\n", "", 16),
+    "gui: any list row named like a boss asks the route": (
+        "Rows.lua", 'return okM and type(m) == "table" and rawget(m, "displayName") == en or false', "return true", 16),
 }

@@ -34,7 +34,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_BigWigs", "BigWigs"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "bw", TARGET), session.FLAVOR)
-LAST = 15                    # 14: LittleWigs (flow_bw5.lua, flow_bw_lw.py); 15: ability rows, icons, header (flow_bw6.lua)
+LAST = 16                    # 14: LittleWigs (flow_bw5.lua, flow_bw_lw.py); 15: ability rows, icons, header (flow_bw6.lua); 16: the boss select's open list (flow_bw7.lua)
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -164,7 +164,7 @@ def game(saved=None, cut=None):
         if "/" in f:                                     # a core file (UADD/Font.lua): the core addon's
             box.addon, f = lua_str(f.split("/")[0]), f.split("/")[1]
         box.file, box.old, box.new = (lua_str(x) for x in (f, *cut[1:3]))
-    for name in ("menu_compositor.lua", "flow_bw.lua") + tuple(f"flow_bw{n}.lua" for n in range(2, 7)):
+    for name in ("menu_compositor.lua", "flow_bw.lua") + tuple(f"flow_bw{n}.lua" for n in range(2, 8)):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     boot(c)
     flow_bw_lw.give(c, lua_str)                          # LittleWigs' and BigWigs' real texts, read now, for steps 14, 15

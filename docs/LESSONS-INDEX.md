@@ -64,7 +64,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. U.Popups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
-- 13*+ P Player's text as typed (lists, labels); known by source, not words
+- 13*+ P Player's text as typed (lists, labels); by source per row, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too

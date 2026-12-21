@@ -29,5 +29,11 @@ function core:GetPlugin(name, silent)
     return copy
 end
 function core:IsEnabled() return true end
+-- The boss modules by their key (moduleName), as Core.lua's GetBossModule; a flow puts its stand-in modules in S.bosses.
+S.bosses = S.bosses or {}
+function core:GetBossModule(name, silent)
+    if not silent and not S.bosses[name] then error("No boss module named '" .. tostring(name) .. "' found.") end
+    return S.bosses[name]
+end
 
 BigWigs = setmetatable({}, { __index = core, __newindex = function() end, __metatable = false })
