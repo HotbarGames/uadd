@@ -8,6 +8,7 @@ All 13 steps of design section 10 are named here. Each runs two kinds of check:
 Steps: 1 open map  2 info text 100x  3 hold key  4 off, redraw, on  5 tab click, SetEnabled  6 glued zone
 7 character name  8 plurals 1,3,5,11,21  9 dates  10 print, tooltip, 3 popups  11 saved data, ERR_* globals
 12 the 4 game-wide hooks  13 walk in combat.
+With the module, /uadd audit rts with its recipe runs too, with its cuts (flow_selftest_rts.py).
 """
 import os
 import sys
@@ -148,6 +149,9 @@ def run_checks():
             flow_rts_mod = None
         if flow_rts_mod:
             flow_rts_mod.mutants(check)
+    if module:                      # /uadd audit with its recipe (UADD_RoadToSixty/SelfTest.lua), its cuts too (3 s)
+        import flow_selftest_rts
+        checks += flow_selftest_rts.run_checks(prove=os.environ.get("RTS_NO_MUTANTS") != "1")[0]
     facts["module"] = module
     return checks, facts
 
