@@ -23,6 +23,7 @@ local CELL = {
 -- item in a record's value): through the routes, by where it is (a Button's .name, .title or .value).
 local PLACE = "^%u[%a' :%-]*%a$"
 local KINDS = { name = { JP.Zone }, title = { JP.Zone }, value = { JP.Zone, JP.Npc, JP.Item } }
+local BAR = { JP.Item }
 function S.Name(en, fs)
     local x = U.Plain(en)
     if type(x) ~= "string" or #x > 60 or not find(x, PLACE) or type(fs) ~= "table" then return nil, false end
@@ -31,6 +32,12 @@ function S.Name(en, fs)
     local kinds
     for field, list in pairs(KINDS) do
         if rawget(p, field) == fs then kinds = list break end
+    end
+    -- a gear bar's item name (its Gear screen's timeline, 2026-12-21 audit; lesson 56): the bar keeps the frame on
+    -- top of it as .top and this text, made on that frame, as .text
+    if not kinds then
+        local okG, g = pcall(p.GetParent, p)
+        if okG and type(g) == "table" and rawget(g, "top") == p and rawget(g, "text") == fs then kinds = BAR end
     end
     if not kinds then return nil, false end
     JP.Unwait()

@@ -20,6 +20,8 @@ local ZONE = { Zorpvale = "Зорпова долина" }
 local NPC = { Gobwick = "Гобвік" }
 local function Zone(en) return ZONE[en] end
 local function Npc(en) return NPC[en] end
+local ITEM = { ["Zorp Blade"] = "Зорпів клинок" }
+local function Item(en) return ITEM[en] end
 local function Off(on) SlashCmdList.UADD(on and "rts on" or "rts off") M.wait(0.3) end
 local function Cyr(s) return type(s) == "string" and s:find("[\208\209]") ~= nil end
 local function NoLatin(s) return type(s) == "string" and not s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):find("%a") end
@@ -138,6 +140,37 @@ local function Run(out, P)
         and off[3] == P.cellPlayers and offAfter == P.cellPlayers,
         table.concat({ tostring(off[1]), tostring(off[2]), tostring(off[3]), tostring(offAfter) }, " / "))
     for _, f in ipairs({ cell, row }) do f:Hide() end
+
+    -- 2026-12-21 audit: a gear bar's item name (the bar's .top frame holds its .text): the Item route; the same name
+    -- on a label that is no such bar stays English (lesson 56)
+    local bar = CreateFrame("Frame", nil, root)
+    bar.top = CreateFrame("Frame", nil, bar)
+    bar.text = bar.top:CreateFontString(nil, "OVERLAY")
+    local loose = bar.top:CreateFontString(nil, "OVERLAY")
+    bar.text:SetText("Zorp Blade")
+    loose:SetText("Zorp Blade")
+    ns.Screen.W.Walk(bar)
+    M.wait(0.1)
+    Res(out, "a gear bar's item name ours, another label English",
+        bar.text:GetText() == "Зорпів клинок" and loose:GetText() == "Zorp Blade",
+        tostring(bar.text:GetText()) .. " / " .. tostring(loose:GetText()))
+    bar:Hide()
+
+    -- 2026-12-21 audit: a screen made once and kept hidden (its view on the window); shown by its mode tab, its
+    -- Redraw makes a text on a frame the walker knows (no new frame): the view's OnShow walks it (lesson 48 again)
+    local view = CreateFrame("Frame", nil, root)
+    local body = CreateFrame("Frame", nil, view)
+    view:Hide()
+    M.wait(0.2)
+    ns.Screen.W.Walk(root)
+    M.wait(0.2)
+    view:Show()
+    local late = body:CreateFontString(nil, "OVERLAY")
+    late:SetText("18 " .. P.deaths)
+    M.wait(0.2)
+    Res(out, "a kept screen shown: a text its redraw made there ours", late:GetText() == "18 смертей",
+        tostring(late:GetText()))
+    view:Hide()
     tile:SetText("")
 end
 
@@ -146,13 +179,13 @@ R[26] = function()
     local P = R.STATS
     if type(P) ~= "table" then return Res(out, "the Stats and Social lines", nil, "SKIP: " .. tostring(R.STATSwhy)) end
     local UA = UADD.UALL
-    local oldZ, oldN, oldA = UA.Zone, UA.Npc, UA.IsAvailable
+    local oldZ, oldN, oldA, oldI = UA.Zone, UA.Npc, UA.IsAvailable, UA.Item
     UA.IsAvailable = function() return true end
-    UA.Zone, UA.Npc = Zone, Npc
+    UA.Zone, UA.Npc, UA.Item = Zone, Npc, Item
     ns.Words.Forget()
     ns.Screen.W.Forget()
     local ok, err = pcall(Run, out, P)
-    UA.Zone, UA.Npc, UA.IsAvailable = oldZ, oldN, oldA
+    UA.Zone, UA.Npc, UA.IsAvailable, UA.Item = oldZ, oldN, oldA, oldI
     ns.Words.Forget()
     ns.Screen.W.Forget()
     if not ok then Res(out, "step 26 ran", false, err) end

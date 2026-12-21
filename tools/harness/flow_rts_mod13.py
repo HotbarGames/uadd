@@ -30,6 +30,9 @@ MUTANTS = {
                   "== LEVEL_ZONE then\n        local z = Zone(right) or right\n", 26),
     "statscell": ("Screen.lua", "        if cell then return cell, false end\n", "", 26),
     "statsname": ("Screen.lua", "            if not uk and not waited then uk, waited = ns.Stats.Name(en, fs) end\n", "", 26),
+    # 2026-12-21, the owner's /uadd audit: a gear bar's item name kept English; a kept screen's late texts never walked
+    "gearbar": ("StatsCells.lua", 'rawget(g, "text") == fs then kinds = BAR end', 'rawget(g, "text") == fs then end', 26),
+    "viewshow": ("Screen.lua", 'if type(c) == "table" and not viewHooked[c]', 'if false and type(c) == "table" and not viewHooked[c]', 26),
 }
 MUTANTS.update(MUTANTS14)
 

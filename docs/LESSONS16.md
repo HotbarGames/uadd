@@ -222,6 +222,17 @@ every caps title, card title and flight name at its real size and room fails whe
 mutants `capswide`, `capsroom`, `fitspill`, `fitenfont`), step 28 heads (`headroom`, `headopen`, `headlate`,
 `fitunknown`), step 24 (`flightagain`, `cardlostwide`, `lostpx`), `python3 -m unittest tools.test_health_lost`.
 
+**Lesson 48 again, a kept screen redraws into known frames (Road to Sixty, 2026-12-21).** `/uadd audit rts` showed
+the Stats screen's Life page all English, no miss noted. Each screen is a nameless frame on its window, made once and
+kept hidden; its tab shows it and the redraw sets texts on frames that already exist, so no walk ran. Rule: each
+kept screen gets an OnShow hook that walks it on the next frame; later ones are hooked when a nameless frame
+appears on the window. Fix: `UADD_RoadToSixty/Screen.lua` (`HookViews`). Check: `flow_rts.py --prove` step 26,
+mutant `viewshow`.
+
+**Lesson 56 again, a gear bar's item name (Road to Sixty, 2026-12-21).** The same audit: about 73 item names English
+on the Gear timeline. A bar keeps its top frame as `.top` and its name as `.text`; the reader knew only `.name`,
+`.title`, `.value`. Fix: `UADD_RoadToSixty/StatsCells.lua` (`BAR`, the Item route). Check: step 26, mutant `gearbar`.
+
 ## 109. The word check saw only short labels, so one sentence had two words in two modules (all modules, 2026-12-21)
 
 **What went wrong.** Lesson 79's check (`--follow`) compared modules only for labels of 1-3 words. A sentence or a text
