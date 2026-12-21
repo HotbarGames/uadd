@@ -7,6 +7,9 @@
 -- Pages: the panel's tabs in map mode (History, Characters, Friends), then the gear, stats and social modes.
 -- Close puts back the panel tab and the mode that were on, and hides the window when open showed it. Road to Sixty
 -- saves neither the mode nor the tab (both live for the session only), so nothing needs recover after a /reload.
+-- Social's OnHide saves the "last looked" time (socialSeen); close puts the saved table back exactly.
+-- Not stopped: the Friends tab's OnShow sends the addon's own hidden online-check whisper to the player's added
+-- friends (FriendsPanel.lua:274 -> Friends.lua Hello), the same as opening that tab by hand.
 -- Not opened: its options (the game's Settings window) and the compare window (it opens from a compare row).
 local _, ns = ...
 local U = UADD
@@ -101,11 +104,60 @@ local function Click(b)
     return (pcall(fn, b, "LeftButton"))
 end
 
+-- Leaving the social screen writes the player's "last looked" time into the addon's saved socialSeen (its view OnHide,
+-- keyed by the player's journey id; the key function is private). So open keeps a shallow copy of the whole table and
+-- close puts it back exactly, nil included. Any error: nothing is done.
+local function SavedSeen()
+    local db = rawget(_G, "RoadToSixtyDB")
+    return type(db) == "table" and db or nil
+end
+
+local function KeepSeen()
+    local ok, snap = pcall(function()
+        local db = SavedSeen()
+        if not db then return nil end
+        local t = rawget(db, "socialSeen")
+        if t == nil then return { nilled = true } end
+        if type(t) ~= "table" then return nil end
+        local copy = {}
+        for k, v in next, t do copy[k] = v end
+        return { tbl = t, copy = copy }
+    end)
+    return ok and snap or nil
+end
+
+local function PutSeen(state)
+    local snap = state.seen
+    if type(snap) ~= "table" then return end
+    local db = SavedSeen()
+    if not db then return end
+    if snap.nilled then
+        rawset(db, "socialSeen", nil)
+        return
+    end
+    local t = rawget(db, "socialSeen")
+    if type(t) ~= "table" then t = snap.tbl rawset(db, "socialSeen", t) end
+    for k in next, t do
+        if snap.copy[k] == nil then t[k] = nil end
+    end
+    for k, v in next, snap.copy do t[k] = v end
+end
+
+local function Back(state)
+    local f = Window()
+    if not f then return end
+    local tabs = PanelTabs()
+    if state.tab and tabs[state.tab] and ActivePanel() ~= state.tab then Click(tabs[state.tab]) end
+    local modes = ModeTabs()
+    if state.mode and modes[state.mode] and ActiveMode() ~= state.mode then Click(modes[state.mode]) end
+    if not state.shown and Shown(f) then pcall(f.Hide, f) end
+end
+
 U.SelfTestRecipe("rts", {
     on = function() return ns.On() end,
     open = function()
         local f = Window()
-        local state = { shown = Shown(f) }
+        local state = { shown = Shown(f), seen = KeepSeen() }
         if f then state.mode, state.tab = ActiveMode(), ActivePanel() end
         if not state.shown and not Fight() then
             local slash = rawget(_G, "SlashCmdList")
@@ -147,13 +199,8 @@ U.SelfTestRecipe("rts", {
         return { "options (the game's Settings window)", "compare window (opens from a compare row)" }
     end,
     close = function(state)
-        if type(state) ~= "table" or Fight() then return end
-        local f = Window()
-        if not f then return end
-        local tabs = PanelTabs()
-        if state.tab and tabs[state.tab] and ActivePanel() ~= state.tab then Click(tabs[state.tab]) end
-        local modes = ModeTabs()
-        if state.mode and modes[state.mode] and ActiveMode() ~= state.mode then Click(modes[state.mode]) end
-        if not state.shown and Shown(f) then pcall(f.Hide, f) end
+        if type(state) ~= "table" then return end
+        if not Fight() then pcall(Back, state) end
+        pcall(PutSeen, state)
     end,
 })

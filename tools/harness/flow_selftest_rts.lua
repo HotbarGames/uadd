@@ -93,6 +93,12 @@ local function Build(f)
         Label(sc, SCREEN[k])
         screens[k] = sc
     end
+    -- the pinned view's OnHide (SocialScreen.lua): the player's last look is written into the saved socialSeen
+    screens.social:SetScript("OnHide", function()
+        A.hides = (A.hides or 0) + 1
+        RoadToSixtyDB.socialSeen = RoadToSixtyDB.socialSeen or {}
+        RoadToSixtyDB.socialSeen.j1 = 999
+    end)
     A.cut = screens.social:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     A.cut:SetPoint("TOPLEFT", 4, -20)
     A.cut:SetWidth(60)
@@ -166,7 +172,14 @@ R[1] = function()
     local out = {}
     Pieces()
     Res(out, "the Road to Sixty recipe is registered", type(U.SelfTestRecipes().rts) == "table", "")
+    RoadToSixtyDB.socialSeen = { j1 = 5, j2 = 7 }
+    local seenTbl = RoadToSixtyDB.socialSeen
+    A.hides = 0
     local rec, m = Audit()
+    local s = RoadToSixtyDB.socialSeen
+    Res(out, "after: socialSeen as before (the social screen's OnHide ran and wrote, the audit put it back)",
+        (A.hides or 0) > 0 and s == seenTbl and s.j1 == 5 and s.j2 == 7 and next(s, next(s, next(s))) == nil,
+        tostring(A.hides) .. " " .. tostring(s and s.j1) .. " " .. tostring(s and s.j2))
     Res(out, "the run ends, no error", rec.done == true and not rec.err and not m.err and not m.skip,
         tostring(rec.err) .. " " .. tostring(m.err) .. " " .. tostring(m.skip))
     local opened = table.concat(type(m.opened) == "table" and m.opened or {}, ",")

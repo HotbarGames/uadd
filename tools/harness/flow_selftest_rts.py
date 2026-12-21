@@ -41,6 +41,8 @@ end
 
 # name: (file, its fix, the fix cut, the step that must fail)
 MUTANTS = {
+    # no restore of socialSeen: the social screen's OnHide write stays in the player's saved data
+    "no seen back": ("SelfTest.lua", "pcall(PutSeen, state)", "", 1),
     # no restore: the window left shown, the mode left on social, the panel tab left on the 3rd
     "no hide": ("SelfTest.lua", "if not state.shown and Shown(f) then pcall(f.Hide, f) end", "", 1),
     "no mode back": ("SelfTest.lua",
