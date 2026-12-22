@@ -62,6 +62,7 @@ class Core2Bench(unittest.TestCase):
     def test_mutants_break_the_budget(self):
         for name, (key, cuts) in MUTANTS.items():
             with self.subTest(mutant=name):
+                b = None      # the last mutant's game goes before the next loads (docs/TEST-MEMORY.md)
                 b = self.m.Core2Bench(cuts=cuts)
                 self.assertEqual(b.b.cuts_made, len(cuts), "a cut's text is gone: move the mutant with the code")
                 got = b.run(["sweep"])["sweep"][key]

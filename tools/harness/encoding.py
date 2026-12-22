@@ -99,42 +99,50 @@ def _half(two):
     return -v if sign else v
 
 
+def to_lua(v, new):
+    """A decoded value as Lua values; new() makes an empty Lua table."""
+    if isinstance(v, list):
+        t = new()
+        for i, x in enumerate(v, 1):
+            if x is not None:
+                t[i] = to_lua(x, new)
+        return t
+    if isinstance(v, dict):
+        t = new()
+        for k, x in v.items():
+            if x is not None:
+                t[k] = to_lua(x, new)
+        return t
+    return v
+
+
+def deserialize(data, new):
+    return to_lua(_Cbor(b(data)).item(), new)
+
+
+def decode64(text):
+    try:
+        return s(base64.b64decode(b(text)))
+    except ValueError:
+        return None
+
+
+def encode64(data):
+    return base64.b64encode(b(data)).decode("ascii")
+
+
 def install(lua):
-    """Defines C_EncodingUtil in the Lua state."""
-    def to_lua(v):
-        if isinstance(v, list):
-            t = lua.table()
-            for i, x in enumerate(v, 1):
-                if x is not None:
-                    t[i] = to_lua(x)
-            return t
-        if isinstance(v, dict):
-            t = lua.table()
-            for k, x in v.items():
-                if x is not None:
-                    t[k] = to_lua(x)
-            return t
-        return v
-
-    def deserialize(data):
-        return to_lua(_Cbor(b(data)).item())
-
-    def decode64(text):
-        try:
-            return s(base64.b64decode(b(text)))
-        except ValueError:
-            return None
-
-    def encode64(data):
-        return base64.b64encode(b(data)).decode("ascii")
-
+    """Defines C_EncodingUtil in the Lua state. The functions given to it never keep the state (`new` comes from Lua
+    with each call): a Python function that holds the state it is in keeps the whole game in memory after its Client
+    is gone (130 MB each with Questie; docs/TEST-MEMORY.md; tools/test_harness_memory.py)."""
     make = lua.eval("""function(dec, enc, decomp, comp, deser)
+        local function new() return {} end
         C_EncodingUtil = {
             DecodeBase64 = function(t) return dec(t) end,
             EncodeBase64 = function(t) return enc(t) end,
             DecompressString = function(t, m) return decomp(t, m) end,
             CompressString = function(t, m, l) return comp(t, m, l) end,
-            DeserializeCBOR = function(t) return deser(t) end,
+            DeserializeCBOR = function(t) return deser(t, new) end,
             SerializeCBOR = function() error("SerializeCBOR is not modelled by the harness", 2) end,
         }
     end""")

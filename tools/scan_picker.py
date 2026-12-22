@@ -27,7 +27,8 @@ def _codes(line):
 def find_pickers(rel, text, ctx):
     """Adds ("picker", rel, line, tag) findings for one Lua file's text."""
     lines = text.splitlines()
-    per = [_codes(x) for x in lines]
+    none = frozenset()                     # one for all lines without a code: a set each is 216 bytes a line
+    per = [_codes(x) or none for x in lines]
     lists, i = [], 0                       # [(first line, languages)]
     while i < len(lines):
         seen = set().union(*per[i:i + WINDOW]) if per[i] else set()

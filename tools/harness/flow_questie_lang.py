@@ -136,13 +136,15 @@ def _run(check, cut=None):
           "Questie English until /reload", r["label"] == "Ukrainian" and a == "accepted" and M.enabled() and txt(M.choice()) == "uk" and not M.cyrGeneral()
           and not txt(saved(M)).startswith("ukUA"), f"{r} {a} enabled {M.enabled()} general {txt(M.general())}")
     _errors(check, c, "first install")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()     # the old game goes before the next one starts (90 MB each)
+    c, M = game(kept, cut)
     check("ql 9 off, ours picked, /reload: ours", txt(M.state()) == "on" and M.cyrGeneral(), txt(M.general()))
     # 2: German
     a = txt(M.pick("deDE"))
     check("ql 2 German picked: its popup accepted, choice other, its saved German",
           a == "accepted" and txt(M.choice()) == "other" and saved(M).startswith("deDE"), f"{a} {txt(M.choice())}")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     r = row(M)
     check("ql 2 /reload after German: German whole, module aside, our row there in our font",
           txt(M.locale()) == "deDE" and txt(M.general()) == txt(M.german()) and txt(M.state()) == "aside"
@@ -154,7 +156,8 @@ def _run(check, cut=None):
     check("ql 3 ours picked from German: choice uk, its saved English (never ours)",
           a == "accepted" and txt(M.choice()) == "uk" and s.startswith("enUS"), f"{a} {txt(M.choice())} {s}")
     _errors(check, c, "German")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     r = row(M)
     check("ql 6 /reload after ours: Questie on ours, the list shows ours, module on",
           txt(M.locale()) == "ukUA" and r["value"] == "ukUA" and txt(M.state()) == "on" and M.cyrGeneral(),
@@ -163,7 +166,8 @@ def _run(check, cut=None):
     a = txt(M.pick("enUS"))
     check("ql 4 its English picked: choice other", a == "accepted" and txt(M.choice()) == "other"
           and saved(M).startswith("enUS"), f"{a} {txt(M.choice())}")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     check("ql 4 /reload after English: English whole, module aside",
           txt(M.general()) == "General" and txt(M.state()) == "aside" and row(M)["value"] == "enUS",
           f"{txt(M.general())} {txt(M.state())}")
@@ -174,13 +178,16 @@ def _run(check, cut=None):
     check("ql 9 ours picked over its English (applied at once): module on, choice uk, English until /reload",
           a == "at once" and txt(M.choice()) == "uk" and M.enabled() and txt(M.general()) == "General" and told
           and not saved(M).startswith("ukUA"), f"{a} {txt(M.choice())} {txt(M.general())} told {told}")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     check("ql 9 then /reload: ours", txt(M.state()) == "on" and txt(M.locale()) == "ukUA", txt(M.state()))
     M.pick("enUS")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     # 10: /uadd questie on while another language is picked
     c.slash("questie on")
-    c, M = game(c.dump_saved(), cut)
+    c, M, kept = None, None, c.dump_saved()
+    c, M = game(kept, cut)
     check("ql 10 /uadd questie on while English was picked: ours after /reload",
           txt(M.state()) == "on" and txt(M.locale()) == "ukUA" and not saved(M).startswith("ukUA"),
           f"{txt(M.state())} {txt(M.locale())}")
@@ -200,6 +207,7 @@ def _run(check, cut=None):
     check("ql 5 its saved language never ours, over every step", not any(s.startswith("ukUA") for s in savedv),
           ", ".join(savedv))
     # 8: no Cyrillic font
+    c = M = None
     c, M = game(cut=cut)
     # Its tab built first, while our font opens: a client never loses it in a session (U.CyrFontPath: the client's
     # own files and UADD's UADDSans.ttf, found once). Built after the stand-in, Questie's Ukrainian would be in its
@@ -213,6 +221,7 @@ def _run(check, cut=None):
           r["label"] == "Ukrainian" and txt(M.choice()) == "uk", f"{r} {a} {b} {txt(M.choice())}")
     _errors(check, c, "no font")
     # 11: "/uadd all off" (every module's own off, AllModules.lua): as "/uadd questie off"
+    c = M = None
     c, M = game(cut=cut)
     before, _ = face(M)                         # built while on, no menu opened: the face names ours
     c.slash("all off")

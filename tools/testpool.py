@@ -10,10 +10,12 @@ and what the tests printed, each piece between the same two results as before.
 No result is lost: a process that dies, fails or runs past UADD_TEST_TIMEOUT gives an ERROR for each of its file's
 tests, with what it printed and a repro line.
 
-UADD_TEST_JOBS: files at a time (default: CPU count - 2, at least 2, so the PC stays usable). UADD_TEST_JOBS=1 runs
+UADD_TEST_JOBS: files at a time (default: CPU count - 2, at least 2, so the PC stays usable), as many as slots.py
+has room for. UADD_TEST_JOBS=1 runs
 the old way: every test in this process, one after another (the reference). A run that is not discovery (a
 `python3 -m unittest tools.test_x`) always runs the old way.
-UADD_TEST_TIMEOUT: seconds a file's process may take (default 900).
+UADD_TEST_TIMEOUT: seconds a file's process may take (default 1100: test_harness also waits for slots while
+another run works; the push hook stops the whole suite at 1200).
 
 Slowest first: each run keeps each file's seconds in a record (UADD_TEST_TIMES, default ~/.cache/uadd/test-times.json;
 empty = none). The next run starts the files the record knows as slow first, and a file it does not know before
@@ -34,6 +36,7 @@ import traceback
 import unittest
 from multiprocessing.connection import Pipe, wait
 
+import slots
 import testrecord
 
 SERIAL = {"test__parallel"}        # files that run in this process, as before
@@ -49,9 +52,9 @@ def workers():
 
 def timeout():
     try:
-        return float(os.environ.get("UADD_TEST_TIMEOUT", "900"))
+        return float(os.environ.get("UADD_TEST_TIMEOUT", "1100"))
     except ValueError:
-        return 900.0
+        return 1100.0
 
 
 def repro(name):
@@ -94,8 +97,8 @@ def skipped():
 
 
 class Job:
-    def __init__(self, pid, conn, out, err):
-        self.pid, self.conn, self.out, self.err = pid, conn, out, err
+    def __init__(self, pid, conn, out, err, slot=None):
+        self.pid, self.conn, self.out, self.err, self.slot = pid, conn, out, err, slot
         self.start = time.time()
         self.deadline = self.start + timeout()
 
@@ -141,9 +144,12 @@ class Pool:
 
     def pump(self):
         while self.queue and len(self.running) < workers():
-            self._start(self.queue.pop(0))
+            slot = slots.take()              # one busy process (slots.py); the first file needs none: this one waits
+            if slot is None and self.running:
+                break
+            self._start(self.queue.pop(0), slot)
 
-    def _start(self, suite):
+    def _start(self, suite, slot=None):
         out, err = tempfile.TemporaryFile(), tempfile.TemporaryFile()
         mine, theirs = Pipe(duplex=False)
         sys.stdout.flush()
@@ -153,7 +159,7 @@ class Pool:
             mine.close()
             _child(suite.inner, theirs, out, err)
         theirs.close()
-        self.running[suite] = Job(pid, mine, out, err)
+        self.running[suite] = Job(pid, mine, out, err, slot)
         self.started.append(suite.name)
 
     def _finish(self, suite, killed=False):
@@ -175,6 +181,7 @@ class Pool:
             status = os.waitpid(job.pid, 0)[1]
         except OSError:
             status = None
+        slots.free(job.slot)
         printed = []
         for f in (job.out, job.err):
             f.seek(0)
@@ -196,7 +203,7 @@ class Pool:
             self.pump()                       # it starts once the slower files before it in the queue have
             conns = {j.conn: s for s, j in self.running.items()}
             left = min(j.deadline for j in self.running.values()) - time.time()
-            for c in wait(list(conns), timeout=max(0.0, min(left, 5.0))):
+            for c in wait(list(conns), timeout=max(0.0, min(left, 0.5 if self.queue else 5.0))):
                 self._finish(conns[c])
             now = time.time()
             for s, j in list(self.running.items()):

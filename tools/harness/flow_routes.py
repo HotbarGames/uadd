@@ -104,7 +104,9 @@ def route_off(f, key, quest, counts):
     f.no_errors(c, f"{key} off")
 
     # 2. The next login, nothing changed: the saved copy, no new collection.
-    c2 = f.start(c.dump_saved())
+    saved = c.dump_saved()
+    del c                       # one game in memory at a time (90 MB each)
+    c2 = f.start(saved)
     idle, _, frames = _collect(f, c2)
     f.check(f"{key} off, next login: saved names, no new collection",
             idle and not _ended(c2) and _counts(c2) == want, f"{frames} frames, {_counts(c2)}, ended {told(c2)}")
@@ -112,6 +114,7 @@ def route_off(f, key, quest, counts):
 
     # 3. Switched back on in UALLF, then a login: collected once more, that kind too.
     saved = c2.dump_saved()
+    del c2
     saved["UALLF"] = saved.get("UALLF", "") + _setting(key, "true")
     c3 = f.start(saved)
     idle, secs, frames = _collect(f, c3)
@@ -123,6 +126,7 @@ def route_off(f, key, quest, counts):
     # 4. Switched off midway: that kind ends at once, English, and is not saved as empty. An earlier
     # collection already wrote its places into Questie, so for places this runs on a first login.
     if kind == "zones":
+        del c3
         c4 = f.start()
         asked = _pump_until_asked(c4, 30)
     else:

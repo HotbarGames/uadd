@@ -85,6 +85,7 @@ class AucBench(unittest.TestCase):
     def test_mutants_break_the_budget(self):
         for name, (minute, cuts) in MUTANTS.items():
             with self.subTest(mutant=name):
+                b = None      # the last mutant's game goes before the next loads (docs/TEST-MEMORY.md)
                 b = self.M.AucBench(cuts=cuts)
                 self.assertEqual(b.b.cuts_made, len(cuts), "a cut's text is gone: move the mutant with the code")
                 b.run(only=list(self.M.MINUTES[minute]))

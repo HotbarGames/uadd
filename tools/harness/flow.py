@@ -180,6 +180,15 @@ def run(spawn=None):
     # 4b. /reload: the saved names are back before Questie builds its data, no new collection.
     saved = c.dump_saved()
     parts.start("old fonts", old_fonts, saved)
+    # 8. (last in the list) Globals our files read but nobody defines, and globals they write (the combat session's:
+    # in 7). Read here, so this game can go: one game in memory at a time (90 MB each).
+    n = len(f.checks)
+    flow_split.globals_ok(f, c, "first login")
+    writes = {txt(x) for x in c.lines(c.H.ourWriteList())}
+    f.check("globals: only our own written", writes <= OUR_WRITES, ", ".join(sorted(writes - OUR_WRITES)))
+    f.facts["globals_written"] = sorted(writes)
+    last = f.checks[n:]
+    del f.checks[n:], c, U, N, res, r         # every one of them holds the game
     c2 = f.start(saved)
     f.check("reload: Questie ready", c2.ev("Questie.API.isReady"))
     f.check("reload: no second collection", c2.H.ns.UADD_Questie.Names.Progress() is None)
@@ -215,14 +224,18 @@ def run(spawn=None):
             and txt(c2.F.l10n(lua_str("General"))) == "General")
     c2.F.key("SHIFT", False)
     f.no_errors(c2, "off")
-    c3 = f.start(c2.dump_saved())
+    saved = c2.dump_saved()
+    del c2
+    c3 = f.start(saved)
     f.check("off+reload: l10n English", *_ok_text(c3.F.l10n(lua_str("General")), "General"))
     f.check("off+reload: QuestieDB name English", *_ok_text(c3.F.questName(qid), txt(en)))
     T.stays_english(c3, "off+reload", on=False)
     header(f, c3, "off+reload", BLIZZ_TAB, False)
     c3.slash("questie on")
     f.no_errors(c3, "off+reload")
-    c4 = f.start(c3.dump_saved())
+    saved = c3.dump_saved()
+    del c3
+    c4 = f.start(saved)
     f.check("on+reload: l10n Ukrainian", *_ok_text(c4.F.l10n(lua_str("General")), L10N["General"]))
     f.check("on+reload: QuestieDB name Ukrainian", *_ok_text(c4.F.questName(qid), txt(uk)))
     T.stays_english(c4, "on+reload")
@@ -241,9 +254,5 @@ def run(spawn=None):
     for key in ROUTES:
         parts.put(key)
 
-    # 8. Globals our files read but nobody defines, and globals they write (the combat session's: in 7).
-    flow_split.globals_ok(f, c, "first login")
-    writes = {txt(x) for x in c.lines(c.H.ourWriteList())}
-    f.check("globals: only our own written", writes <= OUR_WRITES, ", ".join(sorted(writes - OUR_WRITES)))
-    f.facts["globals_written"] = sorted(writes)
+    f.checks += last
     return f

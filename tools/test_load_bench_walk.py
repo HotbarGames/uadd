@@ -88,6 +88,7 @@ class WalkBench(unittest.TestCase):
         for name, (path, old, new, walk) in MUTANTS.items():
             with self.subTest(name):
                 addon, file = path.split("/", 1)
+                b = None      # the last mutant's game goes before the next loads (docs/TEST-MEMORY.md)
                 b = LBW.WalkBench(cuts=[(addon, file, old, new)])
                 self.assertEqual(b.b.cuts_made, 1, f"{name}: the cut did not apply")
                 self.assertNotEqual(broken(results(b, [walk])), [], name)

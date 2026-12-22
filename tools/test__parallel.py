@@ -141,7 +141,7 @@ class Sameness(unittest.TestCase):
             return T
         serial = _run(unittest.TestSuite(_suite([make(n)]) for n in range(7)))
         times = {f"file{n}": float(n) for n in range(7) if n != 4}        # file4: not in the record
-        with mock.patch.dict(os.environ, {"UADD_TEST_JOBS": "2"}):
+        with mock.patch.dict(os.environ, {"UADD_TEST_JOBS": "2", "UADD_SLOTS": "0"}):   # not the PC's busy slots' order
             pool = testpool.Pool(times)
             try:
                 side = _run(unittest.TestSuite(testpool.FileSuite(_suite([make(n)]), f"file{n}", pool)

@@ -2,14 +2,16 @@
 token's brackets (the call it is an argument of, the table key it is the value of) and its function depth.
 
 LuaFile(text).toks is a list of Tok(kind, val, s, e): kind NAME, STR, NUM or SYM; a STR's val is its raw body.
+The arrays they are kept in: tools/scan_toks.py.
 Standard library only.
 """
 import bisect
 import re
-from collections import namedtuple
+from array import array
 
-Tok = namedtuple("Tok", "kind val s e")
-NAME, STR, NUM, SYM = "name", "str", "num", "sym"
+from scan_toks import (IS_NAME, IS_NUM, IS_STR, IS_SYM, NAME, NUM, STR, SYM, Frames, Pairs, Tok,  # noqa: F401
+                       Toks)
+
 KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local",
             "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"}
 CAPS = re.compile(r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[A-Z]{2,}[0-9]*")
@@ -26,18 +28,27 @@ def _long(text, i):
     return j - i - 1 if j < len(text) and text[j] == "[" else -1
 
 
+OPENS = re.compile(r"--|[\"'\[]")
+BLANK = re.compile(r"[^\n]+")
+
+
 def mask(text):
     """(code, bare): comments blanked in both; string bodies blanked too in bare. Newlines and lengths kept."""
-    code, bare = list(text), list(text)
-    i, n = 0, len(text)
+    code, bare = [], []
+    i = done = 0
+    n = len(text)
 
     def blank(a, b, both):
-        for k in range(a, b):
-            if text[k] != "\n":
-                bare[k] = " "
-                if both:
-                    code[k] = " "
+        nonlocal done
+        gap = BLANK.sub(lambda m: " " * len(m.group()), text[a:b])
+        code.extend((text[done:a], gap if both else text[a:b]))
+        bare.extend((text[done:a], gap))
+        done = max(a, b)
     while i < n:
+        m = OPENS.search(text, i)
+        if not m:
+            break
+        i = m.start()
         c = text[i]
         if text.startswith("--", i):
             lvl = _long(text, i + 2) if text.startswith("[", i + 2) else -1
@@ -59,6 +70,8 @@ def mask(text):
             i = end + lvl + 2
         else:
             i += 1
+    code.append(text[done:])
+    bare.append(text[done:])
     return "".join(code), "".join(bare)
 
 
@@ -75,54 +88,62 @@ class LuaFile:
     def __init__(self, text):
         self.text = text
         self.code, self.bare = mask(text)
-        self.nl = [m.start() for m in re.finditer("\n", text)]
-        self.toks = []
+        self.nl = array("i", (m.start() for m in re.finditer("\n", text)))
+        self.toks = Toks()
+        same, code = {}, self.code  # one string object per word, however often it comes
+        kind, val, start, end = (x.append for x in (self.toks.kinds, self.toks.vals, self.toks.ss, self.toks.es))
         for m in TOKRE.finditer(self.bare):
-            if m.group(1):
+            g = m.lastindex
+            if g == 1:
                 continue
             s, e = m.span()
-            if m.group(2):
-                self.toks.append(Tok(NAME, m.group(2), s, e))
-            elif m.group(3):
-                self.toks.append(Tok(NUM, m.group(3), s, e))
-            elif m.group(4):
-                self.toks.append(Tok(STR, self.code[s + 1:e - 1], s, e))
-            elif m.group(5):
+            if g == 2:
+                k, v = IS_NAME, m.group()
+            elif g == 3:
+                k, v = IS_NUM, m.group()
+            elif g == 4:
+                k, v = IS_STR, code[s + 1:e - 1]
+            elif g == 5:
                 lv = len(m.group(6)) + 2
-                self.toks.append(Tok(STR, self.code[s + lv:e - lv], s, e))
+                k, v = IS_STR, code[s + lv:e - lv]
             else:
-                self.toks.append(Tok(SYM, m.group(), s, e))
+                k, v = IS_SYM, m.group()
+            kind(k)
+            val(same.setdefault(v, v))
+            start(s)
+            end(e)
         self._walk()
 
     def line(self, i):
         """1-based line of token i."""
-        return bisect.bisect_right(self.nl, self.toks[i].s) + 1
+        return bisect.bisect_right(self.nl, self.toks.ss[i]) + 1
 
     def v(self, i):
-        return self.toks[i].val if 0 <= i < len(self.toks) else None
+        return self.toks.vals[i] if 0 <= i < len(self.toks.vals) else None
 
     def is_sym(self, i, s):
-        return 0 <= i < len(self.toks) and self.toks[i].kind == SYM and self.toks[i].val == s
+        t = self.toks
+        return 0 <= i < len(t.vals) and t.kinds[i] == IS_SYM and t.vals[i] == s
 
     def src(self, a, b, width=40):
         """Code of tokens a..b-1 with string bodies blanked (no addon English), whitespace folded, cut to width."""
         if a >= b:
             return ""
-        t = " ".join(self.bare[self.toks[a].s:self.toks[b - 1].e].split())
+        t = " ".join(self.bare[self.toks.ss[a]:self.toks.es[b - 1]].split())
         t = re.sub(r"\"\s*\"|'\s*'|\[=*\[\s*\]=*\]", '""', t)
         return t if len(t) <= width else t[:width - 3] + "..."
 
     def chain_start(self, i):
         """Start index of the name chain that ends just before token i (a.b:c, x[1], f(...).y)."""
-        j = i - 1
+        kinds, vals, j = self.toks.kinds, self.toks.vals, i - 1
         while j >= 0:
-            t = self.toks[j]
-            if t.kind == NAME and t.val not in KEYWORDS:
-                if j > 0 and self.toks[j - 1].val in (".", ":") and self.toks[j - 1].kind == SYM:
+            k, v = kinds[j], vals[j]
+            if k == IS_NAME and v not in KEYWORDS:
+                if j > 0 and vals[j - 1] in (".", ":") and kinds[j - 1] == IS_SYM:
                     j -= 2
                     continue
                 return j
-            if t.kind == SYM and t.val in (")", "]") and j in self.open_of:
+            if k == IS_SYM and v in (")", "]") and j in self.open_of:
                 j = self.open_of[j] - 1
                 continue
             return j + 1
@@ -131,54 +152,55 @@ class LuaFile:
     def _walk(self):
         """Per token: frames (innermost last: [kind, open index, callee chain, arg no, key, owner]) and depth
         (how many function bodies it is in: 0 runs at load)."""
-        self.close, self.open_of, self.depth, self.frames = {}, {}, [], []
-        stack, opens, blocks = [], [], []
-        toks = self.toks
-        for i, t in enumerate(toks):
-            if t.kind == SYM and t.val in "([{" and t.val:
+        kinds, vals, n = self.toks.kinds, self.toks.vals, len(self.toks)
+        self.close, self.open_of, self.depth, self.frames = Pairs(n), Pairs(n), array("i"), Frames()
+        opens, blocks, bodies, fr = [], [], 0, self.frames
+        for i, (k, v) in enumerate(zip(kinds, vals)):
+            if k != IS_SYM:
+                continue
+            if v in ("(", "[", "{"):
                 opens.append(i)
-            elif t.kind == SYM and t.val in ")]}" and t.val and opens:
+            elif v in (")", "]", "}") and opens:
                 o = opens.pop()
-                self.close[o], self.open_of[i] = i, o
-        snap = ()
-        for i, t in enumerate(toks):
-            if t.kind == NAME:
-                if t.val in ("function", "if", "do", "repeat"):
-                    blocks.append(t.val)
-                elif t.val in ("end", "until") and blocks:
-                    blocks.pop()
-            self.depth.append(blocks.count("function"))
-            if t.kind == SYM and t.val in ("(", "{", "["):
-                prev = toks[i - 1] if i else None
-                callee = None
-                is_call = prev is not None and ((prev.kind == NAME and prev.val not in KEYWORDS)
-                                                or (prev.kind == SYM and prev.val in (")", "]")))
-                if t.val != "[" and is_call:
-                    a = self.chain_start(i)
-                    callee = self.src(a, i, 80)
-                    if a > 0 and self.v(a - 1) == "function":
-                        callee = None
-                owner = None
-                if t.val == "{" and prev is not None and prev.kind == SYM and prev.val == "=":
-                    owner = self.src(self.chain_start(i - 1), i - 1, 80)
-                stack.append([t.val, i, callee, 0, None, owner])
-                snap = tuple(tuple(f) for f in stack)
-            elif t.kind == SYM and t.val in (")", "}", "]") and stack:
-                stack.pop()
-                snap = tuple(tuple(f) for f in stack)
-            elif t.kind == SYM and t.val in (",", ";") and stack:
-                stack[-1][3] += 1
-                stack[-1][4] = None
-                snap = tuple(tuple(f) for f in stack)
-            elif (stack and stack[-1][0] == "{" and self.is_sym(i + 1, "=") and self.v(i - 1) in ("{", ",", ";")
-                  and t.kind == NAME):
-                stack[-1][4] = t.val
-                snap = tuple(tuple(f) for f in stack)
-            elif (stack and stack[-1][0] == "{" and t.kind == STR and self.is_sym(i - 1, "[") and self.is_sym(i + 1, "]")
-                  and self.is_sym(i + 2, "=")):
-                stack[-1][4] = t.val
-                snap = tuple(tuple(f) for f in stack)
-            self.frames.append(snap)
+                self.close.to[o], self.open_of.to[i] = i, o
+        now = 0  # the state of the innermost open bracket
+        for i, (k, v) in enumerate(zip(kinds, vals)):
+            if k == IS_NAME:
+                if v in ("function", "if", "do", "repeat"):
+                    blocks.append(v)
+                    bodies += v == "function"
+                elif v in ("end", "until") and blocks:
+                    bodies -= blocks.pop() == "function"
+                elif now and vals[i + 1:i + 2] == ["="] and fr.opened[fr.bracket[now]][0] == "{" \
+                        and self.is_sym(i + 1, "=") and self.v(i - 1) in ("{", ",", ";"):
+                    now = self._key(now, v)
+            elif k == IS_STR:
+                if (now and fr.opened[fr.bracket[now]][0] == "{" and self.is_sym(i - 1, "[") and self.is_sym(i + 1, "]")
+                        and self.is_sym(i + 2, "=")):
+                    now = self._key(now, v)
+            elif k == IS_SYM:
+                if v in ("(", "{", "["):
+                    callee = owner = None
+                    pk, pv = (kinds[i - 1], vals[i - 1]) if i else (None, None)
+                    if v != "[" and (pk == IS_NAME and pv not in KEYWORDS or pk == IS_SYM and pv in (")", "]")):
+                        a = self.chain_start(i)
+                        if a == 0 or vals[a - 1] != "function":
+                            callee = self.src(a, i, 80)
+                    if v == "{" and pk == IS_SYM and pv == "=":
+                        owner = self.src(self.chain_start(i - 1), i - 1, 80)
+                    fr.opened.append((v, i, callee, owner))
+                    now = fr.state(now, len(fr.opened) - 1, 0, 0)
+                elif now and v in (")", "}", "]"):
+                    now = fr.outer[now]
+                elif now and v in (",", ";"):
+                    now = fr.state(fr.outer[now], fr.bracket[now], fr.arg[now] + 1, 0)
+            self.depth.append(bodies)
+            fr.at.append(now)
+
+    def _key(self, now, key):
+        fr = self.frames
+        fr.keys.append(key)
+        return fr.state(fr.outer[now], fr.bracket[now], fr.arg[now], len(fr.keys) - 1)
 
     def args(self, o):
         """Token ranges [(a, b)] of the top-level parts of the bracket opened at o, split at , and ;."""
@@ -223,8 +245,6 @@ class LuaFile:
 
     def calls(self):
         """(open index, callee chain, last name of the chain) of every call with ( or a table argument."""
-        for i, t in enumerate(self.toks):
-            if t.kind == SYM and t.val in ("(", "{") and self.frames[i] and self.frames[i][-1][1] == i:
-                callee = self.frames[i][-1][2]
-                if callee:
-                    yield i, callee, re.findall(r"[A-Za-z_]\w*", callee)[-1]
+        for kind, o, callee, _owner in self.frames.opened:
+            if callee and kind != "[":
+                yield o, callee, re.findall(r"[A-Za-z_]\w*", callee)[-1]

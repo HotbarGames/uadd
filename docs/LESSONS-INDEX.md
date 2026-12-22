@@ -119,6 +119,7 @@ A: all modules; P: some/once.
 - 107 A Fix ends in player data (triage.py)
 - 108 A Why EN: U.Lost
 - 111 A Line-range rules: PIN=pin
+- 112 A Tests: 1 game in RAM
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): that list first

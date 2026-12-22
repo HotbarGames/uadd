@@ -76,3 +76,22 @@ each label's font, not only at the font calls; a label with none gets ours throu
 its own back when it does not. Fix: `UADD_GearQuestForever/Filter.lua` (post-hooks on its window's build and refresh,
 and Module.lua's on/held/off pass; Rows.lua's CyrOn and FontBack). Check: `flow_gq_window.py --prove` step "window
 7b" (mutants `filterfont`, `filterrefresh`).
+
+## 112. The test suite held 7-10 GB (2026-12-22)
+
+**What went wrong.** A push ran 14 to 26 test processes at once and filled the PC's memory; two sessions pushing
+together stopped WSL. Three causes. A closure in `tools/harness/encoding.py` held its Lua state in a loop Python's
+collector does not see in time, so every game a job ever made stayed (43 games, 2.6 GB). Flows and benches built the
+next game while the last was still in a variable. The Lua reader behind the coverage check kept a tuple per token and
+a set per line (up to 690 MB for one addon). Each pool also had its own limit, so pools in pools multiplied.
+
+**Rule.** A job holds one game at a time and lets it go before the next. A function given to Lua never holds the
+state. A limit on processes is one budget for the whole PC, and a limit alone is no fix: with 3 workers the old code
+still held 6 GB and took twice as long. Look for what holds the memory first.
+
+**Fix.** `tools/harness/encoding.py`, `loader.py` (`sweep`, TOC fields and big files not kept, Lua's collector starts
+earlier), `tocfields.py`, `flow.py`, `flow_routes.py`, `flow_questie_lang.py`, the `test_load_bench*.py` mutant loops,
+`tools/scan_toks.py` (flat arrays), `tools/slots.py` (the budget). `docs/TEST-MEMORY.md`.
+
+**Check.** `python3 -m unittest tools.test_harness_memory tools.test_slots`: with Python's collector off a game goes
+with its `Client`, a looped one goes at the next, and pools in pools never pass the budget or block each other.

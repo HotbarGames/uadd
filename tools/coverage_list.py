@@ -22,6 +22,7 @@ $UADD_COVERAGE_CACHE: another path, "" = no cache. Test: python3 -m unittest too
 import argparse
 import concurrent.futures as CF
 import json
+import multiprocessing
 import os
 import re
 import subprocess
@@ -36,6 +37,7 @@ import coverage_cache as CC  # noqa: E402
 import coverage_src as SRC  # noqa: E402
 from coverage_ours import Ours, stay_keys  # noqa: E402,F401
 import news_texts  # noqa: E402
+import slots  # noqa: E402
 
 CACHE = os.environ.get("UADD_COVERAGE_CACHE", str(HERE / ".cache" / "coverage.json"))
 DRIFT_CACHE = HERE / ".cache" / "drift.json"   # read only: drift.py's extractor rows, when their stamp holds
@@ -123,6 +125,29 @@ def judge_all(mod, addons, code, rev=None, counts=None):
 SOURCES = ("UALLF", "ClassicUA")   # without either, every NAME row would read as a GAP (lesson 63: a named skip)
 
 
+def _one_held(job):
+    """_one in a process of its own, made once there is a slot and gone after: a worker that waits holds nothing of
+    the modules before (8 of them held 1.5 GB)."""
+    with slots.held():
+        fork = multiprocessing.get_context("fork")
+        got, give = fork.Pipe(duplex=False)
+        child = fork.Process(target=_send, args=(give, job))
+        child.start()
+        give.close()
+        try:
+            return got.recv()
+        except EOFError:
+            child.join()
+            raise RuntimeError("coverage of %s: its process died (exit %s)" % (job[0], child.exitcode)) from None
+        finally:
+            got.close()
+            child.join()
+
+
+def _send(give, job):
+    give.send(_one(job))
+
+
 def _one(job):
     mod, addons, drift_hit, hit, digest = job
     base = SRC.addons_root()
@@ -154,8 +179,11 @@ def collect(mods=None, workers=None, folders=None):
     digest = CC.inputs_digest()
     jobs = [(m, mm[m], drift.get(m), cache.get(m), digest) for m in mods]
     got, skipped = {}, {}
+    if any(CC.stamp(m, mm[m], digest) != (cache.get(m) or {}).get("stamp") for m in mods):
+        for names in (SRC.game_names, SRC.ui_words, SRC.cua_globals):
+            names()              # read once here: the processes below share them
     with CF.ProcessPoolExecutor(max_workers=workers or min(8, os.cpu_count() or 1)) as pool:
-        for mod, res, why in pool.map(_one, jobs):
+        for mod, res, why in pool.map(_one_held, jobs):
             if why:
                 skipped[mod] = why
             else:

@@ -64,6 +64,7 @@ class CuaBench(unittest.TestCase):
     def test_mutants_break_the_budget(self):
         for name, (way, cuts) in MUTANTS.items():
             with self.subTest(mutant=name):
+                b = None      # the last mutant's game goes before the next loads (docs/TEST-MEMORY.md)
                 b = self.M.CuaBench(cuts=cuts)
                 self.assertEqual(b.made[way], len(cuts), "a cut's text is gone: move the mutant with the code")
                 self.assertGreater(b.results[way]["uadd"], BUDGET[way], f"mutant {name}: {b.table()}")

@@ -3,12 +3,15 @@
 One `Client` is one game session: a fresh Lua state, every addon's files run in TOC order, then
 ADDON_LOADED per addon, saved variables restored from the previous session (a /reload).
 """
+import gc
 import os
 import re
+import weakref
 import xml.etree.ElementTree as ET
 
 import encoding
 import tipfont
+import tocfields
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STUBS = ["wow_core.lua", "wow_lua.lua", "wow_widgets.lua", "wow_api.lua", "wow_widgets2.lua",
@@ -30,6 +33,8 @@ def lua_runtime():
 
 
 _TEXT = {}       # path -> (pass, (mtime_ns, size), text): a run reads the same ~1000 files 27k times
+_KEEP = 200_000  # bytes: a bigger file is read again each time (1 ms a MB): 20 of them were 45 of the memo's 57 MB
+_TOC = {}        # path -> ((mtime_ns, size), tocfields.Fields)
 _XML = {}        # file text -> parsed root: keyed by the text, so a flow that serves a cut file gets its own parse
 _IS = {}         # path -> (pass, is a file)
 WATCH = None     # jobinputs.py's recorder: told of each file asked for here, also when the memo answers
@@ -74,7 +79,8 @@ def read_text(path):
     if data.startswith(b"\xef\xbb\xbf"):
         data = data[3:]
     text = data.decode("latin-1")   # bytes as-is: the Lua state converts strings with latin-1
-    _TEXT[path] = (_PASS[0], key, text)
+    if len(text) <= _KEEP:
+        _TEXT[path] = (_PASS[0], key, text)
     return text
 
 
@@ -100,17 +106,14 @@ def lua_str(text):
 
 
 def parse_toc(path):
-    """Returns (metadata dict, list of files) from a .toc."""
-    meta, files = {}, []
-    for line in read_text(path).split("\n"):   # not splitlines(): latin-1 text has odd separators
-        line = line.rstrip("\r \t")
-        if line.startswith("##"):
-            key, sep, value = line[2:].partition(":")
-            if sep:
-                meta[key.strip()] = value.strip()
-        elif line and not line.startswith("#"):
-            files.append(line.strip())
-    return meta, files
+    """Returns (its fields, list of files) from a .toc: a tocfields.Fields of its own, the file read once per version."""
+    if WATCH is not None:
+        WATCH("files", path)
+    st = os.stat(path)
+    key = (st.st_mtime_ns, st.st_size)
+    if path not in _TOC or _TOC[path][0] != key:
+        _TOC[path] = (key, tocfields.Fields(path))
+    return _TOC[path][1].own_copy(), list(_TOC[path][1].files)
 
 
 def find_toc(folder, name, flavor):
@@ -140,6 +143,33 @@ class Addon:
         return self.list_field("SavedVariables") + self.list_field("SavedVariablesPerCharacter")
 
 
+_GAMES = []      # a weakref to each game's Lua state: which ones this process still has in memory
+_STATE = []
+_KEPT = [0]      # how many were in memory after the last sweep()
+
+
+def _state(lua51):
+    """LuaRuntime as a class that takes weakrefs (its own does not)."""
+    if not _STATE:
+        _STATE.append(type("State", (lua51.LuaRuntime,), {}))
+    return _STATE[0]
+
+
+def games():
+    """How many games' Lua states are in memory."""
+    _GAMES[:] = [g for g in _GAMES if g() is not None]
+    return len(_GAMES)
+
+
+def sweep():
+    """Frees the games nobody plays any more. A state goes with its Client by itself, unless a Python function given
+    to it holds something of that game (H.x = lambda: c.y): that is a loop only Python's collector ends, and it runs
+    too rarely (it counts Python objects, not the 90 MB of Lua behind one): a job of 43 games held 2.6 GB."""
+    if games() > _KEPT[0]:
+        gc.collect()
+    _KEPT[0] = games()
+
+
 class Client:
     """A game session. `addons` is a list of Addon in load order."""
 
@@ -147,7 +177,11 @@ class Client:
         lua51 = lua_runtime()
         if lua51 is None:
             raise RuntimeError("lupa (Lua 5.1) is not installed")
-        self.lua = lua51.LuaRuntime(unpack_returned_tuples=True, encoding="latin-1")
+        sweep()
+        self.lua = _state(lua51)(unpack_returned_tuples=True, encoding="latin-1")
+        _GAMES.append(weakref.ref(self.lua))
+        # Lua's default is to clean up when its memory has doubled: 320 MB for a game that uses 115. This: 255.
+        self.lua.execute("collectgarbage('setpause', 150) collectgarbage('setstepmul', 400)")
         self.addons = addons
         run_stub = self.lua.eval("function(c, n) return assert(loadstring(c, n))() end")
         for stub in STUBS:
@@ -156,10 +190,14 @@ class Client:
         self.H = self.lua.globals().HARNESS
         self.H.locale = locale
         self.H.tipReport = tipfont.report           # the tooltip font check (wow_fontfam.lua)
+        # The TOC's fields stay in Python, read when the game asks for one: QuestieDB keeps its database in them
+        # (134,753 fields), and a copy in each game's Lua state was 50 MB and a second of every start.
+        fields = self.lua.eval("""function(meta, lower)
+            local function from(get) return setmetatable({}, { __index = function(_, k) return get(k) end }) end
+            return { meta = from(meta), metaLower = from(lower) }
+        end""")
         for i, a in enumerate(addons, 1):
-            meta = self.lua.table_from(a.meta)
-            lower = self.lua.table_from({k.lower(): v for k, v in a.meta.items()})
-            self.H.addons[a.name] = self.lua.table_from({"meta": meta, "metaLower": lower})
+            self.H.addons[a.name] = fields(a.meta.get, a.meta.get_any_case)
             self.H.addonOrder[i] = a.name
         self.saved_text = saved_text or {}
         self.file_count = 0

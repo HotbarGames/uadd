@@ -39,7 +39,7 @@ def free_name(lf, i):
 
 def locale_ref(lf, i, ctx):
     """(key, end) when tokens at i are L.KEY or L["key"] for a locale table L; else None. A key with spaces is …."""
-    if not (lf.toks[i].kind == NAME and lf.toks[i].val in ctx.locale and free_name(lf, i)):
+    if not (lf.toks.vals[i] in ctx.locale and lf.toks[i].kind == NAME and free_name(lf, i)):
         return None
     if lf.is_sym(i + 1, ".") and lf.v(i + 2) and lf.toks[i + 2].kind == NAME:
         return lf.v(i + 2), i + 3

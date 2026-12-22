@@ -9,7 +9,8 @@ check list keeps the order of a run with no pool.
 No result is lost or made up: a job that raises, dies or runs past its time gives a FAIL check with what is
 known (the error, the exit code or signal) and a repro line.
 
-UADD_JOBS: how many jobs at a time (default: the CPU count; 1 runs every job here, in this process, in order).
+UADD_JOBS: how many jobs at a time (default: the CPU count; 1 runs every job here, in this process, in order), as
+many as tools/slots.py has room for: one budget with the test files' processes and other runs on this PC.
 UADD_JOB_TIMEOUT: seconds a job may take (default 900).
 """
 import collections
@@ -18,6 +19,7 @@ import json
 import os
 import pickle
 import signal
+import sys
 import time
 import traceback
 from multiprocessing.connection import Pipe, wait
@@ -27,8 +29,11 @@ import clock
 import jobinputs
 import tipfont
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import slots  # noqa: E402
+
 MARK = "\x00job:"           # the name of a place-holder check: MARK + job id
-MIN_FREE_MB = 2500           # do not start another job while less memory than this is free (one job: 0.5-3 GB)
+MIN_FREE_MB = 1500           # do not start another job while less memory than this is free (one job: 50-800 MB)
 # tip: {"tip": the tooltip font counts (tipfont.take), "box": the symptom check's hits (boxes.take)}
 Result = collections.namedtuple("Result", "checks facts tip secs error")
 
@@ -152,17 +157,22 @@ class Pool:
         if self.serial:
             return self._run_serial(before_rest)
         running = {}                       # conn -> (id, pid, start time)
+        held = {}                          # pid -> its slot
         limit, n = timeout(), workers()
         first = True
         while self.queue or running:
             while self.queue and len(running) < n and (not running or free_mb() >= MIN_FREE_MB):
+                slot = slots.take()            # the first job needs none: this process only waits (slots.py)
+                if slot is None and running:
+                    break
                 jid = self.queue.pop(0)
                 conn, pid = self._fork(jid)
                 running[conn] = (jid, pid, time.time())
+                held[pid] = slot
                 if first and before_rest:
                     before_rest()
                 first = False
-            ready = wait(list(running), timeout=1.0)
+            ready = wait(list(running), timeout=0.2 if self.queue else 1.0)
             for conn in ready:
                 jid, pid, t0 = running[conn]
                 try:
@@ -179,6 +189,7 @@ class Pool:
                 del running[conn]
                 conn.close()
                 status = os.waitpid(pid, 0)[1]
+                slots.free(held.pop(pid))
                 if msg and msg[0] == "done":
                     self.results[jid], self.inputs[jid] = Result(*msg[1:-1]), msg[-1]
                 else:
@@ -188,6 +199,7 @@ class Pool:
                 if time.time() - t0 > limit:
                     os.kill(pid, signal.SIGKILL)
                     os.waitpid(pid, 0)
+                    slots.free(held.pop(pid))
                     conn.close()
                     del running[conn]
                     self.results[jid] = Result([], {}, None, time.time() - t0,

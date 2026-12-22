@@ -130,6 +130,7 @@ class ModsBench(unittest.TestCase):
         for name, (key, cuts, *src) in MUTANTS.items():
             with self.subTest(mutant=name):
                 sources = src[0] if src else "none"
+                b = None      # the last mutant's game goes before the next loads (docs/TEST-MEMORY.md)
                 b = self.M.ModsBench(cuts=cuts, sources=sources)
                 self.assertEqual(b.b.cuts_made, len(cuts), f"{name}: a cut was not found")
                 path, mod, kind = key
