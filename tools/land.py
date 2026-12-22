@@ -1,6 +1,6 @@
 """The one way to commit and push uadd while other sessions work in this same checkout.
 
-  python3 tools/land.py -F <message file> PATH... [--ok PATH]... [--as PATH=FILE]...   (paths from the repo root)
+  python3 tools/land.py -F <message file> PATH... [--ok PATH]... [--as PATH=FILE [--drop-ok PATH]]...   (paths from the repo root)
 
 Under the landing lock (tools/land_lock.py; a second lander waits and says for whom):
 1. refuse when not on main, or when origin/main..HEAD has a commit (nobody leaves one unpushed: the push would
@@ -11,7 +11,8 @@ Under the landing lock (tools/land_lock.py; a second lander waits and says for w
    the named paths; a named file whose changes name another session's module (a UADD_*/ HEAD lacks, not named) goes
    in split, as HEAD + this landing's hunks (tools/land_split.py, land_index.py), no hand strip or restore. A split
    that met a change naming no module FLAGS the file: refused until --ok PATH (after reading the printed diff) or
-   --as PATH=FILE (FILE's bytes land as PATH). The working file keeps the others' lines (git status: modified);
+   --as PATH=FILE (FILE's bytes land as PATH), refused when FILE drops a line HEAD's PATH has (a stale FILE, commit
+   1b6fec7) unless --drop-ok PATH (tools/land_guard.py). The working file keeps the others' lines (git status: modified);
 4. check that tree: every UADD_* that install.bat MODS, tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS
    name is a folder in it, and no file in it holds new_module's skeleton mark;
 5. precheck: the tests in PRECHECK (~1.5 min) on that same tree, exported the way the pre-push hook exports a
@@ -34,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import land_export  # noqa: E402
 import land_lock  # noqa: E402
+import land_guard  # noqa: E402
 import land_index  # noqa: E402
 from land_index import Refuse  # noqa: E402
 
@@ -232,7 +234,7 @@ def hook_problem(root):
     return ""
 
 
-def land(root, paths, msg, say=print, ok=(), given=None):
+def land(root, paths, msg, say=print, ok=(), given=None, drop_ok=()):
     if not Path(msg).is_file():
         raise Refuse(f"-F {msg}: no such message file")
     why = hook_problem(root)
@@ -250,6 +252,7 @@ def land(root, paths, msg, say=print, ok=(), given=None):
         must(git(root, "read-tree", "HEAD", env=env), "git read-tree HEAD (temporary index)")
         must(git(root, "add", "--all", "--", *paths, env=env), "git add (temporary index, named paths only)")
         land_index.apply(root, env, paths, ok, given, say)
+        land_guard.check(root, env, given, drop_ok)
         bad = consistency(root, env)
         if bad:
             raise Refuse("the would-be commit is not whole:\n" + "\n".join(bad))
@@ -270,6 +273,8 @@ def main(argv):
     ap.add_argument("-F", dest="msg", required=True, metavar="FILE")
     ap.add_argument("--ok", action="append", default=[], metavar="PATH",
                     help="a FLAGGED file's split is right (read its diff first); once per file")
+    ap.add_argument("--drop-ok", dest="drop_ok", action="append", default=[], metavar="PATH",
+                    help="the --as file for PATH may drop lines HEAD's PATH has (read what drops first); once per file")
     ap.add_argument("--as", dest="given", action="append", default=[], metavar="PATH=FILE",
                     help="PATH lands with FILE's bytes instead of its working file or split")
     ap.add_argument("--root", default=str(ROOT))
@@ -280,7 +285,7 @@ def main(argv):
         return 2
     try:
         with land_lock.held(a.root, "land " + " ".join(a.paths)):
-            return land(a.root, a.paths, a.msg, ok=a.ok, given=given)
+            return land(a.root, a.paths, a.msg, ok=a.ok, given=given, drop_ok=a.drop_ok)
     except Refuse as e:
         print(f"land: refused: {e}")
         return 2

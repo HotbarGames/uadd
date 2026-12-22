@@ -110,7 +110,7 @@ class Split(LandRepo):
     def test_as_gives_the_file_as_it_lands(self):
         mine = self.tmp / "readme.mine"
         mine.write_bytes(b"Translated: Alpha, Charlie and the Bee.\n")
-        rc, out = self.land("UADD_Bee", *SHARED, "--as", f"README.md={mine}")
+        rc, out = self.land("UADD_Bee", *SHARED, "--as", f"README.md={mine}", "--drop-ok", "README.md")
         self.assertEqual(rc, 0, out)
         self.assertEqual(self.at_head("README.md"), "Translated: Alpha, Charlie and the Bee.\n")
         self.assertEqual(self.at_head("install.bat"), WANT["install.bat"])
