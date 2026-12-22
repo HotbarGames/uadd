@@ -76,11 +76,13 @@ class Base(unittest.TestCase):
         with open(self.file, "w", encoding="utf-8") as f:
             f.write(SAVED)
         self.local = os.path.join(self.tmp.name, "local")
+        self.game = None                     # the game's AddOns folder (health_dead.game_dir); none unless a test makes one
 
     def world(self, m):
         m.VERDICTS, m.STATE = os.path.join(self.local, "triage.tsv"), os.path.join(self.local, "triage.last")
         m.fix.folders = lambda: {"gizmo": "UADD_Gizmo"}
-        for obj, name, value in ((m.missed, "stay_sets", lambda: STAY), (m.health_dead, "installed", lambda: "1.0")):
+        for obj, name, value in ((m.missed, "stay_sets", lambda: STAY), (m.health_dead, "installed", lambda: "1.0"),
+                                 (m.health_dead, "game_dir", lambda: self.game), (m.health_dead, "_git", lambda *a: "")):
             p = mock.patch.object(obj, name, value)
             p.start()
             self.addCleanup(p.stop)
@@ -230,6 +232,30 @@ class Main(Base):
         code, out = self.main(m)
         self.assertEqual(code, 3)
         self.assertTrue(out.splitlines()[1].startswith("!!! DEAD OR OFF MODULES (1)"), out)
+
+    def test_off_fixed_since_is_quiet(self):
+        """2026-12-21: an OFF whose error the installed UADD can no longer throw (its failing line changed, the fix
+        installed) was DEAD, exit 3. Now one quiet line, not counted; the same error from the installed line is loud."""
+        m = self.world(variant())
+        err = "Interface/AddOns/UADD_Gizmo/Tip.lua:2: attempt to perform arithmetic on local 'r' (a secret number value)"
+        off = ('["health"] = { ["off"] = { gizmo = { why = "x", when = "2026-12-20 15:26", err = "%s" } },'
+               ' ["errorsLast"] = { gizmo = { at = 1797773194, version = "1.0", sample = "%s" } },' % (err, err))
+        with open(self.file, "w", encoding="utf-8") as f:
+            f.write(SAVED.replace('["health"] = {', off, 1))
+        self.game = os.path.join(self.tmp.name, "AddOns")
+        os.makedirs(os.path.join(self.game, "UADD_Gizmo"))
+        tip = os.path.join(self.game, "UADD_Gizmo", "Tip.lua")
+        with open(tip, "w", encoding="utf-8") as f:
+            f.write("local U = UADD\n-- a secret 'r' threw here once\nreturn U\n")
+        code, out = self.main(m)
+        self.assertEqual(code, 1, out)
+        self.assertIn("(gizmo: fixed since the error (line 2 of the game copy's UADD_Gizmo/Tip.lua", out)
+        self.assertIn("DEAD OR OFF MODULES: none", out)
+        with open(tip, "w", encoding="utf-8") as f:
+            f.write("local U = UADD\nreturn math.abs(r - 1)\n")
+        code, out = self.main(m)
+        self.assertEqual(code, 3, out)
+        self.assertIn("!!! DEAD OR OFF MODULES (1)", out)
 
 
 if __name__ == "__main__":

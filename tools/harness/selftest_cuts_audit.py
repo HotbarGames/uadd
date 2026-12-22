@@ -1,4 +1,4 @@
-"""The /uadd audit cuts of flow_selftest.py --prove (steps 12 to 14), kept here for size.
+"""The /uadd audit cuts of flow_selftest.py --prove (steps 12 to 15), kept here for size.
 name: (file under the repo, its fix, the fix cut, the check that must fail)"""
 
 AUDIT_CUTS = {
@@ -57,6 +57,15 @@ AUDIT_CUTS = {
     "audit tip hide": ("UADD/SelfTestTips.lua",
                        "pcall(function() if tip:GetOwner() == f and U.Yes(tip:IsShown()) then tip:Hide() end end)",
                        "", "st 14 a tip with no OnLeave"),
-    "audit slot": ("UADD/SelfTest.lua", "if r.rec.audit then db.health.audit = r.rec end", "",
+    "audit slot": ("UADD/SelfTest.lua", "if r.rec.audit then KeepAudit(db.health, r.rec) end", "",
                    "st 14 the audit kept"),
+    # st 15: the owner's run of 2026-12-21: three modules audited, only the last one's run kept
+    "audit per module": ("UADD/SelfTestTold.lua", "    Put(h.audits, rec)\n",
+                         "    h.audits = {}\n    Put(h.audits, rec)\n", "st 15 a second module's audit keeps"),
+    "audit skip keeps": ("UADD/SelfTestTold.lua", "not (m.skip and type(was) == \"table\" and not was.skip)", "true",
+                         "st 15 a module skipped"),
+    "audit old slot": ("UADD/SelfTestTold.lua", "if type(h.audit) == \"table\" then Put(h.audits, h.audit) end", "",
+                       "st 15 the old one-run slot"),
+    "audit run head": ("UADD/SelfTestTold.lua", "for _, f in ipairs(HEAD) do e[f] = rec[f] end", "",
+                       "st 15 an audit: kept per module"),
 }

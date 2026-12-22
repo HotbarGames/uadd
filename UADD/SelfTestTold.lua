@@ -44,3 +44,27 @@ function T.Told(rec)
         .. (rec.notOn and ("; не ввімкнувся: %s (/uadd %s on)"):format(tostring(rec.notOn), tostring(rec.notOn)) or "")
         .. (rec.saved and ". Звіт запишеться після /reload." or ". Звіт не записано: він пишеться лише з /uadd missed on."))
 end
+
+-- /uadd audit keeps each module's newest audit in its own entry, UADD_DB.health.audits[key] = { version, build,
+-- client, at, done, stopped, err, only, audit, modules = { [key] = m } }: an audit of one module leaves the others'
+-- (the owner's run of 2026-12-21: bgt, rts, then mastercraft, and the one slot kept only mastercraft's). A module the
+-- run skipped (off, not shown) leaves an earlier real audit of it. The one-run slot before (health.audit) moves in
+-- once. Each m is capped as the run caps it. Called only while opted in (SelfTest.lua's Finish).
+local HEAD = { "version", "build", "client", "at", "done", "stopped", "err", "only" }
+local function Put(slot, rec)
+    if type(rec) ~= "table" or type(rec.modules) ~= "table" then return end
+    for key, m in pairs(rec.modules) do
+        local was = type(slot[key]) == "table" and type(slot[key].modules) == "table" and slot[key].modules[key]
+        if type(key) == "string" and type(m) == "table" and not (m.skip and type(was) == "table" and not was.skip) then
+            local e = { audit = true, modules = { [key] = m } }
+            for _, f in ipairs(HEAD) do e[f] = rec[f] end
+            slot[key] = e
+        end
+    end
+end
+function T.KeepAudit(h, rec)
+    if type(h.audits) ~= "table" then h.audits = {} end
+    if type(h.audit) == "table" then Put(h.audits, h.audit) end
+    h.audit = nil
+    Put(h.audits, rec)
+end

@@ -240,14 +240,14 @@ def main(argv):
     if len(problems) == len(files):
         return 2
     parsed = list(_parsed(files))
-    current = health_dead.installed()
-    dead = health_dead.report(parsed, current)
+    current, game = health_dead.installed(), health_dead.game_dir()
+    dead = health_dead.report(parsed, current, game=game)   # game: a kill switch whose error is fixed there is quiet
     repairs = health_report.game_health(parsed)
     listed = report(mods, stay_sets(), OUT)
     if listed == 0:
         print("nothing missed.")
     if dead:                        # again last: a caller that reads only the tail sees it too
-        health_dead.report(parsed, current, quiet_too=False)
+        health_dead.report(parsed, current, quiet_too=False, game=game)
         return 3
     return 1 if listed or repairs else 0
 

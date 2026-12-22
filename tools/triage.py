@@ -215,8 +215,9 @@ def main(argv):
     last, _ = read_state()
     verdicts = read_verdicts()
     loads = loads_of(parsed)
-    current = health_dead.installed()
-    dead = health_dead.report(parsed, current, quiet_too=False)
+    current, game = health_dead.installed(), health_dead.game_dir()
+    # game: an OFF whose error the installed UADD fixed since is one quiet line, not counted (2026-12-21)
+    dead = health_dead.report(parsed, current, quiet_too=False, game=game, stale_too=True)
     if not dead:
         print("DEAD OR OFF MODULES: none")
     fixes = fix.not_taken(rows, verdicts, loads, fix.folders())
@@ -234,7 +235,7 @@ def main(argv):
     if not module:
         write_state(max(os.path.getmtime(p) for _, p in files))
     if dead:
-        health_dead.report(parsed, current, quiet_too=False)
+        health_dead.report(parsed, current, quiet_too=False, game=game)
         return 3
     return 1 if fixes or left else 0
 

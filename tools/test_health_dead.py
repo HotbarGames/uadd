@@ -118,6 +118,79 @@ class Block(unittest.TestCase):
         self.assertIn("DEAD OR OFF MODULES", "\n".join(lines[-4:]))
 
 
+class FixedSince(unittest.TestCase):
+    """Triage of 2026-12-21: Mastercraft OFF at TipTitle.lua:30 shouted DEAD (exit 3) though c01d1a5 fixed that error and
+    the fixed build was installed; the version had not moved. An error the installed UADD can no longer throw is one
+    quiet line; one that repeats after the fix stays loud. Made-up module, file and names."""
+    ERR = "Interface/AddOns/UADD_Delta/Tip.lua:3: attempt to perform arithmetic on local 'r' (a secret number value)"
+
+    def game(self, d, body):
+        os.makedirs(os.path.join(d, "UADD_Delta"), exist_ok=True)
+        if body is not None:
+            with open(os.path.join(d, "UADD_Delta", "Tip.lua"), "w", encoding="utf-8") as f:
+                f.write(body)
+        return d
+
+    def saved(self, err=ERR, at=1797773194):
+        db = missed.parse(SAVED)
+        h = db["UADD_DB"]["health"]
+        h["off"] = {"delta": {"why": "5 \u043f\u043e\u043c\u0438\u043b\u043e\u043a", "when": "2026-12-20 15:26", "err": err}}
+        h["errorsLast"] = {"delta": {"at": at, "version": "9.9.9", "sample": err}}
+        db["UADD_DB"]["modules"] = {}
+        return db
+
+    def block(self, game, saved=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), mock.patch.object(health_dead, "_git", lambda *a: ""):
+            n = health_dead.report([saved or self.saved()], "9.9.9", quiet_too=False, game=game, stale_too=True)
+        return n, out.getvalue()
+
+    def test_line_changed_since(self):
+        with tempfile.TemporaryDirectory() as d:
+            fixed = "local U = UADD\nlocal function Gold(c)\n    -- a secret colour: arithmetic on local 'r' threw here\n"
+            n, out = self.block(self.game(d, fixed))
+            self.assertEqual(n, 0, out)
+            self.assertIn("(delta: fixed since the error (line 3 of the game copy's UADD_Delta/Tip.lua no longer "
+                          "holds 'r'", out)
+            self.assertNotIn("!!!", out)
+
+    def test_error_repeats_after_the_fix(self):
+        with tempfile.TemporaryDirectory() as d:
+            n, out = self.block(self.game(d, "local U = UADD\n-- fixed?\n    return math.abs(r - 1) < 0.005 -- x\n"))
+            self.assertEqual(n, 1, out)
+            self.assertIn("!!! DEAD OR OFF MODULES (1)", out)
+            n, out = self.block(self.game(d, 'local U = UADD\n\nlocal s = "--" .. r\n'))   # "--" in a string
+            self.assertEqual(n, 1, out)
+
+    def test_unknown_stays_loud(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.block(None)[0], 1)                       # no game folder
+            self.assertEqual(self.block(d)[0], 1)                          # the module not installed there
+            self.assertEqual(self.block(self.game(d, "a\nb\nc\n"), self.saved(
+                err="Interface/AddOns/UADD_Delta/Tip.lua:3: attempt to index a nil value"))[0], 1)   # no name
+        with tempfile.TemporaryDirectory() as d:
+            n, out = self.block(self.game(d, None))                        # the file gone from an installed folder
+            self.assertEqual(n, 0, out)
+            self.assertIn("UADD_Delta/Tip.lua is gone from the game copy", out)
+
+    def test_commit_after_the_error_installed(self):
+        with tempfile.TemporaryDirectory() as d:
+            body = b"a\nb\nreturn r + 1\n"                                  # the line still names 'r'
+            self.game(d, body.decode())
+            import hashlib
+            blob = hashlib.sha1(b"blob %d\0" % len(body) + body).hexdigest()
+
+            def git(*a):
+                if a[0] == "log":
+                    return "fff0000 1797780000\neee0000 1797700000\n"     # newest first: after, then before the error
+                return blob + "\n" if a[1] == "fff0000:UADD_Delta/Tip.lua" else "other\n"
+            with mock.patch.object(health_dead, "_git", git):
+                gone = health_dead.fixed_since(self.ERR, d, 1797773194)
+                self.assertEqual(gone, "UADD_Delta/Tip.lua changed by fff0000 after the error, and the game has it")
+                self.assertIsNone(health_dead.fixed_since(self.ERR, d, 1797790000))   # the error came after it
+                self.assertIsNone(health_dead.fixed_since(self.ERR, d, None))         # no time: the line rules
+
+
 # ── Module code: every key a module saves in its own settings is known ──────────────────────────────────────────────
 
 def saved_keys(text):

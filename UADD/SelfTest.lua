@@ -16,7 +16,8 @@
 --   to be put back). Opt-in (owner, 2026-12-10; samples may hold a whisper): the record is saved only with /uadd
 --   missed on. Without it the saved file holds only a mark { at, done, restore, back } while the run goes (what a
 --   /reload needs), gone at the end; the run says its totals in chat (U.SelfTestLast keeps the record for the checks).
---   tools/health_report.py prints it. A /uadd audit's record is kept in UADD_DB.health.audit too (its own slot).
+--   tools/health_report.py prints it. A /uadd audit's record is kept per module in UADD_DB.health.audits too
+--   (KeepAudit: each module's newest audit; a later plain selftest or another module's audit leaves it).
 
 local U = UADD
 local T = U.SelfTestKit
@@ -136,7 +137,7 @@ local function Restore(st, final)
     return not st.off and not st.opened
 end
 
-local Told = T.Told                                    -- the totals and the closing chat line (SelfTestTold.lua)
+local Told, KeepAudit = T.Told, T.KeepAudit           -- the closing chat line; each module's audit (SelfTestTold.lua)
 
 -- The walk is over (done, an error, a fight): all back, then the chat line. What waits for the fight's end comes
 -- back at PLAYER_REGEN_ENABLED.
@@ -161,7 +162,7 @@ local function Finish()
     if Saving() then
         r.rec.saved, r.rec.restore = true, notOn
         db.health.selftest = r.rec
-        if r.rec.audit then db.health.audit = r.rec end   -- its own slot too: a later /uadd selftest keeps it
+        if r.rec.audit then KeepAudit(db.health, r.rec) end   -- per module too: a later run keeps the others'
     elseif db.health.selftest == mark then           -- not opted in: only what the next login puts back, no samples
         db.health.selftest = notOn and { at = r.rec.at, done = true, restore = notOn } or nil
     end

@@ -77,6 +77,35 @@ class Main(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("Wobbly gizmo shelf", text)
 
+    def test_each_modules_newest_run(self):
+        """The owner's run of 2026-12-21: bgt, rts, then mastercraft audited; one slot kept only mastercraft's, and
+        `--audit bgt` printed nothing. health.audits keeps one entry per module; each is listed with its own time."""
+        def entry(key, at, text, skip=None):
+            m = ('\t\t\t\t["skip"] = "%s",\n' % skip) if skip else (
+                '\t\t\t\t["checked"] = 10,\n\t\t\t\t["left"] = { { ["p"] = "WobblyFrame.Title", ["t"] = "%s", }, },\n'
+                % text)
+            return ('\t\t["%s"] = {\n\t\t\t["audit"] = true,\n\t\t\t["at"] = %d,\n\t\t\t["done"] = true,\n'
+                    '\t\t\t["version"] = "1.6.2",\n\t\t\t["modules"] = {\n\t\t\t\t["%s"] = {\n%s\t\t\t\t},\n'
+                    '\t\t\t},\n\t\t},\n' % (key, at, key, m))
+        audits = entry("bgt", 1797758000, "Wobbly bgt label") + entry("rts", 1797759000, "Wobbly rts label")
+        newer = ('\t["selftest"] = {\n\t\t["audit"] = true,\n\t\t["at"] = 1797760000,\n\t\t["done"] = true,\n'
+                 '\t\t["modules"] = {\n\t\t\t["mastercraft"] = { ["left"] = { { ["p"] = "MFrame.Title", '
+                 '["t"] = "Wobbly mc label", }, }, },\n\t\t\t["bgt"] = { ["skip"] = "off", },\n\t\t},\n\t},\n')
+        data = ("\nUADD_DB = {\n\t[\"health\"] = {\n\t[\"audits\"] = {\n%s\t},\n%s\t},\n}\n" % (audits, newer)).encode()
+        code, text = self.run_main(data)
+        self.assertEqual(code, 1, text)
+        for t in ("Wobbly bgt label", "Wobbly rts label", "Wobbly mc label"):
+            self.assertIn(t, text)
+        self.assertIn("audit: the newest run of each module (3)", text)
+        self.assertIn("bgt (2026-12-20 09:13 UTC, UADD 1.6.2", text)              # its own run, not the newest one
+        code, text = self.run_main(data, "bgt")
+        self.assertEqual(code, 1, text)
+        self.assertIn("Wobbly bgt label", text)                                  # a later skip of bgt hides nothing
+        self.assertNotIn("Wobbly rts label", text)
+        code, text = self.run_main(data, "gizmo")
+        self.assertEqual(code, 0, text)
+        self.assertIn("no /uadd audit run of gizmo saved", text)
+
     def test_no_file(self):
         with tempfile.TemporaryDirectory() as d:
             out = io.StringIO()

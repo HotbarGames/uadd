@@ -1,6 +1,7 @@
-"""The /uadd audit part of the health report (tools/health_report.py --audit), kept here for size: the newest audit run
-(UADD/SelfTestAudit.lua) per module, the English left with its frame path (the module's STAY words dropped), the cut
-and wrapped texts, the texts not back after the audit's hold, the pages it opened and what it could not open.
+"""The /uadd audit part of the health report (tools/health_report.py --audit), kept here for size: each module's newest
+audit run (UADD/SelfTestAudit.lua; UADD_DB.health.audits keeps one per module), the English left with its frame path
+(the module's STAY words dropped), the cut and wrapped texts, the texts not back after the audit's hold, the pages it
+opened and what it could not open.
 python3 tools/health_report.py --audit [module] [UADD.lua ...]
 Standard library only."""
 from health_report import SAMPLE, _dict, _list, _num, _text, _when
@@ -38,26 +39,46 @@ def _stays(text, stay):
     return h in stay or ("Code." + h) in stay
 
 
-def audit(saved_dbs, only=None, stay_of=stay_words):
-    """Prints the newest /uadd audit run: per module the English left (frame path, text) without its STAY words, the
-    cut and wrapped texts, the pages it opened and what it could not open. Returns the number of problems."""
-    # its own slot (health.audit: a later plain /uadd selftest cannot overwrite it), else the shared one
-    recs = [h[slot] for h in (_dict(_dict(s).get("UADD_DB")).get("health") for s in saved_dbs) if isinstance(h, dict)
-            for slot in ("audit", "selftest") if isinstance(h.get(slot), dict) and h[slot].get("audit")]
-    if not recs:
-        print("audit: no /uadd audit run saved (it is saved only with /uadd missed on, after /reload or logout)")
-        return 0
-    rec = max(recs, key=lambda r: _num(r.get("at")))
-    mods, problems = _dict(rec.get("modules")), 0
-    when = _when({"at": _num(rec.get("at")) or None, "version": _text(rec.get("version"), 30)})
-    state = "done" if rec.get("done") is True else "stopped: " + (_text(rec.get("stopped"), 30) or "not finished")
-    print("audit (%s, client %s): %s" % (when or "no date", _text(rec.get("client"), 30) or "?", state))
-    for key in sorted(mods, key=str):
-        if only and str(key) != only:
+def newest(saved_dbs):
+    """{module key: (run record, module part)}: each module's newest audit. Read from health.audits (one entry per
+    module, UADD/SelfTest.lua KeepAudit), the old one-run slot health.audit and the shared health.selftest when it was
+    an audit; a run that skipped the module (off, not shown) only when no real audit of it is saved."""
+    best = {}
+    for s in saved_dbs:
+        h = _dict(_dict(s).get("UADD_DB")).get("health")
+        if not isinstance(h, dict):
             continue
-        m = _dict(mods[key])
+        recs = [r for r in _dict(h.get("audits")).values() if isinstance(r, dict)]
+        recs += [h[slot] for slot in ("audit", "selftest") if isinstance(h.get(slot), dict) and h[slot].get("audit")]
+        for rec in recs:
+            for key, m in _dict(rec.get("modules")).items():
+                m = _dict(m)
+                rank = (not m.get("skip"), _num(rec.get("at")))
+                if str(key) not in best or rank > best[str(key)][0]:
+                    best[str(key)] = (rank, rec, m)
+    return {k: (rec, m) for k, (_, rec, m) in best.items()}
+
+
+def audit(saved_dbs, only=None, stay_of=stay_words):
+    """Prints each module's newest /uadd audit run (its time, version, client, state): the English left (frame path,
+    text) without its STAY words, the cut and wrapped texts, the pages it opened and what it could not open. Returns
+    the number of problems."""
+    runs = newest(saved_dbs)
+    if only:
+        runs = {k: v for k, v in runs.items() if k == only}
+    if not runs:
+        print("audit: no /uadd audit run%s saved (it is saved only with /uadd missed on, after /reload or logout)"
+              % (" of " + only if only else ""))
+        return 0
+    problems = 0
+    print("audit: the newest run of each module (%d)" % len(runs))
+    for key in sorted(runs):
+        rec, m = runs[key]
+        when = _when({"at": _num(rec.get("at")) or None, "version": _text(rec.get("version"), 30)})
+        state = "done" if rec.get("done") is True else "stopped: " + (_text(rec.get("stopped"), 30) or "not finished")
+        run = "%s, client %s, %s" % (when or "no date", _text(rec.get("client"), 30) or "?", state)
         if m.get("skip"):
-            print("  %s: %s" % (key, _text(m.get("skip"), 30)))
+            print("  %s (%s): %s" % (key, run, _text(m.get("skip"), 30)))
             continue
         stay = stay_of(str(key))
         left, dropped = [], 0
@@ -78,8 +99,8 @@ def audit(saved_dbs, only=None, stay_of=stay_words):
         unmeasured = _num(counts.get("clipOpen"))     # maybe cut, its English never read (hold cap, a fight)
         n = len(left) + more_left + len(clips) + more_clip + unmeasured + max(len(backs), _num(counts.get("back")))
         problems += n
-        print("  %s%s: %d texts, %d tooltips; English left %d, cut or wrapped %d%s"
-              % ("!!! " if n else "", key, _num(m.get("checked")), _num(m.get("tips")), len(left) + more_left,
+        print("  %s%s (%s): %d texts, %d tooltips; English left %d, cut or wrapped %d%s"
+              % ("!!! " if n else "", key, run, _num(m.get("checked")), _num(m.get("tips")), len(left) + more_left,
                  len(clips) + more_clip, (" (%d STAY dropped)" % dropped) if dropped else ""))
         if unmeasured:
             print("    maybe cut, not measured: %d Ukrainian texts (past the 5 key holds a module, or a fight)" % unmeasured)

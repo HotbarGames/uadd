@@ -5,7 +5,8 @@
 --     "english" note returned before the audit looked);
 --   * a button's tooltip (seen only on hover): listed with the button's path; an item's tip (the game's lines), a
 --     protected button and a plain selftest: no hover; a tip with no OnLeave is hidden after;
---   * with /uadd missed on the audit's record is kept in its own slot, so a later plain selftest leaves it.
+--   * with /uadd missed on the audit's record is kept in its own slot (health.audits, per module), so a later plain
+--     selftest leaves it.
 local H = HARNESS
 local M = H.st
 local R = M.R
@@ -86,11 +87,13 @@ R[14] = function()
     Res(out, "st 14 a tip with no OnLeave: hidden after", Find(m.left, "Wobbly sticky") ~= nil
         and not GameTooltip:IsShown(), tostring(GameTooltip:IsShown()))
     local db = UADD_DB.health
-    Res(out, "st 14 the audit kept in its own slot", db.audit == rec, tostring(db.audit and db.audit.at))
+    local function Kept() return type(db.audits) == "table" and type(db.audits.oneforall) == "table"
+        and db.audits.oneforall.modules.oneforall == m end
+    Res(out, "st 14 the audit kept in its own slot", Kept(), tostring(db.audits and db.audits.oneforall))
     M.Run("oneforall")
-    Res(out, "st 14 a later plain selftest leaves the audit's slot", db.audit == rec and db.selftest ~= rec, "")
+    Res(out, "st 14 a later plain selftest leaves the audit's slot", Kept() and db.selftest ~= rec, "")
     if not wasOn then SlashCmdList.UADD("missed off") end
-    db.audit = nil
+    db.audits = nil
     rawset(secure, "__secure", nil)
     rawset(GameTooltip, "GetItem", getItem)
     rawset(GameTooltip, "__item", nil)
