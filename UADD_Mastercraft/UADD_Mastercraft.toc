@@ -51,6 +51,7 @@ Screen.lua
 Find.lua
 Raw.lua
 Share.lua
+TipLone.lua
 Tooltip.lua
 TooltipHold.lua
 TipTitle.lua

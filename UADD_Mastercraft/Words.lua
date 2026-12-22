@@ -47,8 +47,8 @@ function W.Index() return ix end
 local P = ns.Split
 local Trim = P.Trim
 
--- WordsUtil.lua: HasLatin (an English word in a text) and Upper (Ukrainian capitals for a heading).
-local HasLatin = ns.WordsUtil.HasLatin
+-- WordsUtil.lua: HasLatin (an English word in a text), Units (English time units) and Upper (heading capitals).
+local HasLatin, Units = ns.WordsUtil.HasLatin, ns.WordsUtil.Units
 W.HasLatin = HasLatin
 W.Upper = ns.WordsUtil.Upper
 
@@ -133,10 +133,11 @@ local function Slot(k, v, rec)
     local sort = rec.sort and rec.sort[k] or "v"
     -- A free slot holds one name: a wide gap, a line break, " - " or ": " in it means a text glued on
     -- (lesson 7); a word in small letters ("the") means a phrase: a longer template fits, or none.
+    -- A profession there (one template holds a player or a profession, 2026-12-21): the whole line English.
     if sort == "f" then
         local bare = v:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")   -- a name in its class colour
         if bare:find("   ", 1, true) or bare:find("\n", 1, true) or bare:find(" - ", 1, true)
-            or bare:find(": ", 1, true) or bare:find("%f[%a]%l%a") then return false end
+            or bare:find(": ", 1, true) or bare:find("%f[%a]%l%a") or ns.Where.Prof(bare) then return false end
         return v
     end
     if sort == "b" then return "" end
@@ -146,6 +147,7 @@ local function Slot(k, v, rec)
         local t = sort == "e" and ix:Exact(v) or sort == "t" and (Translate(v) or Texts(v))
         return t or not HasLatin(v) and v or false
     end
+    if Units(v) then return Translate(v) or false end   -- our time words ("37 хв"), else the whole line English
     if not HasLatin(v) then return v end
     return Translate(v) or false
 end

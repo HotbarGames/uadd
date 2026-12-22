@@ -1,4 +1,4 @@
--- UADD - Mastercraft: two plain text helpers of Words.lua (no state): HasLatin and Upper. Loads after Split.lua.
+-- UADD - Mastercraft: plain text helpers of Words.lua (no state): HasLatin, Units and Upper. Loads after Split.lua.
 
 local _, ns = ...
 local P = ns.Split
@@ -22,6 +22,17 @@ function V.HasLatin(v)
         if not unit and not times then return true end
         from = b + 1
     end
+end
+
+-- A time with English units after its numbers ("37m", "2h 5m", "1d 3h", "10 sec"): HasLatin lets such a unit by,
+-- so a value slot checks for it apart (the owner's check 2026-12-21: "37m тому"). No "s": money's silver ("12g 5s").
+local UNITS = { d = true, h = true, m = true, sec = true, min = true, hr = true, hrs = true }
+function V.Units(v)
+    if #v > 40 then return false end
+    for u in v:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gmatch("%d ?(%a+)") do
+        if UNITS[u] then return true end
+    end
+    return false
 end
 
 -- Ukrainian capitals where Mastercraft writes a heading in capitals (its own capitals lack і ї є ґ).

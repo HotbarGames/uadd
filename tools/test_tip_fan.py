@@ -36,7 +36,9 @@ import test_tip_shared as shared  # noqa: E402
 # its few tooltip texts). With them 1.526M.
 # 2026-12-21: Glowing Bars joins U.TipLines (floor of a member ~15k; GB 51k): 1.543M without its hook, 1.594M with.
 # No owner gate: its Spell/Item ID and glow lines go on any spell or item tooltip.
-REFILL_STEPS = 1595000
+# 2026-12-22: Mastercraft's lone game names (TipLone.lua, lesson 110) asked the tooltip's owner on each line: 1.626M.
+# Gated (lesson 84): the owner's answer kept per fill, forgotten at each clear: 1.600M (1.595M without TipLone).
+REFILL_STEPS = 1601000
 FILLS = 20
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")
 NO_PLAIN = ("a, b = Plain(a), Plain(b)", "a, b = a, b")

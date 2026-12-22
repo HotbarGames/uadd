@@ -244,5 +244,16 @@ function ns.Glue(H)
         return rn .. GREY .. uk .. (skill and " " .. skill or "") .. ")|r" .. tail
     end
 
-    return Code, Late, function(s) return NetTip(s) or Recipe(s) or Owner(s) end
+    -- a character's name in its class colour, two spaces, then a short tag of ours in capitals and a colour of its
+    -- own (2.4.7 Cooldowns: the card of the character you play). The name is kept as it is (lesson 13; one name, no
+    -- word in small letters), the tag must be a whole text of ours, else the whole line stays English (lesson 31).
+    local function Tag(s)
+        if #s > 200 then return nil end
+        local c, who, tc, tag = s:match("^(|c%x%x%x%x%x%x%x%x)([^|]+)|r  (|c%x%x%x%x%x%x%x%x)(%u+)|r$")
+        if not c or #tag > 12 or who:find("  ", 1, true) or who:find("%f[%a]%l%a") then return nil end
+        local t = H.Ours(tag)
+        if t and not HasLatin(t) then return c .. who .. "|r  " .. tc .. t .. "|r" end
+    end
+
+    return Code, Late, function(s) return NetTip(s) or Recipe(s) or Owner(s) or Tag(s) end
 end

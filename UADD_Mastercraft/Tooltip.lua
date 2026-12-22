@@ -252,9 +252,10 @@ local function Redo(tip, left, right)
         return
     end
     local maybeL, maybeR = left and Could(left), right and Could(right)
-    if not missed and not maybeL and not maybeR then return end
+    local lone = not maybeL and ns.TipLoneFill[tip] ~= false and ns.TipLone(tip, left, Ask) or nil  -- TipLone.lua
+    if not missed and not maybeL and not maybeR and not lone then return end
     if Typed(tip) then return end     -- a trade post's player and words: as typed, and never a missed text
-    local l = maybeL and W.Translate(left) or nil
+    local l = lone or maybeL and W.Translate(left) or nil
     local r = maybeR and W.Translate(right) or nil
     if not l and not r then
         -- the stack walk only while /uadd missed is on, its answer kept by text (U.SourceMemo)
@@ -281,7 +282,7 @@ local function Add(self, a, b)
     if changed[self] then U.SafeCall(U.FontsForced, I.Settle, self, "add") end
     U.SafeCall(Redo, self, a, b)
 end
-local function Cleared(self) U.SafeCall(U.FontsForced, I.Settle, self, "clear") end
+local function Cleared(self) ns.TipLoneFill[self] = nil U.SafeCall(U.FontsForced, I.Settle, self, "clear") end
 
 local function HookTip(tip)
     if type(tip) ~= "table" or hookedTip[tip] or not tip.AddLine then return end

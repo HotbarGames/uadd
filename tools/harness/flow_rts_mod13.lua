@@ -157,19 +157,33 @@ local function Run(out, P)
     bar:Hide()
 
     -- 2026-12-21 audit: a screen made once and kept hidden (its view on the window); shown by its mode tab, its
-    -- Redraw makes a text on a frame the walker knows (no new frame): the view's OnShow walks it (lesson 48 again)
+    -- Redraw sets a text on a frame the walker never walked (made while hidden): the view's OnShow walks it (lesson
+    -- 48 again)
     local view = CreateFrame("Frame", nil, root)
     local body = CreateFrame("Frame", nil, view)
+    local box = CreateFrame("Frame", nil, view)          -- its Life page: a pane, its body two levels down
+    local lifeBody = CreateFrame("Frame", nil, box)
     view:Hide()
     M.wait(0.2)
     ns.Screen.W.Walk(root)
     M.wait(0.2)
-    view:Show()
     local late = body:CreateFontString(nil, "OVERLAY")
+    view:Show()
     late:SetText("18 " .. P.deaths)
     M.wait(0.2)
     Res(out, "a kept screen shown: a text its redraw made there ours", late:GetText() == "18 смертей",
         tostring(late:GetText()))
+    -- review of 4518795: the screen stays shown and a redraw needs more lines (a date range, a profession or a party
+    -- member turning up): new texts on its body, no Show, no new frame; each is walked on the next frame
+    local more = {}
+    for i = 1, 3 do
+        more[i] = lifeBody:CreateFontString(nil, "OVERLAY")
+        more[i]:SetText((16 + i) .. " " .. P.deaths)
+    end
+    M.wait(0.2)
+    local got = {}
+    for i = 1, 3 do got[i] = tostring(more[i]:GetText()) end
+    Res(out, "a shown screen's new lines ours", Cyr(got[1]) and Cyr(got[2]) and Cyr(got[3]), table.concat(got, " / "))
     view:Hide()
     tile:SetText("")
 end

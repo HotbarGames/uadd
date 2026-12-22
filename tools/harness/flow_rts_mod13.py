@@ -32,7 +32,9 @@ MUTANTS = {
     "statsname": ("Screen.lua", "            if not uk and not waited then uk, waited = ns.Stats.Name(en, fs) end\n", "", 26),
     # 2026-12-21, the owner's /uadd audit: a gear bar's item name kept English; a kept screen's late texts never walked
     "gearbar": ("StatsCells.lua", 'rawget(g, "text") == fs then kinds = BAR end', 'rawget(g, "text") == fs then end', 26),
-    "viewshow": ("Screen.lua", 'if type(c) == "table" and not viewHooked[c]', 'if false and type(c) == "table" and not viewHooked[c]', 26),
+    "viewshow": ("Views.lua", 'if type(c) == "table" and not viewHooked[c]', 'if false and type(c) == "table" and not viewHooked[c]', 26),
+    # review of 4518795: a shown screen's redraw makes more lines on its known body; no walk saw them
+    "viewlines": ("Views.lua", "    textLater[view] = true\n    ViewShown(view)\n", "    textLater[view] = true\n", 26),
 }
 MUTANTS.update(MUTANTS14)
 

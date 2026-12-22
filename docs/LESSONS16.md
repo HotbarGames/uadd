@@ -226,7 +226,7 @@ mutants `capswide`, `capsroom`, `fitspill`, `fitenfont`), step 28 heads (`headro
 the Stats screen's Life page all English, no miss noted. Each screen is a nameless frame on its window, made once and
 kept hidden; its tab shows it and the redraw sets texts on frames that already exist, so no walk ran. Rule: each
 kept screen gets an OnShow hook that walks it on the next frame; later ones are hooked when a nameless frame
-appears on the window. Fix: `UADD_RoadToSixty/Screen.lua` (`HookViews`). Check: `flow_rts.py --prove` step 26,
+appears on the window. Fix: `UADD_RoadToSixty/Views.lua` (`HookViews`). Check: `flow_rts.py --prove` step 26,
 mutant `viewshow`.
 
 **Lesson 56 again, a gear bar's item name (Road to Sixty, 2026-12-21).** The same audit: about 73 item names English

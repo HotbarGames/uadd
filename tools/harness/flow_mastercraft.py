@@ -175,8 +175,10 @@ def run(check, facts, prove=False):
     import flow_mc_recipe                   # 2.3.3's "<recipe> (<profession> N)" lines (2026-12-02)
     import flow_mc_tipdeep                  # its rows on an item's tooltip, many hooks after ours (2026-12-02)
     import flow_mc_shot1216                 # a material tooltip's title, the share button, the cost line
+    import flow_mc_shot1221                 # the YOU tag, half lines from slots, names on its window's tooltips
     import flow_selftest_mc                 # /uadd audit with its recipe (UADD_Mastercraft/SelfTest.lua)
-    for f in (flow_mc_hold, flow_mc_glue, flow_mc_recipe, flow_mc_tipdeep, flow_mc_shot1216, flow_selftest_mc):
+    for f in (flow_mc_hold, flow_mc_glue, flow_mc_recipe, flow_mc_tipdeep, flow_mc_shot1216, flow_mc_shot1221,
+              flow_selftest_mc):
         f.run(check, sys.modules[__name__], src)
         gc.collect()
     flow_mc_games.game_c(sys.modules[__name__], check, p)
@@ -186,7 +188,7 @@ def run(check, facts, prove=False):
         mc_prove.mutants(sys.modules[__name__], check, p)
         gc.collect()
         for f in (flow_mc_readback, flow_mc_reported, flow_mc_hold, flow_mc_glue, flow_mc_recipe, flow_mc_tipdeep,
-                  flow_mc_shot1216, flow_selftest_mc):
+                  flow_mc_shot1216, flow_mc_shot1221, flow_selftest_mc):
             f.mutants(check, sys.modules[__name__], src)
 
 

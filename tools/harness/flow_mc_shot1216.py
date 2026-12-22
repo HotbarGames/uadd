@@ -125,7 +125,7 @@ MUTANTS = {
     "share-late": ("Find.lua", "    if parent ~= nil and rooted[parent] then\n        key = parent\n    elseif name ~= nil then",
                    "    if name ~= nil then", "share 1"),
     "mat-paid": ("Glue.lua", "or Step(s) or Paid(s)", "or Step(s)", "mat 1"),
-    "mat-sort": ("data/text13.lua", '"33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, '
+    "mat-sort": ("data/text15.lua", '"33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, '
                  'kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  торговець платить ", 2 }, sort = { "v", "v" }',
                  '"33:3abb9270", len = { 10, 19, 0 }, hash = { "0e1ff567", "a661961e", "00001505" }, '
                  'kinds = { "s", "s" }, uk = { "Матеріали ", 1, "  -  торговець платить ", 2 }, sort = { "n", "v" }',

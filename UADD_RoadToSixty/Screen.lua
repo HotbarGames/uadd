@@ -216,33 +216,11 @@ FindCard = function()
     if card and not cardHooked then cardHooked = U.HookScript(card, "OnShow", ns.Guard(WalkCard)) end
     WalkCard()
 end
--- Its screens (the map's gear, stats and social views): nameless frames on its window, made once and shown by its mode
--- tabs. A screen's Redraw then makes texts on frames the walker already knows (its Life page's lines, CreateFontString
--- on a known body) or sets texts no walk has hooked: no new frame, so no walk saw them (2026-12-21 audit: the whole
--- Life page English, with no miss noted). Each such view's OnShow walks it (its own part walk, W.Walk) on the next
--- frame, after the Redraw that follows the Show. Hooked once per view; the walker defers it in a fight (lesson 36).
-local viewHooked = setmetatable({}, { __mode = "k" })
-local function ViewShown(view)
-    if C_Timer and C_Timer.After then
-        C_Timer.After(0, ns.Guard(function() if ns.On() then W.Walk(view) end end))
-    end
+-- Its screens (nameless views on its window): walked when shown and when they make texts while shown (Views.lua).
+local function Views(what)
+    local v = ns.Views
+    if type(v) == "table" and type(v[what]) == "function" then v[what]() end
 end
-local function HookViews()
-    local win = rawget(_G, ROOTS[1])
-    if type(win) ~= "table" then return end
-    for _, c in ipairs(U.Children(win)) do
-        if type(c) == "table" and not viewHooked[c] and Ask(c, "GetName") == nil and Ask(c, "GetObjectType") == "Frame" then
-            viewHooked[c] = U.HookScript(c, "OnShow", ns.Guard(function(self) ViewShown(self) end)) and true or false
-        end
-    end
-end
-local viewsLater = false
-local function ViewsLater()                      -- a frame made on its window: its views hooked on the next frame
-    if viewsLater or not (C_Timer and C_Timer.After) then return end
-    viewsLater = true
-    C_Timer.After(0, ns.Guard(function() viewsLater = false HookViews() end))
-end
-S.HookViews = HookViews
 
 local frameHook = false
 -- Its card's DressUpModel, not the card, is the cheap mark: other addons' nameless frames never pay for the stack.
@@ -250,7 +228,7 @@ local frameHook = false
 -- UIParent while its map shows searches again, with no stack: the model is made only once.
 local armed = false
 local function OnNewFrame(kind, name, parent)
-    if name == nil and parent ~= nil and parent == rawget(_G, ROOTS[1]) then ViewsLater() end
+    if name == nil and parent ~= nil and parent == rawget(_G, ROOTS[1]) then Views("Later") end
     if card or looking or name ~= nil or type(parent) ~= "table" then return end
     local model = kind == "DressUpModel"
     if not model and not (armed and parent == rawget(_G, "UIParent")) then return end
@@ -273,13 +251,13 @@ function S.Install()
     HookSettings()
     S.Watch()
     W.Install()
-    HookViews()
+    Views("Hook")
     WalkCard()
 end
 -- On: walk again (the card too); off or held: the English back where ours shows.
 function S.Sync()
     W.Sync()
-    if ns.On() then HookViews() end
+    Views("Hook")
     WalkCard()
 end
 function S.Remove()

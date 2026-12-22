@@ -68,3 +68,16 @@ function T.KeepAudit(h, rec)
     h.audit = nil
     Put(h.audits, rec)
 end
+
+-- "/uadd missed clear" (Missed.lua): the audits go with the other records of play (opt-in only, owner 2026-12-10;
+-- a sample may hold a whisper), the old one-run slot too; "clear <module>": only that module's.
+if U.OnMissedClear then
+    U.OnMissedClear(function(which)
+        local db = rawget(_G, "UADD_DB")
+        local h = type(db) == "table" and type(db.health) == "table" and db.health
+        if not h then return end
+        if which == nil or which == "" then h.audits, h.audit = nil, nil return end
+        if type(h.audits) == "table" then h.audits[which] = nil end
+        if type(h.audit) == "table" and type(h.audit.modules) == "table" then h.audit.modules[which] = nil end
+    end)
+end

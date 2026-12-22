@@ -25,6 +25,7 @@ Bare.lua
 Stats.lua
 StatsCells.lua
 Screen.lua
+Views.lua
 Ding.lua
 Chat.lua
 Menu.lua

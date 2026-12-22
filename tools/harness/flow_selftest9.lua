@@ -52,6 +52,16 @@ R[15] = function()
     M.Run("oneforall")
     Res(out, "st 15 a plain selftest leaves every module's audit", Entry(db, "oneforall") == m1
         and Entry(db, "stdummy") == m2, "")
+    -- review of 16e1b18: play data is opt-in only (owner, 2026-12-10) and a sample may hold a whisper, so
+    -- /uadd missed clear takes the audits with the other records; "clear <module>" only that module's
+    db.audit = { audit = true, at = 1, done = true, modules = { oldmod = { checked = 1 }, stdummy = { checked = 2 } } }
+    SlashCmdList.UADD("missed clear stdummy")
+    Res(out, "st 15 missed clear <module>: only its audit goes", Entry(db, "stdummy") == nil
+        and Entry(db, "oneforall") == m1 and db.audit and db.audit.modules.stdummy == nil
+        and db.audit.modules.oldmod ~= nil, tostring(db.audits and db.audits.stdummy))
+    SlashCmdList.UADD("missed clear")
+    Res(out, "st 15 missed clear: the audits and the old slot gone", db.audits == nil and db.audit == nil,
+        tostring(db.audits) .. " " .. tostring(db.audit))
     if not wasOn then SlashCmdList.UADD("missed off") end
     db.audits = nil
     M.gen = M.gen + 1

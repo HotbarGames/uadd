@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 
+import load_bench_kj  # noqa: E402
 import load_bench_tip  # noqa: E402
 import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
@@ -208,17 +209,7 @@ class Bench:
             self.notes.append(f"hold: {shown} hooked texts show Ukrainian ({hooked} SetText hooks of UADD)")
             self.count("hold", LB.hold)
         if "keyjudge" in want:
-            r = self.count("keyjudge", LB.keyjudge)
-            r["judge"] = sum(n for k, n in r["hooks"]
-                             if k.startswith(("UADD/KeyJudge.lua:", "UADD/KeyJudgePress.lua:")))
-            r["own"] = sum(dict(r["files"]).get(f, 0) for f in ("UADD/KeyJudge.lua", "UADD/KeyJudgeLook.lua",
-                                                                 "UADD/KeyJudgePress.lua"))
-            kj = c.lua.globals().UADD_DB.health
-            kj = kj and kj.keyjudge
-            self.notes.append(f"keyjudge: hooks that start in KeyJudge.lua {r['judge']} steps, its own lines "
-                              f"{r['own']}; record: "
-                              + (f"presses {kj.presses}, texts looked at {kj.looked}, held {kj.held}, back {kj.back}"
-                                 if kj else "none"))
+            load_bench_kj.keyjudge(self)
         if "walk" in want:
             self.walk()
         if "auction" in want:

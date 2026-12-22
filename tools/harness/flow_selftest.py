@@ -42,7 +42,8 @@ flow_selftest.lua, run in order in one game:
         record kept in its own slot (UADD_DB.health.audits), so a later plain selftest leaves it.
   st 15 (flow_selftest9.lua) the owner's run of 2026-12-21 (three modules audited, the last one's run alone kept):
         each module's newest audit kept in its own entry with its run's time and version; another module's audit,
-        a skipped (off) module's audit and a plain selftest leave it; the old one-run slot moves in once.
+        a skipped (off) module's audit and a plain selftest leave it; the old one-run slot moves in once;
+        /uadd missed clear drops the audits and the old slot ("clear <module>": only its own).
 
 python3 tools/harness/flow_selftest.py           the checks
 python3 tools/harness/flow_selftest.py --prove   each fix cut in memory (CUTS): its check must FAIL

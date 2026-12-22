@@ -1,6 +1,6 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`
-Module Lua: read its groups' lessons in full, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
+Module Lua: read its groups' lessons whole, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
 A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 
 ## Fonts, drawing
@@ -23,7 +23,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 - 106 P Icon at EN width: re-place at SetText/-Font
 
-## Hooks, game-wide state
+## Hooks, shared state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
 - 53+ A Refilled tip: answers by text (U.TextMemo) or EXEMPT+why
 - 16 A No CreateFrame of EditBox, variable kind, shown throwaway: U.WidgetMethods
@@ -31,18 +31,18 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, errors. No geterrorhandler
 - 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: budget
 - 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): its object (arg1/arg2)
-- 26* P Addon's SetText may draw then throw: read back, U.Fault each; setter fails: EN to string
+- 26* P Addon's SetText may draw then throw: read back, U.Fault each; fails: EN to string
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
 - 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate
 - 36+ P Redraw, walk, popups: no combat; core Tell/U.AfterCombat, once, last state
-- 37+ P Install only if ns.On; test: off restores function
-- 39+ P Box/dead-key guards: always (on/off); error: addon's output. Code taking Cyr 1st byte
-- 48+ P Hidden pages fill 4000-frame walk: OnShow only
+- 37+ P Install only if ns.On; test: off restores fn
+- 39+ P Box/dead-key guards: always; error: addon's output. Code taking Cyr 1st byte
+- 48+ P Hidden pages fill walk: OnShow only
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, next frame. Post-hook: U.SafeCall
-- 57 P Secure child protects window (2nd return false): walk, skip U.WalkFrames.Protected
+- 57 P Secure child protects window: walk skips it (U.WalkFrames.Protected)
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
 - 61 P Nil-holed list: no #, keep count
-- 66 P Leatrix "F"+16 root: only if made by its files or title
+- 66 P Leatrix "F"+16 root: only by its files or title
 - 67+ P Hold/on-off redraw: words; refresh shown tabs
 - 71 P Page built while held: release: fix frames, tip items, font back; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
@@ -64,24 +64,25 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. U.Popups
 - 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
-- 13*+ P Player's text as typed (lists, labels); by source per row, not words
+- 13*+ P Player's text as typed; by source per row, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages by parent links, not name; rename while ours/EN
 - 31*+ P Cell of our word+name/note/money/age: reader per kind swaps ours only; 1 missing=all EN
-- 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only. No kept "wait"
+- 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
 - 52 P Slot naming addon's own set (spec, scale): not free; sources' word/EN
 - 55 P Word in another sense, right one later: SENSE+glossary word. "<set> (<spec>)": both or EN
-- 56+ P Lone item name in row: row data, Item route; collect drawn; gate lets new shapes in
+- 56+ P Lone item name in row: row data, Item route; collect drawn; gate: new shapes in
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
+- 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
 ## Words, game names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
 - 4 A Word decided against: BANNED, right one in glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
-- 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD, SENSE
+- 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD/SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: OptionalDeps. Game frame: names by source
@@ -98,7 +99,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 11 A addon_versions.json: record=version (VERSION_FROM); owner: client view only
 - 29 A New Lua file in TOC, same change (path test)
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
-- 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place shown; keys as shown
+- 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
 - 58 A Addons via addons_path.py (pin), not live; game newer: drift note
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms
@@ -109,7 +110,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 74+ P Client probe: at load, before addons' login, marked; unmarked: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
-- 82 P Addon fill call (`{1} min`): extractor reads through; harness runs pinned
+- 82 P Addon fill call: extractor reads through; harness runs pinned
 - 86 A Profiler peak outlives /reload, bills hooks to owner: own timers
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt

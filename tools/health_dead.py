@@ -35,6 +35,7 @@ SIGNS = {
 }
 ERR_AT = re.compile(r"(UADD[\w]*/[\w/]+\.lua:\d+)")
 NAMED = re.compile(r"\b(?:local|field|global|method|upvalue) '([A-Za-z_]\w*)'")   # the name a Lua error names
+NEAR = 15            # lines each side of the failing line where the name still counts (a line moved, not fixed)
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WHY = {"помилка під час запуску": "an error while it set up"}
 N_ERRORS = re.compile(r"^(\d+) помилок$")
@@ -91,10 +92,11 @@ def fixed_since(err, game, at=None):
     folder `game`, or None (it can, or nothing tells). Triage of 2026-12-21: Mastercraft's TipTitle.lua:30 error,
     fixed by c01d1a5 and installed, still shouted DEAD as the version (1.6.2) had not moved. Two signs:
       * a commit after the error changed the failing file, and the game copy is that commit's file or a later one;
-      * the failing line N of the game copy no longer holds the name the error names (local 'r'), comments left out,
-        or the file is gone from an installed module folder (an error from code that is not there any more).
+      * no line within NEAR of the failing line N of the game copy holds the name the error names (local 'r'), comments
+        left out (a line that only moved, as a later commit added lines above it, still holds it nearby: loud), or the
+        file is gone from an installed module folder (an error from code that is not there any more).
     An error that repeats after the fix comes from the installed file: its line holds the name, and no commit is newer
-    than it, so it stays loud."""
+    than it, so it stays loud. An error that names no name stays loud unless a commit tells."""
     m = ERR_AT.search(err or "")
     if not game or not m:
         return None
@@ -116,13 +118,19 @@ def fixed_since(err, game, at=None):
                 break                          # newest first: the rest are older than the error
             if _git("rev-parse", "%s:%s" % (h, path)).strip() == blob:
                 return "%s changed by %s after the error, and the game has it" % (path, h[:7])
-    lines = data.decode("utf-8", "replace").splitlines()
-    if int(n) > len(lines):
-        return "the game copy's %s has no line %s now" % (path, n)
     name = NAMED.search(err)
-    if not name or re.search(r"(?<!\w)%s(?!\w)" % re.escape(name.group(1)), _code(lines[int(n) - 1])):
+    if not name:
         return None
-    return "line %s of the game copy's %s no longer holds '%s': changed and installed since" % (n, path, name.group(1))
+    lines, n = data.decode("utf-8", "replace").splitlines(), int(n)
+    named = re.compile(r"(?<!\w)%s(?!\w)" % re.escape(name.group(1)))
+    # Review of 16e1b18: a later commit that adds or drops lines above moves the failing line, so line N alone cannot
+    # tell a fix from a move. The name anywhere within NEAR lines of N (comments left out): it may still throw, loud.
+    if any(named.search(_code(s)) for s in lines[max(0, n - 1 - NEAR):n + NEAR]):
+        return None
+    if n > len(lines):
+        return "the game copy's %s has no line %s now, and no '%s' near it" % (path, n, name.group(1))
+    return "line %s of the game copy's %s no longer holds '%s', nor any line within %d of it: changed and installed " \
+           "since" % (n, path, name.group(1), NEAR)
 
 
 def _why(why):

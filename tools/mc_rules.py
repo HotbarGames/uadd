@@ -43,11 +43,14 @@ RULES = [
     # a version, a key binding, another addon
     (r"\bv@|\bversion @|\(@\) - (?:please|update)|mastercraft @$|is out \(@\)|key: @|open mastercraft: @", FREE),
     (r"^@ is (?:on|off)\b|@ casts and|@ jumps", FREE),
+    # a cooldown's name before the character it is ready on (Suggest.lua, Recipes.lua): a game name, never a player
+    # (the owner's check 2026-12-21: a half line with the item's English in a FREE slot)
+    (r"^@ is ready on", NAME),
     # a player or a character
     (r"^@ (?:knows|can |can't|needs \+|asks|already|is not online|will |marked|is done|is in an? |hasn't|"
      r"accepted|broke|is unblocked|isn't|is fully|is capped|is almost|\(your alt\)|\(on their alt|\(under|'s )", FREE),
     (r"^@  \(you\)|\(@'s alt\)|ready on @|your account: @|learned by: @|"
-     r"put @'s|players on @|by @\.?$|all characters: @|is saved - @|^@ is ready on|\(@\)\. please|"
+     r"put @'s|players on @|by @\.?$|all characters: @|is saved - @|\(@\)\. please|"
      r"or here: @|in chat: @|the link: @|first on @", FREE),
     (r"^@'s |@  \(#'s alt\)|# \(on their alt @\)|\bon their alt @|(?:known by|learned by|log in with|whisper|"
      r"mail it to|mailing .* to|asking|online as|crafter:|bank alt:|leave|meet|code sent to|reminder:|"

@@ -31,6 +31,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "harness"))
+import load_bench_first  # noqa: E402
 
 try:
     import lupa.lua51  # noqa: F401
@@ -55,11 +56,18 @@ except ImportError:
 # (2026-12-10, keyjudge and watch run alone): UADD 1958628; judge (KeyJudge.lua and KeyJudgePress.lua) 286846; own
 # (now the lines of all three KeyJudge*.lua: the tabs no longer read 200 children's shown flags) 115493, a second look
 # at the switch 206976. Budgets kept.
+# Keyjudge again (lesson 84 again, 2026-12-22), after landings failed judge (382053, 377349; budget 380000): no
+# creep and no sampler bias, the judge grows with the module count (J.Roots asks each module's missed spec and looks
+# at its shown roots). Full order, 3 seeds, sampled every 10 steps (P 5: 377504): 38 modules (e5ab1f7) judge
+# 321012 .. 321669; 41 (1dc457e) 330174; 45 (c5ea5fc) 368829; 47 (3fa841a, adf4f7a, 2a803ab) 377208 .. 379125,
+# UADD 2236761 .. 2242017, own 91152 .. 92421. A module adds about 3000 .. 4800 judge steps: its share is 6000 over
+# AT. At the bench's P 50 the seed moves judge 376859 .. 382053 (1.4%, a 20th of the slack), so P stays 50 (P 10
+# costs about 8 s more a bench). Budgets x1.2: UADD 2690000, judge 455000 (+6000 a module), own 140000 -> 110000.
 BUDGET = {"hold": 2000000, "frames": 355000, "module": 1110000, "tooltip": 775000, "chat": 425000,
-          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2430000}
+          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2690000}
 # A scenario's other counts (results[scenario][key]): their budgets.
 MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000,
-        ("keyjudge", "judge"): 380000, ("keyjudge", "own"): 140000}
+        ("keyjudge", "judge"): 455000, ("keyjudge", "own"): 110000}
 # (scenario, cuts): (addon, file, text, its mutant); each must be found once.
 FRAME_LOOP = ("    for i = 1, #onFrame do\n        local ok, err = pcall(onFrame[i], kind, name, parent)\n"
               "        if not ok then U.SafeCall(Throw, err) end\n    end\n")
@@ -128,38 +136,8 @@ MUTANTS["guard locked first"] = ("tipclear.guard", [   # U.Locked asked first ag
      "local function Line(fs, kind)\n    if type(fs) ~= \"table\" or U.Locked(fs) or not fs.SetFont then return end\n"
      "    if not hookedLine[fs] then\n"),
 ])
-# Frames' "first" (2026-12-11, run alone): the steps in each */Module.lua (ns.On) and in SPF's two new-text handlers
-# (UADD/SpfDots.lua, UADD_ShortestPathForever/Screen.lua) for the 200 frames of another addon: about 79674 -> 46256
-# (the core reads the locale once, U.EnglishClient; SPF's handler reads a frame's name, kind and parent once; SpfDots
-# takes the parent's kept answer); UADD 327957 -> 293412 (frames budget 505000 -> 355000). The whole count's x1.2 slack would hide such a cut, so this
-# one has its own budget, x1.12. Mutants: each module reads the locale again on each ns.On; SpfDots walks each time.
-MORE[("frames", "first")] = 52000
-EN_DEF = ("local english = U.EnglishClient == true          -- the core read the client's language once (lesson 84)\n"
-          "local function EnglishClient() return english end\n")
-EN_OLD = ('local function EnglishClient()\n    local l = type(GetLocale) == "function" and GetLocale() or "enUS"\n'
-          '    return l == "enUS" or l == "enGB"\nend\n')
-EN_ON = "function ns.On() return ready and db ~= nil and db.enabled == true and english end\n"
-
-
-def _locale_cuts():
-    """The two cuts in each Module.lua of the modules the bench loads (their required addons have stand-ins)."""
-    if not HAVE_LUPA:
-        return []
-    import load_bench
-    out = []
-    for m in sorted(a.name for a in load_bench.addons()[1]):
-        p = os.path.join(os.path.dirname(HERE), m, "Module.lua")
-        s = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
-        if s.count(EN_DEF) == 1 and s.count(EN_ON) == 1:
-            out += [(m, "Module.lua", EN_DEF, EN_OLD),
-                    (m, "Module.lua", EN_ON, EN_ON.replace("and english end", "and EnglishClient() end"))]
-    return out
-
-
-MUTANTS["locale each call"] = ("frames.first", _locale_cuts())
-MUTANTS["dots walk"] = ("frames.first", [      # SpfDots walks a new text's parents again, not the parent's answer
-    ("UADD", "SpfDots.lua", "    if known ~= nil and theirs[f] == nil and", "    if false and"),
-])
+# Frames' "first" (ns.On, SPF's new-text handlers): its budget and its two mutants, tools/load_bench_first.py.
+load_bench_first.add(MORE, MUTANTS, HAVE_LUPA)
 
 
 # The module scenario measures the first walked text that shows Ukrainian, else any module's hooked text, so its
@@ -174,7 +152,7 @@ MODULE_BY = {"@AddOns/UADD_Attune/Texts.lua": BUDGET["module"], "@AddOns/UADD/Wa
 # One module's handlers registered twice (a fake extra module) cost frames +6264 .. +12753 (LayerSwap 7605, Details
 # 6831, TellMeWhen 12159, DBM 12753), first +0 .. +1566: a share is 8000 and 2000. A dearer one has only the slack.
 AT = 47
-PER_MODULE = {("frames", ""): 8000, ("frames", "first"): 2000}
+PER_MODULE = {("frames", ""): 8000, ("frames", "first"): 2000, ("keyjudge", "judge"): 6000}
 # test_one_more_module_fits's fake extra module: LayerSwap's handlers twice on both fan-outs of UADD/Widgets.lua.
 FAKE_MOD = "UADD_LayerSwap"
 FAKE_LINE = '    if debug.getinfo(fn, "S").source:find("^@AddOns/' + FAKE_MOD + '/") then {} end\n'
@@ -229,7 +207,11 @@ class LoadBench(unittest.TestCase):
         self.assertIn(f"idle: {self.lb.LIVE} of {self.lb.LIVE} live texts watched by the box guard", b.notes)
 
     def test_under_budget(self):
-        self.assertEqual(over(self.results), [], "\n" + self.bench.table(5) + "\n" + "\n".join(self.bench.notes))
+        # The over-budget lines again at the end: the push hook shows only the log's last lines (tail -n 40), and
+        # the list printed above the long table was cut off there (2026-12-22).
+        bad = over(self.results)
+        self.assertEqual(bad, [], "\n" + self.bench.table(5) + "\n" + "\n".join(self.bench.notes)
+                         + "\nOVER BUDGET:\n" + "\n".join(bad))
 
     def test_watch_reads_the_lent_popup(self):
         self.assertTrue(self.results["watch"]["popup"], "the net did not read the module's popup (a lent root)")

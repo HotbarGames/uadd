@@ -162,6 +162,22 @@ class FixedSince(unittest.TestCase):
             n, out = self.block(self.game(d, 'local U = UADD\n\nlocal s = "--" .. r\n'))   # "--" in a string
             self.assertEqual(n, 1, out)
 
+    def test_moved_line_stays_loud(self):
+        """Review of 16e1b18: Tip.lua:3 threw on 'r', then an unrelated commit added 5 lines above, so line 3 no longer
+        holds 'r' though the bug is live: still loud. The name far from line N (or a file shorter than N with no 'r'
+        near its end) is still a fix."""
+        live = "local U = UADD\nlocal function Gold(c)\n    return math.abs(r - 1) < 0.005\nend\n"
+        with tempfile.TemporaryDirectory() as d:
+            n, out = self.block(self.game(d, "-- one\n-- two\nlocal A = 1\nlocal B = 2\nlocal C = 3\n" + live))
+            self.assertEqual(n, 1, out)
+            self.assertIn("!!! DEAD OR OFF MODULES (1)", out)
+            n, out = self.block(self.game(d, "local U = UADD\n"))             # lines dropped above: line 3 gone
+            self.assertEqual(n, 0, out)
+            self.assertIn("has no line 3 now, and no 'r' near it", out)
+            n, out = self.block(self.game(d, "local x = 1\n" * 30 + "return r\n"))   # 'r' only 28 lines below
+            self.assertEqual(n, 0, out)
+            self.assertIn("no longer holds 'r', nor any line within 15 of it", out)
+
     def test_unknown_stays_loud(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(self.block(None)[0], 1)                       # no game folder

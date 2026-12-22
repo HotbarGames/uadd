@@ -68,4 +68,9 @@ AUDIT_CUTS = {
                        "st 15 the old one-run slot"),
     "audit run head": ("UADD/SelfTestTold.lua", "for _, f in ipairs(HEAD) do e[f] = rec[f] end", "",
                        "st 15 an audit: kept per module"),
+    # review of 16e1b18: /uadd missed clear left the audits (play data is opt-in only; a sample may hold a whisper)
+    "audit clear": ("UADD/SelfTestTold.lua", 'then h.audits, h.audit = nil, nil return end', "then return end",
+                    "st 15 missed clear: the audits"),
+    "audit clear one": ("UADD/SelfTestTold.lua", "if type(h.audits) == \"table\" then h.audits[which] = nil end", "",
+                        "st 15 missed clear <module>"),
 }
