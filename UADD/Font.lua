@@ -36,13 +36,19 @@ function U.CyrFontPath()
 end
 
 -- true when `path` is one of the fonts above (any case, / or \): a font with Ukrainian letters.
+-- Asked on every font look (thousands a second on a busy path, lesson 84): each path's answer kept, at most 256 paths.
+local cyrPath, cyrPathN = {}, 0
 function U.IsCyrFont(path)
     if type(path) ~= "string" then return false end
-    path = path:gsub("/", "\\"):lower()
+    local yes = cyrPath[path]
+    if yes ~= nil then return yes end
+    local p = path:gsub("/", "\\"):lower()
+    yes = false
     for _, candidate in ipairs(CANDIDATES) do
-        if path == candidate:lower() then return true end
+        if p == candidate:lower() then yes = true break end
     end
-    return false
+    if cyrPathN < 256 then cyrPath[path], cyrPathN = yes, cyrPathN + 1 end
+    return yes
 end
 
 -- ── A FontString's own font, kept and put back (docs/LESSONS2.md lesson 18) ──────────────────────
@@ -98,23 +104,11 @@ local function ObjectOn(fs, o)
 end
 U.ObjectOn = ObjectOn                            -- the guard's repair (Guard.lua): an object as is (U.FontObjectOK)
 
--- ── Menu regions (docs/LESSONS3.md lesson 38) ─────────────────────────────────────────────────────
--- The game's menus (MenuUtil.CreateContextMenu, the new dropdowns: Blizzard_Menu) lend their
--- FontStrings out with a new metatable. Even READING "SetFont" from one reports "Use of function
--- 'SetFont' is disallowed", and so does calling what it gives back, inside pcall too. Such a region's
--- metatable has a TABLE __newindex (writes go to a side table); a plain FontString's has none. Only
--- SetFontObject may change its font, and the menu puts its own font back when the menu closes.
-function U.Locked(fs)
-    if type(fs) ~= "table" then return false end
-    local ok, mt = pcall(getmetatable, fs)
-    if not ok or type(mt) ~= "table" then return false end
-    local okN, ni = pcall(rawget, mt, "__newindex")
-    return okN and type(ni) == "table"
-end
+-- Menu regions (lesson 38): U.Locked, FontLocked.lua.
 
 -- Our own font objects (UADD_CyrFontN): the Cyrillic file alone, one per size and flags. Never a shared font
 -- object of the game's, nor a copy of one: a copied family keeps its members (lesson 46).
-local cyrObjects, cyrMade = {}, 0
+local cyrObjects, cyrMade, cyrKeys, cyrKeysPath = {}, 0, {}, nil
 local why                                         -- why no Cyrillic font took, last (U.Lost, Lost.lua): cap, font, ...
 
 function U.FontWhy() local w = why why = nil return w or "font" end
@@ -128,7 +122,14 @@ local function CyrObject(fs)
     size, flags = tonumber(size) or 12, flags or ""
     -- One object per file, size and flags (lesson 44; ObjectOn keeps the FontString's own looks). Keyed by the
     -- base too, one module's many sizes and templates used up the 64 and every later label stayed English.
-    local key = ("%s|%.1f|%s"):format(path, size, flags)
+    if path ~= cyrKeysPath then cyrKeys, cyrKeysPath = {}, path end
+    local byFlags = cyrKeys[flags]                 -- the key's string made once per size and flags (lesson 84)
+    if not byFlags then byFlags = {} cyrKeys[flags] = byFlags end
+    local key = size == size and byFlags[size]     -- NaN is no table key
+    if not key then
+        key = ("%s|%.1f|%s"):format(path, size, flags)
+        if size == size then byFlags[size] = key end
+    end
     if cyrObjects[key] then return cyrObjects[key] end
     if cyrMade >= 64 then why = "cap" return nil end      -- never a heap of font objects
     cyrMade = cyrMade + 1

@@ -39,3 +39,9 @@ weak; `ns.TipLone`), asked from `Tooltip.lua` `Redo`.
 free, ago, tip (an item and a spell name on a tooltip owned by a button inside the window take the source's word;
 one word, a name only the NPC route knows, a name no source knows, and the same name on a UIParent tooltip stay as
 they are); mutants `tag`, `tag-phrase`, `prof`, `units`, `tip`, `tip-owner`, `tip-word`, each must fail its step.
+
+**Lesson 53 again (OneForAll, 2026-12-22).** The walker keeps each label's last English and answer. A buff card
+reused while the hold key was down, then hidden with no buff, was redrawn at the release; its "nil" (no buff now)
+was kept for that English, so the card shown again with that buff stayed English all session. Rule: an answer that
+reads the state now ("no buff on this card") is false (asked again), never nil (kept). Fix: `UADD_OneForAll/Cards.lua`
+Card, BuffTitle, BuffSub. Check: `flow_ofa.py` step 24, mutant `cardhidden`.

@@ -2649,7 +2649,7 @@
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
-   "version": "6.16.1",
+   "version": "6.19.1",
    "interface": "16001",
    "files": [
     "AHScan.lua",
@@ -2666,7 +2666,9 @@
     "Data/BossInfo.lua",
     "Data/ClassQuests.lua",
     "Data/Disenchant.lua",
+    "Data/DungeonAnchors.lua",
     "Data/DungeonDropChance.lua",
+    "Data/DungeonEdge.lua",
     "Data/DungeonEncounters.lua",
     "Data/DungeonKeys.lua",
     "Data/DungeonLoadscreens.lua",
@@ -2758,10 +2760,12 @@
     "Data/ZoneLevels.lua",
     "Data/ZoneTransitions.lua",
     "DungeonData.lua",
+    "DungeonLocator.lua",
     "DungeonRegistry.lua",
     "ExtraData.lua",
     "FavorCalc.lua",
     "Flights.lua",
+    "GearScore.lua",
     "Locales/Locale.lua",
     "Locales/deDE.lua",
     "Locales/esES.lua",
@@ -2836,12 +2840,12 @@
     "UI/WhatsNew.lua",
     "UI/Widgets.lua"
    ],
-   "count": 3158,
+   "count": 3183,
    "tags": {
-    "L": 3158
+    "L": 3183
    },
-   "ids": "3bbac8ee035719aa15e787bb278ff1220888895d",
-   "code": "3a5041458935d4c74536ac59114e36be8021190b"
+   "ids": "9d394623b2a4fcfd8b94c18e51ac4478a9e78a43",
+   "code": "35e7a5accbf2aa98d4ddfce2ea6f8546588fe885"
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",

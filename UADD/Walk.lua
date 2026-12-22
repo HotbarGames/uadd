@@ -11,7 +11,7 @@
 --     first (U.SaveFont, never while ours is on: lesson 32) and put back with U.FontBack (lesson 18). A text whose
 --     font cannot be made Cyrillic keeps its English.
 --   * A walk from the roots is spread over frames, shown frames first (WalkJob.lua, lesson 84 again). "On" gives
---     each known text ours at once first. New frames: one shared handler for all walkers (Fan below, lesson 89).
+--     each known text ours at once first. New frames: one shared handler for all walkers (WalkFan.lua, lesson 89).
 --   * No walk in combat (lesson 36); none into text boxes, tooltips, forbidden or protected frames, menu rows
 --     (U.Locked, lesson 38). Hooks run under a pcall that reports and counts (U.Fault: lesson 19), so they work
 --     again after an "on". Any error leaves the English as it was.
@@ -32,45 +32,8 @@ local find, C, Timed = string.find, U.PerfN or {}, U.Timed or function(_, fn) fn
 local F = U.WalkFrames                       -- WalkFrames.lua: the frame questions, each under a pcall
 local CYR, Forbidden, Label = F.CYR, F.Forbidden, F.Label
 
--- One new-frame handler for all walkers (lesson 89; was 15 handlers, 171,500 steps on 1000 frames). A named frame asks
--- the walkers whose prefix starts with its first byte; a nameless one, all, if a walker knows its parent (anyKnown).
--- Each runs its own test under a pcall (errors to U.SafeCall). A walker joins by FanJoin, never its own U.OnNewFrame.
-local byte, fanAll, fanByByte, fanEmpty, joined, fanHooked = string.byte, {}, {}, {}, {}, false
-local anyKnown = setmetatable({}, { __mode = "k" })   -- every frame some walker met on a walk
-local KNOWN = { __mode = "k", __newindex = function(t, k, v) rawset(t, k, v) if v then anyKnown[k] = true end end }
-local function FanThrow(err) error(err, 0) end
-local function FanRun(list, kind, name, parent)
-    for i = 1, #list do
-        local ok, err = pcall(list[i], kind, name, parent)
-        if not ok then U.SafeCall(FanThrow, err) end
-    end
-end
-local function Fan(kind, name, parent)
-    local pn = name ~= nil and U.Plain(name) or nil
-    if pn then
-        local list = fanByByte[byte(pn, 1) or -1]
-        if list then FanRun(list, kind, name, parent) end
-        if fanEmpty[1] then FanRun(fanEmpty, kind, name, parent) end
-    elseif anyKnown[parent] then       -- keys are frames: nil, a name or a number reads nil (no type() call: busy path)
-        FanRun(fanAll, kind, name, parent)
-    end
-end
-local function FanJoin(fn, prefix)
-    if not joined[fn] then
-        joined[fn], fanAll[#fanAll + 1] = true, fn
-        local bytes = {}
-        for _, p in ipairs(type(prefix) == "table" and prefix or { prefix }) do
-            if type(p) == "string" then bytes[byte(p, 1) or "any"] = true end
-        end
-        if bytes.any then fanEmpty[#fanEmpty + 1] = fn end      -- an empty prefix: every name may match
-        for b in pairs(bytes.any and {} or bytes) do
-            fanByByte[b] = fanByByte[b] or {}
-            fanByByte[b][#fanByByte[b] + 1] = fn
-        end
-    end
-    if not fanHooked then fanHooked = U.OnNewFrame(Fan) end
-    return fanHooked
-end
+-- One new-frame handler for all walkers (lesson 89): WalkFan.lua. A walker joins by FanJoin, never its own U.OnNewFrame.
+local KNOWN, FanJoin = U.WalkFan.KNOWN, U.WalkFan.Join
 
 function U.Walk(spec)
     local W = {}
@@ -282,7 +245,11 @@ function U.Walk(spec)
         if U.AfterCombat(Known) then return end
         for fs in pairs(hooked) do Apply(fs) end
     end)
-    function W.Sync() if On() then Known() W.Install() else SafeWalk() end end
+    -- In a key switch the walker's own listener (Original) gives each known text its state: no second pass, no walk.
+    function W.Sync()
+        if origHook and U.originalSwitch then return end
+        if On() then Known() W.Install() else SafeWalk() end
+    end
     function W.Remove()
         for fs in pairs(rec) do U.SafeCall(Apply, fs) end
         for fs in pairs(fonted) do U.SafeCall(Unfont, fs) end

@@ -8,6 +8,10 @@
 - **LittleWigs**: таймер до початку бою і рядок боса в налаштуваннях BigWigs тепер українською. У Forever LittleWigs поки має одного боса, тож ми переклали їх усіх.
 - **Baganator** і **Syndicator** заговорили українською: сумки, банк, пошук і навіть підказки з кількістю предметів.
 
+Свіжі версії:
+
+- **OneForAll** оновився, а ми за ним.
+
 Виправлено:
 
 - Questie: рецепти, які ви відстежуєте, і їхні матеріали тепер українською в трекері. Нитки, як і раніше, треба знайти самому.
@@ -18,6 +22,7 @@
 - Dungeon Journal: Shift на сторінці підземелля тепер показує й оригінальну назву. Shortest Path Forever: меню трекера подорожі (правий клік) теж українською, тож і блукати тепер можна рідною мовою. OneForAll: назва олії чи бафу на картці нагадування більше не застрягає англійською після входу в гру.
 - З новою версією ClassicUA назви НІП, предметів і місць з'являються одразу після входу в гру, навіть посеред бою. А Questie більше не плутає НІП із заклинанням, що зветься так само. З UALL Forever усе працює, як і раніше.
 - Road to Sixty: екран статистики більше не лишається англійською, коли його відкрити вдруге, а речі на стрічці спорядження тепер звуться українською.
+- OneForAll: картка бафу, яку аддон сховав, поки ви тримали клавішу оригіналу, більше не повертається англійською до кінця сесії.
 
 ---
 
@@ -26,6 +31,10 @@ New:
 - **Glowing Bars** now speaks Ukrainian: the options, the spell table and the on-screen alerts. Even when your reagents run low, you will be told in your own language.
 - **LittleWigs**: the countdown before the fight and the boss's row in BigWigs' options are now in Ukrainian. In Forever, LittleWigs has just one boss so far, so we translated all of them.
 - **Baganator** and **Syndicator** now speak Ukrainian: bags, bank, search and even the item-count tooltips.
+
+Fresh versions:
+
+- **OneForAll** updated, and we followed.
 
 Fixed:
 
@@ -37,6 +46,7 @@ Fixed:
 - Dungeon Journal: Shift on a dungeon's page now shows its original name too. Shortest Path Forever: the journey tracker's right-click menu is in Ukrainian too, so even getting lost feels like home. OneForAll: an oil's or buff's name on a reminder card no longer gets stuck in English after you log in.
 - With ClassicUA's new version, the names of NPCs, items and places show up right after you log in, even mid-fight. And Questie no longer mixes up an NPC with a spell of the same name. With UALL Forever, everything works as before.
 - Road to Sixty: the Stats screen no longer stays English when you open it again, and the items on the gear timeline now have Ukrainian names.
+- OneForAll: a buff card the addon hid while you held the original-text key no longer comes back in English for the rest of the session.
 
 ## 1.6.2
 

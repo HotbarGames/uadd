@@ -31,8 +31,8 @@ MUTANTS = {
     "no shared share": ("UADD/WalkJob.lua", "if now == nil or now ~= at then", "if true then", "pages"),
     "roots one frame": ("UADD/WalkJob.lua", "local STEP = Room()", "local STEP = math.huge", "roots"),
     # the shared fan's tests cut: every walker asked for each nameless frame, or for each named one
-    "fan known": ("UADD/Walk.lua", "elseif anyKnown[parent] then", 'elseif type(parent) == "table" then', "fan"),
-    "fan byte": ("UADD/Walk.lua", "local list = fanByByte[byte(pn, 1) or -1]", "local list = fanAll", "named"),
+    "fan known": ("UADD/WalkFan.lua", "elseif anyKnown[parent] then", 'elseif type(parent) == "table" then', "fan"),
+    "fan byte": ("UADD/WalkFan.lua", "local list = fanByByte[byte(pn, 1) or -1]", "local list = fanAll", "named"),
 }
 
 NAMED_CHUNK = """return function(n)
@@ -44,7 +44,8 @@ def named(w):
     """Walk.lua's steps on 1000 named frames of another addon (a name no walker's prefix starts with)."""
     fn = w.b.c.lua.execute(NAMED_CHUNK)
     r = w.b.count("named", fn, 1000)
-    return {"walk_steps": dict(r["files"]).get("UADD/Walk.lua", 0), "uadd": r["uadd"]}
+    files = dict(r["files"])   # the fan in WalkFan.lua, each walker's test in Walk.lua (split 2026-12-22)
+    return {"walk_steps": files.get("UADD/Walk.lua", 0) + files.get("UADD/WalkFan.lua", 0), "uadd": r["uadd"]}
 
 
 def results(w, only=None):

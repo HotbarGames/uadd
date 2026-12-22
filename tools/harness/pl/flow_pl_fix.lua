@@ -107,7 +107,7 @@ local function WalkLines(fn)
     local hook, mask, count = debug.gethook()
     debug.sethook(function()
         local s = gi(2, "S").source
-        if s and find(s, "UADD/Walk.lua", 1, true) then n = n + 1 end
+        if s and (find(s, "UADD/Walk.lua", 1, true) or find(s, "UADD/WalkFan.lua", 1, true)) then n = n + 1 end
     end, "l")
     local ok, err = pcall(fn)
     if hook then debug.sethook(hook, mask, count) else debug.sethook() end

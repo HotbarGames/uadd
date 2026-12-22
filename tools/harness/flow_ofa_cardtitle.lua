@@ -66,6 +66,28 @@ function M.cardTitles(out, Card)
     Res(out, "title: no snooze button shown: its room is ours, asked again once the card is laid out",
         z1 == "Слабка Чаклунська Олія" and CyrFont(off.title), Plain(z1))
     Res(out, "title: ours wider than the room beside its snooze button: English", z2 == "Gizmo Tonic", Plain(z2))
+    -- lesson 53 again (the owner's game of 2026-12-22, titles English all session): held, a card is reused for
+    -- another buff, then hidden as a spare (checkBuffs: c.spell nil); the release redraws it with no buff, and that "no"
+    -- must not be kept for its English: shown again with that buff, ours
+    local spellNow = A.Spell
+    A.Spell = function(n)
+        if n == "Gizmo Ward" then return "Оберіг гізмо" elseif n == "Gizmo Armor" then return "Обладунок гізмо" end
+        return spellNow(n)
+    end
+    local reused = Card("Gizmo Ward", "Gizmo Ward")
+    M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    local first = reused.title:GetText() or ""
+    M.key(true)
+    reused.spell = "Gizmo Armor" reused.title:SetText("Gizmo Armor") M.wait(0.3)
+    reused:Hide() reused.spell = nil M.wait(0.3)
+    M.key(false) M.wait(1)
+    reused.spell = "Gizmo Armor" reused.title:SetText("Gizmo Armor") reused:Show() M.wait(0.3)
+    local again = reused.title:GetText() or ""
+    Res(out, "title: held, reused for another buff, hidden with none, released, shown again with it: ours",
+        first == "Оберіг гізмо" and again == "Обладунок гізмо" and CyrFont(reused.title),
+        Plain(first) .. " -> " .. Plain(again))
+    reused:Hide()
+    A.Spell = spellNow
     -- lesson 108: a title that ends English says why, saved only while /uadd missed on (no source: route; too wide)
     UADD.MissedCommand("on")
     A.Item = function(n, id)

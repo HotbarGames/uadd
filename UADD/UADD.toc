@@ -24,6 +24,7 @@ Missed.lua
 MissedText.lua
 Lost.lua
 Original.lua
+OriginalNotice.lua
 Glossary.lua
 glossary/ui.lua
 glossary/game.lua
@@ -48,6 +49,7 @@ glossary/plates.lua
 glossary/fitness.lua
 glossary/fitness2.lua
 glossary/bags.lua
+FontLocked.lua
 FontObject.lua
 Font.lua
 FontLSM.lua
@@ -82,6 +84,7 @@ Dates.lua
 Shapes.lua
 WalkFrames.lua
 WalkJob.lua
+WalkFan.lua
 Walk.lua
 Print.lua
 QuestVariants.lua

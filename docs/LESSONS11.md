@@ -158,6 +158,19 @@ AT, PER_MODULE (8000 frames, 2000 first per module over 47). Check: test_one_mor
 handlers registered twice add no more than a share; it must add something), the mutants `fan-out twice`,
 `busy gate`, `locale each call` and `dots walk` still break their budgets.
 
+**Lesson 84 again, the key's switch did each walker's texts twice (core walker, 2026-12-22).** What went wrong:
+the keyjudge bench (the key held 1.5 s and let go) cost UADD 2,296,140 steps. At each switch the walker's own
+listener gave every known text its state, and then each walker module's own listener called W.Sync, which went
+over every known text again and started a walk from the roots. `U.IsCyrFont` also lowered and compared each font
+path on every font look, and our font object's key string was made again for each text. Rule: during a switch
+(`U.originalSwitch`, set by Original.lua around its listeners) W.Sync of a walker whose own listener is on returns
+at once; a W.Sync asked outside the switch still runs whole. A busy, pure answer (a font path's verdict, a key
+string) is kept, with a cap. Fix: `UADD/Original.lua` Run, `UADD/Walk.lua` W.Sync, `UADD/Font.lua` (U.IsCyrFont,
+CyrObject). After: keyjudge 1,837,696, hold 1,860,530 -> 1,487,591, idle 62,367 -> 38,950. Check:
+`tools/test_load_bench.py` budgets lowered (keyjudge 2,205,000, hold 1,785,000, idle 47,000); flow_keyjudge,
+flow_selftest, flow_litemount and flow_wtw `--prove` (held: English; released: ours). Not done: LiteMount's hidden
+panels (about -325k more) need its flow's steps 3, 4 and 9 to show a panel before they read it.
+
 **Lesson 12 again, a word slot behind the tooltip gate (FitCraft, 2026-12-16).** The owner's check showed the
 minimap tip's "Active (Standard)" and the menu tip's "Current: Standard" English, and missed.py the quest trigger's
 "Stacks up to 12 quests on Standard; ...", though our data had all three templates. The tooltip gate (W.Maybe) let

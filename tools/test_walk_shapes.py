@@ -18,7 +18,7 @@ from loader import lua_runtime, read_text  # noqa: E402
 
 LUA = lua_runtime()
 CORE = ROOT / "UADD"
-WALK_FILES = ["FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "WalkJob.lua", "Walk.lua"]   # TOC order
+WALK_FILES = ["FontObject.lua", "ButtonFont.lua", "WalkFrames.lua", "WalkJob.lua", "WalkFan.lua", "Walk.lua"]   # TOC order
 
 
 def raw(s):

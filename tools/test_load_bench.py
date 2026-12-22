@@ -63,8 +63,15 @@ except ImportError:
 # UADD 2236761 .. 2242017, own 91152 .. 92421. A module adds about 3000 .. 4800 judge steps: its share is 6000 over
 # AT. At the bench's P 50 the seed moves judge 376859 .. 382053 (1.4%, a 20th of the slack), so P stays 50 (P 10
 # costs about 8 s more a bench). Budgets x1.2: UADD 2690000, judge 455000 (+6000 a module), own 140000 -> 110000.
-BUDGET = {"hold": 2000000, "frames": 355000, "module": 1110000, "tooltip": 775000, "chat": 425000,
-          "idle": 68000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2690000}
+# The key's switch made cheaper (lesson 84 again, 2026-12-22, docs/LESSONS11.md): each walker module's listener no
+# longer walks everything again (Walk.lua W.Sync during U.originalSwitch), U.IsCyrFont and CyrObject's key kept.
+# Full run before -> after: keyjudge 2296140 -> 1837696, hold 1860530 -> 1487591, idle 62367 -> 38950, the module
+# scenario's walker about 1265000 -> 1227548 (frames 355707 -> 346716, judge 377251 -> 366863: kept). Budgets x1.2:
+# keyjudge 2690000 -> 2205000, hold 2000000 -> 1785000, idle 68000 -> 47000, the walker 1625000 -> 1473000.
+# Keyjudge 2205000 -> 2100000 (review, 2026-12-22): with W.Sync's switch return 1842204, without it 2177854, so the
+# "switch walks again" mutant fails it.
+BUDGET = {"hold": 1785000, "frames": 355000, "module": 1110000, "tooltip": 775000, "chat": 425000,
+          "idle": 47000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2100000}
 # A scenario's other counts (results[scenario][key]): their budgets.
 MORE = {("auction", "shows"): 5, ("auction", "fonts"): 34, ("auction", "module"): 445000, ("auction", "sale"): 12000,
         ("keyjudge", "judge"): 455000, ("keyjudge", "own"): 110000}
@@ -99,6 +106,9 @@ MUTANTS = {
     ]),
     "key judge, one look": ("keyjudge.own", [     # the look before the switch made again at the switch
         ("UADD", "KeyJudgePress.lua", "        if not Fresh() then", "        if true then"),
+    ]),
+    "switch walks again": ("keyjudge", [     # each walker's W.Sync walks again in the key's switch (lesson 84 again)
+        ("UADD", "Walk.lua", "        if origHook and U.originalSwitch then return end\n", ""),
     ]),
     "auc empty cell": ("auction.fonts", [     # an empty pooled cell gives its font back, the next fill ours again
         ("UADD_Auctionator", "Texts.lua", '                if orig[fs] ~= "" then\n', "                if true then\n"),
@@ -144,7 +154,7 @@ load_bench_first.add(MORE, MUTANTS, HAVE_LUPA)
 # subject is whatever the game folder has installed (lesson 84 again, 2026-12-12): Attune's hook until Forever UwU
 # was installed, then the core walker's. Each subject has its own budget (x1.2); a new subject fails until it has one.
 # The walker on Forever UwU's text, 2026-12-12: 1354017 (UADD/Walk.lua 746074, Font.lua 231182, Glue.lua 112014).
-MODULE_BY = {"@AddOns/UADD_Attune/Texts.lua": BUDGET["module"], "@AddOns/UADD/Walk.lua": 1625000}
+MODULE_BY = {"@AddOns/UADD_Attune/Texts.lua": BUDGET["module"], "@AddOns/UADD/Walk.lua": 1473000}
 
 # Frames: each module with a new-frame or new-text handler adds its share there, so both frames budgets are for AT
 # modules and grow by a share per more one (lesson 84 again, 2026-12-22). On adf4f7a (47 modules, P_FRAMES 10): frames

@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.16.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.19.1. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -229,6 +229,8 @@ T["Code.bbc4b07d"] = "Список покупок \"OneForAll Profit\" є в Auc
 T["Code.22ca69a2"] = "Це вікно можна відкрити через Alt + правий клік на кнопці на мінікарті."
 T["Code.4f38197a"] = "Шанс %d%%"
 S["Code.4f38197a"] = "v"
+T["Code.55e81694"] = "Поруч потрібен предмет: %s - поставте його біля свого багаття"
+S["Code.55e81694"] = "n"
 T["Code.a263868f"] = "Потрібно в сумках: %s"
 S["Code.a263868f"] = "n"
 T["Code.84ee80b1"] = "Alt + правий клік: останній посібник з прокачування"
@@ -275,5 +277,3 @@ T["Code.21a5c0dc"] = "Готове: %s за штуку. Виготовлене: 
 S["Code.21a5c0dc"] = "vv"
 T["Code.744fae47"] = "Купити готове: %dx %s"
 S["Code.744fae47"] = "vn"
-T["Code.59152f21"] = "Виготовляти: %s до навички %d"
-S["Code.59152f21"] = "nv"

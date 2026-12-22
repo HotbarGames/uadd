@@ -178,7 +178,12 @@ ALLOW = {
         8:3db4952e/3175d837 8:6c8dc93c/e2beb7e8 8:8aca3ff6/51b7b779 8:a0d33c75/2f5947a6 8:bb59ce3f/fc53dd30
         9:3e32f8b5/0185cebc 9:468c47ae/baff3821 9:8d9e02f3/0c73e218 9:a0e1f890/2212a558 9:adc84c23/087b2843
         9:e86caea6/34686503 9:e86caea7/34686504 9:fe0fe2d3/003ebc37
-    """),
+    """) | {
+        "13:9822978a/5c61b87c": "its book popup's snooze button is 130 wide (Proximity.lua SetSize(130, 25), 6.19.1); "
+                                "ours is 108 px at size 12",
+        "10:66d0a2c0/ea6a5311": "no tab: a check label (UI/QoL.lua), a What's New title and the Characters info line, "
+                                "whose label has 124 px before its value (UI/Characters.lua infoLine, x 6 to 130)",
+    },
     "UADD_OpenMap": _base("""
         12:43eb8c49/b2407ad1 12:60f85514/78158c8f 13:8d16698c/589207c5 14:1e475c02/4143f767 15:510f627c/ed12599e
         19:25f99e92/b9a91c7a 19:3933dff3/007641e3 20:5020b27b/6be42016 21:7312bb94/0a6a9b91 21:7f695b11/1c25025e

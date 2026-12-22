@@ -50,6 +50,8 @@ MUTANTS = {
     "flightback": ("FlightRoom.lua", "        if base and base > 0 then Set(fs, base) end\n", "", 24),
     "flighttime": ("FlightRoom.lua", "if now == e.uk and ns.On() and NoTime(e.bar) then",
                    "if now == e.uk and ns.On() then", 24),
+    # lesson 53 again (2026-12-22): a title redrawn while its card has no buff (released while hidden) is not kept
+    "cardhidden": ("Cards.lua", "    if c == false then return false end            -- a title with no buff now", "    --", 24),
     "subextragap":("Cards.lua", 'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"',
                     'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"', 24),
 }

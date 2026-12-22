@@ -106,4 +106,6 @@ SORTS = {
     "Code.69922694": "nu",    # UI/GearValue.lua: the item's link; the worn set as "|T<icon>|t |c..<set>|r (<specs>)", glued
     "Code.407375e1": "nu",    # Proximity.lua: the book's name in gold; "<zone> <x>, <y>[ - about <n> yd away]", glued
     "Code.953b1038": "nvvu",  # UI/LowRank.lua: the spell's name, two ranks, its "slot %d (...)" places joined with ", "
+    "Code.55e81694": "n",     # 6.19.1 UI/SkillUpUI.lua: the item the recipe needs
+    "Code.32009dc5": "n",     # 6.19.1 UI/HunterPets.lua: the zone ("this zone" when unknown: that line stays English)
 }

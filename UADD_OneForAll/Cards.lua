@@ -64,10 +64,10 @@ local function Zz(c)                               -- the snooze button's share 
     return (ok and shown == false) and 0 or ZZ
 end
 
-local function Card(fs, field)
+local function Card(fs, field)     -- nil: not a card's; false: no buff now (a spare, hidden), never kept (lesson 53)
     local c = Own(fs, field, "OneForAllBuffReminder")
     local spell = c and rawget(c, "spell")
-    if type(spell) ~= "string" or spell == "" or #spell > 120 then return nil end
+    if type(spell) ~= "string" or spell == "" or #spell > 120 then return c and false end
     return c, spell
 end
 
@@ -77,9 +77,10 @@ local NotNow, Later, ItemId = T.NotNow, T.Later, T.ItemId
 
 function W.BuffTitle(fs, s)
     local c, spell = Card(fs, "title")
+    if c == false then return false end            -- a title with no buff now: English, not kept
     if not c or spell == "Example buff" then return nil end   -- its sample card: its own word (Translate)
     local item = spell:match("^(.+)@%a%a$")
-    if s ~= (item or spell) then return nil end
+    if s ~= (item or spell) then return false end  -- not its buff (yet): English, asked again at its next SetText
     if Bad(s) then return false end
     P.asked = true                                 -- a game name: a miss now may be an answer later
     local uk, id
@@ -129,7 +130,7 @@ end
 function W.BuffSub(fs, s)
     local c, spell = Card(fs, "sub")
     local hand = c and HANDS[spell:match("^.+@(%a%a)$") or ""]
-    if not hand then return nil end                -- a buff's line: its own words (Translate)
+    if not hand then return c and nil end          -- a buff's line: its own words (Translate); no buff now: false
     if #s > 200 then return false end
     local head = string.upper(sub(hand, 1, 1)) .. sub(hand, 2) .. "  "
     if sub(s, 1, #head) ~= head then return false end

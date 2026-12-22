@@ -69,7 +69,9 @@ class WalkBench:
         """1000 frames another addon makes (load_bench's plates and rows): the steps of every module walker's
         OnNewFrame handler (Walk.lua) on the core's new-frame fan-out."""
         r = self.b.count("fan", self.LB.frames, 1000)
-        self.results["fan"] = {"walk_steps": dict(r["files"]).get("UADD/Walk.lua", 0), "uadd": r["uadd"]}
+        files = dict(r["files"])   # the fan in WalkFan.lua, each walker's test in Walk.lua (split 2026-12-22)
+        self.results["fan"] = {"walk_steps": files.get("UADD/Walk.lua", 0) + files.get("UADD/WalkFan.lua", 0),
+                               "uadd": r["uadd"]}
 
     def run(self, only=None):
         for name in WALKS:
