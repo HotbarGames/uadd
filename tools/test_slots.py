@@ -97,6 +97,11 @@ class Slots(unittest.TestCase):
         slots.free(0)
         slots.free(1)
 
+    def test_the_default_is_one_and_a_half_per_cpu(self):
+        for cpus, want in ((1, 1), (2, 3), (8, 12)):
+            with mock.patch.dict(os.environ, {"UADD_SLOTS": ""}), mock.patch("os.cpu_count", return_value=cpus):
+                self.assertEqual(slots.size(), want)
+
     def test_no_budget(self):
         with mock.patch.dict(os.environ, {"UADD_SLOTS": "0"}):
             self.assertEqual([slots.take() for _ in range(20)], [-1] * 20)

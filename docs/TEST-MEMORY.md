@@ -1,7 +1,7 @@
 # Memory of the tests (lesson 112)
 
-- `UADD_SLOTS`: how many test processes work at once on this PC, all pools and all sessions together (default: the
-  CPU count; `tools/slots.py`). A smaller number is slower and uses less memory; `0`: each pool's own limit only.
+- `UADD_SLOTS`: how many test processes work at once on this PC, all pools and all sessions together (default: 1.5
+  per CPU; `tools/slots.py`). A smaller number is slower and uses less memory; `0`: each pool's own limit only.
 
 One game with Questie is about 120 MB of Lua. A job should hold one game at a time:
 - build the next `Client` or bench only after the last one is let go (`c = None` before `c = Client(...)`: Python

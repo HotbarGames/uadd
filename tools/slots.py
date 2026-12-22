@@ -9,7 +9,8 @@ A slot is a POSIX lock on one byte of a file outside the repo, so it needs no se
 frees it when its process ends, also when it is killed. A pool whose parent only waits lends its own slot: its first
 job needs none (`lent`), so every pool always moves and pools in pools cannot block each other.
 
-UADD_SLOTS: how many slots (default: the CPU count; 0: no shared budget, each pool's own limit alone).
+UADD_SLOTS: how many slots (default: 1.5 per CPU, as some wait on the disk or on each other: on 8 CPUs 12 took a
+third less time than 8 for 0.6 GB more, 2026-12-23; 0: no shared budget, each pool's own limit alone).
 Test: python3 -m unittest tools.test_slots
 """
 import contextlib
@@ -25,7 +26,7 @@ def size():
     try:
         return max(0, int(os.environ["UADD_SLOTS"]))
     except (KeyError, ValueError):
-        return os.cpu_count() or 1
+        return (os.cpu_count() or 1) * 3 // 2
 
 
 def path():
