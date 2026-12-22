@@ -193,3 +193,5 @@ ALLOW = {
 }
 from word_allow_text import ALLOW_TEXT  # noqa: E402  (lesson 109: sentences and slot texts)
 ALLOW.update(ALLOW_TEXT)
+from word_allow_gb import ALLOW_GB  # noqa: E402  (Glowing Bars, split for size)
+ALLOW.update(ALLOW_GB)

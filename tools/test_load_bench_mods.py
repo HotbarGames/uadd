@@ -57,8 +57,10 @@ BUDGET = {
     ("tips", MC, "steps"): 1010000, ("tips", MC, "loaded"): 2900,
 }
 # With both name sources on (the owner's and most players' setup), after the one-time jobs ended.
+# 2026-12-22 Glowing Bars joins U.TipLines (member floor ~15k; GB 21.8k: its wanted 6.5k, Words.lua 5.6k, the rest
+# the core's per-line path for one more member): 5470654 .. 5478886 measured, HEAD alone 5383091.
 BOTH = {
-    ("tips", ALL, "steps"): 5470000, ("tips", MC, "steps"): 1210000,
+    ("tips", ALL, "steps"): 5480000, ("tips", MC, "steps"): 1210000,
 }
 # name: ((path, module, count), cuts, sources)
 MUTANTS = {

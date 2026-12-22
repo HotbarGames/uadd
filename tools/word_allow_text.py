@@ -6,6 +6,5 @@ Ukrainian normalised) -> (reason, why); word_allow.py merges this table into its
 
 ALLOW_TEXT = {
     ("EllesmereUI", "272b467d", "символів: %s"): ("SENSE", "a count of letters in a text box, not the player's characters (FitCraft)"),
-    ("FitCraft", "272b467d", "%s {персонаж|персонажі|персонажів}"): ("SENSE", "a count of the player's characters (alts) in its totals popout, not letters"),
     ("Mastercraft", "87ee594c", "%s у зоні: %s"): ("SENSE", "a place: the item sits in a zone, not a time «через» as in DBM and EllesmereUI"),
 }

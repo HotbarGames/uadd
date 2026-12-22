@@ -385,7 +385,7 @@ local MAP = {
         "Нотатки на карті: Ctrl-C, щоб скопіювати всі, потім вставте, куди треба",
     ["New note"] = "Нова нотатка",
     ["No notes yet: paint an area on the map."] = "Нотаток ще немає: зафарбуйте місце на карті.",
-    ["Note"] = "Нотатка",
+    ["Note"] = G"ui.note",
     ["Notes (%d)"] = "Нотатки (%d)",
     ["Open the world map first."] = "Спершу відкрийте карту світу.",
     ["Remove every note (click twice)"] = "Прибрати всі нотатки (клацніть двічі)",

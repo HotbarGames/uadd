@@ -186,6 +186,10 @@ BANNED_IN = {
         r"Вікно гнізд": ("Вставлення каменів (UALL Forever's Item Socketing)", "lead's nit, 2026-12-21"),
         r"мотлосі": ("мотлоху (glossary item.junk)", "lead's nit, 2026-12-21"),
     },
+    "UADD_GlowingBars": {
+        r"мурах": ("пунктир (glossary ui.glow_style_ants)", "lead's choice 2026-12-21, Glowing Bars"),
+        r"Непрозорість згасання": ("Непрозорість бляклих панелей (glossary ui.faded_opacity)", "lead's choice 2026-12-21, Glowing Bars"),
+    },
     "UADD_Syndicator": {
         r"нещодавності": ("Скільки предмет вважається новим (glossary bag.recent_timer)", "plain word, 2026-12-17"),
         r"улюбленц": ("вихованець (glossary game.pet)", "ClassicUA's word, 2026-12-17"),

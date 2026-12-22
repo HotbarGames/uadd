@@ -2250,6 +2250,20 @@
    "ids": "9d6c1c52f66690ddd3ddb5c86875a219110f2066",
    "code": "e938dcb1e10916b0dc8c48a76944e179c61f9e9e"
   },
+  "UADD_GlowingBars": {
+   "addon": "GlowingBars",
+   "version": "4.12.2",
+   "interface": "16001",
+   "files": [
+    "GlowingBars.lua"
+   ],
+   "count": 617,
+   "tags": {
+    "C": 617
+   },
+   "ids": "076849873d6523cae72b09a4b5f9f392236157c9",
+   "code": "97a6114e4d8a6c61e41b4d32cb31a980d78a5d7a"
+  },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
    "version": "1.14.84",

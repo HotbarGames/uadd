@@ -119,3 +119,15 @@ names, slash command words, and an error popup that lists item names.
 Only in the real client: the tooltip line widths with our words, other tooltips the count lines go into, the real
 Settings page lookup, and menu row widths. English on purpose: search keywords, the `/syn` debug lines, and price
 source names. English for now: the Void Storage count line (no source names it).
+
+### Glowing Bars
+
+245. Log in with Glowing Bars on. `/uadd` lists "Glowing Bars". Open its options (`/gb` or its minimap button): the
+     tabs, buttons and help pages are Ukrainian, with letters, not boxes.
+246. Make a button light up (for example, let a reagent run low): the on-screen notice is Ukrainian, the item or spell
+     name kept as UALL Forever or ClassicUA gives it. Hover a lit button: its tooltip is Ukrainian too.
+247. Hold Shift on its options: English; let go: Ukrainian. `/uadd gb off`: English, in Glowing Bars' own font;
+     `/uadd gb on`: Ukrainian.
+
+Only in the real client: the options window widths with our words, the notices' real positions over the bars, and the
+spell and item names through UALL Forever or ClassicUA. English on purpose: its slash command words.

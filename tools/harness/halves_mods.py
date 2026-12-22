@@ -279,6 +279,7 @@ def bw(check, c, note=""): run(check, "UADD_BigWigs", *__import__("halves_bw").p
 def fcr(check, c, note=""): run(check, "UADD_FitCraft", *__import__("halves_fcr").parts(c, note))  # noqa: E704,E501  FitCraft: its templates (fcr_source, fcr_rules.SORTS) through the module's Words.Translate (halves_fcr.py); c None: not installed
 def fpf(check, c, note=""): run(check, "UADD_FlightPathFitness", *__import__("halves_fpf").parts(c, note), glue=True)  # noqa: E704,E501  Flight Path Fitness: its templates (fpf_source, fpf_rules.SORTS) through the module's Words.Translate (halves_fpf.py); c None: not installed
 def wff(check, c, note=""): run(check, "UADD_WoWForeverFitness", *__import__("halves_wff").parts(c, note))  # noqa: E704,E501  WoW Forever Fitness: its templates (wff_source, wff_rules.SORTS) through the module's Words.Translate (halves_wff.py); c None: not installed
+def gb(check, c, note=""): run(check, "UADD_GlowingBars", *__import__("halves_gb").parts(c, note), glue=True)  # noqa: E704,E501  Glowing Bars: its templates (gb_source, gb_rules.SORTS) through the module's Words.Translate (halves_gb.py); c None: not installed
 def uwu(check, c, note=""): run(check, "UADD_ForeverUwU", *__import__("halves_uwu").parts(c, note))  # noqa: E704,E501  Forever UwU: its templates (uwu_source, uwu_rules.SORTS) through the module's Words.Translate (halves_uwu.py); c None: not installed
 
 

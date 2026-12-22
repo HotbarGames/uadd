@@ -219,8 +219,8 @@ MODULES = {
     "UADD_Baganator": ("Baganator", lambda p: __import__("drift_bgt").extract(p), None, ()),   # LICENSE: All Rights Reserved; our data holds hashes only
     "UADD_Syndicator": ("Syndicator", lambda p: __import__("drift_syn").extract(p), None, ()),   # LICENSE: All Rights Reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
+    "UADD_GlowingBars": ("GlowingBars", lambda p: __import__("drift_gb").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
 }
-
 
 # ── The installed addon, and the cache stamp ────────────────────────────────────────────────────────────
 

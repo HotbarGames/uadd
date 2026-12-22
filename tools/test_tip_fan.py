@@ -34,7 +34,9 @@ import test_tip_shared as shared  # noqa: E402
 # in the core's per-line memo path). Not raised: each got a cheap first test (lesson 12): Baganator's wanted reads its
 # tooltip owner once a fill (Tips.lua), Syndicator's Maybe hashes no line (Words.lua: a count text's shape or one of
 # its few tooltip texts). With them 1.526M.
-REFILL_STEPS = 1550000
+# 2026-12-21: Glowing Bars joins U.TipLines (floor of a member ~15k; GB 51k): 1.543M without its hook, 1.594M with.
+# No owner gate: its Spell/Item ID and glow lines go on any spell or item tooltip.
+REFILL_STEPS = 1595000
 FILLS = 20
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")
 NO_PLAIN = ("a, b = Plain(a), Plain(b)", "a, b = a, b")

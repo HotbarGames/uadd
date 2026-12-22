@@ -1,0 +1,27 @@
+## Interface: 16001, 16000
+## Title: UADD - Glowing Bars
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Glowing Bars українською: налаштування, таблиця заклинань, повідомлення на екрані, підказки, чат. Частина UADD.
+## Author: HotbarGames
+## Version: 1.6.2
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, GlowingBars
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian only, keyed by the hash of each English text, then the code.
+data/text01.lua
+data/text02.lua
+data/text03.lua
+data/text04.lua
+data/text05.lua
+data/text06.lua
+data/text07.lua
+Words.lua
+NoticeRead.lua
+Notice.lua
+Widen.lua
+Screen.lua
+Chat.lua
+Module.lua
+SelfTest.lua

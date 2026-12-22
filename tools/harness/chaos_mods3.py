@@ -137,3 +137,18 @@ def _uwu():
     c.lua.execute("local S = ForeverUwUStandIn S.Open() S.ShowSounds() S.Refresh() S.Popup() S.Bubble() S.Counter(3)")
     c.H.uwu.wait(0.3)
     return c
+
+
+def _gb():
+    """Glowing Bars: the stand-in (tools/harness/gb) with its table, Profiles, Added spells and canvas shown and a
+    notice of odd lines set (|-codes, a 300-character line, a lone colour code, no text), so the module has changed
+    texts on every surface (the notice text object is shared; What's New stays English)."""
+    import flow_gb as F
+    if not F.module_there():
+        return None
+    c = F.shown()
+    c.lua.execute('local S = GlowingBarsStandIn local long = string.rep("Plonk wobbly ", 24):sub(1, 300) '
+                  'for _, t in ipairs({ "|cff", "|", "||c12345678||r", "|cffff8800|r", long, "|cffff8800" .. long .. "|r", '
+                  '"\\n\\n", "|cffff8800Running low: |r" }) do pcall(S.Notice, { t, "|cffff8800" .. S.T.low .. ": Quix potion (1)|r" }) end')
+    c.H.gb.wait(0.3)
+    return c
