@@ -95,3 +95,13 @@ earlier), `tocfields.py`, `flow.py`, `flow_routes.py`, `flow_questie_lang.py`, t
 
 **Check.** `python3 -m unittest tools.test_harness_memory tools.test_slots`: with Python's collector off a game goes
 with its `Client`, a looped one goes at the next, and pools in pools never pass the budget or block each other.
+
+**Lesson 76 again (Mastercraft, 2026-12-22).** Mastercraft's tooltip lines put our Cyrillic font on, then set our
+Ukrainian, but never ran CharFix: a " · " from Mastercraft, or a ʼ in a ClassicUA or UALL Forever name, drew as a box.
+Rule: every tooltip line of ours goes through the core's `U.TipFix` once our font is on, before `SetText`, and is read
+again in the file drawn; a letter still missing keeps the whole line English. The module keeps the text really shown
+(`said`), so the hold key, off and `Back` match it. Held, the English stays in our font, so it goes through
+`ns.TipChar` too (`TooltipHold.lua` `HeldText`, kept as that line's English); a letter our file lacks there gets the
+line's own font back, forced. Fix: `UADD_Mastercraft/TipChar.lua` `ns.TipChar`, from `Tooltip.lua` `Put` and
+`TooltipHold.lua` `Want`. Check: `python3 tools/harness/flow_mc_shot1221.py --prove` steps "dot: …", mutants `dot`,
+`dotheld`, `dotrefill`.

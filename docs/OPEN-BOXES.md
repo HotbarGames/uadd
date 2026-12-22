@@ -14,6 +14,21 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-22, found by our checks (the /uadd audit self-test of 2026-12-21 20:37, UADD 1.6.2, and harness
+flow_mc_shot1221.py "dot"; no in-game look, rule of 2026-12-02): Mastercraft, a tooltip line of ours with a character
+our Cyrillic file lacks: " · " (U+00B7, as in its time and how long ago, GameTooltipTextLeft2), also ʼ or another mark
+in a name from UALL Forever or ClassicUA. UADD_Mastercraft/Tooltip.lua Put gave the line our font but never ran CharFix,
+so the mark drew as a box. Fixed: UADD_Mastercraft/TipChar.lua ns.TipChar, called from Tooltip.lua Put once our font
+took: core U.TipFix (a look-alike in the file drawn, else the mark dropped, no font switch), read again; a letter no
+font of ours draws keeps the whole line English. `said` holds the text really shown, so the hold key, off and Back
+still match it. Held, the same hole: the English stays in our font (owner, 2026-11-27), and its player line
+("Mastercraft · <profession> <skill>", Glue.lua NetTip) or a time with " · " drew the dot as a box, also when the
+tooltip was filled again while held. Fixed: UADD_Mastercraft/TooltipHold.lua Want/HeldText put that English through
+ns.TipChar too, kept as the line's English (Settle, off); a letter our file lacks there: its own font back, forced
+(lesson 76 again). Check: `python3 tools/harness/flow_mc_shot1221.py --prove` steps "dot: ..." (boxes.lua's glyph
+check before, while held, filled again while held, after release); mutants `dot` (Put without TipChar), `dotheld`
+(held English not through CharFix) and `dotrefill` (a refill while held no longer knows that English) fail them.
+
 Closed 2026-12-22, found by our checks (harness flow_gq.py "window 7b"; no in-game look, rule of 2026-12-02):
 GearQuest Forever, its new Filter window (GearQuestFilterWindow, opened from the main window): labels with no font
 call of their own (GameFontNormalSmall and the like: «Усі», «Лише», play-style names, side rows, button labels) got

@@ -12,6 +12,16 @@ local I = T.inner
 local changed, said, english, mate, pending = I.changed, I.said, I.english, I.mate, I.pending
 local NOFONT, CYR, Unfix = I.NOFONT, I.CYR, I.Unfix
 
+-- Held, a line of ours shows its English in UADD's font (owner, 2026-11-27): through CharFix like ours (TipChar.lua,
+-- lesson 76 again), as Mastercraft's " · " is not in our file. The English as shown, kept with the English it came
+-- from (a new English on the line makes it stale): Want, Settle and off know it as that line's English.
+local heldEn = setmetatable({}, { __mode = "k" })
+local function Held(fs)
+    local h = heldEn[fs]
+    return h and h[1] == english[fs] and h[2] or nil
+end
+local function IsEn(fs, t) return t ~= nil and (t == english[fs] or t == Held(fs)) end
+
 -- An error of ours on one tooltip: reported and counted (5 turn the module off, lesson 19); the others go on.
 local function Try(fn, ...)
     local ok, out = pcall(fn, ...)
@@ -56,11 +66,11 @@ local function Settle(tip, how)
         local uk, en = said[fs], english[fs]
         if how == "clear" and t ~= nil and t == uk and pcall(fs.SetText, fs, "") then t = "" end
         -- off: a line that still shows ours gets the English it was added with first (lesson 45)
-        if how == "off" and t ~= nil and t == uk and type(en) == "string" then
+        if how == "off" and t ~= nil and (t == uk or t == Held(fs)) and type(en) == "string" then
             if pcall(fs.SetText, fs, en) then t = en end
         end
         -- add while held: a line of ours showing its English keeps our font (lesson 32 again), ours on release
-        local held = how == "add" and U.originalShown and t ~= nil and t == en and uk ~= nil
+        local held = how == "add" and U.originalShown and IsEn(fs, t) and uk ~= nil
         if how ~= "add" or not (t and (held or t:find(CYR) or t == uk)) then Unfix(fs, list) end
         if not list[fs] or (how == "clear" and t ~= uk) then said[fs], english[fs], mate[fs] = nil, nil, nil end
     end
@@ -68,21 +78,37 @@ local function Settle(tip, how)
 end
 I.Settle = Settle
 
--- One line now (want: ours, else its English): "same" when it shows that already; else the text to set and the
--- one it shows. nil: it may not switch (no record, a text not ours, or ours wanted where our font is gone).
+-- The English to show while held: as it is on a line with no font work (NOFONT), else through CharFix in our file
+-- (TipChar.lua). nil when a letter there is beyond our file: the line then takes its own font back (Switch).
+local function HeldText(fs, list, en)
+    if list[fs] == NOFONT then return en end
+    local s = ns.TipChar(fs, en)
+    if s then heldEn[fs] = { en, s } end
+    return s
+end
+
+-- One line now (want: ours, else its English): "same" when it shows that already; else the text to set, the one
+-- it shows, and whether its own font goes back first. nil: it may not switch (no record, a text not ours, or ours
+-- wanted where our font is gone).
 local function Want(fs, list, want)
     local ok, t = pcall(fs.GetText, fs)
     t = ok and U.Plain(t) or nil
     local uk, en = said[fs], english[fs]
     if type(t) ~= "string" or type(uk) ~= "string" or type(en) ~= "string" then return nil end
-    local to, from = want and uk or en, want and en or uk
-    if t == to then return "same" end
-    if t ~= from then return nil end
-    if want and list[fs] ~= NOFONT then           -- ours only while our font is still on it (else never boxes)
-        local okf, ours = pcall(U.FontOursOn, fs)
-        if not (okf and ours) then return nil end
+    if want then
+        if t == uk then return "same" end
+        if not IsEn(fs, t) then return nil end
+        if list[fs] ~= NOFONT then                -- ours only while our font is still on it (else never boxes)
+            local okf, ours = pcall(U.FontOursOn, fs)
+            if not (okf and ours) then return nil end
+        end
+        return uk, t
     end
-    return to, from
+    if t ~= uk and not IsEn(fs, t) then return nil end
+    local to = HeldText(fs, list, en)
+    if not to then return en, t, true end         -- the English in its own font, never a box in ours
+    if t == to then return "same" end
+    return to, t
 end
 
 -- A line, or a pickpocket row's two sides, switched together: every side can, or none moves; a side whose
@@ -90,9 +116,9 @@ end
 local function Switch(sides, list, want)
     local go = {}
     for _, fs in ipairs(sides) do
-        local to, from = Want(fs, list, want)
+        local to, from, back = Want(fs, list, want)
         if not to then return false end
-        if to ~= "same" then go[#go + 1] = { fs, to, from } end
+        if to ~= "same" then go[#go + 1] = { fs, to, from, back } end
     end
     for i, g in ipairs(go) do
         if not pcall(g[1].SetText, g[1], g[2]) then
@@ -100,6 +126,8 @@ local function Switch(sides, list, want)
             return false
         end
     end
+    -- the English first, then its own font, also while held (U.FontsForced; lesson 45): ours is gone from it
+    for _, g in ipairs(go) do if g[4] then U.FontsForced(Unfix, g[1], list) end end
     return #go > 0
 end
 

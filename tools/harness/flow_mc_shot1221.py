@@ -11,6 +11,11 @@
   tip    a line of 2+ words that is only an item's or a spell's name, on a tooltip owned by a frame inside
          Mastercraft's window (TipLone.lua): the source's word; one word (a player), a name only the Npc
          route knows, and the same line on a tooltip outside the window stay as they are.
+  dot    a tooltip line of ours carrying a character our Cyrillic file lacks (Mastercraft's " · ", ʼ; OPEN-BOXES
+         2026-12-22): through core CharFix (U.TipFix, TipChar.lua), judged by the drawn file's glyphs (boxes.lua);
+         a letter no font of ours draws keeps the whole line English. Held (TooltipHold.lua), and filled again while
+         held, the English in our font goes through CharFix too (its player line's " · "), or takes its own font
+         back when it holds a letter our file lacks; let go, ours again. No box at any of those points.
 The real templates are read from the pinned Mastercraft by key (never kept here); the names are made up.
 Alone: python3 tools/harness/flow_mc_shot1221.py [--prove]; --prove also runs MUTANTS, each must fail its step.
 """
@@ -30,6 +35,7 @@ KEYS = {"tag": "3:0b883802", "ready": "17:c64e96a3", "crafter": "11:b9ef4f5e", "
 ITEM, ITEM_UK, NONE = "Wobbly Gizmo Cloth", "Хитка тканина", "Quaxy Gizmo Dust"
 WHO, CLASS, BLUE = "Quaxxa", "|cffc79c6e", "|cff4da6ff"
 LATIN = re.compile(r"[A-Za-z]")
+CYR = re.compile(r"[\u0400-\u04ff]")
 
 # name: (file in UADD_Mastercraft or tools/, the fix's text, what replaces it, the step that must fail)
 MUTANTS = {
@@ -45,6 +51,12 @@ MUTANTS = {
     "tip-owner": ("TipLone.lua", "    if not own or type(s) ~= ", "    if type(s) ~= ",
                   "tip: the same name on a tooltip outside"),
     "tip-word": ("TipLone.lua", "not s:find(\" \", 1, true) or ", "", "tip: one word alone"),
+    "dot": ("Tooltip.lua", "local s = took and ns.TipChar(fs, uk)", "local s = took and uk",
+            "dot: a tooltip line of ours with Mastercraft's"),
+    "dotheld": ("TooltipHold.lua", "    local to = HeldText(fs, list, en)\n", "    local to = en\n",
+                "dot: key held, its English, no box"),
+    "dotrefill": ("TooltipHold.lua", "U.originalShown and IsEn(fs, t) and uk", "U.originalShown and t == en and uk",
+                  "dot: let go, ours again"),
 }
 
 TIP_ITEM, TIP_ITEM_UK = "Wobbly Gizmo Bag", "Хитка сумка"
@@ -69,7 +81,36 @@ function T.tip(line, inside)
     GameTooltip:Hide()
     return got
 end
+-- The same fill, and what the box detector (boxes.lua H.boxGlyph: the drawn file's glyphs, lesson 96) says of it.
+-- Then the hold key on the shown tooltip (TooltipHold.lua T.Sync reads `said`): held, its English; let go, ours again.
+function T.dot(line)
+    if not T.btn then T.btn = CreateFrame("Button", nil, CreateFrame("Frame", nil, MastercraftFrame)) end
+    GameTooltipTextLeft1:SetText("")
+    GameTooltip:SetOwner(T.btn, "ANCHOR_NONE")
+    MastercraftStandIn.TipAdd(line)
+    GameTooltip:Show()
+    local fs = GameTooltipTextLeft1
+    local got, box = fs:GetText() or "", H.boxGlyph(fs)
+    H.mc.key(true)
+    local held, hbox = fs:GetText() or "", H.boxGlyph(fs)
+    MastercraftStandIn.TipAdd("Quux")         -- filled again while held (TooltipHold.lua Settle "add")
+    GameTooltip:Show()
+    local refill, rbox = fs:GetText() or "", H.boxGlyph(fs)
+    H.mc.key(false)
+    local back, box2 = fs:GetText() or "", H.boxGlyph(fs)
+    GameTooltip:Hide()
+    return got, box or "", held, hbox or "", refill, rbox or "", back, box2 or ""
+end
 """
+DOT = " \u00b7 "                   # Mastercraft's join (TradeWatch.lua: "01:42  ·  8m ago"); our file lacks U+00B7
+# Made-up names whose source's word carries a character our Cyrillic file lacks (lesson 76: · ─ in UALL Forever's,
+# ʼ in ClassicUA's), and one with a letter no font of ours draws (한): that line stays whole English.
+DOT_NAMES = (("Wobbly Gizmo Ring", "Хитке кільце" + DOT + "Гізмо"), ("Wobbly Gizmo Belt", "Хиткий пояс Квакʼса"),
+             ("Wobbly Gizmo Cape", "Хитка накидка \ud55c"))
+# English lines with such a character, for the hold key (TooltipHold.lua: held, the English in our font): its player
+# line (Glue.lua NetTip, joined with " · "), and a name whose English holds a letter our file lacks (its own font then).
+DOT_HELD = (("Mastercraft" + DOT + "Tailoring 300" + DOT + "Enchanting 225", ""),
+            ("Wobbly \ud55c Gizmo Hat", "Хитка шапка"))
 
 
 def _bare(s):
@@ -160,6 +201,30 @@ def steps(check, F, src, cut=None):
     check("tip: a name no source knows stays English", got == NONE, got)
     got = tip(TIP_ITEM, inside=False)
     check("tip: the same name on a tooltip outside Mastercraft's window stays English", got == TIP_ITEM, got)
+    # dot: a tooltip line of ours with Mastercraft's " · " (OPEN-BOXES 2026-12-22): ours, no box in the file drawn
+    for en, uk in DOT_NAMES + DOT_HELD[1:]:
+        C.names(lua_str(en), lua_str(uk), lua_str("Item"))
+    letters = lambda s: re.sub(r"[^A-Za-z0-9]", "", s)
+    for en, uk in DOT_NAMES + DOT_HELD:
+        got, box, held, hbox, refill, rbox, back, box2 = (txt(x) for x in T.dot(lua_str(en)))
+        got, held, refill, back = (x or en for x in (got, held, refill, back))   # "" = the line left as it is
+        if "\ud55c" in uk:
+            check("dot: a letter no font of ours draws keeps the whole line English, no box",
+                  not (box or hbox or rbox or box2) and got == held == refill == back == en,
+                  (got, held, back, box, hbox, rbox, box2))
+            continue
+        check("dot: a tooltip line of ours with Mastercraft's mark our file lacks takes ours, no box",
+              not box and got != en and CYR.search(got) and not LATIN.search(got.replace("Mastercraft", "")),
+              (en, got, box))
+        # held: the English (its marks through CharFix while in our font), no box; filled again while held: the same
+        check("dot: key held, its English, no box (also with the mark in the English)",
+              not hbox and not CYR.search(held) and letters(held) == letters(en), (en, held, hbox))
+        check("dot: filled again while held, still its English, no box", not rbox and refill == held,
+              (refill, rbox))
+        # let go: ours again; an English with a letter our file lacks took its own font while held, so it stays
+        want = en if "\ud55c" in en else got
+        check("dot: let go, ours again (or English where ours left), no box", not box2 and back == want,
+              (back, box2))
     errs = c.errors()
     check("shot1221 steps: no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     was = bool(c.H.mccut.wasCut) if cut else True

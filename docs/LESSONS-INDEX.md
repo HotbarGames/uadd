@@ -18,7 +18,7 @@ A: all modules; P: some/once.
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
 - 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
-- 76 A Char our file lacks: look-alike, other font, else drop mark; keep letter (U.CharFix)
+- 76+ A Char our file lacks: look-alike/other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 - 106 P Icon at EN width: re-place at SetText/-Font

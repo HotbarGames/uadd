@@ -28,8 +28,7 @@ local said = setmetatable({}, { __mode = "k" })   -- line -> the Ukrainian we pu
 local english = setmetatable({}, { __mode = "k" })   -- line -> the English Mastercraft added it with
 local mate = setmetatable({}, { __mode = "kv" })     -- a pickpocket row's side -> its other side (one row)
 local pending = {}            -- tooltip -> { [fontString] = { en, uk } }: ours, added while the key was held
-local hookedTip = {}
-local count = 0
+local hookedTip, count = {}, 0
 
 -- Whose code added the line: the first addon file up the stack that is not UADD's decides. Never a fixed short
 -- depth: each tooltip hook another module or addon adds after ours puts its frames between Mastercraft's call and
@@ -90,14 +89,14 @@ local function Put(tip, fs, uk, en)
     -- A game line: UADD's Cyrillic font OBJECT, never a file by hand (it pins the line, lesson 18). Saved before
     -- ours goes on, read back (lesson 2); no Cyrillic font or no take: the line stays English (no boxes).
     -- A line that keeps a file set by hand over any object gets ours by hand (U.CyrOnOwn, lesson 44).
+    -- Then CharFix in the file drawn (" · ", lesson 76: TipChar.lua); a letter it cannot draw: English too.
     local was = had or U.SaveFont(fs)
-    if not U.IsCyrFont((fs:GetFont())) and not U.CyrOnLocked(fs) and not U.CyrOnOwn(fs, was) then
-        if not had then pcall(U.FontBack, fs, was) end
-        return
-    end
+    local took = U.IsCyrFont((fs:GetFont())) or U.CyrOnLocked(fs) or U.CyrOnOwn(fs, was)
+    local s = took and ns.TipChar(fs, uk)
+    if not s then if not had then pcall(U.FontBack, fs, was) end return end
     changed[tip][fs] = was
-    fs:SetText(uk)
-    said[fs], english[fs] = uk, en
+    fs:SetText(s)
+    said[fs], english[fs] = s, en
     count = count + 1
     return true
 end
@@ -112,7 +111,8 @@ end
 local function Back(tip, fs, uk, en)
     if not fs then return end
     local ok, t = pcall(fs.GetText, fs)
-    if not ok or U.Plain(t) ~= uk then return end
+    t = ok and U.Plain(t)                  -- ours as Put showed it (said: after CharFix), or as asked
+    if not t or t ~= uk and t ~= said[fs] then return end
     pcall(fs.SetText, fs, en or "")
     local list = changed[tip]
     if list and list[fs] then Unfix(fs, list) end
