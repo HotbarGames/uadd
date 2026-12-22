@@ -98,9 +98,19 @@ local function Counts(s)
 end
 W.Counts = Counts
 
--- 3. A builder chip label: the auction word, a space, an operator, a space.
+-- 3. A builder chip label: the auction word, a space, an operator, a space; or a group's operator word glued to
+--    its open bracket (Search/UI/Builder.lua: label .. "( "), only the three operator keys.
+local OPS = { "ANY_UPPER", "ALL_UPPER", "NOT_UPPER" }
 local function Chip(s)
     local n = #s
+    if n > 2 and n < 24 and sub(s, -2) == "( " then
+        local head = sub(s, 1, n - 2)
+        for _, k in ipairs(OPS) do
+            local uk = W.Piece(head, N.Name(k))
+            if uk then return uk .. "( " end
+        end
+        return nil
+    end
     if n < 4 or byte(s, n) ~= 32 or byte(s, n - 2) ~= 32 then return nil end
     local op = byte(s, n - 1)
     if op ~= 60 and op ~= 62 and op ~= 61 then return nil end   -- < > =

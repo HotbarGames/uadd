@@ -25,6 +25,7 @@ E{ id = "ui.remove_from_list", en = "Remove", uk = "Прибрати", note = "B
 E{ id = "ui.ignore_list", en = "Ignore List", uk = "Список ігнорування", note = "Items an addon skips (\"Ignored Items\": «Ігноровані предмети»). DeleteCheapestItem Reloaded, 2026-11-22." }
 E{ id = "ui.import", en = "Import", uk = "Імпорт", note = "Button or tab that loads data from somewhere else." }
 E{ id = "ui.search", en = "Search", uk = "Пошук", note = "Search button, search box label or search tab." }
+E{ id = "ui.name", en = "Name", uk = "Назва", note = "Label over the box where a thing's name is typed (Baganator's category editor, the game's NAME, 2026-12-21). A person's name is «Ім'я»." }
 E{ id = "ui.reload_ui", en = "Reload UI", uk = "Перезавантажити інтерфейс", note = "Button or action that runs /reload." }
 E{ id = "ui.reload_ui_short", en = "Reload UI", uk = "Перезавантажити", note = "Short form for a narrow pop-up button; the full form is ui.reload_ui." }
 E{ id = "ui.dont_show_again", en = "Don't show again", uk = "Більше не показувати", note = "Checkbox or button on a notice." }

@@ -57,7 +57,10 @@ STAY = {
     "Code.f95f452a": "an addon's category name (CATEGORY_TRADESKILLMASTER_AUTO)",
     "Code.84b9e54d": "the author's credit (BY_PLUSMOUSE)",
     "Code.3c5d8258": "a slash command with its argument (SLASH_SEARCH_EXTENDED)",
-    "Code.3a7e2f4a": "lowered into the category's search (CATEGORY_HEARTHSTONE)",
+    "Code.3a7e2f4a": "lowered into the category's search (CATEGORY_HEARTHSTONE); its drawn label is the item's name "
+                     "from the name route at runtime (UADD_Baganator/Shown.lua), never a word of ours",
+    "Code.0e7853c2": "a line it adds only to the game's error frame (ITEM_IS_LOCKED, Compatibility/ItemLocking.lua): "
+                     "UIErrorsFrame lines stay English",
     "Code.0b87da3b": "an item corner abbreviation (BOE)", "Code.0b87da37": "an item corner abbreviation (BOA)",
     "Code.0b87da4b": "an item corner abbreviation (BOU)", "Code.0b883456": "an item corner abbreviation (WUE)",
 }

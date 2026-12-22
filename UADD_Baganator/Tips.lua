@@ -35,6 +35,7 @@ function TW.Maybe(en)
     if not s or s == "" or #s > MAXLEN then return false end
     if find(s, CYR) then return W.Made(s, true) end
     if W.Maybe(s) then return true end
+    if ns.Shown and ns.Shown.Maybe(s) then return true end      -- a gold line with its value left out
     local _, inner = Unwrap(s)
     return inner ~= nil and W.Maybe(inner)
 end

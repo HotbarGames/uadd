@@ -100,6 +100,11 @@ end
 local function Look(s)
     local uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
+    if uk == nil and ns.Shown then                 -- Shown.lua's shapes; a nested ask keeps an earlier "not now"
+        local was = P.asked
+        uk = ns.Shown.More(s)
+        P.asked = P.asked or was
+    end
     return uk
 end
 
@@ -215,7 +220,7 @@ local function Classes()
     return classes
 end
 Game = function(s)
-    if not Classes()[s] then return nil end
+    if not Classes()[s] then if not ns.Shown then return nil end return ns.Shown.Item(s) end   -- both values
     local A = U.UALL
     if type(A) ~= "table" or type(A.Text) ~= "function" then return nil end
     local ok, uk, wait = pcall(A.Text, s)
@@ -260,7 +265,7 @@ function W.Screen(en)
     local s = U.Plain(en)
     if not s or s == "" then return nil end
     if W.Player(s) then return nil, false end
-    local uk, wait
+    local uk, wait = nil, nil P.asked = false       -- P.asked: a part inside was "not now" (Shown.lua), keep no "no"
     if sub(s, 1, 1) ~= "|" and not find(s, " |c", 1, true) then
         uk = W.Translate(s)
         if not uk then uk, wait = Game(s) end
@@ -269,7 +274,7 @@ function W.Screen(en)
         if not uk and not wait then uk = W.Translate(s) end
     end
     if uk then W.Made(uk) return uk end
-    if wait then return nil, false end
+    if wait or P.asked then return nil, false end
     return nil
 end
 

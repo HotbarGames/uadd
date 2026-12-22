@@ -203,6 +203,13 @@ R[11] = function()
     Res(out, "the search word in it stays English", S.L.KEYWORD_GIZMO == S.STAY.kw, tostring(S.L.KEYWORD_GIZMO))
     local d = ns.SYN[Key(S.STAY.kw)]
     Res(out, "no Ukrainian is kept for a search word", d == nil, tostring(d))
+    -- a group's operator glued to its bracket (Search/UI/Builder.lua: label .. "( "), the owner's check of 2026-12-21
+    local en = S.L.ANY_UPPER
+    local any = type(en) == "string" and ns.Words.P.Exact(en) or nil
+    local got = ns.Words.Translate(tostring(en) .. "( ")
+    Res(out, "a group's operator word glued to its bracket: ours, the bracket kept", any ~= nil and got == any .. "( ", tostring(got))
+    got = ns.Words.Translate("Plonk wibble( ")
+    Res(out, "another text glued to a bracket: English", got == nil, tostring(got))
     return out
 end
 

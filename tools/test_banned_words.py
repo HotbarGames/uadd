@@ -181,6 +181,10 @@ BANNED_IN = {
         r"Блимати на дублікатах": ("Блимання однакових предметів (glossary bag.flash_duplicates)", "plain word, 2026-12-17"),
         r"улюбленц": ("вихованець (glossary game.pet)", "ClassicUA's word, 2026-12-17"),
         r"Простий режим": ("Текстовий режим (glossary bag.raw_mode)", "plain word, 2026-12-17"),
+        r"Кути значка": ("Кутки значка (glossary bag.icon_corners)", "lead's nit, 2026-12-21"),
+        r"Реагент для заклять": ("Реагент заклять (glossary bag.spell_reagent)", "cut in the game, 2026-12-21"),
+        r"Вікно гнізд": ("Вставлення каменів (UALL Forever's Item Socketing)", "lead's nit, 2026-12-21"),
+        r"мотлосі": ("мотлоху (glossary item.junk)", "lead's nit, 2026-12-21"),
     },
     "UADD_Syndicator": {
         r"нещодавності": ("Скільки предмет вважається новим (glossary bag.recent_timer)", "plain word, 2026-12-17"),

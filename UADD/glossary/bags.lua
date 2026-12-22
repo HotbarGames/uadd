@@ -29,7 +29,7 @@ E{ id = "bag.item_quality", en = "Item Quality", uk = "Якість предме
 E{ id = "bag.item_type", en = "Item Type", uk = "Тип предмета", note = "A search or sort key. " .. N }
 E{ id = "bag.item_name", en = "Item Name", uk = "Назва предмета", note = "A search or sort key. " .. N }
 E{ id = "bag.item_detail", en = "Item Detail", uk = "Деталі предмета", note = "A search menu group. " .. N }
-E{ id = "bag.icon_corners", en = "Icon Corners", uk = "Кути значка", note = "Small widgets in the corners of an item icon. " .. N }
+E{ id = "bag.icon_corners", en = "Icon Corners", uk = "Кутки значка", note = "Small widgets in the corners of an item icon; «кутки», small corners, was «Кути» (lead's nit, 2026-12-21). " .. N }
 E{ id = "bag.corner_widget", en = "Corner widget", uk = "позначка в куті", note = "One small mark on an icon. " .. N }
 E{ id = "bag.flash_duplicates", en = "Flash Duplicate Items", uk = "Блимання однакових предметів", note = "Flash copies of an item. " .. N }
 E{ id = "bag.flashing", en = "Flashing animation", uk = "Блимання", note = "The effect for new items. " .. N }
@@ -76,4 +76,4 @@ E{ id = "bag.armor_type", en = "Armor Type", uk = "Тип броні", note = "C
 E{ id = "bag.weapon_type", en = "Weapon Type", uk = "Тип зброї", note = "A search or sort key (gear.weapon «Зброя»). " .. N }
 E{ id = "bag.damage_type", en = "Damage Type", uk = "Тип шкоди", note = "A search key. " .. N }
 E{ id = "bag.profession_tool", en = "Profession Tool", uk = "Інструмент професії", note = "A tool worn for a profession. " .. N }
-E{ id = "bag.spell_reagent", en = "Spell Reagent", uk = "Реагент для заклять", note = "A reagent used by spells (item.reagent_class «Реагент»). " .. N }
+E{ id = "bag.spell_reagent", en = "Spell Reagent", uk = "Реагент заклять", note = "A reagent used by spells (item.reagent_class «Реагент»); short, it fits Baganator's section header (was «Реагент для заклять», cut in the game, 2026-12-21). " .. N }

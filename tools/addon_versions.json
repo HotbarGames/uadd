@@ -901,7 +901,7 @@
   },
   "UADD_Baganator": {
    "addon": "Baganator",
-   "version": "874",
+   "version": "877",
    "interface": "120107, 120105, 16001, 50504, 38001, 20506, 11509",
    "files": [
     "API/EquipmentSets.lua",
@@ -944,6 +944,7 @@
     "Compatibility/BankType.lua",
     "Compatibility/Contexts.lua",
     "Compatibility/ItemLevels.lua",
+    "Compatibility/ItemLocking.lua",
     "Compatibility/Lockpicking.lua",
     "Compatibility/Refunds.lua",
     "Compatibility/Unusable.lua",
@@ -1011,6 +1012,7 @@
     "ItemViewCommon/Layouts.lua",
     "ItemViewCommon/Layouts.xml",
     "ItemViewCommon/LinkGamepadGrid.lua",
+    "ItemViewCommon/LockItems.lua",
     "ItemViewCommon/MoneyDisplay.lua",
     "ItemViewCommon/NewItemsTracking.lua",
     "ItemViewCommon/OpenClose.lua",
@@ -1065,7 +1067,7 @@
     "C": 357
    },
    "ids": "722dfd06c1502fa25a7a9dee93ee1287bb03e43b",
-   "code": "87da903207fcf336e45928e4efc2e7d88d81b690"
+   "code": "e290fb7a749267f9bc5736d7cdf724726efd7976"
   },
   "UADD_Bagnon": {
    "addon": "BagBrother",
@@ -3996,7 +3998,7 @@
   },
   "UADD_Syndicator": {
    "addon": "Syndicator",
-   "version": "295",
+   "version": "296",
    "interface": "120107, 120105, 16001, 50504, 38001, 20506, 11509",
    "files": [
     "API/Main.lua",
@@ -4038,7 +4040,7 @@
     "C": 97
    },
    "ids": "5c6587d191a83eb6a1ed49dafdd964f42cd3089b",
-   "code": "69b6fed29e24e4ee19d443c71daf63a3aca8befd"
+   "code": "95668cb41f87695044f61344226dabfba4987ff9"
   },
   "UADD_TellMeWhen": {
    "addon": "TellMeWhen",

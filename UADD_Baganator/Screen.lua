@@ -126,10 +126,51 @@ local SPEC = {
     prefix = "Baganator",
     font = true,
 }
+-- Its options window sizes each tab to its text when the tab shows (CustomiseDialog/Components.lua GetTab's OnShow) and
+-- itself to its tabs (Main.lua OnShow), both before our walk puts our words in: on the first open a longer word of ours
+-- was cut (the owner's check, 2026-12-21). When the walk gives ours for a tab's text, the next frame each tab runs its
+-- own OnShow again, the picked tab is picked again, and the window is made as wide as its tabs, as its OnShow does.
+-- Not in a fight (lesson 36); once per window per frame.
+local refit = {}
+local function Refit(d)
+    refit[d] = nil
+    if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
+    local tabs = rawget(d, "Tabs")
+    if type(tabs) ~= "table" or rawget(tabs, 1) == nil then return end
+    for _, t in ipairs(tabs) do
+        local ok, f = pcall(t.GetScript, t, "OnShow")
+        if ok and type(f) == "function" then pcall(f, t) end
+    end
+    local pick, i = rawget(_G, "PanelTemplates_SetTab"), rawget(d, "lastIndex")
+    if type(pick) == "function" and type(i) == "number" then pcall(pick, d, i) end
+    local ok, w = pcall(function() return math.max(d:GetWidth(), tabs[#tabs]:GetRight() - tabs[1]:GetLeft() + 20) end)
+    if ok and type(w) == "number" then pcall(d.SetWidth, d, w) end
+end
+local function TabWindow(fs)
+    local ok, b = pcall(fs.GetParent, fs)
+    if not ok or type(b) ~= "table" then return nil end
+    local ok2, d = pcall(b.GetParent, b)
+    local tabs = ok2 and type(d) == "table" and rawget(d, "Tabs")
+    if type(tabs) ~= "table" then return nil end
+    local ok3, name = pcall(d.GetName, d)        -- the options window only: the bank's tabs are sized by the bank
+    if not ok3 or type(name) ~= "string" or name:find("BaganatorCustomiseDialogFrame", 1, true) ~= 1 then return nil end
+    for _, t in ipairs(tabs) do if t == b then return d end end
+    return nil
+end
+local function Tab(fs)
+    local d = TabWindow(fs)
+    if not d or refit[d] or not (C_Timer and C_Timer.After) then return end
+    refit[d] = true
+    C_Timer.After(0, function() U.SafeCall(Refit, d) end)
+end
+
 local Words = SPEC.Lookup
 SPEC.Lookup = function(en, fs)                          -- a character's name in its row: never asked (lesson 13)
-    if type(fs) == "table" and PlayerLabel(fs) then return nil, false end
-    return Words(en)
+    if type(fs) ~= "table" then return Words(en) end
+    if PlayerLabel(fs) then return nil, false end
+    local uk, keep = Words(en)
+    if uk then Tab(fs) end
+    return uk, keep
 end
 local W = U.Walk(SPEC)
 S.W = W

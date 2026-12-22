@@ -55,7 +55,9 @@ MUTANTS = {
     # lesson 53: U.TipLines keeps its answers by text (memo = the words table)
     "memo": ("Chat.lua", "memo = W,", "", 8),
     # lesson 12: a menu is tried only when its owner is under the builder's host
-    "owner": ("Menu.lua", "\n        or not Owned(owner) then", " then", 10),}
+    "owner": ("Menu.lua", "\n        or not Owned(owner) then", " then", 10),
+    # the owner's check of 2026-12-21: a builder group's operator glued to its bracket
+    "bracket": ("Words.lua", '            if uk then return uk .. "( " end\n', "", 11)}
 
 
 def module_there():

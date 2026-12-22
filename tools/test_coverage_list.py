@@ -228,7 +228,11 @@ class Pinned(unittest.TestCase):
         rows = CL.judge_all("UADD_Baganator", mm["UADD_Baganator"], code, "3fa841a")
         st = {r[1]: r[4] for r in rows if r[0] == "global"}
         self.assertEqual((st.get("NAME"), st.get("SEARCH")), ("GAP", "GAP"))
-        self.assertTrue({"G.NAME", "G.SEARCH"} <= A.todo("UADD_Baganator"))
+        # each find is either still on the to-do list or translated now (a fix takes it off the list)
+        now = {r[1]: r[4] for r in CL.judge_all("UADD_Baganator", mm["UADD_Baganator"], code) if r[0] == "global"}
+        todo = A.todo("UADD_Baganator")
+        for k in ("NAME", "SEARCH"):
+            self.assertTrue("G." + k in todo or now.get(k) not in (None, "GAP"), (k, now.get(k)))
 
     def test_mutant_drops_our_word(self):
         mod = "UADD_TellMeWhen"

@@ -10,7 +10,9 @@ later  10 the toolbar tooltip fed by a BAGANATOR_L_* global, the key binding glo
 made in a fight  13 off/on 25 times  14 5 errors turn the module off, the English back  15 (flow_bgt_audit.lua, a
 game of its own) /uadd audit with the real recipe (UADD_Baganator/SelfTest.lua): both bag views and each options tab
 opened, bank and guild bank listed as not opened, a planted English and a planted cut flagged, all closed and the view
-swapped back. Then the box cases (one per
+swapped back  16 (flow_bgt_shown.lua, a game of its own) the owner's check of 2026-12-21: a "<name>'s" title,
+indented and icon rows, a comma list, the game's SEARCH word, the hearthstone header through the name route (asked
+again while not ready), a gold line with its value left out, an options tab sized again to our word. Then the box cases (one per
 risk kind), up to 5 real texts of the installed addon (read at run time, never written down) and its half-translation
 check (halves_bgt.py). Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -30,8 +32,8 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_Baganator", "Baganator"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "bgt", TARGET), session.FLAVOR)
-LAST = 15
-ALONE = {15}         # steps that run in a game of their own (step 14 leaves the module off)
+LAST = 16
+ALONE = {15, 16}     # steps that run in a game of their own (step 14 leaves the module off)
 BOX = "box"
 
 CUT_LUA = r"""
@@ -89,6 +91,21 @@ MUTANTS = {
                         "return {}", 15),
     "recipe tab": ("SelfTest.lua", 'if type(dd) == "table" and type(dd.SetIndex) == "function" then pcall(dd.SetIndex, dd, i) end',
                    "", 15),
+    # the owner's check of 2026-12-21 (Shown.lua, Screen.lua Refit): each shape cut out alone
+    "possessive": ("Shown.lua", "or Possessive(s) ", "", 16),
+    "list": ("Shown.lua", "or List(s) ", "", 16),
+    "peel": ("Shown.lua", "or Peel(s)\n", "\n", 16),
+    "global": ("Shown.lua", "return Global(s) or ", "return ", 16),
+    "global cyr": ("Shown.lua", "if en == s and not find(s, CYR) then", "if en == s or en ~= s then", 16),
+    "tail": ("Shown.lua", "or Tail(s) ", "", 16),
+    "tail gate": ("Tips.lua", "    if ns.Shown and ns.Shown.Maybe(s) then return true end", "", 16),
+    "hearth": ("Words.lua", "return ns.Shown.Item(s) end", "return nil end", 16),
+    "hearth wait": ("Shown.lua", "        if wait ~= nil or Sh.IsItem(s) then P().asked = true end\n", "", 16),
+    "refit": ("Screen.lua", "    if uk then Tab(fs) end\n", "", 16),
+    "refit gate": ("Screen.lua", 'name:find("BaganatorCustomiseDialogFrame", 1, true) ~= 1 then', "false then", 16),
+    "editor busy": ("SelfTest.lua", '    if not ok or name ~= "" then return false end\n', "", 15),
+    "editor profile": ("SelfTest.lua", "    for _, v in ipairs(order) do if v == EDIT then return true end end\n", "    do return true end\n", 15),
+    "editor close": ("SelfTest.lua", "            if e then pcall(e.Return) end\n", "", 15),
 }
 
 
@@ -107,7 +124,7 @@ def game(saved=None, cut=None):
     box = c.H.bgtcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
-    for f in ("flow_bgt.lua", "flow_bgt_steps.lua", "flow_bgt_audit.lua"):   # helpers and steps 1-9, 10-14, 15
+    for f in ("flow_bgt.lua", "flow_bgt_steps.lua", "flow_bgt_audit.lua", "flow_bgt_shown.lua"):   # 1-9, 10-14, 15, 16
         c.lua.execute(read_text(os.path.join(HERE, f)))
     c.start()
     c.H.pump(20)
