@@ -144,6 +144,20 @@ mean P). After: 48265 with the new module, 47334 without; mutants 58065-61642. C
 `tools/test_load_bench.py` test_sampler_not_in_step (a probe's sampled share near its exact share for 16 lengths;
 with `LB.FIXED`, the old gap, it must fail).
 
+**Lesson 84 again, the sampler's spread ate the budget, and the budget knew no module count (all modules,
+2026-12-22).** What went wrong: two landings in a row failed the frames budget, and it looked like slow creep from
+the modules added since 2026-12-12. Measured per commit, there was none: frames 320117 with 38 modules (e5ab1f7),
+317871 with 47 (adf4f7a). Two things were wrong instead. The frames' `first` count is about 1000 samples, and its
+seed alone moved it -4% .. +2% (46403 .. 49098, exact 48200), so a real +3200 (a module's ns.On asked on each new
+frame) passed or failed by where the samples fell. And the budgets were fixed numbers, so each new module with a
+new-frame handler took the slack meant for regressions. Rule: a count near its budget is counted finely enough
+that the sampler's spread is well under the slack; a budget on a path every module joins is set for N modules and
+grows by a measured module's share, so a new module of normal cost passes and a dearer one still fails. Fix:
+`tools/harness/load_bench.py` P_FRAMES (frames sampled every 10 steps: -0.3% .. +0.9%); `tools/test_load_bench.py`
+AT, PER_MODULE (8000 frames, 2000 first per module over 47). Check: test_one_more_module_fits (one module's
+handlers registered twice add no more than a share; it must add something), the mutants `fan-out twice`,
+`busy gate`, `locale each call` and `dots walk` still break their budgets.
+
 **Lesson 12 again, a word slot behind the tooltip gate (FitCraft, 2026-12-16).** The owner's check showed the
 minimap tip's "Active (Standard)" and the menu tip's "Current: Standard" English, and missed.py the quest trigger's
 "Stacks up to 12 quests on Standard; ...", though our data had all three templates. The tooltip gate (W.Maybe) let

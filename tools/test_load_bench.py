@@ -15,7 +15,9 @@ Mutants (cut as the file loads, the file on disk unchanged): the new-text fan-ou
 Mastercraft's tooltip cut out, and the key-piece test of UADD/Hash.lua cut out; each must break its scenario's
 budget; Auctionator's three (its tooltip shown again, an empty cell's font given back, the same English looked up
 again) each break one of the auction scenario's other counts (MORE: C work the steps do not see). (The fan-out's plain pcall, not U.SafeCall, saves about 70k frames steps: under the budget's slack.) The frames' "first" count (each module's ns.On and SPF's
-two new-text handlers) has its own tighter budget: the locale read on each ns.On, or SpfDots' walk each time, breaks it. A
+two new-text handlers) has its own tighter budget: the locale read on each ns.On, or SpfDots' walk each time, breaks it.
+Both frames budgets are set for AT modules and grow by a module's share (PER_MODULE) for each more one the bench
+loads; test_one_more_module_fits checks that a fake extra module of normal cost fits that share. A
 fix that makes a path cheaper lowers its budget here (new number, date), so the next rise shows; a fix that
 rewrites a cut's line moves the cut with it.
 
@@ -166,23 +168,47 @@ MUTANTS["dots walk"] = ("frames.first", [      # SpfDots walks a new text's pare
 # The walker on Forever UwU's text, 2026-12-12: 1354017 (UADD/Walk.lua 746074, Font.lua 231182, Glue.lua 112014).
 MODULE_BY = {"@AddOns/UADD_Attune/Texts.lua": BUDGET["module"], "@AddOns/UADD/Walk.lua": 1625000}
 
+# Frames: each module with a new-frame or new-text handler adds its share there, so both frames budgets are for AT
+# modules and grow by a share per more one (lesson 84 again, 2026-12-22). On adf4f7a (47 modules, P_FRAMES 10): frames
+# 317871, first 48249 (exact 318257, 48200; 2026-12-12, 38 modules: 320117, no creep); budgets kept (x1.12, x1.08).
+# One module's handlers registered twice (a fake extra module) cost frames +6264 .. +12753 (LayerSwap 7605, Details
+# 6831, TellMeWhen 12159, DBM 12753), first +0 .. +1566: a share is 8000 and 2000. A dearer one has only the slack.
+AT = 47
+PER_MODULE = {("frames", ""): 8000, ("frames", "first"): 2000}
+# test_one_more_module_fits's fake extra module: LayerSwap's handlers twice on both fan-outs of UADD/Widgets.lua.
+FAKE_MOD = "UADD_LayerSwap"
+FAKE_LINE = '    if debug.getinfo(fn, "S").source:find("^@AddOns/' + FAKE_MOD + '/") then {} end\n'
+FAKE_MODULE = [
+    ("UADD", "Widgets.lua", "    onFrame[#onFrame + 1] = fn\n",
+     "    onFrame[#onFrame + 1] = fn\n" + FAKE_LINE.format("onFrame[#onFrame + 1] = fn")),
+    ("UADD", "Widgets.lua", "    onFont[#onFont + 1] = fn\n",
+     "    onFont[#onFont + 1] = fn\n" + FAKE_LINE.format("onFont[#onFont + 1] = fn")),
+]
+
+
+def scaled(results, n, more, b):
+    """Budget b of results[n] (more: one of its other counts, else ""), with a share per module over AT."""
+    per = PER_MODULE.get((n, more))
+    return b + per * (results[n]["n"] - AT) if per else b
+
 
 def budget(results, n):
-    return MODULE_BY.get(results[n].get("src"), 0) if n == "module" else BUDGET[n]
+    return MODULE_BY.get(results[n].get("src"), 0) if n == "module" else scaled(results, n, "", BUDGET[n])
 
 
 def value(results, key):
     """A scenario's UADD steps ("auction") or one of its other counts ("auction.shows"), and its budget."""
     n, _, more = key.partition(".")
-    return (results[n][more], MORE[(n, more)]) if more else (results[n]["uadd"], budget(results, n))
+    return ((results[n][more], scaled(results, n, more, MORE[(n, more)])) if more
+            else (results[n]["uadd"], budget(results, n)))
 
 
 def over(results):
     """The scenarios (and their other counts) over budget, as strings."""
     out = [f"{n}: {r['uadd']} UADD steps, budget {budget(results, n)} ({r.get('src', '')})"
            for n, r in sorted(results.items()) if r["uadd"] > budget(results, n)]
-    out += [f"{n}.{k}: {results[n][k]}, budget {b}" for (n, k), b in sorted(MORE.items())
-            if n in results and results[n][k] > b]
+    out += [f"{n}.{k}: {results[n][k]}, budget {scaled(results, n, k, b)}" for (n, k), b in sorted(MORE.items())
+            if n in results and results[n][k] > scaled(results, n, k, b)]
     return out
 
 
@@ -242,6 +268,23 @@ class LoadBench(unittest.TestCase):
             self.assertNotEqual(off_share(), [], "a fixed gap passed: the probe proves nothing")
         finally:
             LB.P, LB.FIXED = P0, None
+
+    def test_one_more_module_fits(self):
+        # A module of normal cost adds no more than the share it brings to the frames budgets (PER_MODULE); the
+        # doubled fan-out (mutant "fan-out twice": every module's handlers twice) still breaks the budget.
+        def frames(cuts=()):
+            b = self.lb.Bench(cuts=cuts)
+            b.run(only=["frames"])
+            return b.cuts_made, b.results["frames"]
+        _, base = frames()
+        made, fake = frames(FAKE_MODULE)
+        self.assertEqual(made, len(FAKE_MODULE), "a cut's text is gone: move the fake module with the code")
+        self.assertGreater(fake["uadd"] - base["uadd"], PER_MODULE[("frames", "")] // 2,
+                           f"{FAKE_MOD} twice added next to nothing: the check proves nothing")
+        for more in ("", "first"):
+            got = fake[more or "uadd"] - base[more or "uadd"]
+            with self.subTest(count="frames" + (more and "." + more)):
+                self.assertLessEqual(got, PER_MODULE[("frames", more)], f"{FAKE_MOD} again is over a module's share")
 
     def test_mutants_break_the_budget(self):
         for name, (scenario, cuts) in MUTANTS.items():

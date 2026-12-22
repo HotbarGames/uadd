@@ -50,6 +50,8 @@ import session  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 P = 50                      # one sample per P VM steps
+# Frames: 5x the samples (lesson 84 again, 2026-12-22): "first" moved -4% .. +2% with the seed at P, -0.3% .. +0.9% here
+P_FRAMES = 10
 SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk", "auction", "keyjudge")
 LIVE = 3000                 # live texts on screen for the idle second
 WALK_FRAMES, WALK_PUMP = 4000, 60   # the walk: a window of 4000 frames, then 60 frames pumped (one counted at a time)
@@ -152,11 +154,12 @@ class Bench:
         self.LB.P = P
         self.results = {}
 
-    def count(self, name, fn, *args, per=1):
-        LB = self.LB
-        got = LB.count(fn, *args)
+    def count(self, name, fn, *args, per=1, p=P):
+        self.LB.P = p               # a sample every p VM steps on average (P unless the scenario wants finer)
+        got = self.LB.count(fn, *args)
+        self.LB.P = P
         samples, ours, files, hooks, mods, ds = got
-        k = P - 1
+        k = p - 1
         def rows(s):
             out = []
             for line in txt(s).split("\n"):
@@ -190,8 +193,9 @@ class Bench:
             LB.otherFs()
             self.count("plain", LB.resetOther, 1000)
         if "frames" in want:
-            r = self.count("frames", LB.frames, 200)    # "first": cheap first tests (each ns.On, SPF's two handlers)
+            r = self.count("frames", LB.frames, 200, p=P_FRAMES)  # "first": each ns.On, SPF's two handlers
             r["first"] = sum(n for k, n in r["files"] if k.endswith("/Module.lua") or k in FIRST)
+            r["n"] = len(self.mods)     # its budgets grow per module (test_load_bench.PER_MODULE)
         if "chat" in want:
             self.count("chat", LB.chat, 50)
         if "idle" in want:
