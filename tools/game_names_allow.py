@@ -35,7 +35,6 @@ ALLOW = {
     },
     "UADD_LayerSwap": {
         "66:9351f041": "107:3afd6b7c",   # the addon's own option name (auto-leave), not a game name
-        "186:3b4185d8": "303:b395327a",  # the addon's own option (auto-leave) in a sentence, no game name
         "20:321c330a": "36:4a0f3909",    # a plain settings page label (languages and chat), no game name
         "19:99cc0f0f": "39:9b494c19",    # the addon's own option (auto-leave), no game name
         "178:236e5000": "290:8442e00d",  # the addon's own option (auto-leave) in a sentence, no game name
@@ -54,6 +53,11 @@ ALLOW = {
     },
     "UADD_ShortestPathForever": {   # reviewed 2026-12-03
         "Code.7effc3e2": "31:4143f767",  # a filter label for an NPC role: the glossary's map.flight_masters, no NPC's name
+    },
+    "UADD_WhatsTraining": {   # reviewed 2026-12-22
+        "10:8804a762": "33:483ab149",    # a creature rank (rare elite): plain glossary words, no game name
+        "24:99bff251": "51:d22faa9a",    # a talent specialization in capitals: a plain word, no game name
+        "34:d3eb23fa": "65:f3742b0f",    # the same specialization line: plain words, no game name
     },
 }
 ALLOW["UADD_Mastercraft"].update(MC_ALLOW_2111)   # reviewed 2026-11-23 (2.1.1)

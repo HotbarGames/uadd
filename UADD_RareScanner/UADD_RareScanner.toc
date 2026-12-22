@@ -21,6 +21,7 @@ data/text07.lua
 data/text08.lua
 Module.lua
 Options.lua
+Popups.lua
 Fonts.lua
 Names.lua
 Explorer.lua

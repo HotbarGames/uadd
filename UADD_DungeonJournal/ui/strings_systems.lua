@@ -198,6 +198,31 @@ local S = {
     -- Systems/UndermineReals.lua: the crate's list
     REALS_CRATE_CONTAINS = "Може містити",
     REALS_CRATE_CLICK = "Клацніть, щоб побачити, що там може бути.",
+    -- 3.0.14: the loot filter's new stats and its weapon skill menu (UALL Forever's words: glossary weapon.*;
+    -- the druid skill: UALLF's «Дикий бій»; written out where the English differs from the glossary's, so the
+    -- coverage gate sees them). MAP_OBJ_ROL_EDWARD and MAP_BARROW_BROOCH name an NPC and an item no source has:
+    -- they stay English (lesson 9; tools/dj_rules.py).
+    LF_STAT_WSKILL = "Володіння зброєю",
+    LF_WSKILLS = "Володіння зброєю",
+    LF_STAT_DODGE = "Ухиляння/Парирування",
+    LF_STAT_REFLECT = "Відбиття шкоди",
+    LF_STAT_REFLECT_TIP = "Шкода, яку отримують нападники, коли вас б'ють або коли ви блокуєте",
+    LF_WS_DAGGER = G"weapon.daggers",
+    LF_WS_FIST = G"weapon.fist_weapons",
+    LF_WS_AXE = "Одноручні сокири",
+    LF_WS_MACE = "Одноручні булави",
+    LF_WS_SWORD = "Одноручні мечі",
+    LF_WS_AXE2 = G"weapon.two_handed_axes",
+    LF_WS_MACE2 = G"weapon.two_handed_maces",
+    LF_WS_SWORD2 = G"weapon.two_handed_swords",
+    LF_WS_POLEARM = G"weapon.polearms",
+    LF_WS_BOW = G"weapon.bows",
+    LF_WS_FERAL = "Дикий бій",
+    -- Systems/SettingsPanel.lua: the raid maps' kill marks box (the box itself is MAP_HIDE_KILL_MARKS)
+    OPT_HIDE_MAP_KILLS_BUTTON = "Сховати кнопку позначок убивств",
+    OPT_HIDE_MAP_KILLS_BUTTON_TIP = "Ховає поле позначок убивств на картах рейдів. Позначки лишаються показаними чи схованими, як ви їх залишили.",
+    -- Systems/ItemPreview.lua: the last line of an item's preview tooltip
+    ITEM_PREVIEW_NOTE = "Попередній перегляд — коли сервер побачить цей предмет, з'явиться звичайна підказка гри.",
 }
 if ns then
     local all = ns.uiStrings or {}

@@ -59,7 +59,8 @@ end
 -- entries, and prof.* for the recipes' professions. "Ring" -> "Каблучка". Plus game.mount (journal 2.1.3
 -- types a mount's loot "Mount"; the owner's word «Маунт»), and game.pet for a pet's loot "Pet" («Вихованець»).
 -- Journal 3.0.10's raid loot (Systems/Raids.lua): game.spell for a tome's type, item.tier_set for a tier piece.
-local SLOT_IDS = { ["game.mount"] = true, ["game.pet"] = true, ["game.spell"] = true }
+-- Journal 3.0.14's raid loot: game.toy for a toy's type.
+local SLOT_IDS = { ["game.mount"] = true, ["game.pet"] = true, ["game.spell"] = true, ["game.toy"] = true }
 local function SlotParts()
     local t = {}
     local G = UADD.Glossary

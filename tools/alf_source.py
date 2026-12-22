@@ -50,8 +50,8 @@ LITERALS = {
         "Shoulders", "Chest",
     ],
     "AtlasLootClassic/GUI/GUI.lua": [
-        "Select Module", "Select Subcategory", " |cff00ff00*NEW*|r", "Forever Best in Slot Lists",
-        "TBC Phase 0 Pre-BiS", "Forever Phase 0 Pre-BiS |cff00ff00*NEW*|r",
+        "Select Module", "Select Subcategory", "Forever Best in Slot Lists",
+        "TBC Phase 0 Pre-BiS", "Forever Phase 0 Pre-BiS",
     ],
     "AtlasLootClassic/Advanced/Core.lua": [
         "Sort: required skill", "Sort: equip level", "Sort: item level", "Sort: original layout",

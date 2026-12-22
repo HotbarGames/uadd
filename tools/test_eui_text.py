@@ -89,6 +89,7 @@ class Text(unittest.TestCase):
         self.assertEqual(RE.group_of("EllesmereUIOptions", "UnitFrames_Options/A.lua"), "O2c")
         self.assertEqual(RE.group_of("EllesmereUIBags", "A.lua"), "A04")
         self.assertEqual(RE.group_of("EllesmereUI", "EllesmereUI_Release10Popup.lua"), "XA")
+        self.assertEqual(RE.group_of("EllesmereUI", "EllesmereUI_SLCPopup.lua"), "XA", "a login announcement: news")
 
     def test_check(self):
         en = "%d gizmos plonked"

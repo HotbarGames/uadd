@@ -186,7 +186,7 @@ local function Popups()
     local lib = LibStub and LibStub("LibDialog-1.0RS", true)
     if not lib or type(lib.delegates) ~= "table" then return end
     for _, d in pairs(lib.delegates) do
-        if type(d) == "table" then Put(d, "text") end
+        if type(d) == "table" then Put(d, "text") if ns.PopupButtons then ns.PopupButtons(d, Put) end end
     end
 end
 

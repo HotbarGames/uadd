@@ -246,6 +246,7 @@ ns.UA = {
     ["Revered with"] = "Шанований:", -- compared by Attune: baked into step names before the faction
     ["Honored with"] = "Почесний:", -- compared by Attune: baked into step names before the faction
     ["Neutral with"] = "Нейтральний:", -- compared by Attune: baked into step names before the faction
+    ["Friendly with"] = "Дружній:", -- compared by Attune: baked into step names before the faction
     ["Inside"] = G"map.inside",
     ["OR"] = "АБО",
     ["Required level"] = "Потрібен рівень",
@@ -321,6 +322,7 @@ ns.UA_GLUED = {
     ["Revered with"] = { "{} %s", "Шанований: %s" },
     ["Honored with"] = { "{} %s", "Почесний: %s" },
     ["Neutral with"] = { "{} %s", "Нейтральний: %s" },
+    ["Friendly with"] = { "{} %s", "Дружній: %s" },
     ["NPC Not Found"] = { "{} (ID %s)", "Не знайдено даних про НІП (ID %s)" },
 }
 

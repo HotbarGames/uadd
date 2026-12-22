@@ -271,12 +271,12 @@ R[12] = function()
     local function Chat(a, b) return "|cff66bbffSAO: " .. a .. "\n" .. b .. "|r" end
     local pop, later = E["Code.77050af9"] .. E["Code.ef2f4aff"], string.format(E["Code.d73a7cbf"] .. E["Code.79f64a1b"], path)
     local want = string.format(D["Code.d73a7cbf"] .. D["Code.79f64a1b"], path)
-    local size = E["Code.56be5b0d"] .. "|cFFFF8000" .. E["Code.0b880c2f"] .. "|r)"
+    local size = E["Code.f547a91e"] .. " (|cFFFF8000" .. E["Code.0b880c2f"] .. "|r)"
     local p, l, z = C.PopText(pop), C.Line(Chat(E["Code.0f5ff5d9"], later)), ns.Words.Translate(size)
     Res(out, "the real glued popup text is whole Ukrainian, and flips back", p == D["Code.77050af9"] .. D["Code.ef2f4aff"]
         and C.PopEnglish(p) == pop, p)
     Res(out, "the real glued chat line is whole Ukrainian", l == Chat(D["Code.0f5ff5d9"], want), l)
-    Res(out, "the real glued slider label is whole Ukrainian", z == D["Code.56be5b0d"] .. "|cFFFF8000" .. D["Code.0b880c2f"] .. "|r)", z)
+    Res(out, "the real glued slider label is whole Ukrainian", z == D["Code.f547a91e"] .. " (|cFFFF8000" .. D["Code.0b880c2f"] .. "|r)", z)
     local odd = E["Code.77050af9"] .. "and now they wobble."     -- one piece unknown
     local la = C.Line(Chat(E["Code.0f5ff5d9"], E["Code.d73a7cbf"] .. "beside the gizmo"))
     Res(out, "one piece unknown: the popup and the chat line stay whole English", C.PopText(odd) == nil and la == nil,
@@ -284,7 +284,7 @@ R[12] = function()
     local T2 = {} for k, v in pairs(D) do T2[k] = v end
     for _, g in ipairs(ns.Words.GLUED) do T2[g[1]] = nil end
     T2["Code.ef2f4aff"] = nil
-    Res(out, "a piece with no row of ours: no row for its whole", ns.Words.Glue(T2, {}) == 2 and T2[ns.Words.GLUED[1][1]] == nil)
+    Res(out, "a piece with no row of ours: no row for its whole", ns.Words.Glue(T2, {}) == 3 and T2[ns.Words.GLUED[1][1]] == nil)
     return out
 end
 

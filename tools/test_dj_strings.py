@@ -49,7 +49,9 @@ KEEP_AS_IS = {"OPT_DISCORD", "LF_STAT_MP5", "LF_STAT_HP5"}
 # - ENGLISH: a game name no source has (lesson 9), so the line stays English.
 PVP_LUA = REPO / "UADD_DungeonJournal" / "PvP.lua"
 ENGLISH = {"MAP_GATE_KROLDOK_KEY": "the key's item name is in neither ClassicUA nor UALL Forever",
-           "MAP_OBJ_DAL_BLOSSOM": "journal 3.0.10: names an NPC whole, no route gives it in this map note"}
+           "MAP_OBJ_DAL_BLOSSOM": "journal 3.0.10: names an NPC whole, no route gives it in this map note",
+           "MAP_OBJ_ROL_EDWARD": "journal 3.0.14: names an NPC no source has, in a map note",
+           "MAP_BARROW_BROOCH": "journal 3.0.14: names an item no source has, in a map tip"}
 
 
 def game_npc_keys():

@@ -19,9 +19,24 @@ local function Cached(box, en, fn)
     return box.uk
 end
 
+-- The game's own answer words its settings prompt uses since 1.7.7 (the path provider's question): the glossary's,
+-- by the global's English on this client (an English client only: ns.On).
+local GAME = { YES = "ui.yes", NO = "ui.no" }
+local function Game(en)
+    local Gl = U.Glossary
+    if type(Gl) ~= "table" or type(Gl.Text) ~= "function" then return nil end
+    for name, id in pairs(GAME) do
+        if rawget(_G, name) == en then
+            local ok, uk = pcall(Gl.Text, id)
+            return ok and type(uk) == "string" and uk ~= "" and uk or nil
+        end
+    end
+end
+
 -- Our Ukrainian for a whole text of Waypoint UI, or nil.
 local function Look(en)
     local uk = ns.Words.Translate(en)
+    if type(uk) ~= "string" or uk == en then uk = Game(en) end
     if type(uk) ~= "string" or uk == en then return nil end
     return uk
 end

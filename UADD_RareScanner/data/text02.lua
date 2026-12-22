@@ -1,10 +1,20 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.25. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["LOOT_ORDER"] = "Порядок здобичі"
+T["LOOT_ORDER_DESC"] = "Визначає порядок здобичі в підказках і на панелі здобичі."
+T["LOOT_ORDER_UPGRADE"] = "За покращенням"
+T["LOOT_ORDER_QUALITY"] = "За якістю"
+T["LOOT_ORDER_DROP_CHANCE"] = "За шансом випадіння"
+T["LOOT_MAX_ITEMS"] = "Кількість предметів"
+T["LOOT_MAX_ITEMS_DESC"] = "Максимальна кількість предметів на панелі здобичі."
+T["LOOT_ITEMS_PER_ROW"] = "Предметів у рядку"
+T["LOOT_ITEMS_PER_ROW_DESC"] = "Кількість предметів у одному рядку панелі здобичі. Якщо вона менша за максимум, буде показано кілька рядків."
+T["LOOT_TOOLTIPS_COVENANT"] = "Показувати потрібний ковенант"
 T["LOOT_TOOLTIPS_COVENANT_DESC"] = "Деякі предмети може забрати лише певний ковенант. Якщо увімкнено, у підказці таких предметів буде вказано потрібний ковенант."
 T["LOOT_TOOLTIPS_CANIMOGIT"] = "Підтримка CanIMogIt"
 T["LOOT_TOOLTIPS_CANIMOGIT_DESC"] = "Показувати дані CanIMogIt у підказках здобичі."
@@ -144,4 +154,3 @@ T["ENABLE_SCAN_MACRO_GLOW_DESC"] = "Якщо увімкнено, кнопка м
 T["ENABLE_SCAN_MACRO_PER_CHAR"] = "Створити макрос лише для поточного персонажа"
 T["ENABLE_SCAN_MACRO_PER_CHAR_DESC"] = "Якщо увімкнено, макрос створюється для поточного персонажа, а не спільно для всіх персонажів облікового запису."
 T["EXPLORER_WANTED_TITLE"] = "Система відстеження розшукуваних рідкісних НІП"
-T["EXPLORER_WANTED_ENABLE"] = "Увімкнути відстеження розшукуваних рідкісних НІП"

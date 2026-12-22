@@ -1,7 +1,7 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`
 Module Lua: read its groups' lessons whole, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
-A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
+A: all modules; P: some/once.
 
 ## Fonts, drawing
 - 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
@@ -106,7 +106,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
 - 65 A Only tools/land.py lands: splits, no hand strip
 - 68 A Installed facts (version, guardLast): live, not pin
-- 69 A Tool refuses unused input (run.py --fresh only); short keys unique (ALIAS)
+- 69 A Tool refuses unused input; short keys unique (ALIAS)
 - 74+ P Client probe: at load, before addons' login, marked; unmarked: named skip
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
@@ -118,6 +118,7 @@ A: all modules; P: some/once. EN/UA/Cyr: English/Ukrainian/Cyrillic
 - 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list)
 - 107 A Fix ends in player data (triage.py)
 - 108 A Why EN: U.Lost
+- 111 A Line-range rules: PIN=pin
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): that list first

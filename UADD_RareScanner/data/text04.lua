@@ -1,4 +1,4 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.25. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
@@ -78,6 +78,9 @@ T["EXPLORER_CUSTOM_ITEMS_LIST_VALIDATION"] = "Рядок неправильни�
 T["EXPLORER_CUSTOM_ITEMS_WRONG_IDS_VALIDATION"] = "Гра не знайшла частину введених ID предметів. Список дивіться в чаті."
 T["EXPLORER_CUSTOM_ITEMS_DELETE_GROUP_CONFIRMATION"] = "Точно видалити цю групу з усіма предметами в ній?"
 T["MAP_MENU_RESET_ROUTE_CONFIRMATION"] = "Перерахувати маршрут до рідкісних НІП від вашої поточної позиції? Поточний маршрут може змінитися."
+T["WANTED_INTRO"] = "|cffffd100RareScanner: нова система розшукуваних рідкісних НІП|r\n\nЄ рідкісний НІП, за яким ви полюєте вже кілька днів? Позначте його як розшукуваного, і інші гравці сповістять вас, коли знайдуть його. Один клік, і ви в їхній групі, щоб убити чи приручити його.\n\nЦе необов'язково, і система вимкнена, доки ви її не ввімкнете."
+T["WANTED_INTRO_SETUP"] = "Налаштувати"
+T["WANTED_INTRO_LATER"] = "Не зараз"
 T["EXPLORER_NO_RESULTS"] = "Нічого не знайдено"
 T["EXPLORER_FILTER_IGNORE_COLLECTIBLES"] = "Ігнорувати незібране"
 T["EXPLORER_FILTER_PETS"] = "Здобич: незібрані вихованці"
@@ -177,9 +180,3 @@ T["MAP_MENU_RARE_NPCS"] = "Значки рідкісних НІП"
 T["MAP_MENU_SHOW_RARE_NPCS"] = "Показувати значки рідкісних НІП на карті"
 T["MAP_MENU_DISABLE_LAST_SEEN_FILTER"] = "Показувати рідкісних НІП, яких ви бачили давно і які можуть відродитися"
 T["MAP_MENU_DISABLE_WEEKLY_REP_FILTER"] = "Показувати рідкісних НІП, які сьогодні не дають репутації"
-T["MAP_MENU_SHOW_DEAD_RARE_NPCS"] = "Показувати значки вже вбитих рідкісних НІП на карті"
-T["MAP_MENU_SHOW_NOT_DISCOVERED_RARE_NPCS"] = "Показувати значки невиявлених рідкісних НІП на карті"
-T["MAP_MENU_SHOW_FRIENDLY_RARE_NPCS"] = "Показувати значки дружніх рідкісних НІП на карті"
-T["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "Показувати значки групи власних НІП '%s' на карті."
-S["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "f"
-T["MAP_MENU_SHOW_ACHIEVEMENT_RARE_NPCS"] = "Показувати значки рідкісних НІП із невиконаних досягнень на карті"

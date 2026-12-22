@@ -1,4 +1,4 @@
--- Made by tools/make_alf_text.py build from AtlasLoot Forever v1.6.7. Do not edit: change the review files
+-- Made by tools/make_alf_text.py build from AtlasLoot Forever v1.7.4. Do not edit: change the review files
 -- (local/alf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the English as shown: an AL key or a literal text of the code).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text.
@@ -180,4 +180,6 @@ T["Code.6ba6a76a"] = "|cffff0000Ніколи|r"
 T["Code.e0612c80"] = "|cff54ff54Цього тижня|r"
 T["Code.bff5481a"] = "Сховати\nпрогноз"
 T["Code.f0e90ecf"] = "Розрахунок"
-T["Code.f3e74348"] = " |cff00ff00*НОВЕ*|r"
+T["Code.57e50cb4"] = "Списки BiS для Forever"
+T["Code.592c60f1"] = "TBC: фаза 0, Пре-BiS"
+T["Code.718da711"] = "Forever: фаза 0, Пре-BiS"

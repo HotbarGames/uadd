@@ -54,6 +54,8 @@ def picks(src, exact, temps):
     p["prompts"] = [(key(en), en) for en, k in src if k.endswith("_REPLACEPROMPT") and key(en) in temps]
     p["capital"] = next((en for en in one if not re.search(r"\b[a-z]", en)), one[0])
     # the map pin tooltip's remove hint (its own locale key), else any shipped text
+    # PathLab's route steps (Steps.lua): locale key -> English, only the shipped ones
+    p["path"] = {k: en for en, k in src if k.startswith("PATHLAB_") and (exact.get(key(en)) or key(en) in temps)}
     p["hint"] = next((en for en, k in src if k == "MAP_PIN_REMOVE_WITH_RIGHT_CLICK" and exact.get(key(en))), p["tab"])
     return p
 

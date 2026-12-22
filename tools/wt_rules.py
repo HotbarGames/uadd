@@ -46,6 +46,19 @@ SORTS = {
     "%s (%.1f, %.1f)": "nvv",                # zone (x, y): Rows.lua
     "%s — %s": "nn",                    # zone - weapon master: WeaponGrouping.lua
     "• %s": "v",                             # the levels view's count, its own font string: Views.lua
+    # the recipe-sources popup (12.1.1, WhatsTraining_RecipeSources): every %s is a game name; a name the
+    # routes lack keeps the whole line English. Its load-failed line (an error text in the slot) stays English.
+    "Search area (%s)": "n",                 # a zone
+    "Recipe: %s": "n",                       # an item (the recipe)
+    "%s • %d recorded positions": "nv",      # a zone, a count
+    "Teaching item: %s": "n",                # an item
+    "Requires %s (%d)": "nv",                # a profession, its skill level
+    "Requires completing %s": "n",           # a quest
+    "Requires %d × %s": "vn",                # a count, an item
+    "Chance to discover while crafting eligible %s recipes": "n",   # a profession
+    "Chance to discover when crafting %s": "n",                     # a spell (the craft)
+    "Craft %s": "n",                         # an item
+    "Craft using %s": "n",                   # a spell (the craft)
 }
 # A price row (Utils.lua priceRowLabel) with its "best price" mark glued on.
 ROWS = ("%s · %s · %d%% off", "%s · no reputation")

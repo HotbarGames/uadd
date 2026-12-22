@@ -26,6 +26,7 @@ import sys
 import flow_wp_errors as E
 import flow_wp_font as WF
 import flow_wp_hold as H
+import flow_wp_path as PL
 import flow_wp_steps as S
 import flow_wp_tip as T
 import halves_mods
@@ -34,7 +35,8 @@ from flow_wp_texts import MODULE, module_there, picks, rows, shipped, templates
 from loader import Addon, Client, lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOTS = ("WUIWaypointFrame", "WUIPinpointFrame", "WUISettingFrame", "WUINavigatorFrame")
+ROOTS = ("WUIWaypointFrame", "WUIPinpointFrame", "WUISettingFrame", "WUINavigatorFrame",
+         "WUINavigationOverlayFrame")
 
 
 def _game(p, locale="enUS", cut=None, miss=(), before=None):
@@ -88,6 +90,13 @@ def game_a(check, p, src, temps):
     _errors(c, check, "game A")
 
 
+def game_p(check, p):
+    c, M = _game(p)
+    PL.path(check, M, p)
+    PL.answers(check, M)
+    _errors(c, check, "game P (PathLab steps, prompt answers)")
+
+
 def game_b(check, p):
     c, M = _game(p, miss=ROOTS)
     ok = M.on() and S.t(M, "button") == S.w(M, p["button"]) and S.t(M, "input") == S.w(M, p["input"])
@@ -119,7 +128,10 @@ def mutants(check, p):
                            ("holdrecord", "16", lambda M: H.hold(quiet, M, p)),
                            ("pintip", "17", lambda M: T.tip(quiet, M, p)),
                            ("pinhold", "17", lambda M: T.tip(quiet, M, p)),
-                           ("pinoff", "17", lambda M: T.tip(quiet, M, p))):
+                           ("pinoff", "17", lambda M: T.tip(quiet, M, p)),
+                           ("step", "20", lambda M: PL.path(quiet, M, p)),
+                           ("stepall", "20", lambda M: PL.path(quiet, M, p)),
+                           ("yesno", "21", lambda M: PL.answers(quiet, M))):
         out = []
         c, M = _game(p, cut=cut)
         ok = run(M)
@@ -151,8 +163,9 @@ def run(check, facts):
         check("our-words checks (skipped: too little Ukrainian shipped yet)", True, len(exact))
         return halves_mods.wp(check, None, [], halves_mods.SKIP)
     check(f"real texts for each step read from the installed Waypoint UI ({p['n']} shipped)", True, "")
-    for game in (lambda: game_a(check, p, src, temps), lambda: game_b(check, p), lambda: game_e(check, p),
-                 lambda: mutants(check, p), lambda: game_c(check, p), lambda: WF.run(check, p, _game)):
+    for game in (lambda: game_a(check, p, src, temps), lambda: game_p(check, p), lambda: game_b(check, p),
+                 lambda: game_e(check, p), lambda: mutants(check, p), lambda: game_c(check, p),
+                 lambda: WF.run(check, p, _game)):
         game()
         gc.collect()
     facts["shipped"] = p["n"]

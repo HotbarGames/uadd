@@ -71,7 +71,7 @@ MUTANTS = {
     "glue": ("Words.lua", "Glue(ns.SAO, ns.SORT)\n", "\n", 12),
 }
 # The real pieces of its glued texts (step 12), read from the installed addon at run time, never written down.
-PIECES = ("Code.77050af9", "Code.ef2f4aff", "Code.d73a7cbf", "Code.79f64a1b", "Code.0f5ff5d9", "Code.56be5b0d",
+PIECES = ("Code.77050af9", "Code.ef2f4aff", "Code.d73a7cbf", "Code.79f64a1b", "Code.0f5ff5d9", "Code.f547a91e",
           "Code.0b880c2f")
 
 

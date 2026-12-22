@@ -13,11 +13,15 @@ from test_banned_words import BANNED
 
 # The tables below come from the scan of the pin (tools/lp_source.py all). Line numbers are of Leatrix_Plus.lua at
 # PIN; tools/test_lp_text.py fails when the pinned version moves, so the ranges get checked again on each update.
-PIN = "1.60.41"
+PIN = "1.60.47"
 SORTS = {
     "Code.cf492171": "f", "Code.c5b81b9d": "f",     # info card: "... over <a player> ... talents / item level"
     "Code.b8a68d87": "n", "Code.c3a75def": "n",     # model viewer: the unit may be an NPC (a game name, lesson 9)
     "Code.5852cf40": "v",                           # XP bar tip: the slot holds a number (BreakUpLargeNumbers)
+    "Code.7019a7b9": "t",                           # quest tip: the quest kind, our text (the game's tag keeps it EN)
+    **{"Code." + h: "n" for h in (                  # battleground, zone, escort quest and item names (lesson 9)
+        "fc565782", "8b36df75", "129ce750", "6a4f6903", "49471fd9", "bf8cafe8", "0ef8ae10")},
+    "Code.42730469": "v", "Code.44bd8852": "v",     # quest ID numbers
 }
 STAY = {            # key -> why it stays English (lesson 14: a saved or compared word; lead decision 6)
     "Code.9c369d6d": "chat history: restored lines are compared and saved (lead 6, lesson 14)",
@@ -35,6 +39,35 @@ STAY = {            # key -> why it stays English (lesson 14: a saved or compare
     **{"Code." + h: "flight countdown spoken by the game's English text-to-speech voice" for h in (
         "9f35e0b1", "f32f5054", "462217bb", "e2eb6cab", "b6dfd9fe", "8be8ee54", "925c59c6", "9751c042",
         "5c708604", "5d9677f9", "264516b8", "f3965abf", "62f4393b")},
+    # 1.60.47 (2026-12-22)
+    **{"Code." + h: "sample player name in the test summon" for h in (
+        "dabb8a45", "a9eca552", "12e2de0f", "816d6eee", "b0b4344f", "03cc1827", "4648183b", "9449f18c", "ba875365",
+        "bc95e6b7", "7ab480c7", "c1aa44e8", "3641ca01", "0dc6c9b3", "0dd5060f", "3f8c82cc")},
+    **{"Code." + h: "a game name (item, holiday transform) as a label (lesson 9)" for h in (
+        "0e17edae", "c13efcb1", "b23a8fa5", "b0a18e8d", "c8148b76", "c5fc88ea")},
+    **{"Code." + h: "chat line glued with a spell name (lesson 6)" for h in ("8f6d5169", "17191c7f", "fa3cacd2")},
+    # CreateSentence draws these sentences in pieces that are no key, so neither they nor their choices can be ours
+    # until a hook rebuilds the sentence (a choice alone would give a half-Ukrainian line).
+    **{"Code." + h: "sentence with a choice, drawn in pieces: needs a hook" for h in (
+        "0f0d9556", "ca856dd3", "1a737412", "f221542e", "5a7cfddd", "b4f01619", "33349f44", "3a4ccb5a", "0e44f938",
+        "bfa9809b", "82c16a39", "0196b51e", "39121a36", "3ae59258", "b42a9540")},
+    **{"Code." + h: "a language's own name in the Language list" for h in (
+        "cb4e554f", "6a578d75", "22921048", "2291fe1b", "3b029f93", "a5fe8016", "2a1b765b")},
+    **{"Code." + h: "translation report for other game languages, sent to the author" for h in (
+        "1f1ac2d0", "0fac64d4", "7259f36b", "995a50c7")},
+    "Code.3e97879b": "key name",
+    "Code.abc14530": "piece of a frame name",
+    "Code.2bd85afb": "machine string (a unit link)",
+    "Code.0edc9243": "piece of a game global's name",
+    "Code.0a6e32e6": "import format word, read by the importer",
+    "Code.68779df7": "import format word, read by the importer",
+    "Code.dc0fb6e7": "a brand (the Blizzard theme)",
+    "Code.83c5493e": "the addon's own name (a chain style)",
+    "Code.3298b84c": "heading glued with the game's quality word",
+    "Code.fc5ba446": "tooltip tag in the tooltip body that ClassicUA translates",
+    "Code.443d8fad": "fallback for the game's own Requires line",
+    "Code.72771daf": "glued after the game's Requires line (lesson 6)",
+    "Code.b0d4d7f6": "glued with a puzzle pattern's name",
 }
 # Bare words the code uses as frame-name pieces, table fields or kinds; shown only when inside L[...] (ctx "L").
 TOKENS = {"Code." + h for h in ("7c8a9822", "0b8814ae", "7c8e906e", "7c8bb125", "8f241115", "8f2a076c", "7c833fc8",
@@ -53,54 +86,58 @@ NOTES = {}          # key -> where it shows
 BOX = set()         # keys in a fixed box: filled by tools/lp_source.py from each text's call (box_limit)
 LONG = {}           # key -> its own letter limit (the same)
 MAXLEN = 34         # a fixed box: the UA at most this long unless in LONG
+WIDE = {"Code.b72d048e": 9}     # a tab whose glossary word is one letter over the guess; tools/test_width.py measures it
 MAX_BATCH = 150
 BATCH_FILES = {}    # file -> batch; every other file: batch 1
-EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Plus.lua left out (moved to 1.60.41 by content, 2026-12-11)
-    (851, 859, "talent tree names: game names, a table built once"),
-    (1844, 1901, "scene place names: game names (lesson 9)"),
-    (8794, 8805, "item names: game names"),
-    (13593, 13699, "admin-only test sound notes"),
-    (20027, 20027, "report-to-author data"), (20030, 20030, "report-to-author data"),
-    (20034, 20034, "report-to-author data"), (20036, 20036, "report-to-author data"),
-    (20040, 20041, "report-to-author data"),
-    (20376, 20396, "dead debug code"),
-    (21762, 21772, "a filter's name lists: other players' names"),
+EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Plus.lua left out (moved to 1.60.47 by section, 2026-12-22)
+    (900, 908, "talent tree names: game names, a table built once"),
+    (1919, 1976, "scene place names: game names (lesson 9)"),
+    (9890, 10060, "built-in quest rules: NPC names, quest titles, what each NPC is for (game names, lesson 9)"),
+    (10489, 10489, "battleground names: game names"),
+    (15933, 16039, "admin-only test sound notes"),
+    (22274, 22274, "report-to-author data"), (22277, 22277, "report-to-author data"),
+    (22281, 22281, "report-to-author data"), (22283, 22283, "report-to-author data"),
+    (22287, 22288, "report-to-author data"),
+    (22686, 22706, "dead debug code"),
+    (23205, 23215, "a filter's name lists: other players' names"),
+    (26546, 26555, "tooltip tag words of other game languages: never shown on an English client"),
     # The tooltip body also holds the item level and talent spec lines: the spec is a talent tree name (game name,
     # lesson 52) and the addon compares the drawn heading (lesson 14), so they stay English with it.
-    (24928, 25486, "the Enhance tooltip body: ClassicUA translates it"),
-    (25627, 25629, "zone names in five languages, compared with the zone"),
-    (25716, 26405, "music player page 9: game names and the words it compares (lead 6)"),
-    (26467, 26514, "Settings canvas: addon names and its web address"),
-    (26585, 26888, "LoadVarChk: setting names"),
-    (29416, 29416, "sent to the General channel: other players read it"),
+    (26557, 26769, "the Enhance tooltip body: ClassicUA translates it"),
+    (26771, 27445, "the Enhance tooltip body: ClassicUA translates it"),
+    (28276, 28276, "zone names in eight languages, compared with the zone"),
+    (28361, 29050, "music player page 9: game names and the words it compares (lead 6)"),
+    (29116, 29163, "Settings canvas: addon names and its web address"),
+    (29278, 29640, "LoadVarChk: setting names"),
+    (34081, 34081, "sent to the General channel: other players read it"),
     # /ltp: only the commands its help lists are the player's (reset, wipe, realm, rest, quest, hk, grid, zygor,
     # movie, enigma, rsnd, ra, con, help); the rest are the author's (lead 4: /ltp debug prints stay English)
-    (29475, 29527, "/ltp developer commands"), (29560, 29592, "/ltp developer commands"),
-    (29659, 29685, "/ltp developer commands"), (29694, 29751, "/ltp developer commands"),
-    (29758, 29844, "/ltp developer commands"), (29849, 29940, "/ltp developer commands"),
-    (29946, 29962, "/ltp developer commands"), (29985, 30040, "/ltp developer commands"),
-    (30168, 30290, "/ltp developer commands"), (30311, 30323, "/ltp developer commands"),
-    (30385, 30395, "/ltp developer commands"),
-    (30399, 31751, "/ltp developer and admin commands"),
+    (34140, 34192, "/ltp developer commands"), (34225, 34257, "/ltp developer commands"),
+    (34324, 34350, "/ltp developer commands"), (34359, 34416, "/ltp developer commands"),
+    (34423, 34509, "/ltp developer commands"), (34514, 34605, "/ltp developer commands"),
+    (34611, 34627, "/ltp developer commands"), (34650, 34705, "/ltp developer commands"),
+    (34833, 34955, "/ltp developer commands"), (34976, 34988, "/ltp developer commands"),
+    (35050, 35060, "/ltp developer commands"),
+    (35064, 36450, "/ltp developer and admin commands"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Plus.lua
-    (1, 4718, 1, "automation, social, info card options"),
-    (4719, 8573, 2, "keybinds, social, mute, Wowhead, dressing room, loot, quests"),
-    (8574, 14197, 3, "sell junk, repair, durability, chat, sound finder"),
-    (14198, 23088, 4, "chat history, minimap, flight, transforms, Train All, filters, release"),
-    (23089, 29448, 5, "recent chat, tooltip, borders, panel helpers, events"),
-    (29449, 31777, 6, "/ltp help and the player's /ltp messages"),
-    (31778, 99999, 7, "options panel pages (checkbox labels and tips)"),
+    (1, 4719, 1, "automation, social, info card options"),
+    (4720, 11641, 2, "keybinds, social, mute, Wowhead, dressing room, loot, quests"),
+    (11642, 18681, 3, "sell junk, repair, durability, chat, sound finder"),
+    (18682, 24532, 4, "chat history, minimap, flight, transforms, Train All, filters, release"),
+    (24533, 34113, 5, "recent chat, tooltip, borders, panel helpers, events"),
+    (34114, 36483, 6, "/ltp help and the player's /ltp messages"),
+    (36484, 99999, 7, "options panel pages (checkbox labels and tips)"),
 ]
 BATCHES = [         # batch number -> what it covers (split() cuts an area over MAX_BATCH into equal parts)
-    (1, "info card, model viewer, automation options (lines 1-4718)"),
-    (2, "keybinds, social, mute, Wowhead, dressing room, loot, quests (4719-8573)"),
-    (3, "sell junk, repair, durability, chat, sound finder (8574-14197)"),
-    (4, "chat history, minimap button and its menu, flight times (14198-)"),
+    (1, "info card, model viewer, automation options (lines 1-4719)"),
+    (2, "keybinds, social, mute, Wowhead, dressing room, loot, quests (4720-11641)"),
+    (3, "sell junk, repair, durability, chat, sound finder (11642-18681)"),
+    (4, "chat history, minimap button and its menu, flight times (18682-)"),
     (5, "transforms, Train All, filters, release, weather, widgets"),
-    (6, "recent chat, tooltip options, borders, panel helpers, events (23089-29448)"),
-    (7, "/ltp help and the player's /ltp messages (29449-31777)"),
-    (8, "options panel pages, first half (31778-)"),
+    (6, "recent chat, tooltip options, borders, panel helpers, events (24533-34113)"),
+    (7, "/ltp help and the player's /ltp messages (34114-36483)"),
+    (8, "options panel pages, first half (36484-)"),
     (9, "options panel pages, second half"),
 ]
 PLURAL = re.compile(r"\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}")
@@ -211,7 +248,7 @@ def check(key, en, ua):
     for rx, (use, why) in BANNED.items():
         if re.search(rx, ua, re.I):
             problems.append(f"banned word: use {use} ({why})")
-    limit = LONG.get(key, MAXLEN) if key in BOX else None
+    limit = WIDE.get(key, LONG.get(key, MAXLEN)) if key in BOX else None
     if limit and len(plain.split("\n")[0]) > limit:
         problems.append(f"too long for its box: {len(plain)} > {limit}")
     return problems

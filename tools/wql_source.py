@@ -96,10 +96,18 @@ def header_texts(addon):
 
 
 XML_FS = re.compile(r"<FontString\b([^>]*)>", re.S)
+# Since 2.22 the window's title is a DialogHeaderTemplate child's key value (textString), which the game's
+# DialogHeaderMixin draws on its Text.
+XML_KV = re.compile(r"<KeyValue\b([^>]*)>", re.S)
+
+
+def _unxml(s):
+    return s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
 
 
 def xml_texts(addon):
-    """[(kind, text, line)] of each FontString with a text= in the /wql window (the URL line skipped by name)."""
+    """[(kind, text, line)] of each FontString with a text= in the /wql window (the URL line skipped by name), and
+    of the header's textString key value."""
     p = Path(addon) / XML
     if not p.is_file():
         return []
@@ -107,8 +115,11 @@ def xml_texts(addon):
     for m in XML_FS.finditer(src):
         attrs = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
         if "text" in attrs and attrs.get("name") != URL_NAME:
-            text = attrs["text"].replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"')
-            out.append(("label", text, src.count("\n", 0, m.start()) + 1))
+            out.append(("label", _unxml(attrs["text"]), src.count("\n", 0, m.start()) + 1))
+    for m in XML_KV.finditer(src):
+        attrs = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        if attrs.get("key") == "textString" and attrs.get("value"):
+            out.append(("label", _unxml(attrs["value"]), src.count("\n", 0, m.start()) + 1))
     return out
 
 

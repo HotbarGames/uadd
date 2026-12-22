@@ -97,7 +97,6 @@ return {
   ["de09c045"] = "Знайдіть Селище Зорепаду в локації «{zone:Winterspring}» і поговоріть із НІП «{npc:Wynd Nightchaser}».",
   ["46f252d1"] = "Вступний крок до завдання «{quest:Fragments of the Past}».",
   ["701919f4"] = "Принесіть предмет «{item:Enchanted Thorium Bar}», предмет «{item:Crystal Restore}»: 5 шт. і предмет «{item:Vial of Dire Water}» до НІП «{npc:Aurora Skycaller}» біля місцевості «{zone:Northpass Tower}» у локації «{zone:Eastern Plaguelands}».",
-  ["63bc30f5"] = "Наповніть її флакон у зловісному ставку в місцевості «{zone:Eldreth Row}» у західному крилі підземелля «{zone:Dire Maul}»; також принесіть 1 предмет «{item:Enchanted Thorium Bar}» і «{item:Crystal Restore}»: 5 шт.\n\nНеобов’язкове вступне завдання:",
   ["56c2ba1f"] = "Здобудьте особливий корм для духа коня. Схоже, такий корм можна дістати в НІП «{npc:Merideth Carlson}» у місцевості «{zone:Southshore}». Вирушайте до підземелля «{zone:Dire Maul}» у локації «{zone:Feralas}» і вбийте боса «{npc:Tendris Warpwood}». Так ви звільните духа «{npc:Ancient Equine Spirit}». Нагодуйте його особливим кормом, щоб заспокоїти. Насамкінець віддайте йому предмет «{item:Arcanite Barding}», щоб він його благословив.",
   ["a2615301"] = "Завдання паладина на бойового коня. Убийте боса «{npc:Tendris Warpwood}», потім нагодуйте духа «{npc:Ancient Equine Spirit}» і віддайте йому предмет «{item:Arcanite Barding}». Візьміть із собою предмет «{item:Manna-Enriched Horse Feed}» від НІП «{npc:Merideth Carlson}» у місцевості «{zone:Southshore}».",
   ["e1eed8e7"] = "Знайдіть предмет «{item:Gauntlet of Gordok Might}» і поверніть його до НІП «{npc:Captain Kromcrush}» у підземеллі «{zone:Dire Maul}». За словами Кромкраша, «давня байка» каже, що Тортельдрін — «моторошний» ельф, який називав себе принцом, — украв її в одного з королів Ґордоків.",
@@ -132,7 +131,6 @@ return {
   ["41c8734c"] = "Принесіть «{item:Bolt of Runecloth}»: 4 шт., «{item:Rugged Leather}»: 8 шт., «{item:Rune Thread}»: 2 шт. і предмет «{item:Ogre Tannin}» НІП «{npc:Knot Thimblejack}». Зараз він закутий у кайдани в крилі Ґордоків підземелля «{zone:Dire Maul}».",
   ["4b5d1650"] = "Книга класу «Шаман». Клацніть на книгу, щоб почати завдання.",
   ["5340bd46"] = "Поверніть предмет «{item:Nostro's Compendium of Dragon Slaying}» у місцевість «{zone:Athenaeum}».",
-  ["58ae0b48"] = "Для класів «Воїн» і «Паладин». Потім Лідрос дає завдання «{quest:The Forging of Quel'Serrar}», яке завершується в рейді «{zone:Onyxia's Lair}».",
   ["65e15f65"] = "Принесіть предмет «{item:Libram of Protection}», 1 предмет «{item:Pristine Black Diamond}», «{item:Large Brilliant Shard}»: 2 шт. і 1 предмет «{item:Frayed Abomination Stitching}» НІП «{npc:Lorekeeper Lydros}» у підземеллі «{zone:Dire Maul}», щоб отримати предмет «{item:Arcanum of Protection}».",
   ["664d98d0"] = "Книга класу «Друїд». Клацніть на книгу, щоб почати завдання.",
   ["6bdbd351"] = "Принесіть предмет «{item:Libram of Focus}», 1 предмет «{item:Pristine Black Diamond}», «{item:Large Brilliant Shard}»: 4 шт. і «{item:Skin of Shadow}»: 2 шт. НІП «{npc:Lorekeeper Lydros}» у підземеллі «{zone:Dire Maul}», щоб отримати предмет «{item:Arcanum of Focus}».",
@@ -146,4 +144,7 @@ return {
   ["d1c53ab1"] = "Книга класу «Паладин». Клацніть на книгу, щоб почати завдання.",
   ["d3339aef"] = "Книга класу «Жрець». Клацніть на книгу, щоб почати завдання.",
   ["a6fa83fd"] = "Він з’являється лише після того, як хтось здере шкуру з трупа боса «{npc:The Beast}». Потім Маліфус пропонує обміни на предмет «{item:Pristine Hide of the Beast}».",
+  ["510f1a8b"] = "Вирушайте до підземелля «{zone:Dire Maul}» у локації «{zone:Feralas}» і здобудьте «{item:Satyr Blood}»: 15 шт. із сатирів «{npc:Wildspawn Satyr}», які живуть у місцевості «Квартал Скривленого Лісу». Потім поверніться до НІП «Даїо Старезний» у місцевості «{zone:The Tainted Scar}».",
+  ["91c771e3"] = "Це частина завдань, які відкривають закляття:",
+  ["4320f7f8"] = "Як дістатися до місцевості «Лютий Ставок»: увійшовши в місцевість «{zone:Dire Maul}», не йдіть проходом до великого саду з порталами підземелля, а просто тримайтеся лівого боку: там і буде ставок.\n\nНеобов’язкове вступне завдання:",
 }

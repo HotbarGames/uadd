@@ -15,6 +15,7 @@ SORTS_BY_PATH = {
     # A1 common words (CL): n a spell, boss or NPC; f a player (coloured by BigWigs)
     r"CL\.(marker|autotalk_notice|autoPlayerChoice_notice|you|you_icon|cast|interrupted|over|underyou|aboveyou)": "n",
     r"CL\.stackyou": "vn",
+    r"CL\.buff_other": "tn",
     r"CL\.(marker_player_desc|marker_npc_aura_desc|marker_npc_desc)": "nv",
     r"CL\.stack": "vnf",
     r"CL\.on": "nf",

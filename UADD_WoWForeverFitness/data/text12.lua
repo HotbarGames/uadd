@@ -5,6 +5,8 @@
 local _, ns = ...
 local T = ns.WFF or {}; ns.WFF = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.e62d6a35"] = "|cffffc15a[WFF]|r Нагадування про розписки при вході вимкнено. /wffiou on вмикає його назад."
+T["Code.decf4649"] = "|cffffc15a[WFF]|r Використання: /wffiou check ІмяПерсонажа"
 T["Code.3e99e1ec"] = "джерело не записано (зроблено до 1.3.0)"
 T["Code.a3c8bb68"] = "Використання: /wffiou forget ІмяПерсонажа"
 T["Code.5f586cf6"] = "|cffffc15a[WFF]|r Нагадування про розписки при вході ввімкнено."
@@ -199,8 +201,6 @@ T["Code.ac875b24"] = "здогад %s"
 S["Code.ac875b24"] = "v"
 T["Code.2f607dae"] = " кидає вам виклик на СМЕРТЕЛЬНИЙ КИДОК від %s на "
 S["Code.2f607dae"] = "v"
-T["Code.7018d2f3"] = "%s і ще %s"
-S["Code.7018d2f3"] = "fv"
 T["Code.43efa0ed"] = " ставить проти вас: \"%s\" на "
 S["Code.43efa0ed"] = "f"
 T["Code.f37cffe3"] = " і ще %s"

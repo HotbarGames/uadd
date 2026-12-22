@@ -82,7 +82,7 @@ STAY = {
     "6:1e884d27", "4:7c9a1661", "4:7c9dcb54", "4:7c9a2d85", "6:192c7473", "7:c73b1d70",  # /ttpaste words
     "12:d6a5efbf",                                                                       # waypoint source id
     "41:eb955247", "42:547022be", "41:9dbecd19", "37:e4965282",                          # debug lines
-    "2:00597841", "3:0b889596",                                                          # their is/not
+    "2:3c317e9b", "3:0b889596",                                                          # their is/not
     "18:04c9ebe2",                                                                       # no English word
     "81:9831dabf", "96:aeb2f3ad", "71:814ad743", "71:39f5bbda",                          # command-only help
 }

@@ -1,10 +1,11 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.0.8. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c976ad34"] = "Після прив'язки перетягніть до краю й виберіть напрямок росту, щоб елемент зберігав місце в куті, коли розмір панелей змінюється."
 T["Code.61db7c05"] = "Резервна прив'язка до %1$s"
 S["Code.61db7c05"] = "t"
 T["Code.5d33a0d0"] = "Прив'язати до %1$s"
@@ -216,6 +217,7 @@ T["Code.a0a4337f"] = "Мітка групи гравця"
 T["Code.1c5eea16"] = "квадрат"
 T["Code.7c959ff3"] = "мертвий"
 T["Code.59a0eec8"] = "не в мережі"
+T["Code.20286c33"] = "Сховано налаштуванням \"Показувати групи\". Щоб показати, позначте цю групу в \"Показувати групи\" на вкладці \"Рейд\"."
 T["Code.ea57b089"] = "Перегляд накладки"
 T["Code.2344dd27"] = "Попередній перегляд"
 T["Code.61b087a1"] = "СТИЛЬ РАМОК"
@@ -254,6 +256,8 @@ T["Code.162b485b"] = "Конфлікт клавіш"
 T["Code.99381d73"] = "%s також призначено на:"
 S["Code.99381d73"] = "v"
 T["Code.f7ed39af"] = "Талант не вибрано"
+T["Code.819898fc"] = "Застосовує лише %s. Інші розвіювання додайте окремими прив'язками."
+S["Code.819898fc"] = "n"
 T["Code.581022c4"] = "Глобальні прив'язки"
 T["Code.99296d7a"] = "Додати глобальну прив'язку"
 T["Code.c28fc34a"] = "Макроси"
@@ -273,7 +277,3 @@ T["Code.49918c1b"] = "Скидати завислий вибір цілі зак
 T["Code.d7ef34b3"] = "Перед застосуванням прив'язки скасовувати закляття, що все ще чекає на ціль (курсор зі світною рукою після застосування на істоту, яка не підходить), щоб натискання застосовувало закляття, а не пропадало."
 T["Code.672176a8"] = "Рамки під курсором"
 T["Code.cbec147c"] = "Усі рамки істот"
-T["Code.389b327c"] = "Рамки рейду й групи EUI"
-T["Code.28e8b8e5"] = "НАЛАШТУВАННЯ ДЛЯ ЗАКЛЯТЬ"
-T["Code.0e1c1865"] = "Закляття"
-T["Code.0da743f7"] = "Макрос"

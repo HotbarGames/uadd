@@ -1,4 +1,4 @@
--- Made by tools/make_dt_text.py build from Details! Damage Meter 20261207.15467.172. Do not edit: change the review files
+-- Made by tools/make_dt_text.py build from Details! Damage Meter 20261210.15472.172. Do not edit: change the review files
 -- (local/dt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -148,9 +148,14 @@ T["Code.ef5cf279"] = "Details! Трекер ДПС на арені в реаль
 T["Code.eefa1f2c"] = "Груповий ДПС у реальному часі"
 T["Code.8ff0b78e"] = "Автозапуск коду"
 T["Code.2e4dc022"] = "Details! Інтеграція з Plater Nameplates"
+T["Code.5987d0cc"] = "Усередині ліворуч"
+T["Code.8af0b1ff"] = "Усередині праворуч"
+T["Code.b52348b4"] = "Усередині вгорі"
+T["Code.c4284e96"] = "Усередині внизу"
 T["Code.9b62a71d"] = "ДПС у реальному часі на табличці імені:"
 T["Code.288d278c"] = "щоб вимкнути це налаштування, може знадобитися /reload."
 T["Code.77ed3dc0"] = "Показувати ДПС у реальному часі"
+T["Code.dea792d1"] = "Показувати ДПС у реальному часі на табличці імені.\n\nДПС у реальному часі рахується зі шкоди, завданої цілі за останні 5 секунд."
 T["Code.ff6d278a"] = "Точка прив'язки"
 T["Code.92e82ff2"] = "До якого боку таблички імені прикріплено текст."
 T["Code.dd94bfbf"] = "Зсув прив'язки по X"
@@ -159,6 +164,7 @@ T["Code.c9d694a0"] = "Зсув прив'язки по Y"
 T["Code.871dc6ff"] = "Трохи зсунути текст по вертикалі."
 T["Code.f355b150"] = "Лише ваш ДПС у реальному часі на табличці імені:"
 T["Code.fb609702"] = "Показувати ДПС у реальному часі (ваш)"
+T["Code.7ae3b315"] = "Показувати ДПС у реальному часі, який ви зараз завдаєте цілі.\n\nДПС у реальному часі рахується зі шкоди, завданої цілі за останні 5 секунд."
 T["Code.1ed9d28d"] = "Уся отримана шкода на табличці імені:"
 T["Code.161ed23c"] = "Показувати всю отриману шкоду"
 T["Code.09fd50d9"] = "Показує всю шкоду, яку отримала ця істота"

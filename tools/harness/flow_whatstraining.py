@@ -239,6 +239,10 @@ def run(check, facts):
         p["title"] = title(exact) or p["label"]
     game_a(check, facts, p, src, temps)
     gc.collect()
+    if p["n"]:
+        import flow_whatstraining_reach     # 12.1.1's recipe sources: popup, nameless windows, mark tooltip
+        flow_whatstraining_reach.run(check, p)
+        gc.collect()
     game_c(check, p)
     gc.collect()
     import flow_whatstraining_names     # game names from UALL Forever, and the foreign-frame leave (5b)
@@ -262,9 +266,12 @@ def run_checks():
 
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_whatstraining.py [--prove]
-    if "--prove" in sys.argv:           # the mutants of the font-object step
+    if "--prove" in sys.argv:           # the mutants of the font-object step, then of the recipe-sources step
         import flow_whatstraining_objs
-        sys.exit(flow_whatstraining_objs.prove())
+        import flow_whatstraining_reach
+        a = flow_whatstraining_objs.prove()
+        b = flow_whatstraining_reach.prove()
+        sys.exit(a or b)
     cs, fs = run_checks()
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))

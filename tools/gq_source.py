@@ -85,7 +85,10 @@ def dynamic_range(addon, rel, first, last):
             inside.add(n)
             if re.search(end, line):
                 end = None
-    return [(v, (rel, n)) for kind, v, n in luatok.tokens(luatok.read(p)) if kind == S and n in inside]
+    toks = list(luatok.tokens(luatok.read(p)))
+    # A `key = "..."` field is an id, never shown (CustomSpec.lua FIELDS draws only L[field.label]).
+    return [(v, (rel, n)) for i, (kind, v, n) in enumerate(toks) if kind == S and n in inside
+            and not (i >= 2 and toks[i - 1][:2] == (Y, "=") and toks[i - 2][:2] == (N, "key"))]
 
 
 GUIDE = "PortraitGuide.lua"

@@ -99,6 +99,14 @@ function W.read()
     return t, face
 end
 
+-- Its filter window (GearQuestFilterWindow, under its log window): made once; {i: text}, {i: face}.
+function W.filter() GearQuestStandIn.Filter() end
+function W.filters()
+    local t, face = {}, {}
+    for i, fs in ipairs(GearQuestFilterWindow.texts) do t[i], face[i] = fs:GetText() or "", Face(fs) end
+    return t, face
+end
+
 function W.english(spec) return string.format(GearQuestStandInFeed.ctx, spec) end
 function W.heads() return GearQuestStandInFeed.heads end
 function W.boxes()

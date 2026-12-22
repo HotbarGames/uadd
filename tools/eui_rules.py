@@ -23,7 +23,9 @@ from test_banned_words import BANNED  # noqa: E402
 
 # key -> why it stays English (lesson 14: a saved or compared word; EnKey compares are M's runtime). These two are
 # sent to other players' chat (SendChatMessage) and found there by a token: translating would break the request.
-STAY = {"Code.b8ace777": "chat request text, found by its token", "Code.1475d5f9": "chat request text sent to a channel"}
+STAY = {"Code.b8ace777": "chat request text, found by its token", "Code.1475d5f9": "chat request text sent to a channel",
+        "Code.7c796c1e": "a copied bag category's name: saved in the player's data (lesson 14)",
+        "Code.db67d45a": "the Simple Loot Council module's own name (by its author), as the addon names it"}
 NOTES = {}          # key -> where it shows
 BOX = set()         # keys in a fixed box (none named by map A)
 LONG = {}           # key -> its own letter limit

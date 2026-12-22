@@ -14,6 +14,16 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-22, found by our checks (harness flow_gq.py "window 7b"; no in-game look, rule of 2026-12-02):
+GearQuest Forever, its new Filter window (GearQuestFilterWindow, opened from the main window): labels with no font
+call of their own (GameFontNormalSmall and the like: «Усі», «Лише», play-style names, side rows, button labels) got
+our Ukrainian from Locale.lua but kept the Latin file, since the module put our font only where GearQuest calls its
+own font helpers. Fixed: UADD_GearQuestForever/Filter.lua, post-hooks on its window's build and refresh and a pass in
+Module.lua's on/held/off steps: each text there that shows Cyrillic gets our font through the core (U.CyrOnLocked,
+else U.CyrOnOwn, read back; a button's label in every state), its own font back when it does not; a Cyrillic text no
+font took gets its English (lesson 32 again). Check: `flow_gq_window.py --prove` step "window 7b" (mutants
+`filterfont` cuts the pass, `filterrefresh` the refresh hook).
+
 Closed 2026-12-16, found by our checks (harness boxes.lua, run.py "no boxes on screen: ql" and "qctl"; no in-game
 look, rule of 2026-12-02): Questie, any options tab opened for the first time (Settings > AddOns > Questie, or its
 own window), in or out of a fight: Questie builds the tab's controls in a hidden scroll box and shows them all when

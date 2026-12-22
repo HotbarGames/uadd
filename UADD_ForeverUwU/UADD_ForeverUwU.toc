@@ -12,6 +12,7 @@
 # Our Ukrainian only, keyed by the hash of each English text, then the code.
 data/text01.lua
 Words.lua
+Placer.lua
 Screen.lua
 Canvas.lua
 Chat.lua

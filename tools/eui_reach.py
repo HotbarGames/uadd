@@ -17,8 +17,10 @@ PARENT = "EllesmereUI"
 # Folders that never show on Forever (their TOC says standard only) or hold no code of ours.
 NOT_SHOWN = {"EllesmereUIFriends", "EllesmereUIMythicTimer", "EllesmereUILocales"}
 # Files of the parent that stay English whatever their keys (lesson 43: a release-notes popup, video guides, news).
+# The SLC popup (10.2) is a once-per-account login announcement of a new module, like the Kick Tracker one: players
+# read it before our update reaches them.
 NEWS_FILES = {"EllesmereUI_Release10Popup.lua", "EllesmereUI_KickTrackerPopup.lua", "EllesmereUI_VideoGuides.lua",
-              "EUI_WhatsNew_Options.lua"}
+              "EUI_WhatsNew_Options.lua", "EllesmereUI_SLCPopup.lua"}
 # A news file that also holds a popup shown every time (lesson 78): only the Register("<id>", {...}) blocks named here
 # are read; every other line of the file stays hidden, as news. The presets popup opens from the Profiles page and the
 # Presets tab each time (plain Show, never a once-only fire).

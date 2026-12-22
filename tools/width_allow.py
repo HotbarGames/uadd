@@ -91,8 +91,11 @@ ALLOW = {
         11:950ec22f/787f178a 14:0e8a7c7a/68aa142b 14:73704e0a/4bb2d8d4 23:e7747180/552c5f65
     """),
     "UADD_ForeverUwU": _base("""
-        11:94ccfeaa/be2c5060 4:7c832812/7bee8c82 5:0dddcd53/eda79e0c 6:a75c7bdb/b19482f2
-    """),
+        4:7c832812/7bee8c82 5:0dddcd53/eda79e0c 6:a75c7bdb/b19482f2
+    """) | {
+        "4:7c84400b/5b727907": "the placing bar's button is a fixed 80 px (Placer.lua SetSize 80, 22): the English uses "
+                               "about a third of it, the glossary's six-letter word (ui.done) still fits with room",
+    },
     "UADD_ForeverXPBar": _base("""
         13:bee59c74/b153c760 14:8e37f7a1/4853885e 18:bd257932/b0c13879 19:e2415e2e/d2446c27 21:1b7077b1/cce7f626
         2:3aa4c3c8/0db3d006 3:0b87d89a/2f064979 3:0b881080/9c68e153 4:7c8656bf/85b6e777 4:7c8cdcea/8a38e3eb
@@ -117,7 +120,12 @@ ALLOW = {
     "UADD_LeatrixMaps": _base("""
         18:786e9901/530c91de 19:d5292878/2cbe824c 4:7c89bbd5/43ef1b88 4:7c8a9822/415c4e06 5:0d602d41/e38ff9c3
         5:0e043268/83f1e0c4 7:2344dd27/59a71ac1 7:7385af7b/2f611cd7 8:8aca3ff6/51b7b779
-    """),
+    """) | {
+        "4:7c8c61c0/2490508e": "not a tab: a MakeTx section heading on the points of interest Display page, left-aligned "
+                               "with the whole page width free to its right; one word, no shorter Ukrainian",
+        "9:ea984629/a3bfcf0d": "not a tab: a MakeSL slider caption (points of interest and dungeon map icon size) over a "
+                               "slider about 220 px wide; the Ukrainian fits it, and «Розмір» alone would lose «значків»",
+    },
     "UADD_LeatrixPlus": _base("""
         10:29852c66/8c639d3d 10:62ffd2a3/a1dd2c87 10:c6499c98/48645dcf 10:f8bd278d/2c3bf4b0 11:61bf4bdc/f5c7c66e
         11:92d257ec/ca71c923 11:a9cbed53/2040d551 11:e2c1806f/e794e918 12:1c7c57ce/faee9d4b 12:a87841a3/260e65ef
@@ -128,7 +136,23 @@ ALLOW = {
         4:7c8cdcea/8a38e3eb 4:7c8d11b5/2dd7df34 5:0dfaa637/3271c78c 5:0e043268/83f1e0c4 6:c9991ee7/8ecf29ac
         6:ca554e72/35413594 7:175bb05b/15972ff5 7:85792eca/fe08db41 8:8aca3ff6/de3b38a2 8:ba7951f9/e41dceb5
         9:29c729a5/d59444d7 9:87516da5/12cf0e49 9:87da50bc/74070e85 9:96ea8b75/d2d76d88 9:9bf2abde/4b27c960
-    """),
+    """) | {h: why for why, hashes in (
+        # Leatrix Plus 1.60.47, read in its code (2026-12-22): flagged by the 6-line guess only
+        ("no tab: a check label in a settings list, 302 px before the addon cuts it and shows it on hover", """
+            19:c6b51912/fbbee12e 19:cb8bbdad/671b6d56 20:a08a77eb/9155ccc8 20:e3926a0a/fd3029c6
+            21:2b038745/92269988 21:4f0e6615/10a6895e 21:7f21b7ec/1e89e98a 21:88af66c9/2233d036
+            21:b966afe8/63534138 22:83719db2/448169ce 22:b384ef89/8cbf81fa 24:3fcb186f/1dea590a
+            24:b4bd819e/a0b1ba50 25:41af1151/a843aa34 25:5bcd06ec/e16c857a 16:3199c6d9/b96178fe"""),
+        ("section heading over a settings list: free text on its own line", "10:624627f0/64aa0f1a 13:8c9ca91d/a8b43cc2"),
+        ("tooltip line, list row, list heading or search hint with room to spare", """
+            12:1167ade7/737f86bc 13:055e9447/9a3cc70a 15:d1502418/daa1a5e6 19:7f460fb1/f8c2d15e"""),
+        ("panel tab: the tab takes its text's width and the addon fits the row (tighter padding, then cut with "
+         "hover); three or four short words fit", "5:0e0cdab0/edec463a 6:a6b5d595/f47f843e"),
+        ("dropdown caption or choice in a 146 px dropdown; the word fits", "6:a77cefc0/b493b1c7 6:acae5503/9068ff05 "
+         "11:1959670e/1310a444 12:44f51081/0c519772"),
+        ("list column heading or the line over the list: nothing beside it to run into",
+         "3:0b88120b/7ed416ed 6:c3266907/7a79d921 9:1e363afc/18838d79"),
+    ) for h in hashes.split()},
     "UADD_LeatrixSounds": _base("""
         11:cebf97d7/9985c378 12:04548556/cc455143 19:00695877/d3823866 21:cb6e7ea1/f1f74492 7:3f2ab7f7/0b6a3da3
         9:5d1aa896/33d0c77b
@@ -202,7 +226,16 @@ ALLOW = {
         15:077eea11/18083d19 15:1412642f/f3f75b1f 15:1cc7a39d/3e034be2 15:c6693412/b413899e 16:0d257c07/2046a1e9
         17:4481c4a9/f650dc35 17:c4e85868/c9762c95 19:6f69fbd9/b00fdfc8 3:0b880763/63adcbd3 5:0d602d41/e38ff9c3
         6:cd4f6d8a/3271c78c
-    """),
+    """) | {
+        # 12.21 Advanced > IDs rows (pinned NativeOptionsAdvanced.lua 107-118). The "tab" signal is the options
+        # engine's `tabs.advanced` a few lines below, not a tab. A place checkbox sits in a "quarter" control:
+        # 0.24 of the canvas minus 5 px (QuestieOptionsLayout.lua 30, 238), its label that minus 40 px
+        # (QuestieOptionsControls.lua 33, 186): about 100 px on a 600 px canvas, and it wraps.
+        "7:50ddfed0/3d7de8da": "IDs place checkbox label in a quarter control (~100 px, wraps): «Підказка» is 52 px",
+        "7:4f876291/757944d9": "IDs place checkbox label in a quarter control (~100 px, wraps): «Подорож» is 57 px",
+        "5:0e1c1865/8ae79ce7": "shown only in the Journey details' requirement line (JourneyQuestDetails.lua 716, a "
+                               "wrapping text row, label: value); «Закляття» is 49 px",
+    },
     "UADD_RoadToSixty": _base("""
         10:654ca02e/14c6b05e 11:cb609b81/22908df0 12:8fd0686d/a8a1ec21 21:0f3807ac/3881969c 23:fbcb2fdd/d83d0247
         24:17a20aae/dc6ae6e0 3:0b87d4ae/fc6fa036 3:0b880763/63adcbd3 3:0b881080/55b2fb32 4:7c89bbd5/43ef1b88

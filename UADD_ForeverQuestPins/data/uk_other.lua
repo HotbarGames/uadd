@@ -21,6 +21,7 @@ T["Could not create a waypoint for this quest."] = "Не вдалося ство
 T["Quest"] = "Завдання"
 T["Breadcrumb quest"] = "Вступне завдання"
 T["Includes a breadcrumb quest"] = "Містить вступне завдання"
+T["Its follow-up quest is complete or in your quest log."] = "Наступне завдання вже виконане або є у вашому журналі завдань."
 T["Quest giver NPC "] = "НІП, що видає завдання, "
 T["%d possible spawn locations"] = "Можливих місць появи: %d"
 T["Click to track this quest start."] = "Клацніть, щоб відстежувати початок цього завдання."

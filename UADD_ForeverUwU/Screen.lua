@@ -196,7 +196,7 @@ local function Canvas() return ns.Canvas and ns.Canvas.Get() end
 local function OnOptions() if ns.Canvas then ns.Canvas.OnOptions() end end
 
 local function Roots()
-    local list = {}
+    local list = ns.Placer and ns.Placer.Roots() or {}      -- its placing bar and spots (Placer.lua)
     for _, name in ipairs(ROOTS) do
         local f = rawget(_G, name)
         if type(f) == "table" then list[#list + 1] = f end
@@ -217,7 +217,7 @@ W = U.Walk({
     skip = SKIP,
     Lookup = function(en, fs)
         if type(fs) == "table" and Mochiy(fs) then return nil, false end       -- lock 2
-        local uk = ns.Words.Translate(en)
+        local uk = ns.Words.Translate(en) or (ns.Placer and ns.Placer.Game(en))
         if uk and type(fs) == "table" then
             HookFont(fs)
             if TabLabel(fs) then FitLater() end

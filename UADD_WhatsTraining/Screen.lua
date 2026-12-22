@@ -37,11 +37,13 @@ local walked = Weak()
 local foreign = Weak()    -- frame -> true: looked at once, with a parent, not What's Training?'s (or forbidden):
                           -- its next CreateFontString leaves at once (an OnShow walk still finds a late one)
 local shown = {}
+local tops = Weak()       -- frame -> true: a nameless window of its own (Unnamed.lua), scanned as a root
 local busy = false
 local queue, queued = {}, false
 local ROOTS = { "WhatsTrainingOverlay", "WhatsTrainingFrame", "WhatsTrainingSettings",
     "WhatsTrainingTrainerController", "WhatsTrainingTrainAllConfirmation", "WhatsTrainingTrainAllButton",
-    "WhatsTrainingFloatingFrame", "WhatsTrainingCraftingPage" }
+    "WhatsTrainingFloatingFrame", "WhatsTrainingCraftingPage",
+    "WhatsTrainingRecipeSources" }                    -- 12.1.1: the recipe-sources popup (made on first open)
 S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 
 local Is, Owned = ns.Own.Is, ns.Own.Owned     -- Own.lua: which frames are the addon's
@@ -216,17 +218,22 @@ Flush = function()
     local list = queue
     queue, nQueued = {}, 0
     if not ns.On() then return end
+    local found = false
     for f in pairs(list) do
-        -- "no": forbidden, or not What's Training?'s and with a parent (one with none yet may get one)
+        -- "no": forbidden, or not What's Training?'s and with a parent (one with none yet may get one); a
+        -- nameless window of its own is marked first by the title it shows (Unnamed.lua)
         local ok, own = pcall(function()
             if Forbidden(f) then return "no" end
             if Owned(f) then return "yes" end
-            return f.GetParent and f:GetParent() and "no" or nil
+            if not (f.GetParent and f:GetParent()) then return nil end
+            local top = ns.Own.MarkUnnamed(f)
+            if top then tops[top], found = true, true end
+            return Owned(f) and "yes" or "no"
         end)
         if ok and own == "yes" then U.SafeCall(Regions, f)
         elseif not ok or own == "no" then foreign[f] = true end
     end
-    if NewRoot() then U.SafeCall(S.Scan) end
+    if found or NewRoot() then U.SafeCall(S.Scan) end
 end
 
 -- Every CreateFontString of the game passes here (core U.OnNewFontString, under U.SafeCall): table look-ups,
@@ -256,19 +263,22 @@ local function OnRootShow(self)
 end
 
 -- Every window of What's Training? we can reach now (after login, when it shows, after "on").
+local function ScanRoot(f, budget)
+    walked[f] = nil
+    Walk(f, budget)
+    if f.HookScript and not shown[f] then
+        shown[f] = true
+        f:HookScript("OnShow", function(self) U.SafeCall(OnRootShow, self) end)
+    end
+end
+
 function S.Scan()
     local budget = { 20000 }
     for _, name in ipairs(ROOTS) do
         local f = rawget(_G, name)
-        if type(f) == "table" then
-            walked[f] = nil
-            Walk(f, budget)
-            if f.HookScript and not shown[f] then
-                shown[f] = true
-                f:HookScript("OnShow", function(self) U.SafeCall(OnRootShow, self) end)
-            end
-        end
+        if type(f) == "table" then ScanRoot(f, budget) end
     end
+    for f in pairs(tops) do U.SafeCall(ScanRoot, f, budget) end   -- its nameless windows (Unnamed.lua)
 end
 
 -- Redo every hooked font string: ours when wanted, the English when not.

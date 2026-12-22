@@ -1,4 +1,4 @@
--- Made by tools/make_sao_text.py build from SpellActivationOverlay 3.1.5 3.1.5. Do not edit: change the review files
+-- Made by tools/make_sao_text.py build from SpellActivationOverlay 3.1.5 3.2.4. Do not edit: change the review files
 -- (local/sao/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -40,12 +40,17 @@ T["Code.81da3a0d"] = "Цей параметр тимчасовий, доки Bli
 T["Code.797e6df6"] = "Не можна відкрити налаштування в бою. Вони відкриються автоматично після бою."
 T["Code.c218e0f5"] = "Скидання налаштувань..."
 T["Code.b0c0faa5"] = "Налаштування скинуто."
+T["Code.c295d247"] = "Тест"
+T["Code.0b880c2f"] = "Новий"
 T["Code.f6820c8c"] = "Масштаб"
 T["Code.c796372c"] = "Зсув"
+T["Code.f547a91e"] = "Центр X"
+T["Code.e1897dff"] = "Центр Y"
 T["Code.295e67da"] = "Відлік на екрані"
-T["Code.56be5b0d"] = "Розмір ("
-T["Code.0b880c2f"] = "Новий"
-T["Code.826ba4fb"] = "Звук ефекту"
-T["Code.c295d247"] = "Тест"
+T["Code.873fe185"] = "Розмір"
+T["Code.005975aa"] = "Вгору"
+T["Code.7c84413d"] = "Вниз"
+T["Code.7c887790"] = "Ліворуч"
+T["Code.0e063143"] = "Праворуч"
 T["Code.d42319cb"] = "Сяйво кнопок"
 T["Code.374caad0"] = "Сповіщення"

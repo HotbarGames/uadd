@@ -108,6 +108,8 @@ OpenMailSubject = OpenMailFrame:CreateFontString("OpenMailSubject")
 WorldMapFrame = window("WorldMapFrame")
 WorldMapFrame.ScrollContainer = CreateFrame("ScrollFrame", nil, WorldMapFrame)
 WorldMapFrame.ScrollContainer.Child = CreateFrame("Frame", nil, WorldMapFrame.ScrollContainer)
+-- The client sizes the canvas to the map art (1002 x 668 on Classic maps); HBD-Pins reads it in its layout.
+WorldMapFrame.ScrollContainer.Child:SetSize(1002, 668)
 WorldMapFrame.BorderFrame = CreateFrame("Frame", nil, WorldMapFrame)
 WorldMapFrame.overlayFrames, WorldMapFrame.dataProviders, WorldMapFrame.pinPools = {}, {}, {}
 function WorldMapFrame:GetMapID() return 1453 end
@@ -200,16 +202,25 @@ end
 function H.settingsCategories() return categories end
 
 -- Pools and mixins some libraries reach for.
+-- As the client's ObjectPoolMixin: Acquire makes a new object with the pool's createFunc (creationFunc before
+-- 11.x) and Release runs its resetFunc (resetterFunc), so a library that sets its own (HereBeDragons-Pins,
+-- pinned Questie/Libs/HereBeDragons/HereBeDragons-Pins-2.0.lua 372-387) gets its own pins.
 function CreateFramePool(kind, parent, template, reset)
     local pool = { active = {}, inactive = {} }
+    pool.createFunc = function() return CreateFrame(kind or "Frame", nil, parent, template) end
+    pool.resetFunc = reset
     function pool:Acquire()
         local f = table.remove(self.inactive)
         local new = f == nil
-        f = f or CreateFrame(kind or "Frame", nil, parent, template)
+        f = f or (self.createFunc or self.creationFunc)(self)
         self.active[f] = true
         return f, new
     end
-    function pool:Release(f) self.active[f] = nil self.inactive[#self.inactive + 1] = f if reset then reset(self, f) end end
+    function pool:Release(f)
+        self.active[f] = nil self.inactive[#self.inactive + 1] = f
+        local r = self.resetFunc or self.resetterFunc
+        if r then r(self, f) end
+    end
     function pool:ReleaseAll() for f in pairs(self.active) do self:Release(f) end end
     function pool:EnumerateActive() return pairs(self.active) end
     function pool:GetNumActive() local n = 0 for _ in pairs(self.active) do n = n + 1 end return n end
@@ -227,10 +238,29 @@ MapCanvasDataProviderMixin = {
     OnAdded = function(self, map) self.owningMap = map end, OnRemoved = function() end,
     RefreshAllData = function() end, RemoveAllData = function() end, OnMapChanged = function() end,
 }
-MapCanvasPinMixin = { OnLoad = function() end, SetPosition = function() end, UseFrameLevelType = function() end }
+MapCanvasPinMixin = { OnLoad = function() end, SetPosition = function() end, UseFrameLevelType = function() end,
+    GetMap = function(self) return self.owningMap end, SetScalingLimits = function() end,
+    OnAcquired = function() end, OnReleased = function() end,
+    ApplyCurrentPosition = function() end, ApplyCurrentScale = function() end }
 BackdropTemplateMixin = { SetBackdrop = function() end, SetBackdropColor = function() end,
     SetBackdropBorderColor = function() end, ApplyBackdrop = function() end }
 function WorldMapFrame:RemoveAllPinsByTemplate() end
-function WorldMapFrame:AcquirePin(template) local p = CreateFrame("Frame", nil, self) return p end
+-- As the client's MapCanvasMixin:AcquirePin: a pool per template (a library may have put its own in pinPools),
+-- OnLoad on a new pin, then pinTemplate/owningMap, Show and OnAcquired(...). HereBeDragons-Pins lays out its
+-- icons in OnAcquired (pinned Questie HBD-Pins 712-717); without it its layer and layout size stayed nil.
+function WorldMapFrame:AcquirePin(template, ...)
+    local pool = self.pinPools[template]
+    if not pool then
+        pool = CreateFramePool("Frame", self:GetCanvas(), nil)
+        self.pinPools[template] = pool
+    end
+    local pin, new = pool:Acquire()
+    pin.pinTemplate, pin.owningMap = template, self
+    if new and pin.OnLoad then pin:OnLoad() end
+    pin:Show()
+    if pin.OnAcquired then pin:OnAcquired(...) end
+    return pin
+end
+function WorldMapFrame:GetGlobalPinScale() return self.globalPinScale or 1 end
 function WorldMapFrame:RemovePin() end
 function WorldMapFrame:IsMaximized() return false end

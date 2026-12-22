@@ -9,8 +9,13 @@ def cuts(F):
         "button": ("Module.lua", "    if uk and not popOurs then return nil end\n", "", F.stays, False),
         "bindguard": ("Module.lua", "            if now == uk then _G[name] = en end", "            _G[name] = en",
                       F.bindings, False),
-        "getpoint": ("Module.lua", '                if ok and p == "TOPLEFT" and type(y) == "number" and y > 0 then '
-                     "Label(r, out) end\n", "                Label(r, out)\n", F.typed, True),
+        "getpoint": ("Module.lua", '                if ok and type(y) == "number" and ((p == "TOPLEFT" and y > 0)\n'
+                     '                    or (p == "BOTTOMLEFT" and rel == "TOPLEFT" and y >= 0)) then Label(r, out) end\n',
+                     "                Label(r, out)\n", F.typed, True),
+        # since 2.22 the title is the Text of a DialogHeaderTemplate child: without the walk into it, English
+        "header": ("Module.lua", 'then Label(head.Text, out) end', "then end", F.ours, False),
+        # the header sized again to our title: without it, the art keeps the English title's width
+        "fit": ("Module.lua", "        pcall(head.Setup, head, fs:GetText())\n", "", F.loop, False),
         "urlskip": ("Module.lua", "        if not (r.GetName and r:GetName() == URL) then Label(r, out) end\n",
                     "        Label(r, out)\n", F.typed, True),
         # its font back on the hold key too (the old rule): step 5's held look must fail (owner, 2026-11-27)

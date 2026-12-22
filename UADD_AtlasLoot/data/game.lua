@@ -1,4 +1,4 @@
--- Made by tools/make_alf_text.py build from AtlasLoot Forever v1.6.7. Do not edit.
+-- Made by tools/make_alf_text.py build from AtlasLoot Forever v1.7.4. Do not edit.
 -- G: row key (Code.<hash> of the English) -> U.NameText kind of the game name: npc, zone, item or text.
 -- Only hashes: the module asks ClassicUA, then UALL Forever, at runtime; we write no game name.
 local _, ns = ...

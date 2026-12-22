@@ -45,6 +45,7 @@ PLAIN = ["L.b1dc5722", "L.c392d9dd", "L.64bd2450", "L.0de35f31", "L.7382e9dc", "
 HEADS = ["X.084a0065", "X.acb745a9", "X.d101a824", "X.0d85939d"]   # its simulator page's headings (flow_gq_window)
 CONTEXT = "L.1c2b90df"                                              # its context line, a spec label slot
 FACTIONS = ["L.f58c3b3e", "L.0d54b4b7"]                             # its simulator's faction buttons (literal)
+FILTER = ["L.3d8cfa80", "L.0b87d5be", "L.26b0889a", "L.7c8a43c7", "L.996bd3ff"]   # its filter window (flow_gq_window)
 OFF = {"UADD":"UADD_DB = { modules = { gq = { enabled = false } } }"}
 UKUA = 'GearQuestForeverDB = { settings = { locale = "ukUA" } }'
 ITEMS = ("Zorp Helm", "Шолом Зорпа", "Slow Boots", "Повільні чоботи")
@@ -98,10 +99,10 @@ def feed(langs=None):
     cols = ",".join("%s=%s" % (r, _q(en[k])) for r, k in COLS.items())
     xs = {r[0]: r[1] for r in G.x_rows(G.addon_dir())[0]}
     return ("GearQuestStandInFeed = { win = %s, opts = %s, tabs = %s, late = %s, pages = %s, menu = %s, copy = %s, "
-            "cols = {%s}, heads = %s, ctx = %s, factions = %s, %s%s }"
+            "cols = {%s}, heads = %s, ctx = %s, factions = %s, filter = %s, %s%s }"
             % (_list(p[:5]), _list(p[5:9]), _list(p[9:13]), _list(p[13:17]), _list(pages), _list(mn["menu"]),
                _q(mn["copy"]), cols, _list([xs[k] for k in HEADS]), _q(en[CONTEXT]),
-               _list([en[k] for k in FACTIONS]), roles,
+               _list([en[k] for k in FACTIONS]), _list([en[k] for k in FILTER]), roles,
                ", langs = %s" % _q(langs) if langs else ""))
 
 

@@ -29,7 +29,8 @@ DEBUG_STARTS = [r'if (cmd|sub|msg) == "(debug|dump|trace)" then', r"^function (W
 DEBUG_BRANCHES = [r'elseif msg == "(loot|phase|spot|watch)"']
 # calls whose whole argument list is a SavedVariables trace: every non-text string inside them is code
 LOG_CALLS = {"log", "logEviction"}
-STAY_ENGLISH = {"LayerSwap", "LS"}
+# "Minus"/"Plus": parts of a button texture's file name; "fight far": a state id, not a shown text
+STAY_ENGLISH = {"LayerSwap", "LS", "Minus", "Plus", "fight far"}
 # Protocol: what goes over the wire or is read back from other players' chat.
 PROTOCOL = re.compile(r"^(?i:inv layer|<LS\b|\[AutoLayer\]|LayerSwap[:;])|^layer$")
 CODE_CALLS = F.CODE_CALLS | {"SendAddonMessage", "sendAddon", "send", "whisper", "Whisper", "InviteUnit",

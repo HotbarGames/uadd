@@ -45,3 +45,34 @@ reused while the hold key was down, then hidden with no buff, was redrawn at the
 was kept for that English, so the card shown again with that buff stayed English all session. Rule: an answer that
 reads the state now ("no buff on this card") is false (asked again), never nil (kept). Fix: `UADD_OneForAll/Cards.lua`
 Card, BuffTitle, BuffSub. Check: `flow_ofa.py` step 24, mutant `cardhidden`.
+
+## 111. Line ranges kept for an old version of the addon (Leatrix Plus and Leatrix Maps, 2026-12-22)
+
+**What went wrong.** `tools/lp_rules.py` leaves out parts of Leatrix_Plus.lua by line number (developer `/ltp`
+commands, game-name tables, the tooltip body ClassicUA translates). Leatrix Plus went from 1.60.41 to 1.60.47 and
+the file grew by about 5,600 lines, but the ranges stayed. Drift showed 810 "new" texts (developer text and game
+names the ranges used to leave out), and 117 rows we had translated fell inside a stale range: a build would have
+dropped them. Leatrix Maps had the same fault (124 coverage gaps). `test_lp_text` did compare PIN with the pin,
+but its failure sat among the many others of a big update and nobody read it.
+
+**Rule.** A rules file with line ranges is only true for its PIN. When the pinned addon moves, move every range
+to the new file by its section (find each by its anchor text or function, never by adding a fixed shift), set PIN,
+and before any build check that the translated rows that are gone are only texts the addon removed.
+
+**Fix.** `tools/lp_rules.py` (all ranges, AREAS and BATCHES at 1.60.47, PIN 1.60.47, a range for the tooltip tag
+words of other game languages, a range for the new built-in quest rules' NPC names and quest titles);
+`tools/lm_rules.py` (1.60.45, done before).
+
+**Check.** `python3 -m unittest tools.test_rules_pin`: every `tools/*_rules.py` with a PIN and line ranges is
+found with its `_source.py` (FOLDER, TOC), and its PIN must be the pinned addon's version; the message says to
+move the ranges. A rules file with ranges but no `_source.py` fails too, so none is left unchecked.
+
+**Lesson 32 again, a new window whose labels get no font call (GearQuest Forever, 2026-12-22).** GearQuest 1.5 added
+a Filter window (GearQuestFilterWindow). Its headings go through its own font calls, which the module already wraps
+(Fonts.lua), but its small labels («Усі», «Лише», play-style names, side rows, button labels) keep the game font
+object they were made on, with no Cyrillic on Forever: our Ukrainian from Locale.lua drew as boxes. The module
+covered only the font calls it knew, not every label a new window makes. Rule: when an update adds a window, look at
+each label's font, not only at the font calls; a label with none gets ours through the core while it shows Cyrillic,
+its own back when it does not. Fix: `UADD_GearQuestForever/Filter.lua` (post-hooks on its window's build and refresh,
+and Module.lua's on/held/off pass; Rows.lua's CyrOn and FontBack). Check: `flow_gq_window.py --prove` step "window
+7b" (mutants `filterfont`, `filterrefresh`).

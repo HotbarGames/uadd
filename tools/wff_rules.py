@@ -18,7 +18,17 @@ BOX, LONG = getattr(W, "BOX", set()), getattr(W, "LONG", {})
 # rows kept though a slot is a game name (n): the profession lines of the Adventures and Account cards. The module
 # must give the name by a route (U.Spell, lesson 17); until it does, a line with an n slot stays whole English.
 N_OK = {"Code.88fadc20", "Code.03035dac", "Code.bae994d9"}
-STAY = {}         # key -> why it stays English (lesson 14: a saved or compared word)
+STAY = {         # key -> why it stays English (lesson 14: a saved or compared word)
+    "Code.f3e76707": "an error line the addon asks the player to report to its author: English, so the author reads it",
+    "Code.0f903ada": "the button of its patch notes popup (news, lesson 43)",
+    "Code.b5961b6c": "the button of its WoW Forever Keeps notice (news, lesson 43; Chat.lua leaves that popup English)",
+    # GuildPrune.lua: these print only when WFF_PruneGuildData is called verbose or without apply; 1.3.0 never does
+    "Code.8bd3a91c": "GuildPrune: verbose print only, never called so", "Code.96ca3b0d": "GuildPrune: verbose reason only",
+    "Code.81196f83": "GuildPrune: verbose reason only", "Code.927828f0": "GuildPrune: verbose reason only",
+    "Code.e0747adc": "GuildPrune: verbose reason only", "Code.8b7343be": "GuildPrune: verbose print only",
+    # its one shown print glues the verb and the count into one slot and ends in ':' or '.': whole English (backlog)
+    "Code.4efcfe61": "GuildPrune: verb and count in one slot (backlog)", "Code.8de0ce17": "GuildPrune: glued verb (backlog)",
+}
 WORDS = set()       # one lower-case word texts that are shown
 NOTES = {}          # key -> where it shows
 MAXLEN = 34         # a fixed box (tab, button, tile label): the UA at most this long unless in LONG

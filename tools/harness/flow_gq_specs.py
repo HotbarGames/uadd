@@ -10,6 +10,7 @@ class has a source word, else whole English (lessons 6, 9, 15). Its parts are ad
   5 a rolled suffix's name in a line: those lines its English. 6 an off-hand pair's item: the score line its English.
   7 our part throws: its English, the error reported. 8 a line it builds outside these parts: its English.
   9 a later wrapper over ours stays on off; on wraps ours on top again. 10-11 (flow_gq_sets.py): its own sets.
+  12 an off-level rank (above or below its levels) with a rolled suffix's name: the score line its English.
   Mutants (--prove): each step fails with its fix cut out (halves: the check of flow_gq.py on this game).
 """
 import os
@@ -18,6 +19,7 @@ import sys
 import flow_gq as F
 import halves_mods
 import session
+from flow_gq_specs_cuts import CUTS
 from flow_pawn_game import errors
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,7 +29,7 @@ from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 HERE = F.HERE
 ROLES = {"rank": "L.79f6a26b", "sel": "L.d0ad0ec3", "other": "L.796e4b7d", "notr": "L.42f9996b",
-         "rolled": "L.a703ad46", "pair": "L.a4c1921f"}
+         "rolled": "L.a703ad46", "pair": "L.a4c1921f", "offhi": "L.72e3ee11", "offlo": "L.d027cebc"}
 CLASSES = {"QUIXA": ["Quixarm", "Quixfur", "Quixprot"], "QUIXB": ["Quixarm", "Subtlety"],
            "QUIXC": ["Quixarm", "Quixslow"],
            # flow_gq_sets.py: a spec the route names in another sense (SENSE), labels of its own set (SET)
@@ -99,7 +101,8 @@ class Game:
         labels, out = CLASSES[cls], {"score": [], "current": [], "others": []}
         cur = labels[spec - 1]
         if e.get("rank"):
-            r = tp("sel") % (lab(cur), tp("rank") % e["rank"])
+            rank = tp(e["off"]) % (e["rank"], e["at"], e["osuffix"]) if e.get("off") else tp("rank") % e["rank"]
+            r = tp("sel") % (lab(cur), rank)
             if e.get("pair"):
                 r += " " + self.K["pair"] % e["pair"]
             out["score"].append(GOLD + r + TRAIL)
@@ -223,13 +226,28 @@ def sp9(check, g):
     return ok
 
 
+def sp12(check, g):
+    g.at("QUIXA")
+    got, want = [], []
+    for i, off in enumerate(("offhi", "offlo")):
+        e = {"id": 12 + i, "rank": 3, "off": off, "at": 24, "osuffix": "of the Quixowl", "ranks": {"s2": 2}}
+        got.append(g.lines(e))
+        rest = dict(e, rank=None)                          # we have no Ukrainian of these templates
+        want.append(g.want("en", "QUIXA", 1, e, "score") + g.want("uk", "QUIXA", 1, rest, "current")
+                    + g.want("uk", "QUIXA", 1, rest, "others"))
+    ok = got == want
+    check("specs 12: an off-level rank with a rolled suffix's name (above and below its levels): the score line its "
+          "English, whole", ok, got)
+    return ok
+
+
 def halves(check, g):
     out = []
     halves_mods.gq(lambda name, ok, detail="": out.append(bool(ok)), g.c)
     return bool(out) and all(out)
 
 
-STEPS = [sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9]
+STEPS = [sp1, sp2, sp3, sp4, sp5, sp6, sp7, sp8, sp9, sp12]
 
 
 def run(check):
@@ -244,30 +262,6 @@ def run(check):
 
 
 # ── Mutants: each cuts one fix out of the module; its step must fail ─────────────────────────────
-
-SP, LC, MD = "Specs.lua", "Locale.lua", "Module.lua"
-CUTS = {
-    "block": (LC, "pcall(Lc.block or Ours, key)", "pcall(Ours, key)", "sp1"),
-    "install": (MD, "    U.SafeCall(ns.Specs.Install)\n", "", "sp1"),
-    "noword": (SP, " or NO_WORD[en] then return nil end", " then return nil end", "sp2"),
-    "sig": (SP, "    if sig ~= last then\n", "    if false then\n", "sp3"),
-    "frame": (SP, "    if now and decided.at == now then", "    if false then", "sp3"),
-    "sync": (MD, "    U.SafeCall(ns.Specs.Sync)  ", "  ", "sp4"),
-    "restore": (MD, "    U.SafeCall(ns.Specs.Restore)\n", "", "sp4"),
-    "spoil": (SP, "    if Spoils(key) then spoiled = true end\n", "", "sp5"),
-    "rerun": (SP, '        sp, r = Build("en", nil, own, ...)\n', "", "sp6"),
-    "hookerr": (SP, "    Fault(r)\n    spoiled = true\n", "    Fault(r)\n", "sp7"),
-    "pref": (LC, 'if ours and type(s) == "string" and s:find("p", 1, true) then pkeys[key], ours = ours, nil end',
-             "", "sp8"),
-    # wraps each part once ever: on after a later wrapper, ours is not on top again
-    "ontop": (SP, '        if type(cur) == "function" and not under[cur] then\n            local mine = Make(p[3])\n'
-              '            under[mine] = cur\n            t[p[2]] = mine\n',
-              '        if type(cur) == "function" and not under[cur] and not (Sp.made or {})[p[2]] then\n'
-              '            local mine = Make(p[3])\n            under[mine] = cur\n            t[p[2]] = mine\n'
-              '            Sp.made = Sp.made or {}; Sp.made[p[2]] = true\n', "sp9"),
-    "screen": ("Screen.lua", "        local o = ns.Specs.Label(v, toEnglish)\n", "        local o = v\n", "halves"),
-}
-
 
 def prove():
     import flow_gq_sets as S

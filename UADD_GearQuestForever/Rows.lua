@@ -74,6 +74,7 @@ local function CyrOn(fs)
     FontBack(fs)
     return false
 end
+R.CyrOn, R.FontBack = CyrOn, FontBack                   -- its Filter window's labels too (Filter.lua)
 
 local function PaintRow(fs)
     rows[fs] = nil

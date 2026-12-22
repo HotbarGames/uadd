@@ -28,6 +28,10 @@ MOCHIY = {
     "Code.81ecea35": "a preview sample (Mochiy)",
     "Code.7c8e1edb": "a preview sample (Mochiy)",
     "Code.0cbbfb71": "a preview sample (Mochiy)",
+    "Code.10aa647f": "a preview sample of the Chiikawa pack (Mochiy)",
+    "Code.0189a4b0": "a preview sample of the Chiikawa pack (Mochiy)",
+    "Code.2cd2990b": "a placing spot's sample text (Placer.lua, drawn in Mochiy)",
+    "Code.1fb7bf0a": "a placing spot's sample text (Placer.lua, drawn in Mochiy)",
 }
 # Lines it glues from pieces, as they show (lesson 6): a part is a literal's key or a bare format piece. Each
 # row's key is the hash of the joined English; its pieces stay out (STAY, "a piece of a glued line").
@@ -66,6 +70,7 @@ STAY = {
     "Code.eb9206bd": "a piece of a glued line (SYNTH)",
     "Code.e520751c": "a piece of a glued line (SYNTH)",
     "Code.67258b7c": "a piece of a glued line (SYNTH)",
+    "Code.c2989091": "a sound channel name for PlaySoundFile (Streak.lua), never shown",
     **{k: "drawn in Mochiy Pop One: stays English (decision 1)" for k in MOCHIY},
 }
 # ForeverUwU.lua: only its translated prints are rows (decision 4); the rest are clip names, debug lines and the
@@ -92,8 +97,11 @@ NOTES = {
 BOX = {"Code.b4bcf95c", "Code.4c58d02a", "Code.f86dccd1", "Code.92ebf699", "Code.a75c7bdb", "Code.7c832812",
        "Code.0d0c1788", "Code.0dddcd53", "Code.476f7591", "Code.50bf5a03", "Code.d195da81", "Code.b0c64012",
        "Code.d89083dd", "Code.fa83ab45", "Code.af3fade9", "Code.018958f3", "Code.9bd61368", "Code.f37a6c7d",
-       "Code.55b82fcd", "Code.7a543ef8", "Code.26e59d77"}
+       "Code.55b82fcd", "Code.7a543ef8", "Code.26e59d77", "Code.86f43c34", "Code.2628c050", "Code.7c84400b"}
 LONG = {
+    "Code.86f43c34": 14,                                            # 110 px button (Move texts)
+    "Code.2628c050": 17,                                            # 130 px button (Reset positions)
+    "Code.7c84400b": 10,                                            # 80 px button on the placing bar
     "Code.7c832812": 7, "Code.0d0c1788": 7, "Code.0dddcd53": 7,     # 64 px buttons
     "Code.92ebf699": 10, "Code.a75c7bdb": 10,                       # 80 px buttons
     "Code.b4bcf95c": 12, "Code.4c58d02a": 12,                       # 96 px buttons

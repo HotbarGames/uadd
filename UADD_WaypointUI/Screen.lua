@@ -85,7 +85,7 @@ local function Changed(f, text)
     if uk and uk ~= text and Put(f, uk) then
         st.uk = uk
     elseif not uk and not wait and st.look ~= ns.Units and st.look ~= ns.Pinpoint and st.look ~= ns.Info
-        and U.MissedOn() and text:find("%a%a%a") then
+        and st.look ~= ns.Step and U.MissedOn() and text:find("%a%a%a") then
         U.Missed("waypointui", text, f.__Text)
     end
 end
@@ -123,8 +123,8 @@ S.Walk = Walk
 
 -- What each root shows (local/new-addon/WaypointUI.md, stage 1 map 3). The player's names stay as typed
 -- (lesson 13): the waypoint's destination line and the pinpoint's name change only when they are the pin's
--- map name or the tracked quest's title (Words.lua Place, Quest); the Navigator (step and destination names)
--- is never looked up.
+-- map name or the tracked quest's title (Words.lua Place, Quest). The Navigator's destination line is never
+-- looked up; its step line only by Steps.lua (PathLab's own step texts, nothing else: other route addons' English).
 local function Field(f, ...)
     for i = 1, select("#", ...) do
         if type(f) ~= "table" then return nil end
@@ -140,6 +140,8 @@ function S.Scan()
     end
     local info = Field(_G.WUIWaypointFrame, "Footer", "InfoText")   -- the destination: a map or a quest
     if IsText(info) then Hook(info, ns.Info) end
+    local step = Field(_G.WUINavigationOverlayFrame, "ContentFrameLabel")   -- the route step (Steps.lua)
+    if IsText(step) and ns.Step then Hook(step, ns.Step) end
     for _, r in ipairs(ROOTS) do                                    -- each root with a look (ROOTS above)
         local look = type(r[2]) == "string" and ns[r[2]] or r[2]
         if look then Walk(_G[r[1]], look) end

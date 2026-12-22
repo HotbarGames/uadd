@@ -38,7 +38,8 @@ end
 local GLUED = {
     { "Code.d4fd79f3", "Code.77050af9", "Code.ef2f4aff" },                         -- the game-alerts popup, asked again
     { "Code.9f11cbd5", "Code.d73a7cbf", "Code.79f64a1b" },                         -- its chat line: where to change it
-    { "Code.fd35bc6d", "Code.56be5b0d", "|cFFFF8000", "Code.0b880c2f", "|r)" },    -- the text size slider, its orange word
+    { "Code.2f006046", "Code.f547a91e", " (|cFFFF8000", "Code.0b880c2f", "|r)" },  -- the X slider, its orange word
+    { "Code.5e231367", "Code.e1897dff", " (|cFFFF8000", "Code.0b880c2f", "|r)" },  -- the Y slider, its orange word
 }
 local function Glue(T, SORT)
     local n = 0

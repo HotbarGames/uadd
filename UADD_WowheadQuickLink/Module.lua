@@ -135,8 +135,8 @@ end
 
 -- ── The /wql window ──────────────────────────────────────────────────────────────────────────
 
--- Its title and labels: the window's own texts but the URL, and in each box the label above it (anchored at
--- its top left, upwards); the box's typed text is never a label (lesson 13).
+-- Its title and labels: the window's own texts but the URL, its header's title, and in each box the label above
+-- it; the box's typed text is never a label (lesson 13).
 local C = { en = {} }
 local function Label(fs, out)
     if type(fs) ~= "table" or not fs.GetText or not fs.SetText or not fs.GetFont then return end
@@ -151,16 +151,32 @@ local function Labels()
     for _, r in ipairs(U.Regions(f)) do
         if not (r.GetName and r:GetName() == URL) then Label(r, out) end
     end
+    -- Since 2.22 the title is the Text of a DialogHeaderTemplate child (parentKey Header), and each box's label sits
+    -- on the box's top edge by its bottom left (its XML's label template); before, by its top left, upwards.
+    local head = rawget(f, "Header")
+    if type(head) == "table" and type(rawget(head, "Text")) == "table" then Label(head.Text, out) end
     for _, b in ipairs(U.Children(f)) do
         if b.GetObjectType and b:GetObjectType() == "EditBox" then
             for _, r in ipairs(U.Regions(b)) do
-                local ok, p, _, _, _, y = pcall(r.GetPoint, r, 1)
-                if ok and p == "TOPLEFT" and type(y) == "number" and y > 0 then Label(r, out) end
+                local ok, p, _, rel, _, y = pcall(r.GetPoint, r, 1)
+                if ok and type(y) == "number" and ((p == "TOPLEFT" and y > 0)
+                    or (p == "BOTTOMLEFT" and rel == "TOPLEFT" and y >= 0)) then Label(r, out) end
             end
         end
     end
     if out[1] then C.list = out end
     return out
+end
+
+-- The header takes its width from its title only in its own Setup (the game's DialogHeaderMixin, at load): a
+-- longer title of ours would run past its art. So after each change of the title it is set up again with the text
+-- it shows now, in the font it has now, both ways.
+local function Fit(fs)
+    local f = rawget(_G, CONFIG)
+    local head = type(f) == "table" and rawget(f, "Header")
+    if type(head) == "table" and rawget(head, "Text") == fs and type(head.Setup) == "function" then
+        pcall(head.Setup, head, fs:GetText())
+    end
 end
 
 local function Apply()
@@ -169,10 +185,12 @@ local function Apply()
         local en = C.en[fs]
         local uk, now = Code(en, LABEL), U.Plain(fs:GetText())
         if want and uk and (now == en or now == uk) and CyrOn(fs) then
-            if now == en then fs:SetText(uk) end
+            if now == en then fs:SetText(uk) Fit(fs) end
         else
-            if uk and now == uk then fs:SetText(en) end
+            local was = uk and now == uk
+            if was then fs:SetText(en) end
             FontBack(fs)
+            if was then Fit(fs) end
         end
     end
 end

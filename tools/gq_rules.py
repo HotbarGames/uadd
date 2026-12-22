@@ -47,11 +47,19 @@ SORTS = {
     "L.1c2b90df": "p",    # Log.lua: the window's header, the selected spec's label (GetSelectedSpecLabel)
     "L.2ff7c66e": "vv",  # Log.lua: the lookup tooltip, a rank (a number or "?") at a level
     "L.3e6591c6": "vvv",  # Log.lua: the same for a range of levels
+    "L.72e3ee11": "vvn", "L.d027cebc": "vvn",  # Data.lua OffLevelRankPhrase: rank, level, a rolled suffix's name
+    "L.f01ff19f": "n",    # Log.lua: a PvP rank title with its number (English: L of a formatted string)
+    "L.e9599ae3": "nv", "L.7b6fd16b": "nvn",  # Log.lua: a PvP rank title; a colour code; the player's rank text
+    "L.12b2c844": "nnn", "L.ce43dcd4": "nn",  # Log.lua: an item, a boss, a zone (game names)
+    "L.dedb778b": "v",    # FilterWindow.lua: a stat amount (formatAmount: a number, maybe with %)
 }
 
 # Keys never written: a text it saves into the player's data or compares with its own English (lesson 14).
 # Filled at stage 4 from its code (its saved settings, the /gq arguments it compares in English).
-STAY = {}           # {"L.<hash>": "why"}
+STAY = {           # {"L.<hash>": "why"}
+    "L.962d397a": "Log.lua: the player's PvP rank text, only glued into a line that stays English (nvn): lesson 27",
+    "L.a1ccac9e": "Data.lua: glued after the score line's rank text, which may stay English: lesson 27",
+}
 
 # Keys kept as they are (a name): {"L.<hash>": "why"}.
 NAMES = {

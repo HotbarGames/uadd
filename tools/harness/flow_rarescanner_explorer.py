@@ -17,9 +17,11 @@ loot row), `custom` (containers and custom NPCs asked), `detail` (no selection h
 ours), `back` (held and off never put the rows' English back), `sync` (Fonts.lua Sync never calls Explorer.lua),
 `retry` (no try again after "not now"), `missed` (no reading by the row's element data), `guard` (no pcall
 around our part) and `gate` (the text test after GetParent, lesson 12) each want their step to fail.
+Then step 12 (flow_rarescanner_popups: the pop-ups' buttons), run and proved from here.
 """
 import os
 
+import flow_rarescanner_popups    # step 12: the pop-ups' buttons
 import session
 from loader import txt
 
@@ -187,6 +189,7 @@ def run(check, c, M):
     calls = txt(M.exGate(UNKNOWN, OTHER.encode("utf-8"), "Wobbly " * 40))
     check(STEPS["gate"][4:], calls.split(",")[0] != "0" and calls.split(",")[1:] == ["0", "0"], calls)
     M.exDone()
+    flow_rarescanner_popups.run(check, c, M)
 
 
 def prove(run_checks):
@@ -216,4 +219,4 @@ def prove(run_checks):
         detail = failed[0].detail[:200] if failed else ""
         print(("proof ok  " if failed else "PROOF BAD ") + f"rs explorer {name}: " + detail)
         good = good and bool(failed)
-    return good
+    return flow_rarescanner_popups.prove(run_checks) and good

@@ -33,6 +33,12 @@ CAPS = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 ALLOW = {
     # "UADD_X": {"G.SOME_GLOBAL": "retail-only: the frame that shows it is mainline only"},
+    "UADD_RareScanner": {
+        g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
+        for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")},
+    "UADD_GearQuestForever": {
+        g: "not-shown: a combat rating index passed to GetCombatRating (Log.lua hit rating), never a text"
+        for g in ("G.CR_HIT_SPELL", "G.CR_HIT_RANGED", "G.CR_HIT_MELEE")},
 }
 
 # An empty source never passes silently (lesson 63). A folder of which tools/coverage_src.py reads 0 texts fails,

@@ -7,7 +7,8 @@ same line from other code stays English  7 combat: nothing new is walked in a fi
 the English back. Then up to 5 real texts of the installed addon (read at run time, never written down) and its
 half-translation check (halves_uwu.py). Boxes: boxes.py watches every step.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
-Steps 9-12 (reused rows, the preview's FitFont, the Mochiy lock, five errors) are in flow_uwu2.lua.
+Steps 9-11 and 13 (reused rows, the preview's FitFont, the Mochiy lock, five errors) are in flow_uwu2.lua; step 12
+(the placing screen: a late named bar and nameless spots, Placer.lua) in flow_uwu3.lua.
 """
 import gc
 import os
@@ -23,7 +24,7 @@ from flow import Check  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_ForeverUwU", "ForeverUwU"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "uwu", TARGET), session.FLAVOR)
-LAST = 12
+LAST = 13
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -49,6 +50,9 @@ MUTANTS = {
     "from": ("Chat.lua", "from = FROM,", "", 6),
     "popup": ("Chat.lua", "local POPUPS = { FOREVERUWU_RESET_CRITS = true }", "local POPUPS = {}", 8),
     "setfont": ("Screen.lua", '    hooksecurefunc(fs, "SetFont", OnFont)', "    local _ = OnFont", 10),
+    "placer": ("Screen.lua", "local list = ns.Placer and ns.Placer.Roots() or {}", "local list = {}", 12),
+    "game": ("Screen.lua", " or (ns.Placer and ns.Placer.Game(en))", "", 12),
+    "spots": ("Placer.lua", "    for f in pairs(spots) do list[#list + 1] = f end\n", "", 12),
     "mochiy": ("Screen.lua", '        if type(fs) == "table" and Mochiy(fs) then return nil, false end       -- lock 2\n', "", 11),
 }
 # fontobj (the SetFontObject hook that keeps ours over a reused row's font object, step 9) is the core walker's, not the
@@ -72,6 +76,7 @@ def game(saved=None, cut=None):
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
     c.lua.execute(read_text(os.path.join(HERE, "flow_uwu.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_uwu2.lua")))     # steps 9 on (the 300-line limit)
+    c.lua.execute(read_text(os.path.join(HERE, "flow_uwu3.lua")))     # step 12, the placing screen
     c.start()
     c.H.pump(20)
     return c, c.H.uwu, box

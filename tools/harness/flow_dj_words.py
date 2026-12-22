@@ -39,6 +39,22 @@ def english(got):
             and all(got["slots"][en] == en for en in SLOTS) and all(k == v for k, v in got["places"].items()))
 
 
+def prove_toy(check):
+    """Mutant: Content.lua's SLOT_IDS without game.toy (journal 3.0.14's raid loot type) wants the
+    "every loot type word" check above to find a gap. Run by flow_dj_tier.py --prove (raid loot too)."""
+    import gc
+    import flow_dj_readback
+    cut = ("Content.lua", ', ["game.toy"] = true }', " }")
+    s, _, box = flow_dj_readback.game(cut)
+    s.lua.execute(read_text(os.path.join(HERE, "flow_dj_words.lua")))
+    n, gaps = triple(s.H.djw.slotGaps(), 2)
+    was, gaps = bool(box.wasCut), txt(gaps)
+    del s, box
+    gc.collect()
+    check("mutant toy: Content.lua game.toy cut, the loot type word check fails", was and bool(gaps),
+          f"cut={was}; {int(n)} words; English: {gaps or 'none'}")
+
+
 def run(s, check, facts):
     s.lua.execute(read_text(os.path.join(HERE, "flow_dj_words.lua")))
     D, M = s.H.djw, s.M

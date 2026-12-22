@@ -3,7 +3,7 @@
  "modules": {
   "UADD_AtlasLoot": {
    "addon": "AtlasLootClassic",
-   "version": "v1.6.7",
+   "version": "v1.7.4",
    "interface": "16001",
    "files": [
     "Addons/Addons.lua",
@@ -99,16 +99,16 @@
     "embeds.xml",
     "favlistframe.lua"
    ],
-   "count": 526,
+   "count": 524,
    "tags": {
-    "C": 526
+    "C": 524
    },
-   "ids": "954b63d80e5113c5acc6c7a34626834294b4c4c6",
-   "code": "dc3088e23f5fa58896dbf8e7e4f082719a10886c"
+   "ids": "941fa2d39ebba40b0901b0d9e03dda4f9e8ebd9b",
+   "code": "a0409e0abbfffcc691d0df98c6060edb5f263274"
   },
   "UADD_Attune": {
    "addon": "Attune",
-   "version": "16001-51",
+   "version": "16001-52",
    "interface": "16001, 120100, 120105, 120107",
    "files": [
     "Attune.lua",
@@ -130,17 +130,17 @@
     "Locales/zhTW.lua",
     "embeds.xml"
    ],
-   "count": 5770,
+   "count": 5777,
    "tags": {
-    "C": 1469,
-    "L": 4301
+    "C": 1475,
+    "L": 4302
    },
-   "ids": "4e970d22138f957248c0f2f4ab6de3261c977d0e",
-   "code": "d6c9c52ede8042298d021f7dae188b77d2392cc5"
+   "ids": "cb9f8d730ecf74d8c14eec7c07c764f9d69c35d1",
+   "code": "894dd00ab16e43b449ac601f29de17796b8412b2"
   },
   "UADD_Auctionator": {
    "addon": "Auctionator",
-   "version": "359",
+   "version": "360",
    "interface": "120107, 120105, 16001, 50504, 38000, 20506, 11508, 11509",
    "files": [
     "Assets_LegacyAH.xml",
@@ -805,12 +805,12 @@
     "L": 452
    },
    "ids": "7dd4cd720aa27e9e36aace3019914558eb062229",
-   "code": "f69596f58d679f5722f768bfc5b8d1fe0ea32270"
+   "code": "af4c594da3c459e4cbf46953ff78ee3e50a00381"
   },
   "UADD_AutoPotion": {
    "addon": "AutoPotion",
-   "version": "4.2.1",
-   "interface": "120105, 120107",
+   "version": "4.2.4",
+   "interface": "120107, 120200",
    "files": [
     "Bindings.lua",
     "Bindings.xml",
@@ -897,7 +897,7 @@
     "X": 128
    },
    "ids": "ca80277eb680980aa963dabd7e4a02fe85567156",
-   "code": "f6d4b8c2cddbb6f98f26eaf5131e11d23df42644"
+   "code": "da0ad4b7a624b6935525b8c0e2f444c9924b3491"
   },
   "UADD_Baganator": {
    "addon": "Baganator",
@@ -1071,7 +1071,7 @@
   },
   "UADD_Bagnon": {
    "addon": "BagBrother",
-   "version": "12.1.16",
+   "version": "12.1.18",
    "interface": "120107, 50504, 40402, 30404, 20506, 16001, 11509",
    "files": [
     "config/classes/optionsPanel.lua",
@@ -1180,11 +1180,11 @@
     "X": 168
    },
    "ids": "dba811e2462176582a02f2be8dccc47cf657941e",
-   "code": "95fdc306ad91342c3bf7f86fd61c798162214234"
+   "code": "1f397b059d31fab635b58d031669e582b6728e3d"
   },
   "UADD_BigWigs": {
    "addon": "BigWigs",
-   "version": "v430.1",
+   "version": "v431.2",
    "interface": "11508, 11509, 16001, 20505, 20506, 30405, 38002, 40402, 50503, 50504, 120200, 120105, 120107",
    "files": [
     "API.lua",
@@ -1259,12 +1259,12 @@
     "Tools/Keystones.lua",
     "Tools/LFGTimer.lua"
    ],
-   "count": 665,
+   "count": 759,
    "tags": {
-    "C": 665
+    "C": 759
    },
-   "ids": "abbb18bc98ae76edae1abdde17e2b8abe6dc7525",
-   "code": "58e1dfd68a462fa77bc617b45139e681b307a9a3"
+   "ids": "340b6afd6565bb1fe8ede2096c29e9f0e869fb50",
+   "code": "1eb94e4ba71584a194010d7121c168ebd6e7eaac"
   },
   "UADD_BugSack": {
    "addon": "BugSack",
@@ -1398,7 +1398,7 @@
   },
   "UADD_Details": {
    "addon": "Details",
-   "version": "#Details.20261207.15467.172",
+   "version": "#Details.20261210.15472.172",
    "interface": "120107",
    "files": [
     "API.lua",
@@ -1599,12 +1599,12 @@
     "startup.lua",
     "textures.lua"
    ],
-   "count": 1643,
+   "count": 1727,
    "tags": {
-    "C": 1643
+    "C": 1727
    },
-   "ids": "bc36c266eef297030b2d4d82b5483df209925a48",
-   "code": "b7311baae21803fb0cd8dd62ffdda0fda523695d"
+   "ids": "f38cceec43f32c446e33a0a16ac6f7945bb55428",
+   "code": "2f70f514b6165e0ea9df6fd0c65603abf2f3e2fb"
   },
   "UADD_DialogueUI": {
    "addon": "DialogueUI",
@@ -1742,7 +1742,7 @@
   },
   "UADD_DungeonJournal": {
    "addon": "ForeverDungeonJournal",
-   "version": "3.0.10",
+   "version": "3.0.14",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -1789,6 +1789,7 @@
     "Systems/HomeEdit.lua",
     "Systems/ItemCharges.lua",
     "Systems/ItemIdLearner.lua",
+    "Systems/ItemPreview.lua",
     "Systems/ItemSource.lua",
     "Systems/LFGButton.lua",
     "Systems/LootFilter.lua",
@@ -1825,18 +1826,18 @@
     "UI/ItemComparisonData.lua",
     "UI/ThemeData.lua"
    ],
-   "count": 1941,
+   "count": 1987,
    "tags": {
-    "L": 375,
-    "P": 1155,
-    "S": 411
+    "L": 392,
+    "P": 1180,
+    "S": 415
    },
-   "ids": "59a643ff09efcc13a71ec8ec3cc0b4e41bcab994",
-   "code": "afa2b48296ecc212349bc9aae447e885f7b202c2"
+   "ids": "c3dffbb74d2ab012879be46ff233eb930bca5398",
+   "code": "02b63bf8899e87897e39bc5d0954c5b81b97b83a"
   },
   "UADD_EllesmereUI": {
    "addon": "EllesmereUI",
-   "version": "10.0.8",
+   "version": "10.2.2",
    "interface": "120000, 120001, 120005, 120007, 120100, 120105, 120107, 120200, 16001",
    "files": [
     "Bindings.xml",
@@ -1882,6 +1883,7 @@
     "EllesmereUI_Kick.lua",
     "EllesmereUI_KickData.lua",
     "EllesmereUI_KickTrackerPopup.lua",
+    "EllesmereUI_KnownItems.lua",
     "EllesmereUI_LayoutSets.lua",
     "EllesmereUI_Lite.lua",
     "EllesmereUI_Locale.lua",
@@ -1903,6 +1905,7 @@
     "EllesmereUI_Release10Popup.lua",
     "EllesmereUI_RetailAtlas.lua",
     "EllesmereUI_RoundedCorners.lua",
+    "EllesmereUI_SLCPopup.lua",
     "EllesmereUI_SetupWizard.lua",
     "EllesmereUI_SetupWizard_Layout.lua",
     "EllesmereUI_SetupWizard_MotionTheme.lua",
@@ -1921,14 +1924,15 @@
     "EllesmereUI_VideoGuides.lua",
     "EllesmereUI_Visibility.lua",
     "EllesmereUI_VisibilityRules.lua",
-    "EllesmereUI_WarriorCharges.lua"
+    "EllesmereUI_WarriorCharges.lua",
+    "EllesmereUI_WispAndRuin.lua"
    ],
-   "count": 9579,
+   "count": 9944,
    "tags": {
-    "L": 9579
+    "L": 9944
    },
-   "ids": "13771b544f0cbaf05f36be4484ec912ad0b516fa",
-   "code": "a8c1b8c4abd7bd9cbaec04d3602871dfaced8cb7"
+   "ids": "4de064b758dd7a52ea984f64da89758598303c7f",
+   "code": "e2186cedbbbdce9a40d18750e9010712c85d47fd"
   },
   "UADD_FitCraft": {
    "addon": "FitCraft",
@@ -1975,7 +1979,7 @@
   },
   "UADD_ForeverQuestPins": {
    "addon": "ForeverQuestPins",
-   "version": "v1.5.3",
+   "version": "v1.5.4",
    "interface": "16001",
    "files": [
     "AutoQuests.lua",
@@ -2013,16 +2017,16 @@
     "Waypoints.lua",
     "WhatsNew.lua"
    ],
-   "count": 369,
+   "count": 370,
    "tags": {
-    "L": 369
+    "L": 370
    },
-   "ids": "75ed967661002fe9c4bff7643404f34eaa033bbd",
-   "code": "03f9cb13e5c198d93e2e0f4775e080269855a138"
+   "ids": "272f59b2ab803d5aa56c1c64a7d1c4e77e50aa75",
+   "code": "3c41caa987c2b04d565f9f91e80c15767fea66dc"
   },
   "UADD_ForeverUwU": {
    "addon": "ForeverUwU",
-   "version": "v1.18.0",
+   "version": "v1.21.0",
    "interface": "16001",
    "files": [
     "Bubble.lua",
@@ -2033,19 +2037,21 @@
     "ForeverUwU.lua",
     "Groups.lua",
     "Options.lua",
+    "Placer.lua",
     "Preview.lua",
-    "Sounds.lua"
+    "Sounds.lua",
+    "Streak.lua"
    ],
-   "count": 129,
+   "count": 140,
    "tags": {
-    "C": 129
+    "C": 140
    },
-   "ids": "4377c636b70e06cc70d0f9cd2bdc8562f3599e45",
-   "code": "0862d2be3eb7d5ed27a37ab638d59f163f6be3ac"
+   "ids": "1016e024ec3f765bc5fb463492ee27f61f76a2b3",
+   "code": "cd9c87187d3f611ea8a0d6f818f73ea4e4fd3413"
   },
   "UADD_ForeverXPBar": {
    "addon": "ForeverXPbar",
-   "version": "0.9.75",
+   "version": "0.9.76",
    "interface": "120100, 16001, 20505, 20506, 70006",
    "files": [
     "ForeverXPBar.lua",
@@ -2060,16 +2066,16 @@
     "ForeverXPBarLocale_ko.lua",
     "ForeverXPBarSounds.lua"
    ],
-   "count": 953,
+   "count": 964,
    "tags": {
-    "X": 953
+    "X": 964
    },
-   "ids": "951d7dfd80ab4cd4faf3a43077a27eded47f2260",
-   "code": "653dfefa69756b290e18186c71d97d33868098f0"
+   "ids": "9d1247763616022a020de669060c4496ada8126c",
+   "code": "c1de8b8ecbc18755fb9ef24a21aacb6a46cd4bbf"
   },
   "UADD_GTFO": {
    "addon": "GTFO",
-   "version": "6.12.5",
+   "version": "6.13",
    "interface": "16001",
    "files": [
     "Classic/GTFO_Classic.lua",
@@ -2140,19 +2146,21 @@
     "Spells/GTFO_Spells_Special.lua",
     "Spells/GTFO_Spells_TWW.lua",
     "Spells/GTFO_Spells_Vanilla.lua",
-    "Spells/GTFO_Spells_WOD.lua"
+    "Spells/GTFO_Spells_WOD.lua",
+    "Spells/GTFO_Trivial_Forever.lua",
+    "Spells/GTFO_Trivial_Retail.lua"
    ],
    "count": 105,
    "tags": {
     "C": 105
    },
    "ids": "1ec6eb18e425eac91925ec10c5116057f5587104",
-   "code": "0c4212765954f256920f6928a9a5ef78b1862c8d"
+   "code": "b211fd68fac347297948a00cacb0480813d3188d"
   },
   "UADD_GatherMate2": {
    "addon": "GatherMate2",
-   "version": "1.52.7",
-   "interface": "16001,120105,120107",
+   "version": "1.52.8",
+   "interface": "16001,120107,120200",
    "files": [
     "Bindings.xml",
     "Collector.lua",
@@ -2190,11 +2198,11 @@
     "L": 161
    },
    "ids": "ac3baab9f012c407d10374bd76bd71c79403b3d0",
-   "code": "06b0151f1ecabe381a8f6e822f297aee6f78bc9a"
+   "code": "d9ea621a078959f43904ac5d591b5e3df07c4793"
   },
   "UADD_GearQuestForever": {
    "addon": "GearQuestForever",
-   "version": "1.4.7",
+   "version": "1.5.3",
    "interface": "16001",
    "files": [
     "Catalog.lua",
@@ -2206,6 +2214,7 @@
     "DataAdapter.lua",
     "Enchant.lua",
     "Equip.lua",
+    "FilterWindow.lua",
     "Gamepad.lua",
     "Guide.lua",
     "Indicator.lua",
@@ -2237,18 +2246,19 @@
     "_generated/Data.MobDrops.generated.lua",
     "_generated/Data.QuestFaction.generated.lua",
     "_generated/Data.ScoredStats.generated.lua",
+    "_generated/Data.SealUpgrades.generated.lua",
     "_generated/Data.Unconfirmed.generated.lua",
     "_generated/Data.VendorSide.generated.lua",
     "_generated/Data.WorldDropOpenChance.generated.lua",
     "_generated/ScoringWeights.generated.lua",
     "_generated/StatWeights.generated.lua"
    ],
-   "count": 564,
+   "count": 559,
    "tags": {
-    "L": 564
+    "L": 559
    },
-   "ids": "9d6c1c52f66690ddd3ddb5c86875a219110f2066",
-   "code": "e938dcb1e10916b0dc8c48a76944e179c61f9e9e"
+   "ids": "dddcb0ccffbbf83fbc388523654b981d23595e60",
+   "code": "686d6fa4648cab601053e7964cca437ffec6fad4"
   },
   "UADD_GlowingBars": {
    "addon": "GlowingBars",
@@ -2257,16 +2267,16 @@
    "files": [
     "GlowingBars.lua"
    ],
-   "count": 617,
+   "count": 612,
    "tags": {
-    "C": 617
+    "C": 612
    },
-   "ids": "076849873d6523cae72b09a4b5f9f392236157c9",
+   "ids": "286d10bd6ab16a9aac6a9558303a684148504524",
    "code": "97a6114e4d8a6c61e41b4d32cb31a980d78a5d7a"
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
-   "version": "1.14.84",
+   "version": "1.14.87",
    "interface": "11509, 16001, 20506",
    "files": [
     "Bindings.xml",
@@ -2283,16 +2293,16 @@
     "Locales/zhCN.lua",
     "Locales/zhTW.lua"
    ],
-   "count": 527,
+   "count": 528,
    "tags": {
-    "X": 527
+    "X": 528
    },
-   "ids": "c5653949ae317f76f9ca96a89e3163e661a455bb",
-   "code": "6abffa4338501e7e34447bbb3dd8c4da1fdde6af"
+   "ids": "5307ddde05339e9c8bc1c8caadd27eb63969704e",
+   "code": "20320774f3e072ce035a6e6e99fba5b75a82a358"
   },
   "UADD_LeatrixMaps": {
    "addon": "Leatrix_Maps",
-   "version": "1.60.43",
+   "version": "1.60.45",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -2302,18 +2312,19 @@
     "Leatrix_Maps_Icons.lua",
     "Leatrix_Maps_Library.lua",
     "Leatrix_Maps_Locale.lua",
+    "Leatrix_Maps_Masks.lua",
     "Leatrix_Maps_Reveal.lua"
    ],
-   "count": 230,
+   "count": 242,
    "tags": {
-    "C": 230
+    "C": 242
    },
-   "ids": "7715382ba98f7c6f07dd938f8f5c80484fbe76d5",
-   "code": "384890ae86eb35dc4a2ce2c573456269042f897f"
+   "ids": "2226f03c057b90c3bf66e7440572b23a91877012",
+   "code": "d217c305d54cb4ec2cea51c79ffaf129624401bd"
   },
   "UADD_LeatrixPlus": {
    "addon": "Leatrix_Plus",
-   "version": "1.60.41",
+   "version": "1.60.47",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -2327,16 +2338,16 @@
     "Leatrix_Plus_Minimap.lua",
     "Leatrix_Plus_Mute.lua"
    ],
-   "count": 1144,
+   "count": 1327,
    "tags": {
-    "C": 1144
+    "C": 1327
    },
-   "ids": "9c1a6ec602c19b11ce0091fbd431088f73ee6f67",
-   "code": "79661531711b76f60b030712c80df1c1002abdaf"
+   "ids": "b15bd119eab2eade0b1bd1705b34638bd99ebac1",
+   "code": "fefbc1c33d90c2a16db93d55aa66f2edef169eac"
   },
   "UADD_LeatrixSounds": {
    "addon": "Leatrix_Sounds",
-   "version": "1.60.41",
+   "version": "1.60.44",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -2352,7 +2363,7 @@
     "C": 234
    },
    "ids": "0a550d839f4e06f5d19151de71dfd3e221b7ad5b",
-   "code": "0342929ee72b755eb60ca4d2a9704b7b05fa3a52"
+   "code": "23d01bffee3ec3eab622674439d5fe45aa05fffd"
   },
   "UADD_LiminalPassage": {
    "addon": "LiminalPassage",
@@ -2376,7 +2387,7 @@
   },
   "UADD_LiteMount": {
    "addon": "LiteMount",
-   "version": "12.1.7-1",
+   "version": "12.1.7-2",
    "interface": "120107, 50504, 16001",
    "files": [
     "ActionButton.lua",
@@ -2472,7 +2483,7 @@
     "L": 145
    },
    "ids": "db8903e4ecf1fdc7c0787551bd471ece771b1c9e",
-   "code": "c74b2bd5cc4799d214471141dba247918cb6fc2d"
+   "code": "8e14c87dc537eb30c3434aa4d99fabc722dfa088"
   },
   "UADD_LootTriage": {
    "addon": "LootTriage",
@@ -2640,11 +2651,11 @@
     "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 3581,
+   "count": 3582,
    "tags": {
-    "X": 3581
+    "X": 3582
    },
-   "ids": "8426c7408a3462ec4c79b1021fa8cce279b9ee55",
+   "ids": "3eb3c9f1d24e12559f579031c3e6afbb28fba6a1",
    "code": "f52979bd739ce041bd264dd1ebd975aea4e229fe"
   },
   "UADD_OneForAll": {
@@ -2849,7 +2860,7 @@
   },
   "UADD_OpenMap": {
    "addon": "OpenMap",
-   "version": "v0.8.19",
+   "version": "v0.8.19.2",
    "interface": "16001",
    "files": [
     "API.lua",
@@ -2922,6 +2933,7 @@
     "Map/Panel.lua",
     "Map/Pins.lua",
     "Map/QuestieDB.lua",
+    "Map/QuestieLayer.lua",
     "Map/Quests.lua",
     "Map/Report.lua",
     "Map/Routes.lua",
@@ -2937,7 +2949,7 @@
     "L": 590
    },
    "ids": "75413f1674cad91fdcc51180afb5fd8bdeddf576",
-   "code": "eb39f4a9be40cb720ef3e7695de36abf24053818"
+   "code": "bb872d6a2c50dbba566932961d6e03befe7667e5"
   },
   "UADD_Pawn": {
    "addon": "Pawn",
@@ -3054,7 +3066,7 @@
   },
   "UADD_Questie": {
    "addon": "Questie",
-   "version": "12.18.0",
+   "version": "12.21.0",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -3063,6 +3075,7 @@
     "Database/Corrections/ContentPhases/Anniversary.lua",
     "Database/Corrections/ContentPhases/BurningCrusade.lua",
     "Database/Corrections/ContentPhases/ContentPhases.lua",
+    "Database/Corrections/ContentPhases/Forever.lua",
     "Database/Corrections/ContentPhases/MistsOfPandaria.lua",
     "Database/Corrections/ContentPhases/SeasonOfDiscovery.lua",
     "Database/Corrections/ContentPhases/SeasonOfMastery.lua",
@@ -3102,6 +3115,7 @@
     "Localization/Translations/Events.lua",
     "Localization/Translations/Generics.lua",
     "Localization/Translations/Journey/MyJourney.lua",
+    "Localization/Translations/Journey/Quests.lua",
     "Localization/Translations/Journey/QuestsByFaction.lua",
     "Localization/Translations/Journey/QuestsByZone.lua",
     "Localization/Translations/Journey/Search.lua",
@@ -3146,6 +3160,12 @@
     "Localization/Translations/Zones/ZephrasIsle.lua",
     "Localization/Translations/Zones/ZoneSections.lua",
     "Localization/l10n.lua",
+    "Localization/lookups/Factions/Cata/cataLookupFactions.lua",
+    "Localization/lookups/Factions/Classic/classicLookupFactions.lua",
+    "Localization/lookups/Factions/Forever/foreverLookupFactions.lua",
+    "Localization/lookups/Factions/MoP/mopLookupFactions.lua",
+    "Localization/lookups/Factions/TBC/tbcLookupFactions.lua",
+    "Localization/lookups/Factions/Wotlk/wotlkLookupFactions.lua",
     "Localization/lookups/lookupQuestCategories.lua",
     "Localization/lookups/lookupZones.lua",
     "Localization/lookups/lookupZonesCorrections.lua",
@@ -3160,28 +3180,51 @@
     "Modules/FramePool/QuestieFrame.lua",
     "Modules/FramePool/QuestieFramePool.lua",
     "Modules/GameVersionError.lua",
-    "Modules/Journey/History.lua",
-    "Modules/Journey/JourneyData.lua",
-    "Modules/Journey/QuestDetailsFrame.lua",
+    "Modules/Journey/Data/JourneyData.lua",
+    "Modules/Journey/Data/JourneyFactions.lua",
+    "Modules/Journey/Data/JourneyNeededFor.lua",
+    "Modules/Journey/Data/JourneyPlaces.lua",
+    "Modules/Journey/Data/JourneyPrerequisites.lua",
+    "Modules/Journey/Data/JourneyQuestCategories.lua",
+    "Modules/Journey/Data/JourneySummary.lua",
+    "Modules/Journey/Data/JourneyThread.lua",
+    "Modules/Journey/Data/JourneyZoneLevels.lua",
+    "Modules/Journey/Data/QuestieJourneyFactions.lua",
+    "Modules/Journey/Data/QuestieSearch.lua",
+    "Modules/Journey/Details/JourneyDetails.lua",
+    "Modules/Journey/Details/JourneyEntityDetails.lua",
+    "Modules/Journey/Details/JourneyItemDetails.lua",
+    "Modules/Journey/Details/JourneyLinkInput.lua",
+    "Modules/Journey/Details/JourneyLinks.lua",
+    "Modules/Journey/Details/JourneyNameColors.lua",
+    "Modules/Journey/Details/JourneyQuestDetails.lua",
+    "Modules/Journey/Details/JourneyRawData.lua",
+    "Modules/Journey/Details/ManualNotes.lua",
+    "Modules/Journey/Details/QuestieJourneyUtils.lua",
     "Modules/Journey/QuestieJourney.lua",
-    "Modules/Journey/QuestieJourneyFactions.lua",
-    "Modules/Journey/QuestieJourneyPrivates.lua",
-    "Modules/Journey/QuestieJourneyShare.lua",
-    "Modules/Journey/QuestieJourneyUtils.lua",
-    "Modules/Journey/QuestieSearch.lua",
-    "Modules/Journey/QuestieSearchResults.lua",
+    "Modules/Journey/Window/JourneyIcon.lua",
+    "Modules/Journey/Window/JourneyList.lua",
+    "Modules/Journey/Window/JourneyPanes.lua",
+    "Modules/Journey/Window/JourneyPicker.lua",
+    "Modules/Journey/Window/JourneyScrollBox.lua",
+    "Modules/Journey/Window/JourneyTree.lua",
+    "Modules/Journey/Window/JourneyWindow.lua",
+    "Modules/Journey/tabs/MyJourney/History.lua",
     "Modules/Journey/tabs/MyJourney/MyJourney.lua",
     "Modules/Journey/tabs/MyJourney/MyJourneyTab.lua",
     "Modules/Journey/tabs/MyJourney/Note.lua",
-    "Modules/Journey/tabs/QuestsByFaction/QuestsByFactions.lua",
-    "Modules/Journey/tabs/QuestsByFaction/QuestsByFactionsTab.lua",
-    "Modules/Journey/tabs/QuestsByZone/QuestsByZone.lua",
-    "Modules/Journey/tabs/QuestsByZone/QuestsByZoneTab.lua",
-    "Modules/Journey/tabs/Search/AceGUI-Tooltip.lua",
-    "Modules/Journey/tabs/Search/Search.lua",
-    "Modules/Journey/tabs/Search/SearchTab.lua",
+    "Modules/Journey/tabs/MyJourney/QuestieJourneyShare.lua",
+    "Modules/Journey/tabs/Quests/JourneyOverviewPage.lua",
+    "Modules/Journey/tabs/Quests/JourneyOverviewRows.lua",
+    "Modules/Journey/tabs/Quests/JourneyPage.lua",
+    "Modules/Journey/tabs/Quests/JourneyQuestsPage.lua",
+    "Modules/Journey/tabs/Quests/JourneyResultsPage.lua",
+    "Modules/Journey/tabs/Quests/JourneyTabBar.lua",
+    "Modules/Journey/tabs/Quests/QuestsTab.lua",
     "Modules/Map/GamepadMapHover.lua",
     "Modules/Map/HBDHooks.lua",
+    "Modules/Map/MapDrawQueue.lua",
+    "Modules/Map/MapIconFlash.lua",
     "Modules/Map/MapIconVisibility.lua",
     "Modules/Map/ProfessionStations.lua",
     "Modules/Map/QuestMapHover.lua",
@@ -3287,6 +3330,8 @@
     "Modules/Tooltips/DeveloperList.lua",
     "Modules/Tooltips/Forever.lua",
     "Modules/Tooltips/MapIconTooltip.lua",
+    "Modules/Tooltips/SecretUnitTooltip.lua",
+    "Modules/Tooltips/SecretUnitTooltipCache.lua",
     "Modules/Tooltips/Tooltip.lua",
     "Modules/Tooltips/TooltipHandler.lua",
     "Modules/Tooltips/TooltipLayout.lua",
@@ -3338,22 +3383,24 @@
     "Modules/WorldMapButton/QuestieWorldMapButtonTemplate.xml",
     "Modules/WorldMapButton/WorldMapButton.lua",
     "Public/Enums.lua",
+    "Public/FocusQuest.lua",
     "Public/GetQuestObjectiveIconForUnit.lua",
     "Public/RegisterForQuestUpdates.lua",
     "Public/RegisterOnReady.lua",
+    "Public/WorldMapIcons.lua",
     "Questie.lua",
     "embeds.xml"
    ],
-   "count": 2566,
+   "count": 2596,
    "tags": {
-    "L": 2566
+    "L": 2596
    },
-   "ids": "bcf0cf27758e68e09dc9cb998eecc7b6d0f66c04",
-   "code": "acb663515a3f2fb887b80e00f856bb899eff15a5"
+   "ids": "92b2a44867f40179aeb6c8d794f491efa5d4065a",
+   "code": "e2715f876077b116493aac6637e690e173a574c1"
   },
   "UADD_RareScanner": {
    "addon": "RareScanner",
-   "version": "1.60.1.19",
+   "version": "1.60.1.25",
    "interface": "16001",
    "files": [
     "Core/Core.xml",
@@ -3376,6 +3423,7 @@
     "Core/Plugins/ExplorerPlugin/RSExplorerTemplate.xml",
     "Core/Plugins/LootPlugin/RSLootMixin.lua",
     "Core/Plugins/LootPlugin/RSLootTemplate.xml",
+    "Core/Plugins/MapPlugin/MapCanvas/RSOverlayZone.lua",
     "Core/Plugins/MapPlugin/MapCanvas/RSPinMixin.lua",
     "Core/Plugins/MapPlugin/MapCanvas/RSRoute.lua",
     "Core/Plugins/MapPlugin/MapCanvas/RSWorldMap.lua",
@@ -3577,16 +3625,16 @@
     "Tables/Tables.xml",
     "Tables/ZoneTables.lua"
    ],
-   "count": 817,
+   "count": 832,
    "tags": {
-    "L": 817
+    "L": 832
    },
-   "ids": "b96c151cc91443d8f105c96e0fe911eda6956eef",
-   "code": "f8056137a62cbc188216ed116251d53098c22f30"
+   "ids": "6bc41a5286c0092c088e47d8b69d03c4090ac229",
+   "code": "1bd7c2ac9926431c14c288311c3a8444f01ff109"
   },
   "UADD_RoadToSixty": {
    "addon": "RoadToSixty",
-   "version": "1.24.0",
+   "version": "1.24.1",
    "interface": "16001, 11509, 20506",
    "files": [
     "BattleReport.lua",
@@ -3669,11 +3717,11 @@
     "L": 523
    },
    "ids": "c54641be9dd1a6390a2c0f6b9b61dd56513ac91a",
-   "code": "441411d5cec6e8270a6bd366cd489c4808b09cc2"
+   "code": "dc3504feba3433aac9d73e658465ac8a7803336b"
   },
   "UADD_Scrap": {
    "addon": "Scrap",
-   "version": "12.1.12",
+   "version": "12.1.14",
    "interface": "120107, 50504, 40402, 30404, 20506, 16001, 11509",
    "files": [
     "Bindings.xml",
@@ -3709,11 +3757,11 @@
     "L": 61
    },
    "ids": "457a7bf8e42878c93cca852cc3b9335414b20c26",
-   "code": "a2c5c5abb7f792f09a93d184ce27238e9f14eeb0"
+   "code": "d661533adb43ed14f117c0d5284bec2fd9e12d1d"
   },
   "UADD_ShortestPathForever": {
    "addon": "ShortestPathForever",
-   "version": "1.59.4",
+   "version": "1.59.5",
    "interface": "16001",
    "files": [
     "Bindings.xml",
@@ -3928,11 +3976,11 @@
     "UI/TurnAround.lua",
     "UI/WhatsNew.lua"
    ],
-   "count": 508,
+   "count": 528,
    "tags": {
-    "C": 508
+    "C": 528
    },
-   "ids": "4c3010313bb2392bf8d26c00dbd399ea3466b33e",
+   "ids": "1c5144b450c38900c82f2f6d7672d5ed535f0815",
    "code": "119130a29c7284cf36c13c1a435def0587cd4e62"
   },
   "UADD_SpeedyAutoLoot": {
@@ -3952,8 +4000,8 @@
   },
   "UADD_SpellActivationOverlay": {
    "addon": "SpellActivationOverlay",
-   "version": "3.1.5",
-   "interface": "16001",
+   "version": "3.2.4",
+   "interface": "16001, 16002",
    "files": [
     "SpellActivationOverlay.lua",
     "SpellActivationOverlay.xml",
@@ -4007,12 +4055,12 @@
     "variables/stance.lua",
     "variables/talent.lua"
    ],
-   "count": 35,
+   "count": 40,
    "tags": {
-    "C": 35
+    "C": 40
    },
-   "ids": "82bd5c8275c294e552f0781aa56aa6035947ec61",
-   "code": "99671ea890131647d9fa3cf508fbf7b162ef71c9"
+   "ids": "592d188085bd424abe3f7296ee8a5dee83a102b3",
+   "code": "294aa149aeee98e356b259334609fb0e849c52d5"
   },
   "UADD_Syndicator": {
    "addon": "Syndicator",
@@ -4479,8 +4527,8 @@
   },
   "UADD_WaypointUI": {
    "addon": "WaypointUI",
-   "version": "1.7.6",
-   "interface": "120105, 120107",
+   "version": "1.7.7",
+   "interface": "120107, 120200",
    "files": [
     "API.lua",
     "Code/Map/AutoTrackChatLinkPin.lua",
@@ -4501,6 +4549,7 @@
     "Code/Navigation/Navigation_Preload.lua",
     "Code/Navigation/Navigation_Shared.lua",
     "Code/Navigation/Navigation_WorldMap.lua",
+    "Code/Navigation/Pathlab.lua",
     "Code/Settings/Settings.lua",
     "Code/Settings/Settings.xml",
     "Code/Settings/Settings_Constructor.lua",
@@ -4515,6 +4564,7 @@
     "Code/SupportedAddons/APR.lua",
     "Code/SupportedAddons/DugisGuideViewerZ.lua",
     "Code/SupportedAddons/Mapzeroth.lua",
+    "Code/SupportedAddons/Polestar.lua",
     "Code/SupportedAddons/RestedXP.lua",
     "Code/SupportedAddons/SilverDragon.lua",
     "Code/SupportedAddons/SupportedAddons.lua",
@@ -4669,12 +4719,12 @@
     "packages/wow-client/src/events.lua",
     "packages/wow-client/src/versioning.lua"
    ],
-   "count": 151,
+   "count": 165,
    "tags": {
-    "L": 151
+    "L": 165
    },
-   "ids": "8a7b58f8fb33ceed31181af7eaf06aa2bba0bcec",
-   "code": "836baca731f5480370092fa2b0df27f96d460bcd"
+   "ids": "9fa20217350420bf81a8f5b2ec4176ae214fedbc",
+   "code": "903073134cc9280bd36df5659c30157089abb284"
   },
   "UADD_WhatTheWhisper": {
    "addon": "WhatTheWhisper",
@@ -4779,7 +4829,7 @@
   },
   "UADD_WhatsTraining": {
    "addon": "WhatsTraining",
-   "version": "11.4.11",
+   "version": "12.1.1",
    "interface": "20506, 16001, 11509",
    "files": [
     "Api.lua",
@@ -4838,6 +4888,21 @@
     "Crafting/RecipeFilters.lua",
     "Crafting/RecipeList.lua",
     "Crafting/RecipeModel.lua",
+    "Crafting/RecipeSources/Index.lua",
+    "Crafting/RecipeSources/Loader.lua",
+    "Crafting/RecipeSources/MapPane.lua",
+    "Crafting/RecipeSources/Marks.lua",
+    "Crafting/RecipeSources/Minimap.lua",
+    "Crafting/RecipeSources/Model.lua",
+    "Crafting/RecipeSources/Pins.lua",
+    "Crafting/RecipeSources/PinsWindow.lua",
+    "Crafting/RecipeSources/Popup.lua",
+    "Crafting/RecipeSources/RecipeSources.xml",
+    "Crafting/RecipeSources/Spawns.lua",
+    "Crafting/RecipeSources/Style.lua",
+    "Crafting/RecipeSources/TBC/Index.lua",
+    "Crafting/RecipeSources/Vanilla/Index.lua",
+    "Crafting/RecipeSources/WorldMap.lua",
     "Crafting/Recipes/Camelot/Alchemy.lua",
     "Crafting/Recipes/Camelot/Blacksmithing.lua",
     "Crafting/Recipes/Camelot/Cooking.lua",
@@ -4886,6 +4951,7 @@
     "Forever/Banner.lua",
     "Forever/Controller.lua",
     "Forever/Forever.xml",
+    "Forever/GamepadInput.lua",
     "Forever/Ignored.lua",
     "Forever/Layout.lua",
     "Forever/Menu.lua",
@@ -4907,12 +4973,12 @@
     "WhatsTraining.lua",
     "WhatsTrainingUI.lua"
    ],
-   "count": 188,
+   "count": 237,
    "tags": {
-    "X": 188
+    "X": 237
    },
-   "ids": "8e548fa6ae156a08f9f9ebb00db501bd97840f56",
-   "code": "54019c748e9ff83acb2f867098ac6657bf37c855"
+   "ids": "8096cc5c56df334dc2b6ce74f50f005c6568c418",
+   "code": "892eea8560f79af75e7da60dc8156eb2501e1cea"
   },
   "UADD_WoWFitness": {
    "addon": "WoWFitness",
@@ -4961,6 +5027,7 @@
     "Gambling.lua",
     "GamblingUI.lua",
     "Gold.lua",
+    "GuildPrune.lua",
     "HeatMap.lua",
     "HeatMapUI.lua",
     "LiveFeed.lua",
@@ -4975,19 +5042,20 @@
     "Theme.lua",
     "Tracker.lua",
     "UI.lua",
+    "WindowFocus.lua",
     "Workouts.lua"
    ],
-   "count": 2475,
+   "count": 2539,
    "tags": {
-    "C": 2475
+    "C": 2539
    },
-   "ids": "b03dba1c78e78eb1180fcdc5d3d85e35492b17ab",
-   "code": "e5257c35a58243286622afe1f1b0391e397e4d86"
+   "ids": "c61fc4be6186928fe331a6adacf99a2d69d80463",
+   "code": "2e5581c343c3eb633086e16faf4a15aaef08f436"
   },
   "UADD_WowheadQuickLink": {
    "addon": "WowheadQuickLink",
-   "version": "2.16.10",
-   "interface": "110207, 120000, 120001",
+   "version": "2.22",
+   "interface": "120107, 120200",
    "files": [
     "Bindings.xml",
     "WowheadQuickLink.lua",
@@ -4995,12 +5063,12 @@
     "WowheadQuickLinkConfig.xml",
     "WowheadQuickLinkStrategies.lua"
    ],
-   "count": 15,
+   "count": 16,
    "tags": {
-    "L": 15
+    "L": 16
    },
-   "ids": "4e609336e263048f24d16efd79ffed72ae307462",
-   "code": "2c19a6bee895cf44cb8bd505c94c393149862b50"
+   "ids": "b5f6d888333dd43d0cd58d55a91dcd49af6334a9",
+   "code": "deea0758a8934eb9f2726d5ca2dc54cb7de35d9f"
   }
  }
 }

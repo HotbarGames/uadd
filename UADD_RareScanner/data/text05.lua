@@ -1,10 +1,16 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.25. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["MAP_MENU_SHOW_DEAD_RARE_NPCS"] = "Показувати значки вже вбитих рідкісних НІП на карті"
+T["MAP_MENU_SHOW_NOT_DISCOVERED_RARE_NPCS"] = "Показувати значки невиявлених рідкісних НІП на карті"
+T["MAP_MENU_SHOW_FRIENDLY_RARE_NPCS"] = "Показувати значки дружніх рідкісних НІП на карті"
+T["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "Показувати значки групи власних НІП '%s' на карті."
+S["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "f"
+T["MAP_MENU_SHOW_ACHIEVEMENT_RARE_NPCS"] = "Показувати значки рідкісних НІП із невиконаних досягнень на карті"
 T["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "Показувати значки рідкісних НІП для професій на карті"
 T["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "Показувати значки інших рідкісних НІП на карті"
 T["MAP_MENU_SHOW_RENOWN_NPCS"] = "Показувати значки рідкісних НІП на карті, які потребують ще не здобутого рівня слави"
@@ -204,6 +210,8 @@ T["GUIDE_ENTRANCE"] = "Вхід"
 T["GUIDE_PATH_START"] = "Шлях починається тут"
 T["PRE_EVENT"] = "Подія: %s"
 S["PRE_EVENT"] = "n"
+T["DUNGEON_RARE_CANDIDATES"] = "Знайдено: %s! Знайдіть його стрілками навігації на кнопці, тоді натисніть кнопку, щоб вибрати його ціллю."
+S["DUNGEON_RARE_CANDIDATES"] = "n"
 T["ENABLE_SCAN_MACRO_CREATED"] = "Макрос з назвою [%s] і значком [%s] створено. Додайте його на панелі дій."
 S["ENABLE_SCAN_MACRO_CREATED"] = "fv"
 T["ENTITY_FILTERED"] = "[%s] відфільтровано. Зняти фільтр можна в меню карти світу RareScanner або на панелях фільтрів у налаштуваннях аддона."
@@ -231,10 +239,3 @@ T["NOTE_247032"] = "Щоб викликати його, використайте
 T["NOTE_3652"] = "Усередині печер «Печери Стогонів», просто перед порталом до підземелля."
 T["NOTE_409692"] = "Біля входу до {area:718}. Виходячи з підземелля, поверніть праворуч: він стоїть поряд із двома колонами. Цей скарб можна побачити у Провіднику."
 T["NOTE_409700"] = "На вершині вежі, всередині будинку."
-T["NOTE_410299"] = "На найнижчому рівні гробниці, у правому куті."
-T["NOTE_5822"] = "У печері."
-T["NOTE_596"] = "У підземеллі «Мертві Копальні», біля входу."
-T["NOTE_599"] = "У підземеллі «Мертві Копальні», біля входу."
-T["NOTE_6582"] = "У печері."
-T["NOTE_8204"] = "У печері."
-T["NOTE_8205"] = "У печері."

@@ -27,13 +27,23 @@ f:SetSize(330, 150)
 f:SetPoint("CENTER")
 f:Hide()
 
-local header = f:CreateTexture(nil, "ARTWORK")
-header:SetSize(420, 64)
+-- Since 2.22 (its XML: a child with parentKey Header, inherits DialogHeaderTemplate, its title a textString key
+-- value): the game's template, a frame with three art textures and a Text font string (GameFontNormal), whose
+-- mixin's Setup sets the Text and sizes the frame to it; its OnLoad calls Setup with the textString.
+local header = CreateFrame("Frame", nil, f)
+header:SetSize(1, 39)
 header:SetPoint("TOP", 0, 12)
-
-local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-title:SetPoint("TOP", f, "TOP", 0, -2)
-title:SetText(L.title)
+for _, key in ipairs({ "LeftBG", "RightBG", "CenterBG" }) do header[key] = header:CreateTexture(nil, "ARTWORK") end
+local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+title:SetPoint("TOP", 0, -14)
+header.Text, header.pad = title, 88
+function header:Setup(text)
+    self.Text:SetText(text)
+    self:SetWidth(self.Text:GetStringWidth() + self.pad)   -- the game's GetWidth of an unsized text: its string's
+end
+header.textString = L.title
+header:Setup(header.textString)
+f.Header = header
 
 local urlHead = f:CreateFontString("WowheadQuickLinkConfig_FinalUrlHeader", "OVERLAY", "GameFontNormal")
 urlHead:SetPoint("CENTER", f, "CENTER", 0, -30)
@@ -44,7 +54,8 @@ url:SetPoint("BOTTOM", urlHead, "BOTTOM", 0, -15)
 url:SetText("www.example.com")
 
 -- An edit box of the template: two border textures, its own font string (what the player types; the real box draws
--- its text there), and the label above it, anchored at its top left, upwards.
+-- its text there), and the label above it: since 2.22 its label template puts the label's bottom left on the box's
+-- top left (x -5, y 4).
 local function Box(name, point, x, label)
     local b = CreateFrame("EditBox", name, f)       -- autoFocus on, as in its XML: it takes the keyboard on /wql
     b:SetSize(120, 32)
@@ -58,7 +69,7 @@ local function Box(name, point, x, label)
     hooksecurefunc(b, "SetText", function(self, v) typed:SetText(v) end)
     b.typed = typed
     local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    fs:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 10)
+    fs:SetPoint("BOTTOMLEFT", b, "TOPLEFT", -5, 4)
     fs:SetText(label)
     return b, fs
 end

@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.0.8. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -238,6 +238,7 @@ T["Code.5346780e"] = "Смуги таймерів"
 T["Code.0ceb393b"] = "Бафи"
 T["Code.69001164"] = "Дебафи"
 T["Code.50ddfed0"] = "Підказка"
+T["Code.fb52f763"] = "Трекер завдань"
 T["Code.74057992"] = "Перемістити через режим редагування Blizzard"
 T["Code.2c6dd7ce"] = "Клацніть точку на іншому елементі"
 T["Code.14f847d3"] = "Ця прив'язка до точки недоступна або створить замкнену прив'язку"
@@ -276,4 +277,3 @@ T["Code.ea87dc6d"] = "Це створить замкнену прив'язку"
 T["Code.26f08d96"] = "Напрямок резервної прив'язки"
 T["Code.1b994961"] = "Напрямок прив'язки-перевизначення"
 T["Code.6ae9ce01"] = "Варіанти з кутами ставлять панель упритул до цього кута цілі й задають їй напрямок росту, щоб вона трималася там, коли розмір панелей змінюється."
-T["Code.c976ad34"] = "Після прив'язки перетягніть до краю й виберіть напрямок росту, щоб елемент зберігав місце в куті, коли розмір панелей змінюється."

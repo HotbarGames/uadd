@@ -81,6 +81,8 @@ GLUED = {
 STAY = {           # key (Code.<hash>) -> why a literal stays English
     "Code.7c8571ae": "a Spell List column head: a game id word, the same in Ukrainian",
     "Code.005973f2": "a Spell List column head: a game id word, the same in Ukrainian",
+    "Code.acae5381": "the Curse site's name (a brand) on the feedback window",
+    "Code.63999917": "the other addon's name, Plater Nameplates",
 }
 WORDS = set()       # one lower-case word literals that are shown
 NOTES = {}          # key -> where it shows

@@ -11,7 +11,8 @@ Read by flow_dj_tier.lua, the class menu open:
   5 on: Ukrainian
   6 a second class picked (the journal makes a new row): Ukrainian, no boxes
   7 no Lua errors
-mutants(check) cuts each part out of UADD_DungeonJournal in memory and wants its step to fail.
+mutants(check) cuts each part out of UADD_DungeonJournal in memory and wants its step to fail;
+flow_dj_words.prove_toy cuts the raid loot's toy type word and wants the loot type word check to fail.
 Alone: python3 tools/harness/flow_dj_tier.py [--prove]. flow_dj_module.py runs it without --prove.
 """
 import collections
@@ -24,6 +25,7 @@ sys.path.insert(0, HERE)
 
 import flow_dj  # noqa: E402
 import flow_dj_readback  # noqa: E402
+import flow_dj_words  # noqa: E402
 import session  # noqa: E402
 from loader import read_text, txt  # noqa: E402
 
@@ -152,6 +154,7 @@ def run_checks(prove=False):
     run(check)
     if prove:
         mutants(check)
+        flow_dj_words.prove_toy(check)     # the raid loot's toy type word (Content.lua SLOT_IDS)
     return checks
 
 

@@ -127,6 +127,12 @@ local pin = Root("WUIPinpointFrame")
 if pin then NewText(CreateFrame("Frame", nil, pin), S.fonts.pinpoint, feed.pin or "Zorp\nBlatter", "pin") end
 local nav = Root("WUINavigatorFrame")
 if nav then NewText(nav, S.fonts.ui[1], feed.nav or "Zorp", "nav") end
+-- Its Navigation overlay (1.7.7, Navigation_Overlay.lua): the destination's name on top, the route step under it.
+local over = Root("WUINavigationOverlayFrame")
+if over then
+    over.TitleFrameLabel = NewText(over, S.fonts.ui[1], feed.title or "Zorp", "title")
+    over.ContentFrameLabel = NewText(over, S.fonts.ui[2], feed.step or "Blatter", "step")
+end
 
 local prompt = Root("WUISharedPrompt")
 if prompt then

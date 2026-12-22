@@ -48,6 +48,12 @@ local CUTS = {
     -- unnote: the saved font note is never cleared, so the gather calls the module dead after it works again
     -- (flow_wp_font.py, step 19).
     unnote = { { "    ns.db.fontNote = nil\n", "\n", "", file = "Fonts.lua" } },
+    -- step: no hook on the Navigation overlay's step line; stepall: its look knows all our words, not only
+    -- PathLab's steps (another addon's step named like our word turns Ukrainian); yesno: no game answer words
+    -- (flow_wp_path.py, steps 20 and 21).
+    step = { { "    if IsText(step) and ns.Step then", "\n", "" } },
+    stepall = { { "    if STEPS[Id(key)] then sub.exact[key]", "\n", "    sub.exact[key] = uk\n", file = "Steps.lua" } },
+    yesno = { { '    if type(uk) ~= "string" or uk == en then uk = Game(en)', "\n", "", file = "Words.lua" } },
 }
 M.cut, M.wasCut = nil, false
 local hits = 0

@@ -24,12 +24,13 @@ FILES_IN = ("components/tr.lua", "options/InterfaceOptionsPanels.lua", "options/
 # Dead functions (AnyStance 66, whenCastable 96, unknownSpell 276) are left out. Panels .lua: "Build for Developers"
 # (dev build, 74) and the test overlay position keys (235-262) are not shown. XML glowOff text (284) never shows.
 _EN = (36, 51, 66, 81, 96, 111, 126, 141, 156, 171, 186, 201, 216, 231, 246, 261, 276, 291, 306, 321, 336, 351, 366,
-       381, 396, 411, 426, 441, 456)
+       381, 396, 411, 426, 441, 456, 471, 486, 501, 516, 531, 546)
 EXCLUDE = {
     "components/tr.lua": [(1, 33)] + [(n + 1, n + 9) for n in _EN] + [(66, 66), (96, 96), (276, 276)],
     # 86-87 colour, 139-151 icon paths, Low/High name suffixes, 514 a table key
-    "options/InterfaceOptionsPanels.lua": [(74, 74), (86, 87), (97, 97),(139, 151), (159, 159), (172, 173), (184, 185),
-                                           (196, 197), (208, 209), (220, 221), (235, 262), (514, 514)],
+    "options/InterfaceOptionsPanels.lua": [(74, 74), (86, 87), (97, 97), (139, 151), (159, 159), (173, 174), (185, 186),
+                                           (200, 201), (212, 213), (225, 226), (237, 238), (249, 250), (267, 274),
+                                           (565, 565)],
     "options/InterfaceOptionsPanels.xml": [(284, 284)],
 }
 

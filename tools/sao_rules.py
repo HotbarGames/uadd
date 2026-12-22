@@ -29,7 +29,7 @@ STAY = {
     "Code.0549d59a": _DEV, "Code.ff28d8ec": _DEV,
     "Code.b101b6aa": "Heating Up is a mage spell name (a game name): runtime route U.UALL.Spell, never written by us (lesson 9)",
 }
-WORDS = set()       # one lower-case word texts that are shown
+WORDS = {"Up"}      # one lower-case word texts that are shown, and words too short to pass as one
 NOTES = {
     "Code.b101b6aa": "mage option subtext: the spell name of Heating Up (a game name)",
     "Code.add936d1": "option subtext (mage freeze effects)",
@@ -59,14 +59,14 @@ NOTES = {
     "Code.c218e0f5": "chat: reset begins",
     "Code.b0c0faa5": "chat: reset done",
     "Code.f6820c8c": "slider title", "Code.c796372c": "slider title", "Code.295e67da": "slider title",
-    "Code.56be5b0d": "slider title piece 1 of 3: 'Text Size (' then New in orange, then ')'", "Code.0b880c2f": "slider title piece 2 of 3 (orange)",
+    "Code.0b880c2f": "the orange word in brackets after two slider titles (Words.lua glues the line)",
     "Code.826ba4fb": "slider title", "Code.c295d247": "button", "Code.d42319cb": "checkbox", "Code.374caad0": "XML label",
 }
-BOX = {"Code.f6820c8c", "Code.c796372c", "Code.295e67da", "Code.56be5b0d", "Code.0b880c2f", "Code.826ba4fb",
+BOX = {"Code.f6820c8c", "Code.c796372c", "Code.295e67da", "Code.f547a91e", "Code.e1897dff", "Code.0b880c2f",
        "Code.c295d247", "Code.d42319cb", "Code.374caad0", "Code.51e0cf98", "Code.add936d1"}   # fixed boxes: titles, buttons, shared rows
 LONG = {            # key -> its own letter limit (lesson 5: not longer than the English)
-    "Code.f6820c8c": 12, "Code.c796372c": 6, "Code.295e67da": 16, "Code.56be5b0d": 11, "Code.0b880c2f": 3 + 3,
-    "Code.826ba4fb": 12, "Code.c295d247": 11, "Code.d42319cb": 15, "Code.374caad0": 12, "Code.51e0cf98": 14,
+    "Code.f6820c8c": 12, "Code.c796372c": 6, "Code.295e67da": 16, "Code.f547a91e": 8, "Code.0b880c2f": 3 + 3,
+    "Code.e1897dff": 8, "Code.c295d247": 11, "Code.d42319cb": 15, "Code.374caad0": 12, "Code.51e0cf98": 14,
     "Code.add936d1": 6 + 2,
 }
 MAXLEN = 34         # a fixed box: the UA at most this long unless in LONG
@@ -110,7 +110,7 @@ def keep(key, en, ctx=""):
     plain = K.SPECIAL.sub("", en)
     if not K.LATIN_WORD.search(plain):
         return False, "no words"
-    if en.startswith("|cff%") or re.fullmatch(r"[A-Za-z]{1,2}", plain.strip()):
+    if en.startswith("|cff%") or (en not in WORDS and re.fullmatch(r"[A-Za-z]{1,2}", plain.strip())):
         return False, "format piece"
     if re.fullmatch(r"[a-z]+", en) and en not in WORDS:
         return False, "machine word"

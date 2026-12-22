@@ -34,19 +34,13 @@ ALLOW = {
     ("Attune", "3f2a3809", "розгорнути"): ("SENSE", "restore a minimised window (expand it), not restore settings"),
     ("EllesmereUI", "105f2796", "рухливість"): ("SENSE", "the character sheet's movement speed stat, not how fast a window or animation runs"),
     ("EllesmereUI", "607de70e", "мобільність"): ("SENSE", "a settings-search term for movement abilities (blink, gap closers), not the fitness modules' range of motion «рухливість»"),
-    ("Mastercraft", "108d5742", "вартість"): ("SENSE", "an item's money worth, not a number on a bar or counter"),
+    ("Mastercraft", "108d5742", "вартість"):("SENSE", "an item's money worth, not a number on a bar or counter"),
     ("Mastercraft", "0f35a363", "закидання"): ("SENSE", "casting a fishing line, not a count of spell casts"),
     ("EllesmereUI", "7c96f1d9", "від"): ("SENSE", "a threshold direction paired with «До» (up to), not the start of a date range"),
     ("DeleteCheapestItem", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source; the glossary's word is one listing"),
     ("Mastercraft", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source; the glossary's word is one listing"),
     ("Bagnon", "fe132c43", "вікна"): ("SENSE", "the bag windows; the glossary's word is a drawn border"),
     ("Bagnon", "0f74f1d0", "вікно"): ("SENSE", "a bag window; the glossary's word is a drawn border"),
-    ("LeatrixPlus", "f3940cd3", "смугастий"): ("SENSE", "an XP bar style with barber-pole stripes, not the game's barber"),
-    ("LeatrixPlus", "55629573", "непрозорість смуги"): ("SENSE", "the XP status bar (ui.status_bar), not an action bar "
-                                                                "panel as in EllesmereUI"),
-    ("LeatrixPlus", "fe132c43", "вікна"): ("SENSE", "the game's windows (a settings page); the glossary's word is a drawn border"),
-    ("LeatrixPlus", "fa83f7de", "покращення"): ("SENSE", "a settings section of interface improvements (the minimap), "
-                                                         "not crafted item enhancements (prof.enhancements)"),
     ("AtlasLoot", "0002b60d", "гер"): ("SENSE", "the Heroic difficulty mark on its loot pages, not hours (rts.hours_short)"),
     ("AtlasLoot", "fda6ae82", "сигнальні ракети"): ("SENSE", "the flare items in its loot lists (fireworks you shoot), "
                                                      "not a group's ground marker (ui.flare)"),
@@ -76,7 +70,6 @@ ALLOW = {
     ("GearQuestForever", "7c9df947", "слот"): ("SENSE", "a gear slot; the glossary's word is a bag cell"),
     ("OneForAll", "7c9df947", "слот"): ("SENSE", "a gear or button slot; the glossary's word is a bag cell"),
     ("EllesmereUI", "7c9e1b4b", "стоп"): ("SENSE", "stop a sound or action (a button); the glossary's word is a stop on a route"),
-    ("LeatrixPlus", "7c9e1b4b", "стоп"): ("SENSE", "stop a sound or action (a button); the glossary's word is a stop on a route"),
     ("LeatrixSounds", "7c9e1b4b", "стоп"): ("SENSE", "stop the sound (a button); the glossary's word is a stop on a route"),
     ("EllesmereUI", "7c97fd8e", "дім"): ("SENSE", "a dwelling (the hearth's home), not a start page"),
     ("EllesmereUI", "106daa27", "звання"): ("SENSE", "a player's title, not a thing's name"),
@@ -84,7 +77,6 @@ ALLOW = {
     ("WhatTheWhisper", "7c9b0c46", "ім'я"): ("SENSE", "a player's name, not a thing's name"),
     ("EllesmereUI", "f7194eef", "зняти"): ("SENSE", "take money out of the bank"),
     ("ForeverXPBar", "7c9d3c80", "перегони"): ("SENSE", "a race (a contest), not a character's race"),
-    ("GearQuestForever", "39036101", "копіювати назву"): ("SENSE", "an item's name"),
     ("WhatTheWhisper", "39036101", "копіювати ім'я"): ("SENSE", "a player's name"),
     ("LiteMount", "1b7b18ae", "пора року"): ("SENSE", "a season of the year, not a game season"),
     ("Mastercraft", "7c9a7f68", "пошта"): ("SENSE", "the mail (letters); the glossary's word is the armour kind"),
@@ -119,18 +111,12 @@ ALLOW = {
     ("EllesmereUI", "0d3aea83", "ручна"): ("FORM", "the adjective of the same word (a mode)"),
     ("ForeverQuestPins", "b7fa48df", "лишилось"): ("FORM", "the short form of the same verb"),
     ("GatherMate2", "9c96e401", "вибрати зону"): ("FORM", "the infinitive; the other module has the imperative"),
-    ("LeatrixPlus", "f66674e6", "виберіть"): ("FORM", "the imperative of the glossary's verb"),
     ("Questie", "e726cea9", "обох фракцій"): ("FORM", "the genitive of the same words"),
     ("RareScanner", "7c97e2df", "ховати"): ("FORM", "the imperfective of the glossary's verb (a key binding)"),
     ("ShortestPathForever", "13113bde", "не відкрито"): ("FORM", "the participle of the glossary's adjective"),
     # NAME: a proper name
     ("Pawn", "0f11ede0", "про pawn"): ("NAME", "the about page names the addon itself"),
     # SHORT: the glossary's word does not fit the addon's fixed box (fix round, 2026-12-05)
-    ("LeatrixPlus", "7c9f191b", "назад"): ("SHORT", "undo button: box fits 6 letters, the glossary's word has 9"),
-    ("LeatrixPlus", "1304dc16", "параметри"): ("SHORT", "settings button: box fits 10 letters, the glossary's word has 12"),
-    ("LeatrixPlus", "7c989e34", "річ"): ("SHORT", "item button: box fits 6 letters, the glossary's word has 7"),
-    ("LeatrixPlus", "7c97d2ee", "інфо"): ("SHORT", "help button: box fits 6 letters, the glossary's word has 7"),
-    ("LeatrixPlus", "7c97fd8e", "старт"): ("SHORT", "home button: box fits 6 letters, the other modules' word has 7"),
     ("BugSack", "7c9ad5e0", "без звуку"): ("SHORT", "mute checkbox beside fixed buttons: the glossary's verb phrase is 4 letters longer and was cut"),
     ("Details", "560e4db9", "скинути параметри"): ("SHORT", "breakdown options button: box fits 18 letters, the glossary's phrase has 20"),
     ("Details", "5b794b7b", "надлишок"): ("SHORT", "breakdown spell column header: box fits 12 letters, the glossary's word has 19"),
@@ -164,6 +150,7 @@ ALLOW = {
     ("WoWForeverFitness", "0f3b6d8c", "чисто"): ("SENSE", "a debt row's state: nothing owed; not the verb that empties a list"),
     ("WoWForeverFitness", "7c9aa2b1", "інше"): ("SENSE", "the bet category Other (owner's pick for the whole addon); the glossary's word is miscellaneous items"),
     ("WoWForeverFitness", "7c96f1d9", "від"): ("SENSE", "who a thing came from (a bet or a challenge from a player), not the origin place «З»"),
+    ("WoWForeverFitness", "09201eba", "жертви"): ("SENSE", "the kill-on-sight card's list of guildies that player killed (victims), not meter.killed (a unit that died)"),
     ("WoWForeverFitness", "0bdce6b7", "закріплено"): ("SENSE", "a window fixed in place; the glossary's word is a locked door or chest"),
     ("WoWForeverFitness", "1e1ac62a", "ступінь 1"): ("SENSE", "a workout difficulty tier, not a raid gear set tier («Тір»)"),
     ("WoWForeverFitness", "1e1ac62b", "ступінь 2"): ("SENSE", "a workout difficulty tier, not a raid gear set tier («Тір»)"),
@@ -195,3 +182,5 @@ from word_allow_text import ALLOW_TEXT  # noqa: E402  (lesson 109: sentences and
 ALLOW.update(ALLOW_TEXT)
 from word_allow_gb import ALLOW_GB  # noqa: E402  (Glowing Bars, split for size)
 ALLOW.update(ALLOW_GB)
+from word_allow_lp import ALLOW_LP  # noqa: E402  (Leatrix Plus, split for size)
+ALLOW.update(ALLOW_LP)

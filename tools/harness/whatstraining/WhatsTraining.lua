@@ -78,6 +78,68 @@ function S.Open()
     return f
 end
 
+-- 12.1.1's recipe sources (tools/harness/flow_whatstraining_reach.py). The popup: named, made on first open
+-- from a template (its title is no CreateFontString), one Lua font string in it. The pins window: nameless on
+-- UIParent, its title on a nameless header. The map pane: nameless, its zone title and its "no map art" line on
+-- itself. A row made later under either. Another addon's nameless window showing one of its labels.
+function S.Sources()
+    local f = S.sources
+    if not f then
+        f = CreateFrame("Frame", "WhatsTrainingRecipeSources", UIParent, "UIPanelDialogTemplate")
+        f:Hide()
+        S.sources = f
+        f.Title:SetText(feed.sources)
+        f.note = f:CreateFontString(nil, "OVERLAY")
+        f.map = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")   -- a row's map button: a template label
+        f.map:SetText(feed.showmap)
+    end
+    if not f:IsShown() then f:Show() end
+    return f
+end
+
+function S.Pins()
+    local w = CreateFrame("Frame", nil, UIParent)
+    local header = CreateFrame("Frame", nil, w)
+    w.title = Text(header, 14)
+    w.title:SetText(feed.pins)
+    S.pins = w
+    return w
+end
+
+function S.Pane()
+    local pane = CreateFrame("Frame", nil, UIParent)
+    pane.Title = Text(pane, 12)
+    pane.Title:SetText(feed.zone)
+    pane.message = Text(pane, 12)
+    pane.message:SetText(feed.nomap)
+    S.pane = pane
+    return pane
+end
+
+function S.Row(parent, text)
+    local holder = CreateFrame("Frame", nil, parent)
+    local row = CreateFrame("Frame", nil, holder)
+    local fs = Text(row, 12)
+    fs:SetText(text)
+    return fs
+end
+
+function S.Stranger(text)
+    local w = CreateFrame("Frame", nil, UIParent)
+    w.fs = Text(w, 12)
+    w.fs:SetText(text)
+    S.stranger = w
+    return w
+end
+
+-- A map mark's tooltip (Marks.Tooltip): the source's name, then its lines, on the game tooltip.
+function S.MarkTip(name, ...)
+    GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+    GameTooltip:AddLine(name)       -- the addon's SetText: the harness tooltip has no SetText of lines
+    for i = 1, select("#", ...) do GameTooltip:AddLine((select(i, ...))) end
+    GameTooltip:Show()
+end
+
 function S.Set(name, text) S.texts[name]:SetText(text) end
 function S.Label(text) S.button:SetText(text) end
 

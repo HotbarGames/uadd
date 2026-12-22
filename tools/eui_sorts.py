@@ -116,6 +116,14 @@ SORTS = {
     # 10.0.8 (2026-12-08): the junk-sell warning's first slot is the game's own button label and the protected
     # item's choice is the game's No (n: the line stays English); a Syndicator character's name; a menu entry's number.
     "Code.7cdc7eff": "nv", "Code.3cde11b4": "vn", "Code.10c59c59": "f", "Code.6add6e70": "v",
+    # 10.2.2 (2026-12-22): a count of extra shards, a count of new spells (two forms); a bag section's label or its key,
+    # a module's own label (enable, disable, sync tooltips).
+    "Code.73f58890": "v", "Code.83a5b82a": "v", "Code.b2c6037d": "v", "Code.1f035113": "t", "Code.d8ea43e6": "t",
+    "Code.95ce26b9": "t", "Code.5e5fcd2f": "t",
+    # 10.2.2: the restock report (item list, money); "Warn Below %1$s" and "Keep %1$s" hold a number.
+    "Code.e370f819": "nv", "Code.ba429143": "v", "Code.aede90f7": "v",
+    # a rank list (digits), a blocked function name, a spell name, two bag category names.
+    "Code.5c01cf3c": "v", "Code.5d31e750": "f", "Code.819898fc": "n", "Code.ac51e8e9": "ff",
     # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef;
     # an action menu's name, which falls back to an English "<menu> <n>" when the player gave none: ddfab9d2
 }

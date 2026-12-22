@@ -16,6 +16,11 @@ function Dlg:Spawn(name)
     local f = CreateFrame("Frame", nil, UIParent)
     f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.text:SetText(d.text)
+    f.buttons = {}                             -- its buttons' labels: read from the delegate at each spawn
+    for i, b in ipairs(d.buttons or {}) do
+        f.buttons[i] = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        f.buttons[i]:SetText(b.text or "FOOF")
+    end
     f:Show()
     self.active_dialogs[#self.active_dialogs + 1] = f
     return f
@@ -24,6 +29,8 @@ end
 Dlg:Register("RS_FILTERING", { text = string.format(AL["EXPLORER_FILTERING_DIALOG"], AL["EXPLORER_FILTERS"],
     AL["EXPLORER_FILTER_COLLECTIONS"], AL["EXPLORER_FILTER_MOUNTS"], AL["EXPLORER_FILTER_TOYS"]) })
 Dlg:Register("RS_SCAN", { text = AL["EXPLORER_SCAN_NOT_DONE"] })
+Dlg:Register("RS_INTRO", { text = AL["EXPLORER_SCAN_NOT_DONE"],     -- a pop-up with two buttons (its Wanted intro)
+    buttons = { { text = AL["WANTED_INTRO_SETUP"] }, { text = AL["WANTED_INTRO_LATER"] } } })
 
 -- A settings page: an AceConfig table, read at load.
 local function noop() end

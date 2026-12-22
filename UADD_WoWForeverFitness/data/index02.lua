@@ -3,6 +3,7 @@
 local _, ns = ...
 local I = ns.WFFI or { exact = {}, templates = {} }; ns.WFFI = I
 local T = I.templates
+T[#T + 1] = { id = "Code.06c7bcf1", len = { 0, 11, 0 }, hash = { "00001505", "c8339601", "00001505" }, kinds = { "s", "s" }, uk = { 1, " кидає   ", 2 }, s = "fv" }
 T[#T + 1] = { id = "Code.1ed3be40", len = { 0, 9, 2 }, hash = { "00001505", "b25a6900", "00596ed5" }, kinds = { "s", "s" }, uk = { 1, " приєднується до \"", 2, "\"." }, s = "ff" }
 T[#T + 1] = { id = "Code.b3f02ee2", len = { 11, 0 }, hash = { "33a5b72a", "00001505" }, kinds = { "s" }, uk = { "Наступний ранг: ", 1 }, s = "t" }
 T[#T + 1] = { id = "Code.14e2b481", len = { 0, 10 }, hash = { "00001505", "f61be409" }, kinds = { "s" }, uk = { 1, "  (переможець)" }, s = "f" }

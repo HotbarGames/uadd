@@ -3,6 +3,7 @@
 -- shares Stand.lua's table (GearQuestStandIn) and feed (GearQuestStandInFeed). No English of GearQuest here.
 -- S.Sim(spec)    the log window with its simulator page and context line for the spec label
 -- S.Prof(names)  its source filter menu's profession branch for the names
+-- S.Filter()     its filter window (1.5's Log:EnsureFilterWindow): a named panel under its log window, made once
 local addonName, GQ = ...
 local F = GearQuestStandInFeed or { win = {}, tabs = {}, opts = {}, pages = {} }
 local S = GearQuestStandIn
@@ -129,4 +130,47 @@ function S.Sim(spec)
     GQ.Log:UpdateContextStatus()
     frame:Show()
     return frame
+end
+
+-- ── Its filter window (as 1.5's Log:EnsureFilterWindow): a panel named GearQuestFilterWindow under its log window
+-- (so no root of its own), set from L when made: its headings (odd) on the panel, calmed by file; its small labels
+-- (even) on nameless buttons, on a game font object with no font call (as its "All" and "Only"). The last small
+-- label is made and filled by its refresh (as its side rows), the rest when the window is made.
+function GQ.Log:EnsureFilterWindow()
+    local frame = self.frame
+    if not frame then return nil end
+    if frame.filterWindow then return frame.filterWindow end
+    local panel = CreateFrame("Frame", "GearQuestFilterWindow", frame, "BackdropTemplate")
+    panel.texts = {}
+    local keys = F.filter or {}
+    for i, key in ipairs(keys) do
+        local head = i % 2 == 1
+        if head or i ~= #keys - #keys % 2 then
+            local host = head and panel or CreateFrame("Button", nil, panel)
+            local fs = host:CreateFontString(nil, "OVERLAY", head and "GameFontNormal" or "GameFontNormalSmall")
+            fs:SetText(L[key])
+            if head then GQ:CalmFont(fs) end
+            panel.texts[i] = fs
+        end
+    end
+    frame.filterWindow = panel
+    return panel
+end
+function GQ.Log:RefreshFilterWindow()
+    local panel = self.frame and self.frame.filterWindow
+    if not panel or not panel:IsShown() then return end
+    local keys = F.filter or {}
+    local n = #keys - #keys % 2                     -- its last small label
+    if n > 0 and not panel.texts[n] then
+        local row = CreateFrame("Button", nil, panel)
+        panel.texts[n] = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        panel.texts[n]:SetText(L[keys[n]])
+    end
+end
+function S.Filter()
+    S.Sim(S.specLabel or "?")
+    local panel = GQ.Log:EnsureFilterWindow()
+    panel:Show()
+    GQ.Log:RefreshFilterWindow()
+    return panel
 end

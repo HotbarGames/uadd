@@ -11,6 +11,9 @@ table (1.4.5). No English of GearQuest here: the stand-in gets it from flow_gq.f
     (lesson 5): its English; held and off its English; its refresh again: ours.
   * prof: its profession filter rows: the sources' word (lessons 17, 20), else English; each row's click area and
     the branch's width measured on what shows (lesson 5), both ways and on a refill.
+  * filterwin: its filter window (a named panel under its log window, 1.5): its texts ours when made, held and off
+    its English exactly, ours again on the release and on; a Cyrillic face on its calmed headings, its own at off;
+    its small labels on a game font family; no box.
   * Mutants (--prove): each step fails with its fix cut out.
 """
 import os
@@ -171,7 +174,29 @@ def prof(check, c, M, W):
     return not bad
 
 
-STEPS = [heads, context, faction, specbtn, prof, widthroom]
+def filterwin(check, c, M, W):
+    en, T = Q.english()[0], Q.ours()
+    bad, boxes = [], []
+    for how, english in cycle(M):
+        if how == "made":
+            W.filter()
+        t, f = W.filters()
+        for i, k in enumerate(Q.FILTER, 1):
+            s, face = txt(t[i]), txt(f[i])
+            if s != (en[k] if english else T[k]):
+                bad.append((how, k, s))
+            head = i % 2 == 1                              # calmed by file; the others: a game family (no box)
+            if face == "half" or head and not english and face != "cyr" or how == "off" and face != "own":
+                bad.append((how, k, "face " + face))
+        if W.boxes():
+            boxes.append((how, W.boxes()))
+    check("window 7 filter window (under its log window): ours when made, English held and off, ours again; "
+          "Cyrillic face on its headings", not bad, bad[:4])
+    check("window 7b filter window: no box (its small labels on a game font, with no font call)", not boxes, boxes)
+    return not bad and not boxes
+
+
+STEPS = [heads, context, faction, specbtn, prof, widthroom, filterwin]
 
 
 def run(check):
@@ -203,6 +228,14 @@ CUTS = {
     "adopt": ("Window.lua", "            if not box then return end\n", "            do return end\n", "specbtn"),
     "after": ("Module.lua", "    if on then U.SafeCall(ns.Window.Sync, on) end\n", "", "specbtn"),
     "offrefit": ("Module.lua", "    if not on then U.SafeCall(ns.Window.Refit) end", "", "prof"),
+    # the walk stops at its roots' own texts: the filter window, a named child of its log window, is never reached
+    "filterwalk": ("Screen.lua", "    for _, c in ipairs(U.Children(f)) do Walk(c, toEnglish, depth + 1, seen) end\n",
+                   "", "filterwin"),
+    # its small labels with no font call of their own: no Cyrillic face, so boxes (Filter.lua; OPEN-BOXES 2026-12-22)
+    "filterfont": ("Filter.lua", "    if p then Walk(p, 1, { n = 0 }) end\n", "", "filterwin"),
+    # a label its refresh makes (its side rows): only the refresh hook gives it our face when made
+    "filterrefresh": ("Filter.lua", '{ "EnsureFilterWindow", "RefreshFilterWindow" }', '{ "EnsureFilterWindow" }',
+                      "filterwin"),
 }   # no cut of W.Sync's context line: Screen.lua's walk switches it too once its template is learned
 
 

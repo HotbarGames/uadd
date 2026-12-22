@@ -64,7 +64,10 @@ function W.slotGaps()
         end
         -- An item made from two halves (FDJ 2.0.8+: item.makes) lists them in `from` as
         -- {id, name, boss}: the third field is a boss name there, not a type line.
-        for k, v in pairs(t) do if type(v) == "table" and k ~= "from" then walk(v) end end
+        -- FDJ 3.0.14: a quest's rewardSpell/noteSpell is {spell id, name, icon path}: no type line either.
+        for k, v in pairs(t) do
+            if type(v) == "table" and k ~= "from" and k ~= "rewardSpell" and k ~= "noteSpell" then walk(v) end
+        end
     end
     walk(F().DB)
     local gaps, n = {}, 0

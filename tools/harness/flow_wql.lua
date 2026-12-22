@@ -88,6 +88,7 @@ end
 function M.link(kind)
     StaticPopup_Hide(POPUP)
     local focus, was = FOCI[kind](), GetMouseFoci
+    focus.IsForbidden = focus.IsForbidden or function() return false end   -- since 2.22 the addon asks every focus
     GetMouseFoci = function() return { focus } end
     H.call("wql " .. kind, RunWowheadQuickLink)
     GetMouseFoci = was
@@ -117,6 +118,9 @@ function M.snap()
     for _, k in ipairs(M.KINDS) do out["P:" .. k], out["B:" .. k] = M.link(k) end
     for k, fs in pairs(W()) do out["W:" .. k] = fs:GetText() end
     out["K:1"], out["K:2"] = BINDING_NAME_WOWHEAD_QUICK_LINK_NAME, BINDING_NAME_WOWHEAD_QUICK_LINK_RAIDERIO_NAME
+    -- The header (since 2.22) sized to the title it shows now, as its own Setup sizes it.
+    local head = rawget(_G, CONFIG).Header
+    out["H:fit"] = math.abs(head:GetWidth() - (head.Text:GetStringWidth() + head.pad)) < 0.5 and "fits" or "off"
     return out
 end
 

@@ -12,6 +12,7 @@ UADD.HashTwins = {
     [0x005974bf] = true,    -- two 2-byte literals of Mastercraft and OneForAll
     [0x005974c2] = true,    -- two 2-byte buttons of Details!, EllesmereUI (the shared DF framework)
     [0x005974e2] = true,    -- a 2-byte word of Mastercraft and one of OneForAll
+    [0x00597841] = true,    -- two 2-byte literals of EllesmereUI (a word and a key in a comment)
     [0x0b883af6] = true,    -- two 3-byte literals of EllesmereUI
     [0x7c888a41] = true,    -- two 4-byte literals of EllesmereUI
     [0x470376c4] = true,    -- two long literals of Shortest Path Forever

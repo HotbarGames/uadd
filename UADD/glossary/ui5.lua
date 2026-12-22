@@ -48,5 +48,8 @@ E{ id = "ui.rainbow_afk", en = "Rainbow when AFK", uk = "Веселка в AFK",
 E{ id = "ui.scan", en = "Scan", uk = "Сканувати", note = "Button: look through bags or bars. " .. GB }
 E{ id = "ui.welcome", en = "Welcome", uk = "Вітання", note = "A welcome tab. " .. GB }
 E{ id = "ui.note", en = "Note", uk = "Нотатка", note = "One note, as OpenMap and raid.alert_note say it (ui.notes «Примітки» is the addon's hint heading). " .. GB }
+E{ id = "ui.player_notes", en = "Notes", uk = "Нотатки", note = "The player's own notes (more than one ui.note), as a filter or tab; not the addon's hint heading ui.notes «Примітки». Questie's Journey, 2026-12-22." }
+E{ id = "ui.show_everything", en = "Everything", uk = "Усе", note = "Filter choice that shows every row; meter.everything is a meter mode. Questie's Journey, 2026-12-22." }
+E{ id = "quest.journey", en = "Journey", uk = "Подорож", note = "Questie's My Journey: the record of a character's play (levels, quests, notes); not spf.journey, one planned trip. Questie, 2026-12-22." }
 E{ id = "ui.zoom_in", en = "Zoom in", uk = "Наблизити", note = "Button, a verb (as DialogueUI's camera zoom; map.zoom «Наближення» is the noun). «зум» is banned. " .. GB }
 E{ id = "ui.zoom_out", en = "Zoom out", uk = "Віддалити", note = "Button, a verb; opposite of Zoom in. " .. GB }

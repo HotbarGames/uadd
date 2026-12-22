@@ -68,6 +68,7 @@ local function Steps(on)
     if not on then U.SafeCall(ns.Window.Refit) end    -- its rows fitted again in the font each got back (lesson 5)
     if on then U.SafeCall(ns.Window.Sync, on) end
     U.SafeCall(ns.Glued.Sync, on)
+    U.SafeCall(ns.Filter.Sync)                  -- its Filter window's labels: the font follows the words (lesson 32)
     U.SafeCall(ns.Menu.Sync, on)
     U.SafeCall(ns.Specs.Sync)                   -- its cached spec lines were made in the other language
 end
@@ -102,6 +103,7 @@ local function Begin()
     U.SafeCall(ns.Menu.Install)
     U.SafeCall(ns.Specs.Install)
     U.SafeCall(ns.Window.Install)
+    U.SafeCall(ns.Filter.Install)
     Sync(true)
 end
 

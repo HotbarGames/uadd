@@ -12,7 +12,9 @@ import re
 
 # Locale keys that stay English: names (addons, libraries, people), never translated.
 STAY = {
-    "FARSTRIDERLIB", "MAPZEROTH",                       # path providers: addon or library names
+    "FARSTRIDERLIB", "MAPZEROTH", "PATHLAB",            # path providers: addon or library names
+    "CONFIG_EXTENSIONS_POLESTARSUPPORT",                # a support section's title: the addon's name (STAY_RE
+                                                        # below; coverage reads literal keys only)
     "CONFIG_ABOUT_DEVELOPER_ADAPTIVEX",                 # the developer's name
     "LIBRARIES_HEREBEDRAGONS", "LIBRARIES_HEREBEDRAGONS_DESCRIPTION",   # a library's name, its author and link
     "GUIDE_PIN_DEFAULT_NAME", "DUGI_WAYPOINT_DEFAULT_NAME",  # default pin names: saved with the pin (lesson 14)
@@ -28,9 +30,15 @@ STAY_RE = [
 
 # A letter per %s, by locale key. The six replace prompts hold the name of the waypoint, pin or guide step
 # that would be replaced: the player's text or another addon's (lesson 13), kept as it is.
-FREE_PROMPTS = ("GUIDE_PIN_ASSISTANT", "TOMTOM", "MAPZEROTH", "RESTEDXP", "DUGISGUIDEVIEWERZ", "APR", "ZYGOR")
+FREE_PROMPTS = ("GUIDE_PIN_ASSISTANT", "TOMTOM", "MAPZEROTH", "RESTEDXP", "DUGISGUIDEVIEWERZ", "APR", "ZYGOR",
+                "POLESTAR")
 SORTS = {f"{p}_REPLACEPROMPT": "f" for p in FREE_PROMPTS}
 SORTS["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "vv"        # coordinates: values only
+SORTS["CONFIG_NAVIGATION_PATHFINDING_NAVIGATOR_PROMPT"] = "f"   # the path provider's name (an addon's)
+# PathLab's route steps (Code/Navigation/Pathlab.lua GetTransportStepName): the slot is a flight node's or a
+# transport stop's game name, asked of ClassicUA / UALL Forever (lesson 9); none: the step stays English.
+for _k in ("PATHLAB_FLY_TO", "PATHLAB_RIDE_TO", "PATHLAB_TAKE_THE_TRAM_TO"):
+    SORTS[_k] = "n"
 FREE = sorted(k for k, v in SORTS.items() if "f" in v)  # the free-slot marks (CLAUDE.md "No half translations")
 
 # The code's own default names (a guide pin, a Dugi waypoint) are not rows at all: they are saved with the pin

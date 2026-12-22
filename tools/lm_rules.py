@@ -24,7 +24,7 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.43"
+PIN = "1.60.45"
 SORTS = {}          # key -> one letter per %s slot (no shown template has a %s slot: the three "%d places" are v)
 STAY = {            # key -> why it stays English (lesson 14 and lead decision 6)
     "Code.b127e98f": "the addon's own name (TOC Title, minimap button, panel title, help header)",
@@ -96,19 +96,18 @@ CAPS = {            # fixed caps by key (lesson 5, lead decision 8)
 PX = 6.5            # px per letter of UADD's Cyrillic font at the panels' size (a guess on the safe side; measure in game)
 MAX_BATCH = 150
 ICONS = "Leatrix_Maps_Icons.lua"
-EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.41) left out (lead decision 6)
-    (21, 34, "wrong-version check: its chat line stays English"),
-    (454, 3218, "the opt-in gem game (Gemfall): its board, hint, scores and help; hand-set fonts, fixed sizes"),
-    (4493, 5010, "the opt-in Handheld map theme: the console's power and boot screens and its gem board; hand-set fonts"),
-    (6360, 6412, "dungeon map level names: game names (lesson 9)"),
-    (6418, 7064, "dungeon pins: entrance, level and boss names: game names"),
-    (7915, 7954, "/ltm dun preview list: developer command"),
-    (7981, 8007, "/ltm duncheck: developer debug prints"),
-    (8009, 8047, "dungeon names the code compares with pin data (lesson 14)"),
-    (8104, 8146, "/ltm dun preview prints: developer command"),
-    (13217, 13263, "memory usage readout: dead code"),
-    (13264, 13315, "the game Settings canvas: brand, author, web address"),
-    (14884, 15496, "/ltm developer and admin commands (nosave to admin), with the arrow tool"),
+EXCLUDE = [         # (first, last, why) line ranges of Leatrix_Maps.lua (1.60.45) left out (lead decision 6)
+    (22, 33, "wrong-version check: its chat line stays English"),
+    (482, 3340, "the opt-in gem game (Gemfall): its board, hint, scores and help; hand-set fonts, fixed sizes"),
+    (4738, 5145, "the opt-in Handheld map theme: the console's power and boot screens and its gem board; hand-set fonts"),
+    (6505, 6552, "dungeon map level names: game names (lesson 9)"),
+    (6555, 7199, "dungeon pins: entrance, level and boss names: game names"),
+    (8110, 8339, "/ltm dun preview list, /ltm duncheck prints, dungeon names compared with pin data (lesson 14), "
+                 "/ltm dun preview prints: developer commands"),
+    (12592, 12737, "news: the once-per-version map notice about new defaults, hidden for good by its checkbox (lesson 43)"),
+    (14671, 14718, "memory usage readout: dead code (its only call is commented out)"),
+    (14719, 14770, "the game Settings canvas: brand, author, web address"),
+    (16399, 17110, "/ltm developer and admin commands (zonemasks to admin), with the arrow tool"),
 ]
 AREAS = [           # (first, last, batch, what) line ranges of Leatrix_Maps.lua; the Icons file goes to batch 2
     (1, 11103, 1, "world map features and their panels"),

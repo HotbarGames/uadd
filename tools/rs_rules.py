@@ -84,6 +84,8 @@ SORTS = {
     "PRE_PATCH_MIDNIGHT_MISSING": "vn",
     "PRE_PATCH_NEXTSPAWN": "n",
     "PRE_PATCH_SPAWNINGTIMER": "v",
+    "MAP_ICON_STYLE": "v",                        # the icon style's number (RSMapOptions GetIconStyles)
+    "DUNGEON_RARE_CANDIDATES": "n",               # NPC name(s) joined by " / " (RSButtonHandler): one name only
     "COLLECTION_FILTERS_PROFILE_BACKUP_CREATED": "f",   # profile name
     "CUSTOM_NPC_ERROR1_DISPLAYID": "f",           # values the player typed (RSCustomNpcs.lua)
     "CUSTOM_NPC_ERROR1_GROUP": "f",

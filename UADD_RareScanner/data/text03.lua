@@ -1,10 +1,11 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.19. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.25. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
+T["EXPLORER_WANTED_ENABLE"] = "Увімкнути відстеження розшукуваних рідкісних НІП"
 T["EXPLORER_WANTED_ENABLE_DESC"] = "Коли систему увімкнено, рідкісні НІП, яких ви позначили як розшукувані, бачать ваша гільдія, ваша група та гравці, з якими вони грають, а інші гравці сповістять вас, коли знайдуть когось із них.\n\nВи також стаєте господарем: коли ви знаходите рідкісного НІП, якого шукають інші гравці, вони автоматичн" ..
 	"о отримують сповіщення, щоб приєднатися до вашої групи й убити його.\n\nЯкщо ви не позначили жодного розшукуваного рідкісного НІП, ви все одно залишаєтеся господарем. Ви нічого не просите, а лише допомагаєте іншим гравцям знаходити їхніх."
 T["EXPLORER_WANTED_HOST_UNWANTED"] = "Як господар: надсилати сповіщення про рідкісних НІП, яких ніхто не шукає (лише гравцям на тій самій карті)"
