@@ -75,7 +75,8 @@ SHOWS = {
     "UADD_SpellActivationOverlay": {"Spell", "Item"},  # spell and item names of its option lists (Labels.lua)
     "UADD_Details": {"Spell", "Npc", "Zone"},          # its bar tooltip and breakdown rows, segments menu (Names.lua)
     "UADD_FitCraft": {"Zone", "Npc", "Item", "Spell", "Quest"},  # n slots of prompts and chat lines (Words.lua NAMES)
-    "UADD_Baganator": {"Text"},                        # item class headers, the game's YES/NO (Words.lua Game, Inner)
+    "UADD_PriceHead": {"Item"},                        # reagent and material names (Words.lua Items, U.NameText)
+    "UADD_Baganator": {"Text"},                      # item class headers, the game's YES/NO (Words.lua Game, Inner)
 }
 # Still broken the same way (other work): file -> why. Remove the entry once the file is fixed.
 KNOWN = {}

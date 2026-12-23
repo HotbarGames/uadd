@@ -47,3 +47,14 @@ def syndicator():
     if rows is None:
         return None
     return rows, _tmw_own(rows) | {"Syndicator", "Baganator", "WoW", "Forever"} | _ranks()   # Title Case labels
+
+
+def pricehead():
+    """(rows, own words) for UADD_PriceHead, or None without PriceHead (tools/ph_source.py). Item names in its rows
+    and chat lines come from U.NameText at runtime (Words.lua Items), never from our rows."""
+    import ph_source as S
+    from game_names_src2 import _ranks, _tmw_own
+    rows = _code_rows(S, "UADD_PriceHead")
+    if rows is None:
+        return None
+    return rows, _tmw_own(rows) | {"PriceHead", "PH", "AH", "WoW", "Forever"} | _ranks()   # Title Case labels

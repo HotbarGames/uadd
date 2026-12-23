@@ -3064,6 +3064,30 @@
    "ids": "015774a2fa77d1b9a358df06fa810b7126a09a28",
    "code": "1258bbd3088a28f220ef550de88363e5707eefed"
   },
+  "UADD_PriceHead": {
+   "addon": "PriceHead",
+   "version": "0.31.0",
+   "interface": "16001, 120107, 120200",
+   "files": [
+    "Core.lua",
+    "Disenchant.lua",
+    "Holdings.lua",
+    "Ledger.lua",
+    "Locale.lua",
+    "Post.lua",
+    "Prices.lua",
+    "Save.lua",
+    "Scan.lua",
+    "Slash.lua",
+    "Tooltip.lua"
+   ],
+   "count": 108,
+   "tags": {
+    "C": 108
+   },
+   "ids": "a5719f0059c6759448a6b3cb2a064183801d50d6",
+   "code": "7518c69b30d754cb88d1581be700b64bca1b1b7b"
+  },
   "UADD_Questie": {
    "addon": "Questie",
    "version": "12.21.0",

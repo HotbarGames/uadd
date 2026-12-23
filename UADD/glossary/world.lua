@@ -76,6 +76,12 @@ E{ id = "auction.stack_price", en = "Stack Price", uk = "Ціна стосу", n
 E{ id = "auction.time_left", en = "Time Left", uk = "Лишилося", note = "Column: how long a lot stays up. The cells hold the time, so the header is one word." }
 E{ id = "auction.quantity", en = "Quantity", uk = "Кількість", note = "How many items: a column or an input." }
 E{ id = "auction.sellers", en = { "Seller(s)", "Sellers" }, uk = "Продавці", note = "Column: who put the lots up." }
+E{ id = "auction.any_suffix", en = "Any suffix", uk = "Усі варіанти", note = "Prices of an item with every random name ending ('of the Bear'); not «суфікс», a grammar word. PriceHead, 2026-12-23." }
+E{ id = "auction.last_price", en = "Last price", uk = "Остання ціна", note = "The price an item had when it was last on the auction house. PriceHead, 2026-12-23." }
+E{ id = "auction.sells", en = "Sells", uk = "Купують", note = "How many are bought per day or week ('Купують 42+/день'); «продають» reads as offered. What a vendor sells is journal.sells. PriceHead, 2026-12-23." }
+E{ id = "auction.ah_profit", en = "AH profit", uk = "Прибуток на аукціоні", note = "What is left after selling a crafted item on the auction house. PriceHead, 2026-12-23." }
+E{ id = "auction.craft_cost", en = "Craft cost", uk = "Вартість виготовлення", note = "Price of all the reagents of a recipe (as Mastercraft's). PriceHead, 2026-12-23." }
+E{ id = "auction.disenchant_value", en = "Expected Disenchant Value", uk = "Розчаклування дасть", note = "Average price of what disenchanting gives; «вартість» would read as a cost. PriceHead, 2026-12-23." }
 
 -- Shared labels: one word in every module (lead 2026-12-05, local/glossary-unify.md). More in journal.lua.
 E{ id = "ui.no_longer_available", en = "No longer available", uk = "Більше недоступно", note = "As ui.dont_show_again «Більше ...»." }

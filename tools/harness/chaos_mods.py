@@ -10,13 +10,8 @@ import os
 
 import session
 from chaos_mods2 import _att, _bs, _bw, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
-from chaos_mods3 import _gb, _gtfo, _lmaps, _lp, _ofa, _uwu  # OneForAll, Leatrix Plus and Maps, GTFO, UwU, Glowing Bars
-from chaos_fcr import _fcr    # FitCraft
-from chaos_wff import _wff    # WoW Forever Fitness
-from chaos_fpf import _fpf    # Flight Path Fitness
-from chaos_bgt import _bgt    # Baganator
-from chaos_syn import _syn    # Syndicator
-from chaos_wfit import _wfit  # WoW Fitness
+from chaos_mods3 import _gb, _gtfo, _lmaps, _lp, _ofa, _ph, _uwu  # OneForAll, Leatrix, GTFO, UwU, Glowing Bars, PriceHead
+import chaos_bgt, chaos_fcr, chaos_fpf, chaos_syn, chaos_wff, chaos_wfit  # noqa: E401  one module each
 from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
 
 SKIPPED = {"UADD_Questie": "needs the real Questie and UALL Forever (flow.py)",
@@ -279,17 +274,18 @@ RECIPES = [
     ("UADD_LiminalPassage", "LiminalPassage", _lim),
     ("UADD_DBM", "DBM-Core", _dbm),
     ("UADD_GTFO", "GTFO", _gtfo),
-    ("UADD_FitCraft", "FitCraft", _fcr),
-    ("UADD_WoWForeverFitness", "WoWForeverFitness", _wff),
-    ("UADD_FlightPathFitness", "FlightPathFitness", _fpf),
-    ("UADD_WoWFitness", "WoWFitness", _wfit),
+    ("UADD_FitCraft", "FitCraft", chaos_fcr._fcr),
+    ("UADD_WoWForeverFitness", "WoWForeverFitness", chaos_wff._wff),
+    ("UADD_FlightPathFitness", "FlightPathFitness", chaos_fpf._fpf),
+    ("UADD_WoWFitness", "WoWFitness", chaos_wfit._wfit),
     ("UADD_SpellActivationOverlay", "SpellActivationOverlay", _sao),
     ("UADD_AtlasLoot", "AtlasLootClassic", _alf),
     ("UADD_ForeverUwU", "ForeverUwU", _uwu),
     ("UADD_BigWigs", "BigWigs", _bw),
-    ("UADD_Baganator", "Baganator", _bgt),
-    ("UADD_Syndicator", "Syndicator", _syn),
+    ("UADD_Baganator", "Baganator", chaos_bgt._bgt),
+    ("UADD_Syndicator", "Syndicator", chaos_syn._syn),
     ("UADD_GlowingBars", "GlowingBars", _gb),
+    ("UADD_PriceHead", "PriceHead", _ph),
 ]
 
 

@@ -208,6 +208,10 @@ ALLOW = {
         "10:66d0a2c0/ea6a5311": "no tab: a check label (UI/QoL.lua), a What's New title and the Characters info line, "
                                 "whose label has 124 px before its value (UI/Characters.lua infoLine, x 6 to 130)",
     },
+    "UADD_PriceHead": {
+        "5:0d95721d/e1f92814": "its prompt's second button is 80 wide (Save.lua SetSize(80, 22), 0.31.0); ours is 7 "
+                               "letters, about 50 px at size 12",
+    },
     "UADD_OpenMap": _base("""
         12:43eb8c49/b2407ad1 12:60f85514/78158c8f 13:8d16698c/589207c5 14:1e475c02/4143f767 15:510f627c/ed12599e
         19:25f99e92/b9a91c7a 19:3933dff3/007641e3 20:5020b27b/6be42016 21:7312bb94/0a6a9b91 21:7f695b11/1c25025e

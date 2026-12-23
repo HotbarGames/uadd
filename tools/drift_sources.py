@@ -2,8 +2,7 @@
 addon's folder. Each gives rows of (tag, key or None, English, where); tag "!" is a note: the texts were not all
 read (a failed extractor gives one too), so that run is not cached and --update-versions refuses it.
 MODULES: per UADD_* module its addon folder, extractor, tracked English (only for licence-allowed addons, whose
-English our data already keys by) and extra folders of our Ukrainian.
-Also here: scan() with its cache stamp. The words our data names: drift_ours.py.
+English our data already keys by) and extra folders of our Ukrainian. Also scan() and its cache stamp; drift_ours.py: our words.
 """
 import contextlib
 import hashlib
@@ -220,6 +219,7 @@ MODULES = {
     "UADD_Syndicator": ("Syndicator", lambda p: __import__("drift_syn").extract(p), None, ()),   # LICENSE: All Rights Reserved; our data holds hashes only
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_GlowingBars": ("GlowingBars", lambda p: __import__("drift_gb").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
+    "UADD_PriceHead": ("PriceHead", lambda p: __import__("drift_ph").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
 }
 
 # ── The installed addon, and the cache stamp ────────────────────────────────────────────────────────────

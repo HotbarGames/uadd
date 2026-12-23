@@ -46,6 +46,7 @@ UADD_BigWigs's checks run next, on a stand-in for BigWigs (flow_bw.py).
 UADD_SpellActivationOverlay's checks run next, on a stand-in for SpellActivationOverlay 3.1.5 (flow_sao.py).
 UADD_FitCraft's checks run next, on a stand-in for FitCraft (flow_fcr.py).
 UADD_FlightPathFitness's checks run next, on a stand-in for Flight Path Fitness (flow_fpf.py).
+UADD_PriceHead's checks run next, on a stand-in for PriceHead (flow_ph.py).
 UADD/Missed.lua's checks (texts noted in English, flow_missed.py) run next, on the LayerSwap stand-in.
 UADD/Hash.lua's checks (texts by hash, flow_hash.py) run next.
 ClassicUA as the first name source (flow_classicua.py, lesson 25: its zone hook is a harness stand-in that calls
@@ -167,6 +168,7 @@ def run_all(cache=None):
     import flow_fpf
     import flow_bgt
     import flow_syn
+    import flow_ph
     import flow_dialogueui
     import flow_dj_module
     import flow_classicua
@@ -209,7 +211,8 @@ def run_all(cache=None):
         ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang), ("ofam", flow_ofa_menus),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo), ("wff", flow_wff),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
-        ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
+        ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn),
+        ("ph", flow_ph), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("keynotice", flow_keynotice),
         ("cuaapi", flow_cua_api),
         ("focus", flow_focus),

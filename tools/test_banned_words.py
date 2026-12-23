@@ -100,6 +100,11 @@ BANNED = {
 }
 # module folder: {regex: (use instead, reason)} - banned only in that module's files
 BANNED_IN = {
+    "UADD_PriceHead": {
+        r"суфікс": ("варіант (glossary auction.any_suffix)", "2026-12-23: a grammar word; players see variants of one item"),
+        r"вартість розчаклування": ("Розчаклування дасть (glossary auction.disenchant_value)", "2026-12-23: reads as what you pay"),
+        r"^продають$": ("Купують (glossary auction.sells)", "2026-12-23: the number is how many are bought a day"),
+    },
     "UADD_LeatrixPlus": {
         r"\bопці\w*": ("параметр (glossary ui.option)", "2026-12-21: «параметр» is the one word for an option; Leatrix Maps already used it"),
     },

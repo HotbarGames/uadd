@@ -104,4 +104,5 @@ def rts(check, W, tps, note=""):
 
 
 def syn(check, c, note=""): run(check, "UADD_Syndicator", *__import__("halves_syn").parts(c, note))  # noqa: E704,E501  Syndicator: its templates (syn_source, syn_rules.SORTS) through the module's Words.Translate (halves_syn.py); c None: not installed
+def ph(check, c, note=""): run(check, "UADD_PriceHead", *__import__("halves_ph").parts(c, note), glue=True)  # noqa: E704,E501  PriceHead: its templates (ph_source, ph_rules.SORTS) through the module's Words.Translate (halves_ph.py); c None: not installed
 def bgt(check, c, note=""): run(check, "UADD_Baganator", *__import__("halves_bgt").parts(c, note), glue=True)  # noqa: E704,E501  Baganator: its templates (bgt_source, bgt_rules.SORTS) through the module's Words.Translate (halves_bgt.py); c None: not installed

@@ -131,3 +131,15 @@ source names. English for now: the Void Storage count line (no source names it).
 
 Only in the real client: the options window widths with our words, the notices' real positions over the bars, and the
 spell and item names through UALL Forever or ClassicUA. English on purpose: its slash command words.
+
+### PriceHead
+
+248. Log in with PriceHead on. `/uadd` lists "PriceHead". Hover an item in your bags: every "PH" line is Ukrainian, with
+     letters, not boxes, and the money on the right is as before.
+249. Open a profession and pick a recipe: PriceHead's line there ("Вартість виготовлення") is Ukrainian and fits. A line
+     with a reagent that has no Ukrainian name stays all English.
+250. `/ph` and `/ph help` answer in Ukrainian. Hold the original-text key over an item: English; let go: Ukrainian.
+     `/uadd ph off`: English, in PriceHead's own font; `/uadd ph on`: Ukrainian.
+
+Only in the real client: the profession line's room, the save button in the mail, merchant and auction windows, the item
+names through UALL Forever or ClassicUA. English on purpose: its log lines and its error report.

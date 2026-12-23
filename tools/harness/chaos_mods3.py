@@ -152,3 +152,15 @@ def _gb():
                   '"\\n\\n", "|cffff8800Running low: |r" }) do pcall(S.Notice, { t, "|cffff8800" .. S.T.low .. ": Quix potion (1)|r" }) end')
     c.H.gb.wait(0.3)
     return c
+
+
+def _ph():
+    """PriceHead (the real pinned addon on tools/harness/ph/game.lua): an item tooltip drawn and then cleared (the cases
+    fill GameTooltip with other code's lines), the profession window's line and the save prompt shown."""
+    import os
+    import flow_ph as F
+    if not F.module_there() or not os.path.isdir(F.target_dir()):
+        return None
+    c = F.shown()
+    c.lua.execute("GameTooltip:ClearLines() GameTooltip:Hide()")
+    return c

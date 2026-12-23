@@ -39,6 +39,11 @@ ALLOW = {
     "UADD_GearQuestForever": {
         g: "not-shown: a combat rating index passed to GetCombatRating (Log.lua hit rating), never a text"
         for g in ("G.CR_HIT_SPELL", "G.CR_HIT_RANGED", "G.CR_HIT_MELEE")},
+    "UADD_PriceHead": {
+        "G.ATTACHMENTS_MAX_RECEIVE": "not-shown: a number, how many mail slots to read (Holdings.lua)",
+        **{g: "not-shown: a pattern it compares a mail's subject with (Ledger.lua), never drawn"
+           for g in ("G.AUCTION_EXPIRED_MAIL_SUBJECT", "G.AUCTION_REMOVED_MAIL_SUBJECT",
+                     "G.AUCTION_SOLD_MAIL_SUBJECT", "G.AUCTION_WON_MAIL_SUBJECT")}},
 }
 
 # An empty source never passes silently (lesson 63). A folder of which tools/coverage_src.py reads 0 texts fails,
