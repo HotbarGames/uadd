@@ -20,3 +20,11 @@ skip keeps`, `audit old slot`, `audit run head`), `python3 -m unittest tools.tes
 (`test_each_modules_newest_run`), `python3 -m unittest tools.test_health_dead tools.test_triage` (`FixedSince`: a
 changed line, a commit after the error installed, the error repeated from the installed line stays loud, `--` inside
 a string; `test_off_fixed_since_is_quiet`).
+
+**Lesson 41 again, a cache nobody kept (2026-12-23).** `tools/land.py`'s precheck took 6 min for 200 tests. Its files
+ran one after another, and its check caches were cold at almost every landing: the export's own writes were deleted
+with it, and the checkout's caches had another key whenever another session had a new extractor there
+(`test_check_repo` 130 s instead of 13). Rule: a throwaway copy hands its content-keyed caches on to the next one, apart
+from the checkout's. Fix: `tools/land_export.py` `keep` (`tools/.cache/land/`), `land.py` `run_tests` through the hook's
+own pool, and the text tests that had failed pushes joined the precheck (375 s before, about 110 s after).
+Check: `python3 -m unittest tools.test_land_export`.

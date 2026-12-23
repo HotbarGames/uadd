@@ -15,7 +15,7 @@ Under the landing lock (tools/land_lock.py; a second lander waits and says for w
    1b6fec7) unless --drop-ok PATH (tools/land_guard.py). The working file keeps the others' lines (git status: modified);
 4. check that tree: every UADD_* that install.bat MODS, tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS
    name is a folder in it, and no file in it holds new_module's skeleton mark;
-5. precheck: the tests in PRECHECK (~1.5 min) on that same tree, exported the way the pre-push hook exports a
+5. precheck: the tests in PRECHECK (~2 min, side by side) on that same tree, exported the way the pre-push hook exports a
    commit (never the working tree; tools/land_export.py, its warm caches); one fails: refuse before any commit. It never replaces the hook;
 6. git commit of that index (TZ=UTC; commit hooks run), the real index follows HEAD for the named paths, then git
    push origin main (the hook runs the full check, ~5-7 min, and installs into the game). A failed push:
@@ -42,12 +42,13 @@ from land_index import Refuse  # noqa: E402
 ROOT = HERE.parent
 MARK = "TODO(" + "new_module)"          # in two parts, so this file does not hold the mark
 GLOB = re.compile(r"[*?\[\]]")
-# Tests that caught 11 of 12 failed pushes of two waves, in the hook's order (sorted, as discover runs them);
-# test_load_bench(_walk) stay with the hook. Lesson 41: never instead of the hook.
-PRECHECK = ["test_banned_words", "test_check_repo", "test_drift", "test_game_names", "test_game_names_cover",
-            "test_glossary_follow", "test_halves", "test_hook_targets", "test_lessons_index", "test_listing",
-            "test_new_module", "test_open_boxes", "test_popups", "test_secret_order", "test_shared_state",
-            "test_tip_fan", "test_tip_memo_all", "test_uall_routes", "test_word_consistency"]
+# Tests that caught failed pushes and take under ~2 min each, in the hook's order (sorted, as discover runs them);
+# test_harness and test_load_bench(_walk) stay with the hook. Lesson 41: never instead of the hook.
+PRECHECK = ["test_alf_text", "test_banned_words", "test_check_repo", "test_coverage_list", "test_drift", "test_game_names",
+            "test_game_names_cover", "test_glossary", "test_glossary_follow", "test_halves", "test_hash_twins",
+            "test_hook_guards", "test_hook_targets", "test_lessons_index", "test_listing", "test_load_bench_mods",
+            "test_new_module", "test_news", "test_open_boxes", "test_popups", "test_secret_order", "test_shared_state",
+            "test_tip_fan", "test_tip_memo_all", "test_uall_routes", "test_width", "test_word_consistency"]
 PRECHECK_TIMEOUT = 600
 
 
@@ -143,9 +144,11 @@ def consistency(root, env):
 
 
 def run_tests(cwd, modules, env):
-    """(exit code, output) of python3 -m unittest tools.<module>... in cwd. Tests replace it."""
+    """(exit code, output) of these test modules in cwd, side by side as in the hook (testpool.py). Tests replace it."""
+    rest = {p.stem for p in (Path(cwd) / "tools").glob("test_*.py")} - set(modules) - {"test__parallel"}
+    env = dict(env, UADD_SKIP_MODULES=" ".join(sorted(rest)))
     try:
-        r = subprocess.run([sys.executable, "-m", "unittest", *("tools." + m for m in modules)], cwd=str(cwd),
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tools"], cwd=str(cwd),
                            env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False,
                            timeout=PRECHECK_TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -167,6 +170,7 @@ def precheck(root, tree, say):
     with tempfile.TemporaryDirectory(prefix="uadd-precheck.", dir=str(Path.home() / ".cache")) as d:
         land_export.export(root, tree, Path(d) / "tree", env)
         rc, out = run_tests(Path(d) / "tree", PRECHECK, env)
+        land_export.keep(root, Path(d) / "tree")
     secs = time.monotonic() - start
     if rc:
         lines = out.rstrip().split("\n")

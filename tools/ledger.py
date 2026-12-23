@@ -18,7 +18,8 @@ tokens: input + output + cache-creation + 1/10 of cache-read tokens (cache reads
 are hand estimates. raw_tokens (blank on old rows): the plain sum. agents: subagents with a call in the window.
 wall: minutes from the first to the last log line in the window (idle gaps included).
 owner: the owner's minutes (asked or estimated). caught: problems the checks caught before the game.
-game_bugs: bugs found in the game (by the owner or players) in what this run made, added later with `bug`.
+game_bugs: bugs found in the game (by the owner or players) in what this run made, added later with `bug`; by hand, so too
+low. `summary` also counts the fixes themselves from the commits (tools/game_bugs.py).
 The file is ../.claude/ledger.tsv, next to the skills (a private repo), when that folder exists; else
 .claude/ledger.tsv (git-ignored). --file or $UADD_LEDGER uses another one.
 A run of translations-review is a row too: `add` and `summary` say "Review due" after REVIEW_EVERY other runs.
@@ -32,6 +33,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_bugs  # noqa: E402
 from ledger_io import COLS, NUM, append, change, clean, fmt, load, save  # noqa: E402,F401 - ledger.py's names before
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -223,8 +225,9 @@ def summary(p, last=10):
                f"trends use the {len(rows) - est - sum(1 for r in rows if r['tokens'] == 0)} measured rows only")
     bugs = sum(r["game_bugs"] for r in rows)
     caught = sum(r["caught"] for r in rows)
-    out.append(f"game bugs: {bugs} in all, {sum(r['game_bugs'] for r in rows[-5:])} in the last 5 runs; "
+    out.append(f"game bugs noted by hand: {bugs} in all, {sum(r['game_bugs'] for r in rows[-5:])} in the last 5 runs; "
                f"caught by checks: {caught}")
+    out.append(game_bugs.line())
     out.append(due_line(rows) or f"Review not due ({since_review(rows)} of {REVIEW_EVERY} runs since the last one).")
     return out
 

@@ -23,7 +23,8 @@ any; with no record, in discovery order. Only the start order changes: the repor
 Measured 2026-12-20 (8 CPUs, 6 at a time): alphabetical put test_load_bench_walk (167 s) last, so the run waited on it.
 UADD_TEST_RUN_TIMES: a file that gets this run's "seconds<TAB>file" lines (the pre-push hook's log reads it).
 UADD_SKIP_MODULES: test files (space-separated) not run at all: the pre-push hook sets it to the files tools/land.py's
-precheck passed on the very tree it checks (~/.cache/uadd/prechecked/<tree sha>), and to nothing on any other.
+precheck passed on the very tree it checks (~/.cache/uadd/prechecked/<tree sha>), and to nothing on any other. The
+precheck itself sets it to all but its own files.
 """
 import atexit
 import json
@@ -259,7 +260,7 @@ def install():
     pool = Pool(load_times(times_path())) if on else None
     skip = skipped()
     if skip:
-        print(f"testpool: not run, passed by the land precheck on this tree: {' '.join(sorted(skip))}",
+        print(f"testpool: left out by UADD_SKIP_MODULES: {' '.join(sorted(skip))}",
               file=sys.stderr)
 
     def load(self, module, *args, pattern=None, **kws):

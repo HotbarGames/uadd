@@ -242,7 +242,7 @@ class Land(LandRepo):
         cache = {k[len("tools/.cache/"):]: v for k, v in self.ran[0]["files"].items() if k.startswith("tools/.cache/")}
         self.assertEqual(cache, {"copy_check.json": "real copy_check.json\n",    # land_export.WARM, nothing else
                                  "coverage.json": "real coverage.json\n", "width.json": "real width.json\n"})
-        self.assertEqual(land.land_export.WARM, ["copy_check.json", "coverage.json", "width.json"])
+        self.assertEqual(land.land_export.WARM, ["copy_check.json", "coverage.json", "width.json", "hash_twins.json"])
         self.assertEqual((self.root / "tools/.cache/copy_check.json").read_text(encoding="utf-8"),
                          "real copy_check.json\n")                               # the export's write stays there
 

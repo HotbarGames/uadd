@@ -79,7 +79,7 @@ class Ledger(unittest.TestCase):
         ledger.save(self.file, rows)
         out = self.run_cli("summary")
         self.assertIn("6 runs (2 with 0 tokens); tokens per measured run rising (1000 -> 3000)", out)
-        self.assertIn("game bugs: 0 in all", out)
+        self.assertIn("game bugs noted by hand: 0 in all", out)
 
     def test_summary_keeps_estimates_out_of_trend(self):
         for t in (900000, 900000, 900000, 900000):   # old hand estimates
