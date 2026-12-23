@@ -113,7 +113,8 @@ OVERRIDE = {
     "14:bc3c6cec": "FV", "16:e5407c96": "FF",
     # Texts built in code (IN_CODE below): an icon, a disenchant material, its count, its price; who can
     # craft it (players, kept), the profession; money before "each" / "ea".
-    "24:a3fbd071": "VNVV", "19:d68addfb": "FN", "7:32a7c1ce": "V", "5:0adc2fe3": "V",
+    # (Mastercraft 2.4.8: the material row starts with an eye mark or nothing, then the icon.)
+    "26:b7ea12e9": "VVNVV", "19:d68addfb": "FN", "7:32a7c1ce": "V",
     # The owner's screenshots (2026-11-20): a step title is a recipe or a guide's own text (T: Words.lua
     # finds a bare game name too); a vendor line from the data holds an NPC and its price. (Built in code
     # and too short to ship: "<count>x <fish>" is Words.lua step 12, the guide's "<label>:  <what>" step 9c.)
@@ -189,6 +190,13 @@ OVERRIDE = {
     # (sells for, a vendor pays, disenchants for). Both slots ns.Money; the first may end in our "(you paid)" or
     # "(cheapest way)" (Glue.lua Paid), never a game name.
     "29:267abb0e": "VV", "33:3abb9270": "VV", "35:aab6e6bf": "VV",
+    # Mastercraft 2.4.8, read from the code that fills each slot. Characters (F): the logins still needed, an
+    # order's other player, the alt not on this side (Tabs/Forever.lua); the language codes and a Lua error
+    # text (F); money, also per hour (V); a node's or a profession rank's name (N); a module's name, our own
+    # text (Main.lua, Tabs/Settings.lua: T).
+    "33:bd782afe": "F", "32:e06f263d": "F", "30:0f2e91b1": "F", "53:422340ea": "F", "17:c83013d0": "F",
+    "22:e5760644": "F", "26:494f86b8": "V", "4:7c734934": "V", "19:605c5223": "N", "34:30766444": "N--",
+    "30:ecf86fc9": "T", "29:497df181": "T",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the
@@ -201,7 +209,8 @@ DERIVED = {"15:8afbd976": " %s"}
 # Its Forever tab (Tabs/Forever.lua HowText, also the Codex's Recipes page): a camping object's blueprint label,
 # glued in white before a grey dash and where it drops (Glue.lua Chip; flow_mc_sources.py `blueprints`).
 # Its trainer data (TrainerData.lua, 2.3.2): the line that names who teaches a spell and where.
-IN_CODE = {"24:a3fbd071", "19:d68addfb", "7:32a7c1ce", "5:0adc2fe3", "9:c819507a", "17:27b1f6aa"}
+# One whose shape Mastercraft changed is lost without a word: tools/test_mc_slots.py test_code_texts_are_there.
+IN_CODE = {"26:b7ea12e9", "19:d68addfb", "7:32a7c1ce", "17:27b1f6aa"}
 
 
 def context(en, n):

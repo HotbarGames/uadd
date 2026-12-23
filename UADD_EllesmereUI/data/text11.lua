@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c792a64e"] = "Налаштування позиції та розміру не синхронізуються й зберігають значення свого профілю."
+T["Code.7c8ca442"] = "Синхронізувати"
+T["Code.b5f338f2"] = "Оновити групу синхронізації"
+T["Code.1e530e63"] = "Створити групу синхронізації"
 T["Code.767efccd"] = "Усі вибрані профілі синхронізуватимуть налаштування %1$s: зміни в одному з них переносяться в інші. Виберіть, з якого профілю група починає."
 S["Code.767efccd"] = "t"
 T["Code.8361fc21"] = "Синхронізувати налаштування з:"
@@ -215,4 +219,3 @@ T["Code.dd97eac7"] = "Власний менеджер дебафів"
 T["Code.33e5971a"] = "Видалити власний менеджер дебафів"
 T["Code.2be6fffd"] = "Видалити власний менеджер дебафів для \"%s\"? Його умови повернуться до вашого типового менеджера дебафів."
 S["Code.2be6fffd"] = "f"
-T["Code.a9a7c805"] = "Підвищення перевизначення перезавантажує інтерфейс і неможливе в бою. Вийдіть із бою й спробуйте ще раз."

@@ -362,6 +362,7 @@ ns.UA = {
     ["Bound To"] = "Призначено: ",
     ["Hotkey Colon"] = "Клавіша: ",
     ["Not Bound"] = G"ui.not_bound",
+    ["Mouse Button Already Bound Warning Format"] = "Цю кнопку вже призначено на \"%s\", і це може спрацювати, якщо клік потрапить за межі інтерфейсу.",
     ["Action Confirm"] = "Підтвердити",
     ["Action Settings"] = "Відкрити/закрити налаштування", -- LONG
     ["Action Option1"] = "Варіант 1",

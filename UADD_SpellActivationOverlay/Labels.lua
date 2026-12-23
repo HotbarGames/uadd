@@ -70,7 +70,9 @@ local shapes, shapeSig
 local function Shapes()
     local st, cal, hp, healer = Global("STACKS"), Global("CALENDAR_TOOLTIP_DATE_RANGE"), Global("HEALTH_COST_PCT"),
         Global("HEALER")
+    local trinket = Global("INVTYPE_TRINKET")
     local sig = tostring(st) .. "\1" .. tostring(cal) .. "\1" .. tostring(hp) .. "\1" .. tostring(healer)
+        .. "\1" .. tostring(trinket)
     if shapes and sig == shapeSig then return shapes end
     local s = {}
     if st and Sense(st, "game.stacks") then
@@ -94,6 +96,7 @@ local function Shapes()
         if ok2 and type(one) == "string" and find(one, tostring(NA), 1, true) then s.health = Pat(one) end
     end
     if healer and Sense(healer, "role.healer") then s.healer = healer end
+    if trinket and Sense(trinket, "gear.trinket") then s.trinket = trinket end
     shapes, shapeSig = s, sig
     return s
 end
@@ -118,6 +121,10 @@ local function GameGlobal(p)
     if s.healer and p == s.healer then
         local G = U.Glossary
         return G and G.Text("role.healer") or nil
+    end
+    if s.trinket and p == s.trinket then
+        local G = U.Glossary
+        return G and G.Text("gear.trinket") or nil
     end
     return nil
 end

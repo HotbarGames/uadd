@@ -27,7 +27,7 @@ local NO_WORD = { Subtlety = true, ["Beast Mastery"] = true,  -- a source's word
                   Elemental = true, Discipline = true }
 local SENSE = { Frost = "spec.frost" }           -- the route gives the spell «Іній»: the spec's word (glossary)
 local SET = { ["Battle Mage"] = "spec.battle_mage" }   -- its own sets: "<set> (<spec>)"
-local SPOIL = { ["L.a703ad46"] = true, ["L.a4c1921f"] = true, ["L.72e3ee11"] = true, ["L.d027cebc"] = true }  -- its templates whose slots hold other English
+local SPOIL = { ["L.a703ad46"] = true, ["L.a4c1921f"] = true, ["L.2410376d"] = true, ["L.a9d26759"] = true, ["L.035d88f4"] = true }  -- its templates whose slots hold other English
 local PARTS = { { "Data", "GearScoreTooltipLine", "score" }, { "Log", "CurrentSpecRankLine", "current" },
                 { "Log", "OtherSpecRankLines", "others" } }
 local words, nwords = {}, 0       -- English label -> ours, or false (a real miss); never "not now"

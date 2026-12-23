@@ -185,8 +185,10 @@ def run(check, facts):
     errors(c, check, "game A")
     import flow_gq_specs
     flow_gq_specs.run(check)                    # its spec lines: whole Ukrainian or whole English (Specs.lua)
+    import flow_gq_score
+    flow_gq_score.run(check)                    # a player's score line, by its own PlayerScore.lua (Score.lua)
     import flow_gq_window
-    flow_gq_window.run(check)                   # its simulator headings and context line (Window.lua)
+    flow_gq_window.run(check)                  # its simulator headings and context line (Window.lua)
     import flow_gqf_marks
     flow_gqf_marks.run(check)                   # marks our file lacks (ʼ · −) in the sources' words: no box
     for langs in (None, "on", "off"):

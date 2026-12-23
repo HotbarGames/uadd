@@ -1,10 +1,46 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.19.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.20.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.86932ce7"] = "Рідкісний блакитний шаблезубий кіт; навчає: %s %s."
+S["Code.86932ce7"] = "nv"
+T["Code.679501ea"] = "Іменний довгоступ; навчає: %s %s."
+S["Code.679501ea"] = "nv"
+T["Code.9eb0c78f"] = "Рідкісний червоний стерв'ятник; навчає: %s %s."
+S["Code.9eb0c78f"] = "nv"
+T["Code.76deff22"] = "Рідкісний елітний червоний стерв'ятник; навчає: %s %s."
+S["Code.76deff22"] = "nv"
+T["Code.197b5cdc"] = "Рідкісний білий вітряний змій; навчає: %s %s і %s %s."
+S["Code.197b5cdc"] = "nvnv"
+T["Code.634b52e2"] = "Біла горила зі списку рідкісних; навчає: %s %s."
+S["Code.634b52e2"] = "nv"
+T["Code.d830f5c5"] = "Іменна червона горила; навчає: %s %s."
+S["Code.d830f5c5"] = "nv"
+T["Code.f0c70a9c"] = "Рідкісний білий кроколіск з каналів Штормовію; навчає: %s %s."
+S["Code.f0c70a9c"] = "nv"
+T["Code.b12423ea"] = "Іменний білий кроколіск; навчає: %s %s."
+S["Code.b12423ea"] = "nv"
+T["Code.a93186b8"] = "Іменний вовк; навчає: %s %s."
+S["Code.a93186b8"] = "nv"
+T["Code.8ddbc8db"] = "Іменний вовк; навчає: %s %s і %s %s."
+S["Code.8ddbc8db"] = "nvnv"
+T["Code.a8b5dada"] = "Іменний ведмідь; навчає: %s %s."
+S["Code.a8b5dada"] = "nv"
+T["Code.cceb7999"] = "Іменний хижий птах; навчає: %s %s і %s %s."
+S["Code.cceb7999"] = "nvnv"
+T["Code.cf59f307"] = "Іменний павук; навчає: %s %s."
+S["Code.cf59f307"] = "nv"
+T["Code.8c8eb8a3"] = "Іменна черепаха; навчає: %s %s і %s %s."
+S["Code.8c8eb8a3"] = "nvnv"
+T["Code.ca418542"] = "Один із чемпіонів, з якими ви можете зіткнутися на арені."
+T["Code.baa2a010"] = "Прикликається на арені (завдання комплекту тіру 0.5); здобич - у скрині на арені."
+T["Code.ea9dddab"] = "Необов'язковий: його голова потрібна для завдання."
+T["Code.3c5c2b0a"] = "Елементаль мани, потрібний для завдання."
+T["Code.1b1bdd6d"] = "Рідкісна поява; якщо він на місці, шукайте його в тунелі, що відгалужується після першого боса."
+T["Code.87cc8b74"] = "Прикликається жаровнею із завдань комплекту тіру 0.5."
 T["Code.3fe39b10"] = "Скриня, яку видають після загибелі короля; що більше охоронців лишилося живими, то краща здобич."
 T["Code.95def7e0"] = "Прикликається чорнокнижниками в завданні на маунта."
 T["Code.0b58cd15"] = "Прикликається жаровнею (завдання комплекту тіру 0.5)."

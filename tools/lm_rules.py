@@ -24,12 +24,13 @@ import re
 import key_text as K
 from test_banned_words import BANNED
 
-PIN = "1.60.45"
+PIN = "1.60.47"
 SORTS = {}          # key -> one letter per %s slot (no shown template has a %s slot: the three "%d places" are v)
 STAY = {            # key -> why it stays English (lesson 14 and lead decision 6)
     "Code.b127e98f": "the addon's own name (TOC Title, minimap button, panel title, help header)",
     "Code.dc0fb6e7": "a map theme named after the game's maker: a brand, kept as it is",
     "Code.50ad86fd": "the gem game's own name (Gemfall): a title kept as it is, like the Gamer theme's screens (lead 6)",
+    "Code.1b61271e": "the game's own name (WoW Forever), a brand",
     "Code.610be04d":"ElvUI's module name, glued into a lock reason: ElvUI's own words (lead 6)",
     **{"Code." + h: "a language's own name in the language dropdown (lead 6)" for h in (
         "cb4e554f", "6a578d75", "22921048", "2291fe1b", "3b029f93", "a5fe8016", "2a1b765b")},

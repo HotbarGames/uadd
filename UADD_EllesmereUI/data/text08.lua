@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.b1eecf2b"] = "Усі предмети відремонтовано за %s"
+S["Code.b1eecf2b"] = "v"
+T["Code.565dc987"] = " (банк гільдії)"
+T["Code.3bc5b9f6"] = "Недостатньо золота для ремонту."
 T["Code.33130366"] = "Підземелля скинуто - тепер можна увійти знову!"
 T["Code.3ba307cf"] = "Клацніть, щоб показати"
 T["Code.7c8df4e5"] = "Унів."
@@ -273,7 +277,3 @@ T["Code.114eb5be"] = "Книга заклять і таланти"
 T["Code.0d33a8ba"] = "ГІЛЬДІЯ"
 T["Code.d1164268"] = "Гравець проти гравця"
 T["Code.d18be600"] = "Спілкування"
-T["Code.0b880763"] = "Карта"
-T["Code.3449ec94"] = "Служба підтримки"
-T["Code.c8ad1d40"] = "Вбрання"
-T["Code.feca10a9"] = "Набір екіпірування"

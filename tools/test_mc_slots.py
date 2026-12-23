@@ -17,6 +17,8 @@ sys.path.insert(0, str(TOOLS))
 import hashtext as H  # noqa: E402
 import luatok as T  # noqa: E402
 import make_mc_text as M  # noqa: E402
+import mc_rules as R  # noqa: E402
+import mc_text_lib as L  # noqa: E402
 
 DATA = TOOLS.parent / "UADD_Mastercraft" / "data"
 # The last name of an expression that holds a game name (a field, a local or a function).
@@ -197,6 +199,15 @@ class Sites(unittest.TestCase):
 
 
 class Installed(unittest.TestCase):
+    def test_code_texts_are_there(self):
+        """A text Mastercraft builds in its code (mc_rules.IN_CODE) that is not there under its key: its shape changed,
+        and our Ukrainian for it is dropped with no word (2.4.8 put a mark before the disenchant row)."""
+        addon = M.addon_dir()
+        if not addon or not Path(addon).is_dir():
+            self.skipTest("Mastercraft is not installed")
+        have = {H.key(r[0]) for r in L.code_rows(addon, R.IN_CODE)}
+        self.assertEqual(sorted(R.IN_CODE - have), [], "find the new shape in its code, or drop the key")
+
     def test_no_game_name_in_a_free_slot(self):
         addon = M.addon_dir()
         if not (addon / "Locales").is_dir():

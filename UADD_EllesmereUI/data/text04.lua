@@ -1,10 +1,12 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c8b39689"] = "Панель дій 1"
+T["Code.a0f3f9cd"] = "Вибір панелей закрито через бій. Нічого не змінено."
 T["Code.25082ccd"] = "Виберіть панелі дій, які хочете перезаписати"
 T["Code.be8a064f"] = "Заповнити"
 T["Code.624a53d6"] = "%s вимкнено в цьому профілі, тому його закляття пропущено."
@@ -275,5 +277,3 @@ T["Code.97113ffa"] = "Рівень предмета від"
 T["Code.c6852004"] = "Рівень предмета до"
 T["Code.76f0b7ee"] = "Якість"
 T["Code.d9301bc0"] = "Прив'язка"
-T["Code.3ca8d603"] = "Прив'язується при одяганні"
-T["Code.01fbff07"] = "Прив'язаний до ватаги"

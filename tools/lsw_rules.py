@@ -30,7 +30,8 @@ DEBUG_BRANCHES = [r'elseif msg == "(loot|phase|spot|watch)"']
 # calls whose whole argument list is a SavedVariables trace: every non-text string inside them is code
 LOG_CALLS = {"log", "logEviction"}
 # "Minus"/"Plus": parts of a button texture's file name; "fight far": a state id, not a shown text
-STAY_ENGLISH = {"LayerSwap", "LS", "Minus", "Plus", "fight far"}
+# the URL: a link to the author's other addon
+STAY_ENGLISH = {"LayerSwap", "LS", "Minus", "Plus", "fight far", "https://www.curseforge.com/wow/addons/group-up"}
 # Protocol: what goes over the wire or is read back from other players' chat.
 PROTOCOL = re.compile(r"^(?i:inv layer|<LS\b|\[AutoLayer\]|LayerSwap[:;])|^layer$")
 CODE_CALLS = F.CODE_CALLS | {"SendAddonMessage", "sendAddon", "send", "whisper", "Whisper", "InviteUnit",

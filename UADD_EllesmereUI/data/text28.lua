@@ -1,10 +1,24 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.2e17c976"] = "Нагадування про таланти"
+T["Code.3566193b"] = "РЕЙДОВІ БАФИ"
+T["Code.02561872"] = "ОТРУТИ РОЗБІЙНИКА"
+T["Code.5b5a4aa5"] = "РИТУАЛИ ПАЛАДИНА"
+T["Code.c27cf034"] = "ЗАЧАРУВАННЯ Й ЩИТИ ШАМАНА"
+T["Code.c882b664"] = "У зонах відпочинку вони завжди приховані."
+T["Code.306fe813"] = "Міфічний рейд"
+T["Code.d1a0f75f"] = "Героїчний рейд"
+T["Code.cad1c961"] = "Звичайний/LFR рейд"
+T["Code.5b883216"] = "Міфічні підземелля"
+T["Code.530f95ae"] = "Не міфічні підземелля"
+T["Code.0d06bfb5"] = "Вилазка"
+T["Code.cd678039"] = "Сценарій"
+T["Code.91943df5"] = "Інші без мого бафа"
 T["Code.e2e86388"] = "Мені бракує чужих бафів"
 T["Code.0e1bd04e"] = "Звук"
 T["Code.ed6cb8c4"] = "Звук нагадування"
@@ -263,17 +277,3 @@ T["Code.38a0b358"] = "Різнокольоровий"
 T["Code.4e808bda"] = "Текст відстані до цілі (дальність)"
 T["Code.529af55b"] = "Дальність (30-35)"
 T["Code.5b38c065"] = "Нижня межа (30+)"
-T["Code.0f727b15"] = "Мінімум (30)"
-T["Code.5572ee68"] = "Налаштування відстані до цілі"
-T["Code.5e043608"] = "Мітка на місцевості"
-T["Code.ad398d9c"] = "Показувати координати на карті"
-T["Code.ff4dc54f"] = "Налаштування координат карти"
-T["Code.b4f4524c"] = "Поки утримуєте, лівий клік позначає лише місцевість."
-T["Code.f4dfe220"] = "Автоприйняття воскрешення"
-T["Code.56d7bcfe"] = "Лише від гравців поза боєм. Шестерня додає бойові воскрешення."
-T["Code.fce589a3"] = "Приймати бойові воскрешення"
-T["Code.a49fc513"] = "ПЕРЕХРЕСТЯ"
-T["Code.64878980"] = "Приціл на персонажі"
-T["Code.0c6153b2"] = "Для цього параметра потрібно задати власну товщину."
-T["Code.8f17e430"] = "Увімкніть приціл, щоб задати його видимість."
-T["Code.c7fd438c"] = "Разом із пунктом Підземелля: лише в бою в підземеллях."

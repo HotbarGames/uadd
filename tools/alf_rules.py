@@ -96,14 +96,15 @@ OWN_IN_DATA = {
     "Timed Reward Chest %d", "AQ opening", "Tier %s Sets", "First Prize", "Ahn'Qiraj scarabs", "Ahn'Qiraj enchants",
 }
 # Where a game name is not an NPC: the kind by key. Chest-like and event words are "o" (objects, events).
-ZONES = {"Dire Maul East", "Dire Maul North", "Dire Maul West", "Lower Blackrock Spire", "Upper Blackrock Spire",
+# In both ZONES and OTHER: a zone that only the PvP folder names (classify needs OTHER there, the kind comes from ZONES).
+ZONES = {"Darkspear Islands", "Dire Maul East", "Dire Maul North", "Dire Maul West", "Lower Blackrock Spire", "Upper Blackrock Spire",
          "The Molten Core", "Scarlet Monastery - Graveyard", "Gurubashi Arena", "Armory", "Cathedral", "Graveyard",
          "Library", "Servant Quarters", "West", "Ring of Law", "Auch"}
 ITEMS = {"Badge of Justice", "Sunmote", "Box of Chocolates", "Gift of Adoration", "Darkstone Tablet", "Tablet of Will",
          "Overcharged Manacell", "Jordan's Smithing Hammer", "Unforged Rune Covered Breastplate", "Defias Gunpowder",
          "Firelands Embers", "The Book of Ur", "The Saga of Terokk", "Crowd Pummeler 9-60", "Cookie",
          "Sothos and Jarien's Heirlooms", "Lunar Festival Fireworks Pack", "Fel Steed / Shadow Charger"}
-OTHER = {"Blood Moon", "The Opera Event", "Path of the Violet Assassin", "Path of the Violet Mage",
+OTHER = {"Darkspear Islands", "Blood Moon", "The Opera Event", "Path of the Violet Assassin", "Path of the Violet Mage",
          "Path of the Violet Protector", "Path of the Violet Restorer", "Opera of Malediction", "Chess Event",
          "Elemental Invasions", "Scourge Invasion", "Stranglethorn Fishing Extravaganza", "Silithus Abyssal"}
 OTHER_RE = re.compile(r"\b(Chest|Coffer|Cache|Strongbox|Urn|Safe|Pile|Waters|Supplies|Offerings|Hoard|Reliquary|Gift|"

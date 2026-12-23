@@ -144,7 +144,7 @@ function H.cyrBoxes(limit)
     for _, w in ipairs(H.widgets()) do
         local t = w.__type == "FontString" and w.__text
         if type(t) == "string" and t:find("[\208\209]") and w:IsVisible() and (w.__alpha or 1) > 0
-            and not Unplaced(w) then
+            and not Unplaced(w) and not rawget(w, "__family") then   -- __family: wow_helptip.lua
             local font = w.__font and w.__font[1]
             if not isCyr(font) and #out < (limit or 10) then
                 local p, name = w, nil

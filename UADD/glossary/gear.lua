@@ -83,3 +83,4 @@ E{ id = "gear.tabards", en = { "Tabards", "Tabard" }, uk = "Табарди", not
 E{ id = "gear.unobtainable", en = "Unobtainable", uk = "Недоступне", note = "An item that can no longer be got (rare.unobtained is 'not got yet'). AtlasLoot, 2026-12-12." }
 E{ id = "gear.tokens", en = "tokens", uk = "жетони", note = "Items traded for gear; not game currencies. AtlasLoot, 2026-12-12." }
 E{ id = "gear.companion", en = "Companion", uk = "Компаньйон", note = "A companion pet. AtlasLoot, 2026-12-12." }
+E{ id = "gear.index_score", en = "GearQuest Index Score", uk = "Індекс оцінки GearQuest", note = "GearQuest Forever: the average of worn slots out of 100, 2026-12-23." }

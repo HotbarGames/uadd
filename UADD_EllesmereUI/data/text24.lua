@@ -1,10 +1,21 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.eaba5960"] = "+ Сховати анімацію (заряди)"
+T["Code.08024900"] = "+ Сховати край перезарядки"
+T["Code.3dd9ac8c"] = "+ Сховати тривалість (заряди > 0)"
+T["Code.f3d4a2af"] = "+ Ховати, поки лишаються заряди"
+T["Code.fd971eab"] = "Сяйво (готово)"
+T["Code.6e2586a3"] = "Сяйво готовності (з урахуванням ресурсу)"
+T["Code.65207413"] = "Сяйво (на перезарядці)"
+T["Code.5f59d829"] = "Знижена непрозорість (на перезарядці)"
+T["Code.faebe0e0"] = "Сховано на перезарядці (зсув значків)"
+T["Code.be051e78"] = "Сховано, коли готово (зсув значків)"
+T["Code.ffa1a604"] = "Сховано, поки недоступно (зсув значків)"
 T["Code.a24263ba"] = "Показується, лише поки доступна й не на перезарядці. Нестача ресурсу не ховає."
 T["Code.17fd11e7"] = "Сховано, поки не можна застосувати (зсув значків)"
 T["Code.87ec723e"] = "Показується, лише поки доступна, не на перезарядці й вистачає ресурсу."
@@ -265,12 +276,3 @@ T["Code.670d10e4"] = "Залишає проміжки між поділками 
 T["Code.56b1dd4b"] = "Фон порожніх поділок"
 T["Code.46ea91f1"] = "Увімкніть перемикач, щоб задати власний колір проміжків"
 T["Code.cb00029d"] = "Налаштування заливки"
-T["Code.78b51997"] = "Затемнювати частково заповнені ресурси"
-T["Code.e0b5bee7"] = "Діє лише на Уламки душі та Сутність."
-T["Code.dff87552"] = "Колір зарядженої серії"
-T["Code.1ccb4ec1"] = "Для цього параметра потрібно вимкнути темний режим смуги ресурсу класу. Кольори темного режиму налаштовуються у Вигляд -> Смуги."
-T["Code.a2e7d882"] = "Колір ресурсу класу"
-T["Code.f7ac6692"] = "Текст ресурсу"
-T["Code.d4acee84"] = "Лише якщо смуга ресурсу прихована"
-T["Code.a4497b37"] = "Показує текст, лише поки смуга ресурсу не показана."
-T["Code.1d6cd6f4"] = "Ховати при нулі"

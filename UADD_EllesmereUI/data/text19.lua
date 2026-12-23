@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.50484d3e"] = "ФІЛЬТРИ АУР ТАБЛИЧОК ІМЕН"
+T["Code.1ebe911b"] = "Введіть ID закляття, яке завжди показувати на табличках імен."
+T["Code.64a7726a"] = "Введіть ID закляття, яке виключити з табличок імен."
+T["Code.5f776d3e"] = "Показувати всі дебафи"
 T["Code.c028574c"] = "Затемнювати непозначені"
 T["Code.bd47fb51"] = "Лише позначені"
 T["Code.7697f385"] = "Показувати в підземеллях"
@@ -38,6 +42,8 @@ T["Code.07d8665f"] = "Здоров'я # | %"
 T["Code.07fb4750"] = "Здоров'я % - #"
 T["Code.07d71650"] = "Здоров'я # - %"
 T["Code.4c193f76"] = "Здоров'я # / макс. #"
+T["Code.1893d532"] = "Позиції тексту"
+T["Code.010900ee"] = "Той самий тип тексту не може бути в кількох позиціях, тому його прибрано з іншої. Щоб показувати в обох, скористайтеся власним варіантом."
 T["Code.bdab4384"] = "Цей параметр потребує призначеного тексту"
 T["Code.74ba5963"] = "Налаштування: %1$s"
 S["Code.74ba5963"] = "t"
@@ -257,12 +263,3 @@ T["Code.e3dfae78"] = "Більше ефектів"
 T["Code.99f4245c"] = "Колір підсвічування"
 T["Code.84d0f416"] = "Непрозорість підсвічування"
 T["Code.6b741937"] = "Непрозорість сяйва"
-T["Code.c2863432"] = "Ефект цілі: розмір рамки"
-T["Code.fdab4638"] = "Масштаб стрілки"
-T["Code.0260e86b"] = "Колір цілі"
-T["Code.54f19712"] = "Увімкнути колір цілі"
-T["Code.ded9b91e"] = "текстура цілі"
-T["Code.804c338b"] = "Повна непрозорість на порожній частині смуги"
-T["Code.7bddfc98"] = "Не підфарбовувати (зберегти власний колір смуги)"
-T["Code.375c487d"] = "Непрозорість не-цілі"
-T["Code.dda573cf"] = "Цей параметр потребує, щоб непрозорість не-цілі або поза боєм була нижчою за 100"

@@ -47,6 +47,7 @@ local function Rev()
     end
     return rev
 end
+O.Rev = Rev
 
 local OPEN = { "^|c%x%x%x%x%x%x%x%x", "^|r", "^|T[^|]*|t", "^ +", "^%[[^%]]*%] ", "^%d+/%d+ " }
 local CLOSE = { "|r$", " %[[^%[%]]*%]$", " %([^()]*%)$", " |T[^|]*|t$", ":$", " +$" }
@@ -109,8 +110,7 @@ local function Roots()
             if type(canvas) == "table" then list[#list + 1] = canvas end
         end
     end
-    local journey = rawget(_G, "QuestieJourneyFrame")
-    if type(journey) == "table" and type(rawget(journey, "frame")) == "table" then list[#list + 1] = journey.frame end
+    list[#list + 1] = O.Journey()                   -- OriginalJourney.lua
     return list
 end
 
@@ -122,9 +122,9 @@ local function Visible(f)
 end
 
 local function Swap(fs, map, names)
-    if swapped[fs] then return end
     local ok, text = pcall(fs.GetText, fs)
-    if not ok then return end
+    local was = swapped[fs]
+    if not ok or was and was[2] == text then return end    -- a list row filled again since: swapped again
     local en = O.EnglishLabel(text, map, names)
     if en and en ~= text then
         swapped[fs] = { text, en }
@@ -182,8 +182,7 @@ end
 function O.ToUkrainian()
     for fs, pair in pairs(swapped) do
         local ok, now = pcall(fs.GetText, fs)
-        local font = ok and now == pair[2] and select(1, fs:GetFont())
-        if font and U.IsCyrFont(font) then fs:SetText(pair[1]) end
+        if ok and now == pair[2] and O.Drawn(fs) then fs:SetText(pair[1]) end
         swapped[fs] = nil
     end
     if O.Restore then O.Restore() end               -- pages built while held (OriginalBuilt.lua)
@@ -232,8 +231,7 @@ local function HookShows()
         journeyDone = true
         hooksecurefunc(J, "ToggleJourneyWindow", function()
             U.SafeCall(function()
-                local jf = rawget(_G, "QuestieJourneyFrame")
-                if O.held and type(jf) == "table" then O.Shown(rawget(jf, "frame")) end
+                if O.held then O.Shown(O.Journey()) end
             end)
         end)
     end
@@ -250,7 +248,7 @@ end
 
 function O.Redraw()
     local ok, err = pcall(function()
-        if O.held then HookShows(); O.ToEnglish() else O.ToUkrainian() end
+        if O.held then HookShows(); O.JourneyKey(); O.ToEnglish() else O.ToUkrainian(); O.JourneyKey() end
     end)
     if not ok then U.ReportError(err); U.Fault("questie", err) end
 end

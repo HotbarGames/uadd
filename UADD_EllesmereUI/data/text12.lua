@@ -1,10 +1,11 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.a9a7c805"] = "Підвищення перевизначення перезавантажує інтерфейс і неможливе в бою. Вийдіть із бою й спробуйте ще раз."
 T["Code.b6675e1c"] = "Перевизначень для спеціалізацій поки немає. Клацніть значок спеціалізації біля пошуку модулів, виберіть або створіть групу спеціалізацій, і будь-який параметр, змінений під час редагування від імені цієї групи, збережеться тут."
 T["Code.5e7015c4"] = "Власні режими переміщення"
 T["Code.05c0c031"] = "Власні менеджери бафів"
@@ -250,7 +251,3 @@ T["Code.cfc35a01"] = "Назва профілю..."
 T["Code.a626a573"] = "Імпорт охопить аддонів: %1$s із %2$s."
 S["Code.a626a573"] = "vv"
 T["Code.2b480779"] = "Імпортувати аддони"
-T["Code.863e4d65"] = "Виберіть аддони для імпорту. Аддони, яких не вибрано, у новому профілі використовуватимуть налаштування вашого активного профілю."
-T["Code.73e7c91e"] = "Вибрати все"
-T["Code.b66722e7"] = "Зняти все"
-T["Code.feef1769"] = "Додати"

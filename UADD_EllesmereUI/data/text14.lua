@@ -1,10 +1,19 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c8482607"] = "Показ дебафів"
+T["Code.2e2d1187"] = "Панелі даних"
+T["Code.e4bb45a7"] = "Скіни вікон Blizzard"
+T["Code.d5e3a86d"] = "Сповіщення про новий рівень"
+T["Code.ca2f2649"] = "Вкладки в заголовку"
+T["Code.ccef76fd"] = "Лише група й рейд"
+T["Code.84f8ceca"] = "Стиль дружніх табличок"
+T["Code.acae5503"] = "Курсор"
+T["Code.dec4299f"] = "Шар рамки"
 T["Code.c9749cf3"] = "Фарбувати відомі предмети"
 T["Code.fff2323e"] = "Кнопки вікна ключа"
 T["Code.ace02f0a"] = "ПОШУК ГРУПИ"
@@ -40,7 +49,6 @@ T["Code.f0e98c38"] = "Кнопка дострокової зупинки"
 T["Code.4be0aff9"] = "Вдягати вудку"
 T["Code.f45331f6"] = "Клавіша риболовлі"
 T["Code.df9d76e3"] = "Відстеження та історія золота"
-T["Code.b1766650"] = "Прогноз зцілення"
 T["Code.55d70ed7"] = "Прив'язки клавіш не можна змінювати в бою."
 T["Code.5483aec7"] = "Не вдалося прив'язати %1$s."
 S["Code.5483aec7"] = "n"
@@ -262,9 +270,3 @@ T["Code.1504f32c"] = "Розмір тексту рівня предметів"
 T["Code.1d095a52"] = "Розмір тексту назви комплекту"
 T["Code.d0e4c3ac"] = "Розмір тексту BoE / WuE"
 T["Code.b33c8a81"] = "Розмір тексту списку"
-T["Code.c0895bce"] = "Розмір тексту FPS"
-T["Code.cdd72c18"] = "Розмір тексту складності"
-T["Code.e3df2359"] = "Масштаб годинника"
-T["Code.0115d96e"] = "Масштаб тексту зони"
-T["Code.2e278bc8"] = "Масштаб координат"
-T["Code.701672e5"] = "Масштаб FPS/MS"

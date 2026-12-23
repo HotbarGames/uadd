@@ -27,6 +27,7 @@ STAY = {
     "D (dungeon quest)": "its one-letter quest mark: MapQuests keeps the letter while the text holds 'quest'",
     "Imported": "the default name of an imported profile: saved in the player's data (lesson 13, 14)",
     "OneForAll": "the addon's own name",
+    "iLvl ": "the item level abbreviation, kept as the game writes it",
     "Discord": "a product's name (its pins' and help texts' link to the Discord server)",
     "Set %d": "the default name of a new gear set: saved in the player's data (lesson 13, 14)",
 }

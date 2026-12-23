@@ -15,7 +15,6 @@ local UK = { title = "Хитка дошка гаджетів", tab = "Коефі
 local SP = { ["Wobble Bolt"] = "Хиткий удар", ["Gizmo Strike"] = "Удар гаджета" }
 local S, U, ns, T, PRE, POST
 local waiting = false
-
 local function CyrFont(fs) local p = fs and fs:GetFont() return p and U.IsCyrFont(p) and true or false end
 local function Res(out, name, ok, d) out[#out + 1] = { name, ok, d ~= nil and tostring(d) or "" } return out end
 local function Key(en) return "Code." .. U.Hash(en) end
@@ -259,6 +258,8 @@ R[11] = function()
         if cb.Text:GetText() ~= c[2] or CyrFont(cb.Text) then bad[#bad + 1] = c[1] .. "=" .. tostring(cb.Text:GetText()) end
     end
     Res(out, "labels the module leaves English on purpose stay whole English in their game font", #bad == 0, table.concat(bad, " ; "))
+    INVTYPE_TRINKET = INVTYPE_TRINKET or "Trinket" local tr = ns.Labels.Read(" " .. I .. K .. " (" .. INVTYPE_TRINKET .. ")")
+    Res(out, "a trinket part: the glossary's word", tr == " " .. I .. SP[K] .. " (" .. U.Glossary.Text("gear.trinket") .. ")", tr)
     return out
 end
 

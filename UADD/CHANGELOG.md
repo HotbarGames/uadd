@@ -12,7 +12,7 @@
 Свіжі версії:
 
 - **OneForAll** оновився, а ми за ним.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **Forever UwU** та ще два десятки оновились разом, ніби змовились. Їхні нові тексти вже українською.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** та ще два десятки оновились разом, ніби змовились. Їхні нові тексти вже українською.
 
 Виправлено:
 
@@ -38,7 +38,7 @@ New:
 Fresh versions:
 
 - **OneForAll** updated, and we followed.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **Forever UwU** and twenty more updated at once, as if they planned it. Their new texts are in Ukrainian already.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** and twenty more updated at once, as if they planned it. Their new texts are in Ukrainian already.
 
 Fixed:
 

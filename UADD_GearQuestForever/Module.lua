@@ -71,6 +71,7 @@ local function Steps(on)
     U.SafeCall(ns.Filter.Sync)                  -- its Filter window's labels: the font follows the words (lesson 32)
     U.SafeCall(ns.Menu.Sync, on)
     U.SafeCall(ns.Specs.Sync)                   -- its cached spec lines were made in the other language
+    U.SafeCall(ns.Score.Sync, on)               -- a player's score line, where one is on screen
 end
 -- The hold key alone keeps our font on its English (lesson 32 again, 2026-11-27). A real off (the module off, its
 -- language changed, an off put off past a fight) gives each text its own font back, also while the key is held.
@@ -102,16 +103,18 @@ local function Begin()
     U.SafeCall(ns.Glued.Install)
     U.SafeCall(ns.Menu.Install)
     U.SafeCall(ns.Specs.Install)
+    U.SafeCall(ns.Score.Install)
     U.SafeCall(ns.Window.Install)
     U.SafeCall(ns.Filter.Install)
     Sync(true)
 end
 
 -- Off (db.enabled is false by now): its English back, now or when the fight ends. The wraps stay but do nothing,
--- but for its spec lines' (Specs.lua): its own functions go back.
+-- but for its spec lines' and score lines' (Specs.lua, Score.lua): its own functions go back.
 local function End()
     Apply(false)
     U.SafeCall(ns.Specs.Restore)
+    U.SafeCall(ns.Score.Restore)
 end
 ns.Begin, ns.End = Begin, End
 

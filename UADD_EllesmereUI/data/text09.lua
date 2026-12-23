@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.0b880763"] = "Карта"
+T["Code.3449ec94"] = "Служба підтримки"
+T["Code.c8ad1d40"] = "Вбрання"
+T["Code.feca10a9"] = "Набір екіпірування"
 T["Code.0d1d47bf"] = "Емоція"
 T["Code.4ab4d79d"] = "Останній маунт"
 T["Code.f1974db9"] = "Випадковий обраний маунт"
@@ -273,7 +277,3 @@ T["Code.9a2518a1"] = "Стиль рамки"
 T["Code.27f3854c"] = "Мінімальний"
 T["Code.c8bf8733"] = "Показувати в бою"
 T["Code.b84244fb"] = "РОЗШИРЕНІ"
-T["Code.35d01bd6"] = "Увімкнути режим наведення"
-T["Code.fcc369cf"] = "Товщина рамки"
-T["Code.f4b2966d"] = "ВИДИМІСТЬ"
-T["Code.9a81dc70"] = "Показувати в рейдах"

@@ -1,10 +1,19 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.2b8a3523"] = "Додати варіант"
+T["Code.463f3b0b"] = "Додати варіант цього запису для таланту"
+T["Code.ece9a858"] = "ПОЗИЦІОНУВАННЯ"
+T["Code.e8bc854e"] = "Відкріпити елементи"
+T["Code.afd5fa9a"] = "Відкриває спільний режим переміщення, щоб переміщувати й масштабувати елементи"
+T["Code.969aa030"] = "Скинути позиції"
+T["Code.d5858fb7"] = "Клацніть, щоб скинути позиції всіх елементів до типових"
+T["Code.224c7f63"] = "Для цього параметра потрібна текстура, відмінна від немає."
+T["Code.713e36bb"] = "Для цього параметра потрібна текстура смуги, відмінна від немає й Blizzard."
 T["Code.ff6326d5"] = "Власне відображення ресурсу класу, здоров'я та мани."
 T["Code.0dd9732e"] = "Роль боса"
 T["Code.c197870a"] = "Не від гравців"
@@ -259,17 +268,3 @@ T["Code.47db3f0f"] = "В іншій фазі"
 T["Code.47d7b0ee"] = "В іншій групі"
 T["Code.6b4f784e"] = "Текст статусу"
 T["Code.3669f0cd"] = "Де показується текст про смерть, відсутність у мережі та АФК; Немає ховає його. Показувати АФК є в шестерні."
-T["Code.661ca918"] = "Показувати AFK"
-T["Code.f30badfb"] = "Значок лідера"
-T["Code.bfc0df00"] = "Рамка групи"
-T["Code.39316713"] = "Показувати в бою"
-T["Code.d945fa84"] = "Значок бою"
-T["Code.cc6d8f5f"] = "Розмір значка бою"
-T["Code.f37132f4"] = "Недоступно для цього стилю значка бою."
-T["Code.592307cf"] = "Показувати номери груп"
-T["Code.dbc56389"] = "Розмір чисел"
-T["Code.ca256c82"] = "Зсув номера групи"
-T["Code.b6ad98f5"] = "Позначка пінгу"
-T["Code.4794dd16"] = "Потрібне ввімкнене налаштування Blizzard Показувати пінги на рамках рейду."
-T["Code.b8dedc70"] = "Розмір позначки пінгу"
-T["Code.62721ddc"] = "Зсув позначки пінгу"

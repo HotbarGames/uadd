@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.30fbfaeb"] = "Ховає анімацію, що грає над значком під час вимови."
+T["Code.a14c5162"] = "Цей параметр потребує панелі дій зі стандартною формою"
+T["Code.b00972a6"] = "Показувати підсвічування при застосуванні закляття"
+T["Code.c6ac62e8"] = "Підсвічування при застосуванні закляття"
 T["Code.bfd2c5d8"] = "Показувати як рамку"
 T["Code.cd21af90"] = "Використовує власну рамку кнопки в стилях рамки з текстурою."
 T["Code.536ed3f7"] = "Показувати таймер замаху на атаках"
@@ -273,7 +277,3 @@ T["Code.e679b2c9"] = "Видимість смуги репутації"
 T["Code.4388cadd"] = "Використовувати смуги репутації Blizzard"
 T["Code.7a1a6f03"] = "Також задає стиль смуги досвіду \"Типова Blizzard\"."
 T["Code.9bdc265f"] = "Текст смуги"
-T["Code.cd5c5f14"] = "Згасати без змін"
-T["Code.38e66e29"] = "Показує смугу, коли відстежувана репутація зростає, і приховує її після заданого часу без приросту."
-T["Code.4e6ea663"] = "Цей параметр потребує \"Згасати без змін\"."
-T["Code.6ba0b627"] = "Згасати через"

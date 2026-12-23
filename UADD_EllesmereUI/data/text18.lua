@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.cd5c5f14"] = "Згасати без змін"
+T["Code.38e66e29"] = "Показує смугу, коли відстежувана репутація зростає, і приховує її після заданого часу без приросту."
+T["Code.4e6ea663"] = "Цей параметр потребує \"Згасати без змін\"."
+T["Code.6ba0b627"] = "Згасати через"
 T["Code.56fe86d0"] = "Ховати панель транспорту Blizzard"
 T["Code.bffc7036"] = "Недоступно в бою"
 T["Code.8a543ccd"] = "Анімації панелей"
@@ -273,7 +277,3 @@ T["Code.03c526f4"] = "Цей параметр потребує призначе�
 T["Code.0ec529ec"] = "Власні ID заклять дебафів"
 T["Code.950ce586"] = "Власні ID заклять контролю"
 T["Code.c69510f0"] = "Власні ID заклять дебафів і контролю"
-T["Code.50484d3e"] = "ФІЛЬТРИ АУР ТАБЛИЧОК ІМЕН"
-T["Code.1ebe911b"] = "Введіть ID закляття, яке завжди показувати на табличках імен."
-T["Code.64a7726a"] = "Введіть ID закляття, яке виключити з табличок імен."
-T["Code.5f776d3e"] = "Показувати всі дебафи"

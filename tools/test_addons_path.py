@@ -105,6 +105,14 @@ class Order(unittest.TestCase):
         self.assertNotIn("SomethingElse", asked)
         self.assertTrue((self.repo / AP.PIN / "EllesmereUIWobble" / "EllesmereUIWobble.toc").is_file())
 
+    def test_a_folder_pinned_by_hand_is_taken_again(self):
+        """A full pin refreshes a folder that only --only ever pinned (AtlasLoot's parts stayed old, 2026-12-23)."""
+        toc(self.live / "PartOfASuite", "1.0")
+        P.main(["--only", "PartOfASuite"])
+        toc(self.live / "PartOfASuite", "1.1")
+        P.main([])
+        self.assertEqual(P.status(names=["PartOfASuite"]), [])
+
 
 class SuitesPinned(unittest.TestCase):
     """Lesson 81: a tool that globs addon folders by a name pattern ("EllesmereUI*") has that pattern in

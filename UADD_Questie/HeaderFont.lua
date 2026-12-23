@@ -224,6 +224,8 @@ local engineHooked = false
 function H.Start()
     active = true
     if ns.ControlFont then ns.ControlFont.Start() end
+    if ns.JourneyFont then ns.JourneyFont.Install() end    -- the Journey's labels
+    if ns.Original and ns.Original.WatchJourney then ns.Original.WatchJourney() end    -- OriginalJourney.lua
     AF.Register("Questie", function() return active end)
     -- A tab name gets ours in the SetText that sets it, before it is drawn (HeaderBorn.lua, Questie 12.16).
     -- Its controls get ours in the frame they show in (the tab's scroll box's OnShow: HeaderBorn.lua, H.LookNow).

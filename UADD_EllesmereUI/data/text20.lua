@@ -1,10 +1,19 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c2863432"] = "Ефект цілі: розмір рамки"
+T["Code.fdab4638"] = "Масштаб стрілки"
+T["Code.0260e86b"] = "Колір цілі"
+T["Code.54f19712"] = "Увімкнути колір цілі"
+T["Code.ded9b91e"] = "текстура цілі"
+T["Code.804c338b"] = "Повна непрозорість на порожній частині смуги"
+T["Code.7bddfc98"] = "Не підфарбовувати (зберегти власний колір смуги)"
+T["Code.375c487d"] = "Непрозорість не-цілі"
+T["Code.dda573cf"] = "Цей параметр потребує, щоб непрозорість не-цілі або поза боєм була нижчою за 100"
 T["Code.aaaaa136"] = "Фокус завжди повністю видимий"
 T["Code.84574693"] = "Повна непрозорість під час вимови"
 T["Code.faa5537c"] = "Уся вимова"
@@ -268,12 +277,3 @@ T["Code.7216783f"] = "Застосувати режим портрета до в
 T["Code.0f161d14"] = "Клікабельний портрет"
 T["Code.a199686a"] = "Клацання й наведення на портрет діють на рамку."
 T["Code.5f97aa43"] = "Цей параметр потребує форми, відмінної від Немає."
-T["Code.dd0345a8"] = "3D-портрет під рамкою"
-T["Code.b7b8bb66"] = "Цей параметр потребує 3D-стилю оформлення та форми, відмінної від Немає."
-T["Code.f200b93d"] = "Застосувати стиль оформлення до всіх рамок"
-T["Code.ae7c9cfd"] = "Режим прикріпленого портрета"
-T["Code.ec74221f"] = "Застосувати портрет не гравців до всіх рамок"
-T["Code.db2c5daa"] = "Непрозорість 3D-обличчя, що відображається всередині заповненої частини смуги здоров'я."
-T["Code.9a32c6a2"] = "Відстань камери для 3D-портрета (менші значення наближають обличчя)."
-T["Code.9a82f920"] = "3D-кадрування"
-T["Code.18450ae6"] = "Доступно лише у відокремленому або внутрішньому режимах"

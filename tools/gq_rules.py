@@ -52,6 +52,11 @@ SORTS = {
     "L.e9599ae3": "nv", "L.7b6fd16b": "nvn",  # Log.lua: a PvP rank title; a colour code; the player's rank text
     "L.12b2c844": "nnn", "L.ce43dcd4": "nn",  # Log.lua: an item, a boss, a zone (game names)
     "L.dedb778b": "v",    # FilterWindow.lua: a stat amount (formatAmount: a number, maybe with %)
+    "L.035d88f4": "vn", "L.2410376d": "vn", "L.a9d26759": "vn",  # Data.lua: level or rank, a rolled suffix's name
+    "L.23e34a2c": "nn",   # Log.lua: the vendor, then its zone (GQ.TN)
+    "L.13d94645": "t",    # PlayerScore.lua SpecText: the spec a custom spec is built on
+    "L.daf617f6": "vt", "L.3dd7482d": "v",  # PlayerScore.lua: the score, the spec's label (SpecText)
+    "L.c1d4274d": "vt", "L.d1b1a524": "v",  # the score (a number, a colour code or "..."), the spec's label
 }
 
 # Keys never written: a text it saves into the player's data or compares with its own English (lesson 14).

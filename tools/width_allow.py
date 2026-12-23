@@ -47,6 +47,8 @@ ALLOW = {
         5:0e063143/e61d9492 6:ac3e6717/fd736ecc 6:b18dc667/6496a6a7 6:ce876053/e53d571a
         7:dbfead75/0ea993cc 7:ff262e9a/1572f0af 8:e326e01d/55b2fb32
     """) | {
+        "9:cb45b55f/a1270749": "an options toggle in the import/export lists (Sharing.lua), not a tab; ~128 px in a 170 px control",
+        "4:7c89bbd5/43ef1b88": "a dropdown choice, not a tab: 38 px",
         "5:0e2dcf16/f356df27": "the main window's Tools tab: «Сервіс» is 39 px to the English's 31 px (the rule allows 37); "
                                "the tab row pads each tab, about 41 px of text room by the owner's screenshot of "
                                "2026-12-20, where «Інструменти» (72 px) was cut. No shorter whole word",
@@ -158,10 +160,10 @@ ALLOW = {
         9:5d1aa896/33d0c77b
     """),
     "UADD_Mastercraft": _base("""
-        10:864fb261/f9050031 10:c360937c/54fa2553 11:a192ba14/c903a44a 11:a1f68518/77ec4112 12:17673194/87c3a543
+        10:864fb261/f9050031 10:c360937c/54fa2553 11:a192ba14/c903a44a 11:a1f68518/77ec4112
         12:4bb4b9e6/d2630f0d 12:fa0b1e27/bd57b6d1 14:953c7c7a/c251111f 15:6c42ece1/67cac899 15:b7b7e6db/acd2a9ad
-        19:07028216/95c95aad 19:1a64a9dd/ab80ff33 19:270aba7d/0ec2cbbe 19:950f4d7e/f02ce194 20:41a6fa83/937b65c0
-        22:a692c043/bcb94bdf 24:83c27475/fe04381a 24:aa54bb04/5683d353 25:590262f6/eda9e69e 3:0b87d6a4/7cba2245
+        19:07028216/95c95aad 19:1a64a9dd/ab80ff33 20:41a6fa83/937b65c0
+        24:83c27475/fe04381a 24:aa54bb04/5683d353 25:590262f6/eda9e69e 3:0b87d6a4/7cba2245
         3:0b8898a0/24a37d73 3:0b88a540/50a3c157 4:7c828ef9/266b2428 4:7c82ea56/c2b1713d 4:7c834188/ee842306
         4:7c83b45e/838fbd74 4:7c84400b/5b727907 4:7c86cb0e/e3900ac9 4:7c8a4b57/70457d70 4:7c8c5c1f/f73add78
         5:0cd81d0d/e0786b91 5:0ce66fb0/f85eefc1 5:0cf88a3b/b3a0942a 5:0e196b84/d551943e 6:12cf302a/cfe5f84d
@@ -169,13 +171,15 @@ ALLOW = {
         7:50ddfed0/3d7de8e2 7:690d4839/8bf5127e 7:ba5956a8/ff01e5bf 7:e0412919/cd02d87b 7:fabd1b29/fcc0ad80
         9:1cb24333/951379ce 9:1e363afc/18838d79 9:42f7605d/9b66b0bd
     """) | {
+        "18:1f16c8e9/be5c5547": "a copy hint beside its box: LayoutSite measures the text; tooltip lines size themselves",
+        "7:7383ffe1/e53d571a": "its button takes the text's width plus 24 (OrderTracker.lua), so ours is not cut",
+        "4:7c95cc2b/07092127": "a short state word, 39 px; not seen cut in the game yet",
         # Mastercraft 2.4.7 pin (2026-12-21): new places of old labels, or new labels, flagged by the rule's guess
         # (nowrap / tab / fit-en within 6 lines). Each is the glossary's word or already the shortest whole one
         # (the longer ones were cut: «Усі рецепти», «Що розчаклувати?», «Відійшов?», «у мережі»). Not seen cut
         # in the game yet: look at them in the next /uadd audit and shorten what the measure shows cut.
         "10:f65c7586/a4004aed": "party announce toggle; no shorter verb that keeps 'to the party'",
         "14:29bf8561/9cb62044": "Gold page total line; «Разом» plus the estimate mark, no shorter whole form",
-        "17:706b42f3/5460fc04": "free-slot line, already cut to «Лишилося 1 місце.»",
         "18:7167926c/4f298243": "the slot holds a character name; the line's width follows the name",
         "5:0f3ea775/3887f4ee": "a verb button word; «створити» is the module's word for this sense",
         "6:d3ea407c/b672f243": "«Підсумки» is the word other modules use (glossary follow); «Разом» would split it",
@@ -198,11 +202,13 @@ ALLOW = {
         4:7c87eb0a/9973587b 4:7c887790/a97ad964 4:7ca037eb/b8be1c3e 5:0cf61be8/42c0a751 5:0cf88a3b/b3a0942a
         5:0e063143/e61d9492 5:0e17a518/85753c4d 5:0e2de2e9/2026ffd6 5:0fac6527/3a49255a 6:12cf302a/cfe5f84d
         6:a6b5d595/f47f843e 6:ab41f40b/ee8ae3e3 6:adde7058/04324881 6:b2d1618b/3d753cec 6:c41d3959/ba39f049
-        6:cd4f6d8a/3271c78c 6:d3bc4948/693f0f2e 7:59a0eec8/57d1d4ad 7:a654977a/1c90da2f 8:04f0ff75/435aec32
+        6:cd4f6d8a/3271c78c 6:d3bc4948/693f0f2e 7:a654977a/1c90da2f 8:04f0ff75/435aec32
         8:3db4952e/3175d837 8:6c8dc93c/e2beb7e8 8:8aca3ff6/51b7b779 8:a0d33c75/2f5947a6 8:bb59ce3f/fc53dd30
         9:3e32f8b5/0185cebc 9:468c47ae/baff3821 9:8d9e02f3/0c73e218 9:a0e1f890/2212a558 9:adc84c23/087b2843
         9:e86caea6/34686503 9:e86caea7/34686504 9:fe0fe2d3/003ebc37
     """) | {
+        "7:47be333f/b45eeb8a": "a legend and a filter menu entry that size themselves to the text (ProfessionRecipes.lua)",
+        "8:c6a9167c/f7a05cf6": "inside a full-width row (396 px, ProfessionRecipes.lua and Dungeons.lua), not a narrow column",
         "13:9822978a/5c61b87c": "its book popup's snooze button is 130 wide (Proximity.lua SetSize(130, 25), 6.19.1); "
                                 "ours is 108 px at size 12",
         "10:66d0a2c0/ea6a5311": "no tab: a check label (UI/QoL.lua), a What's New title and the Characters info line, "

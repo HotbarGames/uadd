@@ -47,8 +47,9 @@ local function Parts(GQ)
         end
         P.built = P.built + 1
         local rankText = e.rank and string.format(L[K.rank], e.rank)
-        -- off its level, a rolled suffix not the one on the item (as its OffLevelRankPhrase): e.off "offhi"/"offlo"
-        if e.rank and e.off then rankText = string.format(L[K[e.off]], e.rank, e.at, L[e.osuffix] or e.osuffix) end
+        -- a rolled suffix not the one on the item: off its level (as its OffLevelRankPhrase: e.off "offhi"/"offlo"),
+        -- or ranked there with another roll ("offroll"; e.at is then the rank)
+        if e.rank and e.off then rankText = string.format(L[K[e.off]], e.at, L[e.osuffix] or e.osuffix) end
         local specName
         for _, opt in ipairs(Opts()) do
             if opt.id == GQ:GetEffectiveSpec() then specName = L[opt.label] or opt.label; break end

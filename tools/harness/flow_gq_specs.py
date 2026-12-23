@@ -10,7 +10,7 @@ class has a source word, else whole English (lessons 6, 9, 15). Its parts are ad
   5 a rolled suffix's name in a line: those lines its English. 6 an off-hand pair's item: the score line its English.
   7 our part throws: its English, the error reported. 8 a line it builds outside these parts: its English.
   9 a later wrapper over ours stays on off; on wraps ours on top again. 10-11 (flow_gq_sets.py): its own sets.
-  12 an off-level rank (above or below its levels) with a rolled suffix's name: the score line its English.
+  12 a rank with a rolled suffix's name (above or below its levels, another roll): the score line its English.
   Mutants (--prove): each step fails with its fix cut out (halves: the check of flow_gq.py on this game).
 """
 import os
@@ -29,7 +29,8 @@ from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 HERE = F.HERE
 ROLES = {"rank": "L.79f6a26b", "sel": "L.d0ad0ec3", "other": "L.796e4b7d", "notr": "L.42f9996b",
-         "rolled": "L.a703ad46", "pair": "L.a4c1921f", "offhi": "L.72e3ee11", "offlo": "L.d027cebc"}
+         "rolled": "L.a703ad46", "pair": "L.a4c1921f", "offhi": "L.2410376d", "offlo": "L.a9d26759",
+         "offroll": "L.035d88f4"}                       # GearQuest 1.5.7: no rank at another level, a level and the roll
 CLASSES = {"QUIXA": ["Quixarm", "Quixfur", "Quixprot"], "QUIXB": ["Quixarm", "Subtlety"],
            "QUIXC": ["Quixarm", "Quixslow"],
            # flow_gq_sets.py: a spec the route names in another sense (SENSE), labels of its own set (SET)
@@ -101,7 +102,7 @@ class Game:
         labels, out = CLASSES[cls], {"score": [], "current": [], "others": []}
         cur = labels[spec - 1]
         if e.get("rank"):
-            rank = tp(e["off"]) % (e["rank"], e["at"], e["osuffix"]) if e.get("off") else tp("rank") % e["rank"]
+            rank = tp(e["off"]) % (e["at"], e["osuffix"]) if e.get("off") else tp("rank") % e["rank"]
             r = tp("sel") % (lab(cur), rank)
             if e.get("pair"):
                 r += " " + self.K["pair"] % e["pair"]
@@ -229,15 +230,15 @@ def sp9(check, g):
 def sp12(check, g):
     g.at("QUIXA")
     got, want = [], []
-    for i, off in enumerate(("offhi", "offlo")):
+    for i, off in enumerate(("offhi", "offlo", "offroll")):
         e = {"id": 12 + i, "rank": 3, "off": off, "at": 24, "osuffix": "of the Quixowl", "ranks": {"s2": 2}}
         got.append(g.lines(e))
         rest = dict(e, rank=None)                          # we have no Ukrainian of these templates
         want.append(g.want("en", "QUIXA", 1, e, "score") + g.want("uk", "QUIXA", 1, rest, "current")
                     + g.want("uk", "QUIXA", 1, rest, "others"))
     ok = got == want
-    check("specs 12: an off-level rank with a rolled suffix's name (above and below its levels): the score line its "
-          "English, whole", ok, got)
+    check("specs 12: a rank with a rolled suffix's name (above and below its levels, another roll): the score line "
+          "its English, whole", ok, got)
     return ok
 
 

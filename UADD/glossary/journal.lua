@@ -199,3 +199,4 @@ E{ id = "ui.no_matches", en = "No matches", uk = "Нічого не знайде
 E{ id = "ui.dismiss", en = "Dismiss", uk = "Закрити", note = "Button: close a notice." }
 E{ id = "ui.help", en = "Help", uk = "Довідка", note = "A help page or button; not «інфо»." }
 E{ id = "ui.each", en = "Each", uk = "За шт.", note = "A price per item; not «за 1», «кожен»." }
+E{ id = "ui.dismiss_row", en = "Dismiss", uk = "Прибрати", note = "Button: take a finished order off the list, not closing a notice (ui.dismiss). Mastercraft, 2026-12-23." }

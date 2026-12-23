@@ -267,10 +267,11 @@ waiter:SetScript("OnEvent", function(self)
     end
 end)
 
--- One more Questie label outside canvas.controls (the search label of its own window): tracked as a control.
+-- One more Questie label outside canvas.controls (its own windows' labels): tracked as a control. Off too: see Decide.
 function C.Label(fs)
-    if active and IsFs(fs) then Track(fs, "control") end
+    if IsFs(fs) then Track(fs, "control") end
 end
+C.Dropdown = HookDropdown
 
 function C.Start() active = true end
 

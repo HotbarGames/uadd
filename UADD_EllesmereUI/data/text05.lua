@@ -1,10 +1,12 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.3ca8d603"] = "Прив'язується при одяганні"
+T["Code.01fbff07"] = "Прив'язаний до ватаги"
 T["Code.96dcb016"] = "Тип предмета"
 T["Code.0b87d60d"] = "Будь-який"
 T["Code.5715c745"] = "Назва містить"
@@ -83,6 +85,7 @@ T["Code.7c85e4eb"] = "Золото"
 T["Code.d1247a3a"] = "Срібло"
 T["Code.ac409b2e"] = "Мідь"
 T["Code.156efc1c"] = "Вільні комірки"
+T["Code.4b29cab0"] = "Кількість комірок"
 T["Code.acee9899"] = "Формат кількості комірок"
 T["Code.f1a8ff18"] = "Валюти"
 T["Code.19b267c5"] = "Додає предмет унизу вікна як валюту, наприклад жетон чи знак. Предмет можна й перетягнути сюди."
@@ -274,6 +277,3 @@ T["Code.4f4986d8"] = "В інвентарі немає ресурсів клас
 T["Code.a8797cb6"] = "Завантаження даних про предмети..."
 T["Code.e68def9d"] = "Клацніть правою кнопкою, щоб змінити видимі предмети."
 T["Code.503b99c2"] = "ВДЯГНЕНО"
-T["Code.da8221f0"] = "Скинути дані про час у грі"
-T["Code.73e3fe7e"] = "Очистити час у грі для всіх персонажів? Цей персонаж запишеться знову одразу, інші - під час наступного входу."
-T["Code.d5d665a1"] = "Не вдалося змінити спосіб розподілу здобичі."

@@ -1,4 +1,4 @@
--- Made by tools/make_gq_text.py build from GearQuest Forever 1.5.3. Do not edit: change the review files
+-- Made by tools/make_gq_text.py build from GearQuest Forever 1.5.7. Do not edit: change the review files
 -- (local/gearquest/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (L.<hash>: UADD.Hash of a key of its locale table; X.<hash>: UADD.Hash of a text drawn
 -- without it). S: what each slot of a template holds, in order: v value, f free (kept as it is), t our text,
@@ -6,8 +6,6 @@
 local _, ns = ...
 local T = ns.AL or {}; ns.AL = T
 local S = ns.SORT or {}; ns.SORT = S
-T["L.c70cfcb7"] = "Утримуйте Shift, щоб побачити найкращі предмети цього НІП"
-T["L.7714de64"] = "Гід GearQuest"
 T["L.bd57ded0"] = "Клацніть портрет, щоб почути його ще раз."
 T["L.7c8f99d7"] = "Так!"
 T["L.e65d2a2f"] = "Вимкнути звук гіда"

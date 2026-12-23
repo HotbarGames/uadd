@@ -41,7 +41,7 @@ def _codes(*pairs):
 
 
 # Screen.lua's Restore as it was: its English always put back with the game's setter.
-OLD_RESTORE = (('local still = type(wrote) == "string" and type(raw) == "string" and fs:GetText() == wrote',
+OLD_RESTORE = (('local still = type(wrote) == "string" and type(raw) == "string" and U.Plain(fs:GetText()) == wrote',
                 'local still = type(raw) == "string"'),
                ("if not ns.Lang or ns.Lang.MastercraftEnglish() then", "if true then"))
 

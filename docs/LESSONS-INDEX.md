@@ -16,7 +16,7 @@ A: all modules; P: some/once.
 - 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
-- 70 P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
+- 70+ P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
 - 76+ A Char our file lacks: look-alike/other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
@@ -39,12 +39,12 @@ A: all modules; P: some/once.
 - 39+ P Box/dead-key guards: always; error: addon's output. Code taking Cyr 1st byte
 - 48+ P Hidden pages fill walk: OnShow only
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, next frame. Post-hook: U.SafeCall
-- 57 P Secure child protects window: walk skips it (U.WalkFrames.Protected)
+- 57 P Secure child: walk skips it (U.WalkFrames.Protected)
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
 - 61 P Nil-holed list: no #, keep count
 - 66 P Leatrix "F"+16 root: only by its files or title
-- 67+ P Hold/on-off redraw: words; refresh shown tabs
-- 71 P Page built while held: release: fix frames, tip items, font back; format keys stay
+- 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens real one
+- 71 P Page built while held: release: fix frames, tips, font; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
 - 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
 - 77 P 1 core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow
@@ -111,7 +111,7 @@ A: all modules; P: some/once.
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
 - 82 P Addon fill call: extractor reads through; harness runs pinned
-- 86 A Profiler peak outlives /reload, bills hooks to owner: own timers
+- 86 A Profiler peak outlives /reload: own timers
 - 87 P Bench: one-time jobs end 1st; C calls by our line. Kept "no": cheap exit
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash

@@ -24,6 +24,7 @@ Rows.lua
 Filter.lua
 Menu.lua
 Specs.lua
+Score.lua
 Room.lua
 Window.lua
 Module.lua

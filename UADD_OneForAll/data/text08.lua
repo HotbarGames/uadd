@@ -1,10 +1,16 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.19.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.20.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.ab4db27b"] = "Ваш довгоніг здіймає їдку хмару пилу, знижуючи броню цілі на %s на %s сек."
+S["Code.ab4db27b"] = "vv"
+T["Code.f6ee75fa"] = "Збільшує опір вогню на %s."
+S["Code.f6ee75fa"] = "v"
+T["Code.90a621e2"] = "Збільшує опір морозу на %s."
+S["Code.90a621e2"] = "v"
 T["Code.08f2da51"] = "Вовк виє, збільшуючи силу атаки в ближньому бою всіх членів групи в радіусі %s {ярда|ярдів|ярдів} на %s.  Триває %s хв."
 S["Code.08f2da51"] = "vvv"
 T["Code.ad5867cc"] = "Вовк виє, збільшуючи силу атаки в ближньому бою всіх членів групи в радіусі %s {ярда|ярдів|ярдів} на %s-%s.  Триває %s хв."
@@ -206,7 +212,10 @@ T["Code.3e2a98d6"] = "Мої рецепти"
 T["Code.e01b02a4"] = "Мої або гільдії"
 T["Code.25e94ca3"] = "Фільтр рецептів"
 T["Code.0b2215f1"] = "Не вивчені"
-T["Code.af50aabe"] = "Хто знає рецепт: ви, учасник гільдії або хтось із вас - або те, чого ви ще не вивчили."
+T["Code.9361b00e"] = "Хто знає рецепт: ви, інші ваші персонажі, учасник гільдії або ви й гільдія - або те, чого ви ще не вивчили."
+T["Code.47be333f"] = "Мої альти"
+T["Code.ccea1290"] = "Відомі вашим альтам"
+T["Code.c068b0de"] = "Ваші персонажі, які це знають"
 T["Code.333ca593"] = "Немає рецептів для цього фільтра. Змінити його можна лійкою біля пошуку."
 T["Code.7c907ba3"] = "Перше завдання з доставки"
 T["Code.acd00022"] = "Учень (білий)"
@@ -262,14 +271,3 @@ T["Code.09b0fa1b"] = "Де прокачувати"
 T["Code.0da060f7"] = "Приманка:"
 T["Code.6cd97e0c"] = "Звірі рівня %s"
 S["Code.6cd97e0c"] = "v"
-T["Code.867aae40"] = "Кулінарія %d-%d: %s"
-S["Code.867aae40"] = "vvn"
-T["Code.88372487"] = "Клік: показати рецепт у Кулінарії"
-T["Code.0b5986f9"] = "Плавка попутно"
-T["Code.cbdc9046"] = "%s - близько %d {плавки|плавок|плавок}"
-S["Code.cbdc9046"] = "nv"
-T["Code.af73314e"] = "Ваша навичка: %d / %d"
-S["Code.af73314e"] = "vv"
-T["Code.594142c3"] = "Ще не вивчено"
-T["Code.34a702a5"] = "На вашому рівні вона може сягнути %d."
-S["Code.34a702a5"] = "v"

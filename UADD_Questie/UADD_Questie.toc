@@ -19,8 +19,10 @@ Recipes.lua
 Original.lua
 OriginalWindows.lua
 OriginalBuilt.lua
+OriginalJourney.lua
 ControlFont.lua
 HeaderButtons.lua
+JourneyFont.lua
 HeaderBorn.lua
 HeaderFont.lua
 HeaderWait.lua

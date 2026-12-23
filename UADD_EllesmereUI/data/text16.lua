@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.bd470678"] = "Режими тексту - готові варіанти у списках тексту модулів, усі, крім власного."
+T["Code.c8004bc4"] = "Щоб тут були роздільники тисяч, задайте точність Blizzard."
+T["Code.6ed26c42"] = "Режими тексту"
+T["Code.863a2e3a"] = "Цей параметр недоступний для лічильників шкоди"
 T["Code.39a75176"] = "Скорочувати від"
 T["Code.5c620cd1"] = "Регістр літер"
 T["Code.06e3f280"] = "Діє, коли точність не Стандартна й не Blizzard."
@@ -242,7 +246,6 @@ T["Code.58281d07"] = "ЗАГАЛЬНІ НАЛАШТУВАННЯ"
 T["Code.3e6b9a28"] = "скіни вікон для цього профілю вимкнено"
 T["Code.5190832e"] = "СМУГИ ТАЙМЕРІВ"
 T["Code.148976d7"] = "значки учасників і спеціалізацій"
-T["Code.a81bec39"] = "Пошук готових груп"
 T["Code.ee683734"] = "ВІКНА ТА РАМКИ"
 T["Code.6abf60ed"] = "ВЗАЄМОДІЯ ПАНЕЛЕЙ"
 T["Code.94a3500d"] = "ВЛАСНЕ СЯЙВО СПРАЦЮВАННЯ"
@@ -267,7 +270,3 @@ T["Code.d509919b"] = "Підсвічує власну рамку кнопки в
 T["Code.55e491ec"] = "Налаштування рамки підсвічування"
 T["Code.4c95cc5d"] = "Тип рамки підсвічування"
 T["Code.b78fcbfb"] = "Ховати анімації вимови"
-T["Code.30fbfaeb"] = "Ховає анімацію, що грає над значком під час вимови."
-T["Code.a14c5162"] = "Цей параметр потребує панелі дій зі стандартною формою"
-T["Code.b00972a6"] = "Показувати підсвічування при застосуванні закляття"
-T["Code.c6ac62e8"] = "Підсвічування при застосуванні закляття"

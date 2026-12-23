@@ -1316,4 +1316,16 @@ ns.uiStrings = {
     ["A quest you just encountered is missing from the Questie database."] = "Завдання, яке ви щойно зустріли, немає в базі Questie.",
     ["A quest in your quest log is missing from the Questie database and can't be tracked."] = "Завдання з вашого журналу немає в базі Questie, тому його не можна відстежувати.",
     ["The NPC you just targeted is missing from the Questie database."] = "НІП, якого ви щойно вибрали ціллю, немає в базі Questie.",
+    -- 12.22.0: the Journey's hints and a few words
+    ["Boss"] = G"npc.rank_boss",
+    ["Chat is currently restricted."] = "Чат зараз обмежено.",
+    ["Choose a dungeon to see its quests. The numbers show quests that suit your level and those in your log."] = "Виберіть підземелля, щоб побачити його завдання. Числа показують завдання, що підходять вашому рівню, та завдання у вашому журналі.",
+    ["Click + to start a new tab and browse all quest categories."] = "Натисніть +, щоб відкрити нову вкладку й переглянути всі категорії завдань.",
+    ["Here you find the quests of your current zone."] = "Тут ви знайдете завдання вашої поточної зони.",
+    ["Open Questie's options from here."] = "Відкрийте звідси налаштування Questie.",
+    ["Pick a category, like Dungeons, to list the places in it."] = "Виберіть категорію, як-от Підземелля, щоб побачити список місць у ній.",
+    ["Search quests, NPCs, objects and items by name or ID."] = "Шукайте завдання, НІП, об'єкти й предмети за назвою чи ID.",
+    ["The Journey has been rebuilt! Click the Questie icon to take a look."] = "Подорож перероблено! Клацніть значок Questie, щоб подивитися.",
+    ["The Journey has been rebuilt! Click this button to take a look."] = "Подорож перероблено! Клацніть цю кнопку, щоб подивитися.",
+    ["Your History moved here."] = "Ваша історія переїхала сюди.",
 }

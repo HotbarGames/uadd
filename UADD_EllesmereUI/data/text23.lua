@@ -1,10 +1,21 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.2e0e149e"] = "Потрібно, щоб Макс. значків було більше 0"
+T["Code.b4ec63c2"] = "Не зсувати бафи"
+T["Code.2461dba7"] = "Вимкнено, поки увімкнено Завжди показувати бафи (на смузі або на будь-якому окремому бафі)"
+T["Code.6c156b13"] = "Налаштування FocusKick"
+T["Code.51bcecd7"] = "Прив'язка таблички"
+T["Code.676581c9"] = "Показує \"ФОКУС\" під ворогами-заклинателями в M+, поки фокус не встановлено."
+T["Code.73d24e8c"] = "Налаштування нагадування про фокус"
+T["Code.1bd453a9"] = "Авто (перша на смузі)"
+T["Code.fae3d994"] = "Будь-яка вимова (лише звук)"
+T["Code.3f1e86f9"] = "Звук вимови фокуса"
+T["Code.e1003ab2"] = "Закляття переривання"
 T["Code.6f8faceb"] = "Ваше переривання відтворює звук, лише коли воно не на перезарядці."
 T["Code.aa575c8a"] = "Показувати на цілі"
 T["Code.1222d7e7"] = "Використовує табличку вашої цілі замість таблички цілі фокуса."
@@ -262,14 +273,3 @@ S["Code.2adb87b8"] = "t"
 T["Code.3303e733"] = "Сяйво готовності з урахуванням ресурсу може трохи знизити продуктивність. Увімкнути його?"
 T["Code.21e7ada3"] = "+ Не показувати GCD"
 T["Code.7d9b43f9"] = "+ Сховати текст зарядів"
-T["Code.eaba5960"] = "+ Сховати анімацію (заряди)"
-T["Code.08024900"] = "+ Сховати край перезарядки"
-T["Code.3dd9ac8c"] = "+ Сховати тривалість (заряди > 0)"
-T["Code.f3d4a2af"] = "+ Ховати, поки лишаються заряди"
-T["Code.fd971eab"] = "Сяйво (готово)"
-T["Code.6e2586a3"] = "Сяйво готовності (з урахуванням ресурсу)"
-T["Code.65207413"] = "Сяйво (на перезарядці)"
-T["Code.5f59d829"] = "Знижена непрозорість (на перезарядці)"
-T["Code.faebe0e0"] = "Сховано на перезарядці (зсув значків)"
-T["Code.be051e78"] = "Сховано, коли готово (зсув значків)"
-T["Code.ffa1a604"] = "Сховано, поки недоступно (зсув значків)"

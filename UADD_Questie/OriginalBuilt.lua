@@ -58,8 +58,7 @@ end
 local function Owned(f)
     local E = Module("QuestieOptionsEngine")
     if E and rawget(E, "popup") == f then return true end
-    local jf = rawget(_G, "QuestieJourneyFrame")
-    if type(jf) == "table" and rawget(jf, "frame") == f then return true end
+    if O.Journey() == f then return true end
     local ok, name = pcall(f.GetName, f)
     return ok and type(name) == "string" and name:find("^QuestieOptionsTab_") ~= nil
 end
@@ -131,7 +130,7 @@ function Restore()
         local uk = ok and O.UkrainianLabel(text, tr, made)
         if not uk or uk == text then return end
         fs:SetText(uk)
-        if not U.IsCyrFont((fs:GetFont())) then fs:SetText(text) end
+        if not O.Drawn(fs) then fs:SetText(text) end
     end, tr and function(f) Item(f, tr) end)
 end
 O.Restore = Restore

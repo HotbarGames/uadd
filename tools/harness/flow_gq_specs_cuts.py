@@ -22,6 +22,7 @@ CUTS = {
               '            Sp.made = Sp.made or {}; Sp.made[p[2]] = true\n', "sp9"),
     "screen": ("Screen.lua", "        local o = ns.Specs.Label(v, toEnglish)\n", "        local o = v\n", "halves"),
     # its off-level rank templates, whose last slot holds a rolled suffix's English name
-    "offhi": (SP, ', ["L.72e3ee11"] = true', "", "sp12"),
-    "offlo": (SP, ', ["L.d027cebc"] = true', "", "sp12"),
+    "offhi": (SP, ', ["L.2410376d"] = true', "", "sp12"),
+    "offlo": (SP, ', ["L.a9d26759"] = true', "", "sp12"),
+    "offroll": (SP, ', ["L.035d88f4"] = true', "", "sp12"),
 }

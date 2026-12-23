@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.35d01bd6"] = "Увімкнути режим наведення"
+T["Code.fcc369cf"] = "Товщина рамки"
+T["Code.f4b2966d"] = "ВИДИМІСТЬ"
+T["Code.9a81dc70"] = "Показувати в рейдах"
 T["Code.b38f2f60"] = "Показувати в підземеллях"
 T["Code.99577e84"] = "Показувати на аренах"
 T["Code.8a0aa8db"] = "Показувати на полях бою"
@@ -203,6 +207,7 @@ T["Code.00597583"] = "Інтерфейс"
 T["Code.b18d8a45"] = "Розгорнути"
 T["Code.7c89bc9b"] = "Прим."
 T["Code.9fe29fe9"] = "Відновити"
+T["Code.7c8ceb79"] = "Тір"
 T["Code.7c8d8cfb"] = "Скасувати"
 T["Code.3ee7310d"] = "покращення"
 T["Code.02aa85ba"] = "Підземелля"
@@ -272,7 +277,3 @@ T["Code.3d5c76d3"] = "У режимі переміщення можна нала
 T["Code.a212ac29"] = "Профілі"
 T["Code.eea44600"] = "Інші аддони"
 T["Code.f9d3cd37"] = "ID або назва значка:"
-T["Code.c792a64e"] = "Налаштування позиції та розміру не синхронізуються й зберігають значення свого профілю."
-T["Code.7c8ca442"] = "Синхронізувати"
-T["Code.b5f338f2"] = "Оновити групу синхронізації"
-T["Code.1e530e63"] = "Створити групу синхронізації"

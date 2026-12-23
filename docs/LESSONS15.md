@@ -61,6 +61,17 @@ todo in `tools/coverage_todo/`), `python3 -m unittest tools.test_width`, and in 
 (`UADD/SelfTestAudit.lua`, a recipe per module in `UADD_<Name>/SelfTest.lua`). check_repo runs both gates
 (`tools/check_gates.py`).
 
+**Lesson 103 again, a name asked by English where its source keeps the id (OneForAll, 2026-12-20).** After the fix
+of lesson 34 again (retry on "not now") the weapon oil's card title was still English in the game, ClassicUA on, the
+line below ours. The card asked the Item route by English alone, so only ClassicUA's probe could answer; while the
+probe still looks for its zone text (3 tries, 3 s apart), or for the whole session once they failed, it gives a plain
+miss, no "not now", so nothing asked again (the harness's real ClassicUA answers by English: the game's probe did not).
+OneForAll keeps each watched item's id (`OneForAllCharDB.buffIDs[key] = "i<id>"`), and ClassicUA's API answers by id
+at once, in combat too. Rule: where the addon keeps a name's id, pass it to the route; check that the game's name for
+that id, when known, is the English. Fix: `UADD_OneForAll/CardWait.lua` (`ItemId`; the retry of lesson 34 again moved
+there from Cards.lua). Check: `python3 tools/harness/flow_ofa.py --prove` step 24 "title: an item ClassicUA's API
+knows by its id", mutants `cardid`, `cardidname`.
+
 **Lesson 104 again, the audit that saw no English (Baganator, 2026-12-20).** The owner's shots showed about 10 kinds of
 English in Baganator's windows, and the saved run listed none. Three causes: (1) the run saved was a plain `/uadd
 selftest` (no `only`, no `audit`, all modules, no screenshots), and both share one slot, so a later selftest overwrites
@@ -74,17 +85,6 @@ Fix: `UADD/SelfTestTips.lua` (`T.AuditTips`: OnEnter of each shown frame, not pr
 (`UADD_DB.health.audit`), `tools/health_audit.py` (bytes, both slots, `clipOpen`). Check: `python3
 tools/harness/flow_selftest.py --prove` st 14 (mutants `audit known`, `audit tips call`, `audit tip item`, `audit tip
 protected`, `audit tip hide`, `audit slot` and more), `python3 -m unittest tools.test_health_audit`.
-
-**Lesson 103 again, a name asked by English where its source keeps the id (OneForAll, 2026-12-20).** After the fix
-of lesson 34 again (retry on "not now") the weapon oil's card title was still English in the game, ClassicUA on, the
-line below ours. The card asked the Item route by English alone, so only ClassicUA's probe could answer; while the
-probe still looks for its zone text (3 tries, 3 s apart), or for the whole session once they failed, it gives a plain
-miss, no "not now", so nothing asked again (the harness's real ClassicUA answers by English: the game's probe did not).
-OneForAll keeps each watched item's id (`OneForAllCharDB.buffIDs[key] = "i<id>"`), and ClassicUA's API answers by id
-at once, in combat too. Rule: where the addon keeps a name's id, pass it to the route; check that the game's name for
-that id, when known, is the English. Fix: `UADD_OneForAll/CardWait.lua` (`ItemId`; the retry of lesson 34 again moved
-there from Cards.lua). Check: `python3 tools/harness/flow_ofa.py --prove` step 24 "title: an item ClassicUA's API
-knows by its id", mutants `cardid`, `cardidname`.
 
 **Lesson 42 again, a line glued from the addon's data tables (Shortest Path Forever, 2026-12-20).** The owner's shot by
 the Undercity lift: the tracker's header «Підйомники» was ours, but the block title "Undercity, south lift, Bottom" and

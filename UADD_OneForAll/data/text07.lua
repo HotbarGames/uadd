@@ -1,4 +1,4 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.19.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.20.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -111,7 +111,7 @@ T["Code.04c803ec"] = "%d {книга|книги|книг}"
 S["Code.04c803ec"] = "v"
 T["Code.517700b6"] = "потрібен рівень %d"
 S["Code.517700b6"] = "v"
-T["Code.931633f8"] = "Кількість книг для третього рівня ще не підтверджено. Нагороди можуть змінитися. Ctrl+клік по предмету, щоб приміряти його."
+T["Code.ec7ac568"] = "Нагороди можуть змінитися. Ctrl+клік по предмету, щоб приміряти його."
 T["Code.7c8a3599"] = "Гаразд"
 T["Code.a99fd0e4"] = "Статус за зафіксованими здачами, вашими сумками та останнім скануванням банку. Правий клік по книзі, щоб додати ручну позначку."
 T["Code.ddd8dfc6"] = "Що можна зробити?"
@@ -209,6 +209,12 @@ T["Code.af69c5cd"] = "Щит - +%s до духу, лікування"
 S["Code.af69c5cd"] = "v"
 T["Code.f0496576"] = "Для другої руки - +%s до витривалості, шкода вогнем"
 S["Code.f0496576"] = "v"
+T["Code.017424c4"] = "Щит - +%s до витривалості, +%s до захисту"
+S["Code.017424c4"] = "vv"
+T["Code.3f8cfb9a"] = "Шия - +%s до витривалості, +%s до інтелекту, до +%s до сили заклять"
+S["Code.3f8cfb9a"] = "vvv"
+T["Code.af3eadc3"] = "Шия - +%s до сили, +%s до спритності, +%s до витривалості"
+S["Code.af3eadc3"] = "vvv"
 T["Code.481d616b"] = "Збільшує опір таємній магії."
 T["Code.59b5010b"] = "Кусає ворога, завдаючи шкоди."
 T["Code.b14123e5"] = "Налітає на ворога, знерухомлює його на %s сек. і додає силу атаки в ближньому бою до наступної атаки кабана."
@@ -270,9 +276,3 @@ T["Code.9942b4bb"] = "Вражає одного ворога, завдаючи �
 S["Code.9942b4bb"] = "vvvv"
 T["Code.b26208b5"] = "Люто кусає кінцівки ворога, завдаючи від %s до %s шкоди і знижуючи ефективність будь-якого лікування на %s%% на %s сек."
 S["Code.b26208b5"] = "vvvv"
-T["Code.ab4db27b"] = "Ваш довгоніг здіймає їдку хмару пилу, знижуючи броню цілі на %s на %s сек."
-S["Code.ab4db27b"] = "vv"
-T["Code.f6ee75fa"] = "Збільшує опір вогню на %s."
-S["Code.f6ee75fa"] = "v"
-T["Code.90a621e2"] = "Збільшує опір морозу на %s."
-S["Code.90a621e2"] = "v"

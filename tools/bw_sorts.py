@@ -48,4 +48,6 @@ SORTS_BY_PATH = {
     r"L\.confirm_import_addon_boss_settings": "fnf",
     r"L\.confirm_import_addon\w*": "ff",
 }
-SORTS = {}          # Code.<hash> -> letters (literals)
+SORTS = {           # Code.<hash> -> letters (literals)
+    "Code.5f871cc0": "n",   # CL.near: "<spell> near YOU" (Umbrinoth.lua), as CL.on / CL.underyou
+}

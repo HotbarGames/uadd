@@ -1,10 +1,13 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.da8221f0"] = "Скинути дані про час у грі"
+T["Code.73e3fe7e"] = "Очистити час у грі для всіх персонажів? Цей персонаж запишеться знову одразу, інші - під час наступного входу."
+T["Code.d5d665a1"] = "Не вдалося змінити спосіб розподілу здобичі."
 T["Code.09dffa8d"] = "Не вдалося змінити поріг здобичі."
 T["Code.9ea2cb7e"] = "Ви не в групі."
 T["Code.a57d8c30"] = "Поріг здобичі"
@@ -273,7 +276,3 @@ T["Code.9962a5c1"] = "Зцілює на %.2f%% від завданої шкод�
 S["Code.9962a5c1"] = "v"
 T["Code.fd564c58"] = "Зменшує шкоду від атак по області на %.2f%%."
 S["Code.fd564c58"] = "v"
-T["Code.bd450fbc"] = "Збільшує швидкість пересування на %.2f%%."
-S["Code.bd450fbc"] = "v"
-T["Code.7007c2f0"] = "Збільшує шанс парирування на %.2f%%."
-S["Code.7007c2f0"] = "v"

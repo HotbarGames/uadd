@@ -33,24 +33,32 @@ CAPS = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 ALLOW = {
     # "UADD_X": {"G.SOME_GLOBAL": "retail-only: the frame that shows it is mainline only"},
+    "UADD_DialogueUI": {
+        "G.ELITE": "not-shown: its elite tag asks C_QuestLog.IsEliteQuest, not in this game yet (its own comment, 2026-12-21)"},
     "UADD_RareScanner": {
         g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
         for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")},
     "UADD_GearQuestForever": {
-        g: "not-shown: a combat rating index passed to GetCombatRating (Log.lua hit rating), never a text"
-        for g in ("G.CR_HIT_SPELL", "G.CR_HIT_RANGED", "G.CR_HIT_MELEE")},
+        "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (PlayerScore.lua)",
+        **{g: "not-shown: a combat rating index passed to GetCombatRating (Log.lua hit rating), never a text"
+           for g in ("G.CR_HIT_SPELL", "G.CR_HIT_RANGED", "G.CR_HIT_MELEE")}},
     "UADD_PriceHead": {
         "G.ATTACHMENTS_MAX_RECEIVE": "not-shown: a number, how many mail slots to read (Holdings.lua)",
         **{g: "not-shown: a pattern it compares a mail's subject with (Ledger.lua), never drawn"
            for g in ("G.AUCTION_EXPIRED_MAIL_SUBJECT", "G.AUCTION_REMOVED_MAIL_SUBJECT",
                      "G.AUCTION_SOLD_MAIL_SUBJECT", "G.AUCTION_WON_MAIL_SUBJECT")}},
+    "UADD_Mastercraft": {
+        **{k: "not-shown: a field of a frame table named L or a key suffix, not a locale text" for k in (
+            "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3")}},
+    "UADD_Questie": {
+        "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)"},
 }
 
 # An empty source never passes silently (lesson 63). A folder of which tools/coverage_src.py reads 0 texts fails,
 # unless it is the main folder and the module's extractor gave rows, or it is listed here with why (a named skip:
 # "NOT CHECKED" note). A listed folder that gives texts now fails too ("stale").
 _NO_OWN = "0 texts read: no game global and no enUS locale table of its own; its texts are not checked here"
-EMPTY = {"BigWigs_Core": _NO_OWN, "BigWigs_Options": _NO_OWN, "BigWigs_Plugins": _NO_OWN,
+EMPTY = {"BigWigs_Core": _NO_OWN, "BigWigs_Options": _NO_OWN,
          "Bagnon_Config": _NO_OWN, "DBM-StatusBarTimers": _NO_OWN, "Scrap_Config": _NO_OWN,
          "Scrap_Merchant": _NO_OWN, "TellMeWhen_Options": _NO_OWN}
 # UADD_* modules the gate leaves out on purpose, with why (any other module without a source list fails).

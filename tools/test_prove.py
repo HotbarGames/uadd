@@ -74,6 +74,8 @@ LEFT_OUT = {
     "flow_ofa": "over 25 s under load, not timed alone",
     "flow_gq": "over 25 s under load, not timed alone",
     "flow_gq_specs": "over 25 s under load, not timed alone",
+    "flow_gq_score": "22 s alone, 14 cuts (2026-12-23): over 25 s under load",
+    "flow_questie_journey": "about 50 s alone, 9 mutants (2026-12-23), each a start of the real Questie",
     "flow_mc_lang": "over 25 s under load, not timed alone",
     "flow_pl_lang": "20 s alone (2026-12-16), 19 cuts: over 25 s under load",
     "flow_mastercraft": "over 25 s under load, not timed alone",

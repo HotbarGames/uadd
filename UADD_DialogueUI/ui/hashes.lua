@@ -329,6 +329,7 @@ ns.DUI_HASH = {
     ["Bound To"] = { e = "10:bbc119ba", x = true, u = "10:b9f99cfa" },
     ["Hotkey Colon"] = { e = "8:65179473", x = true, u = "8:78d5c3d3" },
     ["Not Bound"] = { e = "9:118411ae", x = true, u = "9:e9efc4ee", g = "NOT_BOUND" },
+    ["Mouse Button Already Bound Warning Format"] = { e = "97:156bfbba", t = { len = { 33, 62 }, hash = { "52e62054", "c4dadbf3" }, kinds = { "s" }, sp = "s", c = "0,0,0,0,0,0,0", lit = 95 } },
     ["Action Confirm"] = { e = "7:342a6593", x = true, u = "7:e73028d3" },
     ["Action Settings"] = { e = "15:f88266f8", x = true, u = "15:6d03b578" },
     ["Action Option1"] = { e = "8:27bfbc0f", x = true, u = "8:3b7deb6f" },

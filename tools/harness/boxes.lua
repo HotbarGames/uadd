@@ -92,6 +92,9 @@ local function Suspect(fs)
     if not hand and type(p) == "table" and rawget(p, "__fs") == fs then return Label(fs, f, isCyr) end
     if isCyr(f[1]) or AddonFileCyr(f[1]) then return false end
     if not hand and (o == nil or Family(o)) then return false end
+    -- The game's own shared HelpTip (wow_helptip.lua): its text is on a game font, and the client reported
+    -- FRIZQT___CYR.TTF for our words on it (self-tests of 2026-12-11, -14, -16). We never change its font.
+    if not hand and rawget(fs, "__family") then return false end
     return true
 end
 

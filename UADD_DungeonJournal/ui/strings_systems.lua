@@ -70,6 +70,7 @@ local S = {
     ARROW_ZEPPELIN = "Сідайте на дирижабль: %s",
     ARROW_FLY = "Політ до: %s",
     ARROW_FLY_FROM = "Політ звідки: %s, куди: %s",
+    ARROW_TELEPORT = "Телепорт: %s",
     ARROW_TALK_TO = "Поговоріть із персонажем: %s",
     ARROW_DIVE_DOWN = "Пірніть прямо вниз",
     ARROW_PICK_UP_BOTTOM = "Підберіть його на дні",

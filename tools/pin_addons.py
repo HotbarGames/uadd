@@ -188,9 +188,10 @@ def main(argv=None):
     if not os.path.isdir(live):
         print(f"the game's AddOns folder is not here ({live}): nothing pinned")
         return 1
-    names = a.only or folders(live)
     pin.mkdir(parents=True, exist_ok=True)
     man = load(pin)
+    # A folder pinned by hand once (--only) is taken again too, or its copy stays old (AtlasLoot's parts, 2026-12-23).
+    names = a.only or sorted(set(folders(live)) | set(man["addons"]))
     done, missing, total = [], [], 0
     for name in names:
         row = pin_one(name, live, pin)

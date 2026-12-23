@@ -1,10 +1,16 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c0895bce"] = "Розмір тексту FPS"
+T["Code.cdd72c18"] = "Розмір тексту складності"
+T["Code.e3df2359"] = "Масштаб годинника"
+T["Code.0115d96e"] = "Масштаб тексту зони"
+T["Code.2e278bc8"] = "Масштаб координат"
+T["Code.701672e5"] = "Масштаб FPS/MS"
 T["Code.171f904c"] = "%1$s активний: трекер зберігає власний текст Blizzard."
 S["Code.171f904c"] = "t"
 T["Code.f21f66ba"] = "Шрифт трекера завдань"
@@ -266,7 +272,3 @@ T["Code.30f4cf38"] = "\"Показувати десяткові в тексті 
 T["Code.ccc7402d"] = "Показувати десяткові в тексті здоров'я"
 T["Code.b4516441"] = "Числа обрізаються, а не округлюються."
 T["Code.8d0ccff4"] = "Режими тексту здоров'я, ресурсу й поглинання та теги власного тексту із закінченням :abr."
-T["Code.bd470678"] = "Режими тексту - готові варіанти у списках тексту модулів, усі, крім власного."
-T["Code.c8004bc4"] = "Щоб тут були роздільники тисяч, задайте точність Blizzard."
-T["Code.6ed26c42"] = "Режими тексту"
-T["Code.863a2e3a"] = "Цей параметр недоступний для лічильників шкоди"

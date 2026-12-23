@@ -1,10 +1,14 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.19.1. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.20.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.e71cdc3e"] = "Спершу ввімкніть \"Грати з гільдійцями\" у Зручності > Гільдія."
+T["Code.7d4745e1"] = "Кидайте по черзі. Перший кидок від 1 до 1000, кожен наступний від 1 до попереднього результату. Хто викине 1, програє.\nСтавка: програвший платить її переможцю (якщо гравців більше двох: тому, хто кидав перед ним)."
+T["Code.7a72284f"] = "Гра починається."
+T["Code.3835aaf5"] = "Господар закрив стіл."
 T["Code.15f7e5a5"] = "Хрестики-нулики"
 T["Code.cab08bac"] = "Двоє гравців, перемагає той, хто збере три в ряд. Інші запрошені гравці спостерігають.\nСтавка: програвший платить її переможцю; за нічиєї ніхто нічого не платить."
 T["Code.01da3541"] = "Очікування: %s ..."
@@ -273,7 +277,3 @@ T["Code.8f898696"] = "Спершу виготовте %dx %s"
 S["Code.8f898696"] = "vn"
 T["Code.5dc127bf"] = "Купити готове чи виготовити"
 T["Code.9100eaf7"] = "Позначено: куплено готове замість виготовлення. Праворуч: наскільки це дорожче (+) або дешевше (-) за виготовлення. Натисніть, щоб перемкнути."
-T["Code.21a5c0dc"] = "Готове: %s за штуку. Виготовлене: %s за штуку (його матеріали)."
-S["Code.21a5c0dc"] = "vv"
-T["Code.744fae47"] = "Купити готове: %dx %s"
-S["Code.744fae47"] = "vn"

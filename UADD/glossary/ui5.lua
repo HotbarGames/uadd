@@ -53,3 +53,4 @@ E{ id = "ui.show_everything", en = "Everything", uk = "Усе", note = "Filter c
 E{ id = "quest.journey", en = "Journey", uk = "Подорож", note = "Questie's My Journey: the record of a character's play (levels, quests, notes); not spf.journey, one planned trip. Questie, 2026-12-22." }
 E{ id = "ui.zoom_in", en = "Zoom in", uk = "Наблизити", note = "Button, a verb (as DialogueUI's camera zoom; map.zoom «Наближення» is the noun). «зум» is banned. " .. GB }
 E{ id = "ui.zoom_out", en = "Zoom out", uk = "Віддалити", note = "Button, a verb; opposite of Zoom in. " .. GB }
+E{ id = "ui.lfg_timer", en = "LFG Timer", uk = "Таймер пошуку групи", note = "BigWigs: the group finder's countdown bar, 2026-12-23." }

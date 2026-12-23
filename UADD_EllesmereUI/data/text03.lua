@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -31,6 +31,8 @@ T["Code.ea014ecb"] = "Вимова під курсором недоступна 
 T["Code.0d1da8c3"] = "Ворожий"
 T["Code.5971ebe2"] = "Дружній"
 T["Code.f9a837e7"] = "Якщо вимкнути обидва, ця прив'язка вимкнеться."
+T["Code.89ae05f5"] = "На себе без цілі"
+T["Code.5b37b9dd"] = "Коли курсор миші над ворогом або не над жодним юнітом, ця клавіша застосовує закляття на вас. Усе інше, призначене на цю клавішу, більше не спрацьовує."
 T["Code.b75f3755"] = "Виберіть прив'язку в одній із бічних панелей, щоб змінити її параметри"
 T["Code.7c86cb0e"] = "Значок"
 T["Code.d1b9d5f6"] = "Квадрат"
@@ -275,5 +277,3 @@ T["Code.30e3e3d1"] = "Заповнює: %s"
 S["Code.30e3e3d1"] = "t"
 T["Code.79e5c466"] = "Також %1$s в %2$s"
 S["Code.79e5c466"] = "tt"
-T["Code.c8b39689"] = "Панель дій 1"
-T["Code.a0f3f9cd"] = "Вибір панелей закрито через бій. Нічого не змінено."

@@ -1,10 +1,14 @@
--- Made by tools/make_bw_text.py build from BigWigs v431.2. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v432.1. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BW or {}; ns.BW = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.53096d82"] = "Переміщує смуги, що майже завершились, до прив'язки смуг, що завершуються. Якщо параметр вимкнено, такі смуги лише змінять розмір і колір."
+T["Code.9fe2646a"] = "Почати знову"
+T["Code.1e8f61e0"] = "Перезапускає смуги, що завершуються, щоб вони знову починалися з повної смуги."
+T["Code.d1ceebbb"] = "Перемістити за... (с)"
 T["Code.c123b218"] = "Перетягніть, щоб змінити розмір"
 T["Code.0d9cd690"] = "Локально"
 T["Code.edaae0aa"] = "Власний таймер '%s' запущено користувачем %s %s."
@@ -244,11 +248,3 @@ T["Code.6d896bdf"] = "Виберіть умови, за яких історія 
 T["Code.cf6f0b57"] = "Ховати підказку в бою"
 T["Code.e326e01d"] = "Вимкнено"
 T["Code.7c88a1ae"] = "Закріпити"
-T["Code.69cbf4de"] = "Закріплює вікно на місці, не дозволяючи переміщення й зміну розміру."
-T["Code.0e60a085"] = "Ширина"
-T["Code.b73174be"] = "Висота"
-T["Code.7c8558dc"] = "Шрифт"
-T["Code.de540f25"] = "Контур"
-T["Code.614f30d7"] = "Розмір шрифту"
-T["Code.28e4ab99"] = "Налаштуйте розмір шрифту повзунком або введіть значення в поле, де максимум значно вищий: 200."
-T["Code.c2236a7c"] = "Монохромний"

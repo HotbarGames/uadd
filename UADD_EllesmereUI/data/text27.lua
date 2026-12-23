@@ -1,10 +1,24 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.2. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.661ca918"] = "Показувати AFK"
+T["Code.f30badfb"] = "Значок лідера"
+T["Code.bfc0df00"] = "Рамка групи"
+T["Code.39316713"] = "Показувати в бою"
+T["Code.d945fa84"] = "Значок бою"
+T["Code.cc6d8f5f"] = "Розмір значка бою"
+T["Code.f37132f4"] = "Недоступно для цього стилю значка бою."
+T["Code.592307cf"] = "Показувати номери груп"
+T["Code.dbc56389"] = "Розмір чисел"
+T["Code.ca256c82"] = "Зсув номера групи"
+T["Code.b6ad98f5"] = "Позначка пінгу"
+T["Code.4794dd16"] = "Потрібне ввімкнене налаштування Blizzard Показувати пінги на рамках рейду."
+T["Code.b8dedc70"] = "Розмір позначки пінгу"
+T["Code.62721ddc"] = "Зсув позначки пінгу"
 T["Code.268b5659"] = "РОЗВІЮВАННЯ"
 T["Code.9a7351b2"] = "Сховати розвіювання в попередньому перегляді"
 T["Code.9864dfb9"] = "Показати розвіювання в попередньому перегляді"
@@ -263,17 +277,3 @@ T["Code.e414edcb"] = "Видалити всі набори цієї картки
 T["Code.27ecd483"] = "Видалити набори"
 T["Code.ed6cd44e"] = "Видалити всі набори (%1$d) для %2$s?"
 S["Code.ed6cd44e"] = "vn"
-T["Code.2e17c976"] = "Нагадування про таланти"
-T["Code.3566193b"] = "РЕЙДОВІ БАФИ"
-T["Code.02561872"] = "ОТРУТИ РОЗБІЙНИКА"
-T["Code.5b5a4aa5"] = "РИТУАЛИ ПАЛАДИНА"
-T["Code.c27cf034"] = "ЗАЧАРУВАННЯ Й ЩИТИ ШАМАНА"
-T["Code.c882b664"] = "У зонах відпочинку вони завжди приховані."
-T["Code.306fe813"] = "Міфічний рейд"
-T["Code.d1a0f75f"] = "Героїчний рейд"
-T["Code.cad1c961"] = "Звичайний/LFR рейд"
-T["Code.5b883216"] = "Міфічні підземелля"
-T["Code.530f95ae"] = "Не міфічні підземелля"
-T["Code.0d06bfb5"] = "Вилазка"
-T["Code.cd678039"] = "Сценарій"
-T["Code.91943df5"] = "Інші без мого бафа"
