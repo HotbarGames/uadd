@@ -27,12 +27,13 @@ flowchart LR
   - `rares.lua` – RareScanner: rares, treasures, the explorer, collections, its filters.
   - `gear.lua` – Pawn: scales, stat weights, upgrades, gems and sockets, more item stats; GearQuest Forever: spec, guide, hunt, log, simulator, score.
   - `rts.lua` – Road to Sixty: history, gear bar, Social screen, range bar, level-up chat lines.
-  - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings (Segment, Healing Done, Uptime, Row, Title Bar, ...).
+  - `meter.lua` – Details! Damage Meter: meter columns, modes, window and bar settings.
   - `raid.lua` – Deadly Boss Mods: boss-fight alerts, adds, phases, timers, raid checks.
   - `raid2.lua` – BigWigs: boss mechanics (knockback, pools, bombs), bar and message settings, sound channels, import and export.
   - `plates.lua` – Plater: nameplate bars, auras, glows, animations, hooks and mods, unit kinds.
   - `fitness.lua` – fitness addons (Flight Path Fitness, ...): exercises, muscles, body parts, workout gear (ids `fit.*`). General words a fitness addon uses in its own sense (Core, Start, Hard) are not here: they are SENSE entries in `tools/word_allow.py`.
-  - `fitness2.lua` – fitness, part 2: the exercise words WoW Forever Fitness added (ids `fit.*`).
+  - `fitness2.lua` – part 2: WoW Forever Fitness's exercises (ids `fit.*`).
+  - `rides.lua`, `rides2.lua` – Wuber: rides, crews, money (ids `ride.*`).
   - `bags.lua` – Baganator, Syndicator: banks, bag views, categories, sorting, item search chips, transfers, guild bank logs (ids `bag.*`).
 - `tools/glossary.py` – the checker.
 

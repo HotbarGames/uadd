@@ -164,3 +164,9 @@ def _ph():
     c = F.shown()
     c.lua.execute("GameTooltip:ClearLines() GameTooltip:Hide()")
     return c
+
+
+def _wub():
+    """Wuber (the real pinned addon on tools/harness/wub/before.lua) with its windows toured."""
+    import flow_wub
+    return flow_wub.shown()

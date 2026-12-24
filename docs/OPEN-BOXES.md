@@ -14,6 +14,12 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-24, found by our checks before the module was ever installed (harness flow_wub.py, boxes.lua; no in-game
+look, rule of 2026-12-02): Wuber, after `/uadd wub off`: an English line with a Cyrillic player name and a " · "
+("+50s from <name>. Tonight: 5g · 2 riders"). Such a line needs our file (Wuber's Inter is Latin only), and our file has
+no "·". Fixed: UADD_Wuber/Net.lua Font calls core U.Glue.Watch on it (lesson 51), Labels.lua TextOf reads through
+U.Glue.Real. Check: `flow_wub.py --prove` step "names" (mutant "a dot our font lacks beside a name").
+
 Closed 2026-12-22, found by our checks (the /uadd audit self-test of 2026-12-21 20:37, UADD 1.6.2, and harness
 flow_mc_shot1221.py "dot"; no in-game look, rule of 2026-12-02): Mastercraft, a tooltip line of ours with a character
 our Cyrillic file lacks: " · " (U+00B7, as in its time and how long ago, GameTooltipTextLeft2), also ʼ or another mark

@@ -52,6 +52,9 @@ ALLOW = {
             "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3")}},
     "UADD_Questie": {
         "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)"},
+    "UADD_Wuber": {
+        "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (Drive/Bell.lua)",
+        "G.WIDE": "not-shown: a function's parameter, a table of sizes (UI/Settings/Pages.lua), not a game text"},
 }
 
 # An empty source never passes silently (lesson 63). A folder of which tools/coverage_src.py reads 0 texts fails,

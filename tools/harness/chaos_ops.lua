@@ -92,7 +92,7 @@ local function Unseen(i)
     local w = { "blue", "ferret", "lantern", "seventh", "harbor", "spindle", "copper", "candle", "drift" }
     return w[i % 9 + 1] .. " " .. w[(i * 7) % 9 + 1] .. " " .. i
 end
-function C.Many(addon, fs, en, n)
+function C.Many(addon, fs, en, n, kb)
     local t0 = os.clock()
     local ok1 = C.As(addon, function() for _ = 1, n do fs:SetText(en) end end)
     local same = (os.clock() - t0) * 1000 / n
@@ -107,10 +107,16 @@ function C.Many(addon, fs, en, n)
     end
     -- A bounded cache (6000, wiped when full) goes up and down over 3 rounds of 10k; one without end
     -- keeps rising: the highest of rounds 4-6 against the highest of rounds 1-3.
-    local a, b = 0, 0
-    for k = 1, 3 do a = math.max(a, round(k)) end
-    for k = 4, 6 do b = math.max(b, round(k)) end
-    local grown = b - a
+    local function rise(from, w)
+        local a, b = 0, 0
+        for k = from, from + w - 1 do a = math.max(a, round(k)) end
+        for k = from + w, from + 2 * w - 1 do b = math.max(b, round(k)) end
+        return b - a
+    end
+    local grown = rise(1, 3)
+    -- Over the limit: ask again over 2 x 5 rounds. Wowhead Quick Link's sum peaks every 5th round (one table at
+    -- double size, 512 KB) and is flat over 30, so 3 rounds can miss the peak; a leak rises more over 5.
+    if grown >= (kb or 512) then grown = rise(7, 5) end
     C.As(addon, function() fs:SetText(en) end)
     return ok1 and ok2, same, new, grown, C.MaxCache()
 end

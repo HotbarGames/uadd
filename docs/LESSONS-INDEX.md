@@ -66,6 +66,7 @@ A: all modules; P: some/once.
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
 - 13*+ P Player's text as typed; by source per row, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
+- 113 P Sent text: EN by source (field, slot), not words
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages by parent links, not name; rename while ours/EN
@@ -100,14 +101,14 @@ A: all modules; P: some/once.
 - 29 A New Lua file in TOC, same change (path test)
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
-- 58 A Addons via addons_path.py (pin), not live; game newer: drift note
+- 58 A Addons via addons_path.py (pin), not live
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
-- 65 A Only tools/land.py lands: splits, no hand strip
+- 65 A Land only by tools/land.py
 - 68 A Installed facts (version, guardLast): live, not pin
 - 69 A Tool refuses unused input; short keys unique (ALIAS)
-- 74+ P Client probe: at load, before addons' login, marked; unmarked: named skip
+- 74+ P Client probe: at load, before addons' login, marked
 - 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
 - 82 P Addon fill call: extractor reads through; harness runs pinned

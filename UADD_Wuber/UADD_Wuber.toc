@@ -1,0 +1,59 @@
+## Interface: 16001, 16000
+## Title: UADD - Wuber
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Wuber українською: вікна поїздок, водія, крамниці Eats, мапа, налаштування, підказки й чат. Частина UADD.
+## Author: HotbarGames
+## Version: 1.6.2
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, Wuber
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian, keyed by Wuber's own locale keys (tools/make_wub_text.py; the last files are room), then the code.
+data/text01.lua
+data/text02.lua
+data/text03.lua
+data/text04.lua
+data/text05.lua
+data/text06.lua
+data/text07.lua
+data/text08.lua
+data/text09.lua
+data/text10.lua
+data/text11.lua
+data/text12.lua
+data/text13.lua
+data/text14.lua
+data/text15.lua
+data/text16.lua
+data/text17.lua
+data/text18.lua
+data/text19.lua
+data/text20.lua
+data/text21.lua
+data/text22.lua
+data/text23.lua
+data/text24.lua
+data/text25.lua
+data/text26.lua
+data/text27.lua
+data/text28.lua
+data/text29.lua
+data/text30.lua
+data/text31.lua
+data/text32.lua
+Fields.lua
+Slots.lua
+Back.lua
+Words.lua
+Names.lua
+Labels.lua
+Tips.lua
+Screen.lua
+Net.lua
+Chat.lua
+Fonts.lua
+Sends.lua
+Settings.lua
+Module.lua
+SelfTest.lua

@@ -84,7 +84,6 @@ ALLOW = {
                                                          "EllesmereUI's «Питати» is a setting: prompt each time"),
     ("ShortestPathForever", "34e4be30", "ваш порядок"): ("SENSE", "a sort order"),
     ("Questie", "0b889d4c", "шпилька"): ("SENSE", "a map pin (a noun)"),
-    ("WhatTheWhisper", "0b889d4c", "закріпити"): ("SENSE", "pin a chat in place (a verb)"),
     ("RareScanner", "0f3b7ecb", "клік"): ("SENSE", "a click (a noun, a key binding's name); the glossary's word is the verb"),
     ("RoadToSixty", "7c9c525b", "відтворити"): ("SENSE", "play a sound; not play the game"),
     ("WaypointUI", "c28c7547", "прослухати"): ("SENSE", "listen to a sound first; not look at a picture"),
@@ -139,7 +138,6 @@ ALLOW = {
     ("DBM", "0fa33d61", "позначки"): ("SENSE", "raid target marks put on players (glossary raid.target_icon), not interface icons"),
     ("DBM", "fe132c43", "вікна"): ("SENSE", "separate windows the range check shows, not a frame border or layout"),
     ("DBM", "ca03e8d9", "пул через"): ("SENSE", "the pull countdown line «Pull in N sec», not a boss pull-in mechanic (raid.pull_in)"),
-    ("BigWigs", "0f173ebd", "сповіщення"): ("SENSE", "the sound type «Alert» of a boss message (next to «Alarm» = «Тривога», raid.alarm), not an alarm sound"),
     ("BigWigs", "71f05091", "опції"): ("SHORT", "main window's Options tab, about 56 px of text room by the owner's screenshot of 2026-12-20 («Налаштування» 84 px was cut): «Опції» 31 px fits, the glossary's «Параметри» is 66 px"),
     ("BigWigs", "1070df36", "сервіс"): ("SHORT", "main window's Tools tab, about 41 px of text room by the owner's screenshot of 2026-12-20: «Сервіс» 39 px fits, «Інструменти» is 72 px (was cut)"),
     ("EllesmereUI", "9181842b", "налаштування панелі"): ("SENSE", "its data bars page (ui.databars «Панелі даних»), not BigWigs's timer bars (ui.status_bar «Смуга»)"),
@@ -184,3 +182,5 @@ from word_allow_gb import ALLOW_GB  # noqa: E402  (Glowing Bars, split for size)
 ALLOW.update(ALLOW_GB)
 from word_allow_lp import ALLOW_LP  # noqa: E402  (Leatrix Plus, split for size)
 ALLOW.update(ALLOW_LP)
+from word_allow_wub import ALLOW_WUB  # noqa: E402  (Wuber, split for size)
+ALLOW.update(ALLOW_WUB)

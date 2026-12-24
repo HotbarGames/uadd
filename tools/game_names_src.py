@@ -274,7 +274,7 @@ def foreverquestpins():
 
 from game_names_src2 import (bigwigs, dbm, details, dialogueui, ellesmereui, fitcraft, liminalpassage,  # noqa: E402
                               litemount, shortestpathforever, spellactivationoverlay, tellmewhen)
-from game_names_src3 import baganator, pricehead, syndicator  # noqa: E402
+from game_names_src3 import baganator, pricehead, syndicator, wuber  # noqa: E402
 
 MODULES = {"UADD_AutoPotion": autopotion, "UADD_LayerSwap": layerswap, "UADD_Mastercraft": mastercraft,
            "UADD_WhatsTraining": whatstraining, "UADD_TomTom": tomtom, "UADD_ForeverQuestPins": foreverquestpins,
@@ -284,4 +284,4 @@ MODULES = {"UADD_AutoPotion": autopotion, "UADD_LayerSwap": layerswap, "UADD_Mas
            "UADD_BigWigs": bigwigs,
            "UADD_SpellActivationOverlay": spellactivationoverlay, "UADD_FitCraft": fitcraft,
            "UADD_Baganator": baganator, "UADD_Syndicator": syndicator,
-           "UADD_PriceHead": pricehead}
+           "UADD_PriceHead": pricehead, "UADD_Wuber": wuber}

@@ -143,3 +143,16 @@ spell and item names through UALL Forever or ClassicUA. English on purpose: its 
 
 Only in the real client: the profession line's room, the save button in the mail, merchant and auction windows, the item
 names through UALL Forever or ClassicUA. English on purpose: its log lines and its error report.
+
+### Wuber
+
+251. Log in with Wuber on. `/uadd` lists "Wuber". Open it (`/wuber`): the four tabs, the cards and the buttons are
+     Ukrainian, with letters, not boxes, and no word is cut.
+252. Open its Settings and hover a few rows: names and tips are Ukrainian. The language row offers «Українська»; pick
+     English there: Wuber speaks English; pick «Українська» again: Ukrainian.
+253. Hold the original-text key with the window open: English; let go: Ukrainian. `/uadd wub off`: English, in Wuber's
+     own font, tips too; `/uadd wub on`: Ukrainian.
+254. Whisper yourself or a friend through Wuber (a ride request, a reply): what the other player gets is English.
+
+Only in the real client: how our words look at Wuber's real font sizes, the secure summon button in combat, and what
+another player really receives. English on purpose: everything sent to other players, its news card, its bug reports.

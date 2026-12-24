@@ -47,3 +47,14 @@ PLAIN_IN = {
     r"мобільність": ("рухливість", _PLAIN + "; mobility elsewhere"),
 }
 FITNESS = ("UADD_FlightPathFitness", "UADD_WoWFitness", "UADD_FitCraft", "UADD_WoWForeverFitness")
+# Wuber only (BANNED_IN["UADD_Wuber"]): words a translator writes by mistake for its ride terms (2026-12-24).
+_RU = "Russian or a calque, 2026-12-24"
+WUBER_IN = {
+    r"\bзаказ": ("замовлення, замовити (glossary ride.booking)", _RU),
+    r"скидк": ("знижка", _RU),
+    r"\bчаєв": ("чайові (glossary prof.tip)", _RU),
+    r"\bпризов|\bпризив": ("виклик, викликати (glossary ui.summon)", _RU),
+    r"доставщик": ("маг на доставці, кур'єр (terms.txt)", _RU),
+    r"безплатн": ("безкоштовно (glossary ride.no_charge)", "one word everywhere, 2026-12-24"),
+    r"\bпіонер": ("першопроходець (glossary ride.pioneer)", "sounds Soviet, 2026-12-24"),
+}

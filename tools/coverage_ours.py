@@ -42,6 +42,16 @@ def _routed(toks, i):
     return j < i - 2 and toks[j][1] in ("U", "UADD")
 
 
+def _split_key(toks, i):
+    """The data key that opens at token i as `["a" .. "b"] = "..."` (a long key written in pieces), whole, or None."""
+    text, j = toks[i + 1][1], i + 2
+    while j + 2 < len(toks) and toks[j][1] == "." and toks[j + 1][1] == "." and toks[j + 2][0] == luatok.STR:
+        text, j = text + toks[j + 2][1], j + 3
+    if j == i + 2 or j + 2 >= len(toks) or toks[j][1] != "]" or toks[j + 1][1] != "=":
+        return None
+    return text if toks[j + 2][0] == luatok.STR and toks[j + 2][1] else None
+
+
 class Ours:
     """What our module's data holds: hashes, data-table keys given a Ukrainian, texts in a table with our Ukrainian,
     texts our L[...] / U.* calls look up, STAY keys, empty entries. A text that is only some other literal of our
@@ -65,6 +75,8 @@ class Ours:
             for i, (k, v, _) in enumerate(toks):
                 if (k, v) == (luatok.SYM, "{"):
                     stack.append([set(), False])
+                elif (k, v) == (luatok.SYM, "[") and i + 1 < len(toks) and toks[i + 1][0] == luatok.STR:
+                    full |= {_split_key(toks, i)} - {None}
                 elif (k, v) == (luatok.SYM, "}") and stack:
                     lits, ours = stack.pop()
                     rows |= lits if ours else set()

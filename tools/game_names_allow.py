@@ -18,6 +18,7 @@ from game_names_allow_fcr import FCR_ALLOW  # noqa: E402
 from game_names_allow_lim import LIM_ALLOW  # noqa: E402
 from game_names_allow_mc import MC_ALLOW_2111  # noqa: E402
 from game_names_allow_tmw import TMW_ALLOW  # noqa: E402
+from game_names_allow_wub import WUB_ALLOW  # noqa: E402
 
 ALLOW = {
     "UADD_AutoPotion": {
@@ -69,3 +70,4 @@ ALLOW["UADD_DialogueUI"] = dict(DUI_ALLOW)          # read 12-12
 ALLOW["UADD_FitCraft"] = dict(FCR_ALLOW)            # read on the pin (12-15)
 ALLOW["UADD_BigWigs"] = dict(BW_ALLOW)              # read 12-12 on the pin
 ALLOW["UADD_Baganator"], ALLOW["UADD_Syndicator"] = dict(BGT_ALLOW), dict(SYN_ALLOW)   # read 12-17 on the pin
+ALLOW["UADD_Wuber"] = dict(WUB_ALLOW)               # read 12-24 on the pin

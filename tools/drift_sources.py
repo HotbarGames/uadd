@@ -220,6 +220,7 @@ MODULES = {
     "UADD_WowheadQuickLink": ("WowheadQuickLink", lambda p: __import__("drift_wql").extract(p), None, ()),   # no licence file: all rights reserved; our data holds hashes only
     "UADD_GlowingBars": ("GlowingBars", lambda p: __import__("drift_gb").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
     "UADD_PriceHead": ("PriceHead", lambda p: __import__("drift_ph").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
+    "UADD_Wuber": ("Wuber", lambda p: __import__("drift_wub").extract(p), lambda: __import__("drift_wub").ours(), ()),   # GPL-3.0: our data is keyed by its English
 }
 
 # ── The installed addon, and the cache stamp ────────────────────────────────────────────────────────────
@@ -236,8 +237,7 @@ def toc(folder):
     return None, None
 
 
-# Addons whose texts live in a folder whose TOC has no Version: the folder whose TOC has it.
-VERSION_FROM = {"UADD_Bagnon": "Bagnon"}   # BagBrother.toc has none; Bagnon.toc loads BagBrother's core
+VERSION_FROM = {"UADD_Bagnon": "Bagnon"}   # texts in a folder whose TOC has no Version (BagBrother's): the folder whose TOC has it
 
 
 def code_files(folder, files):

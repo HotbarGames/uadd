@@ -134,7 +134,7 @@ def stress(r, snap):
 def bulk(r, snap):
     """10k texts, a frame made late, UALL Forever rewriting after us."""
     fs, en = snap[0]
-    ok, same, new, kb, most = r.C.Many(r.target, fs, lua_str(en), 10000)
+    ok, same, new, kb, most = r.C.Many(r.target, fs, lua_str(en), 10000, KB)
     limit, ref = clock.bound(MS)
     r.ok("the same text 10k times and 10k unseen: no error", ok)
     r.ok(f"10k texts: under {MS:g} ms each", same < limit and new < limit,

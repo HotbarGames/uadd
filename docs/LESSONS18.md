@@ -96,6 +96,24 @@ earlier), `tocfields.py`, `flow.py`, `flow_routes.py`, `flow_questie_lang.py`, t
 **Check.** `python3 -m unittest tools.test_harness_memory tools.test_slots`: with Python's collector off a game goes
 with its `Client`, a looped one goes at the next, and pools in pools never pass the budget or block each other.
 
+## 113. A guard on sent text that judged by words (Wuber, 2026-12-24)
+
+**What went wrong.** Wuber writes to other players: whispers, group lines, addon messages, a share macro. Our guard
+turned our Ukrainian back to English before a send. First it missed lines: Wuber had cut them at 200 bytes or put
+"Me: " in front, or had kept a month's name of ours from before the module went off. Then it was made to look for our
+words in the text, and a player named «Тінь» was posted as "Shadow", and a crew line with such a name was not posted.
+
+**Rule.** Judge a value by where it comes from (the field, the template's slot), never by its words: a name or typed
+text may equal a word of ours. Turn what the addon kept in our words by field, build the line in English, send it as it
+is. Turn before the addon cuts or joins it. The guards all go in before our first word, or the module stays English;
+they stay until `/reload`, since kept texts outlive off. Never drop a message the addon would send.
+
+**Fix.** `UADD_Wuber/Sends.lua` (the guards), `Slots.lua` (which slots hold a player's name), `Fields.lua`.
+
+**Check.** `python3 tools/harness/flow_wub.py --prove`: the step "names" sends the same data with and without the
+module (on, held, off, after 5 errors; names equal to our words): each line must be the same byte for byte. A new
+module whose addon sends text gets the same comparison.
+
 **Lesson 76 again (Mastercraft, 2026-12-22).** Mastercraft's tooltip lines put our Cyrillic font on, then set our
 Ukrainian, but never ran CharFix: a " · " from Mastercraft, or a ʼ in a ClassicUA or UALL Forever name, drew as a box.
 Rule: every tooltip line of ours goes through the core's `U.TipFix` once our font is on, before `SetText`, and is read

@@ -277,4 +277,8 @@ ALLOW = {
         7:47ad15b9/f909be40 7:690d4839/8bf5127e 7:d14d83de/8ffc4274 8:32330da6/49637a07 8:88c95426/9ebeed7f
         8:8aca3ff6/51b7b779 8:9c0a8761/251ddb8d 9:e2a184b3/4bd37335
     """),
+    "UADD_Wuber": {
+        "10:acb4e328/1d0daa54": "a T.Badge, which grows with its words (text + 18); the no-wrap near it is the note "
+                                "beside it on the Confirm card (UI/Rider/Confirm.lua), not this label",
+    },
 }

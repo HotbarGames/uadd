@@ -56,6 +56,10 @@ XML_SIGNALS = [   # only in .xml files (Pawn-style tabs)
     ("tab", re.compile(r"inherits\s*=\s*\"[^\"]*Tab|\bname\s*=\s*\"[^\"]*Tab\d", re.I)),
 ]
 STRONG = {"tab", "fit-en", "button", "nowrap"}
+# Signals that say nothing in a module's addon. Wuber's code says "tab" all over (its window's tabs), but its pills,
+# segments and rows size to their words (T.Box, T.Segmented byLabel; toasts, tips and paragraphs wrap). Only the four
+# tab words have a fixed width, held by tools/wub_rules.py BOXES (the build refuses a longer word).
+NOT_SIGNAL = {"UADD_Wuber": {"tab"}}
 NARROW_RE = re.compile(r"ARIALN", re.I)
 SIZE_RE = [(re.compile(r"GameFont\w*Small|GameFontDisable\w*Small|SystemFont_Small|Tiny"), 10),
            (re.compile(r"GameFont\w*Large|QuestTitleFont"), 16), (re.compile(r"GameFont\w*Huge"), 20)]
@@ -105,7 +109,7 @@ class Addon:
                             files[Path(p).relative_to(base).as_posix()] = f.read().split("\n")
                     except OSError:
                         pass
-        self.files = files
+        self.files, self.skip = files, NOT_SIGNAL.get(mod, set())
         self.lits, self.uses = {}, {}
         for f, lines in files.items():
             for i, line in enumerate(lines):
@@ -147,7 +151,7 @@ class Addon:
             for rx, s in SIZE_RE:
                 if rx.search(lines[i]):
                     size = s
-        return sig & STRONG, narrow, size, len(sites)
+        return sig & STRONG - self.skip, narrow, size, len(sites)
 
 
 def measure(en, uk, addon):

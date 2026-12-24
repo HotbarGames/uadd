@@ -58,3 +58,20 @@ def pricehead():
     if rows is None:
         return None
     return rows, _tmw_own(rows) | {"PriceHead", "PH", "AH", "WoW", "Forever"} | _ranks()   # Title Case labels
+
+
+def wuber():
+    """(rows, own words) for UADD_Wuber, or None without Wuber (tools/wub_source.py). Keyed by Wuber's own English
+    (GPL-3.0). Place, item and spell names come from the UADD.UALL routes at runtime (Names.lua), never our rows."""
+    import drift_wub as D
+    import wub_source as S
+    from game_names_src2 import _ranks, _tmw_own
+    addon = S.addon_dir()
+    rows_en = S.source(addon)[0] if addon else []
+    if not rows_en:
+        return None
+    uk = {}
+    for path in sorted((HERE.parent / "UADD_Wuber" / "data").glob("text*.lua")):
+        uk.update(D.data_table(path.read_text(encoding="utf-8")))
+    rows = [(k, en, uk.get(en, "")) for k, en, *_ in rows_en]
+    return rows, _tmw_own(rows) | {"Wuber", "Eats", "OpenMap", "WoW", "Forever"} | _ranks()   # Title Case labels

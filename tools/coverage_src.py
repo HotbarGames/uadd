@@ -35,6 +35,8 @@ LOCALES = {"deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ptPT", "ruRU
 ENGLISH = {"enUS", "enGB"}
 LOCALE_CALLS = {"NewLocale", "GetLocale", "RegisterTranslations", "NewLocaleTable"}
 CLASSES_FROM = HERE / "harness" / "flow_auc_sell.lua"   # the harness's GetItemClassInfo stand-in (tracked)
+# addon folders whose language table is only read as L["..."]: their L.name = "x" are fields of other tables named L
+BRACKET_LOCALE = {"Wuber"}
 
 
 def addons_root():
@@ -90,7 +92,8 @@ def locale_rows(root, ctx, own):
                 continue
             if t[i + 1][:2] == (Y, "[") and t[i + 2][0] == S and t[i + 3][:2] == (Y, "]") and t[i + 4][:2] == (Y, "="):
                 k, v = t[i + 2][1], t[i + 5]
-            elif t[i + 1][:2] == (Y, ".") and t[i + 2][0] == N and t[i + 3][:2] == (Y, "="):
+            elif t[i + 1][:2] == (Y, ".") and t[i + 2][0] == N and t[i + 3][:2] == (Y, "=") \
+                    and root.name not in BRACKET_LOCALE:
                 k, v = t[i + 2][1], t[i + 4]
             else:
                 continue

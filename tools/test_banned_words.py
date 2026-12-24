@@ -204,10 +204,10 @@ BANNED_IN = {
 # A global ban that is wrong in one module (word: folder -> the pattern left out there, with why).
 # Baganator's slider is named Transparency (how see-through the window is), so «Прозорість» is right there (lead, 2026-12-17).
 EXEMPT_IN = {"UADD_Baganator": [r"\bпрозор(?:ість|ості|істю)\b"]}
-from banned_plain import FITNESS, PLAIN, PLAIN_IN  # noqa: E402  (fitness plain words, lesson 100)
+from banned_plain import FITNESS, PLAIN, PLAIN_IN, WUBER_IN  # noqa: E402  (fitness plain words, lesson 100; Wuber)
 BANNED.update(PLAIN)
-for _folder in FITNESS:
-    BANNED_IN.setdefault(_folder, {}).update(PLAIN_IN)
+for _folder, _rules in [(f, PLAIN_IN) for f in FITNESS] + [("UADD_Wuber", WUBER_IN)]:
+    BANNED_IN.setdefault(_folder, {}).update(_rules)
 RULES = [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in BANNED.items()]
 RULES_IN = {folder: [(re.compile(p, re.IGNORECASE), p, use) for p, (use, _) in rules.items()]
             for folder, rules in BANNED_IN.items()}

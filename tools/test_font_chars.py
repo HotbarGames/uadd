@@ -46,6 +46,24 @@ BAD = ("�", "☐", "D\u0080", "ʼ", "中", "Ѡ", "Ӏ", "·", "Ѐ", "Ѝ", "ѝ",
 # Characters the file draws (its own cmap, checked against the client's measure) that the hand list, the fallback
 # with no table, still keeps out.
 HAND_ONLY = ("Ü", "–", "“", "”", "„", "‘", "•", "\xa0", "×")
+# Files whose texts the addon draws in another font file: (start of the path, that file, characters it may add, why).
+# A character counts only while the client's glyph table says that file draws it.
+OTHER_FONT = (
+    ("UADD_Wuber/data/", "Fonts\\ARIALN.TTF", "·", "UADD_Wuber/Fonts.lua turns Wuber's theme to the game's Arial Narrow; "
+     "where a text of it lands on UADD's file, U.Glue swaps the dot (UADD_Wuber/Net.lua; the flow's box check)"),
+)
+
+
+def other_font(path, value):
+    """value without the characters that path's own font file surely draws (OTHER_FONT)."""
+    import glyph_table
+    for start, font, chars, _why in OTHER_FONT:
+        if path.startswith(start):
+            table = glyph_table.load()
+            for ch in chars:
+                if table and glyph_table.has(font, ord(ch), table) is True:
+                    value = value.replace(ch, "")
+    return value
 
 
 def bad_strings():
@@ -64,7 +82,7 @@ def bad_strings():
             continue
         text = BYTE_ESCAPE.sub(r"\1", luatok.read(full))
         for kind, value, line in luatok.tokens(text):
-            if kind == luatok.STR and not ALLOWED.fullmatch(value):
+            if kind == luatok.STR and not ALLOWED.fullmatch(value) and not ALLOWED.fullmatch(other_font(path, value)):
                 found.append((path, line, value))
     return found
 
@@ -101,6 +119,17 @@ class FontChars(unittest.TestCase):
             if font_chars.SOURCE == "client":
                 self.assertTrue(font_chars.ALLOWED.fullmatch(ch), "the font draws " + repr(ch))
         self.assertEqual(BYTE_ESCAPE.sub(r"\1", r'"\226\128\148" "\\123"'), r'"" "\\123"')
+
+    def test_other_font_only_there_and_only_measured(self):
+        from test_client_glyphs import EnvTable
+        here, dot = "UADD_Wuber/data/text01.lua", "Зайнято · 2 хв"
+        self.assertEqual(other_font(here, dot), "Зайнято  2 хв")
+        for path in ("UADD_Wuber/Chat.lua", "UADD_Mastercraft/data/text01.lua", "UADD/Core.lua"):
+            self.assertEqual(other_font(path, dot), dot, path)       # drawn in our own file there
+        for bad in ("☐", "中", "Ѡ", "�"):
+            self.assertFalse(font_chars.ALLOWED.fullmatch(other_font(here, dot + bad)), repr(bad))
+        with EnvTable(None):
+            self.assertEqual(other_font(here, dot), dot)             # nothing measured: not trusted
 
     def test_no_table_keeps_the_hand_list(self):
         import glyph_table
