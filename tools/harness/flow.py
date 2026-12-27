@@ -149,7 +149,7 @@ def run(spawn=None):
     f.check("names: QuestieDB has a Ukrainian quest name", qid, f"{qid}: {txt(en)} -> {txt(uk)}")
     parts.start("combat", flow_split.combat, counts)
     for key in ROUTES:
-        parts.start(key, route_off, key, (qid, uk, en), counts)
+        parts.start(key, route_off, key, (qid, uk, en), dict(counts, variants=int(c.F.byVariant())))
     f.check("names: quest found by a spelling variant", *_ok_text(c.F.questName(5147), ARNAK))
     T.stays_english(c, "collection")       # UALL Forever translates the tracker, not UADD
     f.no_errors(c, "collection")

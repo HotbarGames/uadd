@@ -9,6 +9,19 @@ local function M(name) return QuestieLoader:ImportModule(name) end
 -- The quests of flow_tracker.lua's quest log.
 F.logIds = { 97291, 867, 4921, 7, 8386, 33 }
 
+-- Collected quest names whose English title no UALLF table holds: found by a spelling variant only.
+function F.byVariant()
+    local N, src, n = H.ns.UADD_Questie.Names, H.ns.UALLF, 0
+    for id in pairs(N.maps.Quest or {}) do
+        local direct = false
+        for _, en in ipairs({ (select(2, N.EnglishNames("Quest", id))), (N.EnglishNames("Quest", id)) }) do
+            direct = direct or src.uiStrings[en] or src.itemNames[en] or src.npcNames[en] or src.questTitles[en]
+        end
+        if not direct then n = n + 1 end
+    end
+    return n
+end
+
 -- Counts Questie's rebuilds (QuestieQuest:SmoothReset) from now on.
 function F.spyReset()
     if F.resets then return end

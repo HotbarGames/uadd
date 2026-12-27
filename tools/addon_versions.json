@@ -2512,14 +2512,17 @@
   },
   "UADD_Mastercraft": {
    "addon": "Mastercraft",
-   "version": "2.4.8",
+   "version": "2.4.9",
    "interface": "16001",
    "files": [
     "AHPanel.lua",
     "Bindings.xml",
     "BopData.lua",
     "CampData.lua",
+    "ChatChannelsHide.lua",
+    "ChatConfigHide.lua",
     "CheapestNow.lua",
+    "ClassicView.lua",
     "Colorblind.lua",
     "Compact.lua",
     "Core.lua",
@@ -2623,6 +2626,10 @@
     "Suggest.lua",
     "Tabs/AltView.lua",
     "Tabs/Alts.lua",
+    "Tabs/ClassicLoot.lua",
+    "Tabs/ClassicMaterials.lua",
+    "Tabs/ClassicProfit.lua",
+    "Tabs/ClassicRecipes.lua",
     "Tabs/Codex.lua",
     "Tabs/CodexMaterials.lua",
     "Tabs/Cooldowns.lua",
@@ -2653,12 +2660,12 @@
     "WhisperGuard.lua",
     "Widgets.lua"
    ],
-   "count": 3651,
+   "count": 3681,
    "tags": {
-    "X": 3651
+    "X": 3681
    },
-   "ids": "034ea0ebf21c15e2f518695465208ee2169b980a",
-   "code": "fd5c1ea94b5ac99f63aef45a91c6f66143f2ecf7"
+   "ids": "45fe9c0c08dcbe1c215042a4d2aa42cec6fc8d24",
+   "code": "e4c759194b8e4d16e11b175b879d9285b8be0a40"
   },
   "UADD_OneForAll": {
    "addon": "OneForAll",
@@ -3068,7 +3075,7 @@
   },
   "UADD_PriceHead": {
    "addon": "PriceHead",
-   "version": "0.31.0",
+   "version": "0.31.1",
    "interface": "16001, 120107, 120200",
    "files": [
     "Core.lua",
@@ -3088,7 +3095,7 @@
     "C": 108
    },
    "ids": "a5719f0059c6759448a6b3cb2a064183801d50d6",
-   "code": "7518c69b30d754cb88d1581be700b64bca1b1b7b"
+   "code": "30c81a45f0241c594df229878fc33dee916095b3"
   },
   "UADD_Questie": {
    "addon": "Questie",

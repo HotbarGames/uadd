@@ -7,7 +7,9 @@ local CYR, Res, CyrFont, Uadd, Hold, Show = h.CYR, h.Res, h.CyrFont, h.Uadd, h.H
 local Same, Printed, Ph, BAND, CAPE, ButtonTip = h.Same, h.Printed, h.Ph, h.BAND, h.CAPE, h.ButtonTip
 
 -- 9: /ph, /ph help and the switches
-local P, PV = "|cff66ccffPriceHead|r: ", "|cff66ccffPriceHead 0.31.0|r"
+-- The version comes from the pinned addon's own TOC: a new pin must not fail here.
+local P = "|cff66ccffPriceHead|r: "
+local PV = "|cff66ccffPriceHead " .. tostring(C_AddOns.GetAddOnMetadata("PriceHead", "Version")) .. "|r"
 local APP = "Дані програми: Альянс #110 EU, предметів: 8, ціни оновлено 10 хв тому"
 local SCAN = "повне сканування: доступне"
 local HINT = "  /ph help: усі команди й налаштування."

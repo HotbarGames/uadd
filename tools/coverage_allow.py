@@ -49,7 +49,8 @@ ALLOW = {
                      "G.AUCTION_SOLD_MAIL_SUBJECT", "G.AUCTION_WON_MAIL_SUBJECT")}},
     "UADD_Mastercraft": {
         **{k: "not-shown: a field of a frame table named L or a key suffix, not a locale text" for k in (
-            "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3")}},
+            "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3",
+            "L#106148fe", "L#82460324", "L#ba772698")}},
     "UADD_Questie": {
         "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)"},
     "UADD_Wuber": {

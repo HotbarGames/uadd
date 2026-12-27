@@ -96,6 +96,7 @@ UNFIT = {
            for k in "69922694 407375e1 953b1038".split()}),
     "UADD_Mastercraft": {
         "21:c3a7c5ff": "a real gap: two slots side by side (a guide step's title, then a crafts count the code glues on, or nothing); Words.lua gives the first nothing, so it fits only with no count, and a line with a count stays whole English",
+        "9:4cd698c9": "a real gap: the same line with no money at its end (21:c3a7c5ff)",
         "33:53a904d5": "stays English on purpose (2.3.7): the ledger net line ends in two slots side by side (money, then a tail sorted N: Ledger code not in the pin); sample values do not fit; re-sort when pinned",
     },
     "UADD_DBM": dict({"Code." + k: "a real gap: a word slot (a boss, a difficulty, a time, a sender, a mod package, a tab name) beside another slot; U.Shapes finds a word slot only alone at an end, so the whole line stays English" for k in (

@@ -67,12 +67,14 @@ def _pump_until_asked(c, n):
 
 
 def _want(key, counts):
-    """With loot or gossip off, 11 quest titles found only by a spelling variant stay English
-    (QuestVariants.lua: Elsewhere). Places and quests do not take part in that check."""
+    """With loot or gossip off, the quest titles found only by a spelling variant stay English
+    (QuestVariants.lua: Elsewhere); counts["variants"] says how many this UALLF has (flow.py).
+    Places and quests do not take part in that check."""
     kind = KIND[key]
     want = dict(counts, **{kind: 0})
+    by_variant = want.pop("variants")
     if kind in ("Item", "Npc"):
-        want["Quest"] -= 11
+        want["Quest"] -= by_variant
     return want
 
 
@@ -80,6 +82,7 @@ def route_off(f, key, quest, counts):
     """`quest`: (id, Ukrainian, English) of a quest UALLF knows by its exact title.
     `counts`: the name counts of a first login with every route on."""
     kind, want = KIND[key], _want(key, counts)
+    counts = {k: n for k, n in counts.items() if k != "variants"}
     qid, uk, en = quest
 
     # 1. Off from the start: a first login.

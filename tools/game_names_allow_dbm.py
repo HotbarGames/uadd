@@ -15,7 +15,6 @@ DBM_ALLOW = {
     "Code.75327cc5": "436:895c9204",  # the game's sound channel (dialog), a settings term, no game name
     "Code.7c0de9eb": "221:3cc2db18",  # the same sound channel, no game name
     "Code.5d652511": "206:0c453af0",  # a plain word after a bracket, no game name
-    "Code.2f103afa": "69:e951a889",   # a settings area title in capitals, no game name
     "Code.49c11a32": "255:eb8d2e2d",  # a plain word after a bracket, no game name
     "Code.93e78cdc": "285:fe941406",  # player slang for a cross-realm zone: our Ukrainian says it in plain words
     "Code.889e80b6": "314:cb40de30",  # a plain word after a bracket, no game name

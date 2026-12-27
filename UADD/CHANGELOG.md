@@ -1,58 +1,51 @@
 # Changelog
 
-## Unreleased
+## 1.6.3
 
 Нові:
 
 - **Wuber** заговорив українською: поїздки, робота водієм, Eats, мапа, налаштування й підказки. Повідомлення іншим гравцям лишаються англійською, щоб вас зрозуміли всі. А чайові, як і раніше, на вашій совісті.
-- **PriceHead** заговорив українською: ціни в підказках предметів, вартість виготовлення у вікні професії і всі відповіді в чаті. Дешевше від цього не стане, зате зрозуміліше.
-- **Glowing Bars** заговорив українською: налаштування, таблиця заклять і сповіщення на екрані. Тепер навіть коли реагенти закінчуються, вам скажуть про це рідною мовою.
+- **PriceHead** заговорив українською: ціни в підказках предметів, вартість виготовлення у вікні професії і відповіді в чаті. Дешевше від цього не стане, зате зрозуміліше.
+- **Glowing Bars** заговорив українською: налаштування, таблиця заклять і сповіщення на екрані.
 - **LittleWigs**: таймер до початку бою і рядок боса в налаштуваннях BigWigs тепер українською. У Forever LittleWigs поки має одного боса, тож ми переклали їх усіх.
-- **Baganator** і **Syndicator** заговорили українською: сумки, банк, пошук і навіть підказки з кількістю предметів.
+- **Baganator** і **Syndicator** заговорили українською: сумки, банк, пошук і підказки з кількістю предметів.
 
 Свіжі версії:
 
-- **OneForAll** оновився, а ми за ним.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** та ще два десятки оновились разом, ніби змовились. Їхні нові тексти вже українською.
+- **OneForAll**, **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** та ще два десятки оновились разом, ніби змовились. Їхні нові тексти вже українською.
 
 Виправлено:
 
-- Questie: рецепти, які ви відстежуєте, і їхні матеріали тепер українською в трекері. Нитки, як і раніше, треба знайти самому.
-- Mastercraft: «Українська» з'явилась у його власному меню мов, з прапором. Ще українською тепер назва матеріалу в підказці, рядок про витрати й прибуток і кнопка «Поділитися».
-- Mastercraft 2.4.7: сторінки прибутку, альтів, матеріалів і налаштувань тепер майже всі українською, як і нові тексти останніх версій. Прибуток той самий, зате читати приємніше.
-- Mastercraft: позначка біля імені вашого персонажа і назви речей та заклять у підказках його вікна тепер українською. А рядок, де посередині застрягла б англійська професія, річ чи час, більше не ламається навпіл: він цілий англійською, доки не стане цілим українським.
-- Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar і Questie: у їхніх власних меню мов тепер є «Українська». Обрали іншу мову — аддон говорить своєю, ми не ображаємось.
-- Dungeon Journal: Shift на сторінці підземелля тепер показує й оригінальну назву. Shortest Path Forever: меню трекера подорожі (правий клік) теж українською, тож і блукати тепер можна рідною мовою. OneForAll: назва олії чи бафу на картці нагадування більше не застрягає англійською після входу в гру.
-- З новою версією ClassicUA назви НІП, предметів і місць з'являються одразу після входу в гру, навіть посеред бою. А Questie більше не плутає НІП із заклинанням, що зветься так само. З UALL Forever усе працює, як і раніше.
-- Road to Sixty: екран статистики більше не лишається англійською, коли його відкрити вдруге, а речі на стрічці спорядження тепер звуться українською.
-- OneForAll: картка бафу, яку аддон сховав, поки ви тримали клавішу оригіналу, більше не повертається англійською до кінця сесії.
+- Questie: рецепти, які ви відстежуєте, і їхні матеріали тепер українською в трекері. НІП більше не плутаються із заклинаннями, що звуться так само.
+- Mastercraft: сторінки прибутку, альтів, матеріалів і налаштувань тепер майже всі українською, як і назви речей та заклять у підказках.
+- Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar, Mastercraft і Questie: у їхніх власних меню мов тепер є «Українська».
+- Road to Sixty: екран статистики більше не лишається англійською, коли його відкрити вдруге, а речі на стрічці спорядження звуться українською.
+- Dungeon Journal: Shift на сторінці підземелля показує й оригінальну назву. Shortest Path Forever: меню трекера подорожі (правий клік) теж українською.
+- З новою версією ClassicUA назви НІП, предметів і місць з'являються одразу після входу в гру. З UALL Forever усе працює, як і раніше.
 
 ---
 
 New:
 
 - **Wuber** now speaks Ukrainian: rides, the driver's shift, Eats, the map, settings and tooltips. Messages to other players stay in English, so everyone understands you. Tips are still between you and your conscience.
-- **PriceHead** now speaks Ukrainian: prices in item tooltips, craft cost in the profession window and every answer in chat. It won't make things cheaper, just clearer.
-- **Glowing Bars** now speaks Ukrainian: the options, the spell table and the on-screen alerts. Even when your reagents run low, you will be told in your own language.
+- **PriceHead** now speaks Ukrainian: prices in item tooltips, craft cost in the profession window and the answers in chat. It won't make things cheaper, just clearer.
+- **Glowing Bars** now speaks Ukrainian: the options, the spell table and the on-screen alerts.
 - **LittleWigs**: the countdown before the fight and the boss's row in BigWigs' options are now in Ukrainian. In Forever, LittleWigs has just one boss so far, so we translated all of them.
-- **Baganator** and **Syndicator** now speak Ukrainian: bags, bank, search and even the item-count tooltips.
+- **Baganator** and **Syndicator** now speak Ukrainian: bags, bank, search and the item-count tooltips.
 
 Fresh versions:
 
-- **OneForAll** updated, and we followed.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** and twenty more updated at once, as if they planned it. Their new texts are in Ukrainian already.
+- **OneForAll**, **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **EllesmereUI**, **Questie**, **What's Training?**, **GearQuest Forever**, **WoW Forever Fitness**, **Dungeon Journal**, **RareScanner**, **Waypoint UI**, **AtlasLoot Forever**, **BigWigs**, **Dialogue UI**, **LayerSwap**, **Forever UwU** and twenty more
+  updated at once, as if they planned it. Their new texts are in Ukrainian already.
 
 Fixed:
 
-- Questie: the recipes you track and their materials are now in Ukrainian in the tracker. You still have to find the thread yourself.
-- Mastercraft: «Українська» is now in its own language menu, flag included. Also in Ukrainian now: the material's name in its tooltip, the cost and profit line, and the Share button.
-- Mastercraft 2.4.7: the profit, alts, materials and settings pages are now almost all in Ukrainian, and so are the newest texts. Same profit, it just reads nicer.
-- Mastercraft: the tag next to your character's name and the item and spell names in its window's tooltips are now in Ukrainian. And a line that would have an English profession, item or time stuck in the middle no longer breaks in half: it stays whole English until it can be whole Ukrainian.
-- Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar and Questie: their own language menus now have «Українська». Pick another language and the addon speaks its own again; no hard feelings.
-- Dungeon Journal: Shift on a dungeon's page now shows its original name too. Shortest Path Forever: the journey tracker's right-click menu is in Ukrainian too, so even getting lost feels like home. OneForAll: an oil's or buff's name on a reminder card no longer gets stuck in English after you log in.
-- With ClassicUA's new version, the names of NPCs, items and places show up right after you log in, even mid-fight. And Questie no longer mixes up an NPC with a spell of the same name. With UALL Forever, everything works as before.
-- Road to Sixty: the Stats screen no longer stays English when you open it again, and the items on the gear timeline now have Ukrainian names.
-- OneForAll: a buff card the addon hid while you held the original-text key no longer comes back in English for the rest of the session.
+- Questie: the recipes you track and their materials are now in Ukrainian in the tracker. NPCs are no longer mixed up with spells of the same name.
+- Mastercraft: the profit, alts, materials and settings pages are now almost all in Ukrainian, and so are item and spell names in its tooltips.
+- Leatrix Plus, Leatrix Maps, Leatrix Sounds, OneForAll, WoW Fitness, EllesmereUI, Plater, WhatTheWhisper, ForeverXP Bar, Mastercraft and Questie: their own language menus now have «Українська».
+- Road to Sixty: the Stats screen no longer stays English when you open it again, and the items on the gear timeline have Ukrainian names.
+- Dungeon Journal: Shift on a dungeon's page shows its original name too. Shortest Path Forever: the journey tracker's right-click menu is in Ukrainian too.
+- With ClassicUA's new version, the names of NPCs, items and places show up right after you log in. With UALL Forever, everything works as before.
 
 ## 1.6.2
 

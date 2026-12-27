@@ -73,9 +73,11 @@ function F.lookups(n)
         local en = Lib().Quest.GetRaw(id, "name")
         -- UALLF resolves a bag title as UI text, item, NPC, then quest (its StorageHooks.lua): a quest whose
         -- English title is also one of those is never reached by title, by design (quest 91725 is an item too).
+        -- Nor is one its title table leaves out: UALLF drops an English title whose quests have different
+        -- Ukrainian titles ("Call of Water", 2026-12-27).
         local taken = type(en) == "string" and (src.uiStrings[en] or src.itemNames[en] or src.npcNames[en])
         if type(q.title) == "string" and HasCyr(q.title) and not q.title:find("%$") and type(en) == "string"
-            and not taken then
+            and not taken and src.questTitles[en] then
             ids[#ids + 1] = id
             titles[id] = en
         end

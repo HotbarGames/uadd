@@ -42,7 +42,7 @@ RULES = [
     (r"\b(?:item )?level @|@ enemies|@ beasts|@ / #|# / @|\(@ of the time\)|\bpays @", VALUE),
     # a version, a key binding, another addon
     (r"\bv@|\bversion @|\(@\) - (?:please|update)|mastercraft @$|is out \(@\)|key: @|open mastercraft: @", FREE),
-    (r"^@ is (?:on|off)\b|@ casts and|@ jumps", FREE),
+    (r"^@ is (?:on|off)\b|@ casts (?:and|while)|@ jumps", FREE),
     # a cooldown's name before the character it is ready on (Suggest.lua, Recipes.lua): a game name, never a player
     # (the owner's check 2026-12-21: a half line with the item's English in a FREE slot)
     (r"^@ is ready on", NAME),
@@ -67,7 +67,7 @@ RULES = [
      r"none has|mats for|crafts of|about # crafts of|guide uses all # you have|keep # for your|mats each:|"
      r"guide lists:|extra find:|raid drop  -|your game:|extras:|vendor|recipe:|open map:|found in:|nodes|show|"
      r"see|no|missing|quest:|manual:|holiday recipe:|points here:|buy all|cheapest way:?|instead of|"
-     r"materials|couldn't find|could not find|haven't learned|link for|turn on|gathered|opens it at|"
+     r"materials|camp station nearby:|couldn't find|could not find|haven't learned|link for|turn on|gathered|opens it at|"
      r"opens at|after the fight:|still needed:|lure,|click:|you have|characters has|rate|e\.g\.|"
      r"boss drop -|book|after the quest|learned at|ready:|alts:|trade board:|for|next:|here:|or:|skill-ups:|"
      r"report:|# -|level # beasts -) \"?@", NAME),
@@ -114,7 +114,7 @@ OVERRIDE = {
     # Texts built in code (IN_CODE below): an icon, a disenchant material, its count, its price; who can
     # craft it (players, kept), the profession; money before "each" / "ea".
     # (Mastercraft 2.4.8: the material row starts with an eye mark or nothing, then the icon.)
-    "26:b7ea12e9": "VVNVV", "19:d68addfb": "FN", "7:32a7c1ce": "V",
+    "26:b7ea12e9": "VVNVV", "9:4cd698c9": "VNT", "19:d68addfb": "FN", "7:32a7c1ce": "V",
     # The owner's screenshots (2026-11-20): a step title is a recipe or a guide's own text (T: Words.lua
     # finds a bare game name too); a vendor line from the data holds an NPC and its price. (Built in code
     # and too short to ship: "<count>x <fish>" is Words.lua step 12, the guide's "<label>:  <what>" step 9c.)
