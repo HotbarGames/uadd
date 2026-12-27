@@ -109,6 +109,110 @@ local ourSet = setmetatable({}, { __mode = "k" })
 function U.MarkOurObject(o) ourSet[o] = true end
 function U.OurObject(o) return o ~= nil and ourSet[o] == true end
 
+-- ── Our objects keep our file (docs/LESSONS18.md lesson 114) ────────────────────────────────────────────────────
+-- An addon that puts one font on all of the game's text sets its file on every object GetFonts() lists, ours too, and
+-- every text that follows one turns into boxes at once: no hook of a text sees it. So each object of ours is made by
+-- U.KeepFont: a post-hook on that object's own setters puts our file, size and flags back in the same call. Their
+-- code setting it again inside our put-back is not answered (p.busy), so it is one call of ours for one of theirs.
+--   * U.KeptFont(o): the read-back when a kept object is used again (false: ours does not hold, the text stays
+--     English). U.FontTick, once a second, also in a fight: one GetFont of each object of ours, so all of it holds
+--     too where the hook does not run (only the client shows that it does) or a setter is not one of SETTERS.
+--   * One of ours hit = a sweep: objects a module made by its own name (UADD_DJFont1) get our file from the next
+--     frame, and the modules draw once more (U.TellAgain): a text of ours on the addon's or the game's own object
+--     that had Cyrillic till then gets ours now. After the fight; again at most every GAP s, twice as long each time,
+--     from GAP again after CALM s with no sweep.
+local pins = setmetatable({}, { __mode = "k" })       -- our object -> { path, size, flags, file, at, how, busy, lost }
+local SETTERS, GAP, GAP_MAX, CALM = { "SetFont", "SetFontObject", "CopyFontObject" }, 10, 600, 60
+local RETRY = 30                                      -- a lost object: the tick tries again only every RETRY s
+local queued, nextAt, gap, ticks = false, 0, GAP, 0
+
+-- As it read back when ours went on (file, at, how): the client may write a path or a size another way than we do.
+local function Holds(p, file, size, flags)
+    return p.file ~= nil and file == p.file and flags == p.how and math.abs((tonumber(size) or 0) - p.at) < 0.05
+end
+
+local function PutFile(o, p)
+    p.busy = true
+    local ok, err = pcall(o.SetFont, o, p[1], p[2], p[3])
+    p.busy = nil
+    if not ok then error(err, 0) end
+    local file, size, flags = o:GetFont()
+    local yes = U.IsCyrFont(file)                     -- read back (lesson 2)
+    p.file, p.at, p.how = yes and file or nil, tonumber(size) or 0, flags
+    return yes
+end
+
+local function Adopt()                                -- a module's own named object: ours from now on too
+    local path = U.CyrFontPath()
+    if not path or type(GetFonts) ~= "function" then return end
+    for _, name in ipairs(GetFonts()) do
+        local o = type(name) == "string" and name:find("^UADD_") and name ~= "UADD_ProbeFont" and rawget(_G, name)
+        if type(o) == "table" and not pins[o] and o.GetFont then
+            local p, size, flags = o:GetFont()
+            if not U.IsCyrFont(p) then U.KeepFont(o, path, tonumber(size) or 12, flags or "") end
+        end
+    end
+end
+
+local function Redraw()
+    if U.AfterCombat(Redraw) then return end
+    queued, nextAt, gap = false, GetTime() + gap, math.min(gap * 2, GAP_MAX)
+    U.TellAgain()                                     -- while the key is held: nothing, its release draws ours anew
+end
+
+local function Swept()
+    if queued or not (C_Timer and C_Timer.After) then return end
+    queued = true
+    C_Timer.After(0, function()
+        U.SafeCall(Adopt)
+        local wait = nextAt - GetTime()
+        if wait < -CALM then gap = GAP end
+        if wait > 0 then C_Timer.After(wait, Redraw) else Redraw() end
+    end)
+end
+
+local function Restore(o, p)
+    if Holds(p, o:GetFont()) then return end
+    if PutFile(o, p) then p.lost = nil elseif p.lost then return else p.lost = true end   -- lost: said once
+    Swept()
+end
+
+local function OnSet(o)
+    local p = pins[o]
+    if not p or p.busy then return end
+    local ok, err = pcall(Restore, o, p)
+    if not ok then pcall(U.ReportError, tostring(err)) end
+end
+
+-- Our file on our own object, now and after any later call of others on it: true when it took. Ours asked again with
+-- another size or flags (ButtonFont.lua): those are kept from then on.
+function U.KeepFont(o, path, size, flags)
+    local p = pins[o]
+    if p then
+        p[1], p[2], p[3] = path, size, flags
+    else
+        p = { path, size, flags }
+        pins[o] = p
+        for _, m in ipairs(SETTERS) do
+            if type(o[m]) == "function" then pcall(hooksecurefunc, o, m, OnSet) end
+        end
+    end
+    return PutFile(o, p)
+end
+
+function U.KeptFont(o)
+    if pins[o] and Holds(pins[o], o:GetFont()) then return true end
+    OnSet(o)
+    return U.IsCyrFont((o:GetFont()))
+end
+
+function U.FontTick()
+    ticks = ticks + 1
+    for o, p in pairs(pins) do
+        if not p.lost or ticks % RETRY == 0 then OnSet(o) end
+    end
+end
+
 -- Our object did not take (the line keeps a file set by hand over any object, lesson 44): the object it had before
 -- goes back, so ours never stays under its file to be saved later as its own. It had none: no object
 -- (SetFontObject(nil) keeps the file, client_facts.py nilKeepsFile, nilClearsObject). Never on a menu row.

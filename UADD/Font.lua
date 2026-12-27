@@ -130,12 +130,16 @@ local function CyrObject(fs)
         key = ("%s|%.1f|%s"):format(path, size, flags)
         if size == size then byFlags[size] = key end
     end
-    if cyrObjects[key] then return cyrObjects[key] end
+    local o = cyrObjects[key]
+    if o then                                      -- read back: an addon may have set its file on it (lesson 114)
+        if U.KeptFont(o) then return o end
+        why = "font"
+        return nil
+    end
     if cyrMade >= 64 then why = "cap" return nil end      -- never a heap of font objects
     cyrMade = cyrMade + 1
-    local o = CreateFont("UADD_CyrFont" .. cyrMade)
-    o:SetFont(path, size, flags)
-    if not U.IsCyrFont((o:GetFont())) then why = "font" return nil end   -- read back (lesson 2): no font, no change
+    o = CreateFont("UADD_CyrFont" .. cyrMade)
+    if not U.KeepFont(o, path, size, flags) then why = "font" return nil end   -- read back (lesson 2): no change
     cyrObjects[key] = o
     U.MarkOurObject(o)
     return o

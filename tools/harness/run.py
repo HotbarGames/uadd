@@ -61,6 +61,7 @@ back, the box guard finds and repairs boxes by width, lesson 46; `--prove` cuts 
 Path Forever's middle dot on a game font family (flow_spfdots.py, lesson 70, a stand-in panel, core only), and
 /uadd test fonts' check window (flow_testwin.py: every symbol the core fixes in every font, red when bad, core only),
 and /uadd test's tester window (flow_testpanel.py: recording, the clear confirm, the checks, save, the aliases).
+Another addon's Latin font put on every font object (flow_font_sweep.py, lesson 114) runs with them.
 The safeguards (flow_safe.py: a failing module falls back to English, the guard puts game-wide breakage
 right, lesson 19) run next; `python3 tools/harness/flow_safe.py --prove` shows each step fail without its fix.
 The tooltip line that waits for a game name (flow_core_tipwait.py: no miss in combat or with the key held, ours
@@ -135,6 +136,7 @@ def run_all(cache=None):
     import flow_wql
     import flow_bs
     import flow_button
+    import flow_font_sweep
     import flow_spfdots
     import flow_testwin
     import flow_testpanel
@@ -219,6 +221,7 @@ def run_all(cache=None):
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("qjourney", flow_questie_journey), ("qgame", flow_questie_gamewords), ("keynotice", flow_keynotice),
         ("cuaapi", flow_cua_api),
         ("focus", flow_focus),
+        ("fontsweep", flow_font_sweep),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
         ("keyjudge", flow_keyjudge), ("lost", flow_lost),

@@ -81,15 +81,14 @@ local function Copy(o)
     size, flags = tonumber(size) or 12, flags or ""
     if size <= 0 then size = 12 end
     local c = copies[o]
-    if c and c.size == size and c.flags == flags then return c.o end
+    if c and c.size == size and c.flags == flags then return U.KeptFont(c.o) and c.o or nil end   -- lesson 114
     local mine = c and c.o
     if not mine then
         if made >= CAP then if U.FontWhyIs then U.FontWhyIs("cap") end return nil end   -- why (Lost.lua)
         made = made + 1
         mine = CreateFont("UADD_CyrFontB" .. made)
     end
-    mine:SetFont(path, size, flags)
-    if not IsCyr(mine) then return nil end                 -- read back (lesson 2)
+    if not U.KeepFont(mine, path, size, flags) then return nil end   -- read back (lesson 2); kept (lesson 114)
     for _, m in ipairs(U.FontLooks) do
         if o[m[1]] and mine[m[2]] then
             local looks = { o[m[1]](o) }

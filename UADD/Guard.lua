@@ -279,6 +279,7 @@ frame:SetScript("OnEvent", function()
     if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(1, function()
         pcall(Keyboard)
         pcall(Watched)
+        pcall(U.FontTick)
         pcall(U.BoxTick)
     end) end
 end)

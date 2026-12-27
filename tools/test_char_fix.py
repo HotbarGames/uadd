@@ -68,6 +68,8 @@ function U.SetFontObject(fs, o) if not U.FontObjectOK(fs, o) then return false e
 local ours = {}
 function U.MarkOurObject(o) ours[o] = true end
 function U.OurObject(o) return o ~= nil and ours[o] == true end
+function U.KeepFont(o, p, s, f) o:SetFont(p, s, f) return true end   -- the real one: flow_font_sweep.py
+function U.KeptFont(o) return U.IsCyrFont((o:GetFont())) end
 U.CYR_FONTS = { CYR, ARN }
 """
 

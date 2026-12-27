@@ -177,12 +177,12 @@ local alts, made = {}, 0          -- "object name|file|size|flags" -> our object
 local function AltObject(base, path, size, flags)
     local key = tostring(base:GetName()) .. "|" .. path .. "|" .. size .. "|" .. flags
     local o = alts[key]
-    if o then return o end
+    if o then return U.KeptFont(o) and o or nil end   -- an addon may have set its file on it (lesson 114)
     if made >= 64 or type(CreateFont) ~= "function" then return nil end
     made = made + 1
     o = CreateFont("UADD_AltFont" .. made)
     if o.CopyFontObject then o:CopyFontObject(base) end
-    o:SetFont(path, size, flags)
+    U.KeepFont(o, path, size, flags)
     if U.MarkOurObject then U.MarkOurObject(o) end
     alts[key] = o
     return o

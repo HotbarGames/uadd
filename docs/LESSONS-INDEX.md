@@ -17,11 +17,12 @@ A: all modules; P: some/once.
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
 - 70+ P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
-- 75+ P Boxes: each char in drawn file (U.BoxChars). new_module.py seeds risks
+- 75+ P Box per char in drawn file (U.BoxChars); new_module.py seeds
 - 76+ A Char our file lacks: look-alike/other font, else drop mark; keep letter (U.CharFix)
 - 95 P Addon's hand-set font file after update: hook redraw, Fix lines
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 - 106 P Icon at EN width: re-place at SetText/-Font
+- 114 A Our font object: U.KeepFont/KeptFont
 
 ## Hooks, shared state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
@@ -74,31 +75,31 @@ A: all modules; P: some/once.
 - 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
 - 52 P Slot naming addon's own set (spec, scale): not free; sources' word/EN
-- 55 P Word in another sense, right one later: SENSE+glossary word. "<set> (<spec>)": both or EN
+- 55 P Word in another sense: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Lone item name in row: row data, Item route; collect drawn; gate: new shapes in
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
 - 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
 ## Words, game names
-- 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words, note
+- 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words
 - 4 A Word decided against: BANNED, right one in glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
 - 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD/SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: OptionalDeps. Game frame: names by source
-- 103+ A ClassicUA_API 1st, probe 2nd
+- 103+ A ClassicUA_API, then probe
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
-- 100 A Unclear word: everyday words; ban old
-- 109 A Same EN text in 2+ modules: 1 wording; «Ви»
+- 100 A Unclear word: everyday one; ban old
+- 109 A Same EN in 2+ modules: 1 wording; «Ви»
 - 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice
 
 ## Checks, records
 - 10 A Checks read untracked files; local-only: ignored
 - 11 A addon_versions.json: record=version (VERSION_FROM); owner: client view only
-- 29 A New Lua file in TOC, same change (path test)
+- 29 A New Lua file in TOC, same change
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
 - 58+ A Addons: addons_path.py (pin), not live
@@ -123,6 +124,6 @@ A: all modules; P: some/once.
 - 112 A Tests: 1 game in RAM
 
 ## New addon, release
-- Before a new addon* (LESSONS.md): that list first
+- Before a new addon* (LESSONS.md): first
 - 101+ P Addon's language picker: ours in it, lazy
 - 24 A TOC Title in README, TOC Notes, CF text+Thanks; no "coming next". Release: paste, stamp

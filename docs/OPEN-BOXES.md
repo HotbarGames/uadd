@@ -14,6 +14,30 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+- OPEN 2026-12-27, found while fixing the case below, in 1.6.3 too, not fixed: the chat, when its font has no Cyrillic.
+  An addon that puts one font on all of the game's text (BetterBlizzFrames, EllesmereUI) sets it on the chat windows by
+  hand too, and nothing of ours asks whether the chat's font draws our lines. Boxes: UADD's own messages, the lines a
+  module translates, and what Questie prints itself from its l10n table. To see it: that addon's font setting with a
+  Latin-only font, then `/uadd` or a Questie message in the chat.
+
+- OPEN 2026-12-27, found by the review of the case below, in 1.6.3 too, not fixed: a text of ours on the ADDON'S own font
+  object, which had Cyrillic, so ours was not put on it. The same font setting gives that object a Latin file. First
+  swept in a fight: boxes until the fight ends. After many font changes in a row a new text there waits for the next
+  draw, up to 10 minutes. Texts on our own objects are right within a second. To see it: that setting on, `/reload` in a
+  fight. Planned: such texts are listed, and U.FontTick puts our font on them, in a fight too.
+
+Closed 2026-12-27, found by a review (a probe; no in-game look, rule of 2026-12-02), in 1.6.3 too, every module: an
+addon that puts one font on all of the game's text (BetterBlizzFrames, EllesmereUI) sets its file on every font object
+of GetFonts(), ours too (UADD_CyrFont*, UADD_CyrFontB*, UADD_AltFont*). With a file that has no Cyrillic our Ukrainian
+on screen turned into boxes, and the kept objects went on new texts unread. Fixed (the chat is the open case above):
+UADD/FontObject.lua U.KeepFont (a post-hook on each object of ours puts our file back in the same call), U.FontTick
+(every object of ours read once a second and put back, a fight too, so it holds also where such a hook does not run:
+boxes for a second at most), U.KeptFont (read back before it is used again; Font.lua, ButtonFont.lua, CharFix.lua), one
+more draw for texts on the addon's own object, after a fight (docs/LESSONS18.md lesson 114). Check: `python3
+tools/harness/flow_font_sweep.py --prove` (texts shown, off, at login, the font set again and again, a fight, the hook
+dead, a real module; mutants `hook`, `loginhook`, `button`, `alt`, `redraw`, `readback`, `tick`, `lost`, `adopt`,
+`deadtick`, `deadfirst` and more).
+
 Closed 2026-12-27, found by our checks (test_harness "no boxes on screen: qgame"; no in-game look, rule of 2026-12-02),
 in 1.6.3 too: Questie 12.22, the text of its own yes/no questions (Modules/Libs/AddonDialog: delete a note, hide a
 quest, reset, a profile, the language, reload). The text is ours from Questie's l10n table, the font was the game's:

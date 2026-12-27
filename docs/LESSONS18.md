@@ -114,6 +114,28 @@ they stay until `/reload`, since kept texts outlive off. Never drop a message th
 module (on, held, off, after 5 errors; names equal to our words): each line must be the same byte for byte. A new
 module whose addon sends text gets the same comparison.
 
+## 114. Another addon's font on our own font objects (core, 2026-12-27)
+
+**What went wrong.** An addon that puts one font on all of the game's text loops over `GetFonts()` and calls `SetFont`
+on each object, ours too. Texts follow an object live, so with a Latin file all our Ukrainian turned into boxes in every
+module, with no call on any text. We made our objects once and used them again unread. The box guard mended only short
+one-line texts, each by hand, over about 10 seconds; texts of two lines, over 200 bytes or under 3 Cyrillic letters
+stayed boxes. EllesmereUI's "all game text" font does the same. The harness gave a text a copy of its object's font, so no
+check saw it. Such an addon re-fonts the chat too: still open (docs/OPEN-BOXES.md).
+
+**Rule.** What `CreateFont` makes is shared: anybody may change it. Our object is made by `U.KeepFont` (a post-hook puts
+our file back in the same call, once per call of theirs) and used again only after `U.KeptFont`. When their side wins,
+our texts go English. A text on the addon's own Cyrillic object can lose it: the modules draw again (`U.TellAgain`),
+rarer each time. A fix never rests on a hook only the client can prove: `U.FontTick` reads every object of ours once a
+second and puts our file back, in a fight too. Compare a font with what it read back when ours went on, size within a
+hair, not with what we asked for: else a client that writes it another way is set again every second.
+
+**Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `Font.lua`, `ButtonFont.lua`, `CharFix.lua`, `Guard.lua`
+(once a second). Harness: `wow_fontlive.lua` (live objects, `GetFonts`).
+
+**Check.** `python3 tools/harness/flow_font_sweep.py --prove`; step 9 runs with the hook dead. Only the client shows:
+that a hook on a font object runs for another addon's call (if not: boxes for up to a second after the change).
+
 **Lesson 76 again (Mastercraft, 2026-12-22).** Mastercraft's tooltip lines put our Cyrillic font on, then set our
 Ukrainian, but never ran CharFix: a " · " from Mastercraft, or a ʼ in a ClassicUA or UALL Forever name, drew as a box.
 Rule: every tooltip line of ours goes through the core's `U.TipFix` once our font is on, before `SetText`, and is read

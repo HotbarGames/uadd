@@ -33,6 +33,7 @@ EVIDENCE = {
     "flow_dialogueui": [PROOF, CUTS, PASSED],
     "flow_bs": [PROOF, CUTS, PASSED],
     "flow_button": [PROOF, CUTS, PASSED],
+    "flow_font_sweep": [CUTS],
     "flow_att": [PROOF, CUTS, PASSED],
     "flow_safe": [PROOF],
     "flow_core_tipwait": [PROOF],
