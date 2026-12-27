@@ -70,6 +70,7 @@ Fix = function(fs, byDUI)
     local p, size, flags = fs:GetFont()
     if not p then return end
     if HasCyr(p) then
+        UADD.OwnCyr(fs)                               -- its own Cyrillic font: noted, it may lose the letters
         if byDUI then changed[fs] = nil return end    -- DialogueUI chose a Cyrillic font itself
         if not (changed[fs] and changed[fs].follows) or not UADD.IsCyrFont(p) then return end
         -- Ours, on a FontString that followed its font object. DialogueUI's FontUtil changes the

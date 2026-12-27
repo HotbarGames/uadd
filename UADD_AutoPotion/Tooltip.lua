@@ -25,7 +25,7 @@ local tip                 -- GameTooltip
 -- back at once when ours did not take (U.FontUndo; tools/harness/tiphand.py).
 local function FontOn(fs, l)
     if not fonts[fs] then
-        if UADD.IsCyrFont((fs:GetFont())) then return end
+        if UADD.OwnCyr(fs) then return end
         fonts[fs] = UADD.SaveFont(fs)
     end
     if UADD.CyrOnLocked(fs) or UADD.CyrOnOwn(fs, fonts[fs]) then return end

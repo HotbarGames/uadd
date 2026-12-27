@@ -13,16 +13,16 @@ A: all modules; P: some/once.
 - 44* P Hand-set font: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
 - 45*+ A Cyr: Cyr font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
 - 46*+ A Button states: all Cyr (U.ButtonCyr/-Back) or none; protected: EN. BoxGuard: U.BoxGiveUp
-- 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box: record loops
+- 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box loops
 - 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
 - 70+ P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Box per char in drawn file (U.BoxChars); new_module.py seeds
 - 76+ A Char our file lacks: look-alike/other font, else drop mark; keep letter (U.CharFix)
-- 95 P Addon's hand-set font file after update: hook redraw, Fix lines
+- 95 P Addon's hand-set font after update: hook redraw
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 - 106 P Icon at EN width: re-place at SetText/-Font
-- 114 A Our font object: U.KeepFont/KeptFont
+- 114 A Font object: U.KeepFont/KeptFont; font left on: U.OwnCyr; chat: U.ChatDraws
 
 ## Hooks, shared state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA

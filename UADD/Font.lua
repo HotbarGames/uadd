@@ -68,6 +68,8 @@ end
 -- can prove a label's font was set by hand (`byhand`). `unsafe`: no object of its chain may go back (lesson 47): the
 -- font stays. Never ours as its own (U.OurObject): no object, and U.FontBack takes ours off (U.FontOursOff).
 function U.SaveFont(fs)
+    local own = U.FontLent(fs)                       -- ours lent by the core (OwnFont.lua U.OwnFonts): its own font
+    if own then return own end
     local p, s, f = fs:GetFont()
     local o, unsafe = U.SafeFontObject(fs)
     o = U.FontBase(o)

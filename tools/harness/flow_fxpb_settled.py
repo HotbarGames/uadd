@@ -21,8 +21,8 @@ def checks(check, _eq, M, Cyr, S):
           f"{M.settled('lock')} {M.font('lock')}")
     M.setFont("lock", FRIZ, 12, "")
     M.wait(3.2)
-    p = M.font("lock")[0]
-    check(FONT_STEP, Cyr(p) and txt(M.text("lock")) == S["Lock Bar"], f"{p} {M.text('lock')!r}")
+    p, own = M.font("lock")[0], M.kept("lock")[0]   # its own record: the core's net alone (U.OwnFonts) is not enough
+    check(FONT_STEP, Cyr(p) and own is True and txt(M.text("lock")) == S["Lock Bar"], f"{p} {own} {M.text('lock')!r}")
     M.setFont("lock", ARIALN, 12, "")   # its own Cyrillic font again: ours steps back, no record kept
     M.wait(3.2)
     check("settled: its own ARIALN again", txt(M.font("lock")[0]) == ARIALN and M.kept("lock")[0] is False,

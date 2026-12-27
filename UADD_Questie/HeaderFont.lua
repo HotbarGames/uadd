@@ -52,7 +52,7 @@ local function Ours()
     if not (base and path) then return nil end
     local _, size, flags = base:GetFont()
     local f = rawget(_G, FONT_OBJECT) or CreateFont(FONT_OBJECT)   -- one name, made once
-    pcall(f.SetFont, f, path, size or 13, flags or "")
+    pcall(UADD.KeepFont, f, path, size or 13, flags or "")         -- kept over another addon's font (lesson 114)
     if not UADD.IsCyrFont((f:GetFont())) then return nil end
     f:SetTextColor(base:GetTextColor())
     f:SetShadowColor(base:GetShadowColor())

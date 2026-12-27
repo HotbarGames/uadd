@@ -12,6 +12,7 @@
 - Questie: запитання «так чи ні» (видалити нотатку, скинути профіль тощо) більше не ризикують показати квадратики замість літер.
 - Glowing Bars: довгі підказки й сторінка довідки тепер українською повністю.
 - OneForAll: картка ефекту, що вперше з'явилась у бою, більше не чекає його кінця, щоб заговорити українською.
+- Інший аддон поставив на всю гру шрифт без української (так уміють BetterBlizzFrames і EllesmereUI)? Наші тексти на екрані повернуть собі літери замість квадратиків.
 
 ---
 
@@ -25,6 +26,7 @@ Fixed:
 - Questie: its yes-or-no questions (delete a note, reset a profile and so on) no longer risk showing boxes instead of letters.
 - Glowing Bars: the long hints and the Help page are now fully in Ukrainian.
 - OneForAll: a buff card that first shows up in a fight no longer waits for its end to speak Ukrainian.
+- Did another addon give the whole game a font with no Ukrainian in it (BetterBlizzFrames and EllesmereUI can)? Our texts on screen get their letters back instead of boxes.
 
 ## 1.6.3
 

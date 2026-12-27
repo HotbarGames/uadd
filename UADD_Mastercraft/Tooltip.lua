@@ -91,7 +91,7 @@ local function Put(tip, fs, uk, en)
     -- A line that keeps a file set by hand over any object gets ours by hand (U.CyrOnOwn, lesson 44).
     -- Then CharFix in the file drawn (" · ", lesson 76: TipChar.lua); a letter it cannot draw: English too.
     local was = had or U.SaveFont(fs)
-    local took = U.IsCyrFont((fs:GetFont())) or U.CyrOnLocked(fs) or U.CyrOnOwn(fs, was)
+    local took = U.OwnCyr(fs) or U.CyrOnLocked(fs) or U.CyrOnOwn(fs, was)
     local s = took and ns.TipChar(fs, uk)
     if not s then if not had then pcall(U.FontBack, fs, was) end return end
     changed[tip][fs] = was

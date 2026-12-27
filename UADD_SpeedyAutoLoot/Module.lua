@@ -59,7 +59,7 @@ end
 -- A Cyrillic font object of ours first; only where that does not take, the file by hand (U.CyrOnOwn, lesson 44).
 local function IsCyr(fs) local ok, p = pcall(fs.GetFont, fs) return ok and U.IsCyrFont(p) end
 local function CyrOn(fs)
-    if IsCyr(fs) then return true end
+    if IsCyr(fs) then return U.OwnCyr(fs) end
     local okS, was = pcall(U.SaveFont, fs)
     if not okS or type(was) ~= "table" then return false end
     local ok, took = pcall(U.CyrOnLocked, fs)

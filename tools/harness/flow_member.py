@@ -13,8 +13,8 @@ from loader import read_text
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = "family member: off gives each label its own font back"
 REDO = "family member: a Latin font set later redoes ours"
-SKIP = ("    if not changed[fs] and UADD.CyrHolds(fs) and not UADD.OurObject(fs:GetFontObject()) then family[fs] = true"
-        " return true end\n")
+SKIP = ("    if not changed[fs] and UADD.CyrHolds(fs) and not UADD.OurObject(fs:GetFontObject()) then family[fs] = "
+        "UADD.OwnCyr(fs) return true end\n")
 HOOKS = ('    if not hookedFont[fs] then              -- before the skip below (as UADD/AceFont.lua): a Latin font set'
          ' later redoes ours\n        hookedFont[fs] = true\n        hooksecurefunc(fs, "SetFont", OnFont)\n'
          '        if fs.SetFontObject then hooksecurefunc(fs, "SetFontObject", OnFont) end\n    end\n')

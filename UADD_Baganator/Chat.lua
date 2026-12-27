@@ -79,7 +79,7 @@ local saved = setmetatable({}, { __mode = "k" })
 local function Fix(fs)
     if type(fs) ~= "table" then return end
     local ok, path = pcall(fs.GetFont, fs)
-    if ok and U.IsCyrFont(path) then return end
+    if ok and U.IsCyrFont(path) then U.OwnCyr(fs) return end
     if not saved[fs] then
         local okS, was = pcall(U.SaveFont, fs)
         if okS and type(was) == "table" then saved[fs] = was end

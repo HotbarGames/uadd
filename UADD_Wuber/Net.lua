@@ -18,7 +18,7 @@ local function Font(fs)
     local t = ns.TextOf(fs)
     if t and ns.Cyr(t) then
         -- "+50s from Вася. Tonight: 5g · 2 riders": our file has no such dot, the core swaps it while that file draws
-        if U.IsCyrFont((fs:GetFont())) or U.CyrFix(fs, kept) then U.Glue.Watch(fs, "wub") end
+        if U.OwnCyr(fs) or U.CyrFix(fs, kept) then U.Glue.Watch(fs, "wub") end
     elseif kept[fs] then
         U.CyrUnfix(fs, kept)
     end

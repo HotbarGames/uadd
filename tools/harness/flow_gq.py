@@ -222,7 +222,7 @@ CUTS = {
                  "    if face and U.IsCyrFont(face) then pcall(U.FontsForced, U.FontBack, w, was) end", "fonts"),
     # a language picked while held keeps our font: step 5's "English picked while held" must fail
     "langheld": ("Module.lua", "        return U.FontsForced(Steps, false)\n", "        return Steps(false)\n", "fonts"),
-    "fresh": ("Fonts.lua", "    if U.IsCyrFont(face) then return end                  -- ours (or a Cyrillic face) "
+    "fresh": ("Fonts.lua", "    if U.IsCyrFont(face) then pcall(U.OwnCyr, w) return end   -- ours (or a Cyrillic face) "
               "is on: keep what we saved", "", "fonts"),
     "known": ("Fonts.lua", "    for w in pairs(known) do", "    for w in pairs(saved) do", "fonts"),
     "guide": ("Glued.lua", '    hooksecurefunc(fs, "SetText", Guard(OnBody))', "", "guide"),

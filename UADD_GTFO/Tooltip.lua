@@ -23,7 +23,7 @@ local tip                 -- GameTooltip
 -- Our object on the line, read back (lessons 2, 18, 44); it did not take: its own back and the English again.
 local function FontOn(fs, l)
     if not fonts[fs] then
-        if U.IsCyrFont((fs:GetFont())) then return end
+        if U.OwnCyr(fs) then return end
         fonts[fs] = U.SaveFont(fs)
     end
     if U.CyrOnLocked(fs) or U.CyrOnOwn(fs, fonts[fs]) then return end

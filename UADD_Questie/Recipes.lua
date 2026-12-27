@@ -125,7 +125,7 @@ local function Translate(fs, set)
     if wait then Later() end
     if not out then return end
     -- The font first (lesson 45, as Coords.lua): no Cyrillic font takes, the English stays (CyrFix put its own back).
-    if not U.IsCyrFont((fs:GetFont())) and not U.CyrFix(fs, kept) then
+    if not U.OwnCyr(fs) and not U.CyrFix(fs, kept) then
         memo[fs] = nil
         return
     end
@@ -153,7 +153,7 @@ end
 local function Follow(fs)
     local text = U.Plain(fs:GetText())
     if text and text:find(CYR) then
-        if not U.IsCyrFont((fs:GetFont())) then U.CyrFix(fs, kept) end
+        if not U.OwnCyr(fs) then U.CyrFix(fs, kept) end
     elseif kept[fs] then
         U.CyrUnfix(fs, kept)
     end

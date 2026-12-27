@@ -14,22 +14,49 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-27, found while fixing the case below, in 1.6.3 too, not fixed: the chat, when its font has no Cyrillic.
-  An addon that puts one font on all of the game's text (BetterBlizzFrames, EllesmereUI) sets it on the chat windows by
-  hand too, and nothing of ours asks whether the chat's font draws our lines. Boxes: UADD's own messages, the lines a
-  module translates, and what Questie prints itself from its l10n table. To see it: that addon's font setting with a
-  Latin-only font, then `/uadd` or a Questie message in the chat.
+- OPEN 2026-12-27, in 1.6.3 too, what is left of the chat case (the rest is closed below): the chat's font has no
+  Cyrillic (an addon that puts one font on all text) and an addon prints our Ukrainian from its OWN word table, which our
+  module filled. Left, each with a few printed lines: Bagnon (its /-command help, two errors), BugSack, Forever Quest
+  Pins, GatherMate2, LiteMount, OpenMap, Scrap (sold, repaired), TellMeWhen, TomTom (lines with no game name),
+  WhatTheWhisper, Wuber. To see it: such a font setting with a Latin-only font, then `/wtw help`. Not this case: BigWigs,
+  Deadly Boss Mods, Mastercraft and all modules whose chat lines go through U.ChatHook or U.PrintHook.
 
-- OPEN 2026-12-27, found by the review of the case below, in 1.6.3 too, not fixed: a text of ours on the ADDON'S own font
-  object, which had Cyrillic, so ours was not put on it. The same font setting gives that object a Latin file. First
-  swept in a fight: boxes until the fight ends. After many font changes in a row a new text there waits for the next
-  draw, up to 10 minutes. Texts on our own objects are right within a second. To see it: that setting on, `/reload` in a
-  fight. Planned: such texts are listed, and U.FontTick puts our font on them, in a fight too.
+- OPEN 2026-12-28, in 1.6.3 too (there longer), what is left of the case of the addon's own font object (closed below):
+  short boxes on a text of ours there after its font turned Latin. Measured in the harness only. (a) An addon sets its
+  font on every font object: boxes from that moment till our work reaches the text, 60 texts a frame from the next
+  frame on: a closed window of 300 texts opened 1 or 2 frames later had them for 4 frames (0.07 s); of 4000 texts the last
+  hidden ones for 0.55 s. (b) It changes only its own object: up to a second more, as we look once a second; with 3000
+  texts, the font changed again while theirs was going back, 1.47 s at most. (c) It sets a Latin file by hand on
+  the texts themselves and touches no font object: 50 to 100 such texts are looked at a second, so 1 s for a few, 22 s
+  for the last of 1000 changed at once (the box guard was on in that run).
+
+Closed 2026-12-27, found while fixing the font objects' case below (no in-game look, rule of 2026-12-02), in 1.6.3 too:
+the chat, when an addon set a font with no Cyrillic on it. UADD's own messages, the lines our modules translate and what
+Questie prints from its l10n table were boxes. Fixed: before each line UADD asks whether that window's font draws it
+(UADD/Print.lua U.ChatDraws); only when it surely does not, a translated line goes out in English as the addon wrote it,
+UADD's own in Latin letters (U.ChatLatin), Questie's in English at the source (UADD_Questie/ChatWords.lua). The chat's
+font and lines others print are never touched, nor what Questie sends to the group. FRIZQT__.TTF set by hand on the chat
+and its object counts as Latin; only the client's own ARIALN.TTF is let through. A line printed before the font changed
+cannot change: not a case of its own. Check: `python3 tools/harness/flow_font_chat.py --prove` (mutants
+`chathook`, `family`, `printed`, `own`, `questie`, `inside`, `sent` and more),
+`python3 -m unittest tools.test_questie_chat` (a new key that Questie prints).
+
+Closed 2026-12-27, found by the review of the font objects' case below (no in-game look, rule of 2026-12-02), in 1.6.3
+too: a text of ours on the ADDON'S own font object, which had Cyrillic, so ours was not put on it, after a sweep gave
+that object a Latin file: boxes till a fight's end, or up to 10 minutes after many changes in a row. Fixed: such texts
+are noted (UADD/OwnFont.lua U.OwnCyr, asked by the core and the modules where they leave a font on) and get our font, at
+most 60 a frame, the shown ones first, then the hidden ones: from the frame after a sweep on, in a fight or not, else
+from the next look, once a second (U.OwnFonts). A secure button's text waits for the fight's end. A text with a file or
+size set by hand over its object is looked at by itself, also with the object's own file and size. The font changed again
+while a text's own goes back: no text stays in boxes (before: 589 of 3000 for good). The box guard's repair of such a text
+keeps its own font too, so it comes back with the English. How long boxes may still show: the open case above. Check:
+`python3 tools/harness/flow_font_sweep.py --prove` steps 14-22 (mutants `own`, `ownframe`, `owntick`, `owneach`,
+`ownlater`, `ownopened`, `ownguard`, `ownsame`, `ownanew`, `owndraws`, `ownslow`, `ownhidden`, `ownfirst` and more).
 
 Closed 2026-12-27, found by a review (a probe; no in-game look, rule of 2026-12-02), in 1.6.3 too, every module: an
 addon that puts one font on all of the game's text (BetterBlizzFrames, EllesmereUI) sets its file on every font object
 of GetFonts(), ours too (UADD_CyrFont*, UADD_CyrFontB*, UADD_AltFont*). With a file that has no Cyrillic our Ukrainian
-on screen turned into boxes, and the kept objects went on new texts unread. Fixed (the chat is the open case above):
+on screen turned into boxes, and the kept objects went on new texts unread. Fixed (the chat and the addon's own objects: above):
 UADD/FontObject.lua U.KeepFont (a post-hook on each object of ours puts our file back in the same call), U.FontTick
 (every object of ours read once a second and put back, a fight too, so it holds also where such a hook does not run:
 boxes for a second at most), U.KeptFont (read back before it is used again; Font.lua, ButtonFont.lua, CharFix.lua), one

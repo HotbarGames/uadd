@@ -17,12 +17,20 @@ short and a long text, a tooltip line, a file set by hand, CharFix's object, a b
      of a button are ours again within about a second, in a fight too.
  10. The redraw's gap is short again after a calm minute. 11. An object lost to the addon's guard: tried again later.
  12. Nobody sets a font: one read an object a second, no sets. 13. The sweep over a real module's windows (GTFO's).
+ 14. A text on the addon's own Cyrillic font, first swept in a fight (AceFont's, the walker's, a tooltip's, one with a
+     file set by hand, one shown later; a secure button's waits), then held, off, and saved by a module.
+ 15. A new such text after 7 font changes. 16. A SetFont that throws; no flags read back. 17. 4000 such texts: cost, a
+     little a frame, the shown ones first, the hidden ones too. 18. Such a text with a file or size set by hand over its
+     object, then Latin; our loan back once its object draws again. 19. The box guard first on such a text.
+ 20. A closed window opened right after a sweep. 21. The object's own file by hand, then a Latin one.
+ 22. 3000 such texts, the font changed at several moments of the give-back, a fight too: the last readable in 2 s.
   * Mutants (--prove): each step fails with its part of the fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_font_sweep.py [--prove]
 """
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -36,7 +44,8 @@ from flow_pawn_game import errors  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 
 
-LUA = ("flow_button.lua", "menu_compositor.lua", "flow_font_sweep.lua", "flow_font_sweep_more.lua")
+LUA = ("flow_button.lua", "menu_compositor.lua", "flow_font_sweep.lua", "flow_font_sweep_more.lua",
+       "flow_font_sweep_own.lua", "flow_font_sweep_own2.lua")
 
 
 def game(step, cut=None, cuts=None):
@@ -70,7 +79,17 @@ gap = _step("10 the redraw's gap is short again after a calm minute", "sweepGap"
 retry = _step("11 one object lost: few tries, then ours again", "sweepRetry")
 cost = _step("12 nobody sets a font: a read an object a second, no sets", "sweepCost")
 landed = _step("13 a real module (GTFO's), its windows shown: no box, at once", "sweepLanded")
-STEPS = (shown, off, login, read_back, tick, fight, lost, adopt, combat, dead, gap, retry, cost)
+own_fight = _step("14 the addon's own Cyrillic font, first swept in a fight; held, off, saved by a module", "ownFight")
+own_later = _step("15 a new text on it after 7 font changes: a moment, not minutes", "ownLater")
+own_odd = _step("16 a SetFont that throws is lost and tried again; no flags read back", "ownOdd")
+own_cost = _step("17 4000 such texts: few reads a second; after a sweep a little a frame, shown ones first", "ownCost")
+own_hand = _step("18 a file by hand over the addon's Cyrillic object; the loan back when that object draws again", "ownHand")
+own_guard = _step("19 the box guard first on such a text: its own font still back with the English", "ownGuard")
+own_opened = _step("20 a closed window of 300 such texts, opened right after a sweep outside a fight", "ownOpened")
+own_same = _step("21 the object's own file by hand, then a Latin one by hand", "ownSame")
+own_turn = _step("22 3000 such texts, the font changed while theirs goes back: how long till the last", "ownTurn")
+STEPS = (shown, off, login, read_back, tick, fight, lost, adopt, combat, dead, gap, retry, cost, own_fight, own_later,
+         own_odd, own_cost, own_hand, own_guard, own_opened, own_same, own_turn)
 
 
 def run_checks():
@@ -89,6 +108,13 @@ def run_checks():
             facts["the hook dead, boxes at most"] = [txt(x) for x in c.lines(M.dead)]
         if step is cost:
             facts["reads a second"] = f"{M.cost:.1f} for {int(M.objects)} objects"
+        if step is own_cost:
+            facts["4000 own-font texts"] = {k: round(float(M.own[k]), 2) for k in
+                                            ("quiet", "reads", "sweep", "frame", "sets", "shown", "hidden", "after")}
+        if step is own_opened:
+            facts["300 hidden texts, frames of boxes"] = [int(M.opened[i]) for i in (1, 2)]
+        if step is own_turn:
+            facts["3000 texts, the last readable after"] = f"{float(M.turn):.2f} s ({txt(M.turns)})"
     c = flow_gtfo.shown()
     for f in LUA:
         c.lua.execute(read_text(os.path.join(HERE, f)))
@@ -106,7 +132,7 @@ CUTS = {
     "button": ("UADD:ButtonFont.lua", "U.KeepFont(mine, path, size, flags)",
                "(mine:SetFont(path, size, flags) or U.IsCyrFont((mine:GetFont())))", shown),
     "alt": ("UADD:CharFix.lua", "U.KeepFont(o, path, size, flags)", "o:SetFont(path, size, flags)", shown),
-    "redraw": ("UADD:FontObject.lua", "    U.TellAgain()  ", "    do end  ", shown),
+    "redraw": ("UADD:FontObject.lua", "    U.TellAgain()  ", "    do end  ", combat),
     "readback": ("UADD:Font.lua", "U.KeptFont(o)", "true", read_back),
     "tick": ("UADD:Guard.lua", "pcall(U.FontTick)", "do end", tick),
     "gap": ("UADD:FontObject.lua", "math.min(gap * 2, GAP_MAX)", "0", fight),
@@ -117,29 +143,67 @@ CUTS = {
     "deadtick": ("UADD:Guard.lua", "pcall(U.FontTick)", "do end", dead),
     "deadfirst": ("UADD:FontObject.lua", "for o, p in pairs(pins) do", "for o, p in next, { [next(pins)] = pins[next(pins)] } do",
                   dead),                                                                # the look at one object only
-    "calm": ("UADD:FontObject.lua", "        if wait < -CALM then gap = GAP end\n", "", gap),
+    "calm": ("UADD:FontObject.lua", "    if calm then gap, nextAt = GAP, 0 end\n", "", gap),
+    "calmlast": ("UADD:FontObject.lua", "gap, nextAt = GAP, 0", "gap = GAP", gap),
+    "own": ("UADD:OwnFont.lua", "    Note(fs, o or EACH)\n    return true", "    return true", own_fight),
+    "ownframe": ("UADD:FontObject.lua", "U.SafeCall(U.OwnFonts, true)", "do end", own_fight),
+    "owntick": ("UADD:FontObject.lua", "    U.SafeCall(U.OwnFonts, queued", "    U.SafeCall(tostring, queued", own_fight),
+    "owneach": ("UADD:OwnFont.lua", "or o == EACH and all then", "then", own_fight),
+    "ownsecure": ("UADD:OwnFont.lua", "return not Waits(fs)", "return true", own_fight),
+    "ownsave": ("UADD:OwnFont.lua", "    local was = lent[fs]\n", "    local was = nil\n", own_fight),
+    "ownback": ("UADD:OwnFont.lua", "    U.CyrUnfix(fs, lent)\n", "", own_fight),
+    "ownhidden": ("UADD:OwnFont.lua", "Put(hidden, fs) return false end", "return false end", own_fight),
+    "ownhiddenall": ("UADD:OwnFont.lua", "Put(hidden, fs) return false end", "return false end", own_cost),
+    "ownfixes": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 100, 99999, 99999, {}", own_cost),
+    "ownfirst": ("UADD:OwnFont.lua", "if not late and not U.Secret(v) and not v then", "if false then", own_cost),
+    "ownsize": ("UADD:OwnFont.lua", " or math.abs((tonumber(at) or 0) - (tonumber(size) or 0)) >= 0.5 then", " then",
+                own_same),
+    "ownfile": ("UADD:OwnFont.lua", "if Low(p) ~= Low(file) or", "if not U.IsCyrFont(p) or", own_same),
+    "ownanew": ("UADD:OwnFont.lua", "            U.OwnCyr(fs)                              -- noted anew", "            -- noted anew",
+                own_same),
+    "ownreturn": ("UADD:OwnFont.lua", "not (was.own or was.byhand) and Draws(o) then", "false then", own_hand),
+    "ownace": ("UADD:AceFont.lua", "if not rec[fs] then UADD.OwnCyr(fs) end", "do end", own_fight),
+    "ownwalk": ("UADD:Walk.lua", "else pcall(U.OwnCyr, fs) end", "end", own_fight),
+    "owntip": ("UADD:Lines.lua", "not U.OwnCyr(fs)", "not U.IsCyrFont((fs:GetFont()))", own_fight),
+    "ownlater": ("UADD:FontObject.lua", "        U.SafeCall(U.OwnFonts, true)",
+                 "        if InCombatLockdown() then U.SafeCall(U.OwnFonts, true) end", own_later),
+    "ownopened": ("UADD:FontObject.lua", "        U.SafeCall(U.OwnFonts, true)",
+                  "        if wait > 0 or InCombatLockdown() then U.SafeCall(U.OwnFonts, true) end", own_opened),
+    "ownguard": ("UADD:BoxGuard.lua", "local ok, own = pcall(U.OwnRepair, fs)", "local ok, own = false", own_guard),
+    "ownsame": ("UADD:OwnFont.lua", "Turn(false, SLICE / 2)", "SLICE / 2", own_same),
+    "owndraws": ("UADD:OwnFont.lua", "    draws = {}                                        -- the font", "    -- the font",
+                 own_turn),
+    "ownslow": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 100, 400, 20, {}", own_turn),
+    "ownslice": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 9999, 400, 60, {}", own_cost),
+    "throws": ("UADD:FontObject.lua", "local ok, yes = pcall(PutFile, o, p)", "local ok, yes = true, PutFile(o, p)", own_odd),
+    "flags": ("UADD:FontObject.lua", '(flags or "") == p.how', "flags == p.how", own_odd),
     "retry": ("UADD:FontObject.lua", " or ticks % RETRY == 0", "", retry),
     "tries": ("UADD:FontObject.lua", "if not p.lost or ticks % RETRY == 0 then", "if true then", retry),
     "hair": ("UADD:FontObject.lua", "< 0.05", "== 0", cost),
 }
 
 
+def prove_one(name):
+    """One cut: a fresh game without that part; its step must fail. Returns (good, the line to print)."""
+    step = CUTS[name][3]
+    c, M = game(step, cut=name, cuts={k: v[:3] for k, v in CUTS.items()})
+    said = []
+    ok = step(lambda n, good, detail="": said.append(detail), c, M)
+    was = bool(M.wasCut)
+    good = was and ok is False
+    return good, (("ok    " if good else "FAIL  ") + f"cut {name}: cut={was}, step {step.__name__} ok={ok}  "
+                  + " ".join(str(x) for x in said)[:160])
+
+
 def prove():
-    """Each cut: a fresh game without that part; the step must fail. Returns the exit code."""
-    cuts = {k: v[:3] for k, v in CUTS.items()}
-    bad = []
-    for name, (_, _, _, step) in CUTS.items():
-        c, M = game(step, cut=name, cuts=cuts)
-        said = []
-        ok = step(lambda n, good, detail="": said.append(detail), c, M)
-        was = bool(M.wasCut)
-        good = was and ok is False
-        print(("ok    " if good else "FAIL  ") + f"cut {name}: cut={was}, step {step.__name__} ok={ok}  "
-              + " ".join(said)[:160])
-        if not good:
-            bad.append(name)
-    print(f"{len(CUTS) - len(bad)}/{len(CUTS)} cuts break their step")
-    return 1 if bad else 0
+    """Every cut, 4 at a time (one by one they were too slow for tools/test_prove.py in the push). Returns the exit code."""
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        res = list(ex.map(prove_one, CUTS))
+    for _, line in res:
+        print(line)
+    good = sum(1 for g, _ in res if g)
+    print(f"{good}/{len(CUTS)} cuts break their step")
+    return 0 if good == len(CUTS) else 1
 
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_font_sweep.py [--prove]

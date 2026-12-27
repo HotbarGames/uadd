@@ -121,7 +121,8 @@ on each object, ours too. Texts follow an object live, so with a Latin file all 
 module, with no call on any text. We made our objects once and used them again unread. The box guard mended only short
 one-line texts, each by hand, over about 10 seconds; texts of two lines, over 200 bytes or under 3 Cyrillic letters
 stayed boxes. EllesmereUI's "all game text" font does the same. The harness gave a text a copy of its object's font, so no
-check saw it. Such an addon re-fonts the chat too: still open (docs/OPEN-BOXES.md).
+check saw it. A text of ours on the addon's own Cyrillic font got no font of ours, so a sweep in a fight left it in boxes
+till the fight's end. And the chat: such an addon sets its font on the chat windows, where a printed line stays as it is.
 
 **Rule.** What `CreateFont` makes is shared: anybody may change it. Our object is made by `U.KeepFont` (a post-hook puts
 our file back in the same call, once per call of theirs) and used again only after `U.KeptFont`. When their side wins,
@@ -129,12 +130,24 @@ our texts go English. A text on the addon's own Cyrillic object can lose it: the
 rarer each time. A fix never rests on a hook only the client can prove: `U.FontTick` reads every object of ours once a
 second and puts our file back, in a fight too. Compare a font with what it read back when ours went on, size within a
 hair, not with what we asked for: else a client that writes it another way is set again every second.
+A module that leaves a text's font on because it draws Cyrillic asks `U.OwnCyr(fs)`, not `U.IsCyrFont`: that notes the
+text, and `U.OwnFonts` (the same tick, and the frame after a sweep) lends it our font once its own has no
+Cyrillic. Its own goes back within a second after off. A secure frame's text waits for the fight's end. Hidden texts
+count too, or a window opens with boxes; thousands of texts are done a few a frame, the shown ones first. A file or size
+set by hand over an object: the object tells nothing of that text. Work spread over frames reads the font anew each
+frame: one kept from its start dropped texts for good when the font changed meanwhile.
+A chat line is judged before it is printed (`U.ChatDraws`): only a font that surely has no Cyrillic turns the line to
+English (UADD's own to Latin letters, `U.ChatLatin`); one we cannot judge counts as drawing. Never touch lines others
+print. An addon that prints our words from its own table needs its printed keys in English then, at the source; what it
+SENDS to other players never depends on this player's font, so a key used both ways turns only in the print call.
 
-**Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `Font.lua`, `ButtonFont.lua`, `CharFix.lua`, `Guard.lua`
-(once a second). Harness: `wow_fontlive.lua` (live objects, `GetFonts`).
+**Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `OwnFont.lua` (`U.OwnCyr`, `U.OwnFonts`), `Font.lua`,
+`ButtonFont.lua`, `CharFix.lua`, `Guard.lua` (once a second). Chat: `Print.lua`, `Lines.lua`,
+`UADD_Questie/ChatWords.lua` with `ChatKeys.lua` (`tools/extract_questie_chat.py`). Harness: `wow_fontlive.lua`.
 
-**Check.** `python3 tools/harness/flow_font_sweep.py --prove`; step 9 runs with the hook dead. Only the client shows:
-that a hook on a font object runs for another addon's call (if not: boxes for up to a second after the change).
+**Check.** `python3 tools/harness/flow_font_sweep.py --prove` (step 9: the hook dead; 14-22: `U.OwnCyr`),
+`python3 tools/harness/flow_font_chat.py --prove`, `python3 -m unittest tools.test_questie_chat` (a new printing key).
+Only the client shows: that a hook on a font object runs for another addon's call (if not: boxes for up to a second).
 
 **Lesson 76 again (Mastercraft, 2026-12-22).** Mastercraft's tooltip lines put our Cyrillic font on, then set our
 Ukrainian, but never ran CharFix: a " · " from Mastercraft, or a ʼ in a ClassicUA or UALL Forever name, drew as a box.

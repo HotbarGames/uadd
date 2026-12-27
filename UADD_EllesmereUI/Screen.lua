@@ -70,8 +70,8 @@ end
 -- so a window drawn before our font was in keeps its Latin face. Our font on this line only (U.CyrFix, its own kept
 -- for off); none took: false, the English stays.
 local function CyrOn(fs)
-    local ok, p = pcall(fs.GetFont, fs)
-    if ok and U.IsCyrFont(p) then return true end
+    local ok, own = pcall(U.OwnCyr, fs)
+    if ok and own then return true end
     local okF, took = pcall(U.CyrFix, fs, kept)
     return okF and took == true
 end

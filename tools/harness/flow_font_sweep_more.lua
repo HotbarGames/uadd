@@ -99,6 +99,12 @@ function M.sweepGap()
     Bad(bad, Draws(0.2) == 1, "a sweep after the calm: no redraw at once")
     Sweep()
     Bad(bad, Draws(11) == 1, "the next one: no redraw within 11 s, so the gap is still long")
+    for _ = 1, 180 do Sweep() Pump(0.5) end                      -- a last redraw, then a calm shorter than its gap
+    local n, t = mod.draws, 0
+    while mod.draws == n and t < 700 do Pump(1) t = t + 1 end
+    Pump(math.max(0, 65 - t))
+    Sweep()
+    Bad(bad, Draws(0.2) == 1, "65 s after the last sweep, the gap not over: no redraw at once")
     return bad
 end
 

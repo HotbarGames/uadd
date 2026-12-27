@@ -127,8 +127,8 @@ end
 local function Repair(fs)
     local sample = U.BoxSample(fs)
     repairs = repairs + 1
-    pcall(U.CyrOnLocked, fs)
-    if BoxesAt(fs) and not U.Locked(fs) then
+    local ok, own = pcall(U.OwnRepair, fs) if not (ok and own) then pcall(U.CyrOnLocked, fs) end   -- OwnFont.lua
+    if not (ok and own) and BoxesAt(fs) and not U.Locked(fs) then
         local path, _, size, flags = U.CyrFontPath(), fs:GetFont()
         if path then pcall(U.SetFontSelf, fs, path, tonumber(size) or 12, flags or "") end
     end
@@ -297,3 +297,4 @@ end
 -- For the checks: repairs tried so far; is this text watched?
 function U.BoxRepairs() return repairs end
 function U.BoxWatched(fs) return watched[fs] ~= nil end
+U.BoxWidth = Width                                       -- Print.lua: can a chat font draw our letters

@@ -52,7 +52,7 @@ local function Put(w)
     if type(face) ~= "string" or type(size) ~= "number" then return end
     if not known[w] then known[w], nknown = true, nknown + 1 end   -- also while off: "on" later needs it
     if not ns.Loc.InForce() then return end
-    if U.IsCyrFont(face) then return end                  -- ours (or a Cyrillic face) is on: keep what we saved
+    if U.IsCyrFont(face) then pcall(U.OwnCyr, w) return end   -- ours (or a Cyrillic face) is on: keep what we saved
     local okS, was = pcall(U.SaveFont, w)                 -- ours is not on it now: its own font (lesson 32)
     if not okS or type(was) ~= "table" or not Cyr() then return end
     saved[w] = was

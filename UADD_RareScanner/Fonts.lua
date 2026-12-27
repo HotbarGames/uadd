@@ -49,7 +49,7 @@ local function FontOn(fs)
         if U.GuardWatch then U.GuardWatch(fs) end
     end
     local p = fs:GetFont()
-    if not p or U.IsCyrFont(p) then return end      -- ours already, or a font with our letters
+    if not p or U.OwnCyr(fs) then return end        -- ours already, or a font with our letters
     local was = U.SaveFont(fs)
     own[fs] = was
     busy = true

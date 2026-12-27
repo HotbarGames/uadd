@@ -67,7 +67,8 @@ function U.Walk(spec)
         if not spec.font then return true end
         local okH, holds = pcall(U.CyrHolds, fs)
         if okH and holds then
-            if saved[fs] then fonted[fs] = true end   -- ours, still on (or put on again by a hover)
+            if saved[fs] then fonted[fs] = true       -- ours, still on (or put on again by a hover)
+            else pcall(U.OwnCyr, fs) end              -- its own font: noted, it may lose our letters (lesson 114)
             return true
         end
         if not (saved[fs] and Cyr(fs)) then            -- fresh: the label's font now is not ours (lesson 32)

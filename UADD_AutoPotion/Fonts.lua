@@ -55,7 +55,7 @@ Fix = function(fs, byAddon)
     end
     -- the game's font family draws our letters in its own Cyrillic member (the client reports that file, no object:
     -- the self-test of 2026-12-11): nothing of ours to put on, nothing to save or give back (as UADD/Walk.lua)
-    if not changed[fs] and UADD.CyrHolds(fs) and not UADD.OurObject(fs:GetFontObject()) then family[fs] = true return true end
+    if not changed[fs] and UADD.CyrHolds(fs) and not UADD.OurObject(fs:GetFontObject()) then family[fs] = UADD.OwnCyr(fs) return true end
     guard = true
     local ok, took = pcall(UADD.CyrFix, fs, changed)
     guard = false

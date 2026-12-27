@@ -4,8 +4,11 @@ local H = HARNESS
 
 UIParent = CreateFrame("Frame", "UIParent")
 WorldFrame = CreateFrame("Frame", "WorldFrame")
+-- The client's chat windows are drawn in ChatFontNormal (client_facts.py DEFAULT_OBJECT): ARIALN, a family.
+if not rawget(_G, "ChatFontNormal") then CreateFont("ChatFontNormal"):SetFont("Fonts\\ARIALN.TTF", 14, "") end
 for i = 1, NUM_CHAT_WINDOWS do
     local f = CreateFrame("ScrollingMessageFrame", "ChatFrame" .. i, UIParent)
+    f:SetFontObject(ChatFontNormal)
     CreateFrame("EditBox", "ChatFrame" .. i .. "EditBox", f):SetAutoFocus(false)   -- autoFocus="false" in its XML
     CHAT_FRAMES[i] = "ChatFrame" .. i
 end

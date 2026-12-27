@@ -63,7 +63,7 @@ end
 local function CyrOn(fs)
     local ok, face = pcall(fs.GetFont, fs)
     if not ok then return false end
-    if U.IsCyrFont(face) then return true end
+    if U.IsCyrFont(face) then return U.OwnCyr(fs) end
     local okS, was = pcall(U.SaveFont, fs)              -- ours is not on it now: its own font (lesson 32 again)
     if not okS or type(was) ~= "table" then return false end
     saved[fs] = was

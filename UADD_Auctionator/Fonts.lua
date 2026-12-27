@@ -53,6 +53,7 @@ Fix = function(fs, byAddon)
     local p, size, flags = fs:GetFont()
     if not p or p == path and not byAddon then return end   -- ours already (the per-tick case)
     if HasCyr(p) then
+        UADD.OwnCyr(fs)                                 -- its own Cyrillic font: noted, it may lose the letters
         if byAddon then changed[fs] = nil return end    -- Auctionator chose a Cyrillic font itself
         if not (changed[fs] and changed[fs].follows) or not UADD.IsCyrFont(p) then return end
         local op, osize, oflags = ObjectFont(fs)

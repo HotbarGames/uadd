@@ -60,6 +60,7 @@ FontLSM.lua
 HtmlFont.lua
 Glue.lua
 FontReadBack.lua
+OwnFont.lua
 ButtonFont.lua
 Probe.lua
 GlyphChars.lua

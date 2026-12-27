@@ -71,7 +71,7 @@ local function OnTheirFont(fs)
 end
 
 local function FontOn(fs)
-    if U.IsCyrFont((fs:GetFont())) then return end   -- ours already (kept), or a font with our letters
+    if U.OwnCyr(fs) then return end                  -- ours already (kept), or a font with our letters
     fonts[fs] = nil
     if not hooked[fs] and not U.Locked(fs) then
         hooked[fs] = true

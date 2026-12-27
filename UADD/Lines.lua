@@ -41,7 +41,7 @@ function U.TipLines(o)
         -- (U.CyrOnOwn, lesson 44), and U.FontBack puts that file back.
         changed[tip] = changed[tip] or {}
         local was = changed[tip][fs] or U.SaveFont(fs)
-        if not U.IsCyrFont((fs:GetFont())) and not U.CyrOnLocked(fs) and not U.CyrOnOwn(fs, was) then
+        if not U.OwnCyr(fs) and not U.CyrOnLocked(fs) and not U.CyrOnOwn(fs, was) then
             if not changed[tip][fs] then pcall(U.FontBack, fs, was) end
             return
         end
@@ -199,7 +199,7 @@ local function Wrapped(self, msg, ...) if C.on then C.chat = (C.chat or 0) + 1 e
         busy = true
         local ok, out = pcall(Pick, msg)
         busy = false
-        if ok and type(out) == "string" then msg = out end
+        if ok and type(out) == "string" and U.ChatDraws(self, out) then msg = out end   -- else English (Print.lua)
     end
     return base(self, msg, ...)
 end

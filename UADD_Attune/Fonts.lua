@@ -49,7 +49,7 @@ Fix = function(fs, byAddon)
     if not ShowsCyr(fs) then return end                  -- only texts in Ukrainian
     local p = fs:GetFont()
     if not p then return end
-    if HasCyr(p) then return end      -- ours already (the per-tick case), or Attune chose a Cyrillic font itself
+    if HasCyr(p) then UADD.OwnCyr(fs) return end      -- ours already (the per-tick case), or Attune chose a Cyrillic font itself
     -- Latin now. Attune set a font over ours: that is its latest choice, saved anew below.
     changed[fs] = nil
     guard = true

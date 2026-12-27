@@ -55,7 +55,7 @@ end
 -- A string that shows our name: in a Cyrillic font, read back; else the English name (lesson 101, lesson 2).
 function G.Fix(fs)
     if type(fs) ~= "table" or type(fs.GetText) ~= "function" or fs:GetText() ~= G.NAME then return end
-    if U.IsCyrFont((fs:GetFont())) then return end
+    if U.OwnCyr(fs) then return end
     local was = U.SaveFont(fs)
     local ok, took = pcall(U.CyrOnLocked, fs)
     -- its builder set a file by hand: our object does not take, then our file by hand (lesson 44), read back

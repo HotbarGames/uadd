@@ -25,6 +25,7 @@ function U.Print(msg)
     end
     local frame = DEFAULT_CHAT_FRAME
     local text = "|cff4fc3f7UADD|r " .. tostring(msg)
+    if U.ChatDraws and not U.ChatDraws(frame, text) then text = U.ChatLatin(text) end   -- never boxes (Print.lua)
     if frame and frame.AddMessage then frame:AddMessage(text) else print(text) end
 end
 

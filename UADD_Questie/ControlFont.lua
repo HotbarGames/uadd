@@ -112,7 +112,7 @@ function C.Set(fs, redecide)
         if UADD.GuardWatch then UADD.GuardWatch(fs) end
     end
     local p = fs:GetFont()
-    if not p or UADD.IsCyrFont(p) then return end      -- ours already: never save ours (lesson 32)
+    if not p or UADD.OwnCyr(fs) then return end        -- ours already: never save ours (lesson 32)
     local was = UADD.SaveFont(fs)
     if locked then was.own, was.locked = false, true end
     rec[fs] = was

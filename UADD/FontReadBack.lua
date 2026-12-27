@@ -152,3 +152,6 @@ end
 function U.FontUnwatch(fs, on)
     if oursOn[fs] and not on(fs) then oursOn[fs] = nil end
 end
+
+-- True while the last file set by hand on fs was ours (OwnFont.lua).
+function U.FontHand(fs) return hand[fs] == true end

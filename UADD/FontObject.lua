@@ -120,15 +120,15 @@ function U.OurObject(o) return o ~= nil and ourSet[o] == true end
 --   * One of ours hit = a sweep: objects a module made by its own name (UADD_DJFont1) get our file from the next
 --     frame, and the modules draw once more (U.TellAgain): a text of ours on the addon's or the game's own object
 --     that had Cyrillic till then gets ours now. After the fight; again at most every GAP s, twice as long each time,
---     from GAP again after CALM s with no sweep.
+--     from GAP again after CALM s with no sweep. Till that redraw U.OwnFonts (OwnFont.lua) does those texts.
 local pins = setmetatable({}, { __mode = "k" })       -- our object -> { path, size, flags, file, at, how, busy, lost }
 local SETTERS, GAP, GAP_MAX, CALM = { "SetFont", "SetFontObject", "CopyFontObject" }, 10, 600, 60
 local RETRY = 30                                      -- a lost object: the tick tries again only every RETRY s
-local queued, nextAt, gap, ticks = false, 0, GAP, 0
+local queued, nextAt, gap, ticks, lastAt = false, 0, GAP, 0, 0
 
 -- As it read back when ours went on (file, at, how): the client may write a path or a size another way than we do.
 local function Holds(p, file, size, flags)
-    return p.file ~= nil and file == p.file and flags == p.how and math.abs((tonumber(size) or 0) - p.at) < 0.05
+    return p.file ~= nil and file == p.file and (flags or "") == p.how and math.abs((tonumber(size) or 0) - p.at) < 0.05
 end
 
 local function PutFile(o, p)
@@ -138,7 +138,7 @@ local function PutFile(o, p)
     if not ok then error(err, 0) end
     local file, size, flags = o:GetFont()
     local yes = U.IsCyrFont(file)                     -- read back (lesson 2)
-    p.file, p.at, p.how = yes and file or nil, tonumber(size) or 0, flags
+    p.file, p.at, p.how = yes and file or nil, tonumber(size) or 0, flags or ""
     return yes
 end
 
@@ -155,26 +155,34 @@ local function Adopt()                                -- a module's own named ob
 end
 
 local function Redraw()
+    if not queued then return end                     -- a sooner one drew already
     if U.AfterCombat(Redraw) then return end
     queued, nextAt, gap = false, GetTime() + gap, math.min(gap * 2, GAP_MAX)
     U.TellAgain()                                     -- while the key is held: nothing, its release draws ours anew
 end
 
 local function Swept()
-    if queued or not (C_Timer and C_Timer.After) then return end
+    local now = GetTime()
+    local calm = now - lastAt > CALM                  -- from the last sweep, never from the last redraw
+    lastAt = now
+    if calm then gap, nextAt = GAP, 0 end
+    if queued and not calm or not (C_Timer and C_Timer.After) then return end
     queued = true
     C_Timer.After(0, function()
         U.SafeCall(Adopt)
         local wait = nextAt - GetTime()
-        if wait < -CALM then gap = GAP end
         if wait > 0 then C_Timer.After(wait, Redraw) else Redraw() end
+        -- what no redraw in this frame did, hidden texts too: a font of their own now, one by one (OwnFont.lua)
+        U.SafeCall(U.OwnFonts, true)
     end)
 end
 
 local function Restore(o, p)
     if Holds(p, o:GetFont()) then return end
-    if PutFile(o, p) then p.lost = nil elseif p.lost then return else p.lost = true end   -- lost: said once
+    local ok, yes = pcall(PutFile, o, p)
+    if ok and yes then p.lost = nil elseif p.lost then return else p.lost = true end   -- lost (a throw too): said once
     Swept()
+    if not ok then error(yes, 0) end
 end
 
 local function OnSet(o)
@@ -211,6 +219,7 @@ function U.FontTick()
     for o, p in pairs(pins) do
         if not p.lost or ticks % RETRY == 0 then OnSet(o) end
     end
+    U.SafeCall(U.OwnFonts, queued or GetTime() < nextAt)   -- every text while a redraw waits, or would wait
 end
 
 -- Our object did not take (the line keeps a file set by hand over any object, lesson 44): the object it had before

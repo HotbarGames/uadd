@@ -113,7 +113,10 @@ function A.Set(fs, app, widget)
     end
     local p = fs:GetFont()
     if not p then return end
-    if UADD.CyrHolds(fs) then return Glue(fs) end    -- ours already, or a font with our letters: still the glue (54)
+    if UADD.CyrHolds(fs) then                        -- ours already, or a font with our letters: still the glue (54)
+        if not rec[fs] then UADD.OwnCyr(fs) end      -- its own font: noted, it may lose them (lesson 114)
+        return Glue(fs)
+    end
     if rec[fs] and UADD.IsCyrFont(p) then            -- ours on the label, not in every state of its button (lesson 46)
         busy = true
         pcall(UADD.CyrOnLocked, fs)

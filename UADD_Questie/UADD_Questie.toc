@@ -20,6 +20,8 @@ Original.lua
 OriginalWindows.lua
 OriginalBuilt.lua
 OriginalJourney.lua
+ChatKeys.lua
+ChatWords.lua
 GameWords.lua
 GameSpots.lua
 GameNames.lua

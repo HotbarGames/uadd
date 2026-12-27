@@ -14,7 +14,7 @@ local CUTS = {
     hold = { "U.OnOriginal(function() U.SafeCall(R.Redraw) end, \"Questie\")", "" },
     off = { "    U.SafeCall(R.Redraw)\n    return done", "    return done" },
     arg = { "local text = U.Plain(fs:GetText())          -- not `set`", "local text = U.Plain(set)" },
-    fix = { "if not U.IsCyrFont((fs:GetFont())) and not U.CyrFix(fs, kept) then", "if false then" },
+    fix = { "if not U.OwnCyr(fs) and not U.CyrFix(fs, kept) then", "if false then" },
     later = { "if wait then Later() end", "" },
 }
 M.cut, M.wasCut = nil, false

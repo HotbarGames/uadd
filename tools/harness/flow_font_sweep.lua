@@ -37,7 +37,7 @@ local function Words(uk)
     for _, r in ipairs(mod.texts) do
         local fs = r.fs
         if uk then
-            if Cyr(fs) or U.CyrFix(fs, mod.kept) then fs:SetText(r.uk) end    -- its own Cyrillic object stays
+            if U.OwnCyr(fs) or U.CyrFix(fs, mod.kept) then fs:SetText(r.uk) end    -- its own Cyrillic object stays
         else
             fs:SetText(r.en)
             U.CyrUnfix(fs, mod.kept)
@@ -283,16 +283,16 @@ end
 function M.sweepCombat()
     local bad = {}
     Start()
-    H.combat = true
-    H.fire("PLAYER_REGEN_DISABLED")
+    H.combat = true H.fire("PLAYER_REGEN_DISABLED")
     local draws = mod.draws
     Sweep()
     Look(bad, "in a fight, at once", mod.own)
     Pump(2)
+    Look(bad, "in a fight, a moment later")                      -- its own object lost its Cyrillic: ours (step 14)
     Bad(bad, mod.draws == draws, "a redraw in the fight")
-    H.combat = false
-    H.fire("PLAYER_REGEN_ENABLED")
-    Pump(0.5)
+    H.combat = false H.fire("PLAYER_REGEN_ENABLED")
+    Pump(1.2)
+    Bad(bad, mod.draws == draws + 1, "no redraw after the fight")
     Look(bad, "after the fight")
     return bad
 end

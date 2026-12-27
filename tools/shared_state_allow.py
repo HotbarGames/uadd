@@ -24,19 +24,20 @@ ALLOW = {
     ("UADD_AutoPotion/Bindings.lua", "global write"): (2, SWAP), ("UADD_Bagnon/Locale.lua", "global write"): (1, SWAP),
     ("UADD_LiteMount/Tables.lua", "global write"): (2, SWAP),
     ("UADD_DialogueUI/Fonts.lua", "set font"): (3, FONT_FIX + "; " + TODO),
-    ("UADD_DungeonJournal/Fonts.lua", "set font"): (2, FONT_FIX + "; " + TODO),
+    ("UADD_DungeonJournal/Fonts.lua", "set font"): (1, FONT_FIX + "; " + TODO),
     ("UADD_DungeonJournal/Fonts.lua", "new font"): (1, OWN_FONT),
     ("UADD_ForeverXPBar/Fonts.lua", "set font"): (3, FONT_FIX),
     ("UADD_GatherMate2/Swap.lua", "global write"): (2, SWAP),
     ("UADD_Pawn/Swap.lua", "global write"): (2, SWAP),
     ("UADD_Pawn/Scales.lua", "global write"): (2, "PawnAddTooltipLine: wrapped only while on; off puts the exact function under ours back"),
     ("UADD_Questie/HeaderFont.lua", "new font"): (1, OWN_FONT),
-    ("UADD_Questie/HeaderFont.lua", "set font"): (1, "our own font object UADD_QuestieHeaderFont"),
     ("UADD_Questie/HeaderFont.lua", "put object"): (1, "our own font object UADD_QuestieHeaderFont on its header"),
     ("UADD_DungeonJournal/Language.lua", "put object"): (1, "our own named copy (ns.Fonts.FontFor), else "
                                                             "GameFontHighlight"),
     ("UADD/Probe.lua", "put object"): (1, PROBE),
     ("UADD_Questie/Locale.lua", "global write"): (1, "QUESTIE_LOCALES_OVERRIDE: Questie's own documented locale switch"),
+    ("UADD_Questie/ChatWords.lua", "game field"): (1, "Questie.Print: its arguments in English while the chat's font has no "
+                                                      "Cyrillic; a post-hook cannot change them, U.ChatHook is off in instances"),
     ("UADD_WaypointUI/Fonts.lua", "set font"): (1, "Cyrillic file on Waypoint UI's own font objects after "
                                                    "U.SaveFont, read back; back with U.FontBack"),
     ("UADD_Mastercraft/Kept.lua", "set font"): (1, "Mastercraft's own SetFont wrapper on its own label, to give "

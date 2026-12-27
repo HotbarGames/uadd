@@ -59,7 +59,7 @@ Fix = function(fs, byOpenMap)
     if not UADD.CyrFontPath() then return end
     local p = fs:GetFont()
     if not p then return end
-    if UADD.IsCyrFont(p) then
+    if UADD.OwnCyr(fs) then
         if byOpenMap then changed[fs] = nil end    -- OpenMap chose a Cyrillic font itself
         return
     end
@@ -85,7 +85,7 @@ function F.Shared(fs)
     if not UADD.CyrFontPath() then return false end
     local p = fs:GetFont()
     if not p then return false end
-    if UADD.IsCyrFont(p) then return true end      -- ours (or a Cyrillic face) is on: keep what we saved
+    if UADD.OwnCyr(fs) then return true end        -- ours (or a Cyrillic face) is on: keep what we saved
     local was = UADD.SaveFont(fs)                  -- saved only while ours is not on it (lesson 32)
     if On(fs, was, true) then
         shared[fs] = was

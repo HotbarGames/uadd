@@ -28,7 +28,7 @@ local function Copy(base)
     count = count + 1
     local name = "UADD_DJFont" .. count
     local f = rawget(_G, name) or CreateFont(name)
-    pcall(f.SetFont, f, path, size or 12, flags or "")      -- gives back nothing in the client
+    pcall(UADD.KeepFont, f, path, size or 12, flags or "")  -- kept over another addon's font (lesson 114)
     if not UADD.IsCyrFont((f:GetFont())) then return nil end
     f:SetTextColor(base:GetTextColor())
     f:SetShadowColor(base:GetShadowColor())
@@ -103,7 +103,7 @@ Fix = function(fs, byJournal)
     if not path then return end
     local p, size, flags = fs:GetFont()
     if not p then return end
-    if UADD.IsCyrFont(p) then
+    if UADD.OwnCyr(fs) then
         -- A file with Ukrainian letters, the journal's or its family's Cyrillic member: nothing to put back, glue only.
         if byJournal then changed[fs] = nil end
         if ns.Glue then ns.Glue.Watch(fs) end     -- that file lacks the dot too (flow_dj_pvp_member.py)

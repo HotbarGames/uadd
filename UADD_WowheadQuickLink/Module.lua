@@ -63,7 +63,7 @@ local function Translate(now) return Code(now, BUTTON) or Popup(now) end
 local saved = {}
 local function IsCyr(fs) local ok, p = pcall(fs.GetFont, fs) return ok and U.IsCyrFont(p) end
 local function On(fs, byhand)
-    if IsCyr(fs) then return true end           -- ours on already (saved), or a font with our letters
+    if IsCyr(fs) then return U.OwnCyr(fs) end   -- ours on already (saved), or a font with our letters
     local okS, was = pcall(U.SaveFont, fs)
     if not okS or type(was) ~= "table" then return false end
     local ok, took = pcall(U.CyrOnLocked, fs)

@@ -15,7 +15,7 @@ local function IsCyr(fs) local ok, p = pcall(fs.GetFont, fs) return ok and U.IsC
 
 function F.On(fs)
     if IsCyr(fs) then
-        fonted[fs] = fonted[fs] or true
+        fonted[fs] = fonted[fs] or U.OwnCyr(fs)
         return true
     end
     local okS, was = pcall(U.SaveFont, fs)

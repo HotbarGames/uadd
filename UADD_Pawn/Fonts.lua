@@ -105,7 +105,7 @@ end
 local function TipFont(tip, fs)
     local set = tipSet[tip] or {}
     if not set[fs] then
-        if U.IsCyrFont((fs:GetFont())) then return end    -- a font with our letters already
+        if U.OwnCyr(fs) then return end                   -- a font with our letters already
         set[fs] = U.SaveFont(fs)                          -- saved before ours goes on (lesson 32)
         tipSet[tip] = set
     end
