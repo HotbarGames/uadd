@@ -6,9 +6,10 @@
 --   2. as a template with its slots filled (U.Shapes: values, dates, links, names through UALL Forever or ClassicUA),
 --      then the plural marks {one|few|many} after its last number (U.Plural);
 --   3. a text of several lines: each line as above; one line with English words left: the whole text stays English.
+--   4. a line it glues from its own texts (a hint of two texts, a Help line): Glued.lua, part by part.
 -- Anything else: nil, the English stays (no half lines, lesson 27).
--- Lines it glues from pieces (its on-screen messages: a type word, ": " and a game name) are read in Notice.lua,
--- which asks this file for each piece.
+-- Its on-screen messages (a type word, ": " and a game name) are read in NoticeRead.lua, which asks this file for each
+-- piece.
 
 local _, ns = ...
 local U = UADD
@@ -131,9 +132,11 @@ local function Lines(s)
     return any and table.concat(out, "\n") or nil
 end
 
+local function Asked() P.asked = true end
 local function Look(s)
     local uk = Whole(s)
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s) end
+    if uk == nil then uk = ns.Glued.Read(s, P.Exact, Whole, Asked) end
     return uk
 end
 

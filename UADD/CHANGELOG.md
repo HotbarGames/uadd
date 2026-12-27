@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Виправлено:
+
+- Questie: журнал пригод («Огляд», «Нагороди», фракції, цілі завдань) і кнопка в підказці тепер українською.
+- Questie: запитання «так чи ні» (видалити нотатку, скинути профіль тощо) більше не ризикують показати квадратики замість літер.
+- Glowing Bars: довгі підказки й сторінка довідки тепер українською повністю.
+- OneForAll: картка ефекту, що вперше з'явилась у бою, більше не чекає його кінця, щоб заговорити українською.
+
+---
+
+Fixed:
+
+- Questie: the Journey window (Overview, Rewards, factions, quest goals) and the hint's button are now in Ukrainian.
+- Questie: its yes-or-no questions (delete a note, reset a profile and so on) no longer risk showing boxes instead of letters.
+- Glowing Bars: the long hints and the Help page are now fully in Ukrainian.
+- OneForAll: a buff card that first shows up in a fight no longer waits for its end to speak Ukrainian.
+
 ## 1.6.3
 
 Нові:

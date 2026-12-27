@@ -593,6 +593,7 @@ ns.uiStrings = {
     ["Default"] = G"ui.profile_default",
     ["Delete a Profile"] = G"ui.profile_delete",
     ["Are you sure you want to delete the selected profile?"] = "Ви впевнені, що хочете видалити вибраний профіль?",
+    ["Are you sure you want to reset the '%s' profile to default settings?"] = "Ви впевнені, що хочете скинути профіль «%s» до типових налаштувань?",
     ["Delete existing and unused profiles from the database to save space, and cleanup the SavedVariables file."] = "Видаліть непотрібні профілі з бази даних, щоб звільнити місце й очистити файл SavedVariables.",
     ["Deletes a profile from the database."] = "Видаляє профіль з бази даних.",
     ["You can change the active database profile, so you can have different settings for every character."] = "Можна змінити активний профіль бази даних, щоб мати різні налаштування для кожного персонажа.",
@@ -745,7 +746,7 @@ ns.uiStrings = {
     ["Can't open Quest Log while in combat. Open it manually."] = "У бою журнал завдань не відкрити. Відкрийте його вручну.",
     ["Maximize Quest"] = "Розгорнути завдання",
     -- TooltipsUI.lua
-    ["You are on this quest"] = "Ви виконуєте це завдання",
+    ["You are on this quest"] = G"quest.active", -- as the game's own word (GameWords.lua)
     ["You have not done this quest"] = "Ви ще не виконували це завдання",
     ["Nearby"] = "Поруч",
     ["Requirements"] = "Вимоги",
@@ -898,7 +899,7 @@ ns.uiStrings = {
     ["Not"] = "Не",
     ["Shift-click to hide"] = "Shift-клік, щоб сховати",
     ["%s xp"] = "%s досв.",
-    ["Faction"] = "Фракція",
+    ["Faction"] = G"game.faction", -- as the game's own word (GameWords.lua)
     ["Race"] = G"game.race",
     ["Profession"] = "Професія",
     ["Raids"] = G"game.raids",
@@ -1079,8 +1080,9 @@ ns.uiStrings = {
     ["Also turned in there"] = "Там також можна здати",
     ["You hid it from the map"] = "Ви сховали його з карти",
     ["Show on map again"] = "Знову показати на карті",
-    -- Left English: "With all quests you can do now: %s" and "below %s": the slot is the game's
-    -- standing word (FACTION_STANDING_LABEL, English on an English client), so the line would be half.
+    -- Both slots hold a standing («Дружня»): GameNames.lua puts it in Ukrainian, or the whole line back in English.
+    ["With all quests you can do now: %s"] = "З усіма доступними зараз завданнями: %s",
+    ["below %s"] = "нижче, ніж «%s»",
     -- Journey/Search.lua
     ["Hide from map"] = "Сховати з карти",
     ["Can't open the Journey while in combat."] = "Подорож не можна відкрити в бою.",

@@ -61,7 +61,9 @@ def after_off(f, c, before, step):
 # way); forced: the give-back after off not inside U.FontsForced, so with the key held the label keeps ours.
 # updatelayout (UADD_Questie/HeaderFont.lua): the build wait knows only 12.13's canvas.UpdateScrollLayout, so on
 # 12.16 it never ends and a shown tab is looked at every 0.1 s. searchhint: 12.16's search box hint not ours.
+# okayown: C.Original does not know OKAY beside a text box, whose font is kept by its button (UADD/ButtonFont.lua).
 MUTANTS = {
+    "okayown": ("b and UADD.ButtonFonts(b) and", "false and", "first login: options labels"),
     "holdkeep": (" or (active and UADD.FontsKept(fs))", "", "first login: show-original key"),
     "forced": ("if active then pcall(UADD.FontBack, fs, was) else pcall(UADD.FontsForced, UADD.FontBack, fs, was) end",
                "pcall(UADD.FontBack, fs, was)", "off: options control texts set English"),

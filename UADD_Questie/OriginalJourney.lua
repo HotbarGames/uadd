@@ -14,9 +14,10 @@
 -- a hint again only by its text, and keeps the text it showed last. After a language change its next Update shows
 -- the hint in the other language, and the first one could never be hidden. So a post-hook on HelpTip.Show notes
 -- the hint Questie showed last, and hides that one when Questie shows another text (HelpTip:Hide with the exact
--- parent and text, as Questie does). No text or font on a HelpTip is ever changed here, and no other addon's
--- HelpTip is touched: Questie's own l10n gives the words, and the game's font family draws them. The window's own
--- labels get our font (JourneyFont.lua).
+-- parent and text, as Questie does). No text or font on a HelpTip is changed here, and no other addon's HelpTip is
+-- touched: Questie's own l10n gives the words, and the game's font family draws them. The one exception is the
+-- button of Questie's hint, only while the tip shows it (GameHints.lua). The window's own labels get our font
+-- (JourneyFont.lua); the game's words and names in it: GameWords.lua, GameNames.lua.
 
 local _, ns = ...
 local U = UADD
@@ -85,6 +86,7 @@ end
 -- The key changed (O.Redraw). Held: before the words are swapped; let go: after they are back.
 function O.JourneyKey()
     local ok, err = pcall(function()
+        ns.GameWords.Turn()
         Refresh()
         Hint()
         if O.held and not looking then
@@ -121,6 +123,7 @@ local function Relist(refresh)
 end
 
 local listing, listed = false, nil                  -- listed: was the list made in our language?
+function O.Listing() return listing end
 local historyDone = false
 local function WrapHistory()
     local tab, Tree = History(), Module("JourneyTree")
@@ -130,8 +133,8 @@ local function WrapHistory()
     local original = tab.Refresh
     tab.Refresh = function(...)
         listing = true
-        -- Not while held: the words on screen are swapped, and Look() swaps the rows filled since.
-        local ok, stale = pcall(function() return listed ~= nil and not O.held and listed ~= Ours() end)
+        -- While held too: an entry with a number or a date in it ("Level 6") has no word to swap on the screen.
+        local ok, stale = pcall(function() return listed ~= nil and listed ~= Ours() end)
         if ok and stale then pcall(Relist, original) end
         local done, err = pcall(original, ...)
         listing = false
@@ -147,6 +150,7 @@ local function HintShown(tips, parent, info)
     local old = hint
     hint = { parent = parent, text = text }
     if old and old.text ~= text then pcall(tips.Hide, tips, old.parent, old.text) end
+    ns.GameHints.Shown(tips, text)
 end
 
 -- ── Where an NPC is ───────────────────────────────────────────────────────────────────────────

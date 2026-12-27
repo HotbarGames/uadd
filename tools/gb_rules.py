@@ -21,6 +21,8 @@ KEEP = {
     "Code.ac3e66de": "MESSAGE_COLOR, a label",
     "Code.7c730781": "REPEAT_SECONDS, the Repeat and Glow time buttons: a number and an English unit",
     "Code.618b6ca3": "UPDATE_RATE_VALUE, a slider's value: a number and an English unit",
+    "Code.1015a418": "HELP_REPEAT_OFF, the Help line of Repeat's Off: one word and a full stop",
+    "Code.d532bcd0": "COND_CHOOSE, the rule editor's choice button with nothing picked yet",
 }
 # Literals that look like texts but are code values.
 NOT_SHOWN = {
@@ -79,7 +81,7 @@ STAY = {
     "Code.b155627d": "TAB_WHATS_NEW: the What's New tab (lesson 43)",
     # templates with no words of ours: only a name and a brand / an acronym, nothing to translate
     "Code.a3b2ae0a": "OPT_MANAGER_ICONS_OTHER: «<window name> (EllesmereUI)»: a name and a brand, no words of ours",
-    "Code.cd6e08cb": "NOTE_CDM: «CDM: <name>»: the acronym and a name, no words of ours",
+    "Code.cd6e08cb": "NOTE_CDM: «CDM: <word>»: the acronym stays, the word is ours (UADD_GlowingBars/Glued.lua)",
 }
 WORDS = {"not", "below"}      # COND_NOT (the rule editor's switch), COMPARE_BELOW (at least / below)
 NOTES = {

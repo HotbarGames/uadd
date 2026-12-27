@@ -48,14 +48,16 @@ R.cards = function()
 
     local holder = CreateFrame("Frame", "OneForAllBuffReminder", UIParent)
     holder:SetSize(270, 300)
-    local function Card(key, title, sub)
+    local set = {}                                  -- a card's label -> the English it was set
+    local function Card(key, title, sub, wide)     -- its size before its texts, as its card(i) and checkBuffs do
         local c = CreateFrame("Frame", nil, holder)
-        c:SetSize(270, 64)
+        c:SetSize(wide or 270, 64)
         c.spell = key
         c.title = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         c.sub = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         c.title:SetText(title)
         c.sub:SetText(sub or "")
+        set[c.title], set[c.sub] = title, sub or ""
         return c
     end
     local cards = {
@@ -72,9 +74,8 @@ R.cards = function()
         Card("Sprocket Oil@mh", "Sprocket Oil", "Main hand  run out  " .. RED .. "none in bags|r"),   -- 10
         Card("Sprocket Oil@oh", "Sprocket Oil",                                 -- 11 all its extras
             "Off hand  Running out  " .. GOLD .. "12:05|r  " .. GREY .. "5 charges|r  " .. RED .. "none in bags|r"),
-        Card("Sprocket Oil@mh", "", "Main hand  run out"),                      -- 12 a narrow card: ours wider than
+        Card("Sprocket Oil@mh", "", "Main hand  run out", 150),                 -- 12 a narrow card: ours wider than
     }                                                                           -- its room and its English: English
-    cards[12]:SetSize(150, 64)
     local loose = cards[1]:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     loose:SetText("Plonk Shield")                                               -- the same name, not the card's title
 
@@ -179,7 +180,7 @@ R.cards = function()
     for _, fs in ipairs(nexts) do labels[#labels + 1] = fs end
     labels[#labels + 1] = stopDest
     for _, fs in ipairs(docks) do labels[#labels + 1] = fs end
-    for i, fs in ipairs(labels) do en[i] = fs:GetText() end
+    for i, fs in ipairs(labels) do en[i] = set[fs] or fs:GetText() end   -- the cards' are ours from birth (Born.lua)
     local want = {
         "Щит плонку", "", "Wobbly Gizmo", "", "Олія зубчика", MH .. ": " .. O("run out"),
         "Олія зубчика", charges and (OH .. ": " .. run .. " " .. GOLD .. "12:05|r, " .. GREY .. charges .. "|r"),

@@ -20,6 +20,11 @@ Original.lua
 OriginalWindows.lua
 OriginalBuilt.lua
 OriginalJourney.lua
+GameWords.lua
+GameSpots.lua
+GameNames.lua
+GameHints.lua
+GameMenus.lua
 ControlFont.lua
 HeaderButtons.lua
 JourneyFont.lua

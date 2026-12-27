@@ -87,6 +87,78 @@ function M.cardTitles(out, Card)
         first == "Оберіг гізмо" and again == "Обладунок гізмо" and CyrFont(reused.title),
         Plain(first) .. " -> " .. Plain(again))
     reused:Hide()
+    -- lesson 2 again (the owner's game of 2026-12-27): a card first made in a fight. No walk runs then, and ClassicUA is
+    -- not probed for a name not asked before (uall_cua.lua: "not now"): ours at once all the same, with no frame between
+    local fight, asked, locked = false, {}, InCombatLockdown
+    InCombatLockdown = function() return fight end
+    A.Spell = function(n)
+        if n ~= "Gizmo Brew" then return spellNow(n) end
+        if not fight then asked[n] = true end
+        if asked[n] then return "Відвар гізмо" end
+        return nil, true
+    end
+    OneForAllCharDB.buffReminders = { ["Gizmo Brew"] = 30 }
+    H.fire("PLAYER_REGEN_DISABLED")
+    fight = true                                    -- the client locks down after that event
+    local born = Card("Gizmo Brew", "Gizmo Brew")
+    local atOnce = born.title:GetText() or ""
+    Res(out, "title: a card first made in a fight: ours at once", atOnce == "Відвар гізмо" and CyrFont(born.title), Plain(atOnce))
+    -- the same with a long name, in QoL.lua checkBuffs' real order: card(i)'s snooze button still shown at the SetText,
+    -- hidden or shown for good after it. Off: ours at once in the fight, no "width" saved; on: English, its "width" saved
+    -- with the room beside the button. Then its option turned (checkBuffs again): each title follows it at once
+    A.Item = function(n, id)
+        if n == "Gizmo Tonic" or n == "Gizmo Draft" then return "Слабка Чаклунська Олія" end
+        return itemNow(n, id)
+    end
+    H.glyphWidths = false
+    UADD.MissedCommand("on")
+    local function Long(en, zz)
+        local c = Card(nil, "")
+        c.zz = CreateFrame("Button", nil, c)
+        c.zz:SetSize(18, 16)
+        local asks, now = 0, A.Item                 -- how many times the source is asked in that run
+        A.Item = function(...) asks = asks + 1 return now(...) end
+        c.run = function(on, other)
+            local name = other or en
+            asks = 0
+            c.spell = name .. "@mh" c.title:SetText(name) c.zz:SetShown(on)
+            return c.title:GetText() or "", asks
+        end
+        return c, c.run(zz)
+    end
+    local function Why(en)
+        local r = type(UADD_DB.health) == "table" and UADD_DB.health.lost
+        for _, e in pairs(type(r) == "table" and r.list or {}) do
+            if e.mod == "oneforall" and e.en == en then return tostring(e.why) .. " " .. tostring(e.px) end
+        end
+        return "no row"
+    end
+    local cOff, l1 = Long("Gizmo Tonic", false)
+    local cOn, l2 = Long("Gizmo Draft", true)
+    local w1, w2, f1 = Why("Gizmo Tonic"), Why("Gizmo Draft"), CyrFont(cOff.title)
+    Res(out, "title: a long name on a card first made in a fight, its snooze button hidden after the SetText: ours at once,"
+        .. " no \"width\" saved", l1 == "Слабка Чаклунська Олія" and f1 and w1 == "no row", Plain(l1) .. ", " .. w1)
+    Res(out, "title: the same with its snooze button on: English, its \"width\" saved with the room beside it",
+        l2 == "Gizmo Draft" and w2:find("^width %d+/176/%d+$") ~= nil, Plain(l2) .. ", " .. w2)
+    local _, a1 = cOff.run(false)
+    local _, a2 = cOn.run(true)
+    Res(out, "title: its snooze button set as it was: nothing asked a second time", a1 <= 1 and a2 == 1,
+        a1 .. ", " .. a2)
+    local l3, l4 = cOff.run(true), cOn.run(false)
+    local l5, l6 = cOff.run(true), cOn.run(false)
+    Res(out, "title: its snooze option turned on, off: English, ours, at once and at the next run too", l3 == "Gizmo Tonic"
+        and l5 == l3 and l4 == "Слабка Чаклунська Олія" and l6 == l4 and CyrFont(cOn.title),
+        Plain(l3) .. " / " .. Plain(l4) .. ", " .. Plain(l5) .. " / " .. Plain(l6))
+    cOn.run(true)
+    local l7 = cOn.run(false, "Gizmo Tonic")
+    Res(out, "title: reused for another buff in the run that turns its snooze button off: ours at once",
+        l7 == "Слабка Чаклунська Олія" and CyrFont(cOn.title), Plain(l7))
+    UADD.MissedCommand("clear") UADD.MissedCommand("off")
+    H.glyphWidths = hand
+    cOff:Hide() cOn:Hide()
+    fight = false H.fire("PLAYER_REGEN_ENABLED") M.wait(1.2)
+    InCombatLockdown = locked
+    born:Hide()
     A.Spell = spellNow
     -- lesson 108: a title that ends English says why, saved only while /uadd missed on (no source: route; too wide)
     UADD.MissedCommand("on")
@@ -97,6 +169,10 @@ function M.cardTitles(out, Card)
     local miss = Card("Gizmo Nowhere@mh", "Gizmo Nowhere", "Main hand  run out")
     local wide = Card("Gizmo Wide@mh", "Gizmo Wide", "Main hand  run out")
     M.wait(0.3) ns.Screen.Sync() M.wait(0.3)
+    -- refused before a source is asked: a shown card with no buff, another buff's title, no bare name; a hidden spare: none
+    Card(nil, "Gizmo None") Card("Gizmo Ward", "Gizmo Else") Card("Gizmo [Odd]", "Gizmo [Odd]")
+    local spare = Card(nil, "")
+    spare:Hide() spare.title:SetText("Gizmo Spare") M.wait(0.3)
     local rec = type(UADD_DB.health) == "table" and UADD_DB.health.lost
     local why, px = {}, {}
     for _, e in pairs(type(rec) == "table" and rec.list or {}) do
@@ -108,6 +184,10 @@ function M.cardTitles(out, Card)
         and why["Gizmo Wide"] == "width" and tostring(px["Gizmo Wide"]):find("^%d+/%d+/%d+$") ~= nil,
         Plain(m) .. " / " .. Plain(w) .. ": " .. tostring(why["Gizmo Nowhere"]) .. ", " .. tostring(why["Gizmo Wide"])
         .. " " .. tostring(px["Gizmo Wide"]))
+    Res(out, "title: refused before a source is asked, /uadd missed on: why saved (nobuff, other, odd; a hidden spare: "
+        .. "nothing)", why["Gizmo None"] == "nobuff" and why["Gizmo Else"] == "other" and why["Gizmo [Odd]"] == "odd"
+        and why["Gizmo Spare"] == nil, ("%s, %s, %s, %s"):format(tostring(why["Gizmo None"]), tostring(why["Gizmo Else"]),
+        tostring(why["Gizmo [Odd]"]), tostring(why["Gizmo Spare"])))
     UADD.MissedCommand("clear") UADD.MissedCommand("off")
     OneForAllCharDB, C_Item.GetItemNameByID, A.Item = chardb, byName, itemNow
 end

@@ -89,6 +89,7 @@ function Widget:GetCenter() return self.__w / 2, self.__h / 2 end
 function Widget:GetScale() return 1 end
 function Widget:GetEffectiveScale() return 1 end
 function Widget:SetFrameLevel(v) self.__level = v end
+function Widget:Raise() end
 function Widget:GetFrameLevel() return self.__level end
 function Widget:SetFrameStrata(v) self.__strata = v end
 function Widget:GetFrameStrata() return self.__strata end

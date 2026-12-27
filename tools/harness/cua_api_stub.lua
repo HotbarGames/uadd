@@ -63,5 +63,6 @@ function S.Make(version)
         GetItemName = function(id, en) return Answer("item", id) end,
         GetSpellName = function(id, en) return Answer("spell", id) end,
         GetQuestTitle = function(id) return Answer("quest", id) end,
+        GetQuestObjective = function(id, en) return Answer("quest", id), false end,
     }
 end

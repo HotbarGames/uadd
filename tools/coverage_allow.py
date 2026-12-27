@@ -14,7 +14,7 @@ L#<djb2 of the locale key>, K#<djb2 of the code key>, #<djb2 of the English>.
 
   python3 tools/coverage_allow.py             the gate alone, with its time
   python3 tools/coverage_allow.py --seed X    add module X's GAPs of today to its todo file (a new module)
-  python3 tools/coverage_allow.py --prune     drop todo keys whose GAP is gone
+  python3 tools/coverage_allow.py --prune [X] drop todo keys whose GAP is gone or allowed by now (of module X only)
 `python3 tools/coverage_list.py --list X` shows each GAP's English (stdout). Test: tools/test_coverage_list.py
 """
 import os
@@ -52,7 +52,21 @@ ALLOW = {
             "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3",
             "L#106148fe", "L#82460324", "L#ba772698")}},
     "UADD_Questie": {
-        "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)"},
+        "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)",
+        "G.DBM": "not-shown: another addon's table, not a text",
+        "G.DONE": "not-shown: the rune tutorial's button (ShowRunes.lua), Season of Discovery only",
+        "G.QUEST_WATCH_POPUP_CLICK_TO_COMPLETE": "retail-only: an auto-complete quest's box (AutoCompleteFrame.lua)",
+        "G.RETRIEVING_ITEM_INFO": "not-shown: a moment in an item name's place, until the item loads (TrackerRecipes.lua)",
+        **{g: "not-shown: the English is read, U.DateUk puts our date in its place (GameWords.lua)"
+           for g in ("G.CALENDAR_FULLDATE_MONTH_NAMES", "G.CALENDAR_WEEKDAY_NAMES")},
+        **{g: "not-shown: Questie only puts the game window's own title back (QuestieCoordinates.lua)"
+           for g in ("G.MAP_AND_QUEST_LOG", "G.WORLD_MAP")},
+        **{g: "not-shown: a pattern it reads the game's own message with"
+           for g in ("G.ERR_QUEST_ACCEPTED_S", "G.ERR_QUEST_COMPLETE_S", "G.FACTION_STANDING_CHANGED", "G.LOOT_ITEM_SELF",
+                     "G.LOOT_ITEM_BONUS_ROLL_SELF", "G.LOOT_ITEM_CREATED_SELF", "G.LOOT_ITEM_PUSHED_SELF")},
+        **{g: "not-shown: a number" for g in (
+            "G.HBD_PINS_WORLDMAP_SHOW_WORLD", "G.QUEST_WATCH_NO_EXPIRE", "G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX",
+            "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
     "UADD_Wuber": {
         "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (Drive/Bell.lua)",
         "G.WIDE": "not-shown: a function's parameter, a table of sizes (UI/Settings/Pages.lua), not a game text"},
@@ -194,14 +208,15 @@ def main(argv):
     root = str(HERE.parent)
     if argv[:1] in (["--seed"], ["--prune"]):
         import coverage_list as CL
-        mods = argv[1:] if argv[0] == "--seed" else checked_modules(root)[0]
+        mods = argv[1:] or (checked_modules(root)[0] if argv[0] == "--prune" else [])
         if argv[0] == "--seed" and not mods:
             print("--seed needs the module(s) to seed, e.g. --seed UADD_X")
             return 2
         got, skipped = CL.collect(mods)
         for mod, rows in sorted(got.items()):
             g = set(gaps(rows))
-            keys = (todo(mod) | (g - set(ALLOW.get(mod, {})))) if argv[0] == "--seed" else todo(mod) & g
+            g -= set(ALLOW.get(mod, {}))            # allowed with a reason: no to-do any more
+            keys = todo(mod) | g if argv[0] == "--seed" else todo(mod) & g
             write_todo(mod, keys)
             print("%s: %d todo" % (mod, len(keys)))
         for mod, why in sorted(skipped.items()):

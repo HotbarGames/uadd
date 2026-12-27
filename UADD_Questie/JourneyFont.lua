@@ -55,6 +55,7 @@ local function Label(r)
     if type(r) ~= "table" or seen[r] or type(r.GetObjectType) ~= "function" or r:GetObjectType() ~= "FontString" then return end
     seen[r] = true
     ns.ControlFont.Label(r)
+    ns.GameHints.Born(r)                                -- "Show Map", the game's word
 end
 
 local function Kind(f) return type(f) == "table" and type(f.GetObjectType) == "function" and f:GetObjectType() or nil end

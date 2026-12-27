@@ -51,7 +51,23 @@ MUTANTS = {
     "flighttime": ("FlightRoom.lua", "if now == e.uk and ns.On() and NoTime(e.bar) then",
                    "if now == e.uk and ns.On() then", 24),
     # lesson 53 again (2026-12-22): a title redrawn while its card has no buff (released while hidden) is not kept
-    "cardhidden": ("Cards.lua", "    if c == false then return false end            -- a title with no buff now", "    --", 24),
+    "cardhidden": ("Cards.lua", '    if c == false then return T.No(fs, s, "nobuff") end', "    --", 24),
+    # lesson 2 again (the owner's game of 2026-12-27, titles English in a fight and noted by the name net): a new
+    # card's texts hooked at birth, its watched names asked before the lockdown
+    "cardborn": ("Born.lua", '        return "card"\n', "        return nil\n", 24),
+    "cardwarm": ("Module.lua", "U.SafeCall(W.CardWait.Warm)", "", 24),
+    # a review of 2026-12-27: a new card's snooze button is set for good only after the title (QoL.lua checkBuffs), in a
+    # fight too: not judged before (no false "width"), asked again at that call, only when it changed, both ways
+    "zzpend": ("Cards.lua", "    if T.Zz(c, fs, s, uk, cw - LEFT - ZZ) then return false end\n", "", 24),
+    "zzask": ("CardWait.lua", "        Ask(fs, w.en)\n", "", 24),
+    "zzonce": ("CardWait.lua", "    if was == on then return end\n", "", 24),
+    "zzkept": ("CardWait.lua", "        W.Forget()\n", "", 24),
+    "zzon": ("CardWait.lua", "        if r then fs:SetText(r.en) end", "", 24),
+    # lesson 108: a title refused before any source is asked says why; a hidden spare card is no loss
+    "cardnobuff": ("Cards.lua", 'return T.No(fs, s, "nobuff")', "return false", 24),
+    "cardother": ("Cards.lua", 'return T.No(fs, s, "other")', "return false", 24),
+    "cardodd": ("Cards.lua", 'return T.No(fs, s, "odd")', "return false", 24),
+    "cardspare": ("CardWait.lua", 'if why ~= "nobuff" or (ok and shown) then', "do", 24),
     "subextragap":("Cards.lua", 'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = ", ", code, uk, "|r"',
                     'out[n + 1], out[n + 2], out[n + 3], out[n + 4] = "  ", code, uk, "|r"', 24),
 }

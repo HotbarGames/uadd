@@ -10,11 +10,12 @@ version; "route" and "later" rows only report: a game name no source has stays E
 "not now" is asked again). Standard library only.
 """
 
-ORDER = ("cap", "font", "button", "box", "back", "width", "later", "route")
+ORDER = ("cap", "font", "button", "box", "back", "width", "nobuff", "other", "odd", "later", "route")
 WHAT = {"cap": "UADD's 64 font objects used up", "font": "a Cyrillic font did not take",
         "button": "a protected button, or a state that kept its font", "box": "the box guard gave it up",
         "back": "the addon's SetText kept its English", "width": "ours did not fit its room",
-        "later": "the name's source said not now", "route": "no source has the name"}
+        "nobuff": "its card shows no buff", "other": "the title is not its card's buff",
+        "odd": "the title is no bare game name", "later": "the name's source said not now", "route": "no source has the name"}
 CAP = 64
 REPORT = ("route", "later")     # report only: no source has the name (lesson 9), or it was asked again later
 

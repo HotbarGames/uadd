@@ -122,8 +122,11 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 frame:SetScript("OnEvent", function(_, event, name)
-    if event == "PLAYER_REGEN_ENABLED" then
+    if event == "PLAYER_REGEN_DISABLED" then           -- a fight begins, no lockdown yet: its buffs' names (CardWait.lua)
+        if ready and ns.On() then U.SafeCall(W.CardWait.Warm) end
+    elseif event == "PLAYER_REGEN_ENABLED" then
         if not waited then return end
         waited = false
         if ns.On() then U.SafeCall(Screen.Install) end

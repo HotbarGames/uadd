@@ -53,4 +53,15 @@ E{ id = "ui.show_everything", en = "Everything", uk = "Усе", note = "Filter c
 E{ id = "quest.journey", en = "Journey", uk = "Подорож", note = "Questie's My Journey: the record of a character's play (levels, quests, notes); not spf.journey, one planned trip. Questie, 2026-12-22." }
 E{ id = "ui.zoom_in", en = "Zoom in", uk = "Наблизити", note = "Button, a verb (as DialogueUI's camera zoom; map.zoom «Наближення» is the noun). «зум» is banned. " .. GB }
 E{ id = "ui.zoom_out", en = "Zoom out", uk = "Віддалити", note = "Button, a verb; opposite of Zoom in. " .. GB }
+-- The game's own words on Questie's Journey window (UADD_Questie/GameWords.lua), 2026-12-27.
+E{ id = "ui.overview", en = "Overview", uk = "Огляд", note = "The first page of a window or a list. Questie's Journey, 2026-12-27." }
+E{ id = "ui.world", en = "World", uk = "Світ", note = "Heading over the places of the world. Questie's Journey, 2026-12-27." }
+E{ id = "ui.other", en = "Other", uk = "Інше", note = "Heading over the rest that fits no group. Questie's Journey, 2026-12-27." }
+E{ id = "ui.cities", en = "Cities", uk = "Міста", note = "Heading over the capital cities. Questie's Journey, 2026-12-27." }
+E{ id = "ui.show_map", en = "Show Map", uk = "На карті", note = "Button: open the map at this place; short, its room is the English width (map.show_on_map is the long form). Questie's Journey, 2026-12-27." }
+E{ id = "ui.master_volume", en = "Master Volume", uk = "Загальна гучність", note = "The game's main sound slider; ui.master_channel is the channel. Questie's options, 2026-12-27." }
+E{ id = "game.faction", en = "Faction", uk = "Фракція", note = "A group the player has reputation with. Questie's Journey, 2026-12-27." }
+E{ id = "quest.ready_to_turn_in", en = "Ready for turn-in", uk = "Готово до здачі", note = "Quest state: every goal is done. As Dungeon Journal, EllesmereUI and OneForAll say it. Questie, 2026-12-27." }
+E{ id = "quest.active", en = "You are on this quest", uk = "Ви виконуєте це завдання", note = "Tooltip line: the quest is in the log. Questie, 2026-12-27." }
+E{ id = "game.requires_level", en = "Requires Level %d", uk = "Потрібен рівень %d", note = "What an item or a quest asks for. Questie, 2026-12-27." }
 E{ id = "ui.lfg_timer", en = "LFG Timer", uk = "Таймер пошуку групи", note = "BigWigs: the group finder's countdown bar, 2026-12-23." }

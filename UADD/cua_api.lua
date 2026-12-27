@@ -187,6 +187,33 @@ cua.api = {
     State = function() return dead, errors, calls end,
 }
 
+-- ── A quest's goal text, by the quest's id ────────────────────────────────────────────────────
+-- UADD.UALL.QuestGoal(questId, english): the whole text a quest tells its goal with ("X wants you to kill 8 Y."), in
+-- ClassicUA's Ukrainian, or nil; second: true = not now. Only ClassicUA gives it by id (GetQuestObjective); UALL Forever
+-- shows it in the game's own quest windows alone. Not a name: longer, and it may hold line breaks.
+local MAX_GOAL = 2000
+function U.QuestGoal(questId, english)
+    local ok, ua, wait = pcall(function()
+        local id, en = Id(questId), A.Plain(english)
+        if not id or not en or en == "" then return nil end
+        local t = On()
+        if not t then return nil, Waiting() or nil end
+        local o = _G.ClassicUA_Options
+        if type(t.GetQuestObjective) ~= "function" or not A.Yes(o[OPT.quest]) then return nil end
+        local fine, text = pcall(t.GetQuestObjective, id, en)
+        if not fine then
+            errors = errors + 1
+            if errors >= MAX_ERRORS then dead = true end
+            return nil
+        end
+        text = A.Plain(text)
+        if not text or #text > MAX_GOAL or not text:find("[\208\209\210]") or text:find("[{#|]") then return nil end
+        return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+    end)
+    if ok then return ua, wait end
+    return nil
+end
+
 -- ── Public ────────────────────────────────────────────────────────────────────────────────────
 
 local function UallfOn() local ok, on = pcall(cua.UallfOn) return ok and on == true end

@@ -1,10 +1,10 @@
 # Lessons index
 docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Lesson 18 again'`
-Module Lua: read its groups' lessons whole, again after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
+Module Lua: read its groups' lessons whole, and after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
 A: all modules; P: some/once.
 
 ## Fonts, drawing
-- 2*+ P Read font back, not SetFont's return. Cover later windows, nameless pages, L copies
+- 2*+ P Read font back, not SetFont's return. Later windows, nameless pages, L copies
 - 5+ A Fit real room (shown parts); unknown: ask later; no: U.Lost px; not font/scale
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/-Forced/FontOursOn
@@ -61,10 +61,10 @@ A: all modules; P: some/once.
 - 102 P Own menu frames: SetText post-hook pre-measure; lib extractor
 
 ## Finding texts
-- 1*+ P List shown EN: scan_addon.py. No global writes; swap only EN on its frames. U.Popups
-- 6*+ P Glued line: each part; 1 unknown=all EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
+- 1*+ P List shown EN: scan_addon.py. No global writes; swap EN on its frames. U.Popups. Game words: coverage_globals
+- 6*+ P Glued line: each part; 1 unknown: EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
-- 13*+ P Player's text as typed; by source per row, not words
+- 13*+ P Player's text as typed; by row's source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
 - 113 P Sent text: EN by source (field, slot), not words
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
@@ -101,7 +101,7 @@ A: all modules; P: some/once.
 - 29 A New Lua file in TOC, same change (path test)
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
-- 58 A Addons via addons_path.py (pin), not live
+- 58+ A Addons: addons_path.py (pin), not live
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
 - 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why

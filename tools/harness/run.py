@@ -179,6 +179,7 @@ def run_all(cache=None):
     import flow_questie_lang
     import flow_controls
     import flow_questie_journey
+    import flow_questie_gamewords
     import flow_keynotice
     import flow_focus
     import chaos
@@ -215,7 +216,7 @@ def run_all(cache=None):
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
         ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn),
         ("ph", flow_ph), ("wub", flow_wub), ("pops", flow_popups), ("missed", flow_missed), ("hash", flow_hash),
-        ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("qjourney", flow_questie_journey),("keynotice", flow_keynotice),
+        ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("qjourney", flow_questie_journey), ("qgame", flow_questie_gamewords), ("keynotice", flow_keynotice),
         ("cuaapi", flow_cua_api),
         ("focus", flow_focus),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),

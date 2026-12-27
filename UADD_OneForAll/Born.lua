@@ -8,7 +8,9 @@
 -- Known by their place: a nameless frame of that size on that game frame, made by OneForAll's own files (the stack,
 -- once per frame). Each text read whole: one that is not only its template and numbers stays English.
 -- Its nameless windows on UIParent (its lists, menus, the dungeon map settings) are caught here too, by their marks
--- (Top), and handed to Menus.lua.
+-- (Top), and handed to Menus.lua. So are its buff reminder cards' own texts (QoL.lua card(i): a nameless frame in
+-- "OneForAllBuffReminder", made when that many buffs are due, in a fight too), handed to the walker: its walk comes a
+-- frame later or after the fight, and until then a new card showed English (lesson 2 again, the owner's 2026-12-27).
 -- Font: ours by U.CyrFix (its object, or its hand-set file at its own size: lessons 44, 45), read back; none: the
 -- English. Width (lesson 5): ours within its room (the map's top right third; the timer's 200), else English. Held: the English in our font (lesson 48); off: the English and its own font, only where ours
 -- still shows (lesson 23). Every hook is a Guard, not U.Safe (lesson 19): it also puts the English back after an off.
@@ -22,6 +24,7 @@ ns.Born = B
 
 local KEY = "oneforall"
 local FROM = "AddOns[/\\]OneForAll[/\\]"
+local CARDS = "OneForAllBuffReminder"           -- its buff cards' holder: only its own cards sit in it
 
 local busy = false              -- our own SetText is running: the hook skips it
 -- Plain tables (the client never frees a frame): only frames of these shapes go in, so few.
@@ -154,6 +157,8 @@ local function Shape(f)
     elseif p == ui then
         if f:GetWidth() == 200 and f:GetHeight() == 16 and f:GetObjectType() == "Frame" then return "craft" end
         return Top(f) and "menu" or nil
+    elseif p:GetName() == CARDS then
+        return "card"
     end
     for _ = 1, 2 do
         if p:GetName() ~= nil then return nil end
@@ -172,9 +177,17 @@ local function OnNewText(f)
     if kind == nil then
         local ok, k = pcall(Shape, f)
         if not ok or not k then return end
-        kind = U.CalledFrom(FROM) == true and k
+        if k == "card" then kind = k else kind = U.CalledFrom(FROM) == true and k end
         seen[f] = kind
         if not kind then return end
+    end
+    if kind == "card" then                      -- the walker's hooks now, its words and fit as ever (Cards.lua)
+        local S = ns.Screen
+        if not (ns.On() and S and S.W) then return end        -- off: the walk after the "on" meets it
+        for _, r in ipairs(U.Regions(f)) do
+            if r:GetObjectType() == "FontString" then S.W.Hook(r) end
+        end
+        return
     end
     if kind == "menu" then                      -- its windows' texts: the walker's (Menus.lua)
         for _, r in ipairs(U.Regions(f)) do

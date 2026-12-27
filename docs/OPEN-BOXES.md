@@ -14,6 +14,13 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
+Closed 2026-12-27, found by our checks (test_harness "no boxes on screen: qgame"; no in-game look, rule of 2026-12-02),
+in 1.6.3 too: Questie 12.22, the text of its own yes/no questions (Modules/Libs/AddonDialog: delete a note, hide a
+quest, reset, a profile, the language, reload). The text is ours from Questie's l10n table, the font was the game's:
+only the two buttons got ours. Fixed: UADD_Questie/GameMenus.lua Popup calls ControlFont.Label on it. Check:
+`python3 tools/harness/flow_questie_gamewords.py --prove`, step "every question of Questie's" (all of them, held, after
+off; mutant `asktext`); run alone, that flow now counts boxes on the whole screen too.
+
 Closed 2026-12-24, found by our checks before the module was ever installed (harness flow_wub.py, boxes.lua; no in-game
 look, rule of 2026-12-02): Wuber, after `/uadd wub off`: an English line with a Cyrillic player name and a " · "
 ("+50s from <name>. Tonight: 5g · 2 riders"). Such a line needs our file (Wuber's Inter is Latin only), and our file has

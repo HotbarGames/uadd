@@ -26,7 +26,7 @@ KNOWN_VERSION = 1   # the version UADD/cua_api.lua was written against ("increme
 KNOWN_FUNCS = frozenset("""GetQuestTitle GetQuestDescription GetQuestObjective GetQuestProgress GetQuestCompletion
     GetQuestObjectiveLine GetGossipText GetGossipOption GetNpcName GetItemName GetSpellName GetZoneName
     GetObjectName""".split())   # the 13 names in api.lua on 2026-12-17
-USED = frozenset("GetZoneName GetNpcName GetItemName GetSpellName GetQuestTitle".split())   # UADD calls these
+USED = frozenset("GetZoneName GetNpcName GetItemName GetSpellName GetQuestTitle GetQuestObjective".split())   # UADD calls these
 # folders that are not a foreign translation: ours, or the translators themselves
 FAMILY_SKIP = ("UADD", "UALLF", "ClassicUA", "DialogueUI_UALL")   # prefixes; DialogueUI_UALL is our own
 # family addons already read and lived with: {folder: why}

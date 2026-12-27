@@ -77,11 +77,11 @@ local NotNow, Later, ItemId = T.NotNow, T.Later, T.ItemId
 
 function W.BuffTitle(fs, s)
     local c, spell = Card(fs, "title")
-    if c == false then return false end            -- a title with no buff now: English, not kept
+    if c == false then return T.No(fs, s, "nobuff") end   -- no buff now: English, not kept; T.No: why (lesson 108)
     if not c or spell == "Example buff" then return nil end   -- its sample card: its own word (Translate)
     local item = spell:match("^(.+)@%a%a$")
-    if s ~= (item or spell) then return false end  -- not its buff (yet): English, asked again at its next SetText
-    if Bad(s) then return false end
+    if s ~= (item or spell) then return T.No(fs, s, "other") end   -- not its buff (yet): asked again at its next SetText
+    if Bad(s) then return T.No(fs, s, "odd") end
     P.asked = true                                 -- a game name: a miss now may be an answer later
     local uk, id
     if item then
@@ -97,10 +97,10 @@ function W.BuffTitle(fs, s)
         U.Lost("oneforall", s, later and "later" or "route", fs)   -- why, while /uadd missed on (lesson 108)
         return false
     end
-    -- QoL.lua checkBuffs sets the title before it lays the card out and shows or hides its snooze button
-    -- (c.zz:SetShown), so a "too wide" is asked again too (CardWait.lua), once the card has its final room. Fit.Room
-    -- records the "width" with its numbers (lesson 108).
+    -- QoL.lua checkBuffs sets the title before it lays the card out and shows or hides its snooze button: a "too wide" is
+    -- asked again (CardWait.lua: T.Zz at that call, T.Later). Fit.Room records the "width" (lesson 108).
     local cw = Width(c)
+    if T.Zz(c, fs, s, uk, cw - LEFT - ZZ) then return false end
     if ns.Fit.Room(fs, s, uk, ns.Fit.Known(cw, cw - LEFT - Zz(c))) then T.Done(fs) return uk end
     Later(fs, s)
     return false

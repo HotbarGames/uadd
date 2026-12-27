@@ -90,8 +90,14 @@ function L.Prepare(zones)
     end
     local stats, t = L.stats, {}
     for key, uk in pairs(ns.uiStrings or {}) do
+        -- Not in its table: gone from this version, or asked for but never listed there (resetting a profile, 12.22).
+        -- Questie copies ours only to keys it has, so such a key gets an entry, English as before.
+        if l10n.translations[key] == nil then
+            stats.unknown = stats.unknown + 1
+            if L.Compatible(key, uk) then l10n.translations[key] = { enUS = true } end
+        end
         if type(l10n.translations[key]) ~= "table" then
-            stats.unknown = stats.unknown + 1       -- a key this Questie version does not have
+            stats.skipped = stats.skipped + 1
         elseif L.Compatible(key, uk) then
             t[key] = uk
             stats.strings = stats.strings + 1

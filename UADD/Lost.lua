@@ -9,6 +9,8 @@
 --        button  a protected button, or one whose states could not all take ours (lesson 46)
 --        box     the box guard gave the text up (BoxGuard.lua)
 --        back    the addon's SetText kept its English (ours did not read back)
+--        nobuff, other, odd   refused before a source was asked (OneForAll's card titles, CardWait.lua T.No): the shown
+--                card has no buff; the title is not its card's buff; the text is no bare game name
 -- Saved: health.lost = { v = UADD version (a new one starts again), since, last, n, more, fonts = "<ours>/<button
 -- copies>" made so far, list = { ["why|mod|len:hash"] = { why, mod, en (80 bytes), path, n, at (local), l (UTC),
 -- px = "<ours>/<room>/<English>" pixels, "?" unknown: a module's fit says its numbers, lesson 5 again) } } },

@@ -34,8 +34,10 @@ end
 
 local function Rev()
     local over = L.override
-    if revFrom == over and revZones == L.stats.zones then return rev end
-    rev, revFrom, revZones = {}, over, L.stats.zones
+    local count = L.stats.zones + (L.words or 0)    -- L.words: the game's own words (GameWords.lua)
+    if revFrom == over and revZones == count then return rev end
+    rev, revFrom, revZones = {}, over, count
+    -- First Questie's own keys (two keys with one word of ours: false), then the game's words.
     if type(over) == "table" and type(over.translations) == "table" then
         for key, uk in pairs(over.translations) do Add(key, uk) end
     end
@@ -44,6 +46,10 @@ local function Rev()
         for key, entry in pairs(l10n.translations) do
             if type(entry) == "table" then Add(key, rawget(entry, L.LOCALE)) end
         end
+    end
+    -- Last, and never against Questie's own key ("Dungeons", the game's "Dungeon": one word of ours).
+    for en, uk in pairs(ns.GameWords.Made()) do
+        if rev[uk] == nil then rev[uk] = en end
     end
     return rev
 end

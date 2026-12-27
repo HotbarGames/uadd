@@ -146,6 +146,10 @@ end
 function C.Original(fs)
     local r = rec[fs]
     if r then return r.path, r.size, r.flags, r.object end
+    -- OKAY beside a text box (GameMenus.lua): ours is on its button's states, their record is the core's (ButtonFont.lua).
+    local b = UADD.LabelButton(fs)
+    local o = b and UADD.ButtonFonts(b) and UADD.FontBase(fs:GetFontObject())
+    if o then local p, s, fl = o:GetFont() return p, s, fl, o end
 end
 
 -- For the status line and the checks: FontStrings in our font now.

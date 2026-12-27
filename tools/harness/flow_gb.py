@@ -12,7 +12,9 @@ templates when the addon is there: a spell and players' names, or their count)  
 the English back. On a fresh game (after step 1): 14 the player's profile names ("Tank", one of our words) stay as typed
 on the Profiles rows' buttons and in their lists, on, held and off; a profile named like the own line stays as typed
 15 notices and a walked label: a name that says "not now" inside a template line is ours on the retry / next walk;
-the shared text made later by another addon of the author is still read.
+the shared text made later by another addon of the author is still read  16 lines glued from two of its texts (the add
+row's hint, Help bullets, notes, flow_gb_glued.lua): every part ours or the exact English; every real one of the pinned
+addon too (flow_gb_real.py).
 Then up to 5 real texts of the installed addon (read at run time, never written down) and its half-translation check
 (halves_gb.py). Boxes: boxes.py watches every step. The audit recipe (UADD_GlowingBars/SelfTest.lua): flow_selftest_gb.py
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
@@ -21,6 +23,7 @@ import gc
 import os
 import sys
 
+import flow_gb_real
 import halves_mods
 import session
 from loader import Addon, Client, lua_str, read_text, txt
@@ -32,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_GlowingBars", "GlowingBars"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "gb", TARGET), session.FLAVOR)
 LAST = 13
-FRESH = (14, 15)        # run on a fresh game after step 1 (step 13 leaves the module off)
+FRESH = (14, 15, 16)      # run on a fresh game after step 1 (step 13 leaves the module off)
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -75,6 +78,21 @@ MUTANTS = {
     "wait": ("NoticeRead.lua", "    if not uk and W.Waited and W.Waited() then waited = true end\n", "", 15),
     # the shared text made by another addon of the author: hooked when its frame is born
     "soon": ("Screen.lua", "if not mine and ns.Notice then ns.Notice.Soon() end", "", 15),
+    # lesson 6: a line glued from its own texts, each shape's reader; one unknown part keeps the whole line English
+    "glued": ("Words.lua", "    if uk == nil then uk = ns.Glued.Read(s, P.Exact, Whole, Asked) end\n", "", 16),
+    "gluedtimes": ("Glued.lua", " or Times(label))", ")", 16),
+    "gluedhint": ("Glued.lua", "return Pair(s) or Parens", "return Parens", 16),
+    "gluedbullet": ("Glued.lua", "    if sub(s, 1, #BULLET) == BULLET then return Bullet(s) end\n", "", 16),
+    "gluedicon": ("Glued.lua", '    if sub(s, 1, 2) == "|T" then return Icon(s) end\n', "", 16),
+    "gluedrow": ("Glued.lua", "Exact(text) or Parens(text, Named)", "Exact(text)", 16),
+    "gluednote": ("Glued.lua", '    if sub(s, 1, 7) == "CDM: |c" then return Note(s) end\n', "", 16),
+    "gluedchoice": ("Glued.lua", '    if sub(s, 1, 2) == "|c" then return Choice(s) end\n', "", 16),
+    "gluedauto": ("Glued.lua", " or Parens(s, Auto)", "", 16),
+    "gluedsample": ("Glued.lua", " or Sample(s)\n", "\n", 16),
+    "gluedhalf": ("Glued.lua", "local ub = ua and Exact(sub(s, a + 2))", "local ub = ua and (Exact(sub(s, a + 2)) or sub(s, a + 2))", 16),
+    "gluedgroup": ("Glued.lua", "    if not Is(AUTO, a) then return nil end\n", "", 16),
+    "gluedwait": ("Glued.lua", "    if wait then Wait() end\n", "", 16),
+    "gluedcap": ("Glued.lua", "local MAXCUTS = 8", "local MAXCUTS = 10000", 16),
 }
 
 
@@ -114,7 +132,7 @@ def game(saved=None, cut=None):
     box = c.H.gbcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
-    for f in ("flow_gb.lua", "flow_gb_notice.lua", "flow_gb_audit.lua", "flow_gb_player.lua"):
+    for f in ("flow_gb.lua", "flow_gb_notice.lua", "flow_gb_audit.lua", "flow_gb_player.lua", "flow_gb_glued.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     if party():
         c.H.gb.PARTY = c.lua.table_from({n: lua_str(en) for n, en in party().items()})
@@ -189,6 +207,7 @@ def steps(check):
     c, M, _ = game()
     real_keys(check, M)
     import gb_source as S
+    flow_gb_real.check(check, M, S.addon_dir(), lua_str)
     halves_mods.gb(check, c if (S.addon_dir() / S.TOC).is_file() else None)
 
 

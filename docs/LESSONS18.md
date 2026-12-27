@@ -123,3 +123,41 @@ again in the file drawn; a letter still missing keeps the whole line English. Th
 line's own font back, forced. Fix: `UADD_Mastercraft/TipChar.lua` `ns.TipChar`, from `Tooltip.lua` `Put` and
 `TooltipHold.lua` `Want`. Check: `python3 tools/harness/flow_mc_shot1221.py --prove` steps "dot: …", mutants `dot`,
 `dotheld`, `dotrefill`.
+
+**Lesson 1 again, the game's own words parked as "old gaps" (Questie, 2026-12-27).** The owner saw English on
+Questie's Journey window: "Overview", "World", "Show Map", "Rewards", a faction in a reward line, a quest's goal, the
+hint's "Got It". Questie takes these from the game (OVERVIEW, SHOW_MAP, the client's own quest and faction text), not
+from its locale table. `scan_addon.py` had seen 55 of them, but `--seed` had put them in `tools/coverage_todo`, which
+the gate only counts in a note. Names built at run time (`GetText("FACTION_STANDING_LABEL" .. n)`) and
+`HelpTip.ButtonStyle.GotIt` were not seen at all, and in the harness the globals were nil, so the flow drew nothing.
+Rule: a game word an addon draws is never parked: translate it on the addon's frames (the global stays as it is), STAY
+it, or ALLOW it with a reason. A game frame lent to the addon (HelpTip) gets our word only while it shows the addon's
+hint, and its own word, font and size back after. A line with a faction or quest no source knows stays English whole.
+The harness defines each global the addon draws, with the client's English. Fix: `UADD_Questie/GameWords.lua`,
+`GameSpots.lua`, `GameNames.lua`, `GameHints.lua`, `GameMenus.lua`; `UADD.UALL.QuestGoal` (`UADD/cua_api.lua`). Check:
+`tools/coverage_globals.py` (in `check_repo.py`; other modules' old counts may only go down),
+`python3 -m unittest tools.test_coverage_globals`, `python3 tools/harness/flow_questie_gamewords.py --prove`.
+The first `land.py` then failed on a box: the text of Questie's own yes/no questions had our words and the game's font
+(docs/OPEN-BOXES.md). The flow had passed alone, since only the full run counts boxes: a new flow calls
+`boxes.segment` in its `__main__` (lesson 96). A text Questie asks for but never lists (`l10n("...")` with no key in its
+table) was skipped as "unknown": `Locale.lua` gives it an entry. Check: mutants `asktext`, `unlisted`.
+
+**Lesson 6 again, hints glued from two of our own texts (Glowing Bars, 2026-12-27).** A hint and the Help bullets
+stayed English though both halves had Ukrainian: the addon glues them with `..`, and the glued line has no key. An
+audit's page list did not show it: a page it names was not always drawn. Rule: list each `getText(..) ..` in the
+pinned addon and feed the real glued lines to the module. Fix: `UADD_GlowingBars/Glued.lua`. Check:
+`python3 tools/harness/flow_gb_real.py`.
+
+**Lesson 2 again, a card made in a fight (OneForAll, 2026-12-27).** A buff card first made in combat kept its long
+English title: our walk over frames waits for the fight to end, and the title was judged too wide before the addon hid
+the snooze button beside it. Rule: a frame an addon makes on first need is hooked at birth (`U.OnNewFontString`), not
+by the walk; names it may show are asked for at PLAYER_REGEN_DISABLED; a width beside a button is judged only after
+the addon has shown or hidden that button. Fix: `UADD_OneForAll/Born.lua`, `CardWait.lua` (`T.Zz`), `Cards.lua`. Check:
+`python3 tools/harness/flow_ofa.py --prove`, mutants `cardborn`, `cardwarm`, `zzpend`, `zzask`.
+
+**Lesson 58 again, a pin refresh changes what the full suite sees (release 1.6.3, 2026-12-27).** The pins were
+refreshed and the push failed 12 checks: a version number written into a test, a fixed count of UALL Forever's names,
+three Dungeon Journal texts whose NPC now had a name. Rule: a test reads the addon's version from its TOC and counts
+from the data, never from a number typed in. After `pin_addons.py` run `python3 -m unittest tools.test_harness
+tools.test_dj_prose` before the first `land.py`: its precheck does not run them. Check: `flow_ph_chat.lua` (`PV`),
+`flow_live.lua` (`F.byVariant`), `flow_routes.py`.

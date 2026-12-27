@@ -47,6 +47,12 @@ class HealthLost(unittest.TestCase):
         self.assertIn("ours/room/en 180/176/146 px", out)
         self.assertEqual(out.count("ours/room/en"), 1)
 
+    def test_refused_before_a_source(self):         # lesson 108: OneForAll's card titles say why (CardWait.lua T.No)
+        n, out = run({"v": "1", "list": {str(i): row(w, "Gizmo") for i, w in enumerate(("nobuff", "other", "odd"))}}, current="1")
+        self.assertEqual(n, 3)
+        for why in ("its card shows no buff", "the title is not its card's buff", "the title is no bare game name"):
+            self.assertIn(why, out)
+
     def test_no_cap_line_below_cap(self):
         n, out = run({"v": "1", "fonts": "12/0", "list": {"1": row("font", "x")}}, current="1")
         self.assertEqual(n, 1)
