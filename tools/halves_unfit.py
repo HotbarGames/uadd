@@ -5,6 +5,9 @@ under the size limit as modules are added).
                not a bug (halves.py fails on one missing here, and on a stale entry)
 """
 UNFIT = {
+    "UADD_BetterBlizzFrames": {k: "its n slot is a class or spell name: no name source in the stand-in, so the line stays English by rule"
+        for k in ("Code.56cefc41", "Code.4ba94b2d", "Code.71f9cd96", "Code.51ca2f97", "Code.d7c38295", "Code.ab26e43c",
+                  "Code.b2227b54", "Code.e2ba8e0c")},
     "UADD_Baganator": {
         "Code.8d701756": "its two t slots hold a coloured count or one of our words in the game; the fit sample feeds a t slot an icon string, which Ours rightly refuses (harness shape, not seen in the module)",
     },

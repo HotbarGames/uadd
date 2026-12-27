@@ -221,6 +221,7 @@ MODULES = {
     "UADD_GlowingBars": ("GlowingBars", lambda p: __import__("drift_gb").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
     "UADD_PriceHead": ("PriceHead", lambda p: __import__("drift_ph").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
     "UADD_Wuber": ("Wuber", lambda p: __import__("drift_wub").extract(p), lambda: __import__("drift_wub").ours(), ()),   # GPL-3.0: our data is keyed by its English
+    "UADD_BetterBlizzFrames": ("BetterBlizzFrames", lambda p: __import__("drift_bbf").extract(p), None, ()),
 }
 
 # ── The installed addon, and the cache stamp ────────────────────────────────────────────────────────────
@@ -276,8 +277,7 @@ def tools_stamp(mod, addons):
 
 
 def scan(mod, folder, cache, pool):
-    """{version, interface, files, rows} of one installed addon, from the cache when nothing changed. An
-    extractor that fails gives a "!" row; a run with a "!" row is not cached."""
+    """{version, interface, files, rows} of one installed addon, from the cache when nothing changed. An extractor that fails gives a "!" row; a run with a "!" row is not cached."""
     files = C.addon_files(str(folder), pool)
     stamp = C.stamp(str(folder), pool, files) + tools_stamp(mod, folder.parent)
     hit = cache.get(mod)

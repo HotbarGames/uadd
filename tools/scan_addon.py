@@ -131,10 +131,10 @@ def read(root, rel, ctx=None):
     return text
 
 
-def tocs(root, ctx, allf):
-    """Files the TOCs load (XML includes followed), and toc findings."""
+def tocs(root, ctx, allf, only=None):
+    """Files the TOCs load (XML includes followed), and toc findings. only: one TOC's name (one game edition)."""
     loaded = {}
-    for toc in sorted(r for r in ctx.files if "/" not in r and r.lower().endswith(".toc")):
+    for toc in sorted(r for r in ctx.files if "/" not in r and r.lower().endswith(".toc") and only in (None, r)):
         n_listed = 0
         for n, line in enumerate(read(root, toc, ctx).splitlines(), 1):
             s = line.strip()
@@ -177,10 +177,13 @@ def follow(ctx, allf, low, loaded, by):
                 follow(ctx, allf, target, loaded, by)
 
 
-def scan(root):
+def scan(root, toc=None):
+    """toc: only the files this TOC loads (an addon with a folder per game edition)."""
     ctx = Ctx(root)
     own, lib = files_of(ctx)
-    loaded = tocs(root, ctx, {**own, **lib})
+    loaded = tocs(root, ctx, {**own, **lib}, toc)
+    if toc and not loaded:
+        raise SystemExit("scan_addon: %s: %s is not there or loads no file" % (root, toc))
     for low, rel in sorted(own.items()):
         if low not in loaded:
             ctx.add("toc", rel, 1, "not loaded by any TOC")

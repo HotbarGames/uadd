@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import addons_path as AP  # noqa: E402
+import coverage_bbf  # noqa: E402
 import luatok  # noqa: E402
 import news_texts  # noqa: E402
 import scan_addon  # noqa: E402
@@ -37,6 +38,8 @@ LOCALE_CALLS = {"NewLocale", "GetLocale", "RegisterTranslations", "NewLocaleTabl
 CLASSES_FROM = HERE / "harness" / "flow_auc_sell.lua"   # the harness's GetItemClassInfo stand-in (tracked)
 # addon folders whose language table is only read as L["..."]: their L.name = "x" are fields of other tables named L
 BRACKET_LOCALE = {"Wuber"}
+# addon folders with files per game edition: a reader of their own says which texts the Forever edition can show
+EDITIONS = {coverage_bbf.FOLDER: coverage_bbf}
 
 
 def addons_root():
@@ -74,7 +77,7 @@ def en_mask(toks):
 
 def locale_rows(root, ctx, own):
     rows, seen = [], set()
-    used = set().union(*ctx.lused.values()) if ctx.lused else set()
+    used = set().union(*ctx.lused.values()) if ctx.lused and root.name not in EDITIONS else set()
     for low, rel in sorted(own.items()):
         if not low.endswith(".lua"):
             continue
@@ -115,7 +118,8 @@ def item_classes():
 
 def addon_items(root):
     """[(kind, key, english, where)] for one addon folder: its globals, enUS locale rows and item classes."""
-    ctx = scan_addon.scan(root)
+    edition = EDITIONS.get(root.name)
+    ctx = scan_addon.scan(root, edition.TOC if edition else None)
     items = []
     for kind, rel, line, tag in ctx.found:
         if kind == "global":
@@ -126,7 +130,7 @@ def addon_items(root):
     items += locale_rows(root, ctx, own)
     if any("GetItemClassInfo" in scan_addon.read(root, rel, ctx) for low, rel in own.items() if low.endswith(".lua")):
         items += [("itemclass", c, c, "GetItemClassInfo") for c in item_classes()]
-    return items
+    return edition.mark(root, items) if edition else items
 
 
 def code_items(mod, cache):

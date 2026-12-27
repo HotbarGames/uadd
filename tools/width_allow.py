@@ -282,3 +282,5 @@ ALLOW = {
                                 "beside it on the Confirm card (UI/Rider/Confirm.lua), not this label",
     },
 }
+from width_allow_bbf import ALLOW_BBF  # noqa: E402  (BetterBlizzFrames, split for size)
+ALLOW["UADD_BetterBlizzFrames"] = ALLOW_BBF

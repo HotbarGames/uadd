@@ -7,7 +7,8 @@ itemclass, code) and what we do with each:
   NEWS  a What's New / news text (lesson 43)
   NAME  a game name UALL Forever's name tables or ClassicUA's entries have (lesson 9), or an item class
         our module asks of a source and the source has
-  GAP   none of these: a text the addon can show in English. tools/coverage_allow.py gates them.
+  UNREAD  no file the Forever edition loads reads the key (coverage_src.EDITIONS); ours or STAY goes first
+  GAP  none of these: a text the addon can show in English. tools/coverage_allow.py gates them.
 
 A key in our data whose Ukrainian is "" does not count as ours (GAP, how "empty uk").
 Not done yet: retail-only globals stay in the list (no client dump of Forever's globals: lesson 74's probe saves
@@ -86,14 +87,14 @@ def judge(mod, ours, kind, key, en, where):
             if key in ours.own:
                 return "OURS", "own word"
             return ("OURS", "source has it") if SRC.global_has(key) else ("GAP", "route, no source")
-        return "GAP", ""
+        return ("OURS", "by its English") if en and ours.judge_text(en)[0] == "OURS" else ("GAP", "")
     st, how = ours.judge_text(en, key) if en else (("OURS", "key") if key in ours.data or key in ours.suffix
                                                   else ("GAP", ""))
     if st == "GAP" and kind == "itemclass" and ours.classinfo and how != "empty uk":
         return ("NAME", "source") if SRC.source_has(en) else ("GAP", "route, no source")
     if st == "GAP" and en and how != "empty uk" and SRC.is_game_name(en):
         return "NAME", "game name (lesson 9: a source's word at run time, never ours)"
-    return st, how
+    return ("UNREAD", "no file of its Forever TOC reads it") if st == "GAP" and where.endswith(" UNREAD") else (st, how)
 
 
 def items(mod, addons, drift_cache):

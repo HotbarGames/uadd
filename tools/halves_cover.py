@@ -69,6 +69,7 @@ COVERED = {
     "UADD_GlowingBars": ("flow_gb.py", "gb"),
     "UADD_PriceHead": ("flow_ph.py", "ph"),
     "UADD_Wuber": ("flow_wub.py", "wub"),
+    "UADD_BetterBlizzFrames": ("flow_bbf.py", "bbf"),
 }
 NO_SLOTS = {
     "UADD_LeatrixPlus": "its 10 templates (run through lp_source and lp_rules) hold only a free name or a number, so no slot "

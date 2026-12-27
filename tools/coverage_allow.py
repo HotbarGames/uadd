@@ -35,6 +35,26 @@ ALLOW = {
     # "UADD_X": {"G.SOME_GLOBAL": "retail-only: the frame that shows it is mainline only"},
     "UADD_DialogueUI": {
         "G.ELITE": "not-shown: its elite tag asks C_QuestLog.IsEliteQuest, not in this game yet (its own comment, 2026-12-21)"},
+    "UADD_BetterBlizzFrames": {
+        **{"G." + g: "not-shown: a pattern it finds the game's own chat message by, to hide it (chatFrame.lua:35-82)"
+           for g in ("ERR_ACTIVATE_SOULBIND_S ERR_LEARN_PASSIVE_S ERR_LEARN_ABILITY_S ERR_LEARN_SPELL_S ERR_SPELL_UNLEARNED_S "
+                     "ERR_PARTY_CONVERTED_TO_RAID ERR_RAID_DIFFICULTY_CHANGED_S ERR_LEGACY_RAID_DIFFICULTY_CHANGED_S "
+                     "ERR_INSTANCE_GROUP_ADDED_S ERR_INSTANCE_GROUP_REMOVED_S ERR_UNINVITE_YOU ERR_GROUP_DISBANDED "
+                     "ERR_SOLO_JOIN_TRAINING_GROUND ERR_SOLO_JOIN_BATTLEGROUND_S ERR_SOLO_JOIN_BATTLEGROUND_SPEC_S "
+                     "ERR_JOIN_SINGLE_SCENARIO_S ERR_LFG_ROLE_CHECK_INITIATED ERR_INSTANCE_GROUP_JOINED_WITH_PARTY "
+                     "ERR_CROSS_FACTION_GROUP_JOINED ERR_NOT_IN_GROUP ERR_LFG_JOINED_QUEUE ERR_DUNGEON_DIFFICULTY_CHANGED_S "
+                     "ERR_LOOT_SPEC_CHANGED_S ERR_BG_PLAYER_JOINED_SS ERR_PLAYERLIST_JOINED_BATTLE ERR_PLAYERS_JOINED_BATTLE_D "
+                     "DURABILITYDAMAGE_DEATH CHAT_YELL_UNKNOWN_FEMALE CHAT_YELL_UNKNOWN CHAT_EMOTE_UNKNOWN "
+                     "CHAT_SAY_UNKNOWN").split()},
+        **{g: "not-shown: a word it looks for in the game's own tooltip lines, to colour them (colorTooltips.lua:158, 200)"
+           for g in ("G.LEVEL", "G.PLAYER")},
+        **{g: "not-shown: a table it finds a class token by its name in (BetterBlizzFrames.lua:1796)"
+           for g in ("G.LOCALIZED_CLASS_NAMES_MALE", "G.LOCALIZED_CLASS_NAMES_FEMALE")},
+        "G.ERR_PARTY_LFG_BOOT_NOT_ELIGIBLE_S": "not-shown: a pattern it lets the game's own error through by (hideFrames.lua:1519)",
+        "G.UNIT_FRAME_SHOW_HEALTH_ONLY": "not-shown: a yes or no of the game (bigPlayerHealthbar.lua:253)",
+        "G.EXHAUSTION_TICK_OFFSET_Y": "not-shown: a number, an offset (xpBarTexture.lua:386)",
+        "G.BBP": "not-shown: another addon's table (auras.lua:2942)",
+        "G.LEAVE_QUEUE": "not-shown: it only puts the game window's own button word back (queueTimer.lua:238)"},
     "UADD_RareScanner": {
         g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
         for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")},

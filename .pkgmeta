@@ -62,6 +62,7 @@ move-folders:
   UADD/UADD_GlowingBars: UADD_GlowingBars
   UADD/UADD_PriceHead: UADD_PriceHead
   UADD/UADD_Wuber: UADD_Wuber
+  UADD/UADD_BetterBlizzFrames: UADD_BetterBlizzFrames
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

@@ -57,7 +57,7 @@ LABEL_LIMIT = {"Auctionator": 25, "Attune": 100, "DialogueUI": 20, "ForeverXPbar
                "BigWigs": 75, "BigWigs_Core": 20, "BigWigs_Plugins": 20, "BigWigs_Options": 20, "BigWigs_Forever": 20,
                "LittleWigs": 20, "LittleWigs_Forever": 20,
                "Plater": 90, "WoWFitness": 20, "FitCraft": 20, "WoWForeverFitness": 90, "FlightPathFitness": 80,
-               "Baganator": 60, "Syndicator": 20}
+               "Baganator": 60, "Syndicator": 20, "BetterBlizzFrames": 20}
 EXAMPLES = 3
 LICENSE_NAME = re.compile(r"^(?:LICEN[CS]E|COPYING|THIRD-PARTY-NOTICES)(?:\.\w+)?$", re.I)
 EN_LOCALE_NAME = re.compile(r"^(?:en|enus|engb|en_.+)\.lua$", re.I)

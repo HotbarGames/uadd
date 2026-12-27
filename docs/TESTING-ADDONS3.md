@@ -156,3 +156,17 @@ names through UALL Forever or ClassicUA. English on purpose: its log lines and i
 
 Only in the real client: how our words look at Wuber's real font sizes, the secure summon button in combat, and what
 another player really receives. English on purpose: everything sent to other players, its news card, its bug reports.
+
+### BetterBlizzFrames
+
+255. Log in with BetterBlizzFrames on. `/uadd` lists "BetterBlizzFrames". Open its settings (`/bbf`) and go through the
+     pages: headings, checkboxes, sliders, dropdowns and buttons are Ukrainian, with letters, not boxes, and none runs
+     into its neighbour.
+256. Hover a few settings and open a few dropdowns: tips and menu rows are Ukrainian. Type a Ukrainian word in the
+     settings search: the checkbox or dropdown with it is found (sliders are found by their English name only).
+257. Hold the original-text key with a page open: English; let go: Ukrainian. `/uadd bbf off`: English, in the addon's
+     own font; `/uadd bbf on`: Ukrainian. Tick the addon's own "Force English" setting and reload: its texts are English.
+258. In a fight with a target: the unit frames, names, health numbers and auras look and move as they do without UADD.
+
+Only in the real client: how our words fit at the real font sizes, the secure unit frames in combat, and the game's own
+settings search. English on purpose: profile and streamer names, its news, its slash command words.

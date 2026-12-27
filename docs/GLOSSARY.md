@@ -31,8 +31,9 @@ flowchart LR
   - `raid.lua` – Deadly Boss Mods: boss-fight alerts, adds, phases, timers, raid checks.
   - `raid2.lua` – BigWigs: boss mechanics (knockback, pools, bombs), bar and message settings, sound channels, import and export.
   - `plates.lua` – Plater: nameplate bars, auras, glows, animations, hooks and mods, unit kinds.
-  - `fitness.lua` – fitness addons (Flight Path Fitness, ...): exercises, muscles, body parts, workout gear (ids `fit.*`). General words a fitness addon uses in its own sense (Core, Start, Hard) are not here: they are SENSE entries in `tools/word_allow.py`.
+  - `fitness.lua` – fitness addons (Flight Path Fitness, ...): exercises, muscles, body parts, workout gear (ids `fit.*`). Fitness senses of general words (Core, Start, Hard): SENSE entries in `tools/word_allow.py`.
   - `fitness2.lua` – part 2: WoW Forever Fitness's exercises (ids `fit.*`).
+  - `frames.lua`, `frames2.lua` – BetterBlizzFrames: unit frames, cast bars, auras, class resources (ids `frames.*`).
   - `rides.lua`, `rides2.lua` – Wuber: rides, crews, money (ids `ride.*`).
   - `bags.lua` – Baganator, Syndicator: banks, bag views, categories, sorting, item search chips, transfers, guild bank logs (ids `bag.*`).
 - `tools/glossary.py` – the checker.
@@ -198,7 +199,6 @@ Real cases from Questie (the two Layer rows: OpenMap and LayerSwap):
 | Test, Any, Keep, Resume | "Тест", "Будь-які", "Залишити", "Далі" | `ui.test`, `ui.any`, `ui.keep`, `ui.resume` |
 | Compact view, Hold Shift, Mute | "Стислий вигляд", "Утримуйте Shift" (not «тримайте»), "Вимкнути звук" | `ui.compact_view`, `ui.hold_shift`, `ui.mute_toggle` |
 | Icons | "Значки" («іконки» banned) | `ui.icons`, `ui.round_icons` |
-| Default font, Corner radius | "Типовий шрифт" (not «стандартний»), "Закруглення кутів" (not «радіус кутів») | `ui.default_font`, `ui.corner_radius` |
 | Loot rolls, Target marker | "Розподіл здобичі" (not «розіграш»), "Маркер цілі" (raid marker; EllesmereUI's «позначка цілі» banned) | `game.loot_rolls`, `game.target_marker` |
 | Aurora, Gathering, Cooldowns | "Полярне сяйво" (not «північне»), "Збирання", "Перезарядки професій" (not «відновлення») | `world.aurora`, `prof.gathering`, `prof.cooldowns` |
 | Patterns | tailoring and leatherworking recipes ("Викрійки": UALL Forever's «Викрійка: ...»; «візерунки» banned) | `item.patterns` |

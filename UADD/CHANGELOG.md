@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Нові:
+
+- **BetterBlizzFrames** заговорив українською: усі сторінки налаштувань, підказки, меню й запитання. Налаштувань там понад тисяча, тож тепер ви хоча б знатимете, що саме вимкнули.
+
 Виправлено:
 
 - Questie: журнал пригод («Огляд», «Нагороди», фракції, цілі завдань) і кнопка в підказці тепер українською.
@@ -10,6 +14,10 @@
 - OneForAll: картка ефекту, що вперше з'явилась у бою, більше не чекає його кінця, щоб заговорити українською.
 
 ---
+
+New:
+
+- **BetterBlizzFrames** now speaks Ukrainian: every settings page, tooltip, menu and question. It has over a thousand settings, so now you will at least know what you just turned off.
 
 Fixed:
 

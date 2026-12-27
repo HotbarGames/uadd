@@ -48,9 +48,15 @@ def plain(text):
     return re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T.*?\|t", "", text).strip()
 
 
+def forever_toc(target, addon=None):
+    """The TOC WoW Forever loads: <Folder>_Camelot.toc when the addon has one, else <Folder>.toc."""
+    own = target + "_Camelot.toc"
+    return own if (Path(addon or LL.addon_dir(None, target)) / own).is_file() else target + ".toc"
+
+
 def addon_title(target, addon=None):
     """The addon's TOC Title without colour codes, or None when it is not installed."""
-    toc = Path(addon or LL.addon_dir(None, target)) / (target + ".toc")
+    toc = Path(addon or LL.addon_dir(None, target)) / forever_toc(target, addon)
     m = re.search(r"^## Title:\s*(.+?)\s*$", toc.read_text(encoding="utf-8-sig", errors="replace"), re.M) \
         if toc.is_file() else None
     return plain(m.group(1)) if m else None
@@ -116,7 +122,7 @@ def words(root, target, short, licence, name=None, key=None, title=None, risks=N
     ver = re.search(r"^## Version:\s*(.+?)\s*$", core, re.M).group(1)
     # TID: the folder as a Lua name (DBM-Core: DBM_Core); TPAT: as a Lua pattern ("-" is a quantifier there)
     return {"F": "UADD_" + name, "T": target, "TID": target.replace("-", "_"), "TPAT": target.replace("-", "%-"),
-            "TITLE": title, "x": short, "X": short.upper(), "key": key or short,
+            "TOCF": forever_toc(target), "TITLE": title, "x": short, "X": short.upper(), "key": key or short,
             "VER": ver, "IFACE": iface, "TODO": MARK, "L": licence, "LIC": LIC[licence].format(t=title),
             "PREFIX": f"|cff33ff99{title}|r: ", "BOXES": box_lua(risks or [])}
 

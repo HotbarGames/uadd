@@ -58,6 +58,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - Glowing Bars
 - PriceHead
 - Wuber
+- BetterBlizzFrames
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -76,7 +77,7 @@ Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_Di
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
 `UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_GTFO`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs`, `UADD_SpellActivationOverlay`, `UADD_Plater`, `UADD_WoWFitness`, `UADD_FitCraft`,
-`UADD_WoWForeverFitness`, `UADD_FlightPathFitness`, `UADD_Baganator`, `UADD_Syndicator`, `UADD_GlowingBars`, `UADD_PriceHead` and `UADD_Wuber` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_WoWForeverFitness`, `UADD_FlightPathFitness`, `UADD_Baganator`, `UADD_Syndicator`, `UADD_GlowingBars`, `UADD_PriceHead`, `UADD_Wuber` and `UADD_BetterBlizzFrames` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -198,6 +199,8 @@ Questie builds that list only once, when it starts.
 | `/uadd ph on` / `off` | Turns the PriceHead translation on or off, at once. Off gives PriceHead back as it is without UADD. |
 | `/uadd wub` | Shows the Wuber module's status and commands. |
 | `/uadd wub on` / `off` | Turns the Wuber translation on or off, at once. Off gives Wuber back as it is without UADD. |
+| `/uadd bbf` | Shows the BetterBlizzFrames module's status and commands. |
+| `/uadd bbf on` / `off` | Turns the BetterBlizzFrames translation on or off, at once. Off gives BetterBlizzFrames back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -224,7 +227,7 @@ Two tools tell you what needs work. They need no network.
 
 Do not copy another addon's text or code into this repo in bulk, unless its licence allows it.
 
-- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs and LittleWigs (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so),
+- **Not allowed** (all rights reserved): Auctionator (its LICENSE says so), Bagnon (its TOC says so), Mastercraft (its LICENSE.txt says so), TomTom, RareScanner, Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs, LittleWigs and BetterBlizzFrames (their TOCs say so), Flight Path Fitness (its LICENSE.txt says so),
   Baganator and Syndicator (their LICENSE files say so), Pawn (CC BY-NC-ND 3.0: no derivatives),
   GatherMate2 (its TOC says all rights reserved,
   its LICENSE.txt says GPL; we keep to the stricter one),

@@ -53,6 +53,8 @@ ALLOW = {
     "UADD_FlightPathFitness": {n: "a dropdown named at run time from its flight length key (\"FPF\"..key..\"Difficulty\")"
                                for n in ("FPFshortDifficulty", "FPFmediumDifficulty", "FPFlongDifficulty",
                                          "FPFextraLongDifficulty")},
+    "UADD_BetterBlizzFrames": {f"BBF_{n}CastBarTimerOptionsFrame": "a window named at run time (\"BBF_\"..key.."
+                               "\"OptionsFrame\", forever/gui.lua:2506)" for n in ("player", "target", "focus", "party")},
 }
 
 

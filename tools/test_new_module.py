@@ -107,7 +107,7 @@ class Skeleton(unittest.TestCase):
 
     def test_title_from_the_toc(self):
         w = self.words()
-        self.assertEqual((w["TITLE"], w["F"], w["key"]), ("Gizmo Board", "UADD_GizmoBoard", "gz"))
+        self.assertEqual((w["TITLE"], w["F"], w["key"], w["TOCF"]), ("Gizmo Board", "UADD_GizmoBoard", "gz", "GizmoBoard.toc"))
         self.assertEqual(self.words(title="Sprocket", name="Sp", key="spr")["key"], "spr")
 
     def test_files(self):
@@ -151,9 +151,9 @@ class Skeleton(unittest.TestCase):
     def test_box_risks_from_a_fake_addon(self):
         addon = Path(self.dir.name) / "AddOns" / "GizmoBoard"
         (addon / "Main.lua").write_text("UIDropDownMenu_AddButton(info)\n", encoding="utf-8")
-        (addon / "GizmoBoard.toc").write_text("## Title: Gizmo\nMain.lua\n", encoding="utf-8")
+        (addon / "GizmoBoard_Camelot.toc").write_text("## Title: Gizmo\nMain.lua\n", encoding="utf-8")
         self.assertEqual(N.box_risks("GizmoBoard"), [("menu", "Main.lua:1")])
-        self.assertEqual(N.box_risks("NoSuchAddon"), [])
+        self.assertEqual((N.box_risks("NoSuchAddon"), self.words()["TOCF"]), ([], "GizmoBoard_Camelot.toc"))
 
     def test_refusals(self):
         for kw in ({"target": "Gizmo Board"}, {"target": "Gizmo/Board"}, {"short": "Gz"}, {"short": "x"}, {"title": 'a "b"'},

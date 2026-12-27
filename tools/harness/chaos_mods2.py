@@ -229,3 +229,7 @@ def _bgt():
 def _syn():
     from chaos_syn import _syn as recipe    # Syndicator's recipe lives in chaos_syn.py (size budget)
     return recipe()
+
+def _bbf():
+    import flow_bbf as F
+    return F.shown() if F.module_there() else None

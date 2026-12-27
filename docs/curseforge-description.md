@@ -55,6 +55,7 @@
 - **Glowing Bars**
 - **PriceHead**
 - **Wuber**
+- **BetterBlizzFrames**
 - **Questie**: its menus and settings. The quest tracker and quest texts come from UALL Forever.
 
 Each module needs its addon installed. A module whose addon is missing stays off.
@@ -138,6 +139,7 @@ Write the English text, our Ukrainian, and what it should say.
 - Glowing Bars by Attila Varga (vattiss): https://www.curseforge.com/wow/addons/glowing-bars
 - PriceHead by Firae: https://www.curseforge.com/wow/addons/pricehead-auction-house-prices-what-sells-craft
 - Wuber by Anita Lift: https://www.curseforge.com/wow/addons/wuber
+- BetterBlizzFrames by Bodify: https://www.curseforge.com/wow/addons/betterblizzframes
 - Questie by the Questie team: https://www.curseforge.com/wow/addons/questie
 - UALL Forever by the UALL team: https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
 - ClassicUA by Greenya, Jakanis and others: https://www.curseforge.com/wow/addons/classicua
@@ -205,6 +207,7 @@ Source code (GPL-3.0): https://github.com/HotbarGames/uadd
 - **Glowing Bars**
 - **PriceHead**
 - **Wuber**
+- **BetterBlizzFrames**
 - **Questie**: його меню й налаштування. Трекер і тексти завдань перекладає UALL Forever.
 
 Кожен модуль працює, коли встановлено його аддон. Якщо аддона немає, модуль вимкнений.

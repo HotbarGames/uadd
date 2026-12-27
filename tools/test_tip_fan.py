@@ -38,8 +38,11 @@ import test_tip_shared as shared  # noqa: E402
 # No owner gate: its Spell/Item ID and glow lines go on any spell or item tooltip.
 # 2026-12-22: Mastercraft's lone game names (TipLone.lua, lesson 110) asked the tooltip's owner on each line: 1.626M.
 # Gated (lesson 84): the owner's answer kept per fill, forgotten at each clear: 1.600M (1.595M without TipLone).
+# 2026-12-27: BetterBlizzFrames: 1.600M without its hook, 1.652M with it on each line. Not raised: it asks the owner
+# once a fill, at SetOwner, and joins the fan only at the first tooltip of its own (Chat.lua Owner; NO_GATE cuts it).
 REFILL_STEPS = 1601000
 FILLS = 20
+NO_GATE = ("UADD_BetterBlizzFrames", "Chat.lua", "    mine = false\n", "    mine = true tips.Install()\n")
 NO_PCALL = ("local ok, err = pcall(list[i], self, a, b, s)", "local ok, err = true, list[i](self, a, b, s)")
 NO_PLAIN = ("a, b = Plain(a), Plain(b)", "a, b = a, b")
 NO_GUARD = ("if S.on and f.depth == 0 then", "if S.on then")
@@ -191,6 +194,9 @@ class Bench(unittest.TestCase):
             self.assertEqual(new["digest"][on], split["digest"][on], f"output differs, missed {on}")
         self.assertLessEqual(new["refill"], REFILL_STEPS, "UADD steps, same item x20, missed off")
         self.assertGreater(split["refill"], REFILL_STEPS, "a fan for each module must break the budget")
+        gate = self.run_bench([NO_GATE])
+        self.assertEqual((gate["cuts"], gate["digest"]), (1, new["digest"]), "its owner test: in Chat.lua, same output")
+        self.assertGreater(gate["refill"], REFILL_STEPS, "BetterBlizzFrames without its owner test must break the budget")
 
 
 if __name__ == "__main__":

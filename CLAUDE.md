@@ -31,7 +31,7 @@ a question or news for the owner.
   (LICENSE.txt: all rights reserved), Attune, DialogueUI,
   ForeverXPbar, ForeverDungeonJournal, LayerSwap, AutoPotion (no licence file), TomTom and RareScanner (TOC:
   All Rights Reserved), Pawn (CC BY-NC-ND 3.0: no derivatives), GatherMate2 (TOC: ARR, while its
-  LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs and LittleWigs (TOC: All Rights Reserved),
+  LICENSE.txt says GPL-2.0; treated as ARR until the owner settles it), Scrap, DeleteCheapestItem Reloaded, BugSack, EllesmereUI, Details! Damage Meter, Deadly Boss Mods, BigWigs, LittleWigs and BetterBlizzFrames (TOC: All Rights Reserved),
   Flight Path Fitness (LICENSE.txt: all rights reserved), Baganator and Syndicator (LICENSE: All Rights Reserved),
   Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Liminal Passage, GTFO, Plater, WoW Fitness, WoW Forever Fitness and FitCraft (no licence file).
 - Allowed: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), SpellActivationOverlay 3.1.5 (MIT), Glowing Bars (MIT), PriceHead (MIT), Wuber (GPL-3.0), OpenMap (MIT; its notice must go with copies), What's Training? (MIT; its
@@ -103,6 +103,8 @@ free-slot mark points to a real `%s` slot. Free slots are marked here, by Englis
 - Scrap: `SORTS` in `tools/scrap_rules.py` (only `v`: money in the sold and repaired lines; lines with an item
   link stay English).
 - Speedy AutoLoot: `SORTS` in `tools/sal_rules.py` (only `v`: the sound's number).
+- BetterBlizzFrames: `SORTS_KEY` and `GLUED` in `tools/bbf_rules.py` (`f`: a profile's or streamer's name, what the
+  player typed; `t` our text, `u` a duration: English when the slot is not ours).
 
 A new module that fills slots gets a function in `tools/harness/halves_mods.py` and a line in `COVERED`. Mark a slot free
 only when the game or the addon puts a name there that has no translation; never one that holds only a
