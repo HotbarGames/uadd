@@ -75,6 +75,7 @@ SHOWS = {
     "UADD_SpellActivationOverlay": {"Spell", "Item"},  # spell and item names of its option lists (Labels.lua)
     "UADD_Details": {"Spell", "Npc", "Zone"},          # its bar tooltip and breakdown rows, segments menu (Names.lua)
     "UADD_FitCraft": {"Zone", "Npc", "Item", "Spell", "Quest"},  # n slots of prompts and chat lines (Words.lua NAMES)
+    "UADD_LastTarget": {"Npc"},                        # NPC names (Module.lua options.name)
     "UADD_PriceHead": {"Item"},                        # reagent and material names (Words.lua Items, U.NameText)
     "UADD_Baganator": {"Text"},                      # item class headers, the game's YES/NO (Words.lua Game, Inner)
     "UADD_Wuber": {"Zone", "Item", "Spell"},         # places, conjured food, Ritual of Summoning (Names.lua)

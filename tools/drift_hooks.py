@@ -218,9 +218,10 @@ def missing(mod, got, allow=None):
 
 
 def stale_allow(mod, got, allow=None):
-    """ALLOW names of the module that no longer come out as missing."""
+    """ALLOW names of the module that its own addon has now. One that only another pinned addon has ("other") is still
+    missing there: Last Target's list of flags holds "ukUA" (2026-12-28), EllesmereUI's languages do not."""
     allow = ALLOW.get(mod, {}) if allow is None else allow
-    return sorted(set(allow) - {r[1] for r in got["rows"] if r[4] == "missing"})
+    return sorted(set(allow) - {r[1] for r in got["rows"] if r[4] in ("missing", "other")})
 
 
 def problems(got):

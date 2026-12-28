@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Нові:
+
+- **Last Target** заговорив українською, і мобів у ньому тепер теж звуть по-нашому. Знайти їх так само легко, втекти від них так само важко.
+
+---
+
+New:
+
+- **Last Target** now speaks Ukrainian, and so do the names of the mobs in it. They are as easy to find as before, and just as hard to run away from.
+
 ## 1.6.4
 
 Нові:

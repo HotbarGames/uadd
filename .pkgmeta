@@ -63,6 +63,7 @@ move-folders:
   UADD/UADD_PriceHead: UADD_PriceHead
   UADD/UADD_Wuber: UADD_Wuber
   UADD/UADD_BetterBlizzFrames: UADD_BetterBlizzFrames
+  UADD/UADD_LastTarget: UADD_LastTarget
 
 # names come from UALL Forever or ClassicUA when one is installed; without them the menus are still Ukrainian
 optional-dependencies:

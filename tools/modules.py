@@ -28,8 +28,8 @@ def rank(x, folder, loose):
 
 
 # short keys two modules share as capitals (lesson 69; tools/test_modules.py): LiteMount's files are
-# test_litemount_*, LayerSwap's are *_lsw_*
-ALIAS = {"lm": "UADD_LeatrixMaps", "ls": "UADD_LeatrixSounds", "lp": "UADD_LeatrixPlus"}
+# test_litemount_*, LayerSwap's are *_lsw_*, Last Target's *_ltg_*
+ALIAS = {"lm": "UADD_LeatrixMaps", "ls": "UADD_LeatrixSounds", "lp": "UADD_LeatrixPlus", "lt": "UADD_LootTriage"}
 
 
 def owner(x, folders, loose):

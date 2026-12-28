@@ -1,0 +1,15 @@
+## Interface: 16001, 16000
+## Title: UADD - Last Target
+## IconTexture: Interface\AddOns\UADD\Logo
+## Notes: Last Target українською. Частина UADD.
+## Author: HotbarGames
+## Version: 1.6.4
+## Dependencies: UADD
+## OptionalDeps: UALLF, ClassicUA, LastTarget
+## X-Category: Localization
+## X-License: GPL-3.0
+
+# Our Ukrainian by Last Target's own keys, then the code.
+data/texts.lua
+Module.lua
+SelfTest.lua

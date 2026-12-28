@@ -10,7 +10,7 @@ import os
 
 import session
 from chaos_mods2 import _att, _bbf, _bs, _bw, _dbm, _dci, _gm, _gq, _lm, _ls, _lt, _pawn, _rts, _sal, _scrap, _wql, _wtw
-from chaos_mods3 import _gb, _gtfo, _lmaps, _lp, _ofa, _ph, _uwu, _wub  # OneForAll, Leatrix, GTFO, UwU, Glowing Bars, PriceHead, Wuber
+from chaos_mods3 import _gb, _gtfo, _lmaps, _lp, _ltg, _ofa, _ph, _uwu, _wub  # OneForAll, Leatrix, GTFO, UwU, Glowing Bars, PriceHead, Wuber, Last Target
 import chaos_bgt, chaos_fcr, chaos_fpf, chaos_syn, chaos_wff, chaos_wfit  # noqa: E401  one module each
 from chaos_rs import _rs      # with a shake of its wanted-rare wrap first (Wanted.lua)
 
@@ -288,6 +288,7 @@ RECIPES = [
     ("UADD_PriceHead", "PriceHead", _ph),
     ("UADD_Wuber", "Wuber", _wub),
     ("UADD_BetterBlizzFrames", "BetterBlizzFrames", _bbf),
+    ("UADD_LastTarget", "LastTarget", _ltg),
 ]
 
 

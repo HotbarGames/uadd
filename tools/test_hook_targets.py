@@ -124,6 +124,10 @@ class MadeUp(unittest.TestCase):
         got = self.got()
         self.assertEqual(self.names(got, {"Wobble": "made up"}), [])
         self.assertEqual(DH.stale_allow(MOD, got, {"Wobble": "made up", "kettle": "made up"}), ["kettle"])
+        for r in got["rows"]:                        # only another addon has it: its own still lacks it, not stale
+            if r[1] == "Wobble":
+                r[4] = "other"
+        self.assertEqual(DH.stale_allow(MOD, got, {"Wobble": "made up"}), [])
 
     def test_problem_line(self):
         self.write(ADDON.replace("function ZorpAddon:Wobble() end", ""))

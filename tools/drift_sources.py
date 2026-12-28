@@ -222,8 +222,8 @@ MODULES = {
     "UADD_PriceHead": ("PriceHead", lambda p: __import__("drift_ph").extract(p), None, ()),   # MIT; our data is keyed by hashes, no tracked English
     "UADD_Wuber": ("Wuber", lambda p: __import__("drift_wub").extract(p), lambda: __import__("drift_wub").ours(), ()),   # GPL-3.0: our data is keyed by its English
     "UADD_BetterBlizzFrames": ("BetterBlizzFrames", lambda p: __import__("drift_bbf").extract(p), None, ()),
+    "UADD_LastTarget": ("LastTarget", lambda p: __import__("drift_ltg").extract(p), None, ()),   # ours, MIT; our data is keyed by its own keys
 }
-
 # ── The installed addon, and the cache stamp ────────────────────────────────────────────────────────────
 
 def toc(folder):

@@ -170,3 +170,17 @@ another player really receives. English on purpose: everything sent to other pla
 
 Only in the real client: how our words fit at the real font sizes, the secure unit frames in combat, and the game's own
 settings search. English on purpose: profile and streamer names, its news, its slash command words.
+
+### Last Target
+
+259. Log in with Last Target on. `/uadd` lists "Last Target". Open it (`/lasttarget show`): the window, both tabs and the
+     guide are Ukrainian, with letters, not boxes, and no word is cut. Move the mouse over the buttons: still letters.
+260. Target an NPC and save it: its name is Ukrainian in the window, the lists and the icon's tooltip; the name field keeps
+     the English name, and the ping still finds it. A player's name stays as it is.
+261. Options > AddOns > Last Target: three lines and the skull box's tip are Ukrainian. Pick English in its language list:
+     English; pick «Українська»: Ukrainian.
+262. Hold the original-text key with the window open: English; let go: Ukrainian. `/uadd ltg off`: English, in the addon's
+     own font; `/uadd ltg on`: Ukrainian.
+
+Only in the real client: button fonts under the mouse, the font of tooltips. English on
+purpose: the name field, the macro, players' names, the name of its key binding.

@@ -3,7 +3,7 @@ setlocal EnableExtensions
 rem Copies UADD, UADD_Questie, UADD_DungeonJournal, UADD_OpenMap, UADD_DialogueUI, UADD_ForeverXPBar, UADD_Auctionator, UADD_Attune, UADD_LayerSwap, UADD_AutoPotion, UADD_Bagnon, UADD_Mastercraft, UADD_WhatsTraining, UADD_TomTom, UADD_RareScanner, UADD_Pawn, UADD_GatherMate2, UADD_Scrap, UADD_SpeedyAutoLoot, UADD_WaypointUI
 rem UADD_ForeverQuestPins, UADD_LiteMount, UADD_WhatTheWhisper, UADD_LootTriage, UADD_DeleteCheapestItem, UADD_WowheadQuickLink, UADD_BugSack, UADD_RoadToSixty, UADD_OneForAll, UADD_GearQuestForever, UADD_LeatrixPlus, UADD_LeatrixMaps, UADD_LeatrixSounds, UADD_ShortestPathForever, UADD_EllesmereUI,
 rem UADD_Details, UADD_TellMeWhen, UADD_LiminalPassage, UADD_DBM, UADD_GTFO, UADD_ForeverUwU, UADD_AtlasLoot, UADD_BigWigs, UADD_SpellActivationOverlay, UADD_Plater, UADD_WoWFitness, UADD_FitCraft, UADD_WoWForeverFitness, UADD_FlightPathFitness, UADD_Baganator, UADD_Syndicator, UADD_GlowingBars,
-rem UADD_PriceHead, UADD_Wuber and UADD_BetterBlizzFrames into the WoW Forever AddOns folder. See docs\TESTING.md.
+rem UADD_PriceHead, UADD_Wuber, UADD_BetterBlizzFrames and UADD_LastTarget into the WoW Forever AddOns folder. See docs\TESTING.md.
 rem
 rem   install.bat            -> _forever_
 rem
@@ -27,7 +27,7 @@ if not exist "%ADDONS%" mkdir "%ADDONS%"
 
 set "MODS=UADD UADD_Questie UADD_DungeonJournal UADD_OpenMap UADD_DialogueUI UADD_ForeverXPBar UADD_Auctionator UADD_Attune UADD_LayerSwap UADD_AutoPotion UADD_Bagnon UADD_Mastercraft UADD_WhatsTraining UADD_TomTom UADD_RareScanner UADD_Pawn UADD_GatherMate2 UADD_Scrap"
 set "MODS=%MODS% UADD_SpeedyAutoLoot UADD_WaypointUI UADD_ForeverQuestPins UADD_LiteMount UADD_WhatTheWhisper UADD_LootTriage UADD_DeleteCheapestItem UADD_WowheadQuickLink UADD_BugSack UADD_RoadToSixty UADD_OneForAll UADD_GearQuestForever UADD_LeatrixPlus UADD_LeatrixMaps UADD_LeatrixSounds UADD_ShortestPathForever UADD_EllesmereUI UADD_Details"
-set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage UADD_DBM UADD_GTFO UADD_ForeverUwU UADD_AtlasLoot UADD_BigWigs UADD_SpellActivationOverlay UADD_Plater UADD_WoWFitness UADD_FitCraft UADD_WoWForeverFitness UADD_FlightPathFitness UADD_Baganator UADD_Syndicator UADD_GlowingBars UADD_PriceHead UADD_Wuber UADD_BetterBlizzFrames"
+set "MODS=%MODS% UADD_TellMeWhen UADD_LiminalPassage UADD_DBM UADD_GTFO UADD_ForeverUwU UADD_AtlasLoot UADD_BigWigs UADD_SpellActivationOverlay UADD_Plater UADD_WoWFitness UADD_FitCraft UADD_WoWForeverFitness UADD_FlightPathFitness UADD_Baganator UADD_Syndicator UADD_GlowingBars UADD_PriceHead UADD_Wuber UADD_BetterBlizzFrames UADD_LastTarget"
 for %%A in (%MODS%) do (
     echo Installing %%A ...
     robocopy "%~dp0%%A" "%ADDONS%\%%A" /MIR /NFL /NDL /NJH /NJS /NP /R:1 /W:1
@@ -273,11 +273,7 @@ if exist "%ADDONS%\FitCraft\" (
 ) else (
     echo   optional FitCraft not installed: the FitCraft module stays off
 )
-if exist "%ADDONS%\WoWForeverFitness\" (
-    echo   ok       WoWForeverFitness ^(for UADD_WoWForeverFitness^)
-) else (
-    echo   optional WoWForeverFitness not installed: the WoW Forever Fitness module stays off
-)
+if exist "%ADDONS%\WoWForeverFitness\" (echo   ok       WoWForeverFitness ^(for UADD_WoWForeverFitness^)) else (echo   optional WoWForeverFitness not installed: the WoW Forever Fitness module stays off)
 if exist "%ADDONS%\FlightPathFitness\" (echo   ok       FlightPathFitness ^(for UADD_FlightPathFitness^)) else (echo   optional FlightPathFitness not installed: the Flight Path Fitness module stays off)
 if exist "%ADDONS%\Baganator\" (echo   ok       Baganator ^(for UADD_Baganator^)) else (echo   optional Baganator not installed: the Baganator module stays off)
 if exist "%ADDONS%\Syndicator\" (echo   ok       Syndicator ^(for UADD_Syndicator^)) else (echo   optional Syndicator not installed: the Syndicator module stays off)
@@ -285,6 +281,7 @@ if exist "%ADDONS%\GlowingBars\" (echo   ok       GlowingBars ^(for UADD_Glowing
 if exist "%ADDONS%\PriceHead\" (echo   ok       PriceHead ^(for UADD_PriceHead^)) else (echo   optional PriceHead not installed: the PriceHead module stays off)
 if exist "%ADDONS%\Wuber\" (echo   ok       Wuber ^(for UADD_Wuber^)) else (echo   optional Wuber not installed: the Wuber module stays off)
 if exist "%ADDONS%\BetterBlizzFrames\" (echo   ok       BetterBlizzFrames ^(for UADD_BetterBlizzFrames^)) else (echo   optional BetterBlizzFrames not installed: the BetterBlizzFrames module stays off)
+if exist "%ADDONS%\LastTarget\" (echo   ok       LastTarget ^(for UADD_LastTarget^)) else (echo   optional LastTarget not installed: the Last Target module stays off)
 echo.
 echo Done: %ADDONS%
 if "%~1"=="" pause

@@ -170,3 +170,9 @@ def _wub():
     """Wuber (the real pinned addon on tools/harness/wub/before.lua) with its windows toured."""
     import flow_wub
     return flow_wub.shown()
+
+
+def _ltg():
+    """Last Target (the real pinned addon on tools/harness/ltg/game.lua): its window, guide and options page shown."""
+    import flow_ltg
+    return flow_ltg.shown()

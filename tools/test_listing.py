@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import listing  # noqa: E402
 
 REPO = listing.REPO
+# Our own addon, not on CurseForge yet (2026-12-28): its Thanks line has no page. Take it out once it has one.
+NO_PAGE = {"Last Target": "- Last Target by HotbarGames (our own addon)"}
 COMING = re.compile(r"coming next|coming soon|planned|згодом|незабаром|у планах", re.I)
 
 
@@ -84,6 +86,9 @@ class Listing(unittest.TestCase):
     def test_description_thanks(self):
         thanks = section(self.en, "Thanks")
         for name in self.names.values():
+            if name in NO_PAGE:
+                self.assertIn(NO_PAGE[name], thanks.splitlines())
+                continue
             self.assertRegex(thanks, rf"(?m)^- {re.escape(name)} by .+: https://www\.curseforge\.com/wow/addons/\S+$",
                              f"description 'Thanks' has no line for {name} (its authors and CurseForge page)")
 

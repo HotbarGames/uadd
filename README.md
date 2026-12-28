@@ -59,6 +59,7 @@ UADD puts other World of Warcraft addons into Ukrainian. It is made for WoW Fore
 - PriceHead
 - Wuber
 - BetterBlizzFrames
+- Last Target
 - Questie: its menus and settings. The quest tracker and quest texts come from
   [UALL Forever](https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization).
 
@@ -77,7 +78,7 @@ Copy the `UADD`, `UADD_Questie`, `UADD_DungeonJournal`, `UADD_OpenMap`, `UADD_Di
 `UADD_Auctionator`, `UADD_Attune`, `UADD_LayerSwap`, `UADD_AutoPotion`, `UADD_Bagnon`, `UADD_Mastercraft`, `UADD_WhatsTraining`, `UADD_TomTom`, `UADD_RareScanner`, `UADD_Pawn`, `UADD_GatherMate2`, `UADD_Scrap`, `UADD_SpeedyAutoLoot`,
 `UADD_WaypointUI`, `UADD_ForeverQuestPins`, `UADD_LiteMount`, `UADD_WhatTheWhisper`, `UADD_LootTriage`, `UADD_DeleteCheapestItem`, `UADD_WowheadQuickLink`, `UADD_BugSack`, `UADD_RoadToSixty`, `UADD_OneForAll`, `UADD_GearQuestForever`, `UADD_LeatrixPlus`, `UADD_LeatrixMaps`,
 `UADD_LeatrixSounds`, `UADD_ShortestPathForever`, `UADD_EllesmereUI`, `UADD_Details`, `UADD_TellMeWhen`, `UADD_LiminalPassage`, `UADD_DBM`, `UADD_GTFO`, `UADD_ForeverUwU`, `UADD_AtlasLoot`, `UADD_BigWigs`, `UADD_SpellActivationOverlay`, `UADD_Plater`, `UADD_WoWFitness`, `UADD_FitCraft`,
-`UADD_WoWForeverFitness`, `UADD_FlightPathFitness`, `UADD_Baganator`, `UADD_Syndicator`, `UADD_GlowingBars`, `UADD_PriceHead`, `UADD_Wuber` and `UADD_BetterBlizzFrames` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
+`UADD_WoWForeverFitness`, `UADD_FlightPathFitness`, `UADD_Baganator`, `UADD_Syndicator`, `UADD_GlowingBars`, `UADD_PriceHead`, `UADD_Wuber`, `UADD_BetterBlizzFrames` and `UADD_LastTarget` folders into `World of Warcraft\_forever_\Interface\AddOns\`,
 or run `install.bat`. Start the game. A module whose addon is not installed stays off.
 
 The first time, UADD collects the names from UALL Forever or ClassicUA in the background. Questie shows them as soon
@@ -201,6 +202,8 @@ Questie builds that list only once, when it starts.
 | `/uadd wub on` / `off` | Turns the Wuber translation on or off, at once. Off gives Wuber back as it is without UADD. |
 | `/uadd bbf` | Shows the BetterBlizzFrames module's status and commands. |
 | `/uadd bbf on` / `off` | Turns the BetterBlizzFrames translation on or off, at once. Off gives BetterBlizzFrames back as it is without UADD. |
+| `/uadd ltg` | Shows the Last Target module's status and commands. |
+| `/uadd ltg on` / `off` | Turns the Last Target translation on or off, at once. Off gives Last Target back as it is without UADD. |
 | `/uadd combat off` / `on` | Off: the hold key works in a fight too. On (the default): in a fight it does nothing. |
 | `/uadd missed` | Shows, per module, how many texts stayed English because UADD has no Ukrainian for them yet. |
 | `/uadd missed on` / `off` | A tool for testers, off unless you turn it on. On: UADD notes each text it shows in English. Off (the default) costs nothing. The list stays on your PC; nothing is sent. |
@@ -234,7 +237,7 @@ Do not copy another addon's text or code into this repo in bulk, unless its lice
   and Attune, Dialogue UI,
   ForeverXP Bar, Dungeon Journal, LayerSwap, Auto Potion, Speedy AutoLoot, Waypoint UI, WhatTheWhisper, LootTriage, Wowhead Quick Link, Road to Sixty, GearQuest Forever, Leatrix Plus, Leatrix Maps, Leatrix Sounds, Liminal Passage, GTFO, Plater, WoW Fitness, FitCraft and WoW Forever Fitness (no licence, so all rights are reserved).
 - **Allowed**: Questie (GPL-3.0), Forever Quest Pins (GPL-3.0), LiteMount (GPL-2.0), OneForAll and Shortest Path Forever (GPL-3.0-or-later), TellMeWhen (GPL-3.0), Forever UwU (GPL-3.0), AtlasLoot Forever (GPL-2.0), SpellActivationOverlay 3.1.5 (MIT), Glowing Bars (MIT), PriceHead (MIT), Wuber (GPL-3.0),
-  OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
+  Last Target (MIT), OpenMap (MIT) and What's Training? (MIT). Their notices are in `THIRD-PARTY-NOTICES.md`.
 
 So for the addons that are not allowed:
 
