@@ -60,7 +60,8 @@ Fix = function(fs, byOpenMap)
     local p = fs:GetFont()
     if not p then return end
     if UADD.OwnCyr(fs) then
-        if byOpenMap then changed[fs] = nil end    -- OpenMap chose a Cyrillic font itself
+        -- OpenMap chose a Cyrillic font itself (not ours, put on first by the core's hook on a noted text)
+        if byOpenMap and not UADD.FontOurs(fs) then changed[fs] = nil end
         return
     end
     local was = UADD.SaveFont(fs)                  -- ours is not on it now: its own font (lesson 32)

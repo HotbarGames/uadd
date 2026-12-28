@@ -134,13 +134,16 @@ OURS = "Interface\\AddOns\\UADD\\fonts\\UADDSans.ttf"
 CANDIDATES = ("Fonts\\FRIZQT___CYR.TTF", "Fonts\\ARIALN.TTF", OURS)
 FRIZ = "Fonts\\FRIZQT__.TTF"
 CLASSICUA = "Interface\\AddOns\\ClassicUA\\assets\\FRIZQT_UA.ttf"
+CLASSICUA_MORPHEUS = "Interface\\AddOns\\ClassicUA\\assets\\Morpheus_UA.ttf"
 FILE_FONTS = CANDIDATES + (FRIZ, CLASSICUA)          # UADD/Glyphs.lua FILES, in order
+COPY_FONTS = FILE_FONTS + (CLASSICUA_MORPHEUS,)      # the last: its own cmap is enough, not measured in the game
 COPIES = {
     key(CANDIDATES[0]): "DialogueUI/Fonts/frizqt___cyr.ttf",
     key(CANDIDATES[1]): "DialogueUI/Fonts/ARIALN.ttf",
     key(OURS): "UADD/fonts/UADDSans.ttf",
     key(FRIZ): "DialogueUI/Fonts/frizqt__.ttf",
     key(CLASSICUA): "ClassicUA/assets/FRIZQT_UA.ttf",
+    key(CLASSICUA_MORPHEUS): "ClassicUA/assets/Morpheus_UA.ttf",
 }
 SHIPPED = {key(OURS)}      # read from this repo, not from the addons folder
 MIN_AGREE = 50     # measured verdicts a copy must match before it decides anything
@@ -249,7 +252,7 @@ def with_files(table):
     """The table with each known file's loose copy checked against its measure ("file"; see file_facts). A file
     the record does not hold (ClassicUA's) gets an entry with only "file"."""
     fonts = table.setdefault("fonts", {})
-    for font in FILE_FONTS:
+    for font in COPY_FONTS:
         k = key(font)
         facts = file_facts(font, fonts.get(k), table.get("size") or 20)
         if facts is None:

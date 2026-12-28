@@ -15,7 +15,9 @@ local records = setmetatable({}, { __mode = "k" })   -- FontString -> its newest
 local watched = setmetatable({}, { __mode = "k" })   -- FontString -> true once its SetFont is hooked
 local oursOn = setmetatable({}, { __mode = "k" })    -- FontString -> true while the font the core put on is on
 local uaddAt = setmetatable({}, { __mode = "k" })    -- FontString -> "size|flags" UADD's own call last set
-local hand = setmetatable({}, { __mode = "k" })      -- FontString -> true: the last file set by hand was ours
+-- FontString -> the last file set by hand has our letters: "path|size|flags" as it read back (set by the core: ours) or
+-- true (set by the addon: ours read back, or a Cyrillic file it chose itself, ARIALN; U.FontOurs tells them apart)
+local hand = setmetatable({}, { __mode = "k" })
 local selfSet, faults = 0, 0                          -- selfSet: up while the core sets a font itself
 local objHooked = setmetatable({}, { __mode = "k" }) -- FontString -> true once a mark of `hand` hooked its SetFontObject
 local waiting = setmetatable({}, { __mode = "k" })   -- FontString -> true: marked inside a take, U.Hooks decides
@@ -65,28 +67,38 @@ function U.FontRemember(fs, was)
     uaddAt[fs] = nil
 end
 
--- The core's own SetFont on a FontString (never taken for the addon's).
+local function Key(path, size, flags)
+    return tostring(path) .. "|" .. tostring(size) .. "|" .. (type(flags) == "string" and flags or "")
+end
+-- The file drawn on fs is the one the core set by hand, as it set it (whatever hook ran first).
+local function BySelf(fs)
+    local key = hand[fs]
+    return type(key) == "string" and key == Key(fs:GetFont())
+end
+
+-- The core's own SetFont on a FontString (never taken for the addon's). The addon's own Cyrillic file put back: true.
 function U.SetFontSelf(fs, path, size, flags)
     selfSet = selfSet + 1
     local ok, err = pcall(fs.SetFont, fs, path, size, flags)
     selfSet = selfSet - 1
     if not ok then error(err, 0) end
-    Hand(fs, U.IsCyrFont(path))
+    Hand(fs, U.IsCyrFont(path) and (not SamePath(path, U.CyrFontPath()) or Key(fs:GetFont())))
 end
 
 -- Did UADD's own code make this call? The first addon file on the stack past this one decides (as Guard.lua's).
--- Unknown (no stack, no addon file on it): the addon's; the record keeps its own file either way.
+-- Unknown (no stack, no addon file on it): the addon's; the record keeps its own file either way. OwnFont.lua asks too.
 local function ByUADD()
     local ok, st = pcall(debugstack, 2, 14, 0)
     if not ok or type(st) ~= "string" then return false end
     for line in st:gmatch("[^\n]+") do
-        if not line:find("AddOns[/\\]UADD[/\\]FontReadBack%.lua") then
+        if not line:find("AddOns[/\\]UADD[/\\]FontReadBack%.lua") and not line:find("AddOns[/\\]UADD[/\\]OwnFont%a*%.lua") then
             local folder = line:match("AddOns[/\\]([^/\\]+)[/\\]")
             if folder then return folder:find("^UADD") ~= nil end
         end
     end
     return false
 end
+U.ByUADD = ByUADD
 
 -- Only a record whose file goes back by path anyway (Font.lua Back).
 local function ByPath(was) return (was.own or was.byhand) and not U.IsCyrFont(was.path) end
@@ -94,9 +106,10 @@ local function ByPath(was) return (was.own or was.byhand) and not U.IsCyrFont(wa
 -- After their SetFont: cheapest tests first (lesson 12); the stack only when a record would change, once per size.
 local function OnTheirFont(fs, path)
     if selfSet > 0 then return end
-    if oursOn[fs] then Hand(fs, U.IsCyrFont(path)) end   -- ours read back and pinned by hand (U.FontWatched)
+    if not oursOn[fs] or BySelf(fs) then return end      -- by self: the core's hook ran first and answered this call
+    Hand(fs, U.IsCyrFont(path))                          -- ours read back and pinned by hand (U.FontWatched)
     local list = records[fs]
-    if not list or not oursOn[fs] then return end
+    if not list then return end
     local cyr = U.CyrFontPath()
     if not SamePath(path, cyr) then oursOn[fs] = nil return end   -- a file of theirs: ours is off now
     local p, size, flags = fs:GetFont()                          -- read back: what their call put on
@@ -153,5 +166,51 @@ function U.FontUnwatch(fs, on)
     if oursOn[fs] and not on(fs) then oursOn[fs] = nil end
 end
 
--- True while the last file set by hand on fs was ours (OwnFont.lua).
-function U.FontHand(fs) return hand[fs] == true end
+-- True while fs draws our file set by hand, by the core or by the addon that read it back (OwnFont.lua).
+function U.FontHand(fs) return hand[fs] ~= nil and SamePath((fs:GetFont()), U.CyrFontPath()) end
+
+-- The object fs draws in. An edit box gives a nameless record of the client's own that follows the one put on it
+-- (lesson 47): then the one it follows, else ours on BugSack's text area was taken for the addon's own.
+local function Object(fs)
+    local o = fs.GetFontObject and fs:GetFontObject() or nil
+    if type(o) ~= "table" or U.OurObject(o) or not o.GetName or o:GetName() then return o end
+    local up = o.GetFontObject and o:GetFontObject() or nil
+    return type(up) == "table" and up or o
+end
+
+-- True when the font fs draws in is one UADD put on it, by hand or by an object of ours. A module's own font hook asks
+-- this before it takes a Cyrillic font for the addon's choice and forgets its record: the core's hook may have gone
+-- first (Hooks.lua, a text noted by U.OwnCyr), and the text then stayed in our font at off. By hand: our own
+-- file only (the addon's SetFont of it is a read-back, lesson 48); ARIALN set by hand over ours is its newest font.
+function U.FontOurs(fs)
+    if U.Locked(fs) then return false end
+    local p = fs:GetFont()
+    if not U.IsCyrFont(p) then return false end
+    if U.FontHand(fs) then return true end
+    local o = Object(fs)
+    return (U.OurObject(o) or U.FontBase(o) ~= o) and SamePath(p, (o:GetFont()))
+end
+
+-- True when a record of fs's old font is stale: the font it draws in has our letters but is the addon's own, not ours
+-- (lesson 114: a record kept on made the walker take that font for ours, and the addon's next Latin font drew boxes).
+-- The record goes then (Walk.lua, U.CyrFix, U.CyrUnfix, AceFont.lua). A label with our copies on some state of its
+-- button keeps it, for off; its own font is noted here (U.OwnCyr). A menu row is never stale: its object is not even
+-- read (lesson 38), so U.Locked comes before any read of it. Not FontOurs alone is no proof: our file by hand stays over an object the addon puts on later, with its mark gone
+-- (FontHandOff), and a game family's member reads as our file. So our file is its own only when its object has it too.
+function U.FontStale(fs)
+    local p, mine = fs:GetFont(), U.fontPath or U.CyrFontPath()
+    if not mine then return false end                         -- our file not known: ours by hand could not be told
+    local same = p == mine
+    if not same and not U.IsCyrFont(p) or U.Locked(fs) then return false end
+    if same or SamePath(p, mine) then
+        local o = Object(fs)
+        if o == nil or U.OurObject(o) then return false end  -- ours still on: nearly every ask of the walker ends here
+        if type(o) ~= "table" or not o.GetFont or not SamePath(p, (o:GetFont())) then return false end
+    end
+    if U.FontOurs(fs) then return false end
+    local btn = U.LabelButton(fs)
+    local ours = btn and U.ButtonFonts(btn)
+    if not (ours and next(ours)) then return true end
+    U.OwnCyr(fs)
+    return false
+end

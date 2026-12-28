@@ -14,31 +14,51 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-28, in 1.6.3 too: WhatTheWhisper, boxes that stay. To see it: its settings, Font: "Friz Quadrata",
-  "Morpheus" or "Skurri" (one click from its default font is enough), or log in with one of them saved. Found by our own
-  run with the real addon's code: 39 shown and 23 hidden texts were boxes at once, 62 still after 6 s. Cause: our words
-  go in through its own word table onto its 12 own font objects, and nobody notes those texts, so the look once a second
-  never sees them. Tried in memory only: our file put on those 12 objects in the same call its font is set: 0 boxes on
-  all 14 fonts of its list and at login. Not known yet: 10 to 12 Cyrillic texts count as boxes after the module is off.
+Known: over 500 shown texts losing one font in one call (made up; the real addon has 273): the rest in a few frames.
+A closed window's texts get ours in that call too, 300 of them (a real click: 87); more wait a frame or two, and
+a window with those shown again in the same call: boxes for one frame (made up).
 
-- OPEN 2026-12-28, in 1.6.3 too (there longer), what is left of the case of the addon's own font object (closed below):
-  short boxes on a text of ours there after its font turned Latin. A review found settings of real addons that do (a),
-  (b) and (c). (a) An addon sets its font on every font object: boxes till our work reaches the text, 60 texts a frame
-  from the next frame on. In our made-up runs a closed window of 300 texts opened 1 or 2 frames later had them for 4
-  frames (0.07 s); of 4000 texts the last hidden ones for 0.55 s. To see it: BetterBlizzFrames, its "one font for all
-  text" and that font list, live: a frame or a few (by reading the code). (b) It changes only its own object: up to a
-  second, as we look once a second; in a made-up run with 3000 texts, the font changed again while theirs was going back,
-  1.47 s at most. To see it: Dialogue UI, Font "Arial Narrow", then System or Default (by reading the code). (c) Its own
-  object holds the client's FRIZQT__.TTF: we cannot tell it from a game font family, which draws Cyrillic. To see it:
-  WhatTheWhisper settings, Font "Arial Narrow", then "Friz Quadrata": 40 of 40 texts were boxes till the look once a
-  second (the review's probe, with its texts noted by hand; in the game they are not: the line above). In a made-up run only the box guard mended such a text, in about 3 s, and never one under
-  3 Cyrillic letters.
-  No action of a player that leads to these two was found: (d) An addon's own hook on a text sets its Latin file back
-  after ours, inside the same call, or a file comes in the very frame our font went on: boxes for one frame (the second
-  on 4 Plater texts, the font changed by our test). (e) Ukrainian texts our font never went on and nobody noted
-  (U.OwnCyr), drawn by the addon itself in its own Cyrillic font: a Latin file set on them stays, with boxes. Dungeon
-  Journal (its options), Wuber, Questie's options, one EllesmereUI menu row; the font changed by our test.
-  Any other file set by hand on a text: closed below.
+Known, and no action of a player leads to them (our tests changed the font): an addon's own hook on a text that sets its
+Latin file back after ours inside the same call, or a file set in the very frame our font went on: boxes for one frame
+(the second on 4 Plater texts). And Ukrainian texts our font never went on and nobody noted (U.OwnCyr), drawn by the
+addon itself in its own Cyrillic font: a Latin file set on them would stay, with boxes: Dungeon Journal's options, Wuber,
+Questie's options, one EllesmereUI menu row.
+
+Closed 2026-12-28 (found by UADD's own record in the owner's game, no in-game look), in 1.6.3 too: with ClassicUA's font
+on, the middle dot of Shortest Path Forever's town service tooltip on the World Map. UADD_OpenMap put our font, which has
+no dot, on that line and did not swap it. Fixed: UADD_OpenMap/Tooltip.lua (a fight too) and Popup.lua (players' notes in
+the shared-pins question), lesson 70. Check: `python3 tools/harness/flow_openmap_nodes.py --prove` (`dot`, `dotfight`).
+
+Closed 2026-12-28 (found by our own run, no in-game look), in 1.6.3 too: the game's Options, the list on the left: our
+names of addons' pages had no font of ours on their rows, boxes without ClassicUA: Forever Quest Pins, Shortest Path
+Forever, GTFO, GatherMate2, LiteMount, RareScanner, Scrap. Fixed once for all in the core, UADD/TreeRows.lua (drawn,
+hovered, picked, a fight, off, a row used again), lesson 30; BetterBlizzFrames (new) uses it too. Check: `python3
+tools/harness/flow_tree_rows.py --prove` (a cut per module), `flow_bbf_real.py` steps `tree`, `treefight`.
+
+Closed 2026-12-28 (found by our own runs with the real addons' code, no in-game look), in 1.6.3 too (there longer): boxes
+for a moment after a player changes a font live. (a) BetterBlizzFrames, "one font for all text", "Arial Narrow" saved,
+then one without Cyrillic: 134 shown texts for one frame, now 0. Fixed: UADD/OwnFont.lua gives up to 500 shown texts our
+font in that call, and a window opened a frame later comes first. The two picked seconds apart (review): 194 shown for
+7 s, in a fight to its end, GTFO's too, now 0: an old record passed its Arial for ours (`U.FontStale`; `turnwalk`). (b) Dialogue UI, Font "Morpheus"
+(the client's MORPHEUS_CYR.TTF) saved, then "Default": 26 texts for 5 frames, now 0. Nobody measured that file's
+letters, so ours goes over it (`unmeasured`); its own Trajan file: the font objects are watched. Check: `python3
+tools/harness/flow_font_sweep.py --prove` (mutants `objburst`, `ownvisible`), `python3 tools/harness/flow_dialogueui.py
+--prove` (`unknown`, `fight`).
+
+Closed 2026-12-28 (found by our own run with the real addon's code, no in-game look), in 1.6.3 too: WhatTheWhisper,
+boxes that stayed. Its Font setting on "Friz Quadrata", "Morpheus" or "Skurri", picked or saved: 39 shown and 23
+hidden texts were boxes at once, 62 still after 6 s. Our words go in through its own word table onto its 12 own font
+objects, and nobody noted those texts. Fixed: UADD_WhatTheWhisper/Fonts.lua puts our file on those objects in the same
+call its font is set, a fight too, and its own file back at off or in another language. All 14 fonts of its list and a
+login with one saved: 0 boxes. After off about 10 hidden texts keep Cyrillic letters (its pooled rows, two buttons):
+it writes them anew before it shows them (step `left`). Check: `python3 tools/harness/flow_wtw_fonts.py --prove`.
+
+Closed 2026-12-28 (found by a review, no in-game look), in 1.6.3 too: an addon changes only its OWN font object, which
+had Cyrillic, to a Latin file: boxes up to a second (1.47 s in a made-up run with 3000 texts), as we looked once a second.
+To see it: Dialogue UI, Font "Arial Narrow", then System or Default: 26 texts for 5 frames, now 0. Fixed: UADD/OwnFont.lua
+hooks each object a noted text follows; its shown texts get our font in the same call. And FRIZQT__.TTF on an
+addon's own object passed as a game font family, which draws Cyrillic (only the box guard mended it, in about 3 s):
+UADD/Glue.lua asks the object's name now. Check: `python3 tools/harness/flow_font_sweep.py --prove` steps 28, 29.
 
 Closed 2026-12-28 (found by a review, no in-game look), in 1.6.3 too: an addon printed our Ukrainian from its OWN word
 table while the chat's font had no Cyrillic. Fixed: the printed keys (each module's ChatKeys.lua) give the addon's
@@ -47,7 +67,7 @@ EllesmereUI, Dungeon Journal and Wuber ask at each call; TomTom's own waypoint t
 once. Check: `python3 tools/harness/flow_chat_table.py --prove`, `python3 -m unittest tools.test_chat_keys`.
 
 Closed 2026-12-28, found by our own experiment with the real addons' code (no in-game look, rule of 2026-12-02), in 1.6.3
-too, every module, on each text the core knows (the rest: (e) above): an addon sets a font file BY HAND
+too, every module, on each text the core knows (the rest: "Known" above): an addon sets a font file BY HAND
 (SetFont) on a text that shows our Ukrainian. Four holes, all in the core hook (UADD/Hooks.lua). (1) A file our glyph
 table does not know (a player's SharedMedia font) passed as good: boxes. (2) FRIZQT__.TTF by hand on a text that has a game
 font object passed as that object's family. (3) After 8 fonts in a text's whole life we gave up on it, so a size slider left it
@@ -79,7 +99,7 @@ most 60 a frame, the shown ones first, then the hidden ones: from the frame afte
 from the next look, once a second (U.OwnFonts). A secure button's text waits for the fight's end. A text with a file or
 size set by hand over its object is looked at by itself, also with the object's own file and size. The font changed again
 while a text's own goes back: no text stays in boxes (before: 589 of 3000 for good). The box guard's repair of such a text
-keeps its own font too, so it comes back with the English. How long boxes may still show: the open case above. Check:
+keeps its own font too, so it comes back with the English. How long boxes may still show: "Known" above. Check:
 `python3 tools/harness/flow_font_sweep.py --prove` steps 14-22 (mutants `own`, `ownframe`, `owntick`, `owneach`,
 `ownlater`, `ownopened`, `ownguard`, `ownsame`, `ownanew`, `owndraws`, `ownslow`, `ownhidden`, `ownfirst` and more).
 
@@ -135,12 +155,11 @@ font took gets its English (lesson 32 again). Check: `flow_gq_window.py --prove`
 
 Closed 2026-12-16, found by our checks (harness boxes.lua, run.py "no boxes on screen: ql" and "qctl"; no in-game
 look, rule of 2026-12-02): Questie, any options tab opened for the first time (Settings > AddOns > Questie, or its
-own window), in or out of a fight: Questie builds the tab's controls in a hidden scroll box and shows them all when
-the build ends; our look came up to 0.1 s later, so for those frames our Ukrainian showed in Questie's own fonts.
-Boxes there: titles with a size set by hand (SetFontHeight pins the Latin file, lesson 44) and button labels
-(lesson 46); 50 texts. Plain GameFont* labels may draw whole in the family's Cyrillic member (family_member.lua),
-not proven for every setup, so the fix covers them too. Fixed: UADD_Questie/HeaderBorn.lua hooks that scroll box's
-OnShow at its birth and runs the look at once (HeaderWait.lua H.LookNow). Check: `flow_controls.py --prove` step
+own window), in or out of a fight: Questie builds the tab in a hidden scroll box and shows it when done; our look came
+up to 0.1 s later, till then our Ukrainian showed in Questie's own fonts. Boxes: titles with a size set by hand
+(SetFontHeight pins the Latin file, lesson 44) and button labels (lesson 46); 50 texts. Fixed, for plain GameFont*
+labels too: UADD_Questie/HeaderBorn.lua hooks that scroll box's OnShow at its birth and runs the look at once
+(HeaderWait.lua H.LookNow). Check: `flow_controls.py --prove` step
 "boxes: options tabs" (mutant `lookshow`).
 
 Closed 2026-12-16, found by our checks (harness boxes.lua, "no boxes on screen: pll" and "chaos UADD_Plater"; no
@@ -175,15 +194,11 @@ U.CharFix. Fixed: Glued.lua Drawable (core U.CharFix.Fix; a letter it lacks: Eng
 ProfWord and Specs.lua Word. Check: `flow_gqf_marks.py --prove` (mutant `charfix` fails box_cases and "no boxes on
 screen").
 
-Not a case, 2026-12-13 (cause known, a harness artifact): the harness box check flagged 2 LiteMount texts after
-a dropped flow change opened the hidden panels at each read: «Новий профіль» on a protected button
-(LiteMountProfilesPanel) and «Квікс-дрейф» on a Falling row the box guard gave up on. Both are the `sgiveup` step's
-own test objects (flow_litemount_shots.lua shotGiveUp), and both hits came only in the `sgiveup` mutant game, which
-cuts the English put-back out of UADD_LiteMount/Fonts.lua (Fixed) on purpose: the boxes that mutant must cause
-leaked into the "no boxes on screen: litemount" segment, because the opened panels made them visible. With HEAD's
-code (no cut) the same flow gives no hit: the put-back restores the English. A new step (Shift pressed and
-released, every hidden panel opened, read the two texts and new box hits) passed on HEAD. Notes:
-local/perf-hold/NOTES.md.
+Not a case, 2026-12-13 (cause known, a harness artifact): 2 LiteMount texts («Новий профіль» on a protected button of
+LiteMountProfilesPanel, «Квікс-дрейф» on a Falling row) flagged after a dropped flow change opened the hidden panels at
+each read. Both are test objects of the `sgiveup` step (flow_litemount_shots.lua shotGiveUp), flagged only in its mutant
+game, which cuts the English put-back of UADD_LiteMount/Fonts.lua (Fixed) on purpose. Without the cut: no hit.
+Notes: local/perf-hold/NOTES.md.
 
 Not a case, 2026-12-10 (cause known, a false alarm): the selftest (`/uadd test` → «Самоперевірка вікон») flagged
 13 OneForAll texts as boxes at «Ч» (U+0427). The font draws «Ч» (run 172.27 vs runbox 184.00; fontTools:

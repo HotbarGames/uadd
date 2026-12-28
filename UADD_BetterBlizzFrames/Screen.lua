@@ -10,8 +10,8 @@
 --     a SetFont post-hook (lesson 83). Ours goes on again while ours shows. The setting remembers the font it first
 --     met on a text: when that was ours, the text's own font (kept here before ours went on) goes back at once, so
 --     its English never stays in our font.
---   * Never touched: text boxes (the walker skips them), the game's search box, page names (frame.name), list rows
---     with the player's spells and notes (known by the row's own data, lesson 13).
+--   * Never touched: text boxes (the walker skips them), a page's frame.name (its code compares it; its name in the
+--     game's list: Pages.lua), list rows with the player's spells and notes (by the row's own data, lesson 13).
 -- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
 local _, ns = ...
@@ -206,7 +206,7 @@ S.Miss = Miss
 -- What each walker of this module asks for a text of its.
 function S.Lookup(en, fs, walk)
     if not U.Plain(en) then return nil end                          -- first (lesson 35)
-    local uk = ns.Words.Translate(en)
+    local uk = ns.Fit.Title(en, fs) or ns.Words.Translate(en)
     if uk then
         if type(fs) == "table" then pcall(S.HookFont, fs, walk) pcall(ns.Search.Late, fs) end
         return uk
@@ -266,7 +266,7 @@ local function GuiFont()
 end
 
 local fontHook = false                             -- new texts are heard only once its pages are built (lesson 84)
-local function Built() if not fontHook then fontHook = U.OnNewFontString(NewText) or true end W.Later() end
+local function Built() if not fontHook then fontHook = U.OnNewFontString(NewText) or true end W.Later() ns.Pages.Install() end
 function S.Install()
     if not ns.On() then return end
     local main = rawget(_G, "BetterBlizzFrames")

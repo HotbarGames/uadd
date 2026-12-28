@@ -105,7 +105,7 @@ Fix = function(fs, byJournal)
     if not p then return end
     if UADD.OwnCyr(fs) then
         -- A file with Ukrainian letters, the journal's or its family's Cyrillic member: nothing to put back, glue only.
-        if byJournal then changed[fs] = nil end
+        if byJournal and not UADD.FontOurs(fs) then changed[fs] = nil end    -- ours: the core's hook went first
         if ns.Glue then ns.Glue.Watch(fs) end     -- that file lacks the dot too (flow_dj_pvp_member.py)
         return
     end

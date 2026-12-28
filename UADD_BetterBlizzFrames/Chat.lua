@@ -61,7 +61,7 @@ local function Same(s)
 end
 local lines = setmetatable({
     Maybe = function(s) return W.Maybe(s) or Same(s) ~= nil end,
-    Translate = function(s) return not GuiFont() and W.Translate(s) or Same(s) end,
+    Translate = function(s) return not GuiFont() and (ns.Fit.Full(s) or W.Translate(s)) or Same(s) end,
 }, { __index = W })
 -- The cheap first test (lessons 12, 84, 110): the tooltip's owner, asked once a fill, at its SetOwner: a widget of its
 -- pages and windows, a row of its menus, or one of the two below. Any other tooltip (an item in a bag) is left at once, and U.TipLines goes

@@ -93,10 +93,12 @@ local function Pages()
                     if type(cat.SetName) == "function" then cat:SetName(ua) else cat.name = ua end
                     if type(g.SetTitle) == "function" then g:SetTitle(ua) end
                     cats[#cats + 1] = { g = g, cat = cat, en = en, ua = ua }
+                    U.TreeRows.Name("gathermate2", cat, en, ua)       -- its row on screen
                 end
             end
         end
     end
+    U.TreeRows.Show("gathermate2", true)
 end
 
 -- ── Profiles tab ──────────────────────────────────────────────────────────────────────────────
@@ -248,6 +250,7 @@ function O.Restore()
         end
         cats[i] = nil
     end
+    U.TreeRows.Show("gathermate2", false)
     ProfilesBack()
     for w in pairs(hints) do U.SafeCall(HintBack, w) end
     Notify()

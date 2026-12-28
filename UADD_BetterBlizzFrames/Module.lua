@@ -2,6 +2,7 @@
 --
 -- Words.lua knows ours by the hash of each English text; Turn.lua reads the lines the addon glues. Where they show:
 --   * its settings pages and windows: Screen.lua (the core walker); measured places: Fit.lua; its search: Search.lua;
+--   * its page names in the game's settings list, the hint of the game's search box: Pages.lua;
 --   * its menus: Menu.lua; its popups: Popups.lua; its few words outside the settings: Hud.lua;
 --   * its chat and tooltip lines: Chat.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its text table, its saved data and the game's
@@ -42,10 +43,11 @@ function ns.Guard(fn)
 end
 
 local Screen, W = ns.Screen, ns.Words
-local Chat, Menu, Popups, Hud, Search = ns.Chat, ns.Menu, ns.Popups, ns.Hud, ns.Search
+local Chat, Menu, Popups, Hud, Search, Pages = ns.Chat, ns.Menu, ns.Popups, ns.Hud, ns.Search, ns.Pages
 
 local function Sync()
     U.SafeCall(Screen.Sync)
+    U.SafeCall(Pages.Sync)
     U.SafeCall(Popups.Sync)
     U.SafeCall(Hud.Sync)
     U.SafeCall(Menu.Sync)
@@ -70,6 +72,7 @@ local function Begin()
     U.SafeCall(Popups.Install)
     U.SafeCall(Hud.Install)
     U.SafeCall(Screen.Install)
+    U.SafeCall(Pages.Install)
     Sync()
 end
 
@@ -80,6 +83,7 @@ local function End()
     U.SafeCall(Popups.Remove)
     U.SafeCall(Hud.Remove)
     U.SafeCall(Search.Remove)
+    U.SafeCall(Pages.Remove)
     U.SafeCall(Screen.Remove)
     W.Forget()
 end

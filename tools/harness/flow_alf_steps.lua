@@ -220,7 +220,10 @@ R[11] = function()
     Res(out, "the favourites list window's drop-down text (the player's list name, equal to a word of ours) stays as typed: on, after walks, off, on again",
         #favBad == 0, Show(favBad))
     Res(out, "after x100, one more off: English exactly", #e == 0, Show(e))
-    Res(out, "memory after x100 on and off grows by less than 2 MB", collectgarbage("count") - before < 2048, collectgarbage("count") - before)
+    Logs()
+    collectgarbage()      -- else the last off and on's garbage (about 2 MB) is what this counts, not what stays (61 KB)
+    local grown = collectgarbage("count") - before
+    Res(out, "memory after x100 on and off grows by less than 256 KB", grown < 256, grown)
     return out
 end
 

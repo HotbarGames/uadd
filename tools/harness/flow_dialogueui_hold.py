@@ -9,6 +9,9 @@ docs/LESSONS5.md "Lesson 32 again, the hold key keeps our font").
     keeps ours and off gives back that object, never the one before it.
   * Off after release, off while held, and an off in combat that runs when combat ends while held: every
     font exactly DialogueUI's (object, file, size, flags).
+  * Game G: its font setting on a Cyrillic file of its own the core does not know (docs/LESSONS18.md lesson 114), then
+    its default, live: no box in the same call, in a fight too; off: DialogueUI's own font. The same with "Morpheus",
+    the client's MORPHEUS_CYR.TTF: nobody measured its letters, so our words are never left on it.
   * --prove (python3 tools/harness/flow_dialogueui.py --prove): each cut takes one fix out of the
     module in memory and wants this step to fail.
 """
@@ -25,7 +28,49 @@ CUTS = {
                  "do return end"),
     # DialogueUI sets another font object while held: the record keeps the old one, so off gives that back.
     "heldobject": ("Fonts.lua", "if o and o ~= was.object then was.object = o end", ""),
+    # Its own Cyrillic file the core does not know, then its default: nobody watches the font object.
+    "unknown": ("Fonts.lua", "if not UADD.OwnCyr(fs) then Follow(fs) end", "UADD.OwnCyr(fs)"),
+    # The same in a fight: it waits for the fight's end.
+    "fight": ("Fonts.lua", "UADD.WalkFrames.Protected(fs:GetParent()) and ns.Screen.WaitCombat()",
+              "ns.Screen.WaitCombat()"),
+    # Any file with "_cyr" in its name taken for one with our letters (the old rule).
+    "unmeasured": ("Fonts.lua", 'p:find("frizqt___cyr", 1, true)', 'p:find("_cyr", 1, true)'),
 }
+
+
+def unknown(F, c, M, check, fight=False, file="own"):
+    """Game G: that file on DialogueUI's font objects before our words, then its default font, live."""
+    ok = [True]
+
+    def chk(name, good, detail=""):
+        ok[0] = ok[0] and bool(good)
+        check(name, good, detail)
+
+    step = f"Cyrillic font ({file}), then the default, fight {fight}"
+    n = int(M.onFile(lua_str(file), 12) or 0)
+    if file == "own":
+        chk(f"{step}: our words were on its own", n > 10, n)
+    else:
+        chk(f"{step}: none of our words left on a file nobody measured", n == 0, n)
+    M.combat(fight)
+    M.onFile(False, 13)
+    n, left = M.boxed()
+    chk(f"{step}: no box in the same call", n > 10 and left == 0, f"{left} of {n}")
+    M.combat(False)
+    M.wait(F.WAIT)
+    F._all_uk(c, M, chk, step)
+    M.uadd("dialogueui off")
+    M.wait(0.3)
+    F._all_en(c, M, chk, f"{step}: off")
+    return ok[0]
+
+
+def fight(F, c, M, check):
+    return unknown(F, c, M, check, True)
+
+
+def unmeasured(F, c, M, check):
+    return unknown(F, c, M, check, False, "morpheus")
 
 
 def hold(F, c, M, check):
@@ -92,7 +137,7 @@ def hold(F, c, M, check):
     return ok[0]
 
 
-def _client(F, cut=None):
+def _client(F, cut=None, own=None):
     c = Client([F.STAND_IN, F._uadd(), F._module()], None, "enUS")
     c.lua.execute(read_text(os.path.join(F.HERE, "flow_dialogueui.lua")))
     M = c.H.dui
@@ -100,29 +145,37 @@ def _client(F, cut=None):
         file, old, new = CUTS[cut]
         M.addCut(lua_str(cut), lua_str(file), lua_str(old), lua_str(new))
         M.cut = lua_str(cut)
+        c.H.boxQuiet = True
     c.start()
     c.H.pump(60)
+    if own:
+        M.onFile(lua_str(own), 12)
     M.showAll()
     M.wait(F.WAIT)
     return c, M
 
 
 def game_f(F, check):
-    c, M = _client(F)
-    hold(F, c, M, check)
-    F._errors(c, check, "game F (hold font)")
-    del c, M
-    gc.collect()
+    for step, own, name in ((hold, None, "game F (hold font)"), (unknown, "own", "game G (its own Cyrillic font)"),
+                            (fight, "own", "game G in a fight"), (unmeasured, "morpheus", "game G (Morpheus)")):
+        c, M = _client(F, own=own)
+        step(F, c, M, check)
+        F._errors(c, check, name)
+        del c, M
+        gc.collect()
 
 
 def prove(F):
     """Each cut: a fresh game without that fix; the step must fail. Returns the exit code."""
     bad = []
     for name in CUTS:
-        c, M = _client(F, name)
-        ok = hold(F, c, M, lambda *_: None)
+        step = {"unknown": unknown, "fight": fight, "unmeasured": unmeasured}.get(name, hold)
+        c, M = _client(F, name, own={hold: None, unmeasured: "morpheus"}.get(step, "own"))
+        said = []
+        ok = step(F, c, M, lambda n, good, detail="": None if good else said.append(f"{n} [{detail}]"))
         cut = bool(M.wasCut)
-        print(("ok    " if cut and ok is False else "FAIL  ") + f"cut {name}: cut={cut}, step hold ok={ok}")
+        print(("ok    " if cut and ok is False else "FAIL  ")
+              + f"cut {name}: cut={cut}, step {step.__name__} ok={ok}  {str(said[:1])[:160]}")
         if not (cut and ok is False):
             bad.append(name)
         del c, M

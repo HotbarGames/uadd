@@ -14,6 +14,8 @@ ALLOW_BBF = {
     ("BetterBlizzFrames", "ba8a9282", "системний чат"): ("SHORT", "a checkbox with 89 px to the next column: «Системний чат» is 87 px, 13 letters, «Системні повідомлення» is 21"),
     ("BetterBlizzFrames", "8b10cf7a", "перезапуск"): ("SHORT", "a button 85 px wide holds 81 px, 13 letters: «Перезапуск» is 10 (70 px), «Перезавантажити» is 15"),
     ("BetterBlizzFrames", "2b81de08", "без значка"): ("SHORT", "two checkboxes share a 169 px column with their words, 10 letters each: «Без значка» is 10, «Сховати значок» is 14"),
+    ("BetterBlizzFrames", "bb3b830e", "без кнопок чату"): ("SHORT", "a second checkbox starts after these words and its own words ran under the next column (owner's screenshot, 2026-12-28): «Без кнопок чату» is 15 letters, «Сховати кнопки чату» is 19"),
+    ("BetterBlizzFrames", "590a5f04", "грати звук"): ("SHORT", "a second checkbox starts after these words and must stay in the frame: 10 letters, as the English; «Грати звук» is 10, «Відтворити звук» is 15"),
     ("BetterBlizzFrames", "0f174e50", "рівняти"): ("SHORT", "a label with 42 px between a slider and its menu, 7 letters: «Рівняти» is 7 (45 px), «Вирівняти» is 9 (61 px)"),
     ("BetterBlizzFrames", "0f667509", "ще"): ("SHORT", "a slider's label, 55 px, 9 letters with the number: «ще: -20» is 7, «додатково: -20» is 14 (82 px)"),
 }

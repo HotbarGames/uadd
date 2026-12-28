@@ -24,6 +24,7 @@ import gc
 import os
 import sys
 
+import boxes
 import flow_dialogueui_body
 import flow_dialogueui_canvas
 import flow_dialogueui_cua
@@ -273,6 +274,7 @@ if __name__ == "__main__":       # alone: python3 tools/harness/flow_dialogueui.
         F_ = sys.modules[__name__]
         sys.exit(flow_dialogueui_hold.prove(F_) | flow_dialogueui_uallf.prove(F_) | flow_dialogueui_cua.prove(F_))
     cs, fs = run_checks()
+    cs += boxes.segment("dialogueui", lambda n, ok, detail="": Check("dialogueui: " + n, bool(ok), str(detail)))  # lesson 96
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))
     print(fs)

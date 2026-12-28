@@ -1,6 +1,7 @@
 """Tables of flow_bbf_real.py: the mutants of its --prove run and the Lua of its cost check. Nothing runs from here."""
 
 # name: (file, old text, new text, the step that must fail)
+ROWS = "../UADD/TreeRows.lua"       # a file of the core, from the module's folder
 MUTANTS = {
     "peel": ("Turn.lua", "uk = Piece(core, d + 1)", "uk = nil", "glue"),
     "head select": ("Turn.lua", '{ "Select", " " }, ', "", "whole"),
@@ -32,7 +33,7 @@ MUTANTS = {
     "tip rest mark": ("Chat.lua", "owner == UIParent and U.Yes(tick:IsMouseOver())", "false", "outside"),
     "tip whole screen": ("Chat.lua", "owner == UIParent and U.Yes(tick:IsMouseOver())", "owner == UIParent", "outside"),
     "tip of a menu row": ("Menu.lua", "d:AddInitializer(Mn.Take)", "", "menus"),
-    "tip heading font": ("Chat.lua", "W.Translate(s) or Same(s) end", "W.Translate(s) end", "letters"),
+    "tip heading font": ("Chat.lua", "W.Translate(s)) or Same(s) end", "W.Translate(s)) end", "letters"),
     "font": ("Screen.lua", "font = true,", "font = false,", "letters"),
     "gui font buttons": ("Screen.lua", "if ok and base ~= o and U.FontObjectOK(nil, base) then", "if false then", "guifont"),
     "gui font labels": ("Screen.lua", "local was = cyr and first[fs]", "local was = nil", "guifont"),
@@ -43,7 +44,7 @@ MUTANTS = {
     "boxes": ("Hud.lua", "if fs and fs.GetText and fs.SetText then W.Hook(fs) end", "", "boxes"),
     "centre": ("Fit.lua", "for f in pairs(windows) do U.SafeCall(Centre, f) end", "", "measured"),
     "beside": ("Fit.lua", "for box, r in pairs(pairsOf) do U.SafeCall(Beside, box, r, grown) end", "", "measured"),
-    "beside under": ("Fit.lua", "two and Width(under[r[1]]) or 0", "0", "measured"),
+    "beside under": ("Fit.lua", "two and (Width(under[r[1]]) or 0) - RIM or 0", "0", "measured"),
     "row start": ("Fit.lua", "for box, by in pairs(grown) do U.SafeCall(Start, box, by) end", "", "measured"),
     "icon button": ("Fit.lua", "for b, own in pairs(wide) do U.SafeCall(Wide, b, own) end", "", "measured"),
     "icon button back": ("Fit.lua", "math.max(own, (w or 0) + 8)", "math.max(b:GetWidth(), (w or 0) + 8)", "measured"),
@@ -54,10 +55,42 @@ MUTANTS = {
     "slider search off": ("Search.lua", "then f.tooltipCVarName = nil end", "then end", "sliders"),
     "slider search not ours": ("Search.lua", 'if rawget(f, "tooltipCVarName") == r.words then', "if true then", "sliders"),
     "slider with a main text": ("Search.lua", 'or rawget(f, "tooltipMainText") ~= nil ', "", "sliders"),
+    "slider tooltip again": ("Search.lua", "if r and field == r.words then return end", "if r then return end", "sliders"),
     "slider late label": ("Screen.lua", " pcall(ns.Search.Late, fs)", "", "sliders"),
     "slider search english only": ("Search.lua", "then f.tooltipCVarName = nil end", "then end", "english"),
     "off": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", "off"),
     "english only": ("Screen.lua", 'Post("ShowPopup", function() ns.Language() end)', "", "english"),
+    "row rim": ("Fit.lua", "local RIM = 3", "local RIM = 0", "measured"),
+    "line start": ("Fit.lua", "U.SafeCall(Start, box, 2 * Longer(box, r))", "local _ = box", "fit"),
+    "words menu": ("data/text06.lua", '"Коли ховати"', '"Коли ховати підказку"', "fit"),
+    "words label": ("data/text01.lua", "Без тотемів", "Без рамки тотемів", "fit"),
+    "words title": ("data/text02.lua", "Вікно переривання", "Сповіщення про переривання", "fit"),
+    "words hint": ("data/text03.lua", "Клацніть повзунок правою кнопкою, щоб ввести число",
+                   "Порада: клацніть повзунок правою кнопкою, щоб ввести точне значення", "fit"),
+    "tree names": ("Pages.lua", "for _, cat in ipairs(Subs()) do U.SafeCall(Rename, cat, want) end", "", "tree"),
+    "tree rows": ("Pages.lua", "    U.TreeRows.Show(KEY, want)\n", "", "tree"),
+    # the core's part (each piece of it: flow_tree_rows.py)
+    "tree row held": (ROWS, "for _, fs in ipairs(list) do Heard(fs) end", "", "treefight"),
+    "tree scrolled": (ROWS, 'hooksecurefunc(box, "Update", Drawn)', "", "treefight"),
+    "tree rows in a fight": ("Pages.lua", "    local want = ns.WordsWanted()\n    for _, cat in ipairs(Subs()) do U.SafeCall(Give, cat) end\n",
+                             "    if U.AfterCombat(Names) then return end\n    local want = ns.WordsWanted()\n"
+                             "    for _, cat in ipairs(Subs()) do U.SafeCall(Give, cat) end\n", "treefight"),
+    "tree drawn after off in a fight": (ROWS, "if U.Plain(fs:GetText()) == (want and n.en or n.uk) then",
+                                        "if want and U.Plain(fs:GetText()) == n.en then", "treefight"),
+    "tree row new font": (ROWS, 'hooksecurefunc(fs, "SetFontObject", Heard)', "", "treefight"),
+    "tree row without our font": (ROWS, "if not (ok and took) then fs:SetText(n.en) end", "", "treefight"),
+    "tree row font back": (ROWS, "        U.CyrUnfix(fs, rows)\n", "        local _ = fs\n", "treefight"),
+    "tree opened": (ROWS, 'shown = U.HookScript(P, "OnShow", Drawn)', "shown = true", "treefight"),
+    "hint font back": ("Pages.lua", "        U.CyrUnfix(fs, kept)\n", "        local _ = fs\n", "tree"),
+    "line start back": ("Fit.lua", "    if x ~= want then", "    if want < x then", "fit"),
+    "fuller window title": ("Fit.lua", "and F.Full(en) or nil", "and nil", "fit"),
+    "fuller tooltip title": ("Chat.lua", "(ns.Fit.Full(s) or W.Translate(s))", "(W.Translate(s))", "fit"),
+    "tree fight": ("Pages.lua", "if U.AfterCombat(Names) then return end", "", "tree"),
+    "tree off": ("Module.lua", "    U.SafeCall(Pages.Remove)\n", "", "tree"),
+    "hint": ("Pages.lua", "if U.CyrFix(fs, kept) then fs:SetText(uk) end", "", "tree"),
+    "hint of another page": ("Pages.lua", 'moved and ns.Words.Value("Search") or en', "en", "tree"),
+    "audit names": ("SelfTest.lua", 'for row in pairs(U.TreeRows.Rows("bbf")) do if Shown(row) then out[#out + 1] = row end end', "", "tree"),
+    "audit english": ("SelfTest.lua", 'return type(r) == "table" and r.en or nil', "return nil", "fit"),
     "audit close": ("SelfTest.lua", "if Shown(panel) then pcall(panel.Hide, panel) end", "", "audit"),
 }
 NOVARS = "no VARIABLES_LOADED"                       # a mutant of the game, not of the module: step windows must fail

@@ -138,17 +138,39 @@ set by hand over an object: the object tells nothing of that text, and a font fi
 draws: ours goes on in the same call (`UADD/Hooks.lua`), also on a text noted by `U.OwnCyr`. Work
 spread over frames reads the font anew each frame: one kept from its start dropped texts for good when the font
 changed meanwhile.
+An addon may change only its OWN font object: a hook on that object (`OwnFont.lua` `OnObj`) gives its shown texts our font
+in the same call, up to 500, as a look once a second is too late: on screen a box is worse than a slow frame. Then the
+hidden ones, up to 300 beside them: the addon may close and reopen their window in that click. A window
+opened while its texts still wait comes first. A noted text that is empty or English when its font goes Latin is
+answered at its next text, by a hook on that one text only; a text UADD itself sets waits a frame, for its module writes
+the text first and saves the font after: ours in between, and at off that module gave nothing back (Dialogue UI). What we keep of an addon's font is its newest: each later
+size, outline or file it sets renews the record, and ours follows its size. "Ours by hand" is a mark of our own
+`SetFont`, never a guess from the path: Arial Narrow is ours and the addon's choice too. A module that knows more Cyrillic files than the core (`U.OwnCyr` false)
+watches the font object itself (`UADD_DialogueUI/Fonts.lua` `Follow`; `flow_dialogueui.py --prove`, cut `unknown`).
+It knows them by the letters read from the file, never by "_cyr" in the name: the client's MORPHEUS_CYR.TTF is not measured, so ours
+goes over it (cut `unmeasured`). A step that puts a font on by name runs with `boxes.segment` too: alone, this flow passed with
+20 boxes that only `run.py` counted. The client's FRIZQT__.TTF draws Cyrillic only as a game
+family's member, and a family is known by the game's own name of the object, never by the file (`Glue.lua` `Family`).
+Words that go in through an addon's own table land on texts the core never saw: that module puts our file on the addon's
+objects itself (`UADD_WhatTheWhisper/Fonts.lua`). A file set by hand is answered by hand: an object for each size used up
+the 64 of all UADD with a slider, and new texts stayed English. A module's font hook that reads "Cyrillic now" as
+the addon's own choice asks `UADD.FontOurs(fs)` first, else it drops its record and off leaves our font on English text.
+And the other way: a record of the old font says nothing of the font on now. The addon picks a font with our letters, our
+redraw gives it back, the record stays: taken for ours, it was not noted, and the next Latin pick drew boxes. So a record
+counts only while ours is on: `U.FontStale(fs)` first (the walker, `U.CyrFix`, `U.CyrUnfix`, AceFont). While the key is held
+ours stays on, so its record stays too, also of a font with our letters, or off leaves ours there (step 37, cuts `held*`).
 A chat line is judged before it is printed (`U.ChatDraws`): only a font that surely has no Cyrillic turns the line to
 English (UADD's own to Latin letters, `U.ChatLatin`); one we cannot judge counts as drawing. Never touch lines others
 print. An addon that prints our words from its own table needs its printed keys in English then, at the source; what it
 SENDS to other players never depends on this player's font, so a key used both ways turns only in the print call.
 An addon's own print: `ns.chatKeys` + `U.ChatTable`. A title it saves or sends: English at the source.
 
-**Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `OwnFont.lua` (`U.OwnCyr`, `U.OwnFonts`), `Font.lua`,
-`ButtonFont.lua`, `CharFix.lua`, `Guard.lua` (once a second). Chat: `Print.lua`, `Lines.lua`,
+**Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `OwnFont.lua` (`U.OwnCyr`, `U.OwnFonts`), `OwnFontNew.lua`,
+`FontReadBack.lua` (`U.FontHand`), `Font.lua`, `ButtonFont.lua`, `CharFix.lua`, `Guard.lua` (once a second). Chat: `Print.lua`, `Lines.lua`,
 `UADD_Questie/ChatWords.lua` with `ChatKeys.lua` (`tools/extract_questie_chat.py`). Harness: `wow_fontlive.lua`.
 
-**Check.** `python3 tools/harness/flow_font_sweep.py --prove` (step 9: the hook dead; 14-22: `U.OwnCyr`; 23-27: by hand),
+**Check.** `python3 tools/harness/flow_font_sweep.py --prove` (step 9: the hook dead; 14-22: `U.OwnCyr`; 23-27, 30,
+31: by hand; 28, 29: an addon's own object; 32-34: what it does after; 35, 36: a stale record), `python3 tools/harness/flow_wtw_fonts.py --prove`,
 `python3 tools/harness/flow_font_chat.py --prove`, `python3 -m unittest tools.test_questie_chat` (a new printing key).
 Only the client shows: that a hook on a font object runs for another addon's call (if not: boxes for up to a second).
 

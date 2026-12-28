@@ -1,8 +1,8 @@
 -- Words Scrap wrote once, when its parts loaded, switched both ways (lesson 15).
 --   * Settings pages (Scrap_Config, Sushi OptionsGroups): each page keeps its name (title, also its name in
 --     the game's settings list) and its line under the name (subtitle) in fields, and makes its header from
---     them on each rebuild. Ours goes in those fields; the English comes back on off. The settings list
---     shows a new page name the next time it is drawn.
+--     them on each rebuild. Ours goes in those fields; the English comes back on off. The settings list's
+--     rows on screen: the core's UADD/TreeRows.lua.
 --   * The help and patrons pages add buttons with English its code writes (keyed "Code." .. UADD.Hash):
 --     those two pages get their own Add for as long as the module is on, which hands the button ours while
 --     our words are wanted. Off, the page's own Add is back.
@@ -56,6 +56,7 @@ local function SetName(g, name)
     if type(get) ~= "function" or type(name) ~= "string" then return end
     local ok, cat = pcall(get, g)
     if not ok or type(cat) ~= "table" or not cat.GetName or cat:GetName() == name then return end
+    U.TreeRows.Name("scrap", cat, orig[g].title, Ukrainian(orig[g].title))       -- its row on screen
     if cat.SetName then cat:SetName(name) else cat.name = name end
 end
 
@@ -146,6 +147,7 @@ end
 local function Set(on)
     count = 0
     Pages(on)
+    U.TreeRows.Show("scrap", on)
     List(on)
 end
 

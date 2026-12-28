@@ -223,8 +223,8 @@ hand-set text not on our object); both fail readback step 4.
 **Lesson 45 again, a stand-in that is not the client (Dungeon Journal, 2026-11-27).** The harness
 Widget:GetFontString made an empty FontString on a button that has none; the real client returns nil. Core
 UADD.LabelButton asks for it, so a stand-in that read an option's LAST FontString read an empty label, and readback
-step 7 (switch_language while held) failed for no real reason. Rule: a stand-in reads the first FontString, or the
-one by field name. Fix: tools/harness/dj_load.lua.
+step 7 (switch_language while held) failed for no reason. Rule: read the first FontString, or by field name.
+Fix: dj_load.lua; at the root, wow_button.lua (nil).
 
 **Lesson 15 again, a window drawn once at show (Dungeon Journal, 2026-11-27).** The first-run mode window sets its
 texts once, at show, so it stayed Ukrainian on hold and after a plain "/uadd dj off". Found by

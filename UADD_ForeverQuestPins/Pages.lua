@@ -1,7 +1,8 @@
 -- UADD_ForeverQuestPins: its settings pages, found for Screen.lua (which walks them, both ways).
 -- Its pages under the main one are found through the main category's subcategory links, never by their names
 -- (common words: "Interface", "Navigation"). Their names in the settings tree are set from L at its load, before
--- our words came in: they are renamed both ways too, only while they hold our word or its English.
+-- our words came in: they are renamed both ways too, only while they hold our word or its English. The tree's rows
+-- on screen are the core's work (UADD/TreeRows.lua).
 local _, ns = ...
 local U = UADD
 local Lc = ns.Locale
@@ -28,6 +29,7 @@ local function Rename(cat, want)
     if type(name) ~= "string" or name == "" then return end
     local new = Turn(name, want)
     if not new or new == name then return end
+    U.TreeRows.Name("foreverquestpins", cat, want and name or new, want and new or name)
     if type(cat.SetName) == "function" then cat:SetName(new) else cat.name = new end
 end
 Pg.Rename = Rename

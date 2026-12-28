@@ -32,8 +32,8 @@ GLYPH_LUA = os.path.join(REPO, "UADD", "GlyphHave.lua")
 MEASURED = ((0x20, 0x7E), (0xA0, 0xFF), (0x400, 0x45F), (0x490, 0x491), (0x2010, 0x205E), (0x2190, 0x2193),
             (0xD7, 0xD7), (0xF7, 0xF7), (0x2116, 0x2116), (0x2039, 0x2039), (0x203A, 0x203A), (0x2022, 0x2022), (0xB7, 0xB7))
 # The record, the files and their checks: tools/glyph_record.py (PROTECTED: letters a "box" verdict never takes out).
-from glyph_record import (CANDIDATES, CLASSICUA, COPIES, FILE_FONTS, FRIZ, OURS, PROTECTED, SHIPPED,  # noqa: E402,F401
-                          failures, file_facts, key, latest, normalize, protected, ranges, records, shipped_widths,
+from glyph_record import (CANDIDATES, CLASSICUA, COPIES, COPY_FONTS, FILE_FONTS, FRIZ, OURS, PROTECTED,  # noqa: E402,F401
+                          SHIPPED, failures, file_facts, key, latest, normalize, protected, ranges, records, shipped_widths,
                           with_files, with_shipped)
 
 

@@ -204,7 +204,7 @@ function Widget:GetStringHeight() return 12 end
 function Widget:GetUnboundedStringWidth() return self:GetStringWidth() end
 function Widget:GetNumLines() return 1 end
 function Widget:IsTruncated() return false end
-function Widget:GetFontString() return textTarget(self) end
+function Widget:GetFontString() if not self.__fs and H.noLabel(self) then return nil end return textTarget(self) end   -- wow_button.lua
 function Widget:SetFontString(fs) self.__fs = fs end
 
 -- Window title helpers (PortraitFrameMixin and friends).

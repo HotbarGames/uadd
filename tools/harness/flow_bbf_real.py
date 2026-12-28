@@ -20,10 +20,10 @@ sys.path.insert(0, os.path.dirname(HERE))
 MODULE, TARGET = "UADD_BetterBlizzFrames", "BetterBlizzFrames"
 BEFORE = ["menu_compositor.lua", "bbf/real_menu.lua", "bbf/real_game.lua"]
 LUA = ["flow_bbf_real.lua", "flow_bbf_pages.lua", "flow_bbf_glue.lua", "flow_bbf_state.lua", "flow_bbf_place.lua",
-       "flow_bbf_width.lua", "flow_bbf_search.lua"]
+       "flow_bbf_width.lua", "flow_bbf_search.lua", "flow_bbf_tree.lua"]
 STEPS = ["build", "windows", "whole", "tips", "outside", "menus", "glue", "imports", "lists", "queue", "kick", "boxes", "popups",
-         "layout", "measured", "search", "sliders", "stray", "hold", "off", "english", "combat", "guifont", "audit", "odd",
-         "letters", "globals", "errors"]
+         "layout", "measured", "fit", "search", "sliders", "stray", "hold", "off", "english", "combat", "guifont", "audit", "tree",
+         "treefight", "odd", "letters", "globals", "errors"]
 NEEDS = {"hold", "off", "english", "combat", "guifont", "errors", "globals"}        # these compare with the module off
 OFF ={"UADD": "UADD_DB = { modules = { bbf = { enabled = false } } }"}
 _FONTS, _BASE = {}, {}

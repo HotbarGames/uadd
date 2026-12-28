@@ -23,11 +23,13 @@ local changed = {}        -- FontString -> { path, size, flags, object }: its fo
 local hookedFont = {}     -- FontString -> true once its SetFont and SetFontObject are hooked
 local guard = false       -- up while we set a font ourselves
 
--- A font file with Ukrainian letters.
+-- A font file with Ukrainian letters, known from the file itself: the core's, or DialogueUI's own three. Never by "_cyr" in
+-- a name: whether the client's MORPHEUS_CYR.TTF (its "Morpheus", from LibSharedMedia) has і ї є ґ nobody has measured, so
+-- our words there are drawn in ours, as in every other module.
 local function HasCyr(p)
     if UADD.IsCyrFont(p) then return true end
     p = type(p) == "string" and p:lower() or ""
-    return p:find("_cyr", 1, true) or p:find("arialn", 1, true) or p:find("trajanpro3", 1, true) or false
+    return p:find("frizqt___cyr", 1, true) or p:find("arialn", 1, true) or p:find("trajanpro3", 1, true) or false
 end
 
 local Fix
@@ -61,6 +63,30 @@ local function SamePath(a, b)
     return (a:gsub("/", "\\"):lower()) == (b:gsub("/", "\\"):lower())
 end
 
+-- A text left on one of DialogueUI's own Cyrillic files (TrajanPro3, a book's title): the core does not know that file, so
+-- U.OwnCyr does not note the text and we watch the font object it follows. DialogueUI puts a Latin file there (another
+-- font picked): ours in the same call, before a box is drawn, in a fight too (the core does so; a secure frame's text
+-- waits for its end). docs/LESSONS18.md lesson 114.
+local weak = { __mode = "k" }
+local follow = setmetatable({}, weak)    -- font object -> the texts seen on it
+local function OnObject(o)
+    if guard or not follow[o] or not ns.WordsWanted() then return end
+    for fs in pairs(follow[o]) do
+        if not (UADD.WalkFrames.Protected(fs:GetParent()) and ns.Screen.WaitCombat()) then UADD.SafeCall(Fix, fs) end
+    end
+end
+local function Follow(fs)
+    local o = UADD.SafeFontObject(fs)
+    if not o then return end
+    if not follow[o] then
+        follow[o] = setmetatable({}, weak)
+        for _, m in ipairs({ "SetFont", "SetFontObject", "CopyFontObject" }) do
+            if type(o[m]) == "function" then hooksecurefunc(o, m, OnObject) end
+        end
+    end
+    follow[o][fs] = true
+end
+
 -- `byDUI`: called from a hook, so the font now set is DialogueUI's own latest choice.
 Fix = function(fs, byDUI)
     local t = UADD.Plain(fs:GetText())
@@ -70,7 +96,7 @@ Fix = function(fs, byDUI)
     local p, size, flags = fs:GetFont()
     if not p then return end
     if HasCyr(p) then
-        UADD.OwnCyr(fs)                               -- its own Cyrillic font: noted, it may lose the letters
+        if not UADD.OwnCyr(fs) then Follow(fs) end    -- its own Cyrillic font: noted, it may lose the letters
         if byDUI then changed[fs] = nil return end    -- DialogueUI chose a Cyrillic font itself
         if not (changed[fs] and changed[fs].follows) or not UADD.IsCyrFont(p) then return end
         -- Ours, on a FontString that followed its font object. DialogueUI's FontUtil changes the

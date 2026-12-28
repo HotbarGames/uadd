@@ -31,7 +31,10 @@ local H, cut = HARNESS, { wasCut = false }
 H.bbfcut = cut
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_BetterBlizzFrames" and cut.file and path:sub(-#cut.file) == cut.file then
+    local file = cut.file
+    local core = file and file:match("^%.%./UADD/(.+)$")
+    file = core or file
+    if file and addon == (core and "UADD" or "UADD_BetterBlizzFrames") and path:sub(-#file) == file then
         local a, b = code:find(cut.old, 1, true)
         if a then code, cut.wasCut = code:sub(1, a - 1) .. cut.new .. code:sub(b + 1), true end
     end

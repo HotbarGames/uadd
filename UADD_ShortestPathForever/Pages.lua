@@ -8,7 +8,8 @@
 --     search reads every layout, and rows of addon code blocked a game button); a field of ours on them would
 --     taint them, so their texts stay English. Its pages were made by its own plain code, so a new name on them
 --     adds no taint of a new kind.
---   * Never in combat (lesson 36): the next sync, or the settings window's next show, renames.
+--   * Never in combat (lesson 36): once the fight is over, as things are then. The tree's rows on screen (their words
+--     and font: the core's UADD/TreeRows.lua, no field of ours on them) follow at once.
 -- Any error leaves the name as it was (ns.Guard: reported and counted).
 
 local _, ns = ...
@@ -85,14 +86,16 @@ local function Rename(cat, want)
     end
     local uk = ns.Words.Translate(en)
     if type(uk) ~= "string" or uk == "" or uk == en then return end
+    U.TreeRows.Name("spf", cat, en, uk)              -- for the rows on screen, in a fight too
+    if Fighting() then return end
     local new
     if want and name == en then new = uk elseif not want and name == uk then new = en end
     if not new then return end
     if type(cat.SetName) == "function" then cat:SetName(new) else cat.name = new end
 end
 
+local waiting = false                                -- one wait for the fight's end at a time
 local function Run(want)
-    if Fighting() then return end
     local main = Main()
     if not main then return end
     local list, n = Subs(main)
@@ -103,6 +106,16 @@ local function Run(want)
             if type(U.Fault) == "function" then pcall(U.Fault, "spf", tostring(err)) end
         end
     end
+    U.TreeRows.Show("spf", want)
+end
+-- A fight: the names once it is over, as things are then.
+local function Later()
+    waiting = U.AfterCombat(Later)
+    if not waiting then U.SafeCall(Run, ns.WordsWanted()) end
+end
+local function Now(want)
+    Run(want)
+    if not waiting then waiting = U.AfterCombat(Later) end
 end
 
 -- The settings window's show: rename before its tree is looked at again (hooked once, never in combat).
@@ -111,17 +124,17 @@ local function Hook()
     if hooked or Fighting() then return end
     local P = rawget(_G, "SettingsPanel")
     if type(P) ~= "table" then return end
-    hooked = U.HookScript(P, "OnShow", ns.Guard(function() Run(ns.WordsWanted()) end)) == true
+    hooked = U.HookScript(P, "OnShow", ns.Guard(function() Now(ns.WordsWanted()) end)) == true
 end
 
 function Pg.Install()
     if not ns.On() then return end
     Hook()
-    Run(ns.WordsWanted())
+    Now(ns.WordsWanted())
 end
 -- On: ours; off or held: its English back where ours shows.
-function Pg.Sync() Run(ns.WordsWanted()) end
-function Pg.Remove() Run(false) end
+function Pg.Sync() Now(ns.WordsWanted()) end
+function Pg.Remove() Now(false) end
 -- For the checks: the English names seen so far.
 function Pg.Count()
     local n = 0

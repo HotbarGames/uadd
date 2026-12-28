@@ -63,7 +63,7 @@ Path Forever's middle dot on a game font family (flow_spfdots.py, lesson 70, a s
 /uadd test fonts' check window (flow_testwin.py: every symbol the core fixes in every font, red when bad, core only),
 and /uadd test's tester window (flow_testpanel.py: recording, the clear confirm, the checks, save, the aliases).
 Another addon's Latin font put on every font object (flow_font_sweep.py, lesson 114) and on the chat windows
-(flow_font_chat.py) runs with them.
+(flow_font_chat.py) runs with them, and our names of addons' pages in the game's Options list (flow_tree_rows.py, lesson 30).
 The safeguards (flow_safe.py: a failing module falls back to English, the guard puts game-wide breakage
 right, lesson 19) run next; `python3 tools/harness/flow_safe.py --prove` shows each step fail without its fix.
 The tooltip line that waits for a game name (flow_core_tipwait.py: no miss in combat or with the key held, ours
@@ -115,6 +115,7 @@ def run_all(cache=None):
     import flow_mastercraft
     import flow_mc_lang
     import flow_pl_lang
+    import flow_wtw_fonts
     import flow_wtw_lang
     import flow_fxpb_lang
     import flow_tomtom
@@ -142,6 +143,7 @@ def run_all(cache=None):
     import flow_font_chat
     import flow_font_sweep
     import flow_spfdots
+    import flow_tree_rows
     import flow_testwin
     import flow_testpanel
     import flow_gq
@@ -213,7 +215,7 @@ def run_all(cache=None):
         ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("wpobj", flow_wp_obj), ("wpobj2", flow_wp_obj2),
         ("fqp", flow_fqp),
         ("rs", flow_rarescanner), ("pawn", flow_pawn), ("gm", flow_gm), ("scrap", flow_scrap),
-        ("sushipop", flow_sushi_popup), ("sal", flow_sal), ("litemount", flow_litemount), ("wtw", flow_wtw),
+        ("sushipop", flow_sushi_popup), ("sal", flow_sal), ("litemount", flow_litemount), ("wtw", flow_wtw), ("wtwf", flow_wtw_fonts),
         ("lt", flow_lt), ("dci", flow_dci), ("wql", flow_wql), ("bs", flow_bs), ("gq", flow_gq), ("rts", flow_rts),
         ("rtsh", flow_rts_halves), ("gb", flow_gb), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
@@ -229,7 +231,7 @@ def run_all(cache=None):
         ("focus", flow_focus),
         ("fontsweep", flow_font_sweep), ("fontchat", flow_font_chat), ("chattable", flow_chat_table),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
-        ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
+        ("omn", flow_openmap_nodes), ("treerows", flow_tree_rows), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
         ("keyjudge", flow_keyjudge), ("lost", flow_lost),
         ("chaos", chaos)), cache)
     skipped = ["UADD_OpenMap"] if missing else []      # its flow runs with the journal's

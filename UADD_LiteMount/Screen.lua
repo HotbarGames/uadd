@@ -150,6 +150,7 @@ local function Name(f, want)
     local ok, now = pcall(cat.GetName, cat)
     if not ok then now = rawget(cat, "name") end
     if now ~= name then return end
+    U.TreeRows.Name("litemount", cat, want and name or new, want and new or name)     -- its row on screen
     if type(cat.SetName) == "function" then cat:SetName(new) else cat.name = new end
 end
 
@@ -184,6 +185,7 @@ local function Run(want, only)
     if only then return One(only, want) end
     seen, ours = 0, 0
     for _, name in ipairs(ROOTS) do U.SafeCall(One, name, want) end
+    U.TreeRows.Show("litemount", want)
 end
 
 function S.Apply() Run(ns.WordsWanted()) end

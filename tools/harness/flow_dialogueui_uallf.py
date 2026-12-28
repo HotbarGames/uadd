@@ -29,7 +29,7 @@ from loader import Addon, Client, lua_str, read_text, txt
 
 CUTS = {
     # Fonts.lua: a font that already has Cyrillic (UALLF's file on the DUIFont_* objects) gets ours all the same.
-    "hascyr": ("Fonts.lua", "    if HasCyr(p) then\n        UADD.OwnCyr(fs)", "    if false then\n        UADD.OwnCyr(fs)"),
+    "hascyr": ("Fonts.lua", "    if HasCyr(p) then\n        if not UADD.OwnCyr", "    if false then\n        if not UADD.OwnCyr"),
     # Words.lua: a text with Ukrainian letters (UALLF's) is looked up all the same.
     "cyrskip": ("Words.lua", ' or t == "" or t:find(CYR) then return nil end', ' or t == "" then return nil end'),
     # Texts.lua: a text UALLF sets that equals our own last word is taken for ours (off then writes English over it).

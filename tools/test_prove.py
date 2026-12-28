@@ -54,6 +54,8 @@ EVIDENCE = {
     "flow_keyjudge": [PROOF, CUTS, PASSED],
     "flow_tomtom_arrow": [PROOF],
     "flow_wql": [CUTS],
+    "flow_tree_rows": [CUTS],
+    "flow_wtw_fonts": [CUTS],
     "flow_whatstraining": [CUTS],
     "flow_whatstraining_objs": [CUTS],
     "flow_gm": [PROOF],

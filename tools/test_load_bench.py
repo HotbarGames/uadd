@@ -27,6 +27,7 @@ python3 -m unittest tools.test_load_bench
 import os
 import sys
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -263,10 +264,13 @@ class LoadBench(unittest.TestCase):
 
     def test_one_more_module_fits(self):
         # A module of normal cost adds no more than the share it brings to the frames budgets (PER_MODULE); the
-        # doubled fan-out (mutant "fan-out twice": every module's handlers twice) still breaks the budget.
+        # doubled fan-out (mutant "fan-out twice": every module's handlers twice) still breaks the budget. Every step is
+        # counted here, not a sample: LayerSwap's "first" is exactly its share (200 frames of 10 steps), and the same
+        # code sampled gave 1341 .. 2826 by the seed alone (2026-12-28), so any change of the harness could fail it.
         def frames(cuts=()):
             b = self.lb.Bench(cuts=cuts)
-            b.run(only=["frames"])
+            with unittest.mock.patch.object(self.lb, "P_FRAMES", 1):
+                b.run(only=["frames"])
             return b.cuts_made, b.results["frames"]
         _, base = frames()
         made, fake = frames(FAKE_MODULE)

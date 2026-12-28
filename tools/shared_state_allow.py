@@ -45,6 +45,8 @@ ALLOW = {
     ("UADD_ForeverUwU/Screen.lua", "set font"): (1, "Forever UwU's own Mochiy file back on its own label after its "
                                                     "English (Mochiy has no Cyrillic, lesson 83); in pcall"),
     ("UADD_Scrap/Swap.lua", "global write"): (2, SWAP), ("UADD_WhatTheWhisper/Swap.lua", "global write"): (1, SWAP),
+    ("UADD_WhatTheWhisper/Fonts.lua", "set font"): (1, "Cyrillic file on WhatTheWhisper's own 12 font objects while the "
+                                                       "font picked there has none, read back; its own file back"),
     ("UADD_WowheadQuickLink/Module.lua", "global write"): (1, SWAP),
     ("UADD_Baganator/Bindings.lua", "global write"): (2, SWAP),
     ("UADD_Wuber/Words.lua", "global write"): (1, "Wuber's own key binding names: only their own English put back"),

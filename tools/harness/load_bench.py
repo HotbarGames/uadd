@@ -160,7 +160,7 @@ class Bench:
         got = self.LB.count(fn, *args)
         self.LB.P = P
         samples, ours, files, hooks, mods, ds = got
-        k = p - 1
+        k = max(p - 1, 1)           # p = 1: every step counted, exact
         def rows(s):
             out = []
             for line in txt(s).split("\n"):

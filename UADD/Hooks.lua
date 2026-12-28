@@ -12,14 +12,17 @@
 --     BoxGuard.lua still looks each second (BoxChars, repair, give up).
 --   * U.Glue (CharFix on the addon's later SetText) only by the module's own U.Glue.Watch or U.Hooks.Watch: a module
 --     that compares its text at off (lesson 23) must see its own Ukrainian, so it is never swapped behind its back.
---   * Never a loop: our own calls run under `busy`, and a text re-asserted MAX times within one frame gives up
---     (U.BoxGiveUp). The same font set by hand every frame costs one SetFont of ours each time (H.Same).
+--   * Never a loop: our own calls run under `busy`, and a text whose font we lose within our own call again and again in
+--     one frame gives up (MAX, U.BoxGiveUp). A font that takes hardly counts: an addon that looks for a size that fits
+--     sets many in one frame. The same font set by hand every frame costs one SetFont of ours each time (H.Same).
+--   * A file the addon set by hand gets our file by hand (it stays over any object, lesson 44), never an object of ours:
+--     each size would make one, and all of UADD has 64.
 --   * Never taint: hooksecurefunc on the object only. Off: the module puts its English back first (lesson 45), so
 --     no Cyrillic is left and the hook does nothing; each addon's font goes back by U.FontBack as before.
 --   * Errors: pcall, U.ReportError, U.Fault for its module; a text after FAULTS errors, all after ALL: the hook does
 --     nothing (lesson 19).
 -- U.TipFix(fs, uk, mod): a tooltip line's Ukrainian (Lines.lua Put) with CharFix (a)+(c), never a font switch
--- (lesson 18), as U.Glue.Once. U.MenuRow / U.MenuDrawer: one handler for a game menu row (below).
+-- (lesson 18), as U.Glue.Once. A game menu's row: MenuRow.lua.
 
 local U = UADD
 local H = {}
@@ -41,7 +44,7 @@ local function Lacks(fs, hand)
     if not c then return false end
     local path = fs:GetFont()
     if type(path) ~= "string" or U.IsCyrFont(path) then return false end
-    if not hand and U.Glue and U.Glue.FamilyCyr(fs, t) then return false end     -- a family's Cyrillic member draws it
+    if not hand and U.Glue and U.Glue.FamilyCyr(fs, t, true) then return false end    -- a family's Cyrillic member draws it
     if type(UADD.GlyphHas) ~= "function" or not U.CharFix then return false end
     return UADD.GlyphHas(Norm(path), U.CharFix.Decode(c)) ~= true
 end
@@ -62,14 +65,16 @@ function H.ByHand(fs)
     busy, size, flags = true, tonumber(size) or 12, flags or ""
     pcall(U.SetFontSelf, fs, path, size, flags)
     if not U.IsCyrFont((fs:GetFont())) then
-        tries[fs] = (tries[fs] or 0) + 1                        -- a fight that nests twice as deep: half the rounds
+        tries[fs] = (tries[fs] or 0) + 2                        -- a fight: it may nest
         local mt = getmetatable(fs)
         local at = type(mt) == "table" and mt.__index
         local set = type(at) == "function" and at(fs, "SetFont") or type(at) == "table" and at.SetFont
         if type(set) == "function" then pcall(set, fs, path, size, flags) end
     end
     busy = was
-    return U.IsCyrFont((fs:GetFont())) == true
+    if not U.IsCyrFont((fs:GetFont())) then return false end
+    if U.FontWatch then U.FontWatch(fs) end                     -- ours read back at a new size: lesson 48
+    return true
 end
 
 local Queue
@@ -80,11 +85,12 @@ local function GiveUp(fs)
 end
 
 -- MAX a frame, not a life: a size slider sets a font hundreds of times. Within one frame an addon's hook that reads
--- its font back and sets it again would nest with ours without end.
+-- its font back and sets it again would nest with ours without end. `hand`: the file it set by hand; true: a look a
+-- frame later, by hand or by an object (Turn).
 local function Again(fs, hand)
     local now = GetTime and GetTime() or 0
     if frame[fs] ~= now then frame[fs], tries[fs] = now, nil end
-    local n = (tries[fs] or 0) + 1
+    local n, byhand = (tries[fs] or 0) + 0.05, type(hand) == "string"
     tries[fs] = n
     if n > MAX then return GiveUp(fs) end
     busy = true
@@ -95,7 +101,7 @@ local function Again(fs, hand)
         if not (hand and was and H.Same(fs, was)) then
             if U.SaveFont then latest[fs] = U.SaveFont(fs) end      -- the addon's new font, for U.FontBack
             was = latest[fs]
-            local ok = pcall(U.CyrOnLocked, fs)
+            local ok = not byhand and pcall(U.CyrOnLocked, fs)
             if ok and U.IsCyrFont((fs:GetFont())) then was = nil end
         end
         if was then was.byhand = true H.ByHand(fs) end          -- its own file goes back by path then (Font.lua Back)
@@ -104,10 +110,22 @@ local function Again(fs, hand)
     if not waits and Lacks(fs, true) then GiveUp(fs) end
 end
 
+-- The addon's font needs none of ours (it has our letters, or the text is English): ours is off, so the one kept for
+-- U.FontBack is old. Not when it read our own file back.
+local function Newer(fs)
+    local path = fs:GetFont()
+    if not U.SaveFont or Norm(path) == Norm(U.CyrFontPath()) or U.FontOurs and U.FontOurs(fs) then return end
+    latest[fs] = U.SaveFont(fs)
+end
+
 local function OnFont(fs, hand)
     if busy or own > 0 or total >= ALL or (faults[fs] or 0) >= FAULTS then return end
     local ok, err = pcall(function()
-        if not Lacks(fs, hand) then return end
+        if not Lacks(fs, hand) then
+            if U.OwnNew then U.OwnNew(fs) end                   -- OwnFont.lua's record of it is old too
+            if latest[fs] then Newer(fs) end
+            return
+        end
         if U.BoxBad and U.BoxBad(fs) then return Queue(fs, "last") end
         Again(fs, hand)
     end)
@@ -163,7 +181,7 @@ local later, queued = Weak(), false
 local function Turn(fs, what)
     if what == "last" then
         if not Lacks(fs, true) then return end
-        local was = latest[fs] or U.SaveFont and U.SaveFont(fs)
+        local was = U.SaveFont and U.SaveFont(fs)               -- what is on it now: newer than any kept
         if was then was.byhand, latest[fs] = true, was end
         H.ByHand(fs)
     elseif not hooked[fs] then
@@ -191,8 +209,8 @@ end
 
 -- UADD's own font calls are never the addon's: while one runs (`own`), OnFont does nothing, so a module's off gives
 -- each addon its own font back whatever its order (U.FontBack, U.CyrUnfix, U.ButtonBack). Each text our font takes
--- on gets the font hook (Font.lua's two entry points; the lead may move this into Font.lua), its count of tries
--- anew. U.FontBack gives the addon's newest font (`latest`, set by OnFont) over the module's older record.
+-- on gets the font hook (Font.lua's two entry points; the lead may move this into Font.lua). U.FontBack gives the
+-- addon's newest font (`latest`, set by OnFont) over the module's older record.
 local function Own(ok, ...)
     own = own - 1
     if not ok then error((...), 0) end
@@ -207,14 +225,13 @@ end
 local function Took(fs, ...)
     local adopted = false
     if (...) and not busy then
-        tries[fs] = nil
         local ok, yes = pcall(Later, fs)
         adopted = ok and yes == true
     end
     if U.FontHandTaken then pcall(U.FontHandTaken, fs, adopted) end
     return ...
 end
-for _, name in ipairs({ "FontBack", "CyrUnfix", "ButtonBack", "CyrOnLocked", "CyrOnOwn" }) do
+for _, name in ipairs({ "FontBack", "CyrUnfix", "ButtonBack", "FontCopyOn", "CyrOnLocked", "CyrOnOwn" }) do
     local base, take = U[name], name:find("^CyrOn") ~= nil
     if type(base) == "function" then
         U[name] = function(fs, ...)
@@ -225,8 +242,9 @@ for _, name in ipairs({ "FontBack", "CyrUnfix", "ButtonBack", "CyrOnLocked", "Cy
             end
             if type(fs) == "table" and later[fs] == "look" then later[fs] = "hook" end
             if name == "FontBack" and type(fs) == "table" and latest[fs] then
-                Own(pcall(base, fs, latest[fs], select(2, ...)))
-                if not U.IsCyrFont((fs:GetFont())) then latest[fs] = nil end    -- given back (held: kept)
+                local was = latest[fs]
+                Own(pcall(base, fs, was, select(2, ...)))
+                if not U.IsCyrFont((fs:GetFont())) or H.Same(fs, was) then latest[fs] = nil end    -- given back (held: kept)
                 return
             end
             return Own(pcall(base, fs, ...))
@@ -249,52 +267,4 @@ function U.TipFix(fs, uk, mod)
     end
     pcall(CF.Note, uses, mod, (fs:GetFont()))
     return type(s) == "string" and s or uk
-end
-
--- ── One handler for a game menu row (MenuUtil rows, lesson 38/72) ────────────────────────────────────────────────
--- U.MenuRow(button, en, uk): our font on the row's fontString (U.CyrOnLocked, read back), then our word through
--- CharFix (a)+(c) in the file it draws (no switch: a menu row takes only font objects), read back. Returns fs when
--- ours is shown; nil when the row keeps its English (no Cyrillic font, a letter CharFix could not draw, not ours as
--- read back). No uk: the row's English.
-local function Put(fs, t)
-    if type(fs.SetTextToFit) == "function" then fs:SetTextToFit(t) else fs:SetText(t) end
-end
-U.MenuPut = Put
-
-function U.MenuRow(button, en, uk)
-    local fs = type(button) == "table" and button.fontString or nil
-    if type(fs) ~= "table" then return nil end
-    if not uk then Put(fs, en) return nil end
-    local was = U.SaveFont and not U.IsCyrFont((fs:GetFont())) and U.SaveFont(fs) or nil     -- lesson 32
-    local ok, took = pcall(U.CyrOnLocked, fs)
-    if not (ok and took and U.IsCyrFont((fs:GetFont()))) then return nil end     -- no Cyrillic font: English
-    local function English()                                                     -- English first, then its font
-        Put(fs, en)
-        if was then pcall(U.FontBack, fs, was) end
-    end
-    local s, uses = uk, nil
-    if U.CharFix then s, _, uses = U.CharFix.Fix(uk, (fs:GetFont()), true) end
-    for _, u in ipairs(uses or {}) do
-        if u[2] == "keep" then English() return nil end                      -- a letter we cannot draw: English
-    end
-    Put(fs, s)
-    if U.Plain(fs:GetText()) ~= s then English() return nil end             -- not ours as read back: whole English
-    return fs
-end
-
--- An initializer for one row: draw(button, en, uk) under pcall (U.MenuRow or the module's own around it); an error
--- is reported, counted for `key`, and the row shows its English (never our word in a font without our letters).
-function U.MenuDrawer(key, draw, en, uk, wanted)
-    return function(button)
-        if wanted and not wanted() then return end
-        local ok, err = pcall(draw, button, en, uk)
-        if ok then return end
-        pcall(U.ReportError, tostring(err))
-        if U.Fault then pcall(U.Fault, key, tostring(err)) end
-        pcall(function()
-            local fs = button.fontString
-            local t = U.Plain(fs:GetText())
-            if type(t) == "string" and t:find(CYRL) and not U.IsCyrFont((fs:GetFont())) then Put(fs, en) end
-        end)
-    end
 end

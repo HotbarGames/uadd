@@ -288,7 +288,7 @@ class Walk(unittest.TestCase):
             "newframe": ("Walk.lua", "if not F.Starts(spec, name) then return end", ""),
             "guard": ("Walk.lua", "local ok, uk, keep = pcall(spec.Lookup, t, fs)", "local ok, uk, keep = true, spec.Lookup(t, fs)"),
             # held: the record stays for a later off; an off (forced) gives the font back also while held
-            "held-keep": ("Walk.lua", "if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end", ""),
+            "held-keep": ("Walk.lua", "if ok and saved[fs] and U.FontOursOn(fs) and (U.FontsKept(fs) or not U.IsCyrFont(saved[fs].path)) then return end", ""),
             "forced": ("FontObject.lua", "true or forced ~= 0 then", "true then"),
         }
         for name, (file, old, new) in mutants.items():

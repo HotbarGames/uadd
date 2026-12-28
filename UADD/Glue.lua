@@ -57,15 +57,50 @@ end
 -- with no middle dot either (docs/LESSONS8.md lesson 70: Shortest Path Forever's «Асоран▯ Зазубрена Стріла»). So a
 -- Cyrillic text whose file is that family's Latin one, with a font object on it, is drawn in our file too. Its
 -- Latin text is drawn in the Latin member, which has the dot: no swap, and the exact text back (lesson 23).
+-- Only the game's own objects are families, or an object that inherits one with the same file (flow_font_sweep.py step 28
+-- checks the names against the client's): an addon's own object with that file (a font list's "Friz Quadrata") has no
+-- Cyrillic member, so its text gets our font. An object seen with Cyrillic of its own before (U.OwnLost) is none.
 local FAMILY_LATIN = { ["fonts\\frizqt__.ttf"] = true }
+local GAME = { "^GameFont", "^GameTooltip", "^Game%d+Font", "^SystemFont_", "^Tooltip_", "^QuestFont", "^QuestTitleFont",
+    "^ChatFont", "^NumberFont", "^CombatTextFont", "^MailFont_", "^MovieSubtitleFont", "^ObjectiveTracker%a+Font",
+    "^PVPInfoTextFont", "^SubZoneTextFont", "^WorldMapTextFont", "^ZoneTextFont" }
+local made = setmetatable({}, { __mode = "k" })                 -- font object -> the game's, by its name
 local function Norm(p) return type(p) == "string" and p:lower():gsub("/", "\\") or nil end
 
-local function FamilyCyr(fs, t)
+local function GameObject(o)
+    if made[o] == nil then
+        local name = o.GetName and o:GetName()
+        made[o] = false
+        for _, p in ipairs(type(name) == "string" and GAME or {}) do
+            if name:find(p) then made[o] = true break end
+        end
+    end
+    return made[o]
+end
+
+-- `sure`: an addon's object that inherits a game font but reads back another size or flags may have had this file set on
+-- it, with no Cyrillic member then: no family where our font is the question, still one where only its dot is.
+local function Family(o, path, sure)
+    local size, how
+    for i = 1, 6 do                                             -- what it inherits, a few deep
+        if type(o) ~= "table" or type(o.GetFont) ~= "function" then return false end
+        local p, s, f = o:GetFont()
+        if Norm(p) ~= path or U.OwnLost and U.OwnLost(o) then return false end
+        if sure and i > 1 and (s ~= size or (f or "") ~= how) then return false end
+        if GameObject(o) then return true end
+        size, how = s, f or ""
+        o = o.GetFontObject and o:GetFontObject()
+        if type(o) == "string" then o = rawget(_G, o) end
+    end
+    return false
+end
+
+local function FamilyCyr(fs, t, sure)
     if type(t) ~= "string" or not t:find("[\208\209\210][\128-\191]") then return false end
     local path = Norm((fs:GetFont()))
     if not (path and FAMILY_LATIN[path]) then return false end
     local o = fs.GetFontObject and fs:GetFontObject()
-    return type(o) == "table" and type(o.GetFont) == "function" and Norm((o:GetFont())) == path
+    return Family(o, path, sure)
 end
 
 local function Ours(fs, t)

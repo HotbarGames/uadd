@@ -5,10 +5,10 @@ local R, Res, P = M.R, M.Res, M.P
 local Rect, Shown, Under, Apart, InButton = P.Rect, P.Shown, P.Under, P.Apart, P.InButton
 
 -- What is left of ours too long for its place (by a harness estimate of the letter widths): never more than this.
--- Over: 3 on Advanced (the third absorb column ends 16-19 px further right than the English; a label over it by 4), 1 on
--- Castbars (16 px past the English edge; no shorter words), 1 on General (4 px), 2 of 2 px.
+-- Over: 3 on Advanced (the third absorb column ends 10-13 px further right than the English; a label over it by 4), 1 on
+-- General (4 px), 2 of 2 px.
 -- Cut: 3 empty menus of two font windows (30-33 px, only until a value is picked), 7 reset buttons (half a pixel a side).
-local KNOWN_OVER, KNOWN_CUT = 7, 10
+local KNOWN_OVER, KNOWN_CUT = 6, 10
 
 -- { [text][other] = pixels }, { [text] = pixels over its button }, the places of one page; a widget our longer words pushed
 -- onto another widget is a pair too.
@@ -189,9 +189,12 @@ R.measured = function()
                 beside = beside + 1
                 local two = below[rel] and below[f]       -- a second one under each: its words run at the box under f
                 for _, box in ipairs({ rel, two and below[rel] or nil }) do
-                    if box.Text:GetStringWidth() > x + 1 then close[#close + 1] = box.Text:GetText() .. " " .. x end
+                    if box.Text:GetStringWidth() > x + (two and 3.1 or 1) then close[#close + 1] = box.Text:GetText() .. " " .. x end   -- 3: a box's empty rim
                 end
-                if two then rows[#rows + 1] = { rel, f } end
+                if two then
+                    rows[#rows + 1] = { rel, f }          -- and no closer than it must: the row fills its frame
+                    if x > math.max(rel.Text:GetStringWidth(), below[rel].Text:GetStringWidth()) - 2.9 then close[#close + 1] = "loose " .. x end
+                end
             end
         end
     end

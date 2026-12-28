@@ -84,6 +84,14 @@ function M.handFile()
     by:SetText(M.EN)
     Pump(1.2)
     Bad(bad, by:GetFontObject() == o, "off: not the object it was given: " .. Name(by:GetFontObject()))
+    local again = Noted()                                        -- ours by its object first, then that same file by hand
+    Face(FlowSweepCyrFont, LATIN)
+    Pump(0.1)
+    again:SetFont(LATIN, 13, "")
+    Bad(bad, not Boxes(again), "its lost object's file by hand: boxes at once")
+    again:SetText(M.EN)
+    Pump(1.2)
+    Bad(bad, Is(again, LATIN, 13), "off: its lost object's file by hand is not back: " .. tostring((again:GetFont())))
     return bad
 end
 
@@ -100,8 +108,12 @@ function M.handFriz()
     local fs = Text(GameFontNormal)
     fs:SetFont(CYRFILE, 12, "")                                  -- noted by its own Cyrillic file
     Bad(bad, UADD.OwnCyr(fs), "the setup: not noted")
-    fs:SetFont(FRIZ, 12, "")
+    local _, at = GameFontNormal:GetFont()
+    fs:SetFont(FRIZ, at, "")
     Bad(bad, not Boxes(fs), "Friz by hand on a noted text: boxes at once")
+    fs:SetText(M.EN)
+    Pump(1.2)
+    Bad(bad, Is(fs, FRIZ, at), "Friz by hand on a noted text, off: not back: " .. tostring((fs:GetFont())))
     return bad
 end
 
@@ -112,7 +124,7 @@ function M.handSlider()
     Pump(1)
     local n, t = Noted(), Taken(SHORT)
     Pump(0.1)
-    for i = 1, 60 do
+    for i = 1, 200 do
         n:SetFont(LATIN, 8 + i / 4, "")
         t:SetFont(LATIN, 8 + i / 4, "")
         Bad(bad, #bad > 3 or not Boxes(n) and not Boxes(t), "a slider, step " .. i .. ": boxes")
@@ -122,7 +134,7 @@ function M.handSlider()
     n:SetText(M.EN)
     Off(t)
     Pump(1.2)
-    Bad(bad, Is(n, LATIN, 23) and Is(t, LATIN, 23), "a slider, off: not the last size: " .. tostring(select(2, n:GetFont()))
+    Bad(bad, Is(n, LATIN, 58) and Is(t, LATIN, 58), "a slider, off: not the last size: " .. tostring(select(2, n:GetFont()))
         .. " " .. tostring(select(2, t:GetFont())))
     return bad
 end

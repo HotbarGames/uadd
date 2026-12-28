@@ -76,8 +76,27 @@ local function makeQuiet(w)
     if H.boxFileBy then pcall(H.boxFileBy, fs, nil) end   -- as boxes_by.lua's wrapper does for every label
     return fs
 end
+-- A button made with no template has no label till its first text: GetFontString gives nil, as in the client. It made an
+-- empty one there, so a mere look (core U.LabelButton) added texts (lesson 45 again, docs/LESSONS5.md). A template may
+-- bring a label we do not model: such a button still gets one when asked. So does one a stand-in window asks (made up by
+-- us, some style the label before the text): only UADD's own code sees the client's nil.
+-- Asked by the class's GetFontString (wow_widgets.lua) only when there is no label yet.
+local function WeAsk()
+    for level = 4, 9 do                                          -- past a pcall and a spy's wrapper (chaos.lua) between
+        local info = debug.getinfo(level, "S")
+        if not info then return false end
+        if info.what ~= "C" and info.what ~= "tail" then return info.source:find("^@AddOns/UADD") ~= nil end
+    end
+    return false
+end
+function H.noLabel(b)
+    local yes = (b.__type == "Button" or b.__type == "CheckButton") and not rawget(b, "__made") and WeAsk()
+    return yes
+end
+
 local apply = H.applyTemplate
 function H.applyTemplate(w, template)
+    rawset(w, "__made", true)
     apply(w, template)
     if type(template) ~= "string" or (w.__type ~= "Button" and w.__type ~= "CheckButton") then return end
     for part in template:gmatch("[^,%s]+") do

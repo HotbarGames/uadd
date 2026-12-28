@@ -194,8 +194,8 @@ CUTS = {
     # The hold key keeps our font (owner, 2026-11-27): the switch, its records, and every forced off path.
     "holdkeep": ("UADD:Font.lua", "    if U.FontsKept(fs) then return end", "", hold),
     "holdbutton": ("UADD:ButtonFont.lua", "if not r or U.FontsKept() then return end", "if not r then return end", hold),
-    "holdrecord": ("UADD:Font.lua", "if not (ok and still and not U.IsCyrFont(was.path)) then kept[fs] = nil end",
-                   "kept[fs] = nil", hold),
+    "holdrecord": ("UADD:Font.lua", "if not (ok and still and (U.FontsKept(fs) or not U.IsCyrFont(was.path))) then "
+                   "kept[fs] = nil end", "kept[fs] = nil", hold),
     "forced": ("UADD:FontObject.lua", "if U.originalShown ~= true or forced ~= 0 then return false end",
                "if U.originalShown ~= true then return false end", hold),
     "tipclear": ("UADD:FontObject.lua", "return not (ok and cleared)", "return true", hold),

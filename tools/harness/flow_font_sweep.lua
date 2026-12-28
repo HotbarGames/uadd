@@ -140,17 +140,17 @@ end
 -- ── 2 off after the sweep: the addon's own fonts as they are now ──────────────────────────────────────────────
 function M.sweepOff()
     local bad = {}
-    Start()
-    Sweep()
-    Pump(0.1)
-    Uadd("flowsweep off")
-    for i, r in ipairs(mod.texts) do
-        local p = r.fs:GetFont()
-        Bad(bad, r.fs:GetText() == r.en and r.fs:GetFontObject() == r.o, "off: text " .. i .. " not its own: "
-            .. Name(r.fs:GetFontObject()))
-        Bad(bad, p == (r.fs == mod.hand and FRIZ or LATIN), "off: text " .. i .. " has a stale file: " .. tostring(p))
+    Start() Sweep() Pump(0.1) Uadd("flowsweep off")
+    local function Back(but)
+        for i, r in ipairs(mod.texts) do
+            local p, o = r.fs:GetFont(), r.fs:GetFontObject()
+            Bad(bad, r.fs:GetText() == r.en and (r.fs == but or o == r.o), "off: text " .. i .. " not its own: " .. Name(o))
+            Bad(bad, r.fs == but or p == (r.fs == mod.hand and FRIZ or LATIN), "off: text " .. i .. " has a stale file: " .. p)
+        end
     end
+    Back(mod.own)       -- the core lent that one our font in the sweep's own call, so its module holds no record of it:
     Bad(bad, mod.bfs:GetText() == M.EN and Same(Objects(mod.b), mod.states), "off: the button's own objects are not back")
+    Pump(1.1) Back()                                             -- back within a second (OwnFont.lua)
     Uadd("flowsweep on")
     Look(bad, "on again")
     return bad

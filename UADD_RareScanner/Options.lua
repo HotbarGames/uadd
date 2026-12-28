@@ -175,7 +175,7 @@ local function Pages()
                 if uk then
                     if type(cat.SetName) == "function" then cat:SetName(uk) else cat.name = uk end
                     if type(g.SetTitle) == "function" then g:SetTitle(uk) end
-                    cats[#cats + 1] = { g = g, cat = cat, en = en, uk = uk }
+                    cats[#cats + 1] = { g = g, cat = cat, en = en, uk = uk } U.TreeRows.Name("rarescanner", cat, en, uk)
                 end
             end
         end
@@ -268,7 +268,7 @@ function O.Apply()
     if not ns.WordsWanted() then return end
     wipe(memo) memoSize = 0
     Tables()
-    Pages()
+    Pages() U.TreeRows.Show("rarescanner", true)     -- their rows in the game's list: the core's TreeRows.lua
     Popups()
     Labels(true)
     Notify()
@@ -290,7 +290,7 @@ function O.Restore()
         end
         cats[i] = nil
     end
-    Labels(false)
+    Labels(false) U.TreeRows.Show("rarescanner", false)
     wipe(walked)
     wipe(memo) memoSize = 0
     Notify()

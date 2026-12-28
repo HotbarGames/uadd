@@ -113,7 +113,8 @@ function A.Set(fs, app, widget)
     end
     local p = fs:GetFont()
     if not p then return end
-    if UADD.CyrHolds(fs) then                        -- ours already, or a font with our letters: still the glue (54)
+    if rec[fs] and UADD.FontStale(fs) then Forget(fs) end   -- its own font has our letters now (lesson 114)
+    if UADD.CyrHolds(fs) then                       -- ours already, or a font with our letters: still the glue (54)
         if not rec[fs] then UADD.OwnCyr(fs) end      -- its own font: noted, it may lose them (lesson 114)
         return Glue(fs)
     end
@@ -150,12 +151,12 @@ function A.Back(fs)
     local old = fs and rec[fs]
     if not old then return end
     Forget(fs)
-    if old.locked and not UADD.IsCyrFont((fs:GetFont())) then return end
+    if old.locked and not UADD.IsCyrFont((fs:GetFont())) or UADD.FontStale(fs) then return end   -- its newest is on
     busy = true
     pcall(UADD.FontBack, fs, old)
     busy = false
     local ok, p = pcall(fs.GetFont, fs)
-    if ok and UADD.IsCyrFont(p) and not UADD.IsCyrFont(old.path) then Keep(fs, old) end
+    if ok and UADD.IsCyrFont(p) and (UADD.FontsKept(fs) or not UADD.IsCyrFont(old.path)) then Keep(fs, old) end
 end
 
 -- Every font of `app` back: only its own records are looked at. `cleared`: their tooltip was cleared, so the

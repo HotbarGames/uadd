@@ -7,7 +7,7 @@
 --         back when it shows Latin again (lesson 32);
 --       - the buttons of its dialogs made once (copy, confirm, quick replies, prompt);
 --       - the category tabs of its emoji picker.
---     Those buttons use its own font, which has Ukrainian letters: no font change there.
+--     Those buttons use its own font objects (Fonts.lua keeps our letters in them): no font change there.
 --   * Each text is found by its English key (Swap.KeyOf: ours, its English, or another of its languages),
 --     and gets what its L gives for that key now. A text without ours is never touched; so is the title,
 --     the addon's name. Text the player wrote is never in these.

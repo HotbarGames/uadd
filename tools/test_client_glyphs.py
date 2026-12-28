@@ -150,7 +150,7 @@ class RealClient(unittest.TestCase):
 
     def test_file_facts_are_what_the_copies_give_now(self):
         table, seen = self.table(), []
-        for font in glyph_table.FILE_FONTS:
+        for font in glyph_table.COPY_FONTS:
             entry = table["fonts"].get(glyph_table.key(font)) or {}
             if "file" not in entry:
                 continue

@@ -28,11 +28,20 @@ short and a long text, a tooltip line, a file set by hand, CharFix's object, a b
      Latin file on a game family's text. 25. A size slider; a font set in the frame of our take. 26. An addon's own hook
      that sets its font back; 100 texts set each frame. 27. A secure frame's text in a fight, a forbidden one, a secret
      text, a throw of ours, off and on 100 times. (Steps 18 and 21 set the font past that hook.)
+ 28. The game's Latin file on an addon's own object is no family with a Cyrillic member; every game font of the client's
+     is. 29. One object of the addon's changed alone. The core hooks such an object (OwnFont.lua): 14 runs with that hook
+     and without it; 15, 19, 20 and 22 without it, as only the client shows that it runs.
+ 30. Many sizes by hand use up none of our 64 font objects. 31. A module's own font hook that runs after the core's.
+ 32. A window shown later in the addon's same click. 33. A text Ukrainian only after its font went Latin. 34. A new size,
+     outline or font of the addon's after ours was lent: ours takes it, and off gives the newest.
+ 35, 36. A font with our letters, seconds later one without: the walker's, AceFont's and U.CyrFix's old records are stale.
+ 37. The key held right after such a pick: the record of a text ours stays on is kept, for off.
   * Mutants (--prove): each step fails with its part of the fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_font_sweep.py [--prove]
 """
 import os
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -40,16 +49,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import boxes  # noqa: E402
+import client_facts  # noqa: E402
 import flow_gtfo  # noqa: E402
 import session  # noqa: E402
 from flow import Check  # noqa: E402
 from flow_button import _step  # noqa: E402
+from flow_font_sweep_cuts import LATER  # noqa: E402
 from flow_pawn_game import errors  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
 from prove_part import part  # noqa: E402
 
 LUA = ("flow_button.lua", "menu_compositor.lua", "flow_font_sweep.lua", "flow_font_sweep_more.lua",
-       "flow_font_sweep_own.lua", "flow_font_sweep_own2.lua", "flow_font_sweep_hand.lua")
+       "flow_font_sweep_own.lua", "flow_font_sweep_own2.lua", "flow_font_sweep_hand.lua", "flow_font_sweep_obj.lua",
+       "flow_font_sweep_new.lua", "flow_font_sweep_turn.lua")
+MODULES = ("UADD_OpenMap", "UADD_Auctionator", "UADD_DialogueUI", "UADD_DungeonJournal")     # step 31: their Fonts.lua
+
+
+def families():
+    """The game's font objects (client_facts.py) and those ClassicUA puts its own file on (its fonts.lua, when here)."""
+    p = os.path.join(session.addons_dir(), "ClassicUA", "scripts", "fonts.lua")
+    more = re.findall(r'\bname="(\w+)"', read_text(p)) if os.path.isfile(p) else []
+    return sorted(client_facts.game_families() | set(more))
 
 
 def game(step, cut=None, cuts=None):
@@ -61,6 +81,16 @@ def game(step, cut=None, cuts=None):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     M = c.H.btn
     M.hookDead = step is dead
+    # the hook on the addon's own object: only the client proves it, so these run without
+    M.ownDead = step in (own_fight, own_later, own_guard, own_opened, own_turn)
+    M.families = lua_str("\n".join(families()))
+    file, old, new = (cuts or {}).get(cut, ("", "", ""))
+    M.modFonts = c.lua.table()
+    for name in MODULES if step is mod_order else ():
+        code = read_text(os.path.join(session.REPO, name, "Fonts.lua"))
+        if file == name + ":Fonts.lua" and old in code:
+            code, M.wasCut = code.replace(old, new, 1), True
+        M.modFonts[lua_str(name)] = lua_str(code)
     for name, (file, old, new) in (cuts or {}).items():
         M.addCut(lua_str(name), lua_str(file), lua_str(old), lua_str(new))
     M.cut = lua_str(cut) if cut else None
@@ -94,14 +124,26 @@ own_same = _step("21 the object's own file by hand, then a Latin one by hand", "
 own_turn = _step("22 3000 such texts, the font changed while theirs goes back: how long till the last", "ownTurn")
 hand_file = _step("23 a file by hand on one text, known or not: ours in the same call; off: that file", "handFile")
 hand_friz = _step("24 the game's Latin file by hand on a text of a game family", "handFriz")
-hand_slider = _step("25 a size slider: 60 sizes, never given up", "handSlider")
+hand_slider = _step("25 a size slider: 200 sizes, never given up", "handSlider")
 hand_gap = _step("25 a font set in the frame of our take, before the hook is on", "handGap")
 hand_fight = _step("26 an addon's own hook sets its font back inside our call: an end, no box", "handFight")
 hand_every = _step("26 100 texts, the font set by hand each frame: a bounded cost, no box", "handEvery")
 hand_odd = _step("27 a secure frame in a fight, a forbidden one, a secret text, a throw, off and on 100 times", "handOdd")
-STEPS = (shown, off, login, read_back, tick, fight, lost, adopt, combat, dead, gap, retry, cost, own_fight, own_later,
-         own_odd, own_cost, own_hand, own_guard, own_opened, own_same, own_turn, hand_file, hand_friz, hand_slider,
-         hand_gap, hand_fight, hand_every, hand_odd)
+own_live = _step("14 again with the hook on that font: no box, at once", "ownFight")
+obj_family = _step("28 the game's Latin file on an addon's own object: no family, ours at once", "objFamily")
+obj_alone = _step("29 an addon's own object changed alone: its shown texts at once, the rest a little a frame", "objAlone")
+hand_objects = _step("30 180 sizes by hand: no font object of ours for each, new texts still get ours", "handObjects")
+mod_order = _step("31 a module's font hook after the core's (4 modules' Fonts.lua): off gives the addon's font", "modOrder")
+new_shown = _step("32 its window shown later in the same click: no box in it", "newShown")
+new_text = _step("33 empty or English when its font went Latin, Ukrainian later: ours at once", "newText")
+new_font = _step("34 a new size or font after ours was lent: ours at it, off gives the newest", "newFont")
+turn_picks = _step("35 a font with our letters, seconds later a Latin one; 3 rounds, a fight, the key held", "turnPicks")
+turn_hand = _step("36 that font by hand over a Latin one by hand; one state of a button only", "turnHand")
+turn_held = _step("37 the key held right after such a pick, later off: its own font, none of ours by hand", "turnHeld")
+STEPS = (shown, off, login, read_back, tick, fight, lost, adopt, combat, dead, gap, retry, cost, own_fight, own_live,
+         own_later, own_odd, own_cost, own_hand, own_guard, own_opened, own_same, own_turn, hand_file, hand_friz,
+         hand_slider, hand_gap, hand_fight, hand_every, hand_odd, obj_family, obj_alone, hand_objects, mod_order,
+         new_shown, new_text, new_font, turn_picks, turn_hand, turn_held)
 
 
 def run_checks():
@@ -168,7 +210,7 @@ CUTS = {
     "ownback": ("UADD:OwnFont.lua", "    U.CyrUnfix(fs, lent)\n", "", own_fight),
     "ownhidden": ("UADD:OwnFont.lua", "Put(hidden, fs) return false end", "return false end", own_fight),
     "ownhiddenall": ("UADD:OwnFont.lua", "Put(hidden, fs) return false end", "return false end", own_cost),
-    "ownfixes": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 100, 99999, 99999, {}", own_cost),
+    "ownfixes": ("UADD:OwnFont.lua", "= 100, 400, 60, 500, {}", "= 100, 99999, 99999, 500, {}", own_cost),
     "ownfirst": ("UADD:OwnFont.lua", "if not late and not U.Secret(v) and not v then", "if false then", own_cost),
     "ownsize": ("UADD:OwnFont.lua", " or math.abs((tonumber(at) or 0) - (tonumber(size) or 0)) >= 0.5 then", " then",
                 own_same),
@@ -187,8 +229,10 @@ CUTS = {
     "ownsame": ("UADD:OwnFont.lua", "Turn(false, SLICE / 2)", "SLICE / 2", own_same),
     "owndraws": ("UADD:OwnFont.lua", "    draws = {}                                        -- the font", "    -- the font",
                  own_turn),
-    "ownslow": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 100, 400, 20, {}", own_turn),
-    "ownslice": ("UADD:OwnFont.lua", "= 100, 400, 60, {}", "= 9999, 400, 60, {}", own_cost),
+    "ownslow": ("UADD:OwnFont.lua", "= 100, 400, 60, 500, {}", "= 100, 400, 20, 500, {}", own_turn),
+    "ownslice": ("UADD:OwnFont.lua", "= 100, 400, 60, 500, {}", "= 9999, 400, 60, 500, {}", own_cost),
+    "ownvisible": ("UADD:OwnFont.lua", "    if not now then Opened() end\n", "", own_opened),
+    "objburst": ("UADD:OwnFont.lua", "= 100, 400, 60, 500, {}", "= 100, 400, 60, 60, {}", obj_alone),
     "throws": ("UADD:FontObject.lua", "local ok, yes = pcall(PutFile, o, p)", "local ok, yes = true, PutFile(o, p)", own_odd),
     "flags": ("UADD:FontObject.lua", '(flags or "") == p.how', "flags == p.how", own_odd),
     "retry": ("UADD:FontObject.lua", " or ticks % RETRY == 0", "", retry),
@@ -203,13 +247,11 @@ CUTS = {
     "handlook": ("UADD:Hooks.lua", '        if what == "look" then OnFont(fs, true) end\n', "", hand_gap),
     "handshared": ("UADD:Hooks.lua", '        if type(set) == "function" then', "        if false then", hand_fight),
     "handcap": ("UADD:Hooks.lua", "if n > MAX then", "if false then", hand_fight),
-    "handhalf": ("UADD:Hooks.lua", "        tries[fs] = (tries[fs] or 0) + 1 ", "        do end ", hand_fight),
+    "handhalf": ("UADD:Hooks.lua", "        tries[fs] = (tries[fs] or 0) + 2 ", "        do end ", hand_fight),
     "handsame": ("UADD:Hooks.lua", "if not (hand and was and H.Same(fs, was)) then", "if true then", hand_every),
-    "handsameown": ("UADD:OwnFont.lua", "if not (hand and was and U.Hooks.Same(fs, was) and", "if not (false and", hand_every),
-    "handlate": ("UADD:OwnFont.lua", "late[fs] = hand and true or nil return", "return", hand_odd),
-    "handwaits": ("UADD:OwnFont.lua", "    if Waits(fs) then late", "    if false then late", hand_odd),
-    "handthrow": ("UADD:Hooks.lua", '    pcall(Queue, fs, "last")  ', "    do end  ", hand_odd),
+    "handsameown": ("UADD:OwnFont.lua", "if hand and was and U.Hooks.Same(fs, was) and", "if false and", hand_every),
 }
+CUTS.update({k: (*v[:3], globals()[v[3]]) for k, v in LATER.items()})
 
 
 def prove_one(name):

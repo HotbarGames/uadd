@@ -62,9 +62,16 @@ function U.Walk(spec)
         GL.Watch(fs, key)   -- the addon's glue our file lacks (" · "), held or off too: swapped (U.Glue, lesson 51)
         return true
     end
+    -- The addon's own font with our letters is on now, not ours: the old record goes (U.FontStale, lesson 114).
+    local function Stale(fs)
+        if not saved[fs] then return end
+        local ok, yes = pcall(U.FontStale, fs)
+        if ok and yes then saved[fs], fonted[fs] = nil, nil end
+    end
     -- Our font on fs, read back; true when it can draw Cyrillic now (and in every state of its button).
     local function Font(fs)
         if not spec.font then return true end
+        Stale(fs)
         local okH, holds = pcall(U.CyrHolds, fs)
         if okH and holds then
             if saved[fs] then fonted[fs] = true       -- ours, still on (or put on again by a hover)
@@ -86,11 +93,12 @@ function U.Walk(spec)
         return yes
     end
     local function Unfont(fs)
+        Stale(fs)                                      -- the addon's newest font is on: nothing to give back
         if not fonted[fs] then return end
         fixing = true
         local ok, err = pcall(U.FontBack, fs, saved[fs])
         fixing = false
-        if ok and saved[fs] and U.FontOursOn(fs) and not U.IsCyrFont(saved[fs].path) then return end   -- held: kept
+        if ok and saved[fs] and U.FontOursOn(fs) and (U.FontsKept(fs) or not U.IsCyrFont(saved[fs].path)) then return end
         fonted[fs], saved[fs] = nil, nil
         if not ok then Fault(err) end
     end

@@ -1,8 +1,9 @@
 """The small Lua world for UADD/Names.lua and UADD/NameCells.lua (tools/test_names_core.py), made-up names only.
 
-Font.lua and FontObject.lua load for real, so U.CyrFix, U.CyrUnfix, U.FontsKept and U.FontsForced are the shipped
-ones; under them RESTUB stands in for the client's fonts: "CYR" draws Cyrillic, anything else boxes. A text with
-`nofont` takes no font of ours; with `liar` the font call says yes and sets nothing (only a read back sees it).
+Font.lua, FontObject.lua and FontReadBack.lua load for real, so U.CyrFix, U.CyrUnfix, U.FontStale, U.FontsKept and
+U.FontsForced are the shipped ones; under them RESTUB stands in for the client's fonts: "CYR" draws Cyrillic, anything
+else boxes. A text with `nofont` takes no font of ours; with `liar` the font call says yes and sets nothing (only a
+read back sees it).
 The routes (UADD.UALL) answer from NAMES; WAIT says "not now", BOOM throws. Each ask with [ ( | a control code or
 an edge space counts in STATS.badask (lesson 25). STEPS(fn, ...) counts Lua VM steps (lesson 22, the cost)."""
 
@@ -93,6 +94,7 @@ end
 
 RESTUB = r'''
 local U = UADD
+U.fontPath = "CYR"                                         -- ours, as U.CyrFontPath found it
 function U.IsCyrFont(p) return p == "CYR" end
 function U.SaveFont(fs) return { path = fs.font } end
 function U.CyrHolds(fs) return fs.font == "CYR" end
@@ -106,8 +108,8 @@ function U.FontBack(fs, was) if not U.FontsKept(fs) then fs:SetFontObject(was.pa
 '''
 
 # TOC order (UADD/UADD.toc), RESTUB right after the real font files.
-FILES = ["HashTwins.lua", "Hash.lua", "FontLocked.lua", "FontObject.lua", "Font.lua", "RESTUB", "Memo.lua",
-         "CodeText.lua", "Dates.lua", "Shapes.lua", "WalkFrames.lua", "Names.lua", "NameCells.lua"]
+FILES = ["HashTwins.lua", "Hash.lua", "FontLocked.lua", "FontObject.lua", "Font.lua", "FontReadBack.lua",
+         "RESTUB", "Memo.lua", "CodeText.lua", "Dates.lua", "Shapes.lua", "WalkFrames.lua", "Names.lua", "NameCells.lua"]
 
 # The cost: VM steps of each call (the routes here are stubs; a cached real route adds ~100-150).
 COST = r'''

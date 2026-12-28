@@ -115,16 +115,16 @@ also check that the TOC loads them.
 
 ## 30. Another addon's settings pages found by their names
 
-**What went wrong.** Forever Quest Pins 1.1.1 put five settings pages under its main one. Their names are common
-words ("Interface", "Navigation"): a search by name could find the game's own pages or another addon's, and our
-words would land there. The names in the settings tree are also set from L when the pages load, before our words
-come in, so they stayed English.
+**What went wrong.** Forever Quest Pins 1.1.1 has five settings pages with common names ("Interface"): a search by name could
+find another addon's. Their names in the settings tree are set at load, before our words come in, so they stayed English.
 
-**Rule.** Find an addon's sub-pages through its main page's links (`subcategories`, `parentCategory`), never by
-their names. Rename a page in the tree only while it holds our word or its English, both ways.
+**Rule.** Find an addon's sub-pages through its main page's links (`subcategories`, `parentCategory`), never by their
+names. Rename one in the tree only while it holds our word or its English, both ways. The row is the game's, in its Latin
+font (boxes without ClassicUA; 7 modules, 2026-12-28): `U.TreeRows.Name(key, category, en, uk)` and `.Show(key, want)`
+at on, off and hold, in a fight too (`UADD/TreeRows.lua`); a new module that renames gets a line in `flow_tree_rows.py` GAMES.
 
-**Check.** `python3 tools/harness/run.py`, "fqp: 6 settings tree" (`tools/harness/flow_fqp.py`; the stand-in in
-`flow_fqp_pages.lua` gives a game page the same name); the mutants `pages` and `rename` take each fix out.
+**Check.** `python3 tools/harness/run.py`, "fqp: 6 settings tree" (`flow_fqp.py`; `flow_fqp_pages.lua` gives a game page
+the same name; mutants `pages`, `rename`). The rows' font: `python3 tools/harness/flow_tree_rows.py --prove`.
 
 ## 31. Raw cells that glue our words to a player's name
 

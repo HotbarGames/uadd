@@ -26,6 +26,7 @@ Turn.lua
 Search.lua
 Fit.lua
 Screen.lua
+Pages.lua
 Menu.lua
 Popups.lua
 Hud.lua

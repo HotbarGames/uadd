@@ -94,6 +94,22 @@ local function Drawn(f, words)                     -- a line of the tooltip over
     return bad
 end
 
+-- One walk to its end: until it has met no frame for 5 frames of the game (it asks Search.Seen for each it meets).
+-- 35 frames when measured; false when it takes over twice that: a player would wait for our words.
+local function Walked()
+    local S, met, last, still, n = M.ns.Search, 0, 0, 0, 0
+    local was = S.Seen
+    S.Seen = function(f) met = met + 1 return was(f) end
+    M.ns.Screen.Later()
+    while still < 5 and n < 75 do
+        H.step(0.05)
+        n = n + 1
+        if met == last then still = still + 1 else still, last = 0, met end
+    end
+    S.Seen = was
+    return still >= 5 and met > 0, n
+end
+
 R.sliders = function()
     local out, all, plain, main, words, en = {}, Sliders(), {}, {}, {}, {}
     for _, f in ipairs(all) do
@@ -145,7 +161,8 @@ R.sliders = function()
     Res(out, "a label that comes late is found too", before == nil and M.Cyr(rawget(f, "tooltipCVarName")),
         tostring(before) .. " -> " .. tostring(rawget(f, "tooltipCVarName")))
     f.tooltipCVarName = nil                        -- as its CreateTooltipTwo leaves it
-    M.ns.Screen.Later() M.wait(1)
+    local whole, frames = Walked()                 -- its window may be hidden here: walked last
+    Res(out, "a walk over all its pages ends within 75 frames", whole, frames)
     Res(out, "its tooltip made again: our words come back", M.Cyr(rawget(f, "tooltipCVarName")), rawget(f, "tooltipCVarName"))
     f.tooltipCVarName = "wobblyCVar"               -- a value of its own: never taken out
     M.uadd("off") M.wait(1)

@@ -147,6 +147,7 @@ local function Run(want)
         if p.built then Walk(p, DEPTH, want, true) end
     end
     for _, cat in ipairs(subs) do U.SafeCall(Rename, cat, want) end
+    U.TreeRows.Show("foreverquestpins", want)
     for _, name in ipairs(ROOTS) do
         local f = rawget(_G, name)
         if type(f) == "table" then Walk(f, DEPTH, want, false) end

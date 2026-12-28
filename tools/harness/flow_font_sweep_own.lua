@@ -71,7 +71,11 @@ function M.ownFight()
     Pump(1.2)
     local draws = mod.draws
     Sweep()
-    Bad(bad, Boxes(mod.own), "the setup: no boxes after the sweep")
+    if M.ownDead then                                            -- the look a frame later does the work, not the object's hook
+        Bad(bad, Boxes(mod.own), "the setup: no boxes after the sweep")
+    else
+        for name, fs in pairs(all) do Bad(bad, not Boxes(fs), "the fight's sweep, at once: boxes on " .. name .. " text") end
+    end
     Pump(0.1)
     for name, fs in pairs(all) do Bad(bad, not Boxes(fs), "a moment later in the fight: boxes on " .. name .. " text") end
     Look(bad, "a moment later in the fight")

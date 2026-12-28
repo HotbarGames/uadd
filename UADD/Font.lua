@@ -259,6 +259,7 @@ end
 -- by hand only with proof (U.CyrOnOwn), read back (lesson 2). No take: its own font back, false (the English stays).
 -- Ours gone from the line since (the addon set its font again): that font is its own now, ours goes on over it.
 function U.CyrFix(fs, kept)
+    if kept[fs] and U.FontStale(fs) then kept[fs] = nil end   -- its own font has our letters now (lesson 114)
     if kept[fs] and U.CyrHolds(fs) then return true end
     if kept[fs] and U.IsCyrFont((fs:GetFont())) then    -- ours on the label, not in every state of its button
         return U.CyrOnLocked(fs) == true
@@ -279,9 +280,13 @@ end
 function U.CyrUnfix(fs, kept)
     local was = kept[fs]
     if not was then return end
+    local ok, old = pcall(U.FontStale, fs)
+    if ok and old then kept[fs] = nil return end      -- its newest font is on: nothing to give back
     pcall(U.FontBack, fs, was)
-    local ok, still = pcall(OursOn, fs)
-    if not (ok and still and not U.IsCyrFont(was.path)) then kept[fs] = nil end
+    local still
+    ok, still = pcall(OursOn, fs)
+    -- held: ours stays, so the record too, also of a font with our letters (Arial Narrow)
+    if not (ok and still and (U.FontsKept(fs) or not U.IsCyrFont(was.path))) then kept[fs] = nil end
 end
 
 -- The font follows the text on a line whose text we leave as it is (lesson 45): shown Cyrillic gets a font with it,

@@ -65,7 +65,15 @@ U.SelfTestRecipe("bbf", {
     frames = function()
         local out = {}
         for _, f in ipairs(ns.Screen.Roots()) do if Shown(f) then out[#out + 1] = f end end
+        for row in pairs(U.TreeRows.Rows("bbf")) do if Shown(row) then out[#out + 1] = row end end    -- its page names
+        local box = ns.Pages.HintBox()
+        if box and Shown(box) then out[#out + 1] = box end
         return out
+    end,
+    -- A text on two lines is no cut the core holds the key for: with its English at hand it is judged all the same.
+    english = function(fs)
+        local r = not (fs.IsTruncated and U.Yes(fs:IsTruncated())) and ns.Screen.W.Ours(fs)
+        return type(r) == "table" and r.en or nil
     end,
     pages = function()
         local out = {}

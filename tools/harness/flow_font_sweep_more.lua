@@ -8,10 +8,12 @@ local Bad, Name, Pump = M.h.Bad, M.h.Name, M.h.Pump
 local S = M.s
 local HasCyr, Sweep, Start, Face, Look, mod = S.HasCyr, S.Sweep, S.Start, S.Face, S.Look, S.mod
 
--- M.hookDead (set before the game starts): a client whose hooksecurefunc on a font object does nothing.
+-- M.hookDead (set before the game starts): a client whose hooksecurefunc on a font object does nothing. M.ownDead: only
+-- on an addon's own object (OwnFont.lua's hook), so the look after a sweep and once a second does that hook's work.
 local hook = hooksecurefunc
 function hooksecurefunc(o, ...)
-    if M.hookDead and type(o) == "table" and rawget(o, "__type") == "Font" then return end
+    if (M.hookDead or M.ownDead) and type(o) == "table" and rawget(o, "__type") == "Font"
+        and (M.hookDead or not Name(o):find("^UADD_")) then return end
     return hook(o, ...)
 end
 
@@ -184,6 +186,14 @@ function M.sweepLanded()
     All("a second later")
     Sweep()
     All("again, at once")
+    for round = 1, 2 do                                          -- a font with our letters, 12 s later this one (step 35)
+        Sweep("Fonts\\ARIALN.TTF")
+        Pump(12)
+        Sweep()
+        All("round " .. round .. " after a font with our letters, at once")
+        Pump(1)
+        All("round " .. round .. " after a font with our letters, a second later")
+    end
     M.landed = n
     return bad
 end

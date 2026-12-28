@@ -133,8 +133,8 @@ def _pairs(rs, indent):
 def have_lua(table):
     """UADD/GlyphHave.lua as it should be: per file, the ranges it draws, for the in-game per-character pick."""
     rows = []
-    for font in glyph_table.FILE_FONTS:
-        s = glyph_table._sets(table, font)
+    for font in glyph_table.COPY_FONTS:
+        s =glyph_table._sets(table, font)
         if s is not None:
             rows.append('    ["%s"] = { full = %s, lack = {%s\n        },%s\n    },\n' % (
                 glyph_table.key(font).replace("\\", "\\\\"), "true" if s[2] else "false",

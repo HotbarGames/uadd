@@ -204,7 +204,7 @@ class Sync(unittest.TestCase):
                          "UADD/Glyphs.lua FILES: Font.lua CANDIDATES in order, BoxGuard.lua FRIZ, ClassicUA's file")
         self.assertEqual([p.lower() for p in self.lua_list("tools/harness/wow_glyphs.lua", "CYR_FILES")],
                          [p.lower() for p in glyph_table.CANDIDATES])
-        self.assertEqual(set(glyph_table.COPIES), {glyph_table.key(f) for f in glyph_table.FILE_FONTS})
+        self.assertEqual(set(glyph_table.COPIES), {glyph_table.key(f) for f in glyph_table.COPY_FONTS})
 
     def test_measured_matches_glyphs_lua(self):
         src = self.read("UADD/Glyphs.lua")

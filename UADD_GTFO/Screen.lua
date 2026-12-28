@@ -85,9 +85,11 @@ local function Rename(want)
         if not uk then return end
         SetName(cat, uk)
         named = { cat = cat, en = en, uk = uk }
+        U.TreeRows.Name("gtfo", cat, en, uk)       -- its row on screen
     elseif named and now == named.uk then
         SetName(cat, named.en)
     end
+    U.TreeRows.Show("gtfo", want)
 end
 S.Rename = Rename
 

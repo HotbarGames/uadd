@@ -91,7 +91,8 @@ function M.ownOpened()
         local most = Count(list, Boxes)
         local frames = Till(function() return Count(list, Boxes) == 0 end, 120)
         M.opened[after] = frames
-        Bad(bad, frames <= 5, "opened " .. after .. " frames after a sweep: boxes on " .. most .. " of 300 texts, for "
+        -- 1: ours in the frame it opens in, before it is drawn
+        Bad(bad, frames <= 1, "opened " .. after .. " frames after a sweep: boxes on " .. most .. " of 300 texts, for "
             .. frames .. " frames")
         for _, fs in ipairs(list) do fs:SetText(M.EN) end        -- out of the next window's queue
         win:Hide()

@@ -60,6 +60,7 @@ FontLSM.lua
 HtmlFont.lua
 Glue.lua
 FontReadBack.lua
+OwnFontNew.lua
 OwnFont.lua
 ButtonFont.lua
 Probe.lua
@@ -71,7 +72,9 @@ Guard.lua
 BoxGuard.lua
 BoxChars.lua
 Hooks.lua
+MenuRow.lua
 SpfDots.lua
+TreeRows.lua
 Popups.lua
 SushiPopups.lua
 AceFont.lua

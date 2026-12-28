@@ -5,7 +5,7 @@
 -- redraw the way its language list does (Options.Apply of its language setting: theme, layout, every
 -- window, every text). Screen.lua does the few texts it wrote once, Days.lua the weekday names, Gaps.lua the
 -- labels its enUS table lacks (the profile panel's rows, settings captions) and the History page's size line,
--- Lines.lua the zone alert, the export window's title and the icon picker.
+-- Lines.lua the zone alert, the export window's title and the icon picker, Fonts.lua the font picked in its settings.
 --   * Only while «Українська» is picked in its language list (Language.lua; a first install too) and English is
 --     the language in force in it: when the player picks another language there (its English too), its English
 --     goes back first (its other languages fall back to that table), and ours comes back when «Українська» is
@@ -97,6 +97,7 @@ local function Apply(on)
         U.SafeCall(ns.Lines.Remove)
         U.SafeCall(ns.Groups.Remove)
     end
+    U.SafeCall(ns.Fonts.Sync)                    -- before its redraw: that measures its texts in the font drawn
     Redraw()
     U.SafeCall(on and ns.Screen.Apply or ns.Screen.Restore)
     U.SafeCall(ns.Lines.Refresh)

@@ -207,6 +207,18 @@ function U.LabelCyr(btn, fs)
     return U.IsCyrFont((fs:GetFont()))
 end
 
+-- The font object `o` a text of ours came from has another size or flags now (OwnFont.lua Renew): our copy of it takes
+-- them, once for all its texts, and goes on fs. One copy per object, whatever its sizes. A label: its states' copies.
+function U.FontCopyOn(fs, o)
+    local btn = U.LabelButton(fs)
+    if btn then
+        for _, c in pairs(rec[btn] or {}) do Copy(base[c]) end
+        return true
+    end
+    local c = Copy(o)
+    return c ~= nil and (fs:GetFontObject() == c or U.ObjectOn(fs, c))
+end
+
 -- ── A look again after a state change ─────────────────────────────────────────────────────────────
 
 local function Again(btn)

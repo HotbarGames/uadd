@@ -163,6 +163,34 @@ function M.objectsSize(size)
     end
 end
 
+-- Its font setting: every DUIFont_* object in one of its own Cyrillic files ("own"), in the client's MORPHEUS_CYR.TTF
+-- ("morpheus": nobody has measured whether it has і ї є ґ), or (false) in its default file again; the texts follow live
+-- (wow_fontlive.lua). Returns how many shown texts of ours are on that file.
+local FILES = { own = "Interface/AddOns/DialogueUI/Fonts/TrajanPro3SemiBold.ttf", morpheus = "Fonts\\MORPHEUS_CYR.TTF" }
+H.fontFiles[FILES.morpheus:lower()] = true
+function M.onFile(which, size)
+    local file, n = which and FILES[which] or S().FONT, 0
+    for name in pairs(S().OBJECTS) do
+        local _, _, flags = _G[name]:GetFont()
+        _G[name]:SetFont(file, size, flags)
+    end
+    for _, e in ipairs(S().all) do
+        if e.fs:IsVisible() and Has(e.fs:GetText()) and e.fs:GetFont() == file then n = n + 1 end
+    end
+    return n
+end
+-- Shown Cyrillic texts of its windows, and how many of them are boxes.
+function M.boxed()
+    local n, left = 0, 0
+    for _, e in ipairs(S().all) do
+        if e.fs:IsVisible() and Has(e.fs:GetText()) then
+            n = n + 1
+            if not H.drawsCyr(e.fs) then left = left + 1 end
+        end
+    end
+    return n, left
+end
+
 -- DialogueUI sets another font object on a FontString (as on a pooled one reused); the checks then
 -- want that object.
 function M.reobject(name, object)

@@ -17,29 +17,8 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_char_fix as tcf  # noqa: E402
-FILES = ["GlyphHave.lua", "CharFix.lua", "Glue.lua", "<stubs>", "Hooks.lua"]
-
-STUBS = r"""
-local U = UADD
-GAVEUP = {}
-function U.CyrOnLocked(fs)
-    if fs.noObject then return false end
-    fs:SetFontObject(BASE)
-    return U.IsCyrFont((fs:GetFont()))
-end
-function U.CyrOnOwn() return false end
-function U.CyrFontPath() return CYR end
-function U.SetFontSelf(fs, p, s, f) fs:SetFont(p, s, f) end
-function U.BoxBad(fs) return GAVEUP[fs] == true end
-function U.BoxGiveUp(fs) GAVEUP[fs] = true end
-BACKS, TIMERS = {}, {}
-function U.FontBack(fs, was) BACKS[fs] = was or true fs:SetFont(LAT, 12, "") end
-function U.SaveFont(fs) local p, s, f = fs:GetFont() return { path = p, size = s, flags = f } end
-NOW = 1
-function GetTime() return NOW end
-C_Timer = { After = function(_, f) TIMERS[#TIMERS + 1] = f end }
-function RunTimers() local t = TIMERS TIMERS = {} for _, f in ipairs(t) do f() end end
-"""
+from hooks_cuts import MUTANTS, STUBS  # noqa: E402
+FILES = ["GlyphHave.lua", "CharFix.lua", "Glue.lua", "<stubs>", "Hooks.lua", "MenuRow.lua"]
 
 CASES = r"""
 local U, CF, H = UADD, UADD.CharFix, UADD.Hooks
@@ -72,30 +51,87 @@ ok("again: our font back after their Latin SetFont", fs:GetFont() == CYR and fs:
 fs:SetText("Hello")
 fs:SetFont(LAT, 12, "")
 ok("english: their font kept (off, held)", fs:GetFont() == LAT)
-local p = NewFS()
-H.Watch(p, "mod")
-p:SetText("Привіт")
-for _ = 1, 9 do p:SetFont(LAT, 12, "") end
-ok("ping-pong in one frame: gives up after MAX, no loop", GAVEUP[p] == true and p:GetFont() == LAT)
+-- the addon's own hook, on after ours, sets its font (each time a size more) when it reads another: it nests with ours
+local function Fights(uk)
+    local f, sets = NewFS(), 0
+    H.Watch(f, "mod")
+    f:SetText(uk)
+    hooksecurefunc(f, "SetFont", function(x)
+        if x:GetFont() == LAT then return end
+        sets = sets + 1
+        if sets > 100 then error("no end", 0) end
+        x:SetFont(LAT, 12 + sets, "")
+    end)
+    f:SetFont(LAT, 12, "")
+    return f, sets
+end
+local p, sets = Fights("Привіт")
+ok("ping-pong in one frame: gives up after MAX, no loop", GAVEUP[p] == true and p:GetFont() == LAT and sets < 20)
 RunTimers()
 ok("given up, still Ukrainian: ours a frame later", p:GetFont() == CYR)
-p:SetFont(LAT, 14, "")
+p:SetFont(LAT, 90, "")
 RunTimers()
 ok("given up, a new font: ours a frame later too", p:GetFont() == CYR)
-local sl = NewFS()
+U.FontBack(p, { path = LAT, size = 12 })
+ok("given up, off: the font it set last", BACKS[p] and BACKS[p].size == 90)
+local give = U.BoxGiveUp
+U.BoxGiveUp = function(f) give(f) f:SetText("Hello") end        -- as the real one: whole English
+local eng = Fights("Привіт")
+U.BoxGiveUp = give
+local _, last = eng:GetFont()
+U.FontBack(eng, { path = LAT, size = 12 })
+ok("given up in English, off: the font it set last", last > 12 and BACKS[eng] and BACKS[eng].size == last)
+local fit = NewFS()
+H.Watch(fit, "mod")
+fit:SetText("Привіт")
+for i = 1, 40 do fit:SetFont(LAT, 60 - i, "") end
+ok("a size that fits, 40 tried in one frame: never gives up", not GAVEUP[fit] and fit:GetFont() == CYR)
+local sl, objects = NewFS(), 0
 H.Watch(sl, "mod")
 sl:SetText("Привіт")
-for i = 1, 40 do NOW = NOW + 0.02 sl:SetFont(LAT, 8 + i, "") end
-ok("a size slider: 40 frames, never gives up", not GAVEUP[sl] and sl:GetFont() == CYR)
+local take0 = U.CyrOnLocked
+U.CyrOnLocked = function(...) objects = objects + 1 return take0(...) end
+for i = 1, 300 do NOW = NOW + 0.02 sl:SetFont(LAT, 8 + i, "") end
+U.CyrOnLocked = take0
+ok("a size slider: 300 frames, never gives up", not GAVEUP[sl] and sl:GetFont() == CYR)
+ok("a size slider by hand: no font object asked for", objects == 0)
+-- the font kept for off is the addon's newest one: also after one that needs none of ours
+local nw = NewFS()
+H.Watch(nw, "mod")
+nw:SetText("Привіт")
+nw:SetFont(LAT, 13, "")
+nw:SetText("Hello")
+nw:SetFont(LAT, 17, "")
+U.FontBack(nw, { path = LAT, size = 12 })
+ok("latest: a font set while the text was English", BACKS[nw] and BACKS[nw].size == 17)
+local cy = NewFS()
+H.Watch(cy, "mod")
+cy:SetText("Привіт")
+cy:SetFont(LAT, 13, "")
+cy:SetFont(ARN, 14, "")
+U.FontBack(cy, { path = LAT, size = 12 })
+ok("latest: the addon's own Cyrillic file", BACKS[cy] and BACKS[cy].path == ARN and cy:GetFont() == ARN)
+BACKS[cy] = nil
+U.FontBack(cy, { path = LAT, size = 12 })
+ok("latest: given back once, then forgotten", BACKS[cy] and BACKS[cy].size == 12)
+local rb = NewFS()
+H.Watch(rb, "mod")
+rb:SetText("Привіт")
+rb:SetFont(LAT, 13, "")
+rb:SetFont(CYR, 13, "")
+U.FontBack(rb, { path = LAT, size = 12 })
+ok("latest: our own file read back is not the addon's", BACKS[rb] and BACKS[rb].path == LAT and BACKS[rb].size == 13)
 -- the same font by hand every frame: one SetFont of ours, no take, no save
 local sa, takes, take = NewFS(), 0, U.CyrOnLocked
 H.Watch(sa, "mod")
 sa.noObject = true
 sa:SetText("Привіт")
 U.CyrOnLocked = function(...) takes = takes + 1 return take(...) end
+local saves, save = 0, U.SaveFont
+U.SaveFont = function(...) saves = saves + 1 return save(...) end
 for _ = 1, 20 do NOW = NOW + 0.02 sa:SetFont(LAT, 12, "") end
-U.CyrOnLocked = take
-ok("the same font every frame: taken once", takes == 1 and sa:GetFont() == CYR)
+U.CyrOnLocked, U.SaveFont = take, save
+ok("the same font every frame: by hand, no take, saved once", takes == 0 and saves == 1 and sa:GetFont() == CYR)
 -- an addon's own hook that answers our SetFont with its file, inside our call
 local an = NewFS()
 an.noObject = true
@@ -212,31 +248,6 @@ ok("menu: an error counts", FAULTS == f0 + 1)
 return out
 """
 
-MUTANTS = {
-    "keep": ("CharFix.lua", "        elseif not Mark(Decode(c)) then\n            return Keep(c)\n", ""),
-    "again": ("Hooks.lua", "        Again(fs, hand)\n", ""),
-    "frame": ("Hooks.lua", "if frame[fs] ~= now then", "if false then"),
-    "last": ("Hooks.lua", "    if Lacks(fs, true) then Queue(fs, \"last\") end", ""),
-    "lastagain": ("Hooks.lua", "U.BoxBad(fs) then return Queue(fs, \"last\") end", "U.BoxBad(fs) then return end"),
-    "same": ("Hooks.lua", "if not (hand and was and H.Same(fs, was)) then", "if true then"),
-    "shared": ("Hooks.lua", "        if type(set) == \"function\" then", "        if false then"),
-    "unknown": ("Hooks.lua", "U.CharFix.Decode(c)) ~= true", "U.CharFix.Decode(c)) == false"),
-    "look": ("Hooks.lua", "        if what == \"look\" then OnFont(fs, true) end\n", ""),
-    "given": ("Hooks.lua", "later[fs] == \"look\" then later[fs] = \"hook\" end", "false then end"),
-    "cap": ("Hooks.lua", "if n > MAX then", "if false then"),
-    "own": ("Hooks.lua", "if busy or own > 0 or", "if busy or"),
-    "anew": ("Hooks.lua", "        tries[fs] = nil\n", ""),
-    "wrap": ("Hooks.lua", "        local ok, yes = pcall(Later, fs)\n", "        local ok, yes = false\n"),
-    "glue": ("Hooks.lua", "        local ok, yes = pcall(Later, fs)\n", "        local ok, yes = pcall(H.Watch, fs)\n"),
-    "order": ("Hooks.lua", "if not (C_Timer and C_Timer.After) then", "if true then"),
-    "tipline": ("Hooks.lua", " or TipLine(fs)\n", "\n"),
-    "latest": ("Hooks.lua", "if U.SaveFont then latest[fs] = U.SaveFont(fs) end", ""),
-    "menuback": ("Hooks.lua", "        if was then pcall(U.FontBack, fs, was) end\n", ""),
-    "tipfix": ("Hooks.lua", "        return CF.Fix(uk, path, true)\n", "        return uk\n"),
-    "menufix": ("Hooks.lua", "if U.CharFix then s, _, uses = U.CharFix.Fix(uk, (fs:GetFont()), true) end", ""),
-    "english": ("Hooks.lua", "    if not c then return false end\n", "    if not c then return true end\n"),
-}
-
 
 def read(name):
     if name == "<stubs>":
@@ -264,11 +275,14 @@ class Hooks(unittest.TestCase):
         self.assertEqual([n for n, good in res if not good], [])
 
     def test_mutants(self):
+        alive = []
         for name, (f, old, new) in MUTANTS.items():
             srcs = {n: read(n) for n in FILES}
             self.assertTrue(old in srcs[f], "mutant %s: its cut is not in %s" % (name, f))
             srcs[f] = srcs[f].replace(old, new, 1)
-            self.assertTrue([c for c, good in run(srcs) if not good], "mutant %s: every case still passes" % name)
+            if not [c for c, good in run(srcs) if not good]:
+                alive.append(name)
+        self.assertEqual(alive, [], "every case still passes without them")
 
     def test_lines(self):
         for n in ("Hooks.lua", "CharFix.lua", "Lines.lua"):
