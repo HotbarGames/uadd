@@ -80,6 +80,9 @@ local function Parts(i)
     return { d.text, d.button1:GetFontString(), d.button2:GetFontString() }
 end
 
+-- A character our font lacks on the dialog's text ("glyph U+00B7"), or "".
+function M.glyph(i) return H.boxGlyph(pops[i].text) or "" end
+
 -- Text and button labels, tab-joined.
 function M.texts(i)
     local out = {}

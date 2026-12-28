@@ -39,6 +39,21 @@ local function Ours(owner)
     return false
 end
 
+-- Our font on a line of the tooltip. It has no middle dot, which another addon's line may hold (Shortest Path's
+-- «<name> · <title>» on its map pins, fine till now in ClassicUA's font), so such a character is swapped there
+-- (lesson 70). `mine`: a player's note; its shown text is kept, so a second Show knows it still.
+local noted = {}            -- a note's line -> the text it shows after the swap
+local function Take(fs, mine)
+    if not ns.Fonts.Shared(fs) then return false end
+    if UADD.Glue.Once(fs) and mine then noted[fs] = UADD.Plain(fs:GetText()) end
+    return true
+end
+
+-- Is `t` the player's note, as written or as Take shows it? (Secret test first, lesson 35.)
+local function Mine(fs, t, note)
+    return note and type(t) == "string" and (t == UADD.Plain(note) or t == noted[fs]) or false
+end
+
 -- The note of the pin the owner shows (OpenMap: a map pin's .data, a pin list row's .pin), or nil.
 local function Note(owner)
     local pin = type(owner) == "table" and (rawget(owner, "data") or rawget(owner, "pin"))
@@ -118,11 +133,11 @@ local function Fight(tip, name)
             local fs = rawget(_G, name .. "Text" .. side .. i)
             local t = type(fs) == "table" and fs.GetText and UADD.Plain(fs:GetText())
             if type(t) == "string" and t:find(CYR) then
-                local mine = note and t == UADD.Plain(note)   -- the player's: as written (secret test first, lesson 35)
+                local mine = Mine(fs, t, note)   -- the player's: as written
                 local en = not mine and EnglishOf(t)
                 if en and not en:find(CYR) then
                     fs:SetText(en)
-                elseif ns.Fonts.Shared(fs) then
+                elseif Take(fs, mine) then
                     lines[fs] = true
                 end
             end
@@ -149,7 +164,7 @@ local function OnShow(tip)
                 local key = KeyOf(t)          -- gold again on a redraw only where OpenMap golded it
                 launch[fs] = key and { en = key, gold = t:sub(1, #GOLD) == GOLD } or nil
             end
-            local mine = note and t == UADD.Plain(note)   -- the player's: as written (secret test first, lesson 35)
+            local mine = Mine(fs, t, note)   -- the player's: as written
             local rec = named[fs]
             if rec and t == rec.uk then
                 -- ours already (put back on the key's release, T.Sync)
@@ -157,7 +172,7 @@ local function OnShow(tip)
                 local uk = ns.WordsWanted() and ns.Nodes.Name(t)
                 if uk then
                     fs:SetText(uk)
-                    if ns.Fonts.Shared(fs) then
+                    if Take(fs) then
                         lines[fs], named[fs] = true, { en = t, uk = uk }
                     else
                         fs:SetText(t)                    -- no font for ours: the name's English, never boxes
@@ -171,7 +186,7 @@ local function OnShow(tip)
                     or not ns.Words.Whole(t) and ns.Words.English(t))   -- "Куди: Nowhere": all English
                 if uk and uk ~= t then fs:SetText(uk) end
                 local now = UADD.Plain(fs:GetText())
-                if ns.Fonts.Shared(fs) then
+                if Take(fs, mine) then
                     lines[fs] = true
                     if fromEn then named[fs] = { en = fromEn, uk = from } end
                 elseif not mine and type(now) == "string" then
@@ -193,6 +208,7 @@ function T.Stop()
     local list = {}
     for fs in pairs(lines) do list[#list + 1] = fs end
     for _, fs in ipairs(list) do
+        noted[fs] = nil      -- only a line in `lines` is noted: no walk of its own on each clear (lesson 84)
         pcall(ns.Fonts.Back, fs)
         local ok, p = pcall(fs.GetFont, fs)
         if not (ok and UADD.IsCyrFont(p)) then lines[fs] = nil end

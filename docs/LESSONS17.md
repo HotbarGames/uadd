@@ -58,3 +58,12 @@ Rule: do not widen `FAMILY` to pass a window. The window's labels get our font f
 (`UADD_Questie/JourneyFont.lua`: labels, template texts, buttons), and it stays after an off, because Questie keeps
 our names on new labels until /reload. Only a game frame whose font we never touch (HelpTip) is excused, by its own
 mark. Check: `flow_questie_journey.py --prove` (cuts "birth", "button", "off").
+
+**Lesson 70 again, a look that holds only for the font it was made in (UADD_OpenMap, 2026-12-28).** UADD's own record
+(`health.boxchars`): the middle dot of Shortest Path Forever's town service tooltip on the World Map, a box again. With
+ClassicUA's font on the tooltip the line needs no swap when it is added (that file has the dot), so U.Glue.Once left
+it; then UADD_OpenMap put OUR font on every Cyrillic line of a map tooltip and did not look at the characters. Rule:
+whoever puts our font on a line it did not write asks U.Glue right after, there and then; an earlier look, made in
+another font, proves nothing. A player's own text is known by what it shows after the swap too. Fixed in
+`UADD_OpenMap/Tooltip.lua` (Take, in combat too) and `Popup.lua` (the notes in the shared-pins question). Check:
+`flow_openmap_nodes.py --prove` steps 13-16, mutants `dot`, `dotfight`; `flow_openmap_popup.py`.

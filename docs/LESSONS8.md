@@ -96,6 +96,7 @@ one post-hook on GameTooltip's AddLine, cheapest first (a plain find of the dot,
 swaps that line while drawn in our file; no English back, since the tooltip is filled again on each show. Fix:
 `UADD/Glue.lua` FamilyCyr and Once, `UADD/SpfDots.lua`. Check: `flow_spfdots.py --prove` (a stand-in panel and pin
 tooltip, GetFont naming the Latin file and the member: both), mutants `family`, `watch`, `walk`, `tip`.
+Again on 2026-12-28 (our font put on after the look): the end of `LESSONS17.md`.
 
 ## 71. A page first built while the key was held stayed English (Questie options, 2026-12-03)
 

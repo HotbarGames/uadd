@@ -48,6 +48,40 @@ def run(s, check):
     boxes = session.cyr_boxes(s.client)
     check("popup: guard, no Ukrainian text in a font without Ukrainian letters", not boxes, boxes[:3])
 
+    # A note with a middle dot, which our font lacks (docs/LESSONS8.md lesson 70): swapped while drawn in it, held too;
+    # the note exactly as written once the dialog is let go.
+    P.hideAll()
+    dotted, drawn = "Orgrimmar: вхід · bank", "Orgrimmar: вхід, bank"
+    P.shared("Quix", lua_str(dotted), 1)
+    i = P.of("OPENMAP_PINS_SHARED")
+    seen = [_texts(P, i)[0], txt(P.glyph(i))]
+    M.key(True)
+    M.wait(HELD)
+    seen += [_texts(P, i)[0], txt(P.glyph(i))]
+    M.key(False)
+    M.wait(0.1)
+    seen += [_texts(P, i)[0], txt(P.glyph(i))]
+    P.hide(i)
+    after = _texts(P, i)[0]
+    uk, en = "Quix ділиться з вами позначками (1):", "Quix shared 1 map pin(s) with you:"
+    tail = "\n|cffffffff" + drawn + "|r"
+    check("popup: a note with a middle dot: no box, held and released too; hidden: as written",
+          seen == [uk + tail, "", en + tail, "", uk + tail, ""] and after == en + "\n|cffffffff" + dotted + "|r", [seen, after])
+    # Turned off while it is open: a note with Ukrainian letters may keep our font (never boxes), so its dot stays swapped.
+    P.shared("Quix", lua_str(dotted), 1)
+    i = P.of("OPENMAP_PINS_SHARED")
+    s.uadd("openmap off")
+    M.wait(0.1)
+    off = [txt(P.glyph(i)), txt(P.cyr(i))]
+    P.hide(i)
+    after = [_texts(P, i)[0], _fonts(P, i) == game, P.count()]
+    s.uadd("openmap on")
+    M.wait(0.1)
+    check("popup: /uadd openmap off with that note on screen: no box; closed: as written, the game's fonts back",
+          not off[0] and after == [en + "\n|cffffffff" + dotted + "|r", True, 0], [off, after])
+    P.shared("Quix", lua_str(NOTES), 2)
+    i = P.of("OPENMAP_PINS_SHARED")
+
     M.key(True)
     M.wait(HELD)
     held, held_cyr = _texts(P, i), txt(P.cyr(i))

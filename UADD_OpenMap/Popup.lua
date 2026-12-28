@@ -80,15 +80,23 @@ local function Show(d, rec, uk, done)
     for _, p in ipairs(rec.parts) do
         local want, other = uk and p.uk or p.en, uk and p.en or p.uk
         local now = U.Plain(p.fs:GetText())
+        if p.drawn and now == p.drawn then now = p.raw else p.drawn = nil end
         if now == other and want ~= other then
             p.fs:SetText(want)
-            now = want
+            now, p.drawn = want, nil
         end
         -- the game's shared dialog: UADD's font object only, never a file by hand (lesson 18)
         local face = not done and ns.On() and type(now) == "string" and now:find(CYR) and ns.Fonts.Shared(p.fs)
+        -- a player's note may hold a middle dot, which our font lacks: swapped while drawn in it (lesson 70)
+        if face and U.Glue.Once(p.fs) then p.raw, p.drawn = now, U.Plain(p.fs:GetText()) end
         if not face then
             ns.Fonts.Back(p.fs)
-            if now == p.uk and p.uk ~= p.en then p.fs:SetText(p.en) end   -- no font for ours: its English whole
+            if now == p.uk and p.uk ~= p.en then p.fs:SetText(p.en)   -- no font for ours: its English whole
+            elseif p.drawn then p.fs:SetText(p.raw) end
+            p.drawn = nil
+            -- ours may stay on a shown note with Cyrillic: its dot stays swapped, as written once hidden
+            local raw = U.Plain(p.fs:GetText())
+            if d:IsShown() and U.Glue.Once(p.fs) then p.raw, p.drawn = raw, U.Plain(p.fs:GetText()) end
         end
     end
     local h1 = rec.text and rec.text:GetHeight()
@@ -101,8 +109,13 @@ end
 local function Forget(d)
     local rec = open[d]
     if not rec then return end
-    open[d] = nil
     U.FontsForced(Show, d, rec, false, true)
+    if d:IsShown() then     -- off while a note with Cyrillic shows: ours stays on it, so not forgotten until hidden
+        for _, p in ipairs(rec.parts) do
+            if U.IsCyrFont((p.fs:GetFont())) then return end
+        end
+    end
+    open[d] = nil
 end
 
 local function OnShow(which)

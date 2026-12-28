@@ -9,6 +9,9 @@
 - the same name on a tooltip of a frame that is no node pin: left as it is (known by its source);
 - held: English on both, released: ours; off: English and the lines' own font; on with no Cyrillic font taking:
   the whole English; a font again: ours.
+- another addon's line on a map pin (Shortest Path's «<name> · <title>») drawn in ClassicUA's font, which has the dot:
+  our font has none, so the line gets it with the dot swapped, also in combat and on a second Show; a player's note
+  too, and nothing else in the note changes (docs/LESSONS8.md lesson 70, the owner's record of 2026-12-28).
 Made-up nodes and words (no game names of ours).
 
   python3 tools/harness/flow_openmap_nodes.py [--prove]
@@ -50,6 +53,20 @@ function X.line(i)
     return fs:GetText() or "", Cyr(fs)
 end
 function X.boxes() return table.concat(H.cyrBoxes(3), " | ") end
+-- Boxes of a character our file lacks ("glyph U+00B7") on the tooltip's lines.
+function X.glyphs()
+    local out = {}
+    for i = 1, GameTooltip:NumLines() do out[#out + 1] = H.boxGlyph(_G["GameTooltipTextLeft" .. i]) or nil end
+    return table.concat(out, " | ")
+end
+-- ClassicUA's override_system_fonts: its own file on the tooltip's font object (Cyrillic and the dot, not a file of ours).
+function X.classicua(on)
+    X.font = X.font or { GameTooltipText:GetFont() }
+    GameTooltipText:SetFont(on and "Interface\\AddOns\\ClassicUA\\assets\\frizqt_ua.ttf" or X.font[1], X.font[2], X.font[3])
+end
+function X.note(t) OpenMapStandIn.OtherTip("x") OpenMapStandIn.other.data = t and { note = t } or nil if t then X.other(t) end end
+function X.again() GameTooltip:Show() M.wait(0.1) end
+function X.fight(on) M.combat(on) end
 function X.count() return U.OpenMapTooltip.Count() end
 function X.key(down) M.key(down) M.wait(0.3) end
 """
@@ -132,6 +149,29 @@ def run_checks():
     (t1, c1), (t3, c3) = line(1), line(3)
     check("12 a font again: Ukrainian in our font",
           [t1, t3] == ["Хиткий Спочинок, Хиткий Дол", "Звідки: Тихий Сідал, близько 5:00"] and c1 and c3, [t1, t3])
+    X.classicua(True)
+    X.other(lua_str("Хиткий Гном · Tailor"))
+    t, cyr = line(1)
+    boxes = txt(X.glyphs()) or txt(X.boxes())
+    check("13 another addon's line with a dot, in ClassicUA's font: no box for the dot", t == "Хиткий Гном, Tailor" and cyr
+          and not boxes, [t, cyr, boxes])
+    X.note(lua_str("Level 25 · Вивчено"))
+    X.again()
+    t, cyr = line(1)
+    boxes = txt(X.glyphs()) or txt(X.boxes())
+    check("14 a player's note with a dot, shown twice: only the dot changes, no box", t == "Level 25, Вивчено" and cyr
+          and not boxes, [t, cyr, boxes])
+    X.note(None)
+    X.fight(True)
+    X.other(lua_str("Хиткий Гном · Tailor"))
+    t, cyr = line(1)
+    boxes = txt(X.glyphs()) or txt(X.boxes())
+    check("15 the same line in combat: no box for the dot", t == "Хиткий Гном, Tailor" and cyr and not boxes, [t, cyr, boxes])
+    X.fight(False)
+    X.other(lua_str("Wobble · Tailor"))
+    t = line(1)[0]
+    check("16 an English line with a dot: as it is", t == "Wobble · Tailor", t)
+    X.classicua(False)
     errs = c.errors()
     check("no Lua errors", not errs, "; ".join(f"{w}: {m[:160]}" for w, m, _ in errs[:3]))
     return checks, {}                      # (checks, facts), as every segment flow (jobs.segment_job)
@@ -161,6 +201,12 @@ MUTANTS = {
     "nofont": ("Tooltip.lua", "                        fs:SetText(t)                    -- no font", "                        -- no font", "11 "),
     # No font for the From line: its English rebuilt from ours, a half line.
     "fromfont": ("Tooltip.lua", "local en = fromEn or ns.Locale.English(now)", "local en = ns.Locale.English(now)", "11 "),
+    # Our font on a line with a dot, the dot left: a box.
+    "dot": ("Tooltip.lua", "    if UADD.Glue.Once(fs) and mine then", "    if mine then", "13 "),
+    # The same in combat only.
+    "dotfight": ("Tooltip.lua", "elseif Take(fs, mine) then", "elseif ns.Fonts.Shared(fs) then", "15 "),
+    # The note's swapped text not known on its second Show: half of it translated.
+    "noted": ("Tooltip.lua", " or t == noted[fs]", "", "14 "),
 }
 
 
