@@ -159,6 +159,29 @@ R[11] = function()                                   -- what Last Target saves a
         and not M.touched(box.field), box.field:GetText())
     box:Hide()
     H.unhover(row)
+    local gear, opened                               -- the gear: the window's button that opens the options
+    for _, b in ipairs({ M.LT.window:GetChildren() }) do
+        local icon = rawget(b, "icon")
+        if icon and tostring(icon:GetTexture()):find("UI-OptionsButton", 1, true) then gear = b end
+    end
+    Res("the window has its gear", gear, "")
+    if not gear then return out end
+    H.hover(gear)
+    M.wait(0.1)
+    Res("the gear's tooltip is ours", G.tip()[1] == M.ns.TEXTS.options, G.tip()[1])
+    H.unhover(gear)
+    local open = Settings.OpenToCategory
+    Settings.OpenToCategory = function(id) opened = id return true end
+    G.fight(true)
+    gear:Click()
+    local said
+    for _, t in ipairs(M.shown(M.LT.window)) do said = said or t[2] == M.ns.TEXTS.optionsLater and t[1] end
+    Res("the gear in a fight: our line in our font, nothing opens", said and UADD.IsCyrFont(M.path(said))
+        and not opened and M.LT.window:IsShown(), opened)
+    G.fight(false)
+    gear:Click()
+    Settings.OpenToCategory = open
+    Res("the gear after it: the options open", opened and not M.LT.window:IsShown(), opened)
     return out
 end
 

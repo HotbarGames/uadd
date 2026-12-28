@@ -2473,12 +2473,12 @@
     "Widgets.lua",
     "Window.lua"
    ],
-   "count": 74,
+   "count": 76,
    "tags": {
-    "C": 74
+    "C": 76
    },
-   "ids": "31b7d9710d5f3db30d8f8feb1a8e6c12a1a92879",
-   "code": "493ecf0985c84e72d9b54d2a3af504a101190e74"
+   "ids": "5fed137503796038cdba79704b2eea35f4dea679",
+   "code": "0cee2e6a478f6ae49407afbde6f0310a14143ad1"
   },
   "UADD_LayerSwap": {
    "addon": "LayerSwap",
