@@ -3,6 +3,7 @@
 -- asked only where a text already falls back to its English, never on a text that shows ours.
 --   why  route   a game name no source answered (a module's route asked, a miss)
 --        later   the same, the source said "not now" (asked again later)
+--        tries   "not now" to the last try: English until the text changes; zz: a card's snooze button not set in time
 --        width   ours did not fit its room (the module's fit)
 --        cap     UADD's own font objects were used up (Font.lua, ButtonFont.lua: 64 each)
 --        font    a Cyrillic font did not take on it (read back)

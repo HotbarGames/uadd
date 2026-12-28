@@ -11,7 +11,8 @@
 - Questie: журнал пригод («Огляд», «Нагороди», фракції, цілі завдань) і кнопка в підказці тепер українською.
 - Questie: запитання «так чи ні» (видалити нотатку, скинути профіль тощо) більше не ризикують показати квадратики замість літер.
 - Glowing Bars: довгі підказки й сторінка довідки тепер українською повністю.
-- OneForAll: картка ефекту, що вперше з'явилась у бою, більше не чекає його кінця, щоб заговорити українською.
+- OneForAll: картка ефекту, що вперше з'явилась у бою, більше не чекає його кінця, щоб заговорити українською. Підказка під нею теж називає ефект українською.
+- Wuber: рядок із ціною більше не застрягає англійською після того, як ви підглянули оригінал.
 - Інший аддон поставив на всю гру шрифт без української (так уміють BetterBlizzFrames і EllesmereUI)? Наші тексти на екрані повернуть собі літери замість квадратиків.
 - Те саме в чаті: якщо його шрифт не знає української, аддони пишуть туди англійською, а не квадратиками.
 - TomTom: назви міток, які він зберігає й надсилає іншим гравцям, тепер англійською. На стрілці й у підказці вони, як і раніше, українською.
@@ -27,7 +28,8 @@ Fixed:
 - Questie: the Journey window (Overview, Rewards, factions, quest goals) and the hint's button are now in Ukrainian.
 - Questie: its yes-or-no questions (delete a note, reset a profile and so on) no longer risk showing boxes instead of letters.
 - Glowing Bars: the long hints and the Help page are now fully in Ukrainian.
-- OneForAll: a buff card that first shows up in a fight no longer waits for its end to speak Ukrainian.
+- OneForAll: a buff card that first shows up in a fight no longer waits for its end to speak Ukrainian. Its tooltip names the buff in Ukrainian too.
+- Wuber: a line with a price no longer gets stuck in English after you peek at the original.
 - Did another addon give the whole game a font with no Ukrainian in it (BetterBlizzFrames and EllesmereUI can)? Our texts on screen get their letters back instead of boxes.
 - The same in chat: if its font knows no Ukrainian, addons write there in English, not in boxes.
 - TomTom: the waypoint titles it saves and sends to other players are now in English. On the arrow and in the tooltip they are still in Ukrainian.

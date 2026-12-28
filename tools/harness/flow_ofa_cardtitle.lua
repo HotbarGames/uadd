@@ -189,5 +189,88 @@ function M.cardTitles(out, Card)
         and why["Gizmo Spare"] == nil, ("%s, %s, %s, %s"):format(tostring(why["Gizmo None"]), tostring(why["Gizmo Else"]),
         tostring(why["Gizmo [Odd]"]), tostring(why["Gizmo Spare"])))
     UADD.MissedCommand("clear") UADD.MissedCommand("off")
+    M.cardTip(out, Card, Why)
     OneForAllCharDB, C_Item.GetItemNameByID, A.Item = chardb, byName, itemNow
+end
+
+-- The card's own tooltip (QoL.lua card's OnEnter: its owner the card, the buff's name alone or "<item> (<hand>)" first).
+-- The owner's game of 2026-12-28: every title ours, yet the name net saw "Mage Armor" and "Arcane Intellect" English:
+-- this line. The file is named as OneForAll's, for the stack. Lessons 53, 56, 110
+local TIP = (loadstring or load)([[
+local owner, line = ...
+GameTooltip:SetOwner(owner, "ANCHOR_TOP") GameTooltip:AddLine(line, 1, 0.82, 0) GameTooltip:Show()
+return GameTooltipTextLeft1:GetText()]], "@Interface/AddOns/OneForAll/QoL.lua")
+
+function M.cardTip(out, Card, Why)
+    local A = UADD.UALL
+    local spellNow, itemNow, wait = A.Spell, A.Item, false
+    A.Spell = function(n)
+        if n == "Gizmo Slow" or (wait and n == "Gizmo Veil") then return nil, true end
+        return (n == "Gizmo Veil" and "Вуаль гізмо") or (n == "Gizmo Mist" and "Туман гізмо") or nil
+    end
+    A.Item = function(n) if n == "Gizmo Balm" then return "Бальзам гізмо" end return nil end
+    UADD.MissedCommand("clear") UADD.MissedCommand("on")
+    local veil, mist, none = Card("Gizmo Veil", "Gizmo Veil"), Card("Gizmo Mist", "Gizmo Mist"), Card("Gizmo Null", "Gizmo Null")
+    local balm = Card("Gizmo Balm@mh", "Gizmo Balm", "Main hand  run out")
+    M.wait(0.3)
+    local other = TIP(UIParent, "Gizmo Veil")        -- not on its card: a name alone is not ours to judge (first: lesson 53)
+    M.wait(0.2) UADD.MissedCommand("clear") UADD.MissedCommand("on")     -- that line's own missed note
+    local t1, font = TIP(veil, "Gizmo Veil"), CyrFont(GameTooltipTextLeft1)
+    M.wait(4)                                       -- the name net reads the tooltip while it shows
+    local m = UADD_DB.missed
+    local game = m and m.mods and m.mods.oneforall and m.mods.oneforall.game or {}
+    local noted = false
+    for _, e in pairs(game) do if e.t == "Gizmo Veil" then noted = tostring(e.p) end end
+    Res(out, "card tooltip: the buff's name ours, the name net notes nothing", t1 == "Вуаль гізмо" and font and not noted,
+        Plain(t1 or "") .. ", noted: " .. tostring(noted))
+    local alike = CreateFrame("Frame", nil, UIParent)    -- a frame with a card's fields, outside the reminder
+    alike.spell, alike.title = "Gizmo Veil", veil.title
+    local other2 = TIP(alike, "Gizmo Veil")
+    Res(out, "card tooltip: the same name on another owner's tooltip stays English", other == "Gizmo Veil"
+        and other2 == "Gizmo Veil", Plain(other or "") .. " / " .. Plain(other2 or ""))
+    local hand = H.ns.UADD_OneForAll.Words.Translate("main hand")
+    local t2, t3 = TIP(balm, "Gizmo Balm (main hand)"), TIP(mist, "Gizmo Mist")
+    Res(out, "card tooltip: a weapon's item with its hand, then another card: ours", t3 == "Туман гізмо"
+        and t2 == "Бальзам гізмо (" .. tostring(hand) .. ")", Plain(t2 or "") .. " / " .. Plain(t3 or ""))
+    local t4, t5 = TIP(none, "Gizmo Null"), TIP(veil, "Gizmo Mist")
+    Res(out, "card tooltip: a name no source has, a name that is not the card's: English", t4 == "Gizmo Null"
+        and t5 == "Gizmo Mist", Plain(t4 or "") .. " / " .. Plain(t5 or ""))
+    wait = true
+    local t6 = TIP(veil, "Gizmo Veil")
+    wait = false M.wait(1.2)
+    local t7 = GameTooltipTextLeft1:GetText()
+    Res(out, "card tooltip: a source's \"not now\" asked again while it shows: ours", t6 == "Gizmo Veil" and t7 == "Вуаль гізмо",
+        Plain(t6 or "") .. " -> " .. Plain(t7 or ""))
+    M.key(true)
+    local t8 = TIP(veil, "Gizmo Veil")
+    M.key(false)
+    Res(out, "card tooltip: held: English", t8 == "Gizmo Veil", Plain(t8 or ""))
+    GameTooltip:Hide()
+    -- lesson 108: the two waits that ended with nothing saved: a source that says "not now" to the last try (10, each 3 s),
+    -- a snooze button the addon never set after the title (3 s)
+    UADD.MissedCommand("clear") UADD.MissedCommand("on")
+    local wide = "Слабка Чаклунська Олія"
+    A.Item = function(n) if n == "Gizmo Unset" then return wide end return nil end
+    local glyphs = H.glyphWidths
+    H.glyphWidths = false
+    local slow, unset = Card("Gizmo Slow", "Gizmo Slow"), Card("Gizmo Unset@mh", "")
+    unset.zz = CreateFrame("Button", nil, unset)
+    unset.zz:SetSize(18, 16)
+    unset.title:SetText("Gizmo Unset")
+    M.wait(4)
+    local why = {}
+    local function Read()
+        for _, e in pairs(UADD_DB.health.lost.list) do if e.mod == "oneforall" then why[e.en .. " " .. e.why] = true end end
+    end
+    Read()
+    local early = why["Gizmo Slow tries"]
+    M.wait(32) Read()
+    H.glyphWidths = glyphs
+    Res(out, "title: a \"not now\" to the last try, a snooze button never set: why saved (tries, zz)", not early
+        and (why["Gizmo Slow later"] and why["Gizmo Slow tries"] and why["Gizmo Unset zz"] and why["Gizmo Unset width"]) == true,
+        ("%s %s %s %s"):format(tostring(early), tostring(why["Gizmo Slow tries"]), tostring(why["Gizmo Unset zz"]),
+        tostring(why["Gizmo Unset width"])))
+    for _, c in ipairs({ veil, mist, none, balm, slow, unset }) do c:Hide() end
+    UADD.MissedCommand("clear") UADD.MissedCommand("off")
+    A.Spell, A.Item = spellNow, itemNow
 end

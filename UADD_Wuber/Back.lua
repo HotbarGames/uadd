@@ -279,7 +279,8 @@ function ns.English(text, src, any)
 end
 
 -- The Ukrainian of an English text made while the key was held (whole texts and whole lines only), or nil.
-function ns.Ukrainian(text)
+function ns.Ukrainian(text, depth)
+    depth = depth or 0
     if type(text) ~= "string" or Cyr(text) then return nil end
     if ukOf[text] then return ukOf[text] end
     local r = Line(text)
@@ -289,7 +290,9 @@ function ns.Ukrainian(text)
     local args = {}
     for i = 1, r.n do
         local a = r[i]
-        if i >= r.first and type(a) == "string" then a = ukOf[a] or a end
+        if i >= r.first and type(a) == "string" then         -- a value may be such a line itself: "up to 4g"
+            a = ukOf[a] or depth < 4 and Line(a) and ns.Ukrainian(a, depth + 1) or a
+        end
         args[i] = a
     end
     local ok, uk = pcall(fn, unpack(args, 1, r.n))

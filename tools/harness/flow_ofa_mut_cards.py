@@ -36,7 +36,15 @@ MUTANTS = {
     # the owner's shot of 2026-12-16 («Основна рука  сплив»): its weapon line one sentence, single-spaced
     "subgap": ("Cards.lua", '{ Upper(handUk), ": ", Lower(state), clock }', '{ Upper(handUk), "  ", state, clock }', 24),
     # the owner's shot of 2026-12-17 ("Minor Wizard Oil" English): a title's "not now" asked again
-    "cardwait": ("Cards.lua", "        if later then Later(fs, s) end\n", "", 24),
+    "cardwait": ("Cards.lua", "        if later then Later(fs, s, true) end\n", "", 24),
+    # the owner's game of 2026-12-28: the card tooltip's first line, the buff's name alone (its owner known; lesson 110)
+    "cardtip": ("Chat.lua", " or Card.IsTip(s) end", " end", 24),
+    "cardtipowner": ("CardWait.lua", "or p ~= h then return nil end", "then return nil end", 24),
+    "cardtipmemo": ("Cards.lua", "    if not W.Index then W.Index = T.Hovered end ", "", 24),
+    "cardtipwait": ("Chat.lua", "return waited == true end", "return false end", 24),
+    # lesson 108: the two waits that ended with nothing saved
+    "cardtries": ("CardWait.lua", 'if name then U.Lost("oneforall", en, "tries", fs) end', "", 24),
+    "cardunset": ("CardWait.lua", '        U.Lost("oneforall", en, "zz", fs)\n', "", 24),
     # lesson 108: why its title ended English, saved while /uadd missed on (route, width)
     "cardlost": ("Cards.lua", 'U.Lost("oneforall", s, later and "later" or "route", fs)', "local _ = later", 24),
     "cardlostwide": ("Fit.lua", "    if v ~= true then F.Lost(fs, s, w, room, en) end\n", "", 24),

@@ -72,13 +72,13 @@ local function Card(fs, field)     -- nil: not a card's; false: no buff now (a s
 end
 
 -- its title's game name: the item's id for ClassicUA's API, a "not now" asked again (CardWait.lua)
-local T = W.CardWait
-local NotNow, Later, ItemId = T.NotNow, T.Later, T.ItemId
+local T = W.CardWait local NotNow, Later, ItemId = T.NotNow, T.Later, T.ItemId
 
 function W.BuffTitle(fs, s)
     local c, spell = Card(fs, "title")
     if c == false then return T.No(fs, s, "nobuff") end   -- no buff now: English, not kept; T.No: why (lesson 108)
     if not c or spell == "Example buff" then return nil end   -- its sample card: its own word (Translate)
+    if not W.Index then W.Index = T.Hovered end    -- its tooltip (Chat.lua); not before a card: asked on every line (84)
     local item = spell:match("^(.+)@%a%a$")
     if s ~= (item or spell) then return T.No(fs, s, "other") end   -- not its buff (yet): asked again at its next SetText
     if Bad(s) then return T.No(fs, s, "odd") end
@@ -93,7 +93,7 @@ function W.BuffTitle(fs, s)
     end
     if not Good(uk, s) then
         local later = NotNow(item, s, id)
-        if later then Later(fs, s) end
+        if later then Later(fs, s, true) end
         U.Lost("oneforall", s, later and "later" or "route", fs)   -- why, while /uadd missed on (lesson 108)
         return false
     end

@@ -199,3 +199,19 @@ three Dungeon Journal texts whose NPC now had a name. Rule: a test reads the add
 from the data, never from a number typed in. After `pin_addons.py` run `python3 -m unittest tools.test_harness
 tools.test_dj_prose` before the first `land.py`: its precheck does not run them. Check: `flow_ph_chat.lua` (`PV`),
 `flow_live.lua` (`F.byVariant`), `flow_routes.py`.
+
+**Lesson 56 again, a card's own tooltip repeats its name (OneForAll, 2026-12-28).** A buff card's title was ours, but
+the tooltip it opens starts with the buff's name alone, and the tooltip gate asks only our words, which hold no game
+names: it stayed English and saved no reason. The missed row named the card's title, so the first look went to the
+wrong place: a row keeps the path of its FIRST sighting (`UADD/Missed.lua`), only its count and dates move on. Rule: a
+frame whose title is a game name is checked together with the tooltip it opens; that line is known by the tooltip's
+owner, never let in as a bare name. A wait that ends in English says why (`U.Lost`: `tries`, `zz`). Fix:
+`UADD_OneForAll/CardWait.lua` (`T.Tip`, `T.IsTip`), `Chat.lua`. Check: `python3 tools/harness/flow_ofa.py --prove`,
+mutants `cardtip`, `cardtipowner`, `cardtipmemo`, `cardtipwait`, `cardlost`. The owner question ran on
+every tooltip line and broke the budget (lesson 84), so it starts with the first card (`W.Index` in `Cards.lua`).
+
+**Lesson 71 again, a line made while held, inside another one (Wuber, 2026-12-28).** A line filled while the
+original-text key was held is turned to Ukrainian at release by its template and values. A value that was itself such a
+line (a price in a longer line) was looked up only as a finished text, so it stayed English for good. Rule: at release
+a value is asked the same way as the whole line, with a depth limit. Fix: `UADD_Wuber/Back.lua` (`ns.Ukrainian`).
+Check: `python3 tools/harness/flow_wub.py --prove`, mutant "a filled value in a line made on hold".

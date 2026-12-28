@@ -45,7 +45,7 @@ A: all modules; P: some/once.
 - 61 P Nil-holed list: no #, keep count
 - 66 P Leatrix "F"+16 root: only by files/title
 - 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens real one
-- 71 P Page built while held: release: fix frames, tips, font; format keys stay
+- 71+ P Page built while held: release: fix frames, tips, font; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
 - 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
 - 77 P Core hook U.Hooks: Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow

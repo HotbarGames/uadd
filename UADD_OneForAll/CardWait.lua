@@ -84,7 +84,10 @@ local function Again(fs, en)
     local w = waits[fs]
     if not w or w.en ~= en or not ns.On() or U.AfterCombat(function() Again(fs, en) end) then return end
     local z = buttons[fs]
-    if z and z.on == nil then z.on = true end      -- never set by the addon: as it shows now
+    if z and z.on == nil then                      -- never set by the addon: as it shows now (3 s English: saved why)
+        z.on = true
+        U.Lost("oneforall", en, "zz", fs)
+    end
     Ask(fs, en)
 end
 
@@ -128,11 +131,16 @@ function T.Zz(c, fs, s, uk, room)
     return true
 end
 
-function T.Later(fs, en)
+-- name: a source's "not now", not a width. Its tries used up: English until the card's text changes, and why is saved.
+function T.Later(fs, en, name)
     if not (C_Timer and C_Timer.After) then return end
     local w = waits[fs]
     if not w or w.en ~= en then w = { en = en, n = 0, timer = false } waits[fs] = w end
-    if w.timer or w.n >= TRIES then return end
+    if w.timer then return end
+    if w.n >= TRIES then
+        if name then U.Lost("oneforall", en, "tries", fs) end
+        return
+    end
     w.n, w.timer = w.n + 1, true
     C_Timer.After(RETRY, function() w.timer = false U.SafeCall(Again, fs, en) end)
 end
@@ -146,4 +154,52 @@ function T.No(fs, s, why)
     local ok, shown = pcall(function() return U.Yes(fs:GetParent():IsShown()) end)
     if why ~= "nobuff" or (ok and shown) then U.Lost("oneforall", s, why, fs) end
     return false
+end
+
+-- The card's own tooltip (QoL.lua card's OnEnter): its first line is the buff's name alone, or "<item> (<hand>)". The
+-- tooltip gate asks only our words, which hold no game names, so that line stayed English over a title of ours
+-- (lessons 56, 110; the owner's game of 2026-12-28). Known by the tooltip's owner, a card of the reminder.
+local HAND = { mh = "main hand", oh = "off hand" }
+function T.Hovered()                               -- the buff key of the card the game tooltip belongs to, or nil
+    local h, tip = rawget(_G, "OneForAllBuffReminder"), rawget(_G, "GameTooltip")
+    if type(h) ~= "table" or type(tip) ~= "table" then return nil end
+    local okh, up = pcall(h.IsShown, h)             -- no card on screen: nothing more is asked (lesson 12)
+    if not okh or not U.Yes(up) then return nil end
+    local ok, c = pcall(tip.GetOwner, tip)
+    if not ok or U.Secret(c) or type(c) ~= "table" or type(rawget(c, "title")) ~= "table" then return nil end
+    local okp, p = pcall(c.GetParent, c)
+    if not okp or U.Secret(p) or p ~= h then return nil end
+    local key = U.Plain(rawget(c, "spell"))
+    return key and #key <= 120 and key ~= "Example buff" and key or nil
+end
+local function Line(key)                           -- that line as the addon writes it; its item, its hand
+    local item, hand = key:match("^(.+)@(%a%a)$")
+    if item and HAND[hand] then return item .. " (" .. HAND[hand] .. ")", item, HAND[hand] end
+    return key
+end
+function T.IsTip(s)
+    local key = T.Hovered()
+    return key ~= nil and s == (Line(key))
+end
+-- Ours for that line, or nil (it stays English) and true when a source says "not now" (asked again by the core).
+function T.Tip(s)
+    local key = T.Hovered()
+    if not key then return nil end
+    local line, item, hand = Line(key)
+    if s ~= line then return nil end
+    local W = ns.Words
+    local en, id, uk = item or key, nil, nil
+    if item then
+        id = T.ItemId(key, item)
+        local ok, v = pcall(W.P.Item, item, id)
+        uk = ok and v or nil
+    else
+        uk = W.Pieces.Spell(key)
+    end
+    if type(uk) ~= "string" or uk == en or uk:find("|", 1, true) or not uk:find("[\208-\210]") then
+        return nil, T.NotNow(item, en, id)
+    end
+    if not item then return uk end
+    local h = W.Translate(hand)
+    return h and (uk .. " (" .. h .. ")") or nil
 end

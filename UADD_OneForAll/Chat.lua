@@ -49,13 +49,20 @@ local function Chat()
 end
 
 -- Its tooltip's words: W, and after it its book tooltip's name and zone-alone lines (Books.lua W.BookTip; on its
--- windows such a name is known by its row only, lesson 56).
+-- windows such a name is known by its row only, lesson 56). Before it the name of a buff card, by the tooltip's owner
+-- (CardWait.lua T.Tip).
+local Card, waited = W.CardWait, false
 local function TipTranslate(s)
-    local uk = W.Translate(s)
+    local uk
+    uk, waited = Card.Tip(s)
+    if uk == nil then uk = W.Translate(s) end
     if uk == nil and W.BookTip then uk = W.BookTip(s) end
     return uk
 end
-local TW = { Translate = TipTranslate, Maybe = W.Maybe, Waited = W.Waited }   -- what U.TipLines reads of its words
+local function TipMaybe(s) return W.Maybe(s) or Card.IsTip(s) end
+-- The gate's kept answers hold for one card only (W.Index, U.MemoMaybe): set by the first card (Cards.lua BuffTitle).
+-- These words (Words.lua, not U.NewWords) have no Index and no Waited of their own: only a card's name can wait here.
+local TW = { Translate = TipTranslate, Maybe = TipMaybe, Waited = function() return waited == true end }
 C.TipTranslate = TipTranslate                     -- for the checks
 
 local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = TW, memo = W,

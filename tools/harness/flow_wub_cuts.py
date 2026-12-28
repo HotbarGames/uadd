@@ -24,6 +24,7 @@ MUTANTS = {
     "font not given back at off": ("Fonts.lua", "T.poppins = was\n", "T.poppins = false\n", "off"),
     "hold leaves Ukrainian": ("Module.lua", "    ns.LabelsTo(not state.held)\n", "", "hold"),
     "a half line": ("Words.lua", "if missed[a] or T[a] then return nil end", "", "halves"),
+    "a filled value in a line made on hold": ("Back.lua", "or depth < 4 and Line(a) and ns.Ukrainian(a, depth + 1) ", "", "halves"),
     "popups not ours": ("Fonts.lua", "    U.Popups.Sync(KEY)\nend", "end", "popups"),
     "a second wrap over another addon's": ("Fields.lua", "f.buried = true\n", "f.buried = nil\n", "wrapped"),
     "off leaves a popup Ukrainian": ("Module.lua", "        ns.Guard(ns.PopupsOut)()", "        ", "popups"),

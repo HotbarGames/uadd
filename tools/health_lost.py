@@ -6,18 +6,21 @@ Saved format, UADD_DB.health.lost (written only while "/uadd missed on"):
     fonts = "<UADD_CyrFont made>/<button copies made>" (each capped at 64),
     list = { ["why|mod|len:hash"] = { why, mod, en, path, n, at, l, px = "<ours>/<room>/<English>" px, "?" unknown } } }
 Prints plain lines, the reasons the player can see fixed first; returns the problem count (rows of the installed
-version; "route" and "later" rows only report: a game name no source has stays English by rule, lesson 9, and a
+version; "route", "later" and "zz" rows only report: a game name no source has stays English by rule, lesson 9, and a
 "not now" is asked again). Standard library only.
 """
 
-ORDER = ("cap", "font", "button", "box", "back", "width", "nobuff", "other", "odd", "later", "route")
+ORDER = ("cap", "font", "button", "box", "back", "width", "nobuff", "other", "odd", "tries",
+         "zz", "later", "route")
 WHAT = {"cap": "UADD's 64 font objects used up", "font": "a Cyrillic font did not take",
         "button": "a protected button, or a state that kept its font", "box": "the box guard gave it up",
         "back": "the addon's SetText kept its English", "width": "ours did not fit its room",
         "nobuff": "its card shows no buff", "other": "the title is not its card's buff",
-        "odd": "the title is no bare game name", "later": "the name's source said not now", "route": "no source has the name"}
+        "odd": "the title is no bare game name", "tries": "the name's source said not now to the last try",
+        "zz": "its snooze button was not set in time", "later": "the name's source said not now",
+        "route": "no source has the name"}
 CAP = 64
-REPORT = ("route", "later")     # report only: no source has the name (lesson 9), or it was asked again later
+REPORT = ("route", "later", "zz")   # report only: no source has the name (lesson 9), or it was asked again later
 
 
 def _n(v):
