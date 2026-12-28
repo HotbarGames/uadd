@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.4
 
 Нові:
 
@@ -16,6 +16,9 @@
 - Інший аддон поставив на всю гру шрифт без української (так уміють BetterBlizzFrames і EllesmereUI)? Наші тексти на екрані повернуть собі літери замість квадратиків.
 - Те саме в чаті: якщо його шрифт не знає української, аддони пишуть туди англійською, а не квадратиками.
 - TomTom: назви міток, які він зберігає й надсилає іншим гравцям, тепер англійською. На стрілці й у підказці вони, як і раніше, українською.
+- WhatTheWhisper і Dialogue UI: міняйте шрифт скільки завгодно, літери залишаться літерами.
+- Налаштування гри: українські назви сторінок аддонів у списку ліворуч більше не стають квадратиками.
+- OpenMap: крапка між словами в підказках на мапі більше не стає квадратиком.
 
 ---
 
@@ -33,6 +36,9 @@ Fixed:
 - Did another addon give the whole game a font with no Ukrainian in it (BetterBlizzFrames and EllesmereUI can)? Our texts on screen get their letters back instead of boxes.
 - The same in chat: if its font knows no Ukrainian, addons write there in English, not in boxes.
 - TomTom: the waypoint titles it saves and sends to other players are now in English. On the arrow and in the tooltip they are still in Ukrainian.
+- WhatTheWhisper and Dialogue UI: change the font as often as you like, letters stay letters.
+- Game options: the Ukrainian names of addon pages in the list on the left no longer turn into boxes.
+- OpenMap: the dot between words in map tooltips no longer turns into a box.
 
 ## 1.6.3
 
