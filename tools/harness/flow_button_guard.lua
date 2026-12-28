@@ -57,7 +57,8 @@ function M.boxFind()
         Bad(bad, U.CyrFix(fs, kept), "our font did not go on")
         fs:SetText(M.UK)
         Bad(bad, U.BoxWatched(fs), "not watched")
-        fs:SetFontObject(GameFontNormal)                    -- the addon puts its object back: no hook of ours sees it
+        H.step(1 / 60)                                      -- the font hook (Hooks.lua) is on; the object goes past it
+        H.Widget.SetFontObject(fs, GameFontNormal)
         Bad(bad, not H.drawsCyr(fs), "the setup: no boxes to find")
         local n = U.BoxRepairs()
         Pump(2.5)
@@ -148,13 +149,14 @@ function M.boxRetry()
         Bad(bad, U.CyrFix(fs, {}), "our font did not go on")
         fs:SetText(M.UK)
         Bad(bad, U.BoxWatched(fs) and H.drawsCyr(fs), "not watched or not drawn right")
+        H.step(1 / 60)                                      -- the font hook (Hooks.lua) is on
         local n = U.BoxRepairs()                            -- no look yet: the file's first probe is below
         H.fontFiles = setmetatable({}, { __newindex = files, __index = function(_, k)   -- the file not ready yet
             if k ~= cyr:lower() then return files[k] end
             asked = asked + 1
             if asked == 1 then error("font not ready") end
         end })
-        fs:SetFontObject(GameFontNormal)                    -- boxes now: the addon put its object back
+        H.Widget.SetFontObject(fs, GameFontNormal)          -- boxes now: the addon's object back, past the hook
         Pump(2.5)
         H.fontFiles = files                                 -- the file is ready now
         Bad(bad, asked > 0, "the setup: the Cyrillic file was never asked for")

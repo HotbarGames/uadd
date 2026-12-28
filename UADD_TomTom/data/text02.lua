@@ -3,12 +3,14 @@
 -- Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, w spaces, or a
 -- recipe "a SEP b" for slots that touch (tools/tt_rules.py GROUPS).
 -- S: templates put into TomTom.L itself (slots v and f only, no plural). K: texts that stay English in
--- TomTom.L because they also show in another addon's bar (its font has no Ukrainian letters).
+-- TomTom.L: they also show in another addon's bar (its font has no Ukrainian letters), or TomTom saves
+-- and sends them (a waypoint's title, tools/tt_rules.py TITLES).
 local _, ns = ...
 local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil end
 local M = ns.TT or { exact = {}, templates = {}, swap = {}, keep = {} }
 ns.TT = M
 local E, T, S, K = M.exact, M.templates, M.swap, M.keep
+E["63:bb3bc5cc"] = "|cffffff78/way local|r - Показує активні точки маршруту в поточній зоні"
 E["63:c1562bfb"] = "  /ttpaste list - Показати назви збережених сторінок"
 E["63:e50b9fe7"] = "Визначає частоту оновлення стрічки даних стрілки."
 E["65:1e3caa82"] = "Визначає, в яких одиницях показувати відстані (ярди, метри, авто)"
@@ -112,7 +114,6 @@ S["10:787b92c4"] = "Гравець: %s"
 S["13:4295f08e"] = "%d км %d м до точки"
 S["13:f092c972"] = "%s ярд. до точки"
 S["15:e3eab85a"] = "Збережені сторінки: %s"
-S["16:34449acc"] = "Точка маршруту від %s"
 S["16:3a6b38ce"] = "Керується: %s"
 S["24:1bdc784f"] = "Видалити профіль «%s»?"
 S["27:e8ed57b3"] = "%sУ цій зоні немає точок маршруту"
@@ -124,5 +125,10 @@ S["60:98986d28"] = "|cffffff78TomTom|r: Не вдалося надіслати �
 S["65:c5852be4"] = "Скопіювати всі налаштування з профілю «%s» у поточний профіль?"
 S["8:67e3f58b"] = "Звідки: %s"
 S["8:b3b35e8d"] = "%d м до точки"
+K["11:3b6fe30b"] = true
+K["15:f3d4f640"] = true
+K["16:34449acc"] = true
 K["16:765b3390"] = true
+K["7:17d3a3e7"] = true
 K["8:06609611"] = true
+K["9:ea526f57"] = true

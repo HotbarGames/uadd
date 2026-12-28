@@ -178,7 +178,7 @@ line `LF` shows must be a text we find, and our words turn it whole Ukrainian or
 **What went wrong.** Details! Damage Meter sets the player's font file by hand after a text is drawn: it reads the
 size back and calls SetFont with its file, and again a second later from a timer. Its options preview is a window
 numbered 90, made later. Our walker had put Ukrainian in its title, then the file came in. The core SetFont repair
-(lesson 77) fixes only files the glyph table knows, and this file was not one of them, so the title drew boxes.
+(lesson 77) fixed only files the glyph table knows (since 2026-12-28 any other file too), so the title drew boxes.
 UADD's box detector found it; the harness did not, because its stand-in never set a font after the text.
 
 **Rule.** A module whose addon sets its own font files puts a SetFont post-hook on each text it answered (as its

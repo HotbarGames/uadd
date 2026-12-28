@@ -138,6 +138,7 @@ def run_all(cache=None):
     import flow_wql
     import flow_bs
     import flow_button
+    import flow_chat_table
     import flow_font_chat
     import flow_font_sweep
     import flow_spfdots
@@ -226,7 +227,7 @@ def run_all(cache=None):
         ("cua", flow_classicua), ("qtag", flow_qtag), ("qcoords", flow_questie_coords), ("ql", flow_questie_lang), ("qctl", flow_controls), ("qjourney", flow_questie_journey), ("qgame", flow_questie_gamewords), ("keynotice", flow_keynotice),
         ("cuaapi", flow_cua_api),
         ("focus", flow_focus),
-        ("fontsweep", flow_font_sweep), ("fontchat", flow_font_chat),
+        ("fontsweep", flow_font_sweep), ("fontchat", flow_font_chat), ("chattable", flow_chat_table),
         ("button", flow_button), ("spfdots", flow_spfdots), ("testwin", flow_testwin), ("testpanel", flow_testpanel), ("omh", flow_openmap_hold), ("omp", flow_openmap_pills),
         ("omn", flow_openmap_nodes), ("safe", flow_safe), ("tipwait", flow_core_tipwait), ("all", flow_all), ("selftest", flow_selftest),
         ("keyjudge", flow_keyjudge), ("lost", flow_lost),

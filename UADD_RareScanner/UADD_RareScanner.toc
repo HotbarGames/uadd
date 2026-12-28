@@ -19,6 +19,7 @@ data/text05.lua
 data/text06.lua
 data/text07.lua
 data/text08.lua
+ChatKeys.lua
 Module.lua
 Options.lua
 Popups.lua

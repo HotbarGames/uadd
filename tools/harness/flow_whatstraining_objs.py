@@ -11,6 +11,8 @@ M.objState, M.objKept in flow_whatstraining.lua). A pooled row that takes its ow
 it): off while held leaves that object, never the old record's (mutant `heldswitch`).
 A label the addon set by hand (ours on by hand) that then takes another object while ours is on: held, ours on
 it; off gives back that object (M.handLabel, mutant `handobj`).
+A label that takes another object in the frame ours went on, with no text after it, as the crafting page's header does
+when the page opens: ours over it in that frame (M.objSameFrame, mutant `refix`); the core's hook comes a frame later.
 
   python3 tools/harness/flow_whatstraining_objs.py --prove   (or flow_whatstraining.py --prove): each mutant
   cuts one part of the fix out of UADD_WhatsTraining/Screen.lua and wants the step to fail.
@@ -90,7 +92,12 @@ def objects(check, M, p):
     check("labels from a font object, off while held: the English in its own file, no record; a row's object set "
           "while held, then off: that object, not the old one; on: ours again",
           ok3, (off_held, off_held_kept, released, again2, switched_off, again3))
-    return ok1 and ok2 and ok3 and hand(check, M, p, want)
+    v = M.objSameFrame(lua_str(fw.UNKNOWN), lua_str(p["label"]))
+    text, cyr, size, hooked = txt(v[1]), bool(v[2]), float(v[3]), bool(v[4])
+    ok4 = text == want and cyr and size == OBJ_B[1] and not hooked
+    check("a label that takes another font object in the very frame ours went on (the core's font hook is not on it "
+          "yet): ours in a Cyrillic file at the new size, in that frame", ok4, (text, cyr, size, hooked))
+    return ok1 and ok2 and ok3 and ok4 and hand(check, M, p, want)
 
 
 def _hand(M):
@@ -147,7 +154,8 @@ CUTS = {
                  "    if not kept[fs] then return end\n    pcall(U.FontsForced, U.CyrUnfix, fs, kept)\n"),
     # held, the addon sets its own object over ours: the stale record stays, off while held puts the old one back
     "heldswitch": ("Screen.lua", "        if not U.FontOursOn(fs) then kept[fs] = nil end\n", ""),
-    # a font object switch while ours is on: no fix again (Cyrillic in the new object's Latin file)
+    # a font object switch while ours is on: no fix again (Cyrillic in the new object's Latin file). Since 2026-12-28 the
+    # core's hook (UADD/Hooks.lua) mends that too, but only from the frame after ours went on: the same-frame check
     "refix": ("Screen.lua", "    local ok, took = pcall(Cyr, fs)", "    local ok, took = true, true"),
     # a new font object while our hand-set file stays: the record keeps the old object (held and off give it back)
     "handobj": ("Screen.lua", "    U.SafeCall(NewObject, self)\n", ""),

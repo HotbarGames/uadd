@@ -22,8 +22,10 @@ data/text09.lua
 data/text10.lua
 data/text11.lua
 data/text12.lua
+ChatKeys.lua
 Swap.lua
 Static.lua
+ChatLines.lua
 Game.lua
 Copies.lua
 Fonts.lua

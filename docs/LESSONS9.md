@@ -89,13 +89,14 @@ hand list. Each use is saved in health.charfix. Check: `python3 -m unittest tool
 Glue, CharFix and the font kept over another addon's SetFont lived in each module, so a module that forgot one
 drew boxes. Rule: each text UADD wrote is checked at one core point, U.Hooks (`UADD/Hooks.lua`). It watches every
 text our font took on (CyrOnLocked, CyrOnOwn): its later SetText goes through Glue and CharFix; a later SetFont or
-SetFontObject that puts on a file lacking our letters gets our font back at once. UADD's own give-back is never
-fought; it gives up after 8 tries (U.BoxGiveUp). Hooks are per object (hooksecurefunc), never on the FontString
-metatable, which runs on every SetText of the game (lesson 12). Tooltip lines: U.TipFix; game menu rows: U.MenuRow.
+SetFontObject that puts on a file not known to have our letters gets our font back at once. UADD's own give-back is
+never fought; it gives up after 8 tries in one frame (U.BoxGiveUp), not in a text's life (a size slider). Hooks are
+per object (hooksecurefunc), never on the FontString metatable, which runs on every SetText of the game (lesson 12).
+Tooltip lines: U.TipFix; game menu rows: U.MenuRow.
 The core never rewrites a text behind a module that compares its own text at off (it calls no Glue.Watch), and its
 font hooks register one frame after the module's own, so the module's record of the old font comes first.
 The modules' own Glue.Watch cuts (flow_fqp `fglue`, flow_dj_pvp_dots `glue`) no longer break a step and were
-dropped. Check: `python3 -m unittest tools.test_hooks` (25 cases, 10 mutants, wrap among them).
+dropped. Check: `python3 -m unittest tools.test_hooks` (its cases and mutants, wrap among them).
 
 ## Later cases of older lessons
 

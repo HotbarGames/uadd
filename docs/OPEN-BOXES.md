@@ -14,21 +14,51 @@ is released.** Any module, any window, also when it shows only for a moment (the
 
 ## Cases
 
-- OPEN 2026-12-27, in 1.6.3 too, what is left of the chat case (the rest is closed below): the chat's font has no
-  Cyrillic (an addon that puts one font on all text) and an addon prints our Ukrainian from its OWN word table, which our
-  module filled. Left, each with a few printed lines: Bagnon (its /-command help, two errors), BugSack, Forever Quest
-  Pins, GatherMate2, LiteMount, OpenMap, Scrap (sold, repaired), TellMeWhen, TomTom (lines with no game name),
-  WhatTheWhisper, Wuber. To see it: such a font setting with a Latin-only font, then `/wtw help`. Not this case: BigWigs,
-  Deadly Boss Mods, Mastercraft and all modules whose chat lines go through U.ChatHook or U.PrintHook.
+- OPEN 2026-12-28, in 1.6.3 too: WhatTheWhisper, boxes that stay. To see it: its settings, Font: "Friz Quadrata",
+  "Morpheus" or "Skurri" (one click from its default font is enough), or log in with one of them saved. Found by our own
+  run with the real addon's code: 39 shown and 23 hidden texts were boxes at once, 62 still after 6 s. Cause: our words
+  go in through its own word table onto its 12 own font objects, and nobody notes those texts, so the look once a second
+  never sees them. Tried in memory only: our file put on those 12 objects in the same call its font is set: 0 boxes on
+  all 14 fonts of its list and at login. Not known yet: 10 to 12 Cyrillic texts count as boxes after the module is off.
 
 - OPEN 2026-12-28, in 1.6.3 too (there longer), what is left of the case of the addon's own font object (closed below):
-  short boxes on a text of ours there after its font turned Latin. Measured in the harness only. (a) An addon sets its
-  font on every font object: boxes from that moment till our work reaches the text, 60 texts a frame from the next
-  frame on: a closed window of 300 texts opened 1 or 2 frames later had them for 4 frames (0.07 s); of 4000 texts the last
-  hidden ones for 0.55 s. (b) It changes only its own object: up to a second more, as we look once a second; with 3000
-  texts, the font changed again while theirs was going back, 1.47 s at most. (c) It sets a Latin file by hand on
-  the texts themselves and touches no font object: 50 to 100 such texts are looked at a second, so 1 s for a few, 22 s
-  for the last of 1000 changed at once (the box guard was on in that run).
+  short boxes on a text of ours there after its font turned Latin. A review found settings of real addons that do (a),
+  (b) and (c). (a) An addon sets its font on every font object: boxes till our work reaches the text, 60 texts a frame
+  from the next frame on. In our made-up runs a closed window of 300 texts opened 1 or 2 frames later had them for 4
+  frames (0.07 s); of 4000 texts the last hidden ones for 0.55 s. To see it: BetterBlizzFrames, its "one font for all
+  text" and that font list, live: a frame or a few (by reading the code). (b) It changes only its own object: up to a
+  second, as we look once a second; in a made-up run with 3000 texts, the font changed again while theirs was going back,
+  1.47 s at most. To see it: Dialogue UI, Font "Arial Narrow", then System or Default (by reading the code). (c) Its own
+  object holds the client's FRIZQT__.TTF: we cannot tell it from a game font family, which draws Cyrillic. To see it:
+  WhatTheWhisper settings, Font "Arial Narrow", then "Friz Quadrata": 40 of 40 texts were boxes till the look once a
+  second (the review's probe, with its texts noted by hand; in the game they are not: the line above). In a made-up run only the box guard mended such a text, in about 3 s, and never one under
+  3 Cyrillic letters.
+  No action of a player that leads to these two was found: (d) An addon's own hook on a text sets its Latin file back
+  after ours, inside the same call, or a file comes in the very frame our font went on: boxes for one frame (the second
+  on 4 Plater texts, the font changed by our test). (e) Ukrainian texts our font never went on and nobody noted
+  (U.OwnCyr), drawn by the addon itself in its own Cyrillic font: a Latin file set on them stays, with boxes. Dungeon
+  Journal (its options), Wuber, Questie's options, one EllesmereUI menu row; the font changed by our test.
+  Any other file set by hand on a text: closed below.
+
+Closed 2026-12-28 (found by a review, no in-game look), in 1.6.3 too: an addon printed our Ukrainian from its OWN word
+table while the chat's font had no Cyrillic. Fixed: the printed keys (each module's ChatKeys.lua) give the addon's
+English then (UADD/ChatTable.lua, asked in the same call when a chat window or the font object it follows changes);
+EllesmereUI, Dungeon Journal and Wuber ask at each call; TomTom's own waypoint titles stay English, saved ones go back
+once. Check: `python3 tools/harness/flow_chat_table.py --prove`, `python3 -m unittest tools.test_chat_keys`.
+
+Closed 2026-12-28, found by our own experiment with the real addons' code (no in-game look, rule of 2026-12-02), in 1.6.3
+too, every module, on each text the core knows (the rest: (e) above): an addon sets a font file BY HAND
+(SetFont) on a text that shows our Ukrainian. Four holes, all in the core hook (UADD/Hooks.lua). (1) A file our glyph
+table does not know (a player's SharedMedia font) passed as good: boxes. (2) FRIZQT__.TTF by hand on a text that has a game
+font object passed as that object's family. (3) After 8 fonts in a text's whole life we gave up on it, so a size slider left it
+for good without our font. (4) A font set in the frame between our font and our hook was never looked at (a Plater prompt: «Ні»
+is too short for the box guard, so boxes for good). Fixed: any file by hand that we do not surely know to have
+Cyrillic gets ours in the same call; tries are counted per frame, not per life; a text is looked at once when its
+hook goes on; the texts left on the addon's own font (UADD/OwnFont.lua U.OwnCyr) have the hook too. When an addon's own
+hook fights back inside one call and wins, the text goes English for the session, or, when no English of it is
+known, gets ours a frame later. Off gives the player's file back. In a fight a secure frame's text
+cannot be changed: it waits for the fight's end. Check: `python3 tools/harness/flow_font_sweep.py --prove` steps 23-27
+(mutants `handunknown`, `handfamily`, `handframe`, `handlook`, `handshared`, `handcap` and more), `python3 -m unittest tools.test_hooks`.
 
 Closed 2026-12-27, found while fixing the font objects' case below (no in-game look, rule of 2026-12-02), in 1.6.3 too:
 the chat, when an addon set a font with no Cyrillic on it. UADD's own messages, the lines our modules translate and what

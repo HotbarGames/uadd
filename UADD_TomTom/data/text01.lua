@@ -3,7 +3,8 @@
 -- Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, w spaces, or a
 -- recipe "a SEP b" for slots that touch (tools/tt_rules.py GROUPS).
 -- S: templates put into TomTom.L itself (slots v and f only, no plural). K: texts that stay English in
--- TomTom.L because they also show in another addon's bar (its font has no Ukrainian letters).
+-- TomTom.L: they also show in another addon's bar (its font has no Ukrainian letters), or TomTom saves
+-- and sends them (a waypoint's title, tools/tt_rules.py TITLES).
 local _, ns = ...
 local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil end
 local M = ns.TT or { exact = {}, templates = {}, swap = {}, keep = {} }
@@ -227,4 +228,3 @@ E["62:5d317e0a"] = "|cffffff78/way block|r - Показує стан блоку 
 E["62:9f4a849b"] = "Визначає частоту оновлення стрічки даних координат."
 E["63:0992a0f4"] = "Цей параметр задає масштаб тексту заголовка."
 E["63:0c9b074a"] = "  /ttpaste load [назва] -Завантажити збережену сторінку у вікно вставки"
-E["63:bb3bc5cc"] = "|cffffff78/way local|r - Показує активні точки маршруту в поточній зоні"

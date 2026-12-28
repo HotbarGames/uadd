@@ -2,27 +2,36 @@
 
 A `--prove` run cuts a fix on purpose and wants the flow's step to fail. None of them ran in the push, so a step
 could rot into "always passes" unseen. Each one included here is run as `python3 tools/harness/<flow>.py --prove`,
-all side by side, so the file costs about the slowest one. A run is a FAIL (with a repro line) when it exits
-non-zero, runs past TIMEOUT, or prints no line that shows its cuts ran (EVIDENCE). A "skipped" line is a FAIL when
-the pinned addons are there, and a skip "NOT CHECKED" when they are not. Never trust the exit code alone:
-flow_whatstraining_objs once printed "skipped: ... nothing to prove" and exited 0.
+all side by side (2026-12-28, 8 cores, twice each: 66 and 73 s; at most 16 processes at a time: 80 and 83 s).
+A run is a FAIL (with a repro line) when it exits non-zero, runs past a limit, or prints no line that shows its cuts
+ran (EVIDENCE). A "skipped" line is a FAIL when the pinned addons are there, and a skip "NOT CHECKED" when they are
+not. Never trust the exit code alone: flow_whatstraining_objs once printed "skipped: ... nothing to prove" and exited 0.
+
+The limits (tools/prove_run.py, tested in tools/test_prove_run.py) judge "too slow" by CPU time, of the prove and its
+workers, so a busy PC does not fail a good prove (2026-12-28: 90 s of wall time did, in a push); the wall time only stops
+one that hangs. No process of a prove outlives its run.
 
 LEFT_OUT: the proves not run here, each with its time (seconds, one run, 2026-12-01) and why. Run them by hand:
 `python3 tools/harness/<flow>.py --prove`.
 """
 import os
 import re
-import subprocess
 import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, "harness")]
 import addons_path  # noqa: E402
+import prove_run  # noqa: E402
+from prove_part import part  # noqa: E402
 
-TIMEOUT = 90   # a prove that needs more than this is slow: move it to LEFT_OUT
+CPU_LIMIT = 120     # seconds of CPU: about twice the slowest run, 47-62 s (2026-12-28); a busy PC adds up to a third
+WALL_LIMIT = 480    # seconds: only for a prove that hangs (the slowest took 92 on a busy PC)
+# Over the CPU limit on a busy PC as one run (96-170 and 80-133 s): each part is a run of its own (`--prove 1/2`), and
+# all the cuts still run.
+PARTS = {"flow_font_chat": 2, "flow_font_sweep": 2}
 
 # One line of a real run's output that shows the cuts ran (read from the real outputs, 2026-12-01).
 PROOF = r"^proof ok\b"
@@ -35,6 +44,7 @@ EVIDENCE = {
     "flow_button": [PROOF, CUTS, PASSED],
     "flow_font_sweep": [CUTS],
     "flow_font_chat": [CUTS],
+    "flow_chat_table": [CUTS],
     "flow_att": [PROOF, CUTS, PASSED],
     "flow_safe": [PROOF],
     "flow_core_tipwait": [PROOF],
@@ -104,12 +114,17 @@ def pinned():
         return bool(os.environ.get("UADD_ADDONS_DIR"))
 
 
-def judge(flow, rc, out, timed_out, have_pin):
-    """Returns ("ok" | "skip" | "fail", message). `out` is the run's stdout and stderr."""
-    repro = f"repro: python3 tools/harness/{flow}.py --prove"
+def jobs():
+    """Every run: (flow, its part or "")."""
+    return [(f, f"{i}/{PARTS[f]}" if f in PARTS else "") for f in EVIDENCE for i in range(1, PARTS.get(f, 1) + 1)]
+
+
+def judge(flow, rc, out, why, have_pin, which=""):
+    """Returns ("ok" | "skip" | "fail", message). `out` is the run's stdout and stderr, `why` the limit it ran past."""
+    repro = f"repro: python3 tools/harness/{flow}.py --prove {which}".rstrip()
     tail = "\n".join(out.strip().splitlines()[-6:])
-    if timed_out:
-        return "fail", f"{flow}: ran past {TIMEOUT} s (a slow prove goes to LEFT_OUT)\n{repro}\n{tail}"
+    if why:
+        return "fail", f"{flow}: {why} (make it faster, else PARTS or LEFT_OUT)\n{repro}\n{tail}"
     if rc != 0:
         return "fail", f"{flow}: exit {rc}\n{repro}\n{tail}"
     lines = out.splitlines()
@@ -125,13 +140,20 @@ def judge(flow, rc, out, timed_out, have_pin):
     return "fail", f"{flow}: no line shows its cuts ran (wanted one of {EVIDENCE[flow]})\n{repro}\n{tail}"
 
 
-def run_one(flow):
-    try:
-        p = subprocess.run([sys.executable, os.path.join("tools", "harness", flow + ".py"), "--prove"], cwd=REPO,
-                           capture_output=True, text=True, errors="replace", timeout=TIMEOUT)
-        return flow, p.returncode, p.stdout + p.stderr, False
-    except subprocess.TimeoutExpired as e:
-        return flow, None, str(e.stdout or ""), True
+def run_one(flow, which="", cpu_limit=CPU_LIMIT, wall_limit=WALL_LIMIT):
+    cmd = [sys.executable, os.path.join("tools", "harness", flow + ".py"), "--prove"] + [which] * bool(which)
+    return prove_run.run(cmd, cpu_limit, wall_limit, REPO)
+
+
+def run_all(todo):
+    """{job: its Run}, all side by side."""
+    with ThreadPoolExecutor(max_workers=len(todo)) as ex:
+        futures = {job: ex.submit(run_one, *job) for job in todo}
+        try:
+            return {job: f.result() for job, f in futures.items()}
+        except BaseException:                       # Ctrl+C: nothing goes on behind it
+            prove_run.STOP.set()
+            raise
 
 
 class TestProve(unittest.TestCase):
@@ -139,16 +161,13 @@ class TestProve(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        with ThreadPoolExecutor(max_workers=len(EVIDENCE)) as ex:
-            for flow, rc, out, to in ex.map(run_one, sorted(EVIDENCE)):
-                cls.results[flow] = (rc, out, to)
+        cls.results = run_all(jobs())
 
     def test_each_prove(self):
         have_pin = pinned()
         fails, skips = [], []
-        for flow in sorted(EVIDENCE):
-            rc, out, to = self.results[flow]
-            kind, msg = judge(flow, rc, out, to, have_pin)
+        for (flow, which), r in sorted(self.results.items()):
+            kind, msg = judge(flow, r.rc, r.out, r.why, have_pin, which)
             (fails if kind == "fail" else skips if kind == "skip" else []).append(msg)
         if fails:
             self.fail("\n\n".join(fails))
@@ -168,8 +187,8 @@ class TestJudge(unittest.TestCase):
     """The judge catches each bad case (fake outputs)."""
     GOOD = "ok  x\nproof ok  safe 8: fine\n"
 
-    def j(self, out, rc=0, to=False, pin=True, flow="flow_safe"):
-        return judge(flow, rc, out, to, pin)[0]
+    def j(self, out, rc=0, why="", pin=True, flow="flow_safe"):
+        return judge(flow, rc, out, why, pin)[0]
 
     def test_good(self):
         self.assertEqual(self.j(self.GOOD), "ok")
@@ -177,7 +196,7 @@ class TestJudge(unittest.TestCase):
 
     def test_bad_cases(self):
         self.assertEqual(self.j(self.GOOD, rc=1), "fail")
-        self.assertEqual(self.j("", to=True), "fail")
+        self.assertEqual(self.j(self.GOOD, why="ran past 1 s"), "fail")
         self.assertEqual(self.j("hello\n"), "fail")
         self.assertEqual(self.j("proof ok\nPROOF BAD tt: menu C:\n"), "fail")
         self.assertEqual(self.j("5/6 cuts break their step\n", flow="flow_wql"), "fail")
@@ -185,6 +204,20 @@ class TestJudge(unittest.TestCase):
 
     def test_skip_without_pin(self):
         self.assertEqual(self.j("skipped: nothing to prove\n", pin=False), "skip")
+
+    def test_parts(self):
+        """The parts of a prove run every cut once; each part is a job; a part that is not there is an error."""
+        for n in (1, 2, 3):
+            got = [part("abcdefg", ["--prove", f"{i}/{n}"]) for i in range(1, n + 1)]
+            self.assertEqual(sorted(sum(got, [])), list("abcdefg"))
+        self.assertEqual(part("abc", ["--prove"]), list("abc"))
+        for bad in (["0/2"], ["3/2"], ["x/2"], ["1/9"], ["1/2", "2/2"]):
+            self.assertRaises(ValueError, part, "abc", bad)
+        for flow, n in PARTS.items():
+            self.assertEqual([w for f, w in jobs() if f == flow], [f"{i}/{n}" for i in range(1, n + 1)])
+            with open(os.path.join(HERE, "harness", flow + ".py"), encoding="utf-8") as f:
+                self.assertIn("run = part(CUTS, args)", f.read(), flow)
+        self.assertEqual({f for f, _ in jobs()}, set(EVIDENCE))
 
 
 if __name__ == "__main__":

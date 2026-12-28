@@ -11,8 +11,8 @@
 --   * Never written: a template with an `n` slot (a game name: an NPC, a chest, an item) or a `u` slot
 --     ("1h 5m"): what fills it may be English, so the line would be half Ukrainian (CLAUDE.md "No half
 --     translations"): such a line stays all English. A `t` slot's words (INNER) must be ours too.
---     Also STAY below: CHAT_NOTIFICATION_RARE goes to the General channel, to other players; the rest
---     are saved in RareScanner's own data. They stay English.
+--     Also STAY below: CHAT_NOTIFICATION_RARE goes to the General channel, to other players, and EVENT to
+--     TomTom, which sends it; the rest are saved in RareScanner's own data. They stay English.
 --   * Words RareScanner read once while loading (its settings tables, its pop-ups, its settings page
 --     names) are put right in Options.lua; Fonts.lua gives our words a font with Ukrainian letters;
 --     Wanted.lua keeps the wanted-rare raid warning (our title glued to a name) whole English; Names.lua
@@ -30,6 +30,7 @@ local STAY = {
     CUSTOM_NPC_GROUP_DEFAULT = true,  -- these two are saved as a default group's name in RareScanner's
     EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT = true, -- saved data: ours would stay there with the module off
     CONTAINER = true,                 -- a nameless treasure's name: saved, then compared with this text
+    EVENT = true,                     -- a nameless event's name: TomTom's waypoint title, sent to other players
 }
 -- The words RareScanner fills into a template's `t` slots (tools/rs_rules.py INNER, kept the same by
 -- tools/test_rs_text.py): the template is ours only when each of them is ours too.
@@ -176,8 +177,7 @@ function ns.SwapOut()
     local L = Locale()
     if not L then return end
     for key, en in pairs(saved) do rawset(L, key, en) end
-    wipe(ours)
-    swapped = 0
+    wipe(ours) swapped = 0
 end
 
 function ns.Swapped() return swapped end
@@ -295,5 +295,6 @@ local function Command(args)
         for _, line in ipairs(HELP) do U.Print("  " .. line) end
     end
 end
-
+U.ChatTable(ns, { table = Locale, all = true, known = { ours = ns.AL, english = ns.English, count = ns.Swapped },
+    wrap = { { ns, "SwapIn", "SwapOut", "WithEnglish" } } })                                     -- all: its own window
 U.RegisterModule("rarescanner", { title = "RareScanner", Status = Status, Command = Command })

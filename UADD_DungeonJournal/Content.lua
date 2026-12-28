@@ -170,6 +170,7 @@ function K.Strings()
     return Proxy(function(key)
         local game = ns.PvP and ns.PvP.Game(key)
         if game ~= nil then return game or nil end
+        if ns.chatKeys[key] and UADD.ChatBad() then return nil end   -- printed: English (UADD/ChatTable.lua)
         return S[key]
     end)
 end

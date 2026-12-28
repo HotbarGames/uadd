@@ -1,4 +1,5 @@
--- UADD - TomTom: the arrow's title and a pin tooltip's title, when it is a waypoint named after its map.
+-- UADD - TomTom: the arrow's title and a pin tooltip's title, when it is a waypoint named after its map (and on the
+-- arrow a title TomTom itself gave: ChatTitles.lua).
 --
 -- OpenMap gives TomTom its map's English name as the title of a pin with no note (C_Map.GetMapInfo().name).
 -- It is a game name: ours from ClassicUA or UALL Forever (core U.Place), only when it is the name of the
@@ -25,7 +26,7 @@ local function Guard(fn)
 end
 
 local Title = { busy = false, hooked = false, arrow = false, count = 0, map = nil, en = nil, uk = nil,
-    ken = nil, kmap = nil, kuk = false, wen = nil, later = false, tries = 0 }
+    ken = nil, kmap = nil, kway = nil, kuk = false, wen = nil, later = false, tries = 0 }
 ns.Title = Title
 
 local function UserMap()
@@ -69,15 +70,17 @@ function Title.OnText(fs, text)
     Title.en, Title.uk = U.Plain(text), nil
     local en = Title.en
     if not en or not ns.WordsWanted() then return end
-    if en ~= Title.ken or Title.map ~= Title.kmap then
+    local way = ns.Target()                                         -- typed or TomTom's own: its waypoint tells
+    if en ~= Title.ken or Title.map ~= Title.kmap or way ~= Title.kway then
         if en == Title.wen and Title.later then return end          -- asked already; the timer asks again
-        local uk, wait = ns.Place(en, Title.map, UserMap())
+        local uk, wait = ns.TitleWord(en, way), nil                 -- TomTom's own title: ChatTitles.lua
+        if not uk then uk, wait = ns.Place(en, Title.map, UserMap()) end
         if wait and CanWait() then                                  -- after 10 tries: English, kept
             Title.wen = en
             Title.Later()
             return
         end
-        Title.ken, Title.kmap, Title.kuk = en, Title.map, uk or false
+        Title.ken, Title.kmap, Title.kway, Title.kuk = en, Title.map, way, uk or false
     end
     if not Title.kuk then return end
     PutTitle(fs, Title.kuk)
@@ -128,4 +131,5 @@ function Title.Install()
         Title.arrow = true
         hooksecurefunc(A, "SetCrazyArrow", Guard(OnArrow))
     end
+    ns.WatchWays()                                  -- the waypoint of a chat line: ChatTitles.lua
 end

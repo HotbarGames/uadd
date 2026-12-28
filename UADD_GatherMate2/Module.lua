@@ -134,4 +134,7 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { hash = true, table = ns.Swap.Locale, wrap = { { ns.Swap, "SwapIn", "SwapOut" } } })
+
 U.RegisterModule("gathermate2", { title = "GatherMate2", Status = Status, Command = Command })

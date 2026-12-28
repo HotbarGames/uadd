@@ -1,8 +1,9 @@
 """UADD/Hooks.lua and CharFix's letter rule (box fix, 2026-12-04), in a real Lua 5.1 VM (lupa) with the real glyph
 table and test_char_fix's stand-in of the client's FontStrings:
   * CharFix never drops a LETTER (Korean, Chinese, Greek with no font switch): the text stays as it came, how=keep;
-  * U.Hooks.Watch: an addon's later SetFont that puts a file lacking our letters on a Cyrillic text gets our font
-    again at once; an English text (off, held) is left; a ping-pong gives up after MAX (no loop);
+  * U.Hooks.Watch: an addon's later SetFont that puts a file not known to have our letters on a Cyrillic text gets our
+    font again at once; an English text (off, held) is left; a ping-pong within one frame gives up after MAX (no loop),
+    a size slider never does; the same font every frame is cheap; a font set before the hook went on is looked at;
   * the wrap of U.CyrOnLocked: the font hook one frame later (after the module's own), never U.Glue behind a module's
     back (it compares its text at off), never on a game tooltip's line; U.FontBack gives the addon's newest font;
   * U.TipFix (Lines.lua's tooltip lines): (a)+(c), no switch; U.MenuRow: one handler for a game menu row.
@@ -34,6 +35,8 @@ function U.BoxGiveUp(fs) GAVEUP[fs] = true end
 BACKS, TIMERS = {}, {}
 function U.FontBack(fs, was) BACKS[fs] = was or true fs:SetFont(LAT, 12, "") end
 function U.SaveFont(fs) local p, s, f = fs:GetFont() return { path = p, size = s, flags = f } end
+NOW = 1
+function GetTime() return NOW end
 C_Timer = { After = function(_, f) TIMERS[#TIMERS + 1] = f end }
 function RunTimers() local t = TIMERS TIMERS = {} for _, f in ipairs(t) do f() end end
 """
@@ -72,8 +75,37 @@ ok("english: their font kept (off, held)", fs:GetFont() == LAT)
 local p = NewFS()
 H.Watch(p, "mod")
 p:SetText("Привіт")
-for _ = 1, 12 do p:SetFont(LAT, 12, "") end
-ok("ping-pong: gives up after MAX, no loop", GAVEUP[p] == true and p:GetFont() == LAT)
+for _ = 1, 9 do p:SetFont(LAT, 12, "") end
+ok("ping-pong in one frame: gives up after MAX, no loop", GAVEUP[p] == true and p:GetFont() == LAT)
+RunTimers()
+ok("given up, still Ukrainian: ours a frame later", p:GetFont() == CYR)
+p:SetFont(LAT, 14, "")
+RunTimers()
+ok("given up, a new font: ours a frame later too", p:GetFont() == CYR)
+local sl = NewFS()
+H.Watch(sl, "mod")
+sl:SetText("Привіт")
+for i = 1, 40 do NOW = NOW + 0.02 sl:SetFont(LAT, 8 + i, "") end
+ok("a size slider: 40 frames, never gives up", not GAVEUP[sl] and sl:GetFont() == CYR)
+-- the same font by hand every frame: one SetFont of ours, no take, no save
+local sa, takes, take = NewFS(), 0, U.CyrOnLocked
+H.Watch(sa, "mod")
+sa.noObject = true
+sa:SetText("Привіт")
+U.CyrOnLocked = function(...) takes = takes + 1 return take(...) end
+for _ = 1, 20 do NOW = NOW + 0.02 sa:SetFont(LAT, 12, "") end
+U.CyrOnLocked = take
+ok("the same font every frame: taken once", takes == 1 and sa:GetFont() == CYR)
+-- an addon's own hook that answers our SetFont with its file, inside our call
+local an = NewFS()
+an.noObject = true
+hooksecurefunc(an, "SetFont", function(f)
+    if f:GetFont() ~= LAT then f:SetFont(LAT, 12, "") end
+end)
+H.Watch(an, "mod")
+an:SetText("Привіт")
+an:SetFont(LAT, 12, "")
+ok("their hook answers inside our call: ours by the shared SetFont", an:GetFont() == CYR and not GAVEUP[an])
 local o = NewFS()
 H.Watch(o, "mod")
 o:SetText("Привіт")
@@ -91,7 +123,9 @@ local unk = NewFS()
 H.Watch(unk, "mod")
 unk:SetText("Привіт")
 unk:SetFont("Interface\\AddOns\\X\\font.ttf", 12, "")
-ok("a file the table does not know: left", unk:GetFont() == "Interface\\AddOns\\X\\font.ttf")
+ok("a file the table does not know: ours", unk:GetFont() == CYR)
+U.FontBack(unk, { path = LAT, size = 12 })
+ok("and at off the addon's file goes back", BACKS[unk] and BACKS[unk].path == "Interface\\AddOns\\X\\font.ttf")
 
 -- the wrap: our font took on it -> the font hook, one frame later; the addon's newest font kept for off
 local w = NewFS()
@@ -102,6 +136,19 @@ w:SetFont(LAT, 13, "")
 ok("wrap: their later Latin SetFont gets ours again", w:GetFont() == CYR)
 U.FontBack(w, { path = LAT, size = 12 })
 ok("latest: off gives the addon's newest font, not the module's older record", BACKS[w] and BACKS[w].size == 13)
+-- a font set between our take and the hook, one frame later
+local gap = NewFS()
+U.CyrOnLocked(gap)
+gap:SetText("Ні")
+gap:SetFont(LAT, 13, "")
+RunTimers()
+ok("look: a font set before the hook went on gets ours", gap:GetFont() == CYR)
+local gb = NewFS()
+U.CyrOnLocked(gb)
+gb:SetText("Ні")
+U.FontBack(gb)
+RunTimers()
+ok("look: ours given back in that frame is not fought", gb:GetFont() == LAT)
 -- MED 3: a module that never heard of Glue compares its text at off (lesson 23): never swapped behind its back
 local m, five = NewFS(), "П" .. U8(0x2BC) .. "ять"
 U.CyrOnLocked(m)
@@ -167,14 +214,22 @@ return out
 
 MUTANTS = {
     "keep": ("CharFix.lua", "        elseif not Mark(Decode(c)) then\n            return Keep(c)\n", ""),
-    "again": ("Hooks.lua", "        Again(fs)\n", ""),
+    "again": ("Hooks.lua", "        Again(fs, hand)\n", ""),
+    "frame": ("Hooks.lua", "if frame[fs] ~= now then", "if false then"),
+    "last": ("Hooks.lua", "    if Lacks(fs, true) then Queue(fs, \"last\") end", ""),
+    "lastagain": ("Hooks.lua", "U.BoxBad(fs) then return Queue(fs, \"last\") end", "U.BoxBad(fs) then return end"),
+    "same": ("Hooks.lua", "if not (hand and was and H.Same(fs, was)) then", "if true then"),
+    "shared": ("Hooks.lua", "        if type(set) == \"function\" then", "        if false then"),
+    "unknown": ("Hooks.lua", "U.CharFix.Decode(c)) ~= true", "U.CharFix.Decode(c)) == false"),
+    "look": ("Hooks.lua", "        if what == \"look\" then OnFont(fs, true) end\n", ""),
+    "given": ("Hooks.lua", "later[fs] == \"look\" then later[fs] = \"hook\" end", "false then end"),
     "cap": ("Hooks.lua", "if n > MAX then", "if false then"),
     "own": ("Hooks.lua", "if busy or own > 0 or", "if busy or"),
     "anew": ("Hooks.lua", "        tries[fs] = nil\n", ""),
     "wrap": ("Hooks.lua", "        local ok, yes = pcall(Later, fs)\n", "        local ok, yes = false\n"),
     "glue": ("Hooks.lua", "        local ok, yes = pcall(Later, fs)\n", "        local ok, yes = pcall(H.Watch, fs)\n"),
     "order": ("Hooks.lua", "if not (C_Timer and C_Timer.After) then", "if true then"),
-    "tipline": ("Hooks.lua", " or TipLine(fs) then return false end", " then return false end"),
+    "tipline": ("Hooks.lua", " or TipLine(fs)\n", "\n"),
     "latest": ("Hooks.lua", "if U.SaveFont then latest[fs] = U.SaveFont(fs) end", ""),
     "menuback": ("Hooks.lua", "        if was then pcall(U.FontBack, fs, was) end\n", ""),
     "tipfix": ("Hooks.lua", "        return CF.Fix(uk, path, true)\n", "        return uk\n"),

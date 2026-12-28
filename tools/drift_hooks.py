@@ -55,6 +55,7 @@ ALLOW = {
                                          "FPFextraLongDifficulty")},
     "UADD_BetterBlizzFrames": {f"BBF_{n}CastBarTimerOptionsFrame": "a window named at run time (\"BBF_\"..key.."
                                "\"OptionsFrame\", forever/gui.lua:2506)" for n in ("player", "target", "focus", "party")},
+    "UADD_TomTom": {"SwapOut": "our own function, named in the list U.ChatTable wraps (UADD/ChatTable.lua)"},
 }
 
 

@@ -134,18 +134,21 @@ A module that leaves a text's font on because it draws Cyrillic asks `U.OwnCyr(f
 text, and `U.OwnFonts` (the same tick, and the frame after a sweep) lends it our font once its own has no
 Cyrillic. Its own goes back within a second after off. A secure frame's text waits for the fight's end. Hidden texts
 count too, or a window opens with boxes; thousands of texts are done a few a frame, the shown ones first. A file or size
-set by hand over an object: the object tells nothing of that text. Work spread over frames reads the font anew each
-frame: one kept from its start dropped texts for good when the font changed meanwhile.
+set by hand over an object: the object tells nothing of that text, and a font file we do not know is not a font that
+draws: ours goes on in the same call (`UADD/Hooks.lua`), also on a text noted by `U.OwnCyr`. Work
+spread over frames reads the font anew each frame: one kept from its start dropped texts for good when the font
+changed meanwhile.
 A chat line is judged before it is printed (`U.ChatDraws`): only a font that surely has no Cyrillic turns the line to
 English (UADD's own to Latin letters, `U.ChatLatin`); one we cannot judge counts as drawing. Never touch lines others
 print. An addon that prints our words from its own table needs its printed keys in English then, at the source; what it
 SENDS to other players never depends on this player's font, so a key used both ways turns only in the print call.
+An addon's own print: `ns.chatKeys` + `U.ChatTable`. A title it saves or sends: English at the source.
 
 **Fix.** `UADD/FontObject.lua` ("Our objects keep our file"), `OwnFont.lua` (`U.OwnCyr`, `U.OwnFonts`), `Font.lua`,
 `ButtonFont.lua`, `CharFix.lua`, `Guard.lua` (once a second). Chat: `Print.lua`, `Lines.lua`,
 `UADD_Questie/ChatWords.lua` with `ChatKeys.lua` (`tools/extract_questie_chat.py`). Harness: `wow_fontlive.lua`.
 
-**Check.** `python3 tools/harness/flow_font_sweep.py --prove` (step 9: the hook dead; 14-22: `U.OwnCyr`),
+**Check.** `python3 tools/harness/flow_font_sweep.py --prove` (step 9: the hook dead; 14-22: `U.OwnCyr`; 23-27: by hand),
 `python3 tools/harness/flow_font_chat.py --prove`, `python3 -m unittest tools.test_questie_chat` (a new printing key).
 Only the client shows: that a hook on a font object runs for another addon's call (if not: boxes for up to a second).
 

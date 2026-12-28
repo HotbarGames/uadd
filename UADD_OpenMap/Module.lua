@@ -112,4 +112,10 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { through = true, wrap = { { ns.Locale, "Install", "Uninstall" } }, table = function()
+    local om = rawget(_G, "OpenMap")
+    return type(om) == "table" and rawget(om, "L")
+end })
+
 U.RegisterModule("openmap", { title = "OpenMap", Status = Status, Command = Command })

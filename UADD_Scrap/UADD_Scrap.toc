@@ -12,6 +12,7 @@
 # Our Ukrainian only (made by tools/make_scrap_text.py build), then the code.
 data/text01.lua
 data/text02.lua
+ChatKeys.lua
 Swap.lua
 Screen.lua
 Items.lua

@@ -79,7 +79,7 @@ class Build(unittest.TestCase):
         lines = [ln.strip() for ln in toc.splitlines() if ln.strip() and not ln.startswith("#")]
         data = [f"data/text{i:02d}.lua" for i in range(1, M.FILES + 1)] + ["data/libs.lua"]
         self.assertEqual(lines[:len(data)], data)
-        self.assertEqual(lines[len(data):], ["Swap.lua", "Options.lua", "Fonts.lua", "Module.lua"])
+        self.assertEqual(lines[len(data):], ["ChatKeys.lua", "Swap.lua", "Options.lua", "Fonts.lua", "Module.lua"])
         self.assertIn("## Dependencies: UADD\n", toc)
         self.assertRegex(toc, r"## OptionalDeps: GatherMate2\b")
 

@@ -10,7 +10,7 @@ i18n/Localization.enUS.lua (all are live), less tools/tt_rules.py STAY, plus the
       A UA with a bad slot, colour code, icon, link or line count is refused, and so is a translated template
       with a slot tools/tt_rules.py has no sort for, or one that splits a group (GROUPS). Templates whose slots are only values or free names and
       whose Ukrainian has no plural also go to the swap list (put into TomTom.L itself). Texts TomTom also
-      shows in its data feed go to the keep list (never put into TomTom.L). Counts are printed.
+      shows in its data feed or saves as a waypoint's title go to the keep list (never put into TomTom.L). Counts are printed.
 """
 import os
 import re
@@ -65,7 +65,8 @@ DATA_HEAD = [
     "-- Ukrainian. sort: what each slot holds, v value, f free name, n game name, t our text, w spaces, or a",
     "-- recipe \"a SEP b\" for slots that touch (tools/tt_rules.py GROUPS).",
     "-- S: templates put into TomTom.L itself (slots v and f only, no plural). K: texts that stay English in",
-    "-- TomTom.L because they also show in another addon's bar (its font has no Ukrainian letters).",
+    "-- TomTom.L: they also show in another addon's bar (its font has no Ukrainian letters), or TomTom saves",
+    "-- and sends them (a waypoint's title, tools/tt_rules.py TITLES).",
     "local _, ns = ...",
     "local G = UADD and UADD.Glossary and UADD.Glossary.Text or function() return nil end",
     "local M = ns.TT or { exact = {}, templates = {}, swap = {}, keep = {} }",
@@ -171,7 +172,7 @@ def swaps(rows, glossary):
     rev = L.read_all(LOCAL)
     out = []
     for en, kind, *_ in rows:
-        if "template" not in kind or "\n" in en:
+        if "template" not in kind or "\n" in en or H.key(en) in R.TITLES:
             continue
         ua = rev.get(H.key(en), ("", "", ""))[2]
         if not ua.strip():
@@ -197,9 +198,9 @@ def group_refused(rows, glossary):
 
 
 def keeps(rows, notes):
-    """Lua lines K["key"] = true for the texts TomTom also puts in its data feed (another addon's bar)."""
-    return sorted(f"K[{H.lua_str(H.key(en))}] = true" for en, *_ in rows
-                  if FEED in notes.get(en, "") and not notes.get(en, "").startswith("in code"))
+    """Lua lines K["key"] = true: texts TomTom also puts in its data feed (another addon's bar) or saves as a title."""
+    return sorted(f"K[{H.lua_str(H.key(en))}] = true" for en, *_ in rows if H.key(en) in R.TITLES
+                  or FEED in notes.get(en, "") and not notes.get(en, "").startswith("in code"))
 
 
 def main(argv):

@@ -79,8 +79,8 @@ function M.ownFight()
     Bad(bad, not Boxes(hidden), "a text hidden at the sweep, shown a moment later: boxes")
     Bad(bad, mod.draws == draws, "a redraw in the fight")
     Bad(bad, sfs:GetFontObject() == own, "a secure button's text changed in the fight")
-    byhand:SetFont(LATIN, 12, "")
-    Pump(1.05)                                                   -- the look once a second
+    H.Widget.SetFont(byhand, LATIN, 12, "")                      -- past the font hook (Hooks.lua)
+    Pump(1.05)                                                  -- the look once a second
     Bad(bad, not Boxes(byhand), "a file set by hand: boxes for over a second")
     Bad(bad, H.drawsCyr(sfs) == false, "a secure button's text changed in the fight, by the tick")
     Fight(false)
@@ -186,8 +186,9 @@ function M.ownHand()
     for _, fs in ipairs({ big, file }) do Bad(bad, UADD.OwnCyr(fs), "the setup: OwnCyr says no") end
     Pump(1.2)
     Bad(bad, big:GetFont() == CYRFILE and file:GetFont() == "Fonts\\FRIZQT___CYR.TTF", "a font that draws was changed")
-    big:SetFont(LATIN, 20, "")                                   -- its owner's Latin file by hand; the object stays Cyrillic
-    file:SetFont(LATIN, 13, "")
+    -- its owner's Latin file by hand, past the font hook (Hooks.lua; steps 23-26); the object stays Cyrillic
+    H.Widget.SetFont(big, LATIN, 20, "")
+    H.Widget.SetFont(file, LATIN, 13, "")
     Bad(bad, Boxes(big) and Boxes(file), "the setup: no boxes")
     Pump(1.05)
     Bad(bad, not Boxes(big), "another size by hand, then Latin: boxes")

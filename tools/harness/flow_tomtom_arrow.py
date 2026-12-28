@@ -65,7 +65,8 @@ SET = 'TomTomCrazyArrow.title:SetText("%s")' % TITLE
 PIN = '''local t = TomTomCrazyArrow.title
 local o = GameFontHighlightSmall
 t:SetFontObject(o)
-t:SetFont(o:GetFont())'''
+HARNESS.Widget.SetFont(t, o:GetFont())      -- past the core's font hook (UADD/Hooks.lua), which mends it in the call
+ARROW.pin = o:GetFont()'''
 
 
 def _run(check, p):
@@ -251,7 +252,7 @@ def proofs():
     return [("tt: arrow A", {"AceFont.lua": flow_safe._replace(      # the old A.Back: the font back by its path
         "AceFont.lua", "pcall(UADD.FontBack, fs, old)", 'pcall(fs.SetFont, fs, old.path, old.size, old.flags or "")'),
                              # the core hook (UADD/Hooks.lua) would put our font back after it: cut that too
-                             "Hooks.lua": flow_safe._replace("Hooks.lua", "        if not Lacks(fs) then return end",
+                             "Hooks.lua": flow_safe._replace("Hooks.lua", "        if not Lacks(fs, hand) then return end",
                                                              "        do return end")}),
             ("tt: arrow B", {"Guard.lua": ""}),
             # holdback: the module gives the font back also while the key is held (the old behaviour)

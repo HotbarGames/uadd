@@ -6,7 +6,8 @@
 -- fight too) and in the frame after a sweep, reads one file per object noted; only where that file lost its Cyrillic
 -- are the object's texts looked at, and a Ukrainian one gets our font. EACH: texts whose object tells nothing (a game
 -- family's member, a menu row, another file or size set by hand over it): SLICE of them a second, all of them (`all`)
--- while a redraw waits. Half of SLICE goes to the other noted texts, in turn (Turn).
+-- while a redraw waits. Half of SLICE goes to the other noted texts, in turn (Turn). A font the addon sets on such a
+-- text itself is seen at once: the text has the font hook (Hooks.lua; not a menu row, nor a tooltip's line).
 --   * The work goes a little a frame (Step): LOOKS texts looked at, FIXES fonts set at most. The shown texts first, then
 --     the hidden ones, so a closed window opens with no box.
 --   * `lent` keeps the text's own font: it goes back within a second once the text shows no Cyrillic (off), or once its
@@ -20,6 +21,7 @@ local CYR = "[\208\209\210][\128-\191]"
 local weak = { __mode = "k" }
 local byObj, noted, lent = setmetatable({}, weak), setmetatable({}, weak), setmetatable({}, weak)
 local rounds = { [true] = { at = 0 }, [false] = { at = 0 } }     -- the texts of EACH, the others; how far the looks came
+local late = setmetatable({}, weak)                   -- a secure frame's text given a file by hand in a fight: after it
 local draws = {}                                      -- object -> it has Cyrillic, read once a frame
 local shown, hidden = { at = 0, n = 0 }, { at = 0, n = 0 }     -- the texts to look at now
 local queued, running = {}, false                     -- text -> the list it is in; Step goes on next frame
@@ -31,9 +33,10 @@ local function Note(fs, key)
     if old == key then return end
     if old and byObj[old] then byObj[old][fs] = nil end
     noted[fs] = key
-    if not key then return end
+    if not key then late[fs] = nil return end
     byObj[key] = byObj[key] or setmetatable({}, weak)
     byObj[key][fs] = true
+    if U.Hooks then U.Hooks.Font(fs) end
 end
 
 function U.OwnCyr(fs)
@@ -83,16 +86,40 @@ local function Boxed(fs, key)
             Note(fs, nil)
             U.OwnCyr(fs)                              -- noted anew, where its font is not ours
         end
+        late[fs] = nil
         return false
     end
     local t = U.Plain(fs:GetText())
-    if not t or not t:find(CYR) or key == EACH and U.Glue.FamilyCyr(fs, t) then return false end
+    if not t or not t:find(CYR) or key == EACH and not late[fs] and U.Glue.FamilyCyr(fs, t) then return false end
     return not Waits(fs)
 end
 
-local function Fix(fs)
+-- Our font on fs, its own kept in `lent`. An addon's own hook on that text may put its file back inside our call: then
+-- by hand (U.Hooks.ByHand; only a text the font hook may go on, never a tooltip's line).
+local function Lend(fs)
     Note(fs, nil)
-    if not U.CyrFix(fs, lent) then U.BoxGiveUp(fs) end          -- no font of ours took: its English (lesson 45)
+    if U.CyrFix(fs, lent) then return true end
+    local H = U.Hooks
+    if not (H and H.Hooked(fs)) or U.BoxBad(fs) then return false end
+    local was = U.SaveFont(fs)
+    was.byhand = true
+    if not H.ByHand(fs) then return false end
+    lent[fs] = was
+    return true
+end
+
+local function Fix(fs)
+    if not Lend(fs) then U.BoxGiveUp(fs) end          -- no font of ours took: its English (lesson 45)
+end
+
+-- The font hook (Hooks.lua Again): the addon set a font without Cyrillic on fs (`hand`: a file by hand). A text of this
+-- file gets ours in the same call, with its record. Returns: one of this file's; it waits for the fight's end.
+function U.OwnHand(fs, hand)
+    local was = lent[fs]
+    if not (noted[fs] or was) then return false, false end
+    if Waits(fs) then late[fs] = hand and true or nil return true, true end
+    if not (hand and was and U.Hooks.Same(fs, was) and U.Hooks.ByHand(fs)) then Lend(fs) end
+    return true, false
 end
 
 -- The box guard (BoxGuard.lua Repair) found boxes on fs: a text of this file gets our font with its record, so its own
@@ -193,5 +220,6 @@ function U.OwnFonts(all)
     local left = Turn(false, SLICE / 2)
     if not all then Turn(true, SLICE / 2 + left) end
     for fs in pairs(lent) do Put(shown, fs) end
+    for fs in pairs(late) do Put(shown, fs) end
     if not running then Step() end
 end

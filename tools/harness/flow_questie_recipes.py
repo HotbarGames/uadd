@@ -155,7 +155,9 @@ def _stub(check):
     check("qrecipes: 9 not now: English first, ours a few seconds later",
           gold.endswith("Gold Bar: 0/2") and len(later) > 2 and later[2].endswith(lua_str(UA["Gold Bar"]) + ": 0/2"),
           f"{gold!r} -> {later[2] if len(later) > 2 else None!r}")
+    R.hold(True)                # the labels in English when no font takes: one shown in Ukrainian is given up (Hooks.lua)
     R.noFont(True)
+    R.hold(False)
     nf, nfc = _lines(R.redraw(1))
     R.noFont(False)
     back = _lines(R.redraw(1))[0]

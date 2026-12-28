@@ -9,6 +9,7 @@
 ## X-License: GPL-3.0
 
 ui/locale.lua
+ChatKeys.lua
 Locale.lua
 Fonts.lua
 Parts.lua

@@ -34,7 +34,7 @@ ZONES = {"Zorpwood Vale": "Зорпова долина", "Blatter Reach": "Бл�
 NOTE = "My camp spot"
 ELSEWHERE = 9999
 MUTANTS = [("hook", "tt: place 2"), ("map", "tt: place 1"), ("cache", "tt: place 2"), ("wait", "tt: place 4"),
-           ("back", "tt: place 3"), ("tip", "tt: place 6"), ("guard", "tt: place 7")]
+           ("back", "tt: place 3"), ("tip", "tt: place 6"), ("bare", "tt: place 6"), ("guard", "tt: place 7")]
 
 _cut = [None]
 
@@ -116,9 +116,10 @@ def _run(check, p):
     check("place 5 title font: keeps a font with Cyrillic letters", ok and ok2, f"{txt(info)}; {txt(info2)}")
     # 6
     arrow(7001, NOTE)
-    tips = {"vale": txt(T.tip(lua_str("Zorpwood Vale")) or ""), "other": txt(T.tip(lua_str("Glorp Hollow")) or "")}
+    tips = {"vale": txt(T.tip(lua_str("Zorpwood Vale")) or ""), "other": txt(T.tip(lua_str("Glorp Hollow")) or ""),
+            "no pin": txt(T.tip(lua_str("Zorpwood Vale"), True) or "")}
     check("place 6 pin tooltip: the arrow waypoint's map name is ours, another stays",
-          tips == {"vale": ZONES["Zorpwood Vale"], "other": "Glorp Hollow"}, repr(tips))
+          tips == {"vale": ZONES["Zorpwood Vale"], "other": "Glorp Hollow", "no pin": ZONES["Zorpwood Vale"]}, repr(tips))
     flow_tomtom._errors(c, check, "place")
     # 7
     arrow(7001, "Zorpwood Vale")

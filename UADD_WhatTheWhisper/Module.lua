@@ -251,4 +251,8 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while a chat font has no Ukrainian letters (UADD/ChatTable.lua; it
+-- prints to the picked window too).
+U.ChatTable(ns, { hash = true, all = true, table = ns.Swap.Base, wrap = { { ns.Swap, "SwapIn", "SwapOut" } } })
+
 U.RegisterModule("wtw", { title = "WhatTheWhisper", Status = Status, Command = Command })

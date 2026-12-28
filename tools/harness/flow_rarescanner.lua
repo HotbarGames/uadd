@@ -29,8 +29,10 @@ M.data = {
     CHAT_NOTIFICATION_RARE = { "Рідкісний [%s] у %s", "nn" },
     CUSTOM_NPC_GROUP_DEFAULT = { "Типова група" },
     EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT = { "Типова група" },
+    CONTAINER = { "Скарб" },
+    EVENT = { "Подія" },
 }
-M.stay = { "CHAT_NOTIFICATION_RARE", "CUSTOM_NPC_GROUP_DEFAULT", "EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT", "CONTAINER" }
+M.stay = { "CHAT_NOTIFICATION_RARE", "CUSTOM_NPC_GROUP_DEFAULT", "EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT", "CONTAINER", "EVENT" }
 function M.stayed()                            -- STAY keys that hold anything but RareScanner's English
     local bad, ns = {}, NS()
     for _, key in ipairs(M.stay) do

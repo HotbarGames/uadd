@@ -27,6 +27,7 @@ from flow import Check  # noqa: E402
 from flow_button import _step  # noqa: E402
 from flow_pawn_game import errors  # noqa: E402
 from loader import Addon, Client, lua_str, read_text  # noqa: E402
+from prove_part import part  # noqa: E402
 
 LUA = ("flow_button.lua", "flow_font_chat.lua", "flow_font_chat_sent.lua")
 
@@ -137,21 +138,22 @@ def prove_one(name):
                   + " ".join(str(x) for x in said)[:160])
 
 
-def prove():
-    """Every cut, 4 at a time (11 of them start the real Questie, 5 s each: one by one it was too slow for
-    tools/test_prove.py in the push). Returns the exit code."""
+def prove(args=()):
+    """Every cut or one part of them ("1/2"), 4 at a time (11 of them start the real Questie, 12 s of CPU each: one by one
+    it was too slow for tools/test_prove.py in the push). Returns the exit code."""
+    run = part(CUTS, args)
     with ProcessPoolExecutor(max_workers=4) as ex:
-        res = list(ex.map(prove_one, CUTS))
+        res = list(ex.map(prove_one, run))
     for _, line in res:
         print(line)
     good = sum(1 for g, _ in res if g)
-    print(f"{good}/{len(CUTS)} cuts break their step")
-    return 0 if good == len(CUTS) else 1
+    print(f"{good}/{len(run)} cuts break their step")
+    return 0 if good == len(run) else 1
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_font_chat.py [--prove]
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_font_chat.py [--prove [1/2]]
     if "--prove" in sys.argv:
-        sys.exit(prove())
+        sys.exit(prove(sys.argv[1:]))
     cs, fs = run_checks()
     cs += boxes.segment("fontchat", lambda n, ok, detail="": Check("fontchat: " + n, bool(ok), str(detail)))  # lesson 96
     for x in cs:

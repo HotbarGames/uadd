@@ -152,4 +152,7 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { table = function() return rawget(_G, "PawnLocal") end, wrap = { { ns.Swap, "SwapIn", "SwapOut" } } })
+
 U.RegisterModule("pawn", { title = "Pawn", Status = Status, Command = Command })

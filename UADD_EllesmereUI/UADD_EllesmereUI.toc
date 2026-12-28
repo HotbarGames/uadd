@@ -55,6 +55,7 @@ Words.lua
 Format.lua
 Engine.lua
 Typed.lua
+ChatKeys.lua
 Wrappers.lua
 Fonts.lua
 Screen.lua

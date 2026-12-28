@@ -100,12 +100,14 @@ local function Begin()
         optionsHook = pcall(TMW.RegisterCallback, TMW, "TMW_OPTIONS_LOADED", ns.Guard(OptionsLoaded))
     end
     U.SafeCall(Fonts.Install)
+    U.SafeCall(ns.ChatLines.Start)
     Apply(ns.WordsWanted())
 end
 
 -- Off (db.enabled is false by now): everything of ours out, English first, then the fonts.
 local function End()
     Apply(false)
+    U.SafeCall(ns.ChatLines.Stop)
     U.SafeCall(Popup.Off)
     U.SafeCall(Fonts.Restore)
 end
@@ -200,6 +202,9 @@ local function Command(args)
         for _, line in ipairs(HELP) do U.Print("  " .. line) end
     end
 end
+
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { table = Swap.Locale, wrap = { { Swap, "Apply", "Restore" }, { Static, "Build", "Restore" } } })
 
 U.RegisterModule(KEY, { title = TITLE, Status = Status, Command = Command })
 

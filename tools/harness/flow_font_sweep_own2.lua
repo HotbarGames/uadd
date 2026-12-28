@@ -110,7 +110,8 @@ function M.ownSame()
         UADD.OwnCyr(fs)
     end
     Pump(1.2)
-    for i, fs in ipairs(list) do if i < 3 then fs:SetFont(LATIN, size, flags) end end
+    local function Latin(fs, at) H.Widget.SetFont(fs, LATIN, at, "") end     -- past the font hook (Hooks.lua; steps 23-26)
+    for i, fs in ipairs(list) do if i < 3 then Latin(fs, size) end end
     Bad(bad, Count(list, Boxes) == 2, "the setup: no boxes")
     Pump(1.05)
     Bad(bad, Count(list, Boxes) == 0, "a Latin file by hand: boxes for over a second")
@@ -124,7 +125,7 @@ function M.ownSame()
     Face(FlowSweepCyrFont, LATIN)
     Pump(1.2)
     Bad(bad, fs:GetFont() == file, "the setup: the file by hand is gone")
-    fs:SetFont(LATIN, size, flags)
+    Latin(fs, size)
     Pump(1.05)
     Bad(bad, not Boxes(fs), "the object Latin first, then a Latin file by hand: boxes")
 
@@ -137,7 +138,7 @@ function M.ownSame()
             UADD.OwnCyr(t)
         end
         Pump(90)
-        for _, t in ipairs(many) do t:SetFont(LATIN, by[2], "") end
+        for _, t in ipairs(many) do Latin(t, by[2]) end
         Face(S.mod.texts[1].fs:GetFontObject(), LATIN)           -- an object of ours hit: a sweep; the addon's is not
         for _ = 1, 8 do H.step(FRAME) end
         Bad(bad, Count(many, Boxes) == 0, "another " .. name .. " by hand, then Latin and a sweep: boxes on "

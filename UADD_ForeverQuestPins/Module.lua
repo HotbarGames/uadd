@@ -137,4 +137,10 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { wrap = { { ns.Locale, "Sync", "Restore" } }, table = function()
+    local fqp = ns.Locale.Target()
+    return fqp and fqp.L
+end })
+
 U.RegisterModule(KEY, { title = "Forever Quest Pins", Status = Status, Command = Command })

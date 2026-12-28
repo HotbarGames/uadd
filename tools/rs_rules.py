@@ -36,6 +36,8 @@ STAY = {
                                            "data (RSCollectionsDB.AddItemGroup): the same",
     "CONTAINER": "a nameless treasure's name (RSButtonHandler), saved with SetContainerName and compared with "
                  "AL in RSContainerDB.GetContainerName: ours would stay in the saved data",
+    "EVENT": "a nameless event's name (RSEventPOI): its map pin gives it to TomTom as a waypoint's title, which TomTom "
+             "keeps and sends to other players (docs/LESSONS18.md, lesson 113)",
 }
 
 # Literal keys whose text is a game name (a chest or a treasure): UALL Forever's or English (lesson 9).

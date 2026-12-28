@@ -55,10 +55,15 @@ local function Missed(s)
     end
 end
 
+-- What it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+local PRINTED = {}
+for h, how in pairs(ns.chatKeys) do if how == true then PRINTED["Code." .. h] = true end end
+
 local function Ours(name, s, ...)
     if not U.Plain(s) or s == "" then return nil end                       -- the secret test first (lesson 35)
     if not Wanted() then return nil end
     if name == "L" and ns.Typed and ns.Typed.Is(s) then return nil end   -- a name the player typed: as typed, no miss
+    if PRINTED[Hash(s)] and U.ChatBad() then return nil end
     local uk
     if name == "L" then
         uk = E.Tr(s)

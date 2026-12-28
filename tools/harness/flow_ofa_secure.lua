@@ -70,7 +70,8 @@ R.secure = function()
         U.CyrFix(fs, {})
         fs:SetText(UK)
         U.BoxWatch(fs)
-        fs:SetFontObject(GameFontNormal)                    -- its object back: boxes, as the addon may do
+        H.step(0.016)                                       -- the core's font hook (Hooks.lua) is on: go past it
+        H.Widget.SetFontObject(fs, GameFontNormal)          -- its object back: boxes, only the guard can find them
         return fs
     end
     local function Drawn(fs) return H.drawsCyr(fs) and U.IsCyrFont((fs:GetFont())) end

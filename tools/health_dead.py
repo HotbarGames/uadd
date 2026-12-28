@@ -27,6 +27,7 @@ SETTINGS = {
     "cache": "game names kept from the sources for the next login",
     "codes": "the addon's language codes, kept for its picker before its window is made (Mastercraft)",
     "collectedOnce": "the name cache was filled once (Questie)",
+    "titlesBack": "the waypoint titles UADD 1.6.3 had saved in our words were turned back to TomTom's once (TomTom)",
     "showEnglish": "Wuber's own language switch, in Wuber's settings, not ours: the player picked English there",
 }
 # Keys a module saves when it refused or gave up: what it means for the player.

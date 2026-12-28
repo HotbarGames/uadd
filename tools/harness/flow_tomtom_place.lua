@@ -4,25 +4,27 @@ local H = HARNESS
 local M = {}
 H.ttp = M
 
--- The proof that a step has teeth: with M.cut set, UADD_TomTom's Title.lua or Module.lua runs without one fix
--- (in memory only).
+-- The proof that a step has teeth: with M.cut set, UADD_TomTom's Title.lua, ChatTitles.lua or Module.lua runs without
+-- one fix (in memory only).
 -- hook: the title's SetText hook; map: the arrow's waypoint map; cache: the last answer kept (lesson 12);
 -- guard: the title's SetText hook under U.Safe, dead after an off for errors (lesson 19);
--- wait: a "not known yet" answer kept as if final; back: the English back on the hold key; tip: the pin tooltip.
+-- wait: a "not known yet" answer kept as if final; back: the English back on the hold key; tip: the pin tooltip;
+-- bare: that tooltip on no pin.
 local CUTS = {
     hook = { "        hooksecurefunc(fs, \"SetText\", Guard(Title.OnText))", "\n", "\n" },
     guard = { "        hooksecurefunc(fs, \"SetText\", Guard(Title.OnText))", "\n",
               "        hooksecurefunc(fs, \"SetText\", U.Safe(\"tomtom\", Title.OnText))\n" },
     map = { "    Title.map = type(uid) == \"table\"", "\n", "\n" },
-    cache = { "    if en ~= Title.ken or Title.map ~= Title.kmap then", "\n", "    if true then\n" },
+    cache = { "    if en ~= Title.ken or Title.map ~= Title.kmap or", "\n", "    if true then\n" },
     wait = { "        if wait and CanWait() then", "\n", "        if false then\n" },
     back = { "            U.SafeCall(Title.Restore)\n            U.SafeCall(ns.SwapOut)", "\n", "\n" },
-    tip = { " or Coords(s) or ns.TipPlace(s) end", "\n", " or Coords(s) end,\n" },
+    tip = { "return true, ns.TitleWord(s, way) or ns.TipPlace(s) end", "\n", "return true, nil end\n" },
+    bare = { " or Coords(s) or ns.TipPlace(s)", "\n", " or Coords(s)\n" },
 }
 M.cut, M.wasCut = nil, false
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_TomTom" and (path == "Module.lua" or path == "Title.lua") and M.cut then
+    if addon == "UADD_TomTom" and (path == "Module.lua" or path == "Title.lua" or path == "ChatTitles.lua") and M.cut then
         local c = CUTS[M.cut]
         local a = code:find(c[1], 1, true)
         local b = a and select(2, code:find(c[2], a + #c[1], true))   -- the rest of c[1]'s line goes too
@@ -88,8 +90,11 @@ function M.throw(on)
     end
 end
 function M.title() return T():GetText() end
-function M.tip(title)                           -- TomTom's code shows a pin's tooltip, its title first
-    TomTomTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+local pin
+function M.tip(title, bare)                     -- TomTom's code shows a pin's tooltip, its title first; bare: on no pin
+    pin = pin or CreateFrame("Frame", nil, UIParent)
+    pin.uid = { 7001, 0.5, 0.5, title = title, from = "OpenMap" }
+    TomTomTooltip:SetOwner(bare and UIParent or pin, "ANCHOR_NONE")
     TomTomTooltip:SetText(title)
     TomTomTooltip:Show()
     return TomTomTooltipTextLeft1:GetText()

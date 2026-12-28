@@ -14,6 +14,7 @@ data/uk_chat.lua
 data/uk_config.lua
 data/uk_other.lua
 data/uk_finder.lua
+ChatKeys.lua
 Locale.lua
 Breadcrumb.lua
 Screen.lua

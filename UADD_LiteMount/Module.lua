@@ -142,4 +142,15 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while a chat font has no Ukrainian letters (UADD/ChatTable.lua; it
+-- prints to the picked window). A compiled rule keeps its error line, so the rules are compiled again (Copies.lua 3).
+U.ChatTable(ns, { all = true, wrap = { { ns.Locale, "Sync", "Restore" } },
+    table = function() return (select(2, ns.Locale.Target())) end,
+    changed = function()
+        local LM = ns.Locale.Target()
+        local O = LM and rawget(LM, "Options")
+        local cache = type(O) == "table" and rawget(O, "cachedRuleSets")
+        if type(cache) == "table" then wipe(cache) end
+    end })
+
 U.RegisterModule(KEY, { title = "LiteMount", Status = Status, Command = Command })

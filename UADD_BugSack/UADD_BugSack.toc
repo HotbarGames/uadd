@@ -10,6 +10,7 @@
 
 # Our Ukrainian only (made by tools/make_bs_text.py build), then the code.
 data/text01.lua
+ChatKeys.lua
 Words.lua
 Screen.lua
 Popup.lua

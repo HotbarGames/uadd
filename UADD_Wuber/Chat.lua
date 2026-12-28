@@ -91,8 +91,10 @@ end
 
 -- The part of a printed line in one language: ours, or the English when an English sentence is glued to our heading
 -- (the bell's alert, Drive/Bell.lua:957: its text came from the other window in English). nil: as it is.
-local function Part(text)
+-- bad: the chat's font has no Ukrainian letters (UADD/ChatTable.lua): the English of all of it.
+local function Part(text, bad)
     if type(text) ~= "string" then return nil end
+    if bad then return ns.Cyr(text) and ns.English(text, nil, true) or nil end
     if not ns.Cyr(text) then
         local uk = T[text]
         return type(uk) == "string" and not find(text, "%%%d*%$?[sd]") and uk or nil
@@ -105,9 +107,9 @@ end
 
 local function Print(orig, ...)
     if not ns.Wanted() then return false end
-    local n, args = select("#", ...), nil
+    local n, args, bad = select("#", ...), nil, UADD.ChatBad()
     for i = 1, n do
-        local new = Part((select(i, ...)))
+        local new = Part((select(i, ...)), bad)
         if new then
             args = args or { ... }
             args[i] = new

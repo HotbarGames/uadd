@@ -158,4 +158,10 @@ local function Command(args)
     end
 end
 
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { wrap = { { ns.Locale, "Set" } }, table = function()
+    local A = LibStub and LibStub("AceLocale-3.0", true)
+    return A and type(A.apps) == "table" and A.apps.Bagnon
+end })
+
 U.RegisterModule("bagnon", { title = "Bagnon", Status = Status, Command = Command })

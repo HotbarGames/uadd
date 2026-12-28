@@ -21,6 +21,7 @@ Ask.lua
 data/prose.lua
 Prose.lua
 Built.lua
+ChatKeys.lua
 Content.lua
 Fonts.lua
 Screen.lua

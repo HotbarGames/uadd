@@ -227,3 +227,5 @@ function ns.Swapped()
     for k, en in pairs(swapped) do if L[k] == EN[en] then n = n + 1 end end
     return n
 end
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+U.ChatTable(ns, { hash = true, table = function() return L end, wrap = { { ns, "Words" } } })

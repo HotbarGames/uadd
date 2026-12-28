@@ -1,4 +1,4 @@
--- Made by tools/make_rs_text.py build from RareScanner 1.60.1.25. Do not edit: change the review files
+-- Made by tools/make_rs_text.py build from RareScanner 1.60.1.26. Do not edit: change the review files
 -- (local/rs/review_NN.txt) and build again. Only AceLocale keys of RareScanner and our Ukrainian.
 -- T: AL[key] = Ukrainian. S: what each slot of a template holds, in order: v value, f free (kept as
 -- typed), n game name (UALL Forever's, else the whole line stays English), t our text (another key).
@@ -204,7 +204,6 @@ T["WANTED_POPUP_REQUEST_SENT"] = "Запит на запрошення наді�
 T["WANTED_POPUP_DEAD"] = "Ви не можете прийняти запрошення, поки ви мертві. Якщо встигнете воскреснути, натисніть ще раз."
 T["WANTED_POPUP_NO_MOVES_SHORT"] = "Змін лейера вже немає"
 T["WANTED_POPUP_SEND_ERROR"] = "Зараз не вдалося надіслати запит. Спробуйте за мить."
-T["EVENT"] = "Подія"
 T["GUIDE_TRANSPORT"] = "Транспорт"
 T["GUIDE_ENTRANCE"] = "Вхід"
 T["GUIDE_PATH_START"] = "Шлях починається тут"
@@ -239,3 +238,4 @@ T["NOTE_247032"] = "Щоб викликати його, використайте
 T["NOTE_3652"] = "Усередині печер «Печери Стогонів», просто перед порталом до підземелля."
 T["NOTE_409692"] = "Біля входу до {area:718}. Виходячи з підземелля, поверніть праворуч: він стоїть поряд із двома колонами. Цей скарб можна побачити у Провіднику."
 T["NOTE_409700"] = "На вершині вежі, всередині будинку."
+T["NOTE_410299"] = "На найнижчому рівні гробниці, у правому куті."

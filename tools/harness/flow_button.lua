@@ -263,7 +263,8 @@ function M.labelBack()
     local fixed = U.CyrFix(fs, kept)
     b:SetText(M.UK)
     Bad(bad, fixed and Draws(fs) and Ours(fs:GetFontObject()), "on: not our copy: " .. Name(fs:GetFontObject()))
-    fs:SetFontObject(GameFontHighlight)                     -- the addon's own new object while ours is on
+    H.step(0.016)                                           -- the font hook (Hooks.lua) is on: go past it
+    H.Widget.SetFontObject(fs, GameFontHighlight)           -- the addon's own new object while ours is on
     H.hover(b)
     H.step(0.016)
     local o = fs:GetFontObject()

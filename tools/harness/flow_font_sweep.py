@@ -24,6 +24,10 @@ short and a long text, a tooltip line, a file set by hand, CharFix's object, a b
      object, then Latin; our loan back once its object draws again. 19. The box guard first on such a text.
  20. A closed window opened right after a sweep. 21. The object's own file by hand, then a Latin one.
  22. 3000 such texts, the font changed at several moments of the give-back, a fight too: the last readable in 2 s.
+ 23. A file by hand on one text, one the glyph table knows or not: ours in the same call; off: that file. 24. The game's
+     Latin file on a game family's text. 25. A size slider; a font set in the frame of our take. 26. An addon's own hook
+     that sets its font back; 100 texts set each frame. 27. A secure frame's text in a fight, a forbidden one, a secret
+     text, a throw of ours, off and on 100 times. (Steps 18 and 21 set the font past that hook.)
   * Mutants (--prove): each step fails with its part of the fix cut out of the core.
 
 Run alone: python3 tools/harness/flow_font_sweep.py [--prove]
@@ -42,10 +46,10 @@ from flow import Check  # noqa: E402
 from flow_button import _step  # noqa: E402
 from flow_pawn_game import errors  # noqa: E402
 from loader import Addon, Client, lua_str, read_text, txt  # noqa: E402
-
+from prove_part import part  # noqa: E402
 
 LUA = ("flow_button.lua", "menu_compositor.lua", "flow_font_sweep.lua", "flow_font_sweep_more.lua",
-       "flow_font_sweep_own.lua", "flow_font_sweep_own2.lua")
+       "flow_font_sweep_own.lua", "flow_font_sweep_own2.lua", "flow_font_sweep_hand.lua")
 
 
 def game(step, cut=None, cuts=None):
@@ -88,8 +92,16 @@ own_guard = _step("19 the box guard first on such a text: its own font still bac
 own_opened = _step("20 a closed window of 300 such texts, opened right after a sweep outside a fight", "ownOpened")
 own_same = _step("21 the object's own file by hand, then a Latin one by hand", "ownSame")
 own_turn = _step("22 3000 such texts, the font changed while theirs goes back: how long till the last", "ownTurn")
+hand_file = _step("23 a file by hand on one text, known or not: ours in the same call; off: that file", "handFile")
+hand_friz = _step("24 the game's Latin file by hand on a text of a game family", "handFriz")
+hand_slider = _step("25 a size slider: 60 sizes, never given up", "handSlider")
+hand_gap = _step("25 a font set in the frame of our take, before the hook is on", "handGap")
+hand_fight = _step("26 an addon's own hook sets its font back inside our call: an end, no box", "handFight")
+hand_every = _step("26 100 texts, the font set by hand each frame: a bounded cost, no box", "handEvery")
+hand_odd = _step("27 a secure frame in a fight, a forbidden one, a secret text, a throw, off and on 100 times", "handOdd")
 STEPS = (shown, off, login, read_back, tick, fight, lost, adopt, combat, dead, gap, retry, cost, own_fight, own_later,
-         own_odd, own_cost, own_hand, own_guard, own_opened, own_same, own_turn)
+         own_odd, own_cost, own_hand, own_guard, own_opened, own_same, own_turn, hand_file, hand_friz, hand_slider,
+         hand_gap, hand_fight, hand_every, hand_odd)
 
 
 def run_checks():
@@ -113,6 +125,8 @@ def run_checks():
                                             ("quiet", "reads", "sweep", "frame", "sets", "shown", "hidden", "after")}
         if step is own_opened:
             facts["300 hidden texts, frames of boxes"] = [int(M.opened[i]) for i in (1, 2)]
+        if step is hand_every:
+            facts["100 texts set by hand, 60 frames"] = {k: round(float(M.every[k]), 1) for k in ("ms", "plain", "saves")}
         if step is own_turn:
             facts["3000 texts, the last readable after"] = f"{float(M.turn):.2f} s ({txt(M.turns)})"
     c = flow_gtfo.shown()
@@ -180,6 +194,21 @@ CUTS = {
     "retry": ("UADD:FontObject.lua", " or ticks % RETRY == 0", "", retry),
     "tries": ("UADD:FontObject.lua", "if not p.lost or ticks % RETRY == 0 then", "if true then", retry),
     "hair": ("UADD:FontObject.lua", "< 0.05", "== 0", cost),
+    "handunknown": ("UADD:Hooks.lua", "U.CharFix.Decode(c)) ~= true", "U.CharFix.Decode(c)) == false", hand_file),
+    "handnote": ("UADD:OwnFont.lua", "    if U.Hooks then U.Hooks.Font(fs) end\n", "", hand_file),
+    "handown": ("UADD:Hooks.lua", "if U.OwnHand then", "if false then", hand_file),
+    "handback": ("UADD:Hooks.lua", "if was then was.byhand = true H.ByHand(fs) end", "if was then H.ByHand(fs) end", hand_file),
+    "handfamily": ("UADD:Hooks.lua", "if not hand and U.Glue", "if U.Glue", hand_friz),
+    "handframe": ("UADD:Hooks.lua", "if frame[fs] ~= now then", "if false then", hand_slider),
+    "handlook": ("UADD:Hooks.lua", '        if what == "look" then OnFont(fs, true) end\n', "", hand_gap),
+    "handshared": ("UADD:Hooks.lua", '        if type(set) == "function" then', "        if false then", hand_fight),
+    "handcap": ("UADD:Hooks.lua", "if n > MAX then", "if false then", hand_fight),
+    "handhalf": ("UADD:Hooks.lua", "        tries[fs] = (tries[fs] or 0) + 1 ", "        do end ", hand_fight),
+    "handsame": ("UADD:Hooks.lua", "if not (hand and was and H.Same(fs, was)) then", "if true then", hand_every),
+    "handsameown": ("UADD:OwnFont.lua", "if not (hand and was and U.Hooks.Same(fs, was) and", "if not (false and", hand_every),
+    "handlate": ("UADD:OwnFont.lua", "late[fs] = hand and true or nil return", "return", hand_odd),
+    "handwaits": ("UADD:OwnFont.lua", "    if Waits(fs) then late", "    if false then late", hand_odd),
+    "handthrow": ("UADD:Hooks.lua", '    pcall(Queue, fs, "last")  ', "    do end  ", hand_odd),
 }
 
 
@@ -195,20 +224,22 @@ def prove_one(name):
                   + " ".join(str(x) for x in said)[:160])
 
 
-def prove():
-    """Every cut, 4 at a time (one by one they were too slow for tools/test_prove.py in the push). Returns the exit code."""
+def prove(args=()):
+    """Every cut or one part of them ("1/2"), 4 at a time (one by one they were too slow for tools/test_prove.py in the
+    push). Returns the exit code."""
+    run = part(CUTS, args)
     with ProcessPoolExecutor(max_workers=4) as ex:
-        res = list(ex.map(prove_one, CUTS))
+        res = list(ex.map(prove_one, run))
     for _, line in res:
         print(line)
     good = sum(1 for g, _ in res if g)
-    print(f"{good}/{len(CUTS)} cuts break their step")
-    return 0 if good == len(CUTS) else 1
+    print(f"{good}/{len(run)} cuts break their step")
+    return 0 if good == len(run) else 1
 
 
-if __name__ == "__main__":       # alone: python3 tools/harness/flow_font_sweep.py [--prove]
+if __name__ == "__main__":       # alone: python3 tools/harness/flow_font_sweep.py [--prove [1/2]]
     if "--prove" in sys.argv:
-        sys.exit(prove())
+        sys.exit(prove(sys.argv[1:]))
     cs, fs = run_checks()
     cs += boxes.segment("fontsweep", lambda n, ok, detail="": Check("fontsweep: " + n, bool(ok), str(detail)))  # lesson 96
     for x in cs:

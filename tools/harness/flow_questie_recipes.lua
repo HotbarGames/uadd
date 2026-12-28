@@ -116,11 +116,14 @@ function M.odd()
     return bad, first
 end
 
--- No Cyrillic font takes (UADD.CyrFix says no and changes nothing) while `on`; the real one back after.
-local realFix
+-- No Cyrillic font takes while `on` (UADD.CyrFix and the core font hook's two ways say no and change nothing); the
+-- real ones back after.
+local real
 function M.noFont(on)
-    realFix = realFix or UADD.CyrFix
-    UADD.CyrFix = on and function() return false end or realFix
+    local U = UADD
+    real = real or { U.CyrFix, U.CyrOnLocked, U.Hooks.ByHand }
+    local function No() return false end
+    U.CyrFix, U.CyrOnLocked, U.Hooks.ByHand = on and No or real[1], on and No or real[2], on and No or real[3]
 end
 
 function M.asked() return H.ns.UADD_Questie.Recipes.asked end

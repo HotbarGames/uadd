@@ -87,6 +87,15 @@ STAY = {
     "81:9831dabf", "96:aeb2f3ad", "71:814ad743", "71:39f5bbda",                          # command-only help
 }
 
+# Titles TomTom itself gives a waypoint: it saves them, makes the waypoint's key from them and sends them to other
+# players (lessons 14 and 113), so they stay English in TomTom.L (the keep list) and are ours only where drawn
+# (UADD_TomTom/ChatTitles.lua).
+TITLES = {
+    "15:f3d4f640", "7:17d3a3e7", "9:ea526f57",      # a click on the map or /way, /wayback, the corpse
+    "16:34449acc",                                  # with the sender's name
+    "11:3b6fe30b",                                  # a map with no name, in the coordinate block's title
+}
+
 # Texts TomTom shows from its own code, not from L (lead decision 7): (file, hash, where it shows).
 # The generator reads them from these files (string literals) or from TomTom.xml (KeyValue defaultText).
 CODE = [

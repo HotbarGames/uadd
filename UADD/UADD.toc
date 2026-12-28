@@ -92,6 +92,7 @@ WalkJob.lua
 WalkFan.lua
 Walk.lua
 Print.lua
+ChatTable.lua
 QuestVariants.lua
 Routes.lua
 Collector.lua

@@ -12,6 +12,7 @@
 data/core.lua
 data/config.lua
 data/faq.lua
+ChatKeys.lua
 Locale.lua
 Game.lua
 Fonts.lua

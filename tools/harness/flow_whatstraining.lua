@@ -175,6 +175,20 @@ function M.objLabels(text)
     M.wait(0.1)                         -- the C_Timer tick: the queued CreateFontString work
 end
 function M.objSwitch(key) M.objs.row:SetFontObject(Obj(key or "B")) end
+-- A label that first shows a text of ours, then takes another object, all in one frame, no text after it (its crafting
+-- page's header when the page opens): looked at in that same frame. The core's own font hook goes on a frame later.
+function M.objSameFrame(unknown, text)
+    local fs = rawget(_G, "WhatsTrainingFrame"):CreateFontString(nil, "OVERLAY")
+    fs:SetFontObject(Obj("A"))
+    fs:SetText(unknown)
+    M.wait(0.1)
+    fs:SetText(text)
+    fs:SetFontObject(Obj("B"))
+    local late, p, s = UADD.Hooks.Hooked(fs), fs:GetFont()
+    local out = { fs:GetText() or "", UADD.IsCyrFont(p) and true or false, s or 0, late }
+    fs:SetText("") fs:Hide()
+    return out
+end
 -- Each label: does the module keep a font record for it (held: kept; off: none left).
 function M.objKept()
     local out = {}

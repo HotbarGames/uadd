@@ -168,7 +168,9 @@ local function Swept()
     if calm then gap, nextAt = GAP, 0 end
     if queued and not calm or not (C_Timer and C_Timer.After) then return end
     queued = true
+    if U.ChatTableTick then U.SafeCall(U.ChatTableTick) end
     C_Timer.After(0, function()
+        if U.ChatTableTick then U.SafeCall(U.ChatTableTick) end
         U.SafeCall(Adopt)
         local wait = nextAt - GetTime()
         if wait > 0 then C_Timer.After(wait, Redraw) else Redraw() end

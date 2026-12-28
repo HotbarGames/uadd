@@ -6,7 +6,8 @@
 --     names and whose Ukrainian has no plural (the swap list S made by tools/make_tt_text.py), is put
 --     into TomTom.L itself, when our addon loads (before TomTom builds its settings at login). TomTom
 --     then shows it everywhere. The keep list K stays English in L: TomTom also shows those texts in
---     its data feed, in another addon's bar and font.
+--     its data feed, in another addon's bar and font, or saves and sends them as a waypoint's title
+--     (ChatTitles.lua).
 --   * Whole lines (ns.Words, UADD/Words.lua over data/*.lua): a template with a game name, our own
 --     word or a plural in a slot stays English in L and is translated as a finished line where it
 --     shows: its chat lines (ns.Chat), its tooltip lines (ns.Tips), the arrow's distance line (here).
@@ -150,10 +151,14 @@ end
 -- coordinates line's shape. A line that fails it never reaches Translate.
 ns.Tips = U.TipLines({ tips = { "GameTooltip" }, own = { "TomTomTooltip" }, from = FROM, wanted = ns.WordsWanted,
     missed = "tomtom", memo = ns.Words, words = {
-        Translate = function(s) return ns.Words.Translate(s) or Coords(s) or ns.TipPlace(s) end,
+        Translate = function(s)
+            local title, uk = ns.TipTitle(s)       -- the waypoint's title: by its source (ChatTitles.lua)
+            if title then return uk end
+            return ns.Words.Translate(s) or Coords(s) or ns.TipPlace(s)
+        end,
         Maybe = function(s) return ns.Words.Maybe(s) or (type(s) == "string" and s:find(COORDS) ~= nil) end } })
-ns.Chat = U.ChatLines({ prefix = PREFIX, words = ns.Words, wanted = ns.WordsWanted })
-ns.ChatPlain = U.ChatLines({ from = FROM, words = ns.Words, wanted = ns.WordsWanted })
+ns.Chat = U.ChatLines({ prefix = PREFIX, words = ns.ChatWords, wanted = ns.WordsWanted })
+ns.ChatPlain = U.ChatLines({ from = FROM, words = ns.ChatWords, wanted = ns.WordsWanted })
 
 -- ── On and off ────────────────────────────────────────────────────────────────────────────────
 
@@ -208,6 +213,7 @@ frame:SetScript("OnEvent", function(_, event, name)
             db = U.DB("tomtom")
             ns.db = db
             if db.enabled == nil then db.enabled = true end
+            U.SafeCall(ns.TitlesBack)              -- on or off: titles 1.6.3 and older saved in our words
             U.SafeCall(Ready)
         end
     else
@@ -280,5 +286,9 @@ local function Command(args)
         for _, line in ipairs(HELP) do U.Print("  " .. line) end
     end
 end
+
+-- The words it prints to the chat: its English while the chat's font has no Ukrainian letters (UADD/ChatTable.lua).
+local function Table() local A = Addon() return A and rawget(A, "L") end
+U.ChatTable(ns, { hash = true, table = Table, wrap = { { ns, "SwapIn", "SwapOut" } } })
 
 U.RegisterModule("tomtom", { title = "TomTom", Status = Status, Command = Command })

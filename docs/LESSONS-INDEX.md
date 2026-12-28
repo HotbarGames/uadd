@@ -22,7 +22,7 @@ A: all modules; P: some/once.
 - 95 P Addon's hand-set font after update: hook redraw
 - 96 A Box check: glyphs/CharFix text, not shape; flow: boxes.segment
 - 106 P Icon at EN width: re-place at SetText/-Font
-- 114 A Font object: U.KeepFont/KeptFont; font left on: U.OwnCyr; chat: U.ChatDraws
+- 114 A Font object: U.KeepFont/KeptFont; left on: U.OwnCyr; chat: U.ChatDraws; own print: U.ChatTable
 
 ## Hooks, shared state
 - 12*+ A Hook on all chat/tips/frames: cheap test 1st. Per frame: last EN, UA
@@ -43,13 +43,13 @@ A: all modules; P: some/once.
 - 57 P Secure child: walk skips it (U.WalkFrames.Protected)
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
 - 61 P Nil-holed list: no #, keep count
-- 66 P Leatrix "F"+16 root: only by its files or title
+- 66 P Leatrix "F"+16 root: only by files/title
 - 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens real one
 - 71 P Page built while held: release: fix frames, tips, font; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
 - 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
-- 77 P 1 core hook (U.Hooks): Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow
-- 83 P Addon's font file after our text: SetFont post-hook redoes ours; later windows: roots
+- 77 P Core hook U.Hooks: Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow
+- 83 P Addon's font file after our text, unknown too: core redoes ours; later windows: roots
 - 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench per subject. Walk: sliced
 - 85 P Wrap over ours left at off: on takes no new orig; re-entry: orig once
 - 88 P Tip filled on enter: note answers; EN back on shown lines at hold/off
@@ -94,7 +94,7 @@ A: all modules; P: some/once.
 - 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday one; ban old
 - 109 A Same EN in 2+ modules: 1 wording; «Ви»
-- 43* P No What's New/News/changelog: no hook, extractors skip. Ours: button, 1-line notice
+- 43* P No What's New/changelog: no hook, extractors skip. Ours: button, 1-line notice
 
 ## Checks, records
 - 10 A Checks read untracked files; local-only: ignored

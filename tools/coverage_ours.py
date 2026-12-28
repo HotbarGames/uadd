@@ -58,6 +58,7 @@ class Ours:
     code (a debug print, a comparison) is not ours."""
 
     def __init__(self, files, rules):
+        files = {r: t for r, t in files.items() if not r.endswith("/ChatKeys.lua")}     # which words it prints: no Ukrainian
         blob = "\n".join(files.values())
         self.hexes = set(HEX.findall(blob))
         self.lits, self.words = set(), set(re.findall(r"\b[A-Z][A-Z0-9_]{1,}\b", blob))

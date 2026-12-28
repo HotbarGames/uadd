@@ -1,0 +1,92 @@
+"""The cuts of flow_chat_table.py's --prove run: name -> (addon:file, old text, new text, the game, the step that must
+fail). Nothing runs from here."""
+T = "UADD:ChatTable.lua"
+TT = "UADD_TomTom:ChatTitles.lua"
+DJ = "UADD_DungeonJournal:Content.lua"
+LINES = "UADD_TellMeWhen:ChatLines.lua"
+CUTS = {
+    "bad": (T, "C.Show(U.ChatBad(o.all))\n    end", "end", "GatherMate2", "tableTurns"),
+    "tick": (T, "if bad[all] ~= C.bad then", "if false then", "GatherMate2", "tableTurns"),
+    "lift": (T, "if rawget(e[1], k) == e[3] then rawset(e[1], k, e[2]) end end\n        local L",
+             "end\n        local L", "TellMeWhen", "tableTurns"),
+    "still": (T, "if rawget(L, k) == from then rawset", "if true then rawset", "GatherMate2", "tableTurns"),
+    "all": (T, "if not all then return false end", "do return false end", "Scrap", "otherWindow"),
+    "notall": (T, "if not all then return false end", "", "GatherMate2", "otherWindow"),
+    "picked": (T, 'return Lacks(rawget(_G, "SELECTED_CHAT_FRAME"))', "return false", "Scrap", "picked"),
+    "kept": (T, "if rawget(e[1], k) == e[3] then rawset(e[1], k, e[2]) end end\n        local L",
+             "rawset(e[1], k, e[2]) end\n        local L", "OpenMap", "kept"),
+    "changed": (T, "if turned and o.changed then", "if false then", "LiteMount", "rules"),
+    "rules": ("UADD_LiteMount:Module.lua", 'if type(cache) == "table" then wipe(cache) end', "", "LiteMount", "rules"),
+    "through": (T,"if v == nil and o.through then", "if false then", "OpenMap", "made"),
+    "error": (T, "if not ok then error((...), 0) end               -- the module's own error, as without us\n", "",
+              "OpenMap", "made"),
+    # a module that tells its own picks: they are read at a turn
+    "known": (T, "if not unread then return end", "do return end", "RareScanner", "tableTurns"),
+    "knownlook": (T, "if unread then return known.count() > 0 end", "", "RareScanner", "tableTurns"),
+    "knownoff": (T, "return known.count() > 0", "return true", "RareScanner", "known"),
+    "knownown": (T, " and now == known.ours[k]", "", "RareScanner", "known"),
+    # when they turn
+    "hook": (T, "hooksecurefunc(o, m, OnFont)", "local _ = m", "GatherMate2", "atOnce"),
+    "setfont": (T, '{ "SetFont", "SetFontObject", ', '{ "SetFontObject", ', "GatherMate2", "atOnce"),
+    "setobject": (T, '{ "SetFont", "SetFontObject", ', '{ "SetFont", ', "GatherMate2", "atOnce"),
+    "net": (T, "function() HookMain() Tick() end", "function() HookMain() end", "GatherMate2", "atOnce"),
+    "newmain": (T, "function() HookMain() Tick() end", "function() Tick() end", "GatherMate2", "atOnce"),
+    "newwindow": (T, "function() HookAll() Tick() end", "function() Tick() end", "Scrap", "lateWindow"),
+    "object": (T, "        Hook(o)\n    end", "    end", "GatherMate2", "followed"),
+    "objectup": (T, "}, 5\n", "}, 1\n", "GatherMate2", "followed"),
+    "objectcopy": (T, ', "CopyFontObject" }', ' }', "GatherMate2", "followed"),
+    "objectswap": (T, "    pcall(Chain, o)", "", "GatherMate2", "followed"),
+    "objectpoll": (T, "if o ~= follows[frame] then", "if follows[frame] == nil then", "GatherMate2", "followed"),
+    "fails": (T, "U.SafeCall(Look, tables[i], bad)", "Look(tables[i], bad)", "OpenMap", "fails"),
+    "reentry": (T, "if looking then return end", "", "OpenMap", "reentry"),
+    "swept": ("UADD:FontObject.lua", "    if U.ChatTableTick then U.SafeCall(U.ChatTableTick) end\n    C_Timer", "    C_Timer",
+              "GatherMate2", "swept"),
+    "sweptlate": ("UADD:FontObject.lua", "        if U.ChatTableTick then U.SafeCall(U.ChatTableTick) end\n", "",
+                  "GatherMate2", "swept"),
+    # a function of the addon's
+    "call": (T, "if on and U.ChatBad() then", "if false then", "TellMeWhen", "tmwPrint"),
+    "callback": (T, "if t[name] == ours then t[name], under = theirs, false", "if false then t[name] = theirs", "TellMeWhen",
+                 "tmwPrint"),
+    "twice": (T, "if not on then return end                        -- a second Stop", "-- a second Stop", "OpenMap", "twice"),
+    # TomTom's titles
+    "titles": ("UADD_TomTom:Module.lua", "U.SafeCall(ns.TitlesBack)", "", "TomTom", "tomtomSaved"),
+    "titleskey": (TT, "ways[key] = nil\n        if ways[new] == nil then ways[new] = way end", "", "TomTom", "tomtomSaved"),
+    "titlestwice": (TT, "if ways[new] == nil then ways[new] = way end", "ways[new] = way", "TomTom", "tomtomSaved"),
+    "titlestyped": (TT, 'return from == "TomTom/wayb"', "return true", "TomTom", "tomtomSaved"),
+    "titlesplain": (TT, 'return from == "TomTom/wm" or from == "TomTom/way"', "return true", "TomTom", "tomtomSaved"),
+    "titlesbody": (TT, "return way.corpse == true", "return true", "TomTom", "tomtomSaved"),
+    "titleswho": (TT, "return who and t == FROM[i] .. who and FROM[1] .. who or nil", "return nil", "TomTom", "tomtomSaved"),
+    "titlesmap": (TT, "return t == MAP_WAS .. rest and MAP .. rest or nil", "return nil", "TomTom", "tomtomSaved"),
+    "titlesodd": (TT, 'for i = 1, 3 do if type(way[i]) ~= "number" then return nil end end', "", "TomTom", "tomtomSaved"),
+    "titlesonce": (TT, "db.titlesBack = true", "", "TomTom", "tomtomSaved"),
+    "titleskeep": ("UADD_TomTom:Module.lua", "if ns.TT.keep[k] then return nil end", "", "TomTom", "tomtomTitles"),
+    "titleschat": (TT, "local t = type(s) == \"string\" and WithTitle(s)", "local t", "TomTom", "tomtomTitles"),
+    "titlesdrawn": ("UADD_TomTom:Title.lua", "ns.TitleWord(en, way), nil", "nil, nil", "TomTom", "tomtomTitles"),
+    "titlesarrow": ("UADD_TomTom:Title.lua", " or way ~= Title.kway then", " then", "TomTom", "tomtomTitles"),
+    "titlestarget": (TT, "return ok and way or nil", "return { title = TomTomCrazyArrow.title:GetText(), from = 'TomTom/wayb' }", "TomTom",
+                     "tomtomTitles"),
+    "titlesmenu": (TT, " or way.title == nil and en == WAY", "", "TomTom", "tomtomTitles"),
+    "titlestip": (TT, "return true, ns.TitleWord(s, way) or ns.TipPlace(s) end", "return true end", "TomTom", "tomtomTitles"),
+    "titlestipsource": ("UADD_TomTom:Module.lua", "if title then return uk end", "", "TomTom", "tomtomTitles"),
+    "titlestipnone": (TT, "if s == g[1] then return true, nil end", "", "TomTom", "tomtomTitles"),
+    "titlesadded": (TT, '{ "SetWaypoint", "SetCrazyArrow" }', '{ "SetCrazyArrow" }', "TomTom", "tomtomTitles"),
+    "titlespicked": (TT, '{ "SetWaypoint", "SetCrazyArrow" }', '{ "SetWaypoint" }', "TomTom", "tomtomTitles"),
+    "titleschatsource": (TT, 'type(en) == "string" and ns.TitleWord(en, way)', 'type(en) == "string" and ns.Words.Translate(en)',
+                         "TomTom", "tomtomTitles"),
+    "group": (LINES, "if ok then args[i] = v end", "", "TellMeWhen", "tmwPrint"),
+    "queued": (LINES, "local en = Whole(v, lines[i])", "local en", "TellMeWhen", "tmwQueue"),
+    "glued": (LINES, "if a and b and uk and en then Add(", "if false then Add(", "TellMeWhen", "tmwQueue"),
+    "logger": ("UADD_RareScanner:ChatKeys.lua", '["CMD_DISABLE_ALERTS"] = true,', "", "RareScanner", "rsLogger"),
+    "logwindow": ("UADD_RareScanner:Module.lua", "table = Locale, all = true", "table = Locale", "RareScanner", "rsLogger"),
+    "eui": ("UADD_EllesmereUI:Wrappers.lua", "if PRINTED[Hash(s)] and U.ChatBad() then", "if false then", "EllesmereUI",
+            "gate"),
+    "dj": (DJ, "if ns.chatKeys[key] and UADD.ChatBad() then", "if false then", "DungeonJournal", "gate"),
+    "djall": (DJ, "if ns.chatKeys[key] and UADD.ChatBad() then", "if UADD.ChatBad() then", "DungeonJournal", "gate"),
+    "wuber": ("UADD_Wuber:Chat.lua", "nil, UADD.ChatBad()", "nil, false", "Wuber", "gate"),
+}
+
+
+def cuts(tables):
+    """All of them, with each table module's own hook-up line: without it its first step fails."""
+    return {**CUTS, **{f"hook {n}": (f"UADD_{n}:" + ("Words.lua" if n == "BugSack" else "Module.lua"), "U.ChatTable(ns, {",
+                                     "local _ = ({", n, "tableTurns") for n in tables}}
