@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Wuber українською: вікна поїздок, водія, крамниці Eats, мапа, налаштування, підказки й чат. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.6.4
+## Version: 1.6.5
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, Wuber
 ## X-Category: Localization

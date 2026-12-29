@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Baganator українською: сумки, банк, гільдбанк, налаштування, меню, підказки, повідомлення. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.6.4
+## Version: 1.6.5
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, Baganator
 ## X-Category: Localization

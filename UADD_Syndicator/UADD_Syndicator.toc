@@ -3,7 +3,7 @@
 ## IconTexture: Interface\AddOns\UADD\Logo
 ## Notes: Syndicator українською: підказки з кількістю предметів у персонажів, налаштування, /syns і конструктор пошуку в Baganator. Частина UADD.
 ## Author: HotbarGames
-## Version: 1.6.4
+## Version: 1.6.5
 ## Dependencies: UADD
 ## OptionalDeps: UALLF, ClassicUA, Syndicator
 ## X-Category: Localization
