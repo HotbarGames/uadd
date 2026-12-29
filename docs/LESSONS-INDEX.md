@@ -3,7 +3,7 @@ docs/LESSONS*.md, lesson 18: `awk '/^## /{p=/^## 18\./}p'`; +: `grep -nA14 'Less
 Module Lua: read its groups' lessons whole, and after compaction; flows 2 18 21 32 45; words 4 5 7 9; else group's * +.
 A: all modules; P: some/once.
 
-## Fonts, drawing
+## Fonts
 - 2*+ P Read font back, not SetFont's return. Later windows, nameless pages, L copies
 - 5+ A Fit real room (shown parts); unknown: ask later; no: U.Lost px; not font/scale. Own layout fn: call it after ours
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
@@ -32,7 +32,7 @@ A: all modules; P: some/once.
 - 21 A New module: chaos_mods.py recipe, same commit: odd values, off/on x100, combat, errors. No geterrorhandler
 - 22+ A No 2 `.-`/`.*` over line: plain find. "Wait": cheap, uncached. Clock.py limits; reader: budget
 - 23*+ P Off: EN back only while ours. Drawn text's key (shared UA): its object (arg1/arg2)
-- 26* P Addon's SetText may draw then throw: read back, U.Fault each; fails: EN to string
+- 26* P Addon's SetText may draw then throw: read back, U.Fault each; fails: EN
 - 28* P Other UA addon hooks text: held, its last EN, whole, in their call; off: leave
 - 35*+ A U.ChatHook/PrintHook/OnNewFrame/-FontString; U.Plain 1st; U.GameMade left. No combat scan; hash gate
 - 36+ P Redraw, walk, popups: no combat; core Tell/U.AfterCombat, once, last state
@@ -44,7 +44,7 @@ A: all modules; P: some/once.
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
 - 61 P Nil-holed list: keep count, no #
 - 66 P Leatrix "F"+16 root: only by files/title
-- 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens real one
+- 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens it
 - 71+ P Page built while held: release: fix frames, tips, font; format keys stay
 - 72 P ModifyMenu, client order: post-hook Menu.PopulateDescription by root tag; 1 initializer/row
 - 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
@@ -60,6 +60,7 @@ A: all modules; P: some/once.
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
 - 98+ A Secret: U.Yes/Secret 1st; frame: U.CanRead/ParentOf
 - 102 P Own menu frames: SetText post-hook pre-measure; lib extractor
+- 115 P Addon's SetText on tip line: watch the line
 
 ## Finding texts
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap EN on its frames. U.Popups. Game words: coverage_globals
@@ -74,13 +75,13 @@ A: all modules; P: some/once.
 - 31*+ P Cell of our word+name/note/money/age: reader per kind swaps ours only; 1 missing=all EN
 - 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
-- 52 P Slot naming addon's own set (spec, scale): not free; sources' word/EN
+- 52 P Slot of addon's own set (spec, scale): not free; sources' word/EN
 - 55 P Other sense: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Lone item name in row: row data, Item route; collect drawn; gate: new shapes in
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
 - 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
-## Words, game names
+## Words, names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words
 - 4 A Rejected word: BANNED, right one: glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
@@ -92,13 +93,13 @@ A: all modules; P: some/once.
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary; else word_allow.py SENSE/FORM/NAME/SHORT+why
-- 100 A Unclear word: everyday one; ban old
+- 100 A Unclear word: everyday; ban old
 - 109 A Same EN in 2+ modules: 1 wording; «Ви»
 - 43* P No What's New/changelog: no hook, extractors skip. Ours: button, 1-line notice
 
-## Checks, records
+## Checks
 - 10 A Checks read untracked files; local-only: ignored
-- 11 A addon_versions.json: record=version (VERSION_FROM); owner: client view only
+- 11 A addon_versions.json: record=version (VERSION_FROM); owner: client only
 - 29 A New Lua file in TOC, same change
 - 41+ A Faster check: same checks+order; dead job=FAIL+repro; vs old code
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
@@ -125,5 +126,5 @@ A: all modules; P: some/once.
 
 ## New addon, release
 - Before a new addon* (LESSONS.md): first
-- 101+ P Addon's language picker: ours in it, lazy
+- 101+ P Addon language picker: ours in it, lazy
 - 24 A TOC Title in README, TOC Notes, CF text+Thanks; no "coming next". Release: paste, stamp

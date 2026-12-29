@@ -34,7 +34,7 @@ MUTANTS = {
     "bookmemo": ("Books.lua", "    local m = Memo(s)\n    if m ~= nil then return m end\n", "", 28),
     # its book tooltip's name and zone-alone lines (tooltip only)
     "booktip": ("Chat.lua", "    if uk == nil and W.BookTip then uk = W.BookTip(s) end\n", "", 28),
-    "booktipzone": ("Books.lua", "or (place and J.Zone(s))", "", 28),
+    "booktipzone": ("Books.lua", "or (place and Sub(s))", "", 28),
     # its tracker: the title's dungeon or wing, ready with its place, accept with its place; quest prep's zone headers
     "quests": ("Books.lua", "ROUTED[#ROUTED + 1] = Quests\n", "", 28),
     "wing": ("Books.lua", '    if not uk and find(name, ": ", 1, true) and J.Place then uk = J.Place(name) end\n', "", 28),

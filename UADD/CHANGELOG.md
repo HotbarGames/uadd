@@ -36,7 +36,7 @@ Fresh versions:
 Fixed:
 
 - TellMeWhen: the translation no longer switches itself off in the middle of a game. Now only you can do that.
-- OneForAll: looted items, the buff list, the Tools button and the hints on the buffs page are now in Ukrainian.
+- OneForAll: looted items, the buff list and its hints are now in Ukrainian.
 - LayerSwap: after the addon's update its main window went back to English. We talked it out of that.
 - Baganator: category names, the search box hint and bag types are now in Ukrainian.
 - What's Training?: warlock grimoires and demons in its lists are now in Ukrainian too.

@@ -47,6 +47,8 @@ flag, a book row's name (by its row's book, Item route), the quest prep window (
 world map's zone level ("Level 53 - 60", "Level 60") and the craft timer: ours whole in a Cyrillic font within its
 room, held, off (its own font), on again; made-up English, a narrow room, the same shape from other code: English.
 31 (flow_ofa_feed.lua, lessons 5, 56, 103; measured as step 21) its loot feed's item lines and its gold buttons' room.
+32 (flow_ofa_playertip.lua, lessons 6, 18, 52, 60) its lines in a player's tooltip by the pinned code, new and written
+over the same font strings; its map pins' and trainer row's lines.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -82,7 +84,7 @@ end
 """
 
 from flow_ofa_mut import CORE_CUTS, MUTANTS  # noqa: E402,F401
-from flow_ofa_shapes import bis_shapes, born_shapes, gold_code  # noqa: E402  steps 13 and 29: the pinned code's shapes
+from flow_ofa_shapes import bis_shapes, born_shapes, gold_code, tip_code, tip_shapes  # noqa: E402  the pinned code
 
 
 def module_there():
@@ -123,7 +125,9 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_books.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_born.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_room.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_playertip.lua")))
     c.lua.execute(gold_code())
+    c.lua.execute(tip_code())
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_feed.lua")))
     CUR["c"] = c
     if widths:
@@ -167,7 +171,8 @@ def results(M, n):
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
         else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
         else M.R.extras if n == 26 else M.R.sets if n == 27 \
-        else M.R.books if n == 28 else M.R.born if n == 29 else M.R.feed if n == 31 else M.R[n]
+        else M.R.books if n == 28 else M.R.born if n == 29 else M.R.feed if n == 31 \
+        else M.R.playertip if n == 32 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -209,9 +214,10 @@ def steps(check):
             check(f"{n} {name}", ok, detail)
     real_keys(check, M)
     bis_shapes(check)
+    tip_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28, 32):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

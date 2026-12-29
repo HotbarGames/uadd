@@ -57,6 +57,7 @@ local function TipTranslate(s)
     uk, waited = Card.Tip(s)
     if uk == nil then uk = W.Translate(s) end
     if uk == nil and W.BookTip then uk = W.BookTip(s) end
+    if uk ~= nil then W.PlayerTip.Watch(s) end      -- a line it may write over later (PlayerTip.lua)
     return uk
 end
 local function TipMaybe(s) return W.Maybe(s) or Card.IsTip(s) end
@@ -71,6 +72,7 @@ local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM, words = TW, mem
 function C.Install()
     if not ns.On() then return end
     U.SafeCall(Chat().Install)
+    U.SafeCall(W.PlayerTip.Install)                   -- before tips: its clear empties our text first
     U.SafeCall(tips.Install)
 end
 function C.Sync() end

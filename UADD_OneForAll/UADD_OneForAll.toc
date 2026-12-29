@@ -44,6 +44,7 @@ Readers.lua
 Books.lua
 Gear.lua
 Bis.lua
+PlayerTip.lua
 Sets.lua
 Reals.lua
 Fit.lua

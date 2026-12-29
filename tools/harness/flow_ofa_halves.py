@@ -85,6 +85,21 @@ TRAINER = [("%s   |cff9d9d9dRank 3|r", {1: ABILITY}),
            (ABILITY + "   |cff9d9d9dRank 1|r   |cffa38ad6%s|r", {1: BOSS})]
 
 
+# Its player tooltip's spec line (GearScore.lua) and its map pin's dungeon line (MapLandmarks.lua), glued in code
+# (PlayerTip.lua): the spec a tree of its talent data, the dungeon through the Zone route (PLACE). TIP_STUB: that tree, and
+# a quest's title (BOSS again) through the Quest route.
+TREE = "Affliction"
+TIP = [("%s (40/11/0)", {1: TREE}), ("%s  |cffb0b0b013-18|r", {1: PLACE})]
+TIP_STUB = ('OneForAll.TALENT_DATA = { [9] = { trees = { "' + TREE + '" } } }\n'
+            'UADD.UALL.Quest = function(_, n) if n == "' + BOSS + '" then return "Хитке завдання" end end').encode("utf-8")
+QUEST_SLOT = "Code.8156e1b5"            # its trainer row's quest line: its one n slot a quest's title
+
+
+def tip():
+    """The player tooltip's and the map pin's glued lines."""
+    return [halves_mods.tpl(f"code.tip.{i}", en, {}, good) for i, (en, good) in enumerate(TIP, 1)]
+
+
 NPC_SLOT = {"Code.7564be0e"}             # templates whose one n slot is an NPC's name (Extras.lua Fly)
 # Its 6.11 gear sets (Sets.lua Named): a slot holds only a set the player has (SETS_STUB makes the free name one),
 # its macro note "/ofa set <set>", its chat list the sets joined with ", ".
@@ -125,7 +140,7 @@ def templates(sorts, ours=()):
             good.update({i: ABILITY for i, c in enumerate(s, 1) if c == "n"})
         if en in CLASS_TITLES:             # "Class trainer - %s": its n slot a class (Trained.lua, the glossary)
             good.update({1: CLASS})
-        if key in NPC_SLOT:                # its flight reminder: the flight master (Extras.lua, the Npc route: BOSS)
+        if key in NPC_SLOT or key == QUEST_SLOT:                # its flight reminder: the flight master (Extras.lua, the Npc route: BOSS)
             good.update({1: BOSS})
         if key == SET_MACRO:
             free = {1: "/ofa set " + halves_mods.NAME}
@@ -149,9 +164,10 @@ def run_checks():
     c.lua.execute(DROPS_STUB)
     c.lua.execute(SHARE_STUB)
     c.lua.execute(SETS_STUB)
+    c.lua.execute(TIP_STUB)
     ns.Words.Forget()
     if tps:
-        tps += drops() + share() + trainer()
+        tps += drops() + share() + trainer() + tip()
     halves_mods.ofa(check, ns.Words, tps, "" if tps else halves_mods.SKIP)
     return checks, {"templates": len(tps), "source": why if not tps else ""}
 

@@ -244,3 +244,16 @@ second row and gave way, as it should, but the flow still expected our words the
 its Languages addon on and ukUA picked, its Ukrainian is shown whole and ours steps back; our font stays on the list's
 Cyrillic rows; without that addon, ours is used. The box check is quiet in games without our module: there the row in a
 Latin font is the addon's own box. Check: `python3 tools/harness/flow_gq.py` steps L1-L3.
+
+## 115. The addon wrote over its own tooltip line (OneForAll, 2026-12-29)
+
+"Gear Score: 601" and "Affliction (40/11/0)" in other players' tooltips stayed English (226 times). A reader and the
+gate were missing (lessons 6, 12), and the "fixed by" commit had changed only data: a row is fixed by a reader that
+takes it, shown by a flow that feeds it. But a reader alone would have held only for a moment: when the player's gear
+comes, OneForAll writes the same lines again by `SetText` on the line's own font string (`GameTooltipTextLeft<i>`), and
+no hook of ours sees that (`U.TipLines` sees the tooltip's `AddLine`, `AddDoubleLine`, `SetText`).
+Rule: look in the addon's code for `"TextLeft"`; a line it writes over is watched on that font string from the moment it
+is ours, before the addon's own `Show()`. The hook leaves at once on any other text, and wants the addon's own mark on
+the line and its file in the stack. Cleared: our text off first, then the font back. The flow runs the pinned code
+itself for both ways. Fix: `UADD_OneForAll/PlayerTip.lua`. Check: `python3 tools/harness/flow_ofa.py --prove`, step 32,
+mutants `ptip...` (`ptipwatch`: the second way).

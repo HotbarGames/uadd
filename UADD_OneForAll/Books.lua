@@ -3,8 +3,8 @@
 --     the Item route (ClassicUA first); the same name on a label that is no book row stays English
 --   its book tooltip (UI/Books.lua showBookTooltip), only lines its book data builds (OneForAll.BOOKS, by exact text):
 --     "<zone> - <subzone>" (ZoneSub: whole through the Zone route, else each side; one side unknown: whole English);
---     on the tooltip only (Chat.lua's words, W.BookTip): the book's name (Item route) and a zone alone (a book with no
---     subzone). Any other dashed line (another addon's "Thrall - Mograine") is no book line: no route asked (lesson 12)
+--     on the tooltip only (Chat.lua's words, W.BookTip): the book's name (Item route), a zone alone (a book with no
+--     subzone) and a subzone alone (its map pin). Any other dashed line (another addon's "Thrall - Mograine") is no book line: no route asked (lesson 12)
 --   its dungeon lines (UI/QuestPrep.lua title, UI/Search.lua hits, UI/TrackerQuests.lua title "Quests - <dungeon>"):
 --     the dungeon one of its own (W.Dungeon) or a wing ("Scarlet Monastery: Armory", Joined.lua's Place)
 --   its quest tracker's lines (UI/TrackerQuests.lua): "Ready to turn in" with a grey " - <place>", and
@@ -60,9 +60,9 @@ local function Books()
         for _, b in pairs(list) do
             if type(b) == "table" then
                 local z, sz, n = rawget(b, "zone"), rawget(b, "subzone"), rawget(b, "name")
-                if type(z) == "string" and z ~= "" then
-                    places[(type(sz) == "string" and sz ~= "") and (z .. DASH .. sz) or z] = true
-                end
+                if type(sz) ~= "string" or sz == "" then sz = nil end
+                if type(z) == "string" and z ~= "" then places[sz and (z .. DASH .. sz) or z] = true end
+                if sz then places[sz] = true end      -- its map pin's tooltip draws the subzone alone (MapLandmarks.lua)
                 if type(n) == "string" and n ~= "" then names[n] = true end
             end
         end
@@ -149,7 +149,7 @@ function W.BookTip(en)
     if not name and not place then return nil end
     local m = Memo(s)
     if m ~= nil then return m or nil end
-    return Keep(s, (name and Item(s)) or (place and J.Zone(s)) or nil) or nil
+    return Keep(s, (name and Item(s)) or (place and Sub(s)) or nil) or nil
 end
 
 -- A dungeon of its own, or one wing of one (Joined.lua's Place: the wing asked whole, never split).
