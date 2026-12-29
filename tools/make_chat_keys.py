@@ -22,7 +22,7 @@ HASHED = {"BugSack", "EllesmereUI", "GatherMate2", "TomTom", "WhatTheWhisper"}
 # Printed keys the extractor cannot reach, found by reading the code: a name built at run time (BUILT in
 # tools/test_chat_keys.py), a list handed to a callback that prints it (RareScanner's import of NPCs).
 EXTRA = {
-    "RareScanner": ("CUSTOM_NPC_IMPORT_OK",),
+    "RareScanner": ("CUSTOM_NPC_IMPORT_OK", "DESIGNER_ALERT_KIND_CONTAINER_NAME", "DESIGNER_ALERT_KIND_EVENT_NAME"),
     "DungeonJournal": ("MAP_MARKED", "MAP_PAD_ELSEWHERE", "MAP_PAD_MARKED", "RPG_LOCKED_MSG", "RPG_LOCKED_MSG_RAID"),
 }
 # A list of the addon's own words, one of which goes into a printed line: module -> (file, the list's name).

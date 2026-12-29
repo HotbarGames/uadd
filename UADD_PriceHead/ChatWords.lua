@@ -134,7 +134,7 @@ end
 
 local function Phrase(x)
     if x == "" then return nil end
-    local uk = Simple(x) or Pair(x) or Listed(x) or Item(x) or Prices(x)
+    local uk = Simple(x) or Pair(x) or Listed(x) or Item(x) or Prices(x) or ns.WindowWords.Recorded(x)
     if uk or sub(x, -1) ~= "." then return uk end
     uk = Simple(sub(x, 1, -2))                       -- a state line alone, with the full stop /ph status adds
     return uk and uk .. "." or nil

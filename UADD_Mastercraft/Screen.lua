@@ -221,7 +221,16 @@ Write = function(fs, uk, raw, waited, nofont)
     if uk then
         fs.mcSetText(fs, uk)
         mine[fs] = uk                       -- what we wrote: off puts back only while it is still there
-        if U.Plain(uk) and U.Plain(uk):find(CYR) then Font(fs, true) Fit(fs) else Font(fs, false) end
+        if U.Plain(uk) and U.Plain(uk):find(CYR) then
+            Font(fs, true)
+            local s = ns.LineChar(fs, uk)   -- a character our file lacks (TipChar.lua)
+            if not s then return Write(fs, nil, raw, waited, true) end
+            if s ~= uk then
+                fs.mcSetText(fs, s)
+                mine[fs] = s
+            end
+            Fit(fs)
+        else Font(fs, false) end
         local box = Box(fs)
         if box and box.HookScript and not fits[box] then
             fits[box] = true
@@ -229,6 +238,7 @@ Write = function(fs, uk, raw, waited, nofont)
         end
     else
         if mine[fs] then Restore(fs) else Font(fs, false) end
+        ns.LineHeld(fs, Font)
         if not nofont and not waited and type(raw) == "string" and ns.WordsWanted() and raw:find("%a%a%a") then U.Missed("mastercraft", raw, fs) end
     end
 end

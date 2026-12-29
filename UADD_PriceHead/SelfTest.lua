@@ -1,13 +1,13 @@
 -- /uadd selftest and /uadd audit (UADD/SelfTest.lua): how UADD shows PriceHead's texts by itself, and puts them back.
--- PriceHead has no window of its own. Shown here: the game's item tooltip for items in the bags (PriceHead adds its
--- lines as for a mouse over them) and its save plate (PriceHead.offer, only when something is unsaved). The plate shows
--- only with "/ph reminder popup": that setting is switched for the one call and put back in the same call, so nothing is
--- left to recover. No button is pressed: the plate's and the save button's clicks reload the interface.
+-- Shown here: the game's item tooltip for items in the bags (PriceHead adds its lines as for a mouse over them), then
+-- its window (0.32.0), as "/ph" opens it, with each page by a click on its row of the menu. The window opens afresh each
+-- time, so a page left open changes nothing. No other button is pressed: the save button reloads the interface, and
+-- the settings' buttons change settings.
 local _, ns = ...
 local U = UADD
 if type(U.SelfTestRecipe) ~= "function" then return end
 
-local MAX_ITEMS, PROMPT = 8, "PriceHeadSavePrompt"
+local MAX_ITEMS, WINDOW, SLASH = 8, "PriceHeadWindow", "PRICEHEAD"
 
 local function Fight()
     local ok, yes = pcall(InCombatLockdown)
@@ -24,7 +24,7 @@ end
 
 local function Shown(f) return Call(f, "IsShown") and true or false end
 local function Tip() return rawget(_G, "GameTooltip") end
-local function Plate() return rawget(_G, PROMPT) end
+local function Window() return rawget(_G, WINDOW) end
 
 local function Items()                                -- one link per item in the bags
     local out, seen = {}, {}
@@ -43,38 +43,48 @@ local function Items()                                -- one link per item in th
     return out
 end
 
-local function Unsaved()
-    local api = rawget(_G, "PriceHead")
-    if type(api) ~= "table" or type(api.unsaved) ~= "function" then return 0 end
-    local ok, n = pcall(api.unsaved)
-    return ok and type(n) == "number" and n or 0
+local function Open()                                 -- "/ph" shows and hides the window
+    if Shown(Window()) then return true end
+    local fn = type(SlashCmdList) == "table" and rawget(SlashCmdList, SLASH)
+    if type(fn) ~= "function" then return false end
+    pcall(fn, "")
+    return Shown(Window())
 end
 
-local function Offer()
-    local api, db = rawget(_G, "PriceHead"), rawget(_G, "PriceHeadDB")
-    if type(api) ~= "table" or type(api.offer) ~= "function" then return false end
-    local opt = type(db) == "table" and db.opt
-    if type(opt) ~= "table" then return false end
-    local was = opt.save
-    opt.save = "popup"
-    local ok = pcall(api.offer)
-    opt.save = was
-    return ok and Shown(Plate())
+-- The rows of its menu, by the frames' own fields: { { id, row }, ... }
+local function Rows()
+    local out = {}
+    local side = Window()
+    side = type(side) == "table" and rawget(side, "side")
+    if type(side) ~= "table" then return out end
+    for _, nav in ipairs(U.Children(side)) do
+        local rows = rawget(nav, "kitKind") == "Nav" and rawget(nav, "rows")
+        for _, row in ipairs(type(rows) == "table" and rows or {}) do
+            if type(rawget(row, "id")) == "string" then out[#out + 1] = { row.id, row } end
+        end
+    end
+    return out
 end
 
 U.SelfTestRecipe("ph", {
     on = function() return ns.On() end,
-    open = function() return { plate = Shown(Plate()), items = Items(), tip = false } end,
+    open = function()                                 -- opened once here, so that its menu tells the pages
+        local was = Shown(Window())
+        local state = { was = was, items = Items(), tip = false, rows = {} }
+        if not Fight() and Open() then state.rows = Rows() end
+        if not was then Call(Window(), "Hide") end
+        return state
+    end,
     frames = function()
         local out = {}
         if Shown(Tip()) then out[#out + 1] = Tip() end
-        if Shown(Plate()) then out[#out + 1] = Plate() end
+        if Shown(Window()) then out[#out + 1] = Window() end
         return out
     end,
     pages = function(state)
         local out = {}
         for i = 1, #state.items do out[#out + 1] = "item " .. i end
-        if Unsaved() > 0 then out[#out + 1] = "save plate" end
+        for _, r in ipairs(state.rows) do out[#out + 1] = "window " .. r[1] end
         return out
     end,
     page = function(id, state)
@@ -90,26 +100,28 @@ U.SelfTestRecipe("ph", {
             Call(tip, "Show")
             return function() return Shown(Tip()) end
         end
-        if id == "save plate" then
-            if state.tip then Call(tip, "Hide") state.tip = false end
-            if not Offer() then return nil end
-            return function() return Shown(Plate()) end
+        if state.tip then Call(tip, "Hide") state.tip = false end
+        for _, r in ipairs(state.rows) do
+            if id == "window " .. r[1] then
+                local click = Open() and Call(r[2], "GetScript", "OnClick")
+                if type(click) ~= "function" or not pcall(click, r[2]) then return nil end
+                return function() return Shown(Window()) end
+            end
         end
         return nil
     end,
     unopened = function()
-        local out = {
+        return {
+            "the window's inventory tab of the bank (open the bank once), its filters, search and hover lines",
             "profession window: the craft cost line (open a profession and pick a recipe)",
             "save button in the mailbox, merchant or auction house window, and its tooltip",
-            "chat replies: /ph, /ph help, /ph status, /ph why, the switches",
+            "chat replies: /ph help, /ph status, /ph why, the switches; the price after a loot line",
             "auction house scan lines (at an auction house)",
         }
-        if Unsaved() < 1 then out[#out + 1] = "save plate (nothing unsaved)" end
-        return out
     end,
     close = function(state)
         if type(state) ~= "table" then return end
         if state.tip then Call(Tip(), "Hide") state.tip = false end
-        if not state.plate then Call(Plate(), "Hide") end
+        if not state.was then Call(Window(), "Hide") end
     end,
 })

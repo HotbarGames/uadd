@@ -36,6 +36,7 @@ import flow_dj_cua  # noqa: E402
 import flow_dj_district  # noqa: E402
 import flow_dj_head  # noqa: E402
 import flow_dj_intro  # noqa: E402
+import flow_dj_late  # noqa: E402
 import flow_dj_maptip  # noqa: E402
 import flow_dj_off  # noqa: E402
 import flow_dj_prose  # noqa: E402
@@ -43,6 +44,7 @@ import flow_dj_pvp  # noqa: E402
 import flow_dj_pvp_dots  # noqa: E402
 import flow_dj_pvp_member  # noqa: E402
 import flow_dj_readback  # noqa: E402
+import flow_dj_route  # noqa: E402
 import flow_dj_shift  # noqa: E402
 import flow_dj_stale  # noqa: E402
 import flow_dj_chain  # noqa: E402
@@ -114,11 +116,11 @@ def run():
     # a name cache saved before its sources grew (lesson 40); the PvP levels' middle dot (lesson 51), also on the
     # journal's font family drawing its Cyrillic member; quest chain steps, breadcrumbs and the map's two boxes;
     # the Tier sets page's class names; a world map mark's tooltip on hold, off and on (lesson 15); the dungeon
-    # page's title on hold (lesson 15 again)
+    # page's title on hold (lesson 15 again); the texts the journal adds late, its route's windows (4.0.3)
     for extra in (flow_dj_cua.run, flow_dj_readback.run, flow_dj_chooser.run, flow_dj_pvp.run,
                   flow_dj_pvp_dots.run, flow_dj_pvp_member.run, flow_dj_intro.run, flow_dj_stale.run,
                   flow_dj_chain.run, flow_dj_tier.run, flow_dj_maptip.run, flow_dj_district.run,
-                  flow_dj_title.run):
+                  flow_dj_title.run, flow_dj_late.run, flow_dj_route.run):
         extra(check, facts)
         gc.collect()
     flow_openmap_dots.run(om_check, facts)     # OpenMap's middle dot in our file (lesson 51)

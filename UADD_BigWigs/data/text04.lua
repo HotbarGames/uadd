@@ -1,10 +1,26 @@
--- Made by tools/make_bw_text.py build from BigWigs v432.1. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v433. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BW or {}; ns.BW = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.de6af2bd"] = "Підземелля доповнення"
+T["Code.bd812ce2"] = "Позиції смуг"
+T["Code.eadb3beb"] = "Налаштування смуг"
+T["Code.dc85e1cc"] = "Кольори смуг"
+T["Code.b7b37712"] = "Позиції повідомлень"
+T["Code.85d5001b"] = "Налаштування повідомлень"
+T["Code.f4e0d9fc"] = "Кольори повідомлень"
+T["Code.bed85c9b"] = "Позиція відліку"
+T["Code.84edbdf7"] = "Налаштування відліку"
+T["Code.0e8977c5"] = "Колір відліку"
+T["Code.c4fddecd"] = "Налаштування табличок імен"
+T["Code.a15798cf"] = "Налаштування М+"
+T["Code.fe58a83c"] = "Налаштування бойового воскресіння"
+T["Code.5bf31cf6"] = "Позиція аур"
+T["Code.22087e52"] = "Налаштування аур"
+T["Code.16ee5758"] = "Власні звуки аур"
 T["Code.01813f2d"] = "Налаштування таймера бою"
 T["Code.e0124650"] = "Налаштування таймера пошуку групи"
 T["Code.423bfa38"] = "Жодних налаштувань не імпортовано."

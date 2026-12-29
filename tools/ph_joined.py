@@ -11,23 +11,21 @@ import re
 
 import key_text as K
 
-BRAND = "#676ca9fb"                    # the colour code and name every reply starts with
-SWITCHES = ("#82f6e63a", "#9e98a1d9", "#f4ca841d", "#a5fa0597", "#482b96da")
+SWITCHES = ("#82f6e63a", "#9e98a1d9", "#f4ca841d", "#a5fa0597", "#482b96da", "#fbb77525")
 HAS, HASNT = "#496aedd5", "#d110b986"  # an item is, is not in the prices
 
 JOINED = [
     ("Locale.lua", "a switch's state, a faction or no answer, alone in a slot", [w])
-    for w in ("on", "off", "button", "popup", "none", "Alliance", "Horde", "commands:")
+    for w in ("on", "off", "button", "none", "Alliance", "Horde", "commands:")
 ] + [
     ("Slash.lua", "/ph <switch> on, off", [s, w, "."]) for s in SWITCHES for w in ("on", "off")
 ] + [
-    ("Slash.lua", "/ph reminder", ["#e238cc9a", w, "."]) for w in ("#fb477bbd", "#6a9f874a", "#4817e02b")
+    ("Slash.lua", "/ph reminder", ["#e238cc9a", w, "."]) for w in ("#fb477bbd", "#4817e02b")
 ] + [
     ("Locale.lua", "/ph state", ["#4dcd78b8", "#7a176081"]),
     ("Locale.lua", "/ph state", ["#4c04e989", "#28fac5b4"]),
     ("Locale.lua", "/ph state", ["#52241782", "#7ac9920f"]),
-    ("Slash.lua", "/ph status", [BRAND, "%d", "#cc1c0426"]),
-    ("Slash.lua", "/ph status, after the version", ["%d", "#eeeed7b0", "%d", "#b0ada1ba", "%d."]),
+    ("Slash.lua", "/ph debug, after the version", ["%d", "#eeeed7b0", "%d", "#b0ada1ba", "%d."]),
     ("Slash.lua", "/ph why", ["#0fac64d4", "%d", "#9144eebf", "%s", "#6b5405a3"]),
     ("Slash.lua", "/ph why", ["#0fac64d4", "%d", "#9144eebf", "%s", "#ecbd35c1"]),
     ("Slash.lua", "/ph why", ["#a0956fba", "%s", "#63213878", HAS, "#abf077fd", "%s", "."]),
@@ -37,11 +35,25 @@ JOINED = [
     ("Slash.lua", "/ph why, the scan slot", ["#10c5e662", "%s"]),
     ("Slash.lua", "/ph why", ["%d", "#4f212718", "."]),
     ("Slash.lua", "/ph why", ["%d", "#4f212718", "#a4d5b218", "."]),
-    ("Save.lua", "the save prompt, one entry", [("#7c490288", "entry")]),
-    ("Save.lua", "the save prompt", [("#7c490288", "entries")]),
     ("Save.lua", "the save button's tooltip", ["#c3e5e843", "%d", "#7c707949", "#2fb84438"]),
     ("Save.lua", "the save button's tooltip", ["#c3e5e843", "%d", " h", "#2fb84438"]),
     ("Scan.lua", "chat", ["#1c9f84e7", "%d", "#5c67146c"]),
+    ("Scan.lua", "chat", ["#901880a0", "%d", "#93ad7d59"]),
+] + [       # one small word, or a template with one: ph_rules.keep takes such a literal for a key, so it is a row here
+    ("Locale.lua", "the end of a loot line in chat: where its price is from", [w])
+    for w in ("auction", "vendor", "disenchant")
+] + [
+    ("Locale.lua", "Inventory, grey, after an item's name", [w]) for w in ("soulbound", "warbound")
+] + [
+    ("Locale.lua", "Gold Ledger, the second part of a sum: Auction 861, other 157", [w])
+    for w in ("other", "repairs", "flights", "trainers", "postage")
+] + [
+    ("Locale.lua", "Gold Ledger, how old the record is", ["today"]),
+    ("Locale.lua", "Gold Ledger, a button: the last 7 or 30 days", ["%dD"]),
+    ("Locale.lua", "Trades, a transfer: to an own character or the Warband bank", ["To %s"]),
+] + [
+    ("Locale.lua", "a date", ["%d " + m])
+    for m in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 ]
 
 

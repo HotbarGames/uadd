@@ -20,7 +20,8 @@ local ROOTS = { "ForeverDungeonJournalFrame", "ForeverDungeonJournalRunTracker",
     "ForeverDungeonJournalModeChooser",     -- the first-run choice of journal mode
     "ForeverDungeonJournalPvPMenu",         -- the PvP icon's right-click menu (on UIParent, not in the journal)
     -- Edit Mode's two menus and its question for a controller
-    "ForeverDungeonJournalOrderMenu", "ForeverDungeonJournalViewMenu", "ForeverDungeonJournalResetUIAsk" }
+    "ForeverDungeonJournalOrderMenu", "ForeverDungeonJournalViewMenu", "ForeverDungeonJournalResetUIAsk",
+    "ForeverDungeonJournalRouteReady", "ForeverDungeonJournalRouteNote" }   -- the route's box and note (Route.lua)
 S.MIN_GAP = 0.1                    -- seconds between two looks, however often the journal reads
 
 local hookedText = {}     -- FontString -> true once its SetText is hooked

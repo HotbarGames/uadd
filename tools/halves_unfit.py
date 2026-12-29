@@ -87,6 +87,10 @@ UNFIT = {
                     "3299f542 27c6530f 494dd34e".split()},
         **{"Code." + k: "no Ukrainian for it yet: no text shipped in ns.OFA (6.9: slot sort not decided, ?)"
            for k in "ce10d379 a174ec26".split()},
+        **{"Code." + k: "stays English on purpose (6.22.0): a slot holds an NPC's name (sort u), and we give an NPC's name "
+                        "only where the source is asked for it" for k in "ac39474a bfe008af 925587bf".split()},
+        **{"Code.9b89211d": "a real gap: a spell's name with two values in one line, a shape Words.lua does not read",
+           "Code.4ad783a3": "a real gap: its t slot is a capitalised ability name of ours, which Ours does not take"},
         **{"Code.f0ecbcc1": "read by Bis.lua at the BiS list row (its class from the glossary, class.*), not by the "
                             "whole-line reader this check feeds; flow_ofa checks it there"},
         **{"Code.9856bfbc": "stays English: its literal 1 is read as a value slot, so the one-item line never "

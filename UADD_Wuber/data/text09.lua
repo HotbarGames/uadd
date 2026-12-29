@@ -1,15 +1,7 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
-T["Hidden messages go only to Wuber's own hidden channels, to your group and to your driver, your riders, your crew and your alert character, and to other Wuber players Wuber knows of or who write \"wuber\" in public chat (a hidden question whether they are driving, from login and before you use any feat" ..
-	"ure, which shows them that you run Wuber and are online), and while you drive other Wuber players see your name, that you are online and driving, your price, place and map position, whether you are open, paused or busy, your faction and your Wuber version: at most 12 at once, then at most 2 a second" ..
-	". The only chat lines Wuber sends by itself are one whisper back to a public request (at most once an hour for each person; never in combat, in a raid, in an instance or during a ride), one thank-you whisper to your driver after a paid or free ride (which you can change or switch off in Settings; ne" ..
-	"ver in combat, in a raid or in an instance), and the lines you switch on in Messages; every other line waits for your own click or key press."] =
-	"Приховані повідомлення йдуть лише у власні приховані канали Wuber, Вашій групі, водієві, пасажирам, екіпажу та персонажу для сповіщень, а також іншим гравцям із Wuber, про яких Wuber знає або які пишуть \"wuber\" у загальному чаті (приховане запитання, чи вони за кермом, одразу від входу в гру, ще до " ..
-	"того як Ви чимось скористаєтеся; воно показує їм, що у Вас є Wuber і Ви в мережі). Поки Ви за кермом, інші гравці з Wuber бачать Ваше ім'я, що Ви в мережі й за кермом, ціну, місце та положення на карті, чи Ви на лінії, на паузі чи зайняті, фракцію та версію Wuber: щонайбільше 12 за раз, потім не біл" ..
-	"ьше 2 на секунду. Самостійно Wuber пише в чат лише одну відповідь шепотом на запит у загальному чаті (не частіше ніж раз на годину кожній людині; ніколи в бою, в рейді, в підземеллі чи під час поїздки), одну подяку шепотом водієві після оплаченої чи безкоштовної поїздки (її можна змінити чи вимкнути" ..
-	" в налаштуваннях; ніколи в бою, в рейді чи підземеллі) та рядки, увімкнені в Повідомленнях; кожен інший рядок чекає на Ваш клік чи клавішу."
 T["Friendly nameplates are on"] = "Дружні таблички імен увімкнено"
 T["Couldn't turn them on. Try the game's Interface options."] = "Не вдалося їх увімкнути. Спробуйте в налаштуваннях інтерфейсу гри."
 T["Turn on friendly nameplates in the game's Interface options"] = "Увімкніть дружні таблички імен у налаштуваннях інтерфейсу гри"
@@ -105,3 +97,15 @@ T["Skip requests that offer less than my price"] = "Пропускати зап�
 T["Wuber does not invite or whisper someone in public chat or in a whisper who offers less than your price, like 70s when you ask 1g. A request with no price still counts."] = "Wuber не запрошує й не шепоче тим, хто в чаті чи шепотом пропонує менше за Вашу ціну, як-от 70s, коли Ви просите 1g. Запит без ціни все одно враховується."
 T["Empty: off."] = "Порожньо: вимк."
 T["Lowest price I accept"] = "Найнижча прийнятна ціна"
+T["Someone in public chat or in a whisper who offers less than your price, but at least this, gets the ride for what they offered, and the whisper back names their price. Less than this is skipped. Needs Skip requests that offer less than my price off. Empty: off."] =
+	"Хто в чаті чи шепотом пропонує менше за Вашу ціну, але не менше за цю, їде за свою суму, і відповідь шепотом називає саме її. Менші пропозиції пропускаються. Потрібно, щоб «Пропускати запити з меншою оплатою, ніж моя ціна» було вимкнено. Порожньо: вимк."
+T["Give a lower price to a rider who has already had enough rides from you. Set both numbers: how many rides they need (1 to 99) and how much off your price, in percent (1 to 50). Wuber counts the rides in your own earnings log, never goes under its lowest fare, and a lower price the rider typed and yo" ..
+	"u accepted still wins. The rider gets no new line about it: the lower price simply appears in your normal price message. Empty: off."] =
+	"Нижча ціна для пасажира, у якого вже досить поїздок із Вами. Задайте обидва числа: скільки поїздок потрібно (від 1 до 99) і яка знижка у відсотках (від 1 до 50). Wuber рахує поїздки у Вашому журналі заробітку, ніколи не опускається нижче своєї найнижчої ціни, а прийнята Вами нижча ціна від самого па" ..
+	"сажира все одно переважає. Окремого рядка пасажир не отримує: нижча ціна просто з'являється у Вашому звичайному повідомленні з ціною. Порожньо: вимк."
+T["Regulars: rides needed"] = "Постійні клієнти: поїздок треба"
+T["Regulars: percent off"] = "Постійні клієнти: відсоток знижки"
+T["Pause driving when I am away, in an instance or on a flight"] = "Пауза, коли я відходжу, в підземеллі чи в польоті"
+T["While you are away (AFK), inside a dungeon, raid, battleground or arena, or on a flight path, Wuber does not invite or whisper riders for you. It carries on by itself when you are back. Whether you are online as a driver is not changed."] =
+	"Поки Ви відійшли, перебуваєте в підземеллі, рейді, на полі бою чи арені або летите, Wuber не запрошує пасажирів і не шепоче їм за Вас. Коли Ви повернетеся, він сам продовжить. Ваш статус водія в мережі не змінюється."
+T["Pausing you when you are away"] = "Пауза, коли Ви відійшли"

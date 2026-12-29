@@ -16,6 +16,8 @@ ui/strings_runlog.lua
 ui/strings_tier.lua
 ui/strings_home.lua
 ui/strings_pvp.lua
+ui/strings_route.lua
+ui/strings_late.lua
 Names.lua
 Ask.lua
 data/prose.lua
@@ -28,12 +30,14 @@ Screen.lua
 Tier.lua
 Map.lua
 Head.lua
+Slots.lua
 Whole.lua
 PvP.lua
 PvPData.lua
 PvPGame.lua
 Districts.lua
 Arrow.lua
+Route.lua
 Glue.lua
 Language.lua
 Redraw.lua

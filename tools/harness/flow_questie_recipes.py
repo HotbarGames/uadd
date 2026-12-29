@@ -201,7 +201,8 @@ def run_checks(cut=None):
             cutdone, failed = False, [f"flow stopped: {e!r}"[:200]]
         check(f"qrecipes: mutant {name}: {step[10:]} fails without the fix", cutdone and failed,
               f"cut {'made' if cutdone else 'NOT made'}; failed: {'; '.join(failed)[:200]}")
-    return checks
+    import flow_questie_tips                        # the objective lines in tooltips ("qtips: N"); it imports this file
+    return checks + flow_questie_tips.run_checks()
 
 
 if __name__ == "__main__":

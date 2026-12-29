@@ -16,6 +16,7 @@ Language.lua
 Names.lua
 Tracker.lua
 Recipes.lua
+TooltipLines.lua
 Original.lua
 OriginalWindows.lua
 OriginalBuilt.lua

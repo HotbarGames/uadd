@@ -1,4 +1,4 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
@@ -134,7 +134,6 @@ T["Alert character"] = "Персонаж для сповіщень"
 T["This is my alert window"] = "Це моє вікно сповіщень"
 T["Take turns"] = "По черзі"
 T["Call out summons in group chat"] = "Оголошувати виклики в чаті групи"
-T["Mark the player being summoned"] = "Позначати гравця, якого викликають"
 T["Show ride passphrase"] = "Показувати кодову фразу поїздки"
 T["Show my BALLER shades"] = "Показувати мої окуляри ШИКУ"
 T["Show shades on other players"] = "Показувати окуляри інших гравців"
@@ -157,3 +156,11 @@ T["%d settings reset."] = "%d налаштувань скинуто."
 T["Hidden messages: at most 12 at once, then 2 a second. One whisper back to a public request (once an hour for each person, never in combat), and one thank-you whisper to your driver after you pay (change or switch off in Settings). Every other line waits for your click, unless you switched it on in M" ..
 	"essages."] = "Приховані повідомлення: щонайбільше 12 за раз, потім 2 на секунду. Одна відповідь шепотом на запит у загальному чаті (раз на годину кожній людині, ніколи в бою) та одна подяка шепотом водієві після Вашої оплати (змінюється чи вимикається в налаштуваннях). Кожен інший рядок чекає на Ваш клік, якщо йо" ..
 	"го не увімкнено в Повідомленнях."
+T["Hidden messages go only to Wuber's own hidden channels, to your group and to your driver, your riders, your crew and your alert character, and to other Wuber players Wuber knows of or who write \"wuber\" in public chat (a hidden question whether they are driving, from login and before you use any feat" ..
+	"ure, which shows them that you run Wuber and are online), and while you drive other Wuber players see your name, that you are online and driving, your price, place and map position, whether you are open, paused or busy, your faction and your Wuber version: at most 12 at once, then at most 2 a second" ..
+	". The only chat lines Wuber sends by itself are one whisper back to a public request (at most once an hour for each person; never in combat, in a raid, in an instance or during a ride), one thank-you whisper to your driver after a paid or free ride (which you can change or switch off in Settings; ne" ..
+	"ver in combat, in a raid or in an instance), and the lines you switch on in Messages; every other line waits for your own click or key press."] =
+	"Приховані повідомлення йдуть лише у власні приховані канали Wuber, Вашій групі, водієві, пасажирам, екіпажу та персонажу для сповіщень, а також іншим гравцям із Wuber, про яких Wuber знає або які пишуть \"wuber\" у загальному чаті (приховане запитання, чи вони за кермом, одразу від входу в гру, ще до " ..
+	"того як Ви чимось скористаєтеся; воно показує їм, що у Вас є Wuber і Ви в мережі). Поки Ви за кермом, інші гравці з Wuber бачать Ваше ім'я, що Ви в мережі й за кермом, ціну, місце та положення на карті, чи Ви на лінії, на паузі чи зайняті, фракцію та версію Wuber: щонайбільше 12 за раз, потім не біл" ..
+	"ьше 2 на секунду. Самостійно Wuber пише в чат лише одну відповідь шепотом на запит у загальному чаті (не частіше ніж раз на годину кожній людині; ніколи в бою, в рейді, в підземеллі чи під час поїздки), одну подяку шепотом водієві після оплаченої чи безкоштовної поїздки (її можна змінити чи вимкнути" ..
+	" в налаштуваннях; ніколи в бою, в рейді чи підземеллі) та рядки, увімкнені в Повідомленнях; кожен інший рядок чекає на Ваш клік чи клавішу."

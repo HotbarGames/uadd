@@ -1,7 +1,8 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
+T["Get OpenMap to see drivers on your world map"] = "Встановіть OpenMap, щоб бачити водіїв на карті світу"
 T["Install the free OpenMap addon (on CurseForge) to see drivers, prices and your route on its world map. Without it you still see them on the game's own world map, and every driver here."] = "Встановіть безкоштовний аддон OpenMap (на CurseForge), щоб бачити водіїв, ціни та свій маршрут на його карті світу. Без нього вони все одно видні на карті світу гри, а всі водії є тут."
 T["All"] = "Усі"
 T["All drivers"] = "Усі водії"
@@ -12,6 +13,7 @@ T["%d driver open right now"] = "Зараз на лінії %d водій"
 T["plural few: %d drivers open right now"] = "Зараз на лінії %d водії"
 T["%d drivers open right now"] = "Зараз на лінії %d водіїв"
 T["No driver is open right now."] = "Зараз немає водіїв на лінії."
+T["Searching..."] = "Пошук..."
 T["no driver yet"] = "водія ще немає"
 T["from %s"] = "від %s"
 T["search"] = "пошук"
@@ -158,8 +160,8 @@ T["Opening rift..."] = "Відкриваємо розлом..."
 T["Opening rift... %s/%s clickers tapped"] = "Відкриваємо розлом... клікерів натиснуло: %s/%s"
 T["Summon sent - accept it!"] = "Виклик надіслано - прийміть!"
 T["The rift closed - trying again"] = "Розлом закрився - пробуємо ще раз"
+T["Your driver's Wuber says how the summon is going: the caster, then each clicker's click on the portal."] = "Wuber водія повідомляє, як іде виклик: заклинач, а потім клік кожного клікера по порталу."
 T["The summon, live"] = "Виклик наживо"
-T["Your driver's Wuber says how the summon is going: the caster, then each helper's click on the portal."] = "Wuber водія повідомляє, як іде виклик: заклинач, а потім клік кожного помічника по порталу."
 T["Passphrase: %s"] = "Кодова фраза: %s"
 T["Your place in line"] = "Ваше місце в черзі"
 T["Riders ahead of you are summoned first. The time counts down as the driver works through the line."] = "Пасажирів перед Вами викликають першими. Час спливає, поки водій іде по черзі."
@@ -219,5 +221,3 @@ T["Check before accepting"] = "Перевірте перед прийняття�
 T["Summoner is in %s"] = "Чорнокнижник зараз тут: %s"
 T["Not %s - check before accepting"] = "Не те місце: %s - перевірте перед прийняттям"
 T["Nobody in this group seems to be in %s."] = "Схоже, у цій групі нікого немає тут: %s."
-T["Check before you accept"] = "Перевірте, перш ніж прийняти"
-T["Careful: your summoner is in %s, not %s."] = "Обережно: чорнокнижник зараз тут: %s, а мав бути тут: %s."

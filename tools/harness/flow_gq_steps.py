@@ -143,20 +143,22 @@ STEPS = [ours, guide, chat, rows, fonts, loop, late, status, menu, copy, notice]
 
 
 def language(check, g, langs):
-    """Its saved language ukUA; the Languages addon absent (None), there and on, there but off."""
+    """Its saved language ukUA; the Languages addon absent (None), there and on, there but off. On: that addon has a
+    Ukrainian of its own (1.6.0), so ours steps back (the stand-in's pack is empty: English) and only the font stays."""
     M, A = g.M, g.A
     choices, lang = txt(M.choices()).split(","), txt(M.lang())
     f = _fonts(M, "on")
     if langs == "off":
         ok = choices == ["enUS"] and lang == "" and cyr(A.get("W:lbl1"))
     else:
-        ok = "ukUA" in choices and cyr(lang) and cyr(A.get("W:lbl1"))
+        ok = "ukUA" in choices and cyr(lang) and cyr(A.get("W:lbl1")) == (langs is None)
     M.key(True)
     held = snap(M).get("W:lbl1") == g.E.get("W:lbl1")
     M.key(False)
     ok = ok and not f and held
-    check("L%s language list: ukUA saved, Languages addon %s: %s; our words; English held; no box" % (
-        {None: 1, "on": 2, "off": 3}[langs], langs or "absent", "not listed" if langs == "off" else "listed, shown"),
+    check("L%s language list: ukUA saved, Languages addon %s: %s; %s; English held; no box" % (
+        {None: 1, "on": 2, "off": 3}[langs], langs or "absent", "not listed" if langs == "off" else "listed, shown",
+        "its own Ukrainian, ours steps back" if langs == "on" else "our words"),
         ok, (choices, cyr(lang), cyr(A.get("W:lbl1")), held, f[:2]))
     return ok
 
@@ -165,6 +167,7 @@ def typed(check, g):
     """Game C: off at login (whole English), then on: ours, the typed name kept."""
     M, slot = g.M, g.ref["en"][SLOT]
     was = g.A.get("W:lbl1") == g.E.get("W:lbl1") and g.A.get("R:4") == g.E.get("R:4")
+    g.c.H.boxQuiet = False
     M.uadd("gq on")
     now = snap(M)
     f = _fonts(M, "C")                   # a Lua table is always true in Python: count its entries

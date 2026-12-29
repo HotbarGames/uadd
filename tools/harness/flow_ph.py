@@ -1,12 +1,13 @@
-"""UADD_PriceHead on the real pinned PriceHead (MIT), with a made-up game around it (tools/harness/ph/game.lua);
-steps in flow_ph.lua, flow_ph_windows.lua and flow_ph_chat.lua. SKIP when the addon is not there.
+"""UADD_PriceHead on the real pinned PriceHead (MIT), with a made-up game around it (tools/harness/ph/game.lua
+and ph/window.lua); steps in flow_ph.lua, flow_ph_windows.lua, _chat.lua, _page.lua and _set.lua. SKIP when the addon is not there.
 new_module: UADD_PriceHead short=ph licence=mit key=ph target=PriceHead
 
 Steps: 1 lines of others that begin "PH " stay; /ph why with no item  2 the load-prices button and its tip
 3 item tooltip, every line kind  4 Shift: stack totals, disenchant parts  5 suffix variants  6 last price
-7 recipe tooltips  8 the profession window's line, two updates, hold, off, on  9 /ph, /ph help, switch replies
-10 /ph why  11 save prompt, save button  12 /ph status  13 scan and autosync lines  14 a shown tooltip: hold, off, on
-15 /uadd audit ph shots. Boxes: boxes.py watches every step; box_cases puts marks in a game name.
+7 recipe tooltips  8 the profession window's line, two updates, hold, off, on  9 /ph help, /ph debug, switch replies
+10 /ph why  11 save button  12 /ph status  13 scan and autosync lines  14 a shown tooltip: hold, off, on
+15 /uadd audit ph shots  The window: 16 gold page  17 trades  18 inventory, bank  19 settings, a fight, idle
+20 the price after a loot line. Boxes: boxes.py watches every step; box_cases puts marks in a game name.
 mutants(check) cuts one fix out of the module in memory and wants its step to fail; they run with --prove.
 """
 import gc
@@ -24,7 +25,8 @@ from flow import Check  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_PriceHead", "PriceHead"
-LAST = 15
+LAST = 20
+ALONE = 16                       # from this step on each needs none of the steps before it
 
 CUT_LUA = r"""
 local H, cut = HARNESS, { wasCut = false }
@@ -51,7 +53,18 @@ MUTANTS = {
     "retry": ("Screen.lua", "C_Timer.After(RETRY, ns.Guard(Again))", "", 8),
     "others print": ("Chat.lua", "if not uk or not (Words.Branded(s) or U.CalledFrom(PRINTER)) then", "if not uk then", 1),
     "colour name": ("Words.lua", 'if not c then _, c = find(a, "^|cn[^:|]+:", i) end', "", 4),
-    "fight end": ("Module.lua", "if ns.On() then U.SafeCall(Screen.Install) end", "", 11),
+    "fight end": ("Module.lua", "        if not waited then return end\n", "        if waited then return end\n", 11),
+    "window": ("Screen.lua", '"PriceHeadWindow", "PriceHeadSaveButton"', '"PriceHeadSaveButton"', 16),
+    "new text": ("Screen.lua", "    U.OnNewFontString(NewText)\n", "", 16),
+    "place": ("Screen.lua", 'return cells[1] == fs and "cell" or nil', "return nil", 17),
+    "fit hint": ("Fit.lua", "f:SetWidth(Wide(f.label) + 24)", "", 16),
+    "fit choice": ("Fit.lua", "b:SetWidth(b.wide)", "", 16),
+    "fit all": ("Fit.lua", "    all, redraw = true, true\n", "", 16),
+    "loot": ("Module.lua", "    U.SafeCall(Loot.Install)\n", "", 20),
+    "loot off": ("Loot.lua", 'if type(remove) == "function" then remove(EVENT, Filter) end', "", 20),
+    "loot sample": ("Words.lua", "return ns.WindowWords and ns.WindowWords.Tail(s) or nil end", "return nil end", 19),
+    "loot half": ("WindowWords.lua", "if not word or not GameOurs(sub(s, 1, a - 1)) then", "if not word then", 20),
+    "loot held": ("Loot.lua", "if not s or not ns.WordsWanted() then", "if not s then", 20),
     "switch": ("ChatWords.lua", "Whole(x) or Values(x) or Switch(x)", "Whole(x) or Values(x)", 9),
     "prints": ("Module.lua", "    U.SafeCall(Chat.Install)\n", "", 9),
     "prompt off": ("Module.lua", "    U.SafeCall(Screen.Remove)\n", "", 11),
@@ -80,8 +93,9 @@ def game(saved=None, cut=None):
     box = c.H.phcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
-    c.lua.execute(read_text(os.path.join(HERE, "ph", "game.lua")))
-    for f in ("flow_ph.lua", "flow_ph_windows.lua", "flow_ph_chat.lua"):
+    for f in ("game.lua", "window.lua"):
+        c.lua.execute(read_text(os.path.join(HERE, "ph", f)))
+    for f in ("flow_ph.lua", "flow_ph_windows.lua", "flow_ph_chat.lua", "flow_ph_page.lua", "flow_ph_set.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     c.start()
     c.H.pump(20)
@@ -89,10 +103,11 @@ def game(saved=None, cut=None):
 
 
 def shown():
-    """For the chaos recipe: the game with a tooltip, the profession window's line and the save prompt shown."""
+    """For the chaos recipe: the game with a tooltip, the profession window's line and PriceHead's window shown, each
+    of its pages opened once (the inventory last)."""
     c, M, _ = game()
-    c.lua.execute("local G, P = HARNESS.phg, HARNESS.nsFor('PriceHead') HARNESS.ph.inject() "
-                  "SlashCmdList.PRICEHEAD('reminder popup') P.Noted() PriceHead.offer() G.form(8003) G.item(1001)")
+    c.lua.execute("local G, w = HARNESS.phg, HARNESS.ph.win w.Start() for _, p in ipairs({ 'gold', 'settings', 'trades', "
+                  "'inventory' }) do w.Go(p) end G.form(8003) G.item(1001)")
     M.wait(0.5)
     return c
 
@@ -183,11 +198,11 @@ def steps(check):
 
 
 def reach(step, cut=None):
-    """Steps 1..step on a fresh game; returns (all passed, cut applied, failing names)."""
+    """Steps 1..step (from ALONE on: that step only) on a fresh game; returns (all passed, cut applied, failing names)."""
     c, M, box = game(None, cut)
     bad = []
     try:
-        for n in range(1, step + 1):
+        for n in range(step if step >= ALONE else 1, step + 1):
             bad += [f"{n} {name}" for name, ok, _ in step_results(c, M, n) if ok is False]
     except Exception as e:  # noqa: BLE001
         bad.append(str(e)[:120])

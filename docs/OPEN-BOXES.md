@@ -24,6 +24,11 @@ Latin file back after ours inside the same call, or a file set in the very frame
 addon itself in its own Cyrillic font: a Latin file set on them would stay, with boxes: Dungeon Journal's options, Wuber,
 Questie's options, one EllesmereUI menu row.
 
+Closed 2026-12-29 (found by our own run, no in-game look), in 1.6.4 too: with the original-text key held, the middle dot
+of Mastercraft's lines (18 of its texts, "Rare · 5 crafters", and the profile line on both crafters pages): the English
+stays in our font, which has no dot. Fixed: UADD_Mastercraft/TipChar.lua (`ns.LineHeld`, `ns.LineChar`, from Screen.lua);
+lessons 51, 76. Check: `python3 tools/harness/flow_mc_dots.py --prove`, `flow_mc_home.py --prove` (`dot`, `real`).
+
 Closed 2026-12-28 (found by UADD's own record in the owner's game, no in-game look), in 1.6.3 too: with ClassicUA's font
 on, the middle dot of Shortest Path Forever's town service tooltip on the World Map. UADD_OpenMap put our font, which has
 no dot, on that line and did not swap it. Fixed: UADD_OpenMap/Tooltip.lua (a fight too) and Popup.lua (players' notes in
@@ -223,25 +228,12 @@ Closed 2026-12-03 by the owner's in-game check (Questie options page titles, no 
 the General, Icons and Automation pages; a title with no «і» was fine. Fixed in bbc8a0f
 (UADD_Questie/HeaderFont.lua; check `flow.py` late_header, mutants `noobject`, `handset`).
 
-Closed 2026-12-03 by the owner's in-game check (Shortest Path Forever Nearby services, vendor rows show ", " and
-no boxes): Shortest Path Forever 1.51.5 (owner's shots 2026-12-02 17:33 local; first filed as OpenMap): World Map,
-  the "Nearby services" side panel, the vendor rows show a box for the "·" between the NPC name and the items
-  (its UI/Nearby.lua Detail(), on GameFontHighlightSmall). Cause (checked 2026-12-03): the Cyrillic NPC and item
-  names are ours: UADD_Questie writes them into the Questie database, and the addon reads them there and joins
-  them with " · ". A line with Cyrillic is drawn by the game family's Cyrillic member, FRIZQT___CYR.TTF, which has
-  no "·" (lesson 51); GetFont names the Latin file, so U.Glue did not count it as our file, and nothing watched
-  the addon's texts. No ClassicUA or UALL Forever code is involved. Fixed 2026-12-03 in core (works without a
-  module for the addon, lesson 70): U.Glue's family rule (UADD/Glue.lua FamilyCyr) and a watch of the addon's
-  named frames (UADD/SpfDots.lua) swap the dot to ", " on its Cyrillic lines; its Latin lines keep the dot.
-  Check: `flow_spfdots.py --prove` (mutants `family`, `watch`, `walk` each fail). Its map pin tooltip: closed
-  below.
-
-Closed 2026-12-03, found by our audit (no in-game look, rule of 2026-12-02): Shortest Path Forever 1.51.5, a
-town-services map pin's tooltip, the line under its title showed a box for the "·" between the NPC name and its
-title (UI/TownServices.lua EntryLine). Cause: the same Cyrillic name from the Questie database, joined with " · ",
-on a line of GameTooltip (GameTooltipText, a game family whose Cyrillic member has no "·"). Fixed in core (lesson
-70): a post-hook on GameTooltip's AddLine (UADD/SpfDots.lua) and U.Glue.Once (UADD/Glue.lua); check
-`flow_spfdots.py --prove` step 6 (mutant `tip`).
+Closed 2026-12-03 by the owner's in-game check: Shortest Path Forever 1.51.5, the World Map's "Nearby services" panel, a
+  box for the "·" between the NPC name and the items (its UI/Nearby.lua Detail()). Cause: the Cyrillic names come from
+  UADD_Questie's Questie database, and the game family's Cyrillic member (FRIZQT___CYR.TTF) has no "·" (lesson 51), while
+  GetFont names the Latin file. Fixed in core (lesson 70): UADD/Glue.lua FamilyCyr and UADD/SpfDots.lua swap the dot to
+  ", " on Cyrillic lines. The same on its town-services pin's tooltip (found by our audit): SpfDots.lua's AddLine
+  post-hook, U.Glue.Once. Check: `flow_spfdots.py --prove` (mutants `family`, `watch`, `walk`, `tip`).
 
 Closed 2026-12-02 by the owner's in-game check (OpenMap flight-master tooltips, no boxes): OpenMap's
 flight-master tooltip, last line starting with two boxes (owner's screenshot of 2026-12-01). Fixed (lesson 39

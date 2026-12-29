@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -96,7 +96,7 @@ T["Code.b2d98bfb"] = "Оригінальні рамки, кільця та ко�
 T["Code.228394e5"] = "ОФОРМЛЕННЯ FOREVER"
 T["Code.c2370c18"] = "Бронзові рамки Forever, грифони й круглі значки, із можливостями EllesmereUI."
 T["Code.d32ddf97"] = "ПЛАСКИЙ І СУЧАСНИЙ"
-T["Code.b7be12a9"] = "ВИКОРИСТОВУЄТЬСЯ"
+T["Code.b7be12a9"] = "ЗАРАЗ"
 T["Code.7c97d2e2"] = "збережено"
 T["Code.342a6593"] = "Підтвердити"
 T["Code.8024a6b8"] = "Ви впевнені?"
@@ -229,8 +229,6 @@ T["Code.55e8ecb6"] = "Клацніть будь-який елемент,\nщоб
 T["Code.0b87d89a"] = "Смуга"
 T["Code.444b65f5"] = "Резервна"
 T["Code.4adcc146"] = "Клацніть будь-який елемент,\nщоб зробити його прив'язкою-перевизначенням"
-T["Code.7c9b47f5"] = "немає"
-T["Code.da8927f2"] = "обрізаний"
 T["Code.de25e3f4"] = "Мікроменю"
 T["Code.7c82eae2"] = "Сумки"
 T["Code.c3e1526d"] = "Смуга події бою"
@@ -277,3 +275,4 @@ T["Code.ea87dc6d"] = "Це створить замкнену прив'язку"
 T["Code.26f08d96"] = "Напрямок резервної прив'язки"
 T["Code.1b994961"] = "Напрямок прив'язки-перевизначення"
 T["Code.6ae9ce01"] = "Варіанти з кутами ставлять панель упритул до цього кута цілі й задають їй напрямок росту, щоб вона трималася там, коли розмір панелей змінюється."
+T["Code.c976ad34"] = "Після прив'язки перетягніть до краю й виберіть напрямок росту, щоб елемент зберігав місце в куті, коли розмір панелей змінюється."

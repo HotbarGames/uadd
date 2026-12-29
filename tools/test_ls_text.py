@@ -33,12 +33,12 @@ if GameLocale == "frFR" then
 	L["Spare gizmo"] = "Gizmo"
 end
 '''
-# Line numbers matter: they fall in ls_rules' ranges at the pin (EXCLUDE 19-45, SHOWN 4794-4806, a box at 1025).
+# Line numbers matter: they fall in ls_rules' ranges at the pin (EXCLUDE 26-45, SHOWN 5117-5129, a box at 1063).
 MAIN = {1: 'local void, ns = ...', 2: 'local L = ns.L', 3: 'f.title:SetText(L["Wobbly gizmo"])',
         4: 'f.count:SetText(format(L["%d gizmos plonked"], 3))', 5: 'f.key = "wobbly_key"',
         6: 'f.other:SetText(L["Keyless gizmo"])', 30: 'print(L["Gizmo lost"])',
-        1025: 'local b = CreateButton("PlonkButton", f, "Plonk", "LEFT", 0, 0, 86, 25)',
-        4798: 'local roles = { soundwobbleid = "Wobble role" }'}
+        1063: 'local b = CreateButton("PlonkButton", f, "Plonk", "LEFT", 0, 0, 86, 25)',
+        5121: 'local roles = { soundwobbleid = "Wobble role" }'}
 
 
 def code(en):
@@ -83,7 +83,7 @@ class Text(unittest.TestCase):
     def test_box_note(self):
         plonk = next(r for r in self.rows if r[1] == "Plonk")
         self.assertIn("box: at most 8 letters", plonk[4])
-        self.assertIn(f"{S.MAIN}:1025", plonk[4])
+        self.assertIn(f"{S.MAIN}:1063", plonk[4])
         self.assertEqual(R.check(plonk[0], "Plonk", "Плонкнути гаджет")[-1][:20], "too long for its box")
         self.assertEqual(R.check(plonk[0], "Plonk", "Плонк"), [])
 
@@ -162,10 +162,10 @@ class Rules(unittest.TestCase):
         self.assertEqual(R.keep(stay, "Gizmo", "L"), (False, "stays English"))
 
     def test_box(self):
-        self.assertEqual(R.box_of("Plonk", [1025])[0], 8)
-        self.assertEqual(R.box_of("Plonk", [903])[0], 5, "letters 0: the English length")
-        self.assertEqual(R.box_of("Plonk", [2883])[0], 6, "a tab: English + 1")
-        self.assertEqual(R.box_of("Plonk", [1025, 903])[0], 5, "the narrowest use wins")
+        self.assertEqual(R.box_of("Plonk", [1063])[0], 8)
+        self.assertEqual(R.box_of("Plonk", [927])[0], 5, "letters 0: the English length")
+        self.assertEqual(R.box_of("Plonk", [3157])[0], 6, "a tab: English + 1")
+        self.assertEqual(R.box_of("Plonk", [1063, 927])[0], 5, "the narrowest use wins")
         self.assertIsNone(R.box_of("Plonk", [1]))
 
 
@@ -190,7 +190,7 @@ class Pin(unittest.TestCase):
         self.assertIn(R.INNER, got)
         self.assertFalse([r for r in self.rows if r[1] not in keys], "each row is a key of some language block "
                                                                      "(the keyless role label: of the later ones)")
-        self.assertEqual(len(self.rows), 234)   # 233 + the help title on Forever (line 25)
+        self.assertEqual(len(self.rows), 242)   # 241 + the help title on Forever (line 25)
         self.assertEqual(sorted({r[2] for r in self.rows}), [1, 2])
         for r in self.rows:
             self.assertIn(S.MAIN, r[4], "each key is found in the code")

@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: see tools/eui_rules.py (NO_NAME).
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: see tools/eui_rules.py (NO_NAME).
 -- Rows EllesmereUI draws that are one whole game name, by kind: U.NameText gives a source's Ukrainian
 -- (ClassicUA, then UALL Forever) at runtime, else the English stays. Only hashes and kinds.
 local _, ns = ...
@@ -41,8 +41,10 @@ N["Code.2799d4fd"] = "spell"
 N["Code.286ed848"] = "spell"
 N["Code.289de4bd"] = "spell"
 N["Code.2b1ed59f"] = "spell"
+N["Code.2b2521c8"] = "item"
 N["Code.2b5fb5d6"] = "spell"
 N["Code.2c8566a0"] = "spell"
+N["Code.2cd29a3d"] = "spell"
 N["Code.2f29efbf"] = "zone"
 N["Code.2f66a42e"] = "item"
 N["Code.2f90977a"] = "item"

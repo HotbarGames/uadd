@@ -237,3 +237,10 @@ original-text key was held is turned to Ukrainian at release by its template and
 line (a price in a longer line) was looked up only as a finished text, so it stayed English for good. Rule: at release
 a value is asked the same way as the whole line, with a depth limit. Fix: `UADD_Wuber/Back.lua` (`ns.Ukrainian`).
 Check: `python3 tools/harness/flow_wub.py --prove`, mutant "a filled value in a line made on hold".
+
+**Lesson 101 again, the addon brings its own Ukrainian (GearQuest Forever 1.6.0, 2026-12-29).** GearQuest's list now has
+«Українська» itself, and a pick of it loads that addon's own Ukrainian from its Languages addon. Our module added no
+second row and gave way, as it should, but the flow still expected our words there and blocked the landing. Rule: with
+its Languages addon on and ukUA picked, its Ukrainian is shown whole and ours steps back; our font stays on the list's
+Cyrillic rows; without that addon, ours is used. The box check is quiet in games without our module: there the row in a
+Latin font is the addon's own box. Check: `python3 tools/harness/flow_gq.py` steps L1-L3.

@@ -2,11 +2,12 @@
 --
 -- Words.lua and ChatWords.lua know ours by the hash of each English text. Where they show:
 --   * its rows on item tooltips, and the save button's tooltip: Tooltip.lua (U.TipFan);
---   * the save prompt, the save button and the line in the profession window: Screen.lua (the core walker, U.Walk);
---   * its prints: Chat.lua (U.PrintHook).
+--   * its window, the save button and the line in the profession window: Screen.lua (the core walker, U.Walk), and
+--     Fit.lua for the widths it measures;
+--   * its prints: Chat.lua (U.PrintHook); the price after a loot line in chat: Loot.lua.
 -- Off, and while the hold key is held: its English everywhere it went in. Its text table is private, its saved data
 -- and the game's globals are never written. On a client that is not English the module does nothing. PriceHead has no
--- language setting of its own (0.31.0).
+-- language setting of its own (0.32.0).
 
 local ADDON, ns = ...
 local U = UADD
@@ -42,7 +43,7 @@ function ns.Guard(fn)
 end
 
 local Screen, W = ns.Screen, ns.Words
-local Chat, Tooltip = ns.Chat, ns.Tooltip
+local Chat, Tooltip, Loot = ns.Chat, ns.Tooltip, ns.Loot
 
 local function Sync()                            -- a printed line stays as it was printed
     U.SafeCall(Screen.Sync)
@@ -58,6 +59,7 @@ local function Begin()
     if not ns.On() then return end
     if type(InCombatLockdown) == "function" and InCombatLockdown() then waited = true end
     U.SafeCall(Chat.Install)
+    U.SafeCall(Loot.Install)
     U.SafeCall(Tooltip.Install)
     U.SafeCall(Screen.Install)
     Sync()
@@ -66,6 +68,7 @@ end
 -- Off (db.enabled is false by now): everything of ours out.
 local function End()
     U.SafeCall(Chat.Remove)
+    U.SafeCall(Loot.Remove)
     U.SafeCall(Tooltip.Remove)
     U.SafeCall(Screen.Remove)
     W.Forget()
@@ -92,9 +95,12 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 frame:SetScript("OnEvent", function(_, event, name)
     if event == "PLAYER_REGEN_ENABLED" then
+        if not ns.On() then return end
+        U.SafeCall(Screen.Fresh)
         if not waited then return end
         waited = false
-        if ns.On() then U.SafeCall(Screen.Install) end
+        U.SafeCall(Screen.Install)
+        U.SafeCall(Screen.Sync)                  -- the recipe's line too: it is in none of the walked windows
     elseif event == "ADDON_LOADED" then
         if name == ADDON then
             db = U.DB(KEY)

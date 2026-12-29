@@ -48,7 +48,11 @@ STAY_PATHS = {
     r"L\.forever": "the server's name, the boss tabs' list header (a game name; UALL Forever's word is an adverb: "
                    "Gui.lua NO_WORD, lesson 106)",
 }
-STAY = {"Code.737e9d6d": "a brand name (the chat service)"}  # Code.<hash> -> why a literal stays English
+STAY = {            # Code.<hash> -> why a literal stays English
+    "Code.737e9d6d": "a brand name (the chat service)",
+    "Code.0eeb575b": "its one slot is a game spell's name (lesson 9)",
+    "Code.80570bac": "its one slot is a game spell's name (lesson 9)",
+}
 LIT_OUT = {}        # (file, call or field) -> why its literals are left out
 # developer lines (bug reports, invalid calls, internal errors): no player reads them as UI
 DEV = re.compile(r"An invalid |Extra info|is being called|report this|debug", re.I)

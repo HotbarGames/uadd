@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 import addons_path as AP  # noqa: E402
+import dj_late  # noqa: E402
 import glossary  # noqa: E402
 import luatok  # noqa: E402
 
@@ -43,7 +44,8 @@ PUNCTUATION = "«»—–…’"
 ALLOWED = re.compile("[\n\x20-\x7e" + "А-ЩЬЮЯа-щьюяІіЇїЄєҐґ" + PUNCTUATION + "]*")
 RUSSIAN_ONLY = re.compile("[ЫыЭэЪъЁё]")
 CYRILLIC = re.compile("[А-Яа-яІіЇїЄєҐґ]")
-KEEP_AS_IS = {"OPT_DISCORD", "LF_STAT_MP5", "LF_STAT_HP5"}
+KEEP_AS_IS = {"OPT_DISCORD", "LF_STAT_MP5", "LF_STAT_HP5",
+              "ROUTE_DO_LOWER"}   # a switch ("1": the joined steps start with a small letter), never shown
 # Main enUS keys we never put in ui/strings, each with why:
 # - PvP.lua's GAME_NPC: only an NPC's name, asked of UADD.UALL as an NPC (Content.lua's K.Strings);
 # - ENGLISH: a game name no source has (lesson 9), so the line stays English.
@@ -206,7 +208,8 @@ class AgainstFdj(unittest.TestCase):
         self.assertIn("FAVOURITES", self.side)
 
     def test_every_key_is_fdj_key(self):
-        self.assertEqual(sorted(set(self.uk) - set(self.all)), [], "keys FDJ's enUS tables do not have")
+        texts = [luatok.read(p) for p in sorted(FDJ_LOCALE.parent.parent.rglob("*.lua"))]
+        self.assertEqual(dj_late.unknown(set(self.uk) - set(self.all), texts), [], "keys FDJ does not have")
 
     def test_every_fdj_key_translated(self):
         skip = game_npc_keys() | set(ENGLISH)

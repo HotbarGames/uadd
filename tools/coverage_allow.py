@@ -56,13 +56,15 @@ ALLOW = {
         "G.BBP": "not-shown: another addon's table (auras.lua:2942)",
         "G.LEAVE_QUEUE": "not-shown: it only puts the game window's own button word back (queueTimer.lua:238)"},
     "UADD_RareScanner": {
-        g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
-        for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")},
+        "G.TSM_API": "not-shown: another addon's table, asked for a price (RSLootTooltip.lua)",
+        **{g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
+           for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
     "UADD_GearQuestForever": {
         "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (PlayerScore.lua)",
         **{g: "not-shown: a combat rating index passed to GetCombatRating (Log.lua hit rating), never a text"
            for g in ("G.CR_HIT_SPELL", "G.CR_HIT_RANGED", "G.CR_HIT_MELEE")}},
     "UADD_PriceHead": {
+        "G.ITEM_CONJURED": "not-shown: a line it looks for in the game's own item tooltip (Holdings.lua)",
         "G.ATTACHMENTS_MAX_RECEIVE": "not-shown: a number, how many mail slots to read (Holdings.lua)",
         **{g: "not-shown: a pattern it compares a mail's subject with (Ledger.lua), never drawn"
            for g in ("G.AUCTION_EXPIRED_MAIL_SUBJECT", "G.AUCTION_REMOVED_MAIL_SUBJECT",
@@ -70,7 +72,26 @@ ALLOW = {
     "UADD_Mastercraft": {
         **{k: "not-shown: a field of a frame table named L or a key suffix, not a locale text" for k in (
             "L.SIDE_ICON", "L#0feb2be2", "L#ebfa58f1", "L#f411a9aa", "L#047a87c3",
-            "L#106148fe", "L#82460324", "L#ba772698")}},
+            "L#106148fe", "L#82460324", "L#ba772698",
+            "L#7c94cda8", "L#7c9ffb3a", "L#7c95205f", "L#0f234587", "L#7c9e5671", "L#103dc58d", "L#107e57ef",
+            "L#7c9bf101", "L#10a35204")},
+        "G.BNET_CLIENT_WOW": "not-shown: the game client's code, compared with a friend's (Crafters.lua)",
+        "G.ITEM_OPENABLE": "not-shown: a line it looks for in the game's own tooltip (Tooltip.lua)"},
+    "UADD_DungeonJournal": {
+        "#f1c1fb16": "news: a note by the new arrow button, shown once in all (MapPath.lua routeArrowNoteSeen)",
+        "G.LOOTFRAME_NUMBUTTONS": "not-shown: a number, how many loot rows (BossSummon.lua)",
+        "G.QUEST_MONSTERS_KILLED": "not-shown: a pattern it reads a quest's own line with (QuestText.lua)",
+        "G.ERR_TAXINOSUCHPATH": "not-shown: compared with the game's own error, to try the flight again (RouteAuto.lua)"},
+    "UADD_LeatrixPlus": {
+        "G.RECENT_ALLY_LABEL": "not-shown: a line it looks for in the game's own tooltip, to hide it"},
+    "UADD_LeatrixMaps": {
+        **{k: "not-shown: a row of map data its code splits (Leatrix_Maps_Caves.lua)"
+           for k in ("#16d82f0c", "#9bc23b20", "#f85f1add")},
+        **{k: "not-shown: a kind of map or pin its code compares, never drawn"
+           for k in ("#0e64254d", "#09000a37", "#7c905061", "#d453bf9b", "#7c837924")},
+        **{k: "news: a notice on the map about a new version, until it is closed for good"
+           for k in ("#756828aa", "#d6d330e3", "#2f6aabdb", "#70a3e0a7", "#bc1554a7", "#a5d63e44", "#4b3706e5")},
+        "G.WORLD_MAP_CURSOR_COORDS_INTEGER": "not-shown: two numbers, no words"},
     "UADD_Questie": {
         "#0002b5c5": "not-shown: a single space, a locale entry with no words (Generics.lua)",
         "G.DBM": "not-shown: another addon's table, not a text",
@@ -89,6 +110,7 @@ ALLOW = {
             "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
     "UADD_Wuber": {
         "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (Drive/Bell.lua)",
+        "#ed53b31d": "not-shown: the names of a request's own fields (Drive/Queue.lua)",
         "G.WIDE": "not-shown: a function's parameter, a table of sizes (UI/Settings/Pages.lua), not a game text"},
 }
 

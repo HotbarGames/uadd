@@ -197,6 +197,28 @@ OVERRIDE = {
     "33:bd782afe": "F", "32:e06f263d": "F", "30:0f2e91b1": "F", "53:422340ea": "F", "17:c83013d0": "F",
     "22:e5760644": "F", "26:494f86b8": "V", "4:7c734934": "V", "19:605c5223": "N", "34:30766444": "N--",
     "30:ecf86fc9": "T", "29:497df181": "T",
+    # Mastercraft 2.5.4 (2026-12-29), read from the code that fills each slot. N: items, recipes, nodes, ranks, tracking
+    # spells, zones, NPCs and lists of them, a side with its server; F: a character, a server, another addon, what the
+    # player typed; T: a step title or a list group (our texts, else a bare game name); V: money, a time, a percent.
+    "33:2ed9fc32": "N", "33:16bcb9b7": "VN", "17:44de920c": "F", "10:96d481ce": "N", "20:674547a3": "N",
+    "29:c90b2fc0": "NV", "34:a8ab0f69": "N", "11:f05c197c": "NV", "10:aa56223a": "N", "49:c62ec10b": "NNV",
+    "21:2d2f644a": "V", "31:7744e20d": "VVNV", "12:57fdaa62": "TV", "10:ba18d537": "T", "31:57b71259": "N",
+    "71:71c337ad": "NVV", "53:d25a3acf": "NV", "48:86265d13": "N", "33:bd41f0cc": "NV", "54:753009ed": "V",
+    "10:3c90cd71": "N", "40:54e27f10": "VV", "27:21d086c9": "V", "90:2e524585": "V", "82:8de03a2a": "F",
+    "54:f7cea519": "FF", "106:d7a61941": "V", "98:9baa5b2c": "V", "86:0d990118": "F", "63:c078bd10": "NN",
+    "26:8b0a6ed7": "N", "57:16a07cde": "N", "11:367f1352": "N", "12:2adcd7a0": "F", "17:000e9a41": "F",
+    "12:1c9105f2": "V", "11:66c0e41e": "V", "29:fdd59a90": "V", "33:25deac15": "V", "23:b72d5465": "V",
+    "22:6500e520": "V", "27:7c9d6b5e": "V", "27:7c9d77be": "V", "12:3fdb6b51": "V", "41:83b965e4": "TV",
+    "29:67e788ae": "T", "31:8dbdcafd": "TV", "22:38b08486": "N", "19:0d24081a": "V", "77:e7e508ee": "F",
+    "69:7d40cee9": "VVNV", "60:be50de32": "VVNV", "52:4be35fbb": "FNV", "34:2bdb8b3e": "FN", "36:9608720c": "N",
+    "53:9dae290b": "FNVV", "27:d35b2512": "VT", "155:f9d468a4": "F", "150:06945389": "F", "22:90f523d5": "F",
+    "17:4a1167b2": "F", "41:21e3e665": "VN", "47:bb8666e6": "VN", "31:3b3e0227": "VT", "15:3ae86b22": "NV",
+    "18:f57040b7": "NV", "24:0accf0d2": "VNV", "19:41b02789": "VN", "17:ffcb20c8": "NNV", "16:062f1ba8": "NV",
+    "21:f198da94": "NVNV", "17:90bf0790": "NVV", "54:cd7f2bcf": "VV", "53:25833ba6": "VV", "55:984e0858": "VV",
+    "54:f0d4130f": "VV", "9:96d297f5": "N", "37:0b510712": "NNNN", "11:d49acd67": "NN", "54:b93c5be8": "NNNN",
+    "65:4ee88bfa": "NVNNN", "14:e97b1eb8": "N", "27:197e9d93": "F", "126:8f4534e0": "NV",
+    "8:87ee594c": "NV", "13:8dec2fef": "F", "51:7a38d96a": "F", "55:86d6b59d": "F", "30:c7372bd7": "FN",
+    "35:1f018ac7": "FN", "29:3aab492c": "NNN",
 }
 
 # Templates Mastercraft glues in code (`<text> .. " " .. <value>`), made from an exact text it has: by the

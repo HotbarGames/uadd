@@ -239,6 +239,7 @@ function L.Redraw()
     UADD.SafeCall(ns.PvP.Redraw)       -- the PvP pages' names, set when they draw (PvP.lua)
     UADD.SafeCall(ns.Map.Labels)       -- the dungeon map's two boxes, set when it draws (Map.lua)
     UADD.SafeCall(ns.Tier.Redraw)      -- the Tier sets page, set when it draws (Tier.lua)
+    UADD.SafeCall(ns.Route.Redraw)     -- the route's box and note, set when they open (Route.lua)
     UADD.SafeCall(L.MapTip)            -- a shown tooltip FDJ filled on hover (Redraw.lua)
     ns.Screen.Schedule()
     if not ok then error(err, 0) end

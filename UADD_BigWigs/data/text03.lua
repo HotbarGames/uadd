@@ -1,10 +1,25 @@
--- Made by tools/make_bw_text.py build from BigWigs v432.1. Do not edit: change the review files
+-- Made by tools/make_bw_text.py build from BigWigs v433. Do not edit: change the review files
 -- (local/bw/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of the text as BigWigs draws it, a value of its locale tables).
 -- S: what each slot of a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BW or {}; ns.BW = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.d7846238"] = "Неактивний"
+T["Code.8ea2968a"] = "Коли неактивний"
+T["Code.38d3a593"] = "Формат тексту"
+T["Code.b99b5da9"] = "Історія: формат часу"
+T["Code.37629f43"] = "Власний текст (має містити %s)"
+S["Code.37629f43"] = "f"
+T["Code.0e043268"] = "Скинути"
+T["Code.9cc6ee69"] = "Скинути наведені вище налаштування до типових значень."
+T["Code.e0ede012"] = "Історія: максимум рядків"
+T["Code.08c5e98a"] = "Виберіть, скільки рядків історії має показувати підказка."
+T["Code.21367f0e"] = "Історія: умови скидання"
+T["Code.6d896bdf"] = "Виберіть умови, за яких історія підказки має скидатися."
+T["Code.cf6f0b57"] = "Ховати підказку в бою"
+T["Code.e326e01d"] = "Вимкнено"
+T["Code.7c88a1ae"] = "Закріпити"
 T["Code.69cbf4de"] = "Закріплює вікно на місці, не дозволяючи переміщення й зміну розміру."
 T["Code.0e60a085"] = "Ширина"
 T["Code.b73174be"] = "Висота"
@@ -198,19 +213,3 @@ T["Code.3d13e0a6"] = "Героїчний 25"
 T["Code.a82ab1d3"] = "Міфічний (гнучкий)"
 T["Code.0e64254d"] = "Світовий"
 T["Code.97a0419e"] = "Сезонні підземелля"
-T["Code.de6af2bd"] = "Підземелля доповнення"
-T["Code.bd812ce2"] = "Позиції смуг"
-T["Code.eadb3beb"] = "Налаштування смуг"
-T["Code.dc85e1cc"] = "Кольори смуг"
-T["Code.b7b37712"] = "Позиції повідомлень"
-T["Code.85d5001b"] = "Налаштування повідомлень"
-T["Code.f4e0d9fc"] = "Кольори повідомлень"
-T["Code.bed85c9b"] = "Позиція відліку"
-T["Code.84edbdf7"] = "Налаштування відліку"
-T["Code.0e8977c5"] = "Колір відліку"
-T["Code.c4fddecd"] = "Налаштування табличок імен"
-T["Code.a15798cf"] = "Налаштування М+"
-T["Code.fe58a83c"] = "Налаштування бойового воскресіння"
-T["Code.5bf31cf6"] = "Позиція аур"
-T["Code.22087e52"] = "Налаштування аур"
-T["Code.16ee5758"] = "Власні звуки аур"

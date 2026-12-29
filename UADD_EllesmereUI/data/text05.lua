@@ -1,10 +1,15 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.0e0cdab0"] = "Правила"
+T["Code.97113ffa"] = "Рівень предмета від"
+T["Code.c6852004"] = "Рівень предмета до"
+T["Code.76f0b7ee"] = "Якість"
+T["Code.d9301bc0"] = "Прив'язка"
 T["Code.3ca8d603"] = "Прив'язується при одяганні"
 T["Code.01fbff07"] = "Прив'язаний до ватаги"
 T["Code.96dcb016"] = "Тип предмета"
@@ -230,6 +235,7 @@ T["Code.bfaa8c79"] = "Плагін Broker"
 T["Code.d19cccc3"] = "Проміжок"
 T["Code.c4b80ac2"] = "вдягнено"
 T["Code.f3ecd8f6"] = "Ресурси класу"
+T["Code.06718036"] = "Подвійна спеціалізація"
 T["Code.2d97da64"] = "Спосіб розподілу здобичі"
 T["Code.daa337c4"] = "Роль у групі"
 T["Code.7d986987"] = "Панелі даних"
@@ -238,6 +244,8 @@ T["Code.0c2c7ad4"] = "Супутник мінікарти"
 T["Code.b90a9fc6"] = "Стрічка мікроменю"
 T["Code.310d607e"] = "Нова панель даних"
 T["Code.e27a8b4e"] = "Перезавантажити інтерфейс зараз?"
+T["Code.20d32949"] = "Недоступно"
+T["Code.c501eb01"] = "Орієнтовна вартість ремонту"
 T["Code.50efb1ff"] = "Облік золота по акаунту вимкнено"
 T["Code.51b4a388"] = "Скинути дані про золото"
 T["Code.70717e86"] = "Очистити золото всіх персонажів і банку бойової ватаги? Цей персонаж і банк бойової ватаги запишуться знову одразу, інші - під час наступного входу."
@@ -269,11 +277,3 @@ T["Code.0d4d0dba"] = "Поспіх"
 T["Code.15aaa32a"] = "Майстерність"
 T["Code.92c76345"] = "Універсальність"
 T["Code.cda6b593"] = "Не можна відкрити налаштування в бою."
-T["Code.d36ab927"] = "Метальна зброя"
-T["Code.5a53a73f"] = "Залишилося використань"
-T["Code.93a54126"] = "Доступно"
-T["Code.28536c3f"] = "Відсутнє"
-T["Code.4f4986d8"] = "В інвентарі немає ресурсів класу"
-T["Code.a8797cb6"] = "Завантаження даних про предмети..."
-T["Code.e68def9d"] = "Клацніть правою кнопкою, щоб змінити видимі предмети."
-T["Code.503b99c2"] = "ВДЯГНЕНО"

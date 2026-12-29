@@ -215,7 +215,7 @@ local function Mark(fs, own, words)
     hooksecurefunc(fs, "SetText", Take)       -- before Screen.lua's hook, so it reads this mcRaw
     ns.Screen.Hook(fs)
 end
-
+R.Mark = Mark
 function R.Look(f)
     if type(f) ~= "table" then return end
     local profs, note = rawget(f, "profs"), rawget(f, "note")

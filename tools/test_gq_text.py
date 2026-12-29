@@ -48,6 +48,8 @@ ARGS = {
 KNOWN = {
     "L.412b6072": "PvP",
     "L.55ff757e": "BiS",
+    "L.2f5dfd26": "Item Stats",               # the name of its helper addon, as the addon list shows it
+    "L.4420290e": "Healing Intellect Name",   # what a Pawn string looks like: code
 }
 
 

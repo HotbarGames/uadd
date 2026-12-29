@@ -25,7 +25,7 @@ NAME = "PriceHead"
 TOOL = "tools/make_ph_text.py"
 LOCAL = ROOT / "local" / "ph"
 DATA = ROOT / "UADD_PriceHead" / "data"
-FILES = 1  # the TOC lists all of them (108 texts: one file has room for an update)
+FILES = 3  # the TOC lists all of them (304 texts: the three have room for an update)
 BATCHES = R.BATCHES
 HELP = """\
 # Keys: Code.<hash> is one string literal of its code, or a line it glues from pieces (tools/ph_joined.py).

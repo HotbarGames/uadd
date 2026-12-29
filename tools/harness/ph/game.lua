@@ -32,7 +32,7 @@ local function Info(x)
     local i = id and ITEMS[id]
     if not i then return nil end
     local name = type(x) == "string" and x:match("|h%[(.-)%]|h") or i[1]
-    return name, G.link(id, name), i[2], 30, 1, "Kind", "Sub", 20, "", 134400, i[3], i[4], 0
+    return name, G.link(id, name), i[2], 30, 1, "Kind", "Sub", 20, "", 134400, i[3], i[4], 0, 0
 end
 local function Instant(x)
     local id = IdOf(x)

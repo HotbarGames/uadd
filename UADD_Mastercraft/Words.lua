@@ -135,6 +135,7 @@ local function Slot(k, v, rec)
     -- (lesson 7); a word in small letters ("the") means a phrase: a longer template fits, or none.
     -- A profession there (one template holds a player or a profession, 2026-12-21): the whole line English.
     if sort == "f" then
+        if v == "None" then return Translate(v) or false end   -- nobody picked yet: its own word, not a name
         local bare = v:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")   -- a name in its class colour
         if bare:find("   ", 1, true) or bare:find("\n", 1, true) or bare:find(" - ", 1, true)
             or bare:find(": ", 1, true) or bare:find("%f[%a]%l%a") or ns.Where.Prof(bare) then return false end

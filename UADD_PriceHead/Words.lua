@@ -1,9 +1,9 @@
 -- UADD - PriceHead: our Ukrainian for the texts PriceHead draws. data/text*.lua knows ours by the hash of each text
 -- (T, in ns.PH) and what each slot of a template holds (S, in ns.SORT). PriceHead builds its lines from pieces, so
--- each kind of line has its own reader here; ChatWords.lua has the chat lines'.
+-- each kind of line has its own reader here; ChatWords.lua has the chat lines', WindowWords.lua its window's.
 --   W.Left(a), W.Right(b)   the two sides of a tooltip row ("PH ..."); W.Row(a, b) both, or nothing
 --   W.Craft(s)              the line of the profession window
---   W.Translate(s)          any whole text of its: a button, the prompt, a tooltip text, a chat line, the above
+--   W.Translate(s)          any whole text of its: a label, a button, a tooltip text, a chat line, the above
 -- A line is all Ukrainian or all English: a word no reader knows leaves the whole line as it came (lesson 27). A name
 -- of an item comes from ClassicUA or UALL Forever (U.NameText). An answer that waits for a name is not kept: W.Waited().
 
@@ -29,6 +29,7 @@ W.P = P
 
 local waited = false
 function W.Waited() return waited end
+function W.Fresh() waited = false end              -- before a reader is asked without W.Translate
 
 local function Tpl(en) return ns.PH[P.Key(en)] end
 W.Tpl = Tpl
@@ -50,6 +51,7 @@ local function Items(x)
     if wait then waited = true end
     return uk
 end
+W.Items = Items
 
 -- "<our words> <items>": the items start after one of the first spaces. The template and where they start.
 local function Reagents(s)
@@ -184,7 +186,7 @@ local function Look(s)
     if uk or waited then return uk end
     uk = Right(s)
     if uk then return uk end
-    return ns.ChatWords and ns.ChatWords.Line(s) or nil
+    return ns.ChatWords and ns.ChatWords.Line(s) or ns.WindowWords and ns.WindowWords.Line(s) or nil
 end
 
 local cache, ncache = {}, 0
@@ -192,7 +194,8 @@ local cache, ncache = {}, 0
 -- Our Ukrainian for one whole English text, or nil.
 function W.Translate(en)
     local s = U.Plain(en)
-    if not s or s == "" or #s > MAXLEN or find(s, CYR) or not find(s, "%a") then return nil end
+    if not s or s == "" or #s > MAXLEN or not find(s, "%a") then return nil end
+    if find(s, CYR) then return ns.WindowWords and ns.WindowWords.Tail(s) or nil end       -- the game's loot line, its price in English
     waited = false
     local hit = cache[s]
     if hit ~= nil then return hit or nil end

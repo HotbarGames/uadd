@@ -111,17 +111,21 @@ def locale_src():
         return "GearQuestStandInLocale = " + _q(fh.read())
 
 
-def game(target=True, module=True, cut=None, cuts=None, off=False, saved=None, langs=None):
+def game(target=True, module=True, cut=None, cuts=None, off=False, saved=None, langs=None, real=None):
     addons = [Addon(TARGET, os.path.join(HERE, "gearquest", TARGET), session.FLAVOR)] if target else []
     addons += [Addon(n, os.path.join(session.REPO, n), session.FLAVOR) for n in ("UADD",) + ((MODULE,) if module else ())]
     sv = dict(OFF if off else {}, **({TARGET: saved} if saved else {}))
     c = Client(addons, sv or None, "enUS")
+    # Without our module (or off) GearQuest 1.6.0 draws its own «Українська» in its Latin font: its box, not ours.
+    c.H.boxQuiet = bool(off or not module)
     for f in ("flow_gq.lua", "flow_gq_menu.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     M = c.H.gq
     if target:
         M.feed(lua_str(locale_src()))
         M.feed(lua_str(feed(langs)))
+        if real:                                   # its own Orders.lua (flow_gq_orders.py)
+            M.feed(lua_str(real))
     for name, (file, old, new) in (cuts or {}).items():
         M.addCut(lua_str(name), lua_str(file), lua_str(old), lua_str(new))
     M.cut = lua_str(cut) if cut else None
@@ -189,6 +193,8 @@ def run(check, facts):
     flow_gq_score.run(check)                    # a player's score line, by its own PlayerScore.lua (Score.lua)
     import flow_gq_window
     flow_gq_window.run(check)                  # its simulator headings and context line (Window.lua)
+    import flow_gq_orders
+    flow_gq_orders.run(check)                  # its profession buttons, lines with a name in them (Profs.lua)
     import flow_gqf_marks
     flow_gqf_marks.run(check)                   # marks our file lacks (ʼ · −) in the sources' words: no box
     for langs in (None, "on", "off"):
@@ -196,7 +202,7 @@ def run(check, facts):
         S.language(check, Run(c, M, E, ref), langs)
         errors(c, check, "language game %s" % langs)
     c, M = game(off=True)
-    S.typed(check, Run(c, M, E, ref))
+    S.typed(check, Run(c, M, E, ref))      # turns the box check on again with the module
     errors(c, check, "game C")
     c, M = game(target=False)
     errors(c, check, "game B (no GearQuest)")

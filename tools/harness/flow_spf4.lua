@@ -56,7 +56,7 @@ R[19] = function()
     end
     UADD.NameForget() W.Forget()
     local a, b = Tip("Click to show Wobble Vale"), Tip("Boat to Gizmo Post")
-    Res(out, "a dock pin's place line: ours with the zone of the routes", a == "Клік, щоб показати: Хитка Долина", a)
+    Res(out, "a dock pin's place line: ours with the zone of the routes", a == "Клацніть, щоб показати: Хитка Долина", a)
     Res(out, "a ride's title: ours with the place of the routes", b == "Корабель до: Пост Ґизмо", b)
     local c = W.Translate("Journey to Wobble Vale")
     Res(out, "the journey heading: ours with the zone of the routes", c == "Подорож до: Хитка Долина", c)
@@ -77,7 +77,7 @@ R[19] = function()
     late = true
     local g2 = W.Translate("Click to show Later Glen")
     Res(out, "a \"not now\" is never kept: asked again, ours once known",
-        g1 == nil and g2 == "Клік, щоб показати: Пізня Долина", tostring(g1) .. " | " .. tostring(g2))
+        g1 == nil and g2 == "Клацніть, щоб показати: Пізня Долина", tostring(g1) .. " | " .. tostring(g2))
     local t = Tip("Arrives 2:37 \194\183 leaves 3:37")
     Res(out, "the dock's capitalised timetable line: whole Ukrainian, capital first, our dash",
         h.Whole(t) and t:find("^\208[\144-\175]") ~= nil and t:find(" \226\128\148 ", 1, true) ~= nil, t)

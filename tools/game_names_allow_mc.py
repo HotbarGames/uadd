@@ -41,4 +41,12 @@ MC_ALLOW_2111 = {
     # The addon's own settings page named in a hint, a plain word (read 2026-12-23, 2.4.8).
     "64:61ea4ba4": "146:fd671a8f", "30:ecf86fc9": "59:522bdbf5",
     "55:9f58f4d5": "117:65e46469", "29:497df181": "60:916faf06",
+    # Read 2026-12-29 on the pin (2.5.4). The runes (ClassicUA's and UALL Forever's «руна телепортації»), Favor
+    # («прихильність», as above), the crates said without their name, UALL Forever's «Рибальський Фестиваль»:
+    "25:4225132e": "42:ce87a249", "48:f2e275e3": "118:a3ef3c34", "13:be8e8a00": "31:9a1fface",
+    "43:69ef3ec7": "75:1faa5d6e", "311:9668a0f4": "596:7ef80de1", "209:aaa86eb2": "385:09336551",
+    "72:657c66b8": "128:1b21c2fe", "45:3dc2af9d": "81:016fa25e",
+    # the glossary's mining trainer (UALL Forever's word); the rest are plain words and the addon's own page name
+    "91:63f637f2": "171:28867fd5", "80:8165d79a": "153:11e18ddb", "113:69434508": "185:a813d54a",
+    "29:488e7569": "48:0114ad50", "317:62764712": "706:af406b5e",
 }

@@ -25,5 +25,6 @@ Options.lua
 Popups.lua
 Fonts.lua
 Names.lua
+ButtonTitle.lua
 Explorer.lua
 Wanted.lua

@@ -17,6 +17,7 @@ to fail.
 """
 import os
 
+import flow_rarescanner_title     # step 12: the same name in the alert window's title
 import session
 from loader import txt
 
@@ -149,6 +150,7 @@ def run(check, c, M):
     check(STEPS["guard"][4:], ok and thrown == en, (ok, thrown))
     M.pinRelease()
     M.npcBack()
+    flow_rarescanner_title.run(check, c, M)
 
 
 def prove(run_checks):
@@ -156,7 +158,9 @@ def prove(run_checks):
     wants its step to fail. True when every one does."""
     import loader
     plain, good = loader.read_text, True
-    for name, cuts in CUT.items():
+    title = flow_rarescanner_title
+    todo = [(n, x, STEPS[n]) for n, x in CUT.items()] + [("title " + n, x, title.STEPS[n]) for n, x in title.CUT.items()]
+    for name, cuts, step in todo:
         texts = {}
         for rel, old, new in cuts:
             if rel not in texts:
@@ -174,7 +178,7 @@ def prove(run_checks):
             cs, _ = run_checks()
         finally:
             loader.read_text = plain
-        failed = [x for x in cs if x.name == STEPS[name] and not x.ok]
+        failed = [x for x in cs if x.name == step and not x.ok]
         detail = failed[0].detail[:200] if failed else ""
         print(("proof ok  " if failed else "PROOF BAD ") + f"rs name {name}: " + detail)
         good = good and bool(failed)

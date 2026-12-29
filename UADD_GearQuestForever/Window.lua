@@ -182,13 +182,14 @@ local function ProfWord(en)
     local R = U.UALL
     if not (R and type(R.Text) == "function") then return nil end
     local ok, uk, later = pcall(R.Text, en)
-    if not ok or later then return nil end                            -- "not now": ask again next time
+    if not ok or later then return nil, ok end                        -- "not now" (2nd: true): ask again next time
     local good = type(uk) == "string" and uk:find(CYR) and not uk:find("%a") and not uk:find("[|\n]") and uk or false
     good = good and G.Drawable(good) or false          -- a mark our file lacks (ʼ · −): core CharFix (lesson 76)
     if nprofs >= 200 then profs, nprofs = {}, 0 end
     profs[en], nprofs = good, nprofs + 1
     return good or nil
 end
+W.ProfWord = ProfWord                                                 -- Profs.lua: a profession glued to a count
 
 local function ProfOther(row)
     return function(t, on)

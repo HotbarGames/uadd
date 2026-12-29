@@ -1,32 +1,7 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
-T["Pioneer: one of Wuber's first riders"] = "Першопроходець: з перших пасажирів Wuber"
-T["Pioneer Driver: one of Wuber's first drivers"] = "Водій-першопроходець: з перших водіїв Wuber"
-T["Pioneer Driver No. %d: one of Wuber's first drivers"] = "Водій-першопроходець №%d: з перших водіїв Wuber"
-T[" lines below need"] = " рядк. нижче потребують"
-T["Paid riders stay in the group until the group is full and another rider is waiting, then the next click removes one. Your crew does the same."] = "Пасажири, які заплатили, лишаються в групі, доки вона не заповниться й не чекатиме ще один пасажир; тоді наступний клік прибирає одного. Ваш екіпаж робить так само."
-T[" after this fight."] = " після цього бою."
-T[" Warlocks"] = " чорнокнижники"
-T["Someone whispers you for a summon. Invite them for you?"] = "Вам шепочуть із проханням про виклик. Запросити замість Вас?"
-T["asks the raid to click, "] = "просить рейд клацати, "
-T[" riders waiting"] = " пас. чекають"
-T["Someone in Trade chat asks for a summon to your place. Should Wuber whisper them for you?"] = "У торговому чаті просять виклик у Ваше місце. Нехай Wuber шепне їм замість Вас?"
-T["Drag the grip to put your driver window where you like it."] = "Візьміться за ручку й перетягніть вікно водія, куди завгодно."
-T[" a few minutes ago"] = " кілька хвилин тому"
-T["No, I'll invite them myself"] = "Ні, запрошу самостійно"
-T["Month"] = "Місяць"
-T["Sent "] = "Надіслано: "
-T["Hidden messages go only to Wuber's own hidden channels, to your group and to your driver, your riders, your crew and your alert character, and to other Wuber players Wuber knows of or who write \"wuber\" in public chat (a hidden question whether they are driving, from login and before you use any feat" ..
-	"ure, which shows them that you run Wuber and are online), and while you drive other Wuber players see your name, that you are online and driving, your price, place and map position, whether you are open, paused or busy, your faction and your Wuber version: at most 12 at once, then at most 2 a second" ..
-	". The only chat lines Wuber sends by itself are one whisper back to a public request (at most once an hour for each person; never in combat, in a raid, in an instance or during a ride) and the lines you switch on in Messages; every other line waits for your own click or key press."] =
-	"Приховані повідомлення йдуть лише у власні приховані канали Wuber, Вашій групі, водієві, пасажирам, екіпажу та персонажу для сповіщень, а також іншим гравцям із Wuber, про яких Wuber знає або які пишуть \"wuber\" у загальному чаті (приховане запитання, чи вони за кермом, одразу від входу в гру, ще до " ..
-	"того як Ви чимось скористаєтеся; воно показує їм, що у Вас є Wuber і Ви в мережі). Поки Ви за кермом, інші гравці з Wuber бачать Ваше ім'я, що Ви в мережі й за кермом, ціну, місце та положення на карті, чи Ви на лінії, на паузі чи зайняті, фракцію та версію Wuber: щонайбільше 12 за раз, потім не біл" ..
-	"ьше 2 на секунду. Самостійно Wuber пише в чат лише одну відповідь шепотом на запит у загальному чаті (не частіше ніж раз на годину кожній людині; ніколи в бою, в рейді, в підземеллі чи під час поїздки) та рядки, увімкнені в Повідомленнях; кожен інший рядок чекає на Ваш клік чи клавішу."
-T["\"Get Wuber\" whispers a rider who asked in chat how to get Wuber. It isn't offered to"] = "«Спробуйте Wuber» шепоче пасажиру з чату, де взяти Wuber. Не пропонується"
-T[" Warlock"] = " чорнокнижник"
-T[" more milestones."] = " ще віх."
 T["%s to %s - whisper word: %s"] = "%s, куди: %s - слово для шепоту: %s"
 T["BALLER MODE shades over head"] = "РЕЖИМ ШИКУ: окуляри над головою"
 T["Not saved: "] = "Не збережено: "

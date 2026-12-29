@@ -118,11 +118,13 @@ end
 
 local function Yes() return true, true end                       -- DR.WritesEnglish: all of Wuber's own guards
 
--- Every line DR.SaidLf is asked for in Wuber 2.9.12. Their slots hold a rider's name, a place by its English name, or
+-- Every line DR.SaidLf is asked for in Wuber 2.9.29. Their slots hold a rider's name, a place by its English name, or
 -- money: nothing of ours.
 local SAID = {
     ["Summoning the next rider, please click the portal!"] = true,            -- Drive/Cast.lua:222
     ["Summoning %s, please click the portal!"] = true,                        -- Drive/Cast.lua:228: the rider
+    ["Summoning"] = true,                                                     -- Drive/Cast.lua:237: short line
+    ["Summoning %s"] = true,                                                  -- Drive/Cast.lua:241: the rider
     ["%s and %s"] = true,                                                     -- Drive/Chat.lua:426: the crew's places
     ["I'm in %s and can summon you here. Whisper me \"summon %s\"."] = true,  -- Drive/AutoReply.lua:236: places
     ["Deal: I'm in %s and can summon you here for %s. Whisper me \"summon %s\"."] = true,   -- :246: places, money

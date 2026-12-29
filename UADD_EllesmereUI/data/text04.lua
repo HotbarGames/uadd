@@ -1,10 +1,14 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.30e3e3d1"] = "Заповнює: %s"
+S["Code.30e3e3d1"] = "t"
+T["Code.79e5c466"] = "Також %1$s в %2$s"
+S["Code.79e5c466"] = "tt"
 T["Code.c8b39689"] = "Панель дій 1"
 T["Code.a0f3f9cd"] = "Вибір панелей закрито через бій. Нічого не змінено."
 T["Code.25082ccd"] = "Виберіть панелі дій, які хочете перезаписати"
@@ -74,6 +78,7 @@ S["Code.0f54324e"] = "vv"
 T["Code.850723de"] = "РЕАГЕНТИ"
 T["Code.e2969a7f"] = "Розгорнути бічну панель"
 T["Code.5b0f6292"] = "Згорнути бічну панель"
+T["Code.a2c3ac7e"] = "|cff00ff00[EllesmereUI]|r Сумки й банк вимкнено в стилі інтерфейсу для геймпада, щоб сумками Blizzard можна було переміщатися хрестовиною."
 T["Code.3fac5f60"] = "Стиль інтерфейсу змінено. Введіть /reload, щоб сумки йому відповідали."
 T["Code.65af098f"] = "Стиль інтерфейсу змінено. Перезавантажте інтерфейс, щоб сумки йому відповідали."
 T["Code.2abfda47"] = "Розділити стос"
@@ -185,6 +190,7 @@ T["Code.ee6895c2"] = "Перетягніть, щоб змінити порядо
 T["Code.0d1d4c14"] = "Порожньо"
 T["Code.7c992ffd"] = "мотлох"
 T["Code.161f7d07"] = "Основні сумки"
+T["Code.a7f834c6"] = "Покласти до банку ватаги"
 T["Code.94dd7136"] = "Вкладка банку %1$d"
 S["Code.94dd7136"] = "v"
 T["Code.130fe63a"] = "Вкладка %1$d"
@@ -192,7 +198,6 @@ S["Code.130fe63a"] = "v"
 T["Code.862e0b38"] = "Золото персонажа"
 T["Code.6bf799ca"] = "Золото бойової ватаги"
 T["Code.69fa55dd"] = "Покласти"
-T["Code.a7f834c6"] = "Покласти до банку ватаги"
 T["Code.6edeb2cf"] = "Зняти"
 T["Code.7e20aa29"] = "Зняти з банку ватаги"
 T["Code.21411ce0"] = "Введіть суму:"
@@ -272,8 +277,3 @@ T["Code.9fc4372e"] = "Текст у назві предмета:"
 T["Code.0b882171"] = "Комплект"
 T["Code.74fb882d"] = "Введіть число"
 T["Code.b5c8ebbc"] = "Введіть текст"
-T["Code.0e0cdab0"] = "Правила"
-T["Code.97113ffa"] = "Рівень предмета від"
-T["Code.c6852004"] = "Рівень предмета до"
-T["Code.76f0b7ee"] = "Якість"
-T["Code.d9301bc0"] = "Прив'язка"

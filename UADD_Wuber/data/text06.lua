@@ -1,4 +1,4 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
@@ -104,9 +104,6 @@ T["Saved %s of flight costs"] = "На польотах заощаджено %s"
 T["%s-day ride streak"] = "Днів із поїздками поспіль: %s"
 T["%s rides with %s"] = "Поїздок: %s, водій: %s"
 T["%s in all"] = "Загалом: %s"
-T["Paused: no new invites"] = "Пауза: без нових запрошень"
-T["Resumed: inviting riders again"] = "Паузу знято: знову запрошуємо пасажирів"
-T["Driving isn't available here"] = "Тут за кермо не можна"
 T["No driver open. Seen earlier: %s."] = "Немає водіїв на лінії. Раніше бачили: %s."
 T["%d driver open now"] = "%d водій зараз на лінії"
 T["plural few: %d drivers open now"] = "%d водії зараз на лінії"
@@ -126,6 +123,9 @@ T["Left-click: open or close. Drag: move."] = "Лівий клік: відкри
 T["Right-click: sell summons with Wuber"] = "Правий клік: продавати виклики з Wuber"
 T["Left-click: open or close. Right-click: your driver console. Shift-right-click: pause or resume driving. Drag: move."] = "Лівий клік: відкрити або закрити. Правий клік: Ваш пульт водія. Shift + правий клік: пауза або продовження зміни. Перетягування: перемістити."
 T["Left-click: open or close. Right-click: your driver console. Drag: move."] = "Лівий клік: відкрити або закрити. Правий клік: Ваш пульт водія. Перетягування: перемістити."
+T["Paused: no new invites"] = "Пауза: без нових запрошень"
+T["Resumed: inviting riders again"] = "Паузу знято: знову запрошуємо пасажирів"
+T["Driving isn't available here"] = "Тут за кермо не можна"
 T["%s's guild ride: on the house"] = "Поїздка для гільдії, водій %s: за рахунок закладу"
 T["%s gifted you this ride!"] = "%s дарує Вам цю поїздку!"
 T["No need to pay: %s gifted this ride"] = "Платити не треба: %s дарує цю поїздку"

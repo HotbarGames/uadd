@@ -117,6 +117,9 @@ def tokens(root=None):
     out = _owned[("tokens", root, mods)] = {}
     for m in mods:
         toks = {m, m[len("UADD_"):]}
+        out[m] = toks
+        if not os.path.isfile(os.path.join(root, m, m + ".toc")):      # a folder made, its TOC not yet
+            continue
         with open(os.path.join(root, m, m + ".toc"), encoding="utf-8-sig", errors="replace") as f:
             for line in f:
                 key, _, value = line.lstrip("#").partition(":")

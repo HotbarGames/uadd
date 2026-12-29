@@ -14,4 +14,11 @@ SORTS = {
     "Code.d14f5085": "t", "Code.72bf4ec1": "t", "Code.957d3fd8": "t", "Code.e93462a3": "vt",  # L[prof]
     "Code.688b6993": "t",     # L[f.name]: a pet family, our word (lesson 50)
     "Code.bfaf5431": "n",     # "<class> - <tree>" glued: no source gives it whole, so the line stays English
+    # 6.22.0 (u: an NPC, never Shapes' Item route: the line stays English)
+    "Code.ac39474a": "u", "Code.bfe008af": "u", "Code.925587bf": "un",   # the quest's giver; a summoned mob; a vendor
+    "Code.5112f437": "n", "Code.37716304": "n", "Code.ed8ae88b": "n",    # quest names (several joined: stays English)
+    "Code.a72ba014": "n", "Code.6abd2bf5": "n",     # an item; a boss
+    "Code.9b89211d": "nvv",   # SkillUp.lua: the game's own spell name
+    "Code.4ad783a3": "tv",    # UI/HunterPets.lua: L[ability name], the rank
+    "Code.abcdd57f": "f",     # UI/Armory.lua: the name the list has in Auctionator
 }

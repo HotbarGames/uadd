@@ -1,19 +1,7 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
-T["Someone in public chat or in a whisper who offers less than your price, but at least this, gets the ride for what they offered, and the whisper back names their price. Less than this is skipped. Needs Skip requests that offer less than my price off. Empty: off."] =
-	"Хто в чаті чи шепотом пропонує менше за Вашу ціну, але не менше за цю, їде за свою суму, і відповідь шепотом називає саме її. Менші пропозиції пропускаються. Потрібно, щоб «Пропускати запити з меншою оплатою, ніж моя ціна» було вимкнено. Порожньо: вимк."
-T["Give a lower price to a rider who has already had enough rides from you. Set both numbers: how many rides they need (1 to 99) and how much off your price, in percent (1 to 50). Wuber counts the rides in your own earnings log, never goes under its lowest fare, and a lower price the rider typed and yo" ..
-	"u accepted still wins. The rider gets no new line about it: the lower price simply appears in your normal price message. Empty: off."] =
-	"Нижча ціна для пасажира, у якого вже досить поїздок із Вами. Задайте обидва числа: скільки поїздок потрібно (від 1 до 99) і яка знижка у відсотках (від 1 до 50). Wuber рахує поїздки у Вашому журналі заробітку, ніколи не опускається нижче своєї найнижчої ціни, а прийнята Вами нижча ціна від самого па" ..
-	"сажира все одно переважає. Окремого рядка пасажир не отримує: нижча ціна просто з'являється у Вашому звичайному повідомленні з ціною. Порожньо: вимк."
-T["Regulars: rides needed"] = "Постійні клієнти: поїздок треба"
-T["Regulars: percent off"] = "Постійні клієнти: відсоток знижки"
-T["Pause driving when I am away, in an instance or on a flight"] = "Пауза, коли я відходжу, в підземеллі чи в польоті"
-T["While you are away (AFK), inside a dungeon, raid, battleground or arena, or on a flight path, Wuber does not invite or whisper riders for you. It carries on by itself when you are back. Whether you are online as a driver is not changed."] =
-	"Поки Ви відійшли, перебуваєте в підземеллі, рейді, на полі бою чи арені або летите, Wuber не запрошує пасажирів і не шепоче їм за Вас. Коли Ви повернетеся, він сам продовжить. Ваш статус водія в мережі не змінюється."
-T["Pausing you when you are away"] = "Пауза, коли Ви відійшли"
 T["Keep driving with clickers offline"] = "Їздити, коли клікери не в мережі"
 T["For power users: stay open and take riders while your clickers are logged out. Log them in when a rider is waiting; nothing is summoned until enough of them can click."] = "Для досвідчених: залишатися на лінії й брати пасажирів, поки Ваші клікери вийшли з гри. Увійдіть за них, коли пасажир чекає; виклику не буде, доки не набереться досить клікерів."
 T["Open with my crew on call"] = "На лінії з екіпажем напоготові"
@@ -87,12 +75,6 @@ T["Posts a short line in party or raid chat when you start a summon."] = "Пиш
 T["On: when you click the big button to start a summon, posts one line in raid chat (if in a raid) or party chat (if in a party) asking everyone to click the portal. At most once every 20 seconds per rider; never in dungeons, raids, battlegrounds, arenas or instance groups. Off: no group chat callout."] =
 	"Увімк.: коли Ви клацаєте велику кнопку, щоб почати виклик, пише один рядок у чат рейду (якщо Ви в рейді) чи групи (якщо в групі) з проханням усім клацнути портал. Не частіше ніж раз на 20 секунд для пасажира; ніколи в підземеллях, рейдах, на полях бою, аренах і в групах підземель. Вимк.: без оголоше" ..
 	"ння в чаті групи."
-T["Puts a raid marker on the rider when your summon starts."] = "Ставить маркер цілі на пасажира, коли починається Ваш виклик."
-T["On: when your summon starts on a rider, puts a free raid marker on them (prefers Star through Square, and only uses Cross or Skull if those are taken). If all 8 markers are used, moves the oldest finished Wuber marker. Keeps the marker after arrival, and clears only Wuber's own marker when the ride " ..
-	"ends, the rider leaves the group, or you stop or pause driving. Never replaces or clears markers set by the group, and never runs in combat, dungeons, raids, battlegrounds, arenas, or instance groups. In a raid you need leader or assistant; in a party anyone can mark. Off: never sets raid markers."] =
-	"Увімк.: коли починається виклик пасажира, ставить на нього вільний маркер цілі (спершу один із перших шести, а сьомий чи восьмий лише коли ті зайняті). Якщо зайняті всі 8, переносить найстаріший відпрацьований маркер Wuber. Лишає маркер після прибуття і прибирає тільки власний, коли поїздка закінчує" ..
-	"ться, пасажир покидає групу або Ви припиняєте чи призупиняєте роботу водія. Ніколи не замінює й не прибирає маркери, поставлені групою, і не працює в бою, підземеллях, рейдах, на полях бою, аренах і в групах підземель. У рейді потрібні права лідера або асистента; у групі маркувати може кожен. Вимк.:" ..
-	" маркери цілі не ставляться."
 T["Driving: adverts"] = "За кермом: Оголошення"
 T["Advert reminder"] = "Нагадування про оголошення"
 T["The Advertise button turns violet and rings after this many minutes (15 at least). It never posts by itself."] = "Після стількох хвилин (щонайменше 15) кнопка Оголосити стає фіолетовою й дзвенить. Сама вона нічого не публікує."
@@ -144,3 +126,20 @@ T["Forgotten"] = "Забуто"
 T["On your alert character: forget which drivers it listens to (it learns again from the next hello)."] = "На персонажі для сповіщень: забути, яких водіїв він слухає (з наступним привітанням запам'ятає знову)."
 T["On: this window takes the first crew hello only from your own driver, so nobody else can make your alert ring. Turn it on in the window you keep for alerts."] = "Увімк.: це вікно приймає перше привітання екіпажу лише від Вашого водія, тож ніхто сторонній не змусить сповіщення дзвеніти. Увімкніть у вікні, яке тримаєте для сповіщень."
 T["On: Gold Aviator Shades over your head for 3 days after a paid BALLER MODE ride. Off: no shades over your head, and nothing is sent about them."] = "Увімк.: Золоті окуляри-авіатори над головою 3 дні після оплаченої поїздки в РЕЖИМІ ШИКУ. Вимк.: окулярів над головою немає, і про них нічого не надсилається."
+T["Gold Aviator Shades over other players' heads."] = "Золоті окуляри-авіатори над головами інших гравців."
+T["Shows the Gold Aviator Shades over other players who went BALLER MODE. Needs friendly nameplates on. Hidden in combat and inside instances."] = "Показує Золоті окуляри-авіатори над іншими гравцями, які увімкнули РЕЖИМ ШИКУ. Потрібні дружні таблички імен. У бою та в підземеллях сховано."
+T["Over your head and on your row, while open as a driver."] = "Над головою та в рядку, поки Ви водій на лінії."
+T["On: while you're open as a driver, riders' tips light a GLOW UP over your head and a small badge on your row. Off: no glow on you, for anyone."] = "Увімк.: поки Ви водій на лінії, чайові пасажирів запалюють СЯЙВО над головою та маленьку відзнаку в рядку. Вимк.: Вашого сяйва не бачить ніхто."
+T["The lights over other drivers' heads."] = "Вогні над головами інших водіїв."
+T["Shows other drivers' GLOW UP over their heads while they're open as drivers. Needs friendly nameplates on. Hidden in combat and inside instances."] = "Показує СЯЙВО інших водіїв над їхніми головами, поки вони на лінії. Потрібні дружні таблички імен. У бою та в підземеллях сховано."
+T["A short tip inside Wuber the next time you open it."] = "Коротка порада всередині Wuber під час наступного відкриття."
+T["On: a small tip card shows when you open Wuber after login, each tip once. Off: none. Type /wuber tips for one now."] = "Увімк.: коли Ви відкриваєте Wuber після входу в гру, з'являється маленька картка з порадою, кожна порада один раз. Вимк.: без них. Введіть /wuber tips, щоб отримати пораду зараз."
+T["Replay"] = "Повторити"
+T["Shows the first-open tips again, from the first: how to find a driver, how paying works and where to sell summons."] = "Знову показує поради першого відкриття, з першої: як знайти водія, як платити і де продавати виклики."
+T["Wuber stays quiet until you open it."] = "Wuber мовчить, доки Ви його не відкриєте."
+T["On: no offers, news cards or notes come up by themselves. Your rides, places you asked to be told about, your open driver shift and new versions still show."] = "Увімк.: жодні пропозиції, картки новин чи сповіщення не з'являються самі. Ваші поїздки, місця, про які Ви просили повідомити, відкрита зміна водія та нові версії показуються як завжди."
+T["A summon that beats flying: beside the flight map, on it, and while you fly."] = "Виклик, швидший за політ: біля карти польотів, на ній і під час польоту."
+T["Shows a faster summon at a flight master's map, and once mid-flight. Never in combat or during a ride. Off: no cards."] = "Показує швидший виклик на карті майстра польотів і один раз у польоті. Ніколи в бою чи під час поїздки. Вимк.: без карток."
+T["A note with a Ride button when a favourite starts driving."] = "Сповіщення з кнопкою Поїхати, коли обраний водій сідає за кермо."
+T["Shows a small note with a Ride button when a driver you gave a heart starts driving. At most once per driver every 2 hours, never in combat or in an instance. Off: no note."] = "Показує маленьке сповіщення з кнопкою Поїхати, коли водій із Вашим сердечком сідає за кермо. Не частіше ніж раз на 2 години для водія, ніколи в бою чи в підземеллі. Вимк.: без сповіщення."
+T["A card with your last week, on your first login each Monday."] = "Картка з минулим тижнем під час першого входу щопонеділка."

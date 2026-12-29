@@ -19,7 +19,12 @@ ns.Arrow = A
 
 -- The arrow's text lines, by the journal's own field names (read only). Measures too: they size its boxes.
 A.LINES = { "title", "distance", "route", "hearth", "onWay", "onWayMeasure", "fdjMeasure", "fdjBoxMeasure",
-    "fdjTitleMeasure" }
+    "fdjTitleMeasure", "fdjLineMeasure", "fdjShareMeasure" }
+-- Its buttons (journal 4.0.3): not passed through FDJ.OwnFonts, so their state fonts are put here (lesson 46).
+A.BUTTONS = { "nextSpawn", "shareSkip", "skipNow" }
+-- Those whose word is set once, when the journal makes them: { field, its word's key, its width as made }.
+A.ONCE = { { "shareSkip", "ARROW_SHARE_SKIP", 60 }, { "skipNow", "ARROW_SKIP_NOW", 130 } }
+A.SKIP_ROOM = 16                        -- our word's room at both ends
 
 local function IsFontString(x)
     if type(x) ~= "table" or type(x.GetObjectType) ~= "function" then return false end
@@ -33,10 +38,34 @@ local function ShowsCyr(fs)
     return t ~= nil and t:find("[\208\209\210][\128-\191]") ~= nil
 end
 
+-- A word set once is set again when our language comes or goes (held, off, on). Ours may be longer than the button as
+-- made: it is widened for it and put back for the English.
+local skipOf, skipOurs = {}, {}         -- field -> the button we did, and whether in our language
+local function Skip(f)
+    local fdj = rawget(_G, "ForeverDungeonJournal_NS")
+    local ours = ns.Lang ~= nil and ns.Lang.Active() and true or false
+    for _, o in ipairs(A.ONCE) do
+        local k, b = o[1], rawget(f, o[1])
+        if b and (b ~= skipOf[k] or ours ~= skipOurs[k]) then
+            b:SetText(fdj.L(o[2]))
+            local w = ours and b:GetTextWidth()
+            w = type(w) == "number" and not UADD.IsSecret(w) and w + A.SKIP_ROOM or 0
+            b:SetWidth(math.max(o[3], w))
+            skipOf[k], skipOurs[k] = b, ours
+        end
+    end
+end
+
 function A.Look(f)
     if type(f) ~= "table" then return end
     local Fonts = ns.Fonts
-    if ns.Lang and ns.Lang.Wants() then
+    local wants = ns.Lang and ns.Lang.Wants()
+    for _, k in ipairs(wants and A.BUTTONS or {}) do
+        local b = rawget(f, k)
+        if b and not Fonts.Mine(b) then UADD.SafeCall(Fonts.Button, b) end
+    end
+    UADD.SafeCall(Skip, f)
+    if wants then
         local failed
         for _, k in ipairs(A.LINES) do
             local fs = rawget(f, k)
@@ -54,6 +83,10 @@ function A.Look(f)
     for _, k in ipairs(A.LINES) do
         local fs = rawget(f, k)
         if fs and Fonts.Original(fs) and not ShowsCyr(fs) then any = true break end
+    end
+    for _, k in ipairs(A.BUTTONS) do
+        local b = rawget(f, k)
+        if b and Fonts.Mine(b) and not ShowsCyr(b) then any = true end
     end
     if any then UADD.FontsForced(Fonts.Restore) end
 end

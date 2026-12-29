@@ -20,8 +20,8 @@ ns.Fonts = F
 local APP = "RareScanner"
 local PREFIX = "^RareScanner"
 local CYR = "[\208-\210]"                      -- the first byte of a Cyrillic letter in UTF-8
-local ROOTS = { "RARESCANNER_BUTTON", "RSExplorerFrame", "RareScannerTelemetryExportFrame", "StopTooltip",
-    "GoTooltip", "LootBarToolTip", "RSMapItemToolTip", "RSMapInfoToolTip", "ExplorerTooltip",
+local ROOTS = { "RARESCANNER_BUTTON", "RSExplorerFrame", "RareScannerTelemetryExportFrame",
+    "RSButtonTooltip", "LootBarToolTip", "RSMapItemToolTip", "RSMapInfoToolTip", "ExplorerTooltip",
     "RareScanner_AddonCompartimentTooltip" }
 F.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's roots (the name net)
 local hooked, hookedRoot, seen, registered = {}, {}, {}, {}

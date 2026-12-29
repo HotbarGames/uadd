@@ -8,7 +8,8 @@
 --     Its cells are hooked when the library makes them (LabelPrototype.InitializeCell, a library call: lesson 49).
 --   * Held and off: the English line goes back, only while the cell still shows our line (lesson 23); on and
 --     key up: the Decide pass of Fonts.lua Sync swaps it in again. The name itself is never changed in
---     RareScanner's data (it compares and saves it); the scanner button and the raid warning keep it English.
+--     RareScanner's data (it compares and saves it); the raid warning keeps it English. The alert window's title
+--     goes the same way: its text is made in ButtonTitle.lua, its record is kept here.
 --   * A tooltip built while the key was held, or while the module was off, is sized for the English name: on
 --     release the longer Ukrainian name goes into that fixed-width cell until the pin is hovered again.
 
@@ -43,9 +44,12 @@ end
 local function Swap(fs, t)
     local rec = lines[fs]
     if rec and t == rec[2] then return false end            -- ours, just set
+    local title = ns.ButtonTitle.Is(fs)
+    if title and t == "" then return false end               -- it sets the same text again next (ButtonTitle.lua)
     if rec and t ~= rec[1] then lines[fs] = nil end          -- the cell was lent to another line
-    if not t:find(HEAD, 1, true) or not ns.WordsWanted() then return false end   -- cheapest test first (lesson 12)
-    local line = Ours(t)
+    if not (title or t:find(HEAD, 1, true)) or not ns.WordsWanted() then return false end   -- cheap (lesson 12)
+    local line
+    if title then line = ns.ButtonTitle.Line(fs, t) else line = Ours(t) end
     if not line then return false end
     lines[fs] = { t, line }
     fs:SetText(line)
@@ -80,6 +84,7 @@ end
 
 -- Its LibQTip's cells hooked as the library makes them, so a name is ours before the line is measured.
 function N.Install()
+    U.SafeCall(ns.ButtonTitle.Install)
     local qt = LibStub and LibStub("LibQTip-1.0RS", true)
     local proto = qt and qt.LabelPrototype
     if cellHooked or type(proto) ~= "table" or type(proto.InitializeCell) ~= "function" then return end

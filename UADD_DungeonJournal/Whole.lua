@@ -50,6 +50,7 @@ local function LocalizeFreeText(value, ...)
     local out = orig(value, ...)
     local checked = Check(value, out)
     if checked == nil then return value end
+    ns.Slots.Note(checked, value)      -- its English, for a whole line that must go back (Slots.lua)
     return checked
 end
 W.LocalizeFreeText = LocalizeFreeText
@@ -148,6 +149,8 @@ local function English(key, ...)
     return ok and type(s) == "string" and s or v
 end
 
+W.English = English
+
 -- Bodley's quests of one title: FDJ glues " (<item or boss>)" onto it, the item as the game says it.
 -- The title and the name both ours, else the whole line English.
 local Title = UADD.Safe("dj", function(out, questID, ...)
@@ -163,12 +166,17 @@ local Title = UADD.Safe("dj", function(out, questID, ...)
     return InEnglish(origField, questID, "name", ...)
 end)
 
+local questEn = {}         -- quest id -> its English, the text the journal hands over with the id (its own quests only)
+
 local function LocalizeQuestField(questID, field, ...)
     local out = origField(questID, field, ...)
     if field ~= "name" or type(out) ~= "string" then return out end
+    local en = UADD.Plain((...))
+    if en and en ~= "" and type(questID) == "number" and not en:find("[\208-\210]") then questEn[questID] = en end
     local whole = Title(out, questID, ...)
     return type(whole) == "string" and whole or out
 end
+function W.QuestEnglish(questID) return questEn[questID] or InEnglish(origField, questID, "name") end
 
 -- "Click to swap with <dungeon>": the name is the card's text when it was picked, so it may be English
 -- (no Ukrainian) or still Ukrainian while the key is held.
@@ -222,6 +230,10 @@ local SPECIAL = { PVP_RANK = Pvp, PVP_HALL_A = Pvp, PVP_HALL_H = Pvp, PVP_QUARTE
     PVP_UPGRADE_WITH = Slot, MAP_PAD_ELSEWHERE = Slot,
     [PLACE] = function(out, _, ...) return Place(out, ...) end }
 
+-- The route's templates with a name in them (Slots.lua), and its two windows' own words: fonts at once (Route.lua).
+local Named = UADD.Safe("dj", function(out, key, ...) return ns.Slots.Fix(out, key, origL, English, ...) end)
+local function Window(out) UADD.SafeCall(ns.Route.Fonts) return out end
+
 -- A fix that threw (UADD.Safe counted it and gave nil): a half line FDJ made goes out as its whole English.
 local function Fallback(out, key, ...)
     if type(out) ~= "string" or not Half(out) or not ns.Lang.Active() then return out end
@@ -229,7 +241,7 @@ local function Fallback(out, key, ...)
 end
 
 local function Text(key, ...)
-    local fix = SPECIAL[key]
+    local fix = SPECIAL[key] or ns.Slots.Has(key) and Named or ns.Route.KEYS[key] and Window
     if not fix then return origL(key, ...) end
     local out = origL(key, ...)
     local whole = fix(out, key, ...)

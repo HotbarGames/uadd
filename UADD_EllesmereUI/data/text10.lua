@@ -1,10 +1,17 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.8d6b8f26"] = "Інтервал кнопок"
+T["Code.d6b4969e"] = "Загальний масштаб"
+T["Code.528c1a23"] = "Закріпити позицію"
+T["Code.9a2518a1"] = "Стиль рамки"
+T["Code.27f3854c"] = "Мінімальний"
+T["Code.c8bf8733"] = "Показувати в бою"
+T["Code.b84244fb"] = "РОЗШИРЕНІ"
 T["Code.35d01bd6"] = "Увімкнути режим наведення"
 T["Code.fcc369cf"] = "Товщина рамки"
 T["Code.f4b2966d"] = "ВИДИМІСТЬ"
@@ -98,8 +105,6 @@ T["Code.c2f6ab4f"] = "Введіть [ для підказок; (i) показу
 T["Code.c6a5d52b"] = "Введіть хоча б один тег або символ."
 T["Code.d5bbcad0"] = "Глобальний шрифт EUI"
 T["Code.5059558f"] = "Системний"
-T["Code.48cffdb1"] = "захисні"
-T["Code.c77dd991"] = "Захисні"
 T["Code.4fac6dff"] = "Рейдові перезарядки"
 T["Code.7b5a5e9b"] = "зовнішні"
 T["Code.038724a4"] = "Атакувальні перезарядки"
@@ -269,11 +274,6 @@ S["Code.c11a1bb3"] = "f"
 T["Code.dfdffcf9"] = "Скинуто лише поточний профіль; інші профілі зберігають свої налаштування."
 T["Code.6e42a548"] = "Ці налаштування спільні для всіх профілів, тому скинуто їх усі."
 T["Code.2cbc0960"] = "Скинуто налаштування лише цього персонажа."
+T["Code.cb101597"] = "%1$s і ще %2$d"
+S["Code.cb101597"] = "fv"
 T["Code.7b1fea72"] = "Перезавантажте інтерфейс, щоб завершити скидання."
-T["Code.c203d80a"] = "Легенди EUI"
-T["Code.0d40ecd1"] = "Сяйва"
-T["Code.7c82ec4d"] = "Смуги"
-T["Code.3d5c76d3"] = "У режимі переміщення можна налаштувати\nпозицію всіх елементів EllesmereUI"
-T["Code.a212ac29"] = "Профілі"
-T["Code.eea44600"] = "Інші аддони"
-T["Code.f9d3cd37"] = "ID або назва значка:"

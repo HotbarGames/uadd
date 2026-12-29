@@ -46,7 +46,7 @@ local function Row(text)
     local ua, wait = Item(text)
     return ua, text, wait
 end
-R.Row = Row
+R.Row, R.Item = Row, Item
 
 local function FontBack(fs)
     local was = saved[fs]
@@ -145,7 +145,7 @@ local function AfterPaint(orders)
     local page, list = Page(orders)
     if not list then return end
     Columns(page)
-    pending = false
+    pending = ns.Profs.Paint(page)             -- its profession buttons (Profs.lua)
     for i = 1, math.min(#list, 400) do
         local row = list[i]
         local fs = type(row) == "table" and rawget(row, "text")
@@ -212,6 +212,7 @@ function R.Sync(on)
         local ok, err = pcall(orders.Paint, orders)        -- GearQuest paints it again; our hook follows
         if not ok then pcall(U.Fault, KEY, tostring(err)) end
     end
+    ns.Profs.Paint(page)                                  -- also on a hidden page, or when its paint failed
     if on then pcall(LangFonts) return end
     -- Off and held: no row of ours stays (its paint failed, or the page is hidden).
     for fs, rec in pairs(rows) do

@@ -43,6 +43,7 @@ SORTS = {
     "L.5897c5ba": "v",    # Log.lua: the guide place (a number)
     "L.85e0cd32": "v",    # Log.lua: money (Orders:CoinText)
     "L.b1aa4f22": "v",    # Log.lua: money (coins)
+    "L.02e65560": "f", "L.668735cf": "f", "L.be9d3553": "f",   # CustomSpec.lua: an addon folder's title; a Pawn scale; stat ids
     "L.e8c7bbc3": "v",   # Orders.lua: a date and time, numbers only
     "L.1c2b90df": "p",    # Log.lua: the window's header, the selected spec's label (GetSelectedSpecLabel)
     "L.2ff7c66e": "vv",  # Log.lua: the lookup tooltip, a rank (a number or "?") at a level

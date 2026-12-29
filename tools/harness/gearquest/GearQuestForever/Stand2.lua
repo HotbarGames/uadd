@@ -174,3 +174,12 @@ function S.Filter()
     GQ.Log:RefreshFilterWindow()
     return panel
 end
+
+-- The installed addon's own Orders.lua and some of its Log.lua functions instead (flow_gq_orders.py reads them at
+-- test time): S.Orders does nothing then, its page is opened as the addon does.
+if GearQuestStandInReal then
+    for i, code in ipairs(GearQuestStandInReal) do
+        assert(loadstring(code, "@AddOns/GearQuestForever/" .. (i == 1 and "Orders.lua" or "Log.lua")))(addonName, GQ)
+    end
+    S.Orders = function() end
+end

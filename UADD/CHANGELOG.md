@@ -6,6 +6,11 @@
 
 - **Last Target** заговорив українською, і мобів у ньому тепер теж звуть по-нашому. Знайти їх так само легко, втекти від них так само важко.
 
+Свіжі версії:
+
+- **OneForAll**, **Questie**, **Dungeon Journal**, **Mastercraft**, **PriceHead**, **Wuber**, **EllesmereUI**, **BigWigs**, **LayerSwap**: усі нові тексти вже українською, разом із вікном PriceHead, маршрутами Dungeon Journal і сторінкою ремісників Mastercraft.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**: теж.
+
 Виправлено:
 
 - TellMeWhen: переклад більше не вимикає сам себе посеред гри. Тепер його вимикаєте тільки ви.
@@ -14,12 +19,19 @@
 - Baganator: назви категорій, підказка в полі пошуку й типи сумок тепер українською.
 - What's Training?: гримуари чорнокнижника й демони в списках тепер теж українською.
 - Auctionator: заголовки категорій у налаштуваннях кількості тепер українською.
+- RareScanner: рідкісного моба у сповіщенні тепер звуть так само, як у підказці. Questie: рядки завдань у підказках мобів і предметів українською.
+- GearQuest Forever: кнопки професій у замовленнях на виготовлення тепер українською.
 
 ---
 
 New:
 
 - **Last Target** now speaks Ukrainian, and so do the names of the mobs in it. They are as easy to find as before, and just as hard to run away from.
+
+Fresh versions:
+
+- **OneForAll**, **Questie**, **Dungeon Journal**, **Mastercraft**, **PriceHead**, **Wuber**, **EllesmereUI**, **BigWigs**, **LayerSwap**: all new texts are in Ukrainian, with PriceHead's window, Dungeon Journal's routes and Mastercraft's crafters page.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**: same here.
 
 Fixed:
 
@@ -29,6 +41,8 @@ Fixed:
 - Baganator: category names, the search box hint and bag types are now in Ukrainian.
 - What's Training?: warlock grimoires and demons in its lists are now in Ukrainian too.
 - Auctionator: the category headings in its quantity settings are now in Ukrainian.
+- RareScanner: a rare mob's name in the alert now matches the one in its tooltip. Questie: quest lines in mob and item tooltips are in Ukrainian.
+- GearQuest Forever: the profession buttons in crafting orders are now in Ukrainian.
 
 ## 1.6.4
 

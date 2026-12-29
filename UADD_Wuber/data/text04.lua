@@ -1,7 +1,9 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
+T["Check before you accept"] = "Перевірте, перш ніж прийняти"
+T["Careful: your summoner is in %s, not %s."] = "Обережно: чорнокнижник зараз тут: %s, а мав бути тут: %s."
 T["Careful: nobody in this group seems to be in %s."] = "Обережно: схоже, у цій групі нікого немає тут: %s."
 T["The summon may take you somewhere else. Read where the game's summon window says before you accept."] = "Виклик може перенести Вас деінде. Перш ніж прийняти, прочитайте у вікні виклику гри, куди він веде."
 T["Accepting is still up to you."] = "Приймати чи ні - вирішуєте Ви."
@@ -156,8 +158,8 @@ T[" ride given"] = " перевезено"
 T["Behind the portal"] = "По той бік порталу"
 T["gold the driver took: %s taken"] = "Отримано %s"
 T["Best hour: %02d:00"] = "Найкраща година: %02d:00"
-T[" helpers thanked"] = " помічникам подяковано"
-T[" helper thanked"] = " помічнику подяковано"
+T[" clickers thanked"] = " клікерам подяковано"
+T[" clicker thanked"] = " клікеру подяковано"
 T["That's a wrap"] = "От і все!"
 T["Month in short"] = "Місяць коротко"
 T["%s in short"] = "%s коротко"
@@ -209,7 +211,6 @@ T["Swipe home: hides the app. Your ride carries on; the minimap button or /wuber
 T["Close Wuber"] = "Закрити Wuber"
 T["Finding a driver"] = "Шукаємо водія"
 T["Invited"] = "Запрошено"
-T["Summoning"] = "Викликаємо"
 T["Portal open"] = "Портал відкрито"
 T["Portal opening"] = "Портал відкривається"
 T["Type a place, like Undercity. Only drivers who match are listed."] = "Введіть місце призначення. У списку лише водії, які туди викликають."

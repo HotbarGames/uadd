@@ -9,6 +9,11 @@ H.gqsc = M
 local function Parts(GQ)
     local F = GearQuestScoreFeed
     function GQ.PublicText(v) return type(v) == "string" and v or nil end
+    function GQ.AddTooltipLine(tip, text, r, g, b)           -- as its Core.lua (1.6.0): the line may wrap
+        if not tip or not tip.AddLine then return end
+        if text == nil or text == "" or text == " " then return tip:AddLine(text or " ") end
+        tip:AddLine(text, r or 1, g or 1, b or 1, true)
+    end
     function GQ:GetEffectiveClass() return "WARRIOR" end
     function GQ:GetEffectiveSpec() return M.spec end
     function GQ:GetEffectiveLevel() return 30 end

@@ -23,6 +23,7 @@ CODE = {
     "Code.d4e77e1f": "an addon folder name passed to a call (Bags.lua)",
     "Code.a4d263ea": "a loot state (Loot.lua)", "Code.103db657": "a loot state (Loot.lua)",
     "Code.7c96cc3b": "a loot state (Loot.lua)", "Code.7c989e34": "a loot state (Loot.lua)",
+    "Code.7c9bf101": "a quest's state (Quests.lua), compared", "Code.7c997899": "a quest's state (Quests.lua), compared",
 }
 NAMES = {
     "Code.3bc96936": "its chat prefix (its name in colour): kept as it is",

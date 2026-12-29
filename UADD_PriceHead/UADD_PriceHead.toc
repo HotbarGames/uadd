@@ -1,7 +1,7 @@
 ## Interface: 16001, 16000
 ## Title: UADD - PriceHead
 ## IconTexture: Interface\AddOns\UADD\Logo
-## Notes: PriceHead українською: рядки в підказках предметів, вікно професії, нагадування, чат. Частина UADD.
+## Notes: PriceHead українською: вікно з доходами й витратами, рядки в підказках предметів, вікно професії, чат. Частина UADD.
 ## Author: HotbarGames
 ## Version: 1.6.4
 ## Dependencies: UADD
@@ -11,10 +11,15 @@
 
 # Our Ukrainian only, keyed by the hash of each English text, then the code.
 data/text01.lua
+data/text02.lua
+data/text03.lua
 Words.lua
 ChatWords.lua
+WindowWords.lua
 Tooltip.lua
+Fit.lua
 Screen.lua
 Chat.lua
+Loot.lua
 Module.lua
 SelfTest.lua

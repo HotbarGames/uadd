@@ -23,6 +23,7 @@ STAY = {                        # saved or sent to another player
     "Looking for 2 clickers for Warlock summons!": "posted in guild chat, drawn nowhere",
     "Summoning the next rider, please click the portal!": "said in group chat, drawn nowhere",
     "Summoning %s, please click the portal!": "said in group chat, drawn nowhere",
+    "Summoning": "said in group chat, drawn nowhere",
     "uc, under city": "an example of the English words riders type",
     "the pages' frame, not a list": "a code note", "dan rider": "the key of a sample rider",
     " rider is": "a piece of a line no code builds in 2.9.12", " riders are": "the same",

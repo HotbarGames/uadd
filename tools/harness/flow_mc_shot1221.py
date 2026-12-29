@@ -44,6 +44,7 @@ MUTANTS = {
                    "you: a phrase in the name's place"),
     "prof": ("Words.lua", " or ns.Where.Prof(bare) then return false end", " then return false end",
              "free: a profession's name"),
+    "none": ("Words.lua", "if v == \"None\" then return Translate(v) or false end", "", "free: nobody picked yet"),
     "units": ("Words.lua", "    if Units(v) then return Translate(v) or false end", "",
               "ago: a time with English units"),
     "tip": ("Tooltip.lua", "local lone = not maybeL and ns.TipLoneFill[tip] ~= false and ns.TipLone(tip, left, Ask) or nil",
@@ -167,6 +168,10 @@ def steps(check, F, src, cut=None):
     got = put(line)
     check("free: a player's name there is kept, the words ours", got != line and WHO in got
           and not LATIN.search(_bare(got).replace(WHO, "")), got)
+
+    line = E["crafter"] % "None"
+    got = put(line)
+    check("free: nobody picked yet is our word, no English left", got != line and not LATIN.search(_bare(got)), got)
 
     # ago: our time words, else whole English
     for t in ("2h 5m", "1d 3h"):

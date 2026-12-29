@@ -38,7 +38,9 @@ EUI_ALLOW = {
     "Code.3ffd4f75": "27:3d381605", 
     "Code.42b64c30": "46:1d8323e1", "Code.44cb71f3": "46:34d91d44", 
     "Code.458e05a7": "142:053b85b6", "Code.464588e3": "137:fa115e47", "Code.46a8f1a0": "23:f777105e",
-    "Code.471166cd": "21:592c22b3", "Code.4b7f2bae": "94:5f5f46ad", 
+    # read 2026-12-29 on the pin: a gamepad's D-pad, a plain word; the stance and its ability said without their names
+    "Code.a2c3ac7e": "225:d37fd3cc", "Code.af9fea9e": "151:f3f5796f", "Code.c9d7fad3": "283:e8a4e64f",
+    "Code.4b7f2bae": "94:5f5f46ad", 
     "Code.502990d2": "32:c1130cda", "Code.526871ff": "94:fe3ae7db",
     "Code.52c1d7c7": "46:b1b41360", "Code.54a02a0f": "46:8aa941e0", "Code.54ec33b8": "64:5c97875a",
     "Code.5543f4b6": "51:1840e6e8", "Code.559830df": "15:588fbf8f",

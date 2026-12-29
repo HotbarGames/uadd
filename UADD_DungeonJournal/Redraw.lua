@@ -137,6 +137,7 @@ function L.Light()
     if InCombat() then return waiter:RegisterEvent("PLAYER_REGEN_ENABLED") end
     if not L.Active() then ns.Prose.Restore() end
     UADD.SafeCall(L.MapTip)                 -- a shown tooltip FDJ filled on hover
+    UADD.SafeCall(ns.Route.Redraw)          -- the route's box and note, set when they open (Route.lua)
     local f, fdj = Frame(), FDJ()
     if not (f and fdj) then return end
     -- FDJ's own relabel call, on any page and with the window shut too: the buttons above the home

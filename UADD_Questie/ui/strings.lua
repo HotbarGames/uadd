@@ -1330,4 +1330,11 @@ ns.uiStrings = {
     ["The Journey has been rebuilt! Click the Questie icon to take a look."] = "Подорож перероблено! Клацніть значок Questie, щоб подивитися.",
     ["The Journey has been rebuilt! Click this button to take a look."] = "Подорож перероблено! Клацніть цю кнопку, щоб подивитися.",
     ["Your History moved here."] = "Ваша історія переїхала сюди.",
+    -- 12.23.0: icons of dungeon quests
+    ["Available dungeon quests"] = "Доступні завдання підземель",
+    ["Complete dungeon quests"] = "Виконані завдання підземель",
+    ["Dungeon Quest"] = "Завдання підземелля",
+    ["Dungeon Quest Complete"] = "Завдання підземелля виконано",
+    ["The icon that is displayed for available dungeon quests"] = "Значок доступних завдань підземель",
+    ["The icon that is displayed for dungeon quests that can be handed in"] = "Значок завдань підземель, які можна здати",
 }

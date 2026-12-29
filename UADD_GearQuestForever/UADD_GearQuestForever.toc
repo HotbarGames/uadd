@@ -27,4 +27,5 @@ Specs.lua
 Score.lua
 Room.lua
 Window.lua
+Profs.lua
 Module.lua

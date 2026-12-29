@@ -124,6 +124,15 @@ SORTS = {
     "Code.e370f819": "nv", "Code.ba429143": "v", "Code.aede90f7": "v",
     # a rank list (digits), a blocked function name, a spell name, two bag category names.
     "Code.5c01cf3c": "v", "Code.5d31e750": "f", "Code.819898fc": "n", "Code.ac51e8e9": "ff",
+    # 10.2.5 (2026-12-29): the bags' protected items and the fishing gear (item links), the fishing key; the next
+    # standing (the game's word) and a number; a spell and our bar label; the class.
+    "Code.cd53634b": "v", "Code.24c4d05f": "v", "Code.1a1ec787": "v", "Code.192751df": "v", "Code.85990b69": "v",
+    "Code.43aed681": "v", "Code.f5b3ed87": "v", "Code.b1c9ac68": "v", "Code.5bd55e32": "v", "Code.de038ded": "v",
+    "Code.779caf96": "v", "Code.27262e93": "v", "Code.dda0e49f": "nv", "Code.dfaee32a": "nt", "Code.6345e319": "n",
+    # 10.2.5: profile names, group names, an addon's folder name; a key's own label. The specs of one line are the
+    # game's words (n: English when a source lacks one).
+    "Code.597a4fa1": "ff", "Code.fd64d2f5": "f", "Code.541cd4f8": "ff", "Code.61de40cd": "ff", "Code.9f72fe8d": "f",
+    "Code.41cdccb6": "f", "Code.f81839cd": "vf", "Code.cb101597": "fv", "Code.21d49167": "n",
     # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef;
     # an action menu's name, which falls back to an English "<menu> <n>" when the player gave none: ddfab9d2
 }

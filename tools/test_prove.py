@@ -62,6 +62,8 @@ EVIDENCE = {
     "flow_mc_reported": [PASSED],
     "flow_mc_hold": [PASSED],
     "flow_mc_glue": [PASSED],
+    "flow_mc_home": [PASSED],
+    "flow_mc_dots": [PASSED],
     "flow_spfdots": [CUTS],
     "flow_testwin": [CUTS],
     "flow_testpanel": [CUTS],

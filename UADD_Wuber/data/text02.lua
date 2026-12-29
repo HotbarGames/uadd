@@ -1,4 +1,4 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
@@ -76,6 +76,7 @@ T["You saved %s of flying · saved to your trips"] = "Заощаджено %s п
 T["They're busy with another ride."] = "Водій зайнятий іншою поїздкою."
 T["Their group is full right now."] = "Їхня група зараз повна."
 T["They've just closed for now."] = "Водій щойно завершив зміну."
+T["They can't be reached from here right now."] = "Зараз із цим гравцем звідси не зв'язатися."
 T["They can't take your request."] = "Водій не може прийняти Ваш запит."
 T["Their price has just changed."] = "Ціна щойно змінилася."
 T["You're on their crew, so they can't take you as a rider."] = "Ви в їхньому екіпажі, тож пасажиром Вас узяти не можуть."
@@ -233,4 +234,3 @@ T["Open the Drive tab to see how selling summons works."] = "Відкрийте 
 T["Tell a Warlock"] = "Сказати чорнокнижнику"
 T["Posts one line in guild or party chat asking if anyone knows a Warlock who wants to drive."] = "Пише один рядок у чат гільдії чи групи: чи знає хтось чорнокнижника, який хоче водити."
 T["Know a Warlock? Wuber is looking for summon drivers on this realm."] = "Знаєте чорнокнижника? Wuber шукає водіїв викликів на цьому реалмі."
-T["Get OpenMap to see drivers on your world map"] = "Встановіть OpenMap, щоб бачити водіїв на карті світу"

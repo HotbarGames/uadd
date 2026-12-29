@@ -16,7 +16,6 @@ ALLOW_WUB = {
     ("Wuber", "7c96cb67", "гаразд"): ("SENSE", "the answer «all right», not a thin line"),
     ("Wuber", "32ad7daf", "на лінії: %s"): ("SENSE", "hours a driver has spent taking riders, not a count of opened things"),
     ("Wuber", "70e2456f", "на лінії %s"): ("SENSE", "hours a driver has spent taking riders, not the act of opening something"),
-    ("Wuber", "92dbe118", "показати"): ("SENSE", "a button that shows the thing on screen, not the choice «show: me»"),
     ("Wuber", "8bc8a057", "надсилається: %s"): ("SENSE", "when a message goes out (a rule), not a thing already sent"),
     ("Wuber", "e2e2d371", "спершу введіть ім'я"): ("SENSE", "a player's name, not the name of a thing"),
     ("Wuber", "e9a8dcd7", "пошук за іменем"): ("SENSE", "search players by their names, not quests by their titles"),

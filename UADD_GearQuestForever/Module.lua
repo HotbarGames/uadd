@@ -105,6 +105,7 @@ local function Begin()
     U.SafeCall(ns.Specs.Install)
     U.SafeCall(ns.Score.Install)
     U.SafeCall(ns.Window.Install)
+    U.SafeCall(ns.Profs.Install)
     U.SafeCall(ns.Filter.Install)
     Sync(true)
 end

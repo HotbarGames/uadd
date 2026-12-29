@@ -176,6 +176,15 @@ ALLOW = {
     ("FlightPathFitness", "68ed021d", "стоячи"): ("SENSE", "exercise position"),
     ("FlightPathFitness", "5bb7bf9d", "інвентар"): ("SENSE", "workout gear the player owns (dumbbells, a band: sports «інвентар»), not a character's worn gear «Спорядження»"),
     ("WoWFitness", "1070af06", "нині"): ("SHORT", "the quick panel's preset button, 100 px, the preset name after it: box 9 letters; «Нині: » is 6, the glossary's «Сьогодні: » is 10"),
+    # the update of 2026-12-29
+    ("PriceHead", "46bd1758", "аукціон"): ("SENSE", "the auction house as a price source and a ledger group; the glossary's word is one listing"),
+    ("PriceHead", "bb42894a", "переказ"): ("SENSE", "a noun, money sent to another character in the ledger; the glossary's word moves items"),
+    ("LeatrixMaps", "0ffc9579", "назви"): ("SENSE", "place names drawn on the map, not people's names"),
+    ("WhatTheWhisper", "0ffc9579", "імена"): ("SENSE", "players' names in the chat window, not names of places"),
+    ("LeatrixPlus", "e4ec42e8", "показувати звання"): ("SENSE", "a player's title beside the name (a rank earned in the game), not a window's heading"),
+    ("LeatrixPlus", "92dbe118", "мене"): ("SENSE", "a switch for whose bar is drawn (your own character), not a button that shows a place"),
+    ("Mastercraft", "1826a5ee", "спільне: %s"): ("SENSE", "a tracking list all characters of a side use together, not quests shared with the party"),
+    ("OneForAll", "1826a5ee", "поділено: %s"): ("SENSE", "a chat line: a quest was shared with the party, not a list used together"),
 }
 from word_allow_text import ALLOW_TEXT  # noqa: E402  (lesson 109: sentences and slot texts)
 ALLOW.update(ALLOW_TEXT)

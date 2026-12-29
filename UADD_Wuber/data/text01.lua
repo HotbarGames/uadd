@@ -1,4 +1,4 @@
--- Made by tools/make_wub_text.py build from Wuber 2.9.12 (GPL-3.0-only). Do not edit: change the review files
+-- Made by tools/make_wub_text.py build from Wuber 2.9.29 (GPL-3.0-only). Do not edit: change the review files
 -- (local/wub/review_NN.txt) and build again. T: Wuber's own locale key = our Ukrainian.
 local _, ns = ...
 local T = ns.T or {}; ns.T = T
@@ -122,10 +122,10 @@ T["The crew fought enemy players %s ago. You may land in a fight."] = "Екіп�
 T["Danger at the landing spot"] = "Небезпека в місці прибуття"
 T["Enemy players were seen near the summon spot."] = "Біля місця виклику помічено ворожих гравців."
 T["Danger"] = "Небезпека"
-T["No helpers needed"] = "Помічники не потрібні"
-T["Bring %d helper"] = "Візьміть %d помічника"
-T["plural few: Bring %d helpers"] = "Візьміть %d помічників"
-T["Bring %d helpers"] = "Візьміть %d помічників"
+T["No clickers needed"] = "Клікери не потрібні"
+T["Bring %d clicker"] = "Візьміть %d клікера"
+T["plural few: Bring %d clickers"] = "Візьміть %d клікерів"
+T["Bring %d clickers"] = "Візьміть %d клікерів"
 T["driver state: Open"] = "На лінії"
 T["Busy · crew on call: a short extra wait"] = "Зайнято · екіпаж напоготові: чекати трохи довше"
 T["Busy · %s waiting"] = "Зайнято · у черзі: %s"

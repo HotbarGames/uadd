@@ -115,7 +115,9 @@ ALLOW = {
         4:7c84f21f/294e75f3 5:0cf88a3b/b3a0942a 5:0e043268/83f1e0c4 5:0e1e39f4/f5f071e5 5:0e2f377a/11ba85b7
         6:adde7058/04324881 6:b2d1618b/3d753cec 6:ce876053/e53d571a 7:56db0b63/970c5d3d 7:9be0861d/e53d571a
         7:9fe29fe9/8d67de92 8:8aca3ff6/51b7b779 8:ae729e89/15f54cc5 9:33ea0d4a/a19c8223 9:7cc67165/4778c6bb
-    """),
+    """) | {
+        "6:ab41f40b/ee8ae3e3": "the paste window's button grows to its text (CustomSpec.lua, GQ:FitButton)",
+    },
     "UADD_LayerSwap": _base("""
         17:7c8885a3/2fd1946e 21:22c8f688/3f6e6cf4 23:29960de9/faf524ec 23:7e35d4d9/9b75b74d 4:7c8c3f34/ecd859e6
     """),
@@ -127,6 +129,11 @@ ALLOW = {
                                "with the whole page width free to its right; one word, no shorter Ukrainian",
         "9:ea984629/a3bfcf0d": "not a tab: a MakeSL slider caption (points of interest and dungeon map icon size) over a "
                                "slider about 220 px wide; the Ukrainian fits it, and «Розмір» alone would lose «значків»",
+        "13:41ebb675/27ad00b9": "the map kind beside the terrain button: right-aligned, free to its left (Leatrix_Maps.lua 18530)",
+        "8:fac852bc/5e363a8b": "the map kind beside the terrain button: right-aligned, free to its left (Leatrix_Maps.lua 18530)",
+        "3:0b880763/63adcbd3": "a panel tab takes its text's width plus 30 (MakePanelTabs), and a page title with the row to itself",
+        "5:0cf29e17/03ab09ef": "a panel tab takes its text's width plus 30 (MakePanelTabs)",
+        "5:0e09617e/46dab901": "a panel tab takes its text's width plus 30 (MakePanelTabs)",
     },
     "UADD_LeatrixPlus": _base("""
         10:29852c66/8c639d3d 10:62ffd2a3/a1dd2c87 10:c6499c98/48645dcf 10:f8bd278d/2c3bf4b0 11:61bf4bdc/f5c7c66e
@@ -144,31 +151,31 @@ ALLOW = {
             19:c6b51912/fbbee12e 19:cb8bbdad/671b6d56 20:a08a77eb/9155ccc8 20:e3926a0a/fd3029c6
             21:2b038745/92269988 21:4f0e6615/10a6895e 21:7f21b7ec/1e89e98a 21:88af66c9/2233d036
             21:b966afe8/63534138 22:83719db2/448169ce 22:b384ef89/8cbf81fa 24:3fcb186f/1dea590a
-            24:b4bd819e/a0b1ba50 25:41af1151/a843aa34 25:5bcd06ec/e16c857a 16:3199c6d9/b96178fe"""),
+            24:b4bd819e/a0b1ba50 25:41af1151/a843aa34 25:5bcd06ec/e16c857a 16:3199c6d9/b96178fe 9:29cd2101/2597127b
+            10:639a1ec8/fe5b5307 12:69153b6a/aa28e451 13:5c5797b6/a7d2732b 18:49b2a4a1/d9b17992"""),
         ("section heading over a settings list: free text on its own line", "10:624627f0/64aa0f1a 13:8c9ca91d/a8b43cc2"),
         ("tooltip line, list row, list heading or search hint with room to spare", """
             12:1167ade7/737f86bc 13:055e9447/9a3cc70a 15:d1502418/daa1a5e6 19:7f460fb1/f8c2d15e"""),
         ("panel tab: the tab takes its text's width and the addon fits the row (tighter padding, then cut with "
-         "hover); three or four short words fit", "5:0e0cdab0/edec463a 6:a6b5d595/f47f843e"),
+         "hover); three or four short words fit", "5:0e0cdab0/edec463a 6:a6b5d595/f47f843e 6:b190027c/d6d8a9c0"),
         ("dropdown caption or choice in a 146 px dropdown; the word fits", "6:a77cefc0/b493b1c7 6:acae5503/9068ff05 "
          "11:1959670e/1310a444 12:44f51081/0c519772"),
         ("list column heading or the line over the list: nothing beside it to run into",
          "3:0b88120b/7ed416ed 6:c3266907/7a79d921 9:1e363afc/18838d79"),
     ) for h in hashes.split()},
     "UADD_LeatrixSounds": _base("""
-        11:cebf97d7/9985c378 12:04548556/cc455143 19:00695877/d3823866 21:cb6e7ea1/f1f74492 7:3f2ab7f7/0b6a3da3
-        9:5d1aa896/33d0c77b
+        12:04548556/cc455143 19:00695877/d3823866 21:cb6e7ea1/f1f74492 7:3f2ab7f7/0b6a3da3
     """),
     "UADD_Mastercraft": _base("""
         10:864fb261/f9050031 10:c360937c/54fa2553 11:a192ba14/c903a44a 11:a1f68518/77ec4112
         12:4bb4b9e6/d2630f0d 12:fa0b1e27/bd57b6d1 14:953c7c7a/c251111f 15:6c42ece1/67cac899 15:b7b7e6db/acd2a9ad
         19:07028216/95c95aad 20:41a6fa83/937b65c0
         24:83c27475/fe04381a 24:aa54bb04/5683d353 25:590262f6/eda9e69e 3:0b87d6a4/7cba2245
-        3:0b8898a0/24a37d73 3:0b88a540/50a3c157 4:7c828ef9/266b2428 4:7c82ea56/c2b1713d 4:7c834188/ee842306
-        4:7c83b45e/838fbd74 4:7c84400b/5b727907 4:7c86cb0e/e3900ac9 4:7c8a4b57/70457d70 4:7c8c5c1f/f73add78
+        3:0b88a540/50a3c157 4:7c828ef9/266b2428 4:7c82ea56/c2b1713d 4:7c834188/ee842306
+        4:7c84400b/5b727907 4:7c86cb0e/e3900ac9 4:7c8a4b57/70457d70 4:7c8c5c1f/f73add78
         5:0cd81d0d/e0786b91 5:0ce66fb0/f85eefc1 5:0cf88a3b/b3a0942a 5:0e196b84/d551943e 6:12cf302a/cfe5f84d
         6:a6b5d595/f47f843e 6:ab41f40b/ee8ae3e3 6:c3266907/7a79d921 7:3a3ece0c/177dd955
-        7:50ddfed0/3d7de8e2 7:690d4839/8bf5127e 7:ba5956a8/ff01e5bf 7:e0412919/cd02d87b 7:fabd1b29/fcc0ad80
+        7:50ddfed0/3d7de8e2 7:ba5956a8/ff01e5bf 7:e0412919/cd02d87b 7:fabd1b29/fcc0ad80
         9:1cb24333/951379ce 9:1e363afc/18838d79 9:42f7605d/9b66b0bd
     """) | {
         "18:1f16c8e9/be5c5547": "a copy hint beside its box: LayoutSite measures the text; tooltip lines size themselves",
@@ -185,12 +192,13 @@ ALLOW = {
         "6:d3ea407c/b672f243": "«Підсумки» is the word other modules use (glossary follow); «Разом» would split it",
         "7:8b227988/246cde51": "the slot holds an age; «бачили» is the shortest whole word",
         "9:c52819c9/03dc0ed3": "a filter label; no shorter whole phrase for 'can be crafted'",
+        "7:db588576/9b37df71": "its dropdown hangs on the label's right edge (Goals.lua), so the label takes what it needs",
     },
     "UADD_OneForAll": _base("""
         10:0df6f7a1/8f4bec8c 10:13a22b9e/8c6e5054 10:71d7112c/23f791da 10:7e64cf6d/84d4517d 10:84b1f05c/ef60ea98
         10:a32ab8c6/59e3add0 11:0af08079/47c69d73 11:40cabab4/5ad73a7f 11:40eb84d3/b82adada 11:9b9f4593/b2a59ce3
         11:b8cc6413/a0faadb9 11:ccb4d5f7/fa43ffbb 11:f9484e84/89f52f8e 12:24a8628e/11c8c73a 12:50ae4230/5225980d
-        12:59097a95/6ec0a92f 12:6a04642b/d3fe46b7 13:997026d2/4c0945c3 13:997026d3/4c0945c4 13:bb6c1be2/8b35ecaa
+        12:6a04642b/d3fe46b7 13:997026d2/4c0945c3 13:997026d3/4c0945c4 13:bb6c1be2/8b35ecaa
         13:d92c6b2f/6c10db5b 13:f581f678/160b79dc 14:11027bc1/baa12fe6 14:1e475c02/4143f767 14:4cd9193b/2e1ee1bc
         14:b7c97263/c00cec5f 15:686ac1e6/1496971c 15:aa6cc66b/28065e3f 15:d37e9e36/37ad0aac 16:2ce32bff/7f0750ee
         16:3f6b9c31/b30a3bf8 16:68645144/42ce2b37 16:9aeea611/440ffe58 16:c3cee895/4f9c4ab0 16:daa2c7d9/e20e139b
@@ -204,8 +212,8 @@ ALLOW = {
         6:a6b5d595/f47f843e 6:ab41f40b/ee8ae3e3 6:adde7058/04324881 6:b2d1618b/3d753cec 6:c41d3959/ba39f049
         6:cd4f6d8a/3271c78c 6:d3bc4948/693f0f2e 7:a654977a/1c90da2f 8:04f0ff75/435aec32
         8:3db4952e/3175d837 8:6c8dc93c/e2beb7e8 8:8aca3ff6/51b7b779 8:a0d33c75/2f5947a6 8:bb59ce3f/fc53dd30
-        9:3e32f8b5/0185cebc 9:468c47ae/baff3821 9:8d9e02f3/0c73e218 9:a0e1f890/2212a558 9:adc84c23/087b2843
-        9:e86caea6/34686503 9:e86caea7/34686504 9:fe0fe2d3/003ebc37
+        9:3e32f8b5/0185cebc 9:468c47ae/baff3821 9:8d9e02f3/0c73e218 9:a0e1f890/2212a558
+        9:fe0fe2d3/003ebc37
     """) | {
         "7:47be333f/b45eeb8a": "a legend and a filter menu entry that size themselves to the text (ProfessionRecipes.lua)",
         "8:c6a9167c/f7a05cf6": "inside a full-width row (396 px, ProfessionRecipes.lua and Dungeons.lua), not a narrow column",
@@ -213,10 +221,9 @@ ALLOW = {
                                 "ours is 108 px at size 12",
         "10:66d0a2c0/ea6a5311": "no tab: a check label (UI/QoL.lua), a What's New title and the Characters info line, "
                                 "whose label has 124 px before its value (UI/Characters.lua infoLine, x 6 to 130)",
-    },
-    "UADD_PriceHead": {
-        "5:0d95721d/e1f92814": "its prompt's second button is 80 wide (Save.lua SetSize(80, 22), 0.31.0); ours is 7 "
-                               "letters, about 50 px at size 12",
+        "24:d35200af/e31aa19d": "a chip that takes its text's width, a row's second line and a detail line (Dungeons.lua "
+                                "keyLabel, Attunements.lua det.sub)",
+        "11:9148045c/6eda6b1a": "a tooltip's title line (AllBossLoot.lua, Dungeons.lua): the tooltip sizes itself",
     },
     "UADD_OpenMap": _base("""
         12:43eb8c49/b2407ad1 12:60f85514/78158c8f 13:8d16698c/589207c5 14:1e475c02/4143f767 15:510f627c/ed12599e
@@ -245,6 +252,10 @@ ALLOW = {
         "7:4f876291/757944d9": "IDs place checkbox label in a quarter control (~100 px, wraps): «Подорож» is 57 px",
         "5:0e1c1865/8ae79ce7": "shown only in the Journey details' requirement line (JourneyQuestDetails.lua 716, a "
                                "wrapping text row, label: value); «Закляття» is 49 px",
+    },
+    "UADD_RareScanner": {
+        "15:6cd9bd40/a4b53e6a": "an icon button's tooltip (RSCustomNpcList.lua CreateRowButton): the tooltip sizes itself",
+        "17:0c15e16c/82885323": "an icon button's tooltip (RSCustomNpcList.lua CreateRowButton): the tooltip sizes itself",
     },
     "UADD_RoadToSixty": _base("""
         10:654ca02e/14c6b05e 11:cb609b81/22908df0 12:8fd0686d/a8a1ec21 21:0f3807ac/3881969c 23:fbcb2fdd/d83d0247

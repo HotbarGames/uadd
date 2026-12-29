@@ -1,10 +1,18 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.3. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.8fc6e8b3"] = "Відновлення мани"
+T["Code.0b506c0c"] = "Відновлення здоров'я"
+T["Code.dab48781"] = "Швидкість пересування"
+T["Code.87da50bc"] = "Вивчити все"
+T["Code.addc9d69"] = "Вивчити навичок: %1$d за %2$s"
+S["Code.addc9d69"] = "vv"
+T["Code.687cd9bc"] = "Вивчити навичок: %1$d за %2$s"
+S["Code.687cd9bc"] = "vv"
 T["Code.b1eecf2b"] = "Усі предмети відремонтовано за %s"
 S["Code.b1eecf2b"] = "v"
 T["Code.565dc987"] = " (банк гільдії)"
@@ -269,11 +277,3 @@ T["Code.343f3b6f"] = "Кулінарія"
 T["Code.0f19d87b"] = "Перша допомога"
 T["Code.f9e740ab"] = "Професія %1$d"
 S["Code.f9e740ab"] = "v"
-T["Code.58f1a49f"] = "%1$s: здібність спеціалізації"
-S["Code.58f1a49f"] = "n"
-T["Code.10baee24"] = "%1$s: додаткова здібність"
-S["Code.10baee24"] = "n"
-T["Code.114eb5be"] = "Книга заклять і таланти"
-T["Code.0d33a8ba"] = "ГІЛЬДІЯ"
-T["Code.d1164268"] = "Гравець проти гравця"
-T["Code.d18be600"] = "Спілкування"

@@ -156,7 +156,7 @@ def _gb():
 
 def _ph():
     """PriceHead (the real pinned addon on tools/harness/ph/game.lua): an item tooltip drawn and then cleared (the cases
-    fill GameTooltip with other code's lines), the profession window's line and the save prompt shown."""
+    fill GameTooltip with other code's lines), the profession window's line and its own window shown."""
     import os
     import flow_ph as F
     if not F.module_there() or not os.path.isdir(F.target_dir()):

@@ -35,7 +35,8 @@ LEFT = {
     "WhatTheWhisper": ({"onClick", "text"}, "a handler, called; a whisper's own text"),
     "LiteMount": ({"name"}, "a mount's name"),
     "Pawn": ({"Name"}, "an item's name"),
-    "RareScanner": ({"name", "text"}, "an NPC's name; a text of its popup, read where it is made"),
+    "RareScanner": ({"format", "max", "messages", "name", "npcID", "text", "x", "y"}, "an NPC's name or number; a text of "
+                    "its popup, read where it is made; numbers in debug lines; the data it sends to other players"),
     "TellMeWhen": ({"Name"}, "what the player typed"),
     "DungeonJournal": ({"bossesTab", "label", "mapTab", "questsTab", "text", "title"}, "window parts, none printed"),
     "EllesmereUI": (None, "loadout names, slots and stats; one name is used for many things there"),
@@ -46,7 +47,8 @@ BUILT = {
     "EllesmereUI": {"EUI_AuraBuffReminders_Loadouts.lua",        # LISTS
                     "EUI_Bags_Options.lua", "EllesmereUI_Widgets_CheckboxDropdowns.lua",       # an option's label, not printed
                     "EllesmereUI_GlobalSearch.lua"},             # a page's or section's name, in lines for a broken page
-    "RareScanner": {"RSContainerDB.lua", "RSEventDB.lua"},       # a chest's or event's name by its number: a game name
+    "RareScanner": {"RSContainerDB.lua", "RSEventDB.lua",        # a chest's or event's name by its number: a game name
+                    "RareScanner.lua"},                          # the designer's test alert: its two names are in EXTRA
     "WhatTheWhisper": {"GroupChat.lua"},                         # a group thread's name, kept English
 }
 # Keys an addon SENDS to other players and prints: they stay ours in the table (lesson 113), the module turns the printed
