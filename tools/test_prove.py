@@ -12,7 +12,7 @@ workers, so a busy PC does not fail a good prove (2026-12-28: 90 s of wall time 
 one that hangs. No process of a prove outlives its run.
 
 LEFT_OUT: the proves not run here, each with its time (seconds, one run, 2026-12-01) and why. Run them by hand:
-`python3 tools/harness/<flow>.py --prove`.
+`python3 tools/prove_fast.py <flow>` (its cuts side by side), or `python3 tools/harness/<flow>.py --prove`.
 """
 import os
 import re

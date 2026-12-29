@@ -13,7 +13,8 @@ tools/.cache/*.json are never written.
   too). Measured 2026-12-16: test_check_repo 31 s cold, 10 s warm; copy_code.py changed in a warm copy: the scan
   follows the file (77720 texts -> 0), not the cache.
 - coverage.json (tools/coverage_list.py, the coverage gate): keyed by the content of tools/*.py, data/*.json,
-  UADD/HashTwins.lua and each module's folder; the pin by path, size and time.
+  UADD/HashTwins.lua and each module's folder; the pin by path, size and time. It also keeps each addon's texts as
+  scanned, keyed by the files that read them (coverage_cache.texts_digest), so a word list's change reads no addon again.
 - width.json (tools/width_check.py, tools/test_width.py): the same keys (coverage_cache), plus the glyph table,
   the glossary and the review files of local/ (read from the main checkout, addons_path.roots()).
 Not listed: drift.json and drift_hooks.json (keyed by absolute path, size and time of our tools: never a hit in an
@@ -53,6 +54,17 @@ def keep(root, w):
             os.replace(tmp, to / name)
         except (OSError, ValueError):
             pass                   # not kept: the next export is only slower
+
+
+def quick(w, fixed, secs=2.0):
+    """fixed, and each test file of the export w that last took under `secs` (testpool.py's record) or has no time yet
+    (a new one), sorted: on 2026-12-28 a push failed after 713 s on a test of 0.03 s. No record at all: fixed only."""
+    import testpool                # here: the pre-push hook imports this file only for HOOK_WARM
+    took = testpool.load_times(testpool.times_path())
+    if not took:
+        return sorted(fixed)
+    more = {p.stem for p in (Path(w) / "tools").glob("test_*.py") if took.get(p.stem, 0) < secs}
+    return sorted((set(fixed) | more) - {"test__parallel"})
 
 
 def export(root, tree, w, env):

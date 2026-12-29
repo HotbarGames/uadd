@@ -23,12 +23,14 @@ all-rights-reserved addon is written anywhere tracked: the cache is git-ignored 
     python3 tools/width_check.py UADD_BugSack     one module, with the texts
 Standard library only (besides the repo's tools). Tests: python3 -m unittest tools.test_width
 """
+import contextlib
 import hashlib
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -36,6 +38,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import glossary  # noqa: E402
 import hashtext  # noqa: E402
+import slots  # noqa: E402
 import word_sources as WS  # noqa: E402
 from drift_sources import MODULES  # noqa: E402
 from width_places import (GLYPHS, Addon, addon_files, addon_folders, clean, measure)  # noqa: E402,F401
@@ -160,26 +163,61 @@ def _save(data):
         pass   # a cache that cannot be written only costs time
 
 
+@contextlib.contextmanager
+def _alone():
+    """One run at a time per cache file: a landing's precheck runs check_repo's width gate and tools/test_width.py side
+    by side, and both read all modules from cold (55 s of work twice, 2026-12-28). The second waits and reads the
+    first one's answers. No lock file possible: both work, as before."""
+    try:
+        import fcntl
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        f = open(CACHE.with_name(CACHE.name + ".lock"), "w")
+    except (ImportError, OSError):
+        yield
+        return
+    with f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def _held_records(mod):
+    with slots.held():
+        return records(mod)
+
+
+def _all_records(mods):
+    """records() of several modules, side by side: one process per CPU, each with a slot (tools/slots.py)."""
+    if len(mods) < 2:
+        return [records(m) for m in mods]
+    fork = multiprocessing.get_context("fork")     # as coverage_list._one_held: the children share what is read here
+    with ProcessPoolExecutor(min(8, os.cpu_count() or 1, len(mods)), mp_context=fork) as pool:
+        return list(pool.map(_held_records, mods))
+
+
 def index(mods=None, use_cache=True):
     """{module: [record] or None (its English is not installed)}, from the cache where nothing changed."""
+    if not use_cache:
+        return _index(mods, False)
+    with _alone():
+        return _index(mods, True)
+
+
+def _index(mods, use_cache):
     mods = list(mods or MODULES)
     cache = _load() if use_cache else {}
     g = global_stamp()
     if cache.get("global") != g:
         cache = {"global": g}
-    out, dirty = {}, False
+    out = {}
     with ThreadPoolExecutor(8) as pool:
         stamps = dict(zip(mods, pool.map(module_stamp, mods)))
-    for mod in mods:
-        hit = cache.get(mod)
-        if hit and hit["stamp"] == stamps[mod]:
-            out[mod] = hit["records"]
-            continue
-        out[mod] = records(mod)
-        cache[mod] = {"stamp": stamps[mod], "records": out[mod]}
-        dirty = True
-    if dirty and use_cache:
+    miss = [m for m in mods if (cache.get(m) or {}).get("stamp") != stamps[m]]
+    for mod, recs in zip(miss, _all_records(miss)):
+        cache[mod] = {"stamp": stamps[mod], "records": recs}
+    if miss and use_cache:
         _save(cache)
+    for mod in mods:
+        out[mod] = cache[mod]["records"]
     return out
 
 

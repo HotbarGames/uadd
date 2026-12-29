@@ -165,6 +165,24 @@ class Cache(unittest.TestCase):
             finally:
                 W.CACHE = real
 
+    def test_side_by_side_equals_one_by_one(self):
+        mods = [m for m in ("UADD_BugSack", "UADD_TomTom", "UADD_Scrap") if m in W.MODULES]
+        self.assertEqual(W._all_records(mods), [W.records(m) for m in mods])
+
+    def test_two_runs_at_once_read_the_addons_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "log"
+            code = ("import sys, time; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import width_check as W\n"
+                    "W.CACHE = Path(sys.argv[2]) / 'width.json'\n"
+                    "def slow(m):\n    open(sys.argv[2] + '/log', 'a').write(m + '\\n'); time.sleep(1.5); return []\n"
+                    "W.records = slow\nprint(W.index(['UADD_BugSack', 'UADD_TomTom']))")
+            two = [subprocess.Popen([sys.executable, "-B", "-c", code, str(Path(W.__file__).parent), d],
+                                    stdout=subprocess.PIPE, text=True) for _ in range(2)]
+            out = [p.communicate(timeout=120)[0] for p in two]
+            self.assertEqual(out[0], out[1])
+            self.assertIn("UADD_TomTom", out[0])
+            self.assertEqual(sorted(log.read_text().split()), ["UADD_BugSack", "UADD_TomTom"])
+
 
 if __name__ == "__main__":
     unittest.main()

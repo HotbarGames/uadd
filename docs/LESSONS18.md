@@ -218,8 +218,8 @@ the addon has shown or hidden that button. Fix: `UADD_OneForAll/Born.lua`, `Card
 **Lesson 58 again, a pin refresh changes what the full suite sees (release 1.6.3, 2026-12-27).** The pins were
 refreshed and the push failed 12 checks: a version number written into a test, a fixed count of UALL Forever's names,
 three Dungeon Journal texts whose NPC now had a name. Rule: a test reads the addon's version from its TOC and counts
-from the data, never from a number typed in. After `pin_addons.py` run `python3 -m unittest tools.test_harness
-tools.test_dj_prose` before the first `land.py`: its precheck does not run them. Check: `flow_ph_chat.lua` (`PV`),
+from the data, never from a number typed in. After `pin_addons.py` run `python3 -m unittest tools.test_harness`
+before the first `land.py`: its precheck does not run it (test_dj_prose it does, since 2026-12-28). Check: `flow_ph_chat.lua` (`PV`),
 `flow_live.lua` (`F.byVariant`), `flow_routes.py`.
 
 **Lesson 56 again, a card's own tooltip repeats its name (OneForAll, 2026-12-28).** A buff card's title was ours, but

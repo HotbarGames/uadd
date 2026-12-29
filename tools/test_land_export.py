@@ -8,11 +8,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import land  # noqa: E402
 import land_export  # noqa: E402
+from test_land import LandRepo  # noqa: E402
 
 
 class Case(unittest.TestCase):
@@ -84,6 +86,24 @@ class TestRun(Case):
         rc, out = land.run_tests(self.root, ["test_bad", "test_good"], env)
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"(?m)^FAIL: test_it \(test_bad\.T")
+
+
+class Quick(LandRepo):
+    def test_quick_and_new_tests_join_the_precheck(self):
+        files = [f"tools/{m}.py" for m in ("test_slow", "test_fast", "test_new", "test__parallel")]
+        for f in files:
+            self.put(f, "# a test\n")
+        times = self.tmp / "times.json"
+        times.write_text('{"test_slow": 9.0, "test_fast": 0.4}', encoding="utf-8")
+        with mock.patch.dict(os.environ, {"UADD_TEST_TIMES": str(times)}):
+            rc, out = self.land(*files)
+            self.assertEqual(rc, 0, out)
+            want = sorted([*land.PRECHECK, "test_fast", "test_new"])       # not the slow one: the hook runs it
+            self.assertEqual(self.ran[0]["modules"], want)
+            tree = self.git("rev-parse", "HEAD^{tree}").strip()
+            self.assertEqual((land.PASSED / tree).read_text(encoding="utf-8").split(), want)   # the hook skips these
+            times.unlink()
+            self.assertEqual(land_export.quick(self.root, land.PRECHECK), land.PRECHECK)       # no record: the fixed list
 
 
 if __name__ == "__main__":

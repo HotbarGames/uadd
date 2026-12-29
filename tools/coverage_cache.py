@@ -3,6 +3,9 @@ precheck's land export (tools/land_export.py WARM, lesson 65) hits a cache the c
 
   inputs_digest()              once per run: what every module's answer reads besides its own files
   stamp(mod, addons, digest)   one module's key
+  texts_digest(), texts_stamp()  the key of one addon folder's texts (coverage_src.addon_items: 80% of a cold run's
+                               work, 2026-12-28), which reads the scanner and the addon and nothing of ours: a new
+                               word list or generator of one module no longer reads all 54 addons again
 Test: python3 -m unittest tools.test_coverage_list
 """
 import hashlib
@@ -27,13 +30,14 @@ def _content(h, paths):
         h.update(hashlib.sha1(p.read_bytes()).digest() if p.is_file() else b"-")
 
 
-def tool_deps(roots=None, skip=()):
+def tool_deps(roots=None, skip=(), rules=True):
     """The tools/*.py files an answer can depend on: what the roots (coverage_*.py and drift_sources.py; width_check
     passes its own) import, every extractor and rules file (read as text), and what those import (static, by name;
     __import__("x"), a file loaded by its path as HERE / "x.py" too). Not every tools file: another session's new
-    tool in the checkout must not make a cold run. skip: names left out (a test, an allow list the answer never reads)."""
+    tool in the checkout must not make a cold run. skip: names left out (a test, an allow list the answer never reads).
+    rules=False: the roots' own imports only."""
     have = {p.stem: p for p in HERE.glob("*.py")}
-    todo = list(roots or ROOTS) + [n for n in have if re.match(r"make_[a-z0-9]+_|[a-z0-9]+_rules", n)]
+    todo = list(roots or ROOTS) + [n for n in have if rules and re.match(r"make_[a-z0-9]+_|[a-z0-9]+_rules", n)]
     seen = set()
     while todo:
         n = todo.pop()
@@ -58,6 +62,26 @@ def inputs_digest():
         d = SRC.addons_root() / src
         h.update(("%s %s\n" % (src, C.stamp(str(d)) if d.is_dir() else "-")).encode())
     return h.hexdigest()
+
+
+# Imported inside functions addon_items never calls: coverage_src.code_items and game_names, news_texts' command line.
+# The test test_coverage_texts reads real addons and fails on a repo file read that the key does not hold.
+NOT_TEXTS = ("drift_sources", "game_names_src", "make_mc_text", "mc_text_lib")
+
+
+def texts_digest(folder):
+    """The code coverage_src.addon_items(folder) runs and the two repo files it reads. A reader of one folder's own
+    (coverage_src.EDITIONS) is in that folder's key only."""
+    other = [m.__name__ for f, m in SRC.EDITIONS.items() if f != folder]
+    h = hashlib.sha1()
+    _content(h, tool_deps(["coverage_src"], NOT_TEXTS + tuple(other), rules=False) + [
+        SRC.CLASSES_FROM, REPO / "UADD" / "HashTwins.lua"])
+    return h.hexdigest()
+
+
+def texts_stamp(folder):
+    import copy_scan as C
+    return "%s %s" % (texts_digest(folder), C.stamp(str(SRC.addons_root() / folder)))
 
 
 def files(*dirs):

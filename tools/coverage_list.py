@@ -105,8 +105,17 @@ def items(mod, addons, drift_cache):
     return SRC.code_items(mod, drift_cache)[0], None
 
 
-def judge_all(mod, addons, code, rev=None, counts=None):
-    """Rows of a module. counts (a dict) gets {folder: texts read, None when not there; "code": extractor rows}."""
+def addon_texts(folder, old, new):
+    """coverage_src.addon_items of a folder there, from old ({folder: {"stamp", "items"}}) when its key holds."""
+    key, hit = CC.texts_stamp(folder), old.get(folder)
+    new[folder] = hit if hit and hit.get("stamp") == key else {
+        "stamp": key, "items": [list(r) for r in SRC.addon_items(SRC.addons_root() / folder)]}
+    return new[folder]["items"]
+
+
+def judge_all(mod, addons, code, rev=None, counts=None, old=None, new=None):
+    """Rows of a module. counts (a dict) gets {folder: texts read, None when not there; "code": extractor rows}.
+    old, new: the addon folders' texts of the run before and of this one (addon_texts)."""
     ours = Ours(our_files(mod, rev), rules_text(mod, rev))
     rows, seen, counts = [], set(), {} if counts is None else counts
     for kind, key, en, where in code:
@@ -114,7 +123,7 @@ def judge_all(mod, addons, code, rev=None, counts=None):
     counts["code"] = len(code)
     for a in addons:
         root = SRC.addons_root() / a
-        got = SRC.addon_items(root) if root.is_dir() else None
+        got = addon_texts(a, old or {}, {} if new is None else new) if root.is_dir() else None
         counts[a] = None if got is None else len(got)
         for kind, key, en, where in got or []:
             if (kind, key, en) not in seen:
@@ -159,9 +168,9 @@ def _one(job):
     if hit and hit.get("stamp") == key and "folders" in hit:
         return mod, hit, None
     code, why = items(mod, addons, {mod: drift_hit} if drift_hit else {})
-    counts = {}
-    rows = judge_all(mod, addons, code, counts=counts)
-    return mod, {"stamp": key, "rows": rows, "folders": counts}, None
+    counts, new = {}, {}
+    rows = judge_all(mod, addons, code, counts=counts, old=(hit or {}).get("texts"), new=new)
+    return mod, {"stamp": key, "rows": rows, "folders": counts, "texts": new}, None
 
 
 def load(path):

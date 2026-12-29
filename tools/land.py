@@ -15,8 +15,8 @@ Under the landing lock (tools/land_lock.py; a second lander waits and says for w
    1b6fec7) unless --drop-ok PATH (tools/land_guard.py). The working file keeps the others' lines (git status: modified);
 4. check that tree: every UADD_* that install.bat MODS, tools/drift_sources.py MODULES and tools/make_zip.py FOLDERS
    name is a folder in it, and no file in it holds new_module's skeleton mark;
-5. precheck: the tests in PRECHECK (~2 min, side by side) on that same tree, exported the way the pre-push hook exports a
-   commit (never the working tree; tools/land_export.py, its warm caches); one fails: refuse before any commit. It never replaces the hook;
+5. precheck: the tests in PRECHECK and every quick one (~2 min, side by side) on that same tree, exported the way the
+   pre-push hook exports a commit (never the working tree; tools/land_export.py, its warm caches); one fails: refuse before any commit. It never replaces the hook;
 6. git commit of that index (TZ=UTC; commit hooks run), the real index follows HEAD for the named paths, then git
    push origin main (the hook runs the full check, ~5-7 min, and installs into the game). A failed push:
    git reset --soft HEAD~1, so nothing stays unpushed; the landed changes stay staged.
@@ -42,11 +42,11 @@ from land_index import Refuse  # noqa: E402
 ROOT = HERE.parent
 MARK = "TODO(" + "new_module)"          # in two parts, so this file does not hold the mark
 GLOB = re.compile(r"[*?\[\]]")
-# Tests that caught failed pushes and take under ~2 min each, in the hook's order (sorted, as discover runs them);
-# test_harness and test_load_bench(_walk) stay with the hook. Lesson 41: never instead of the hook.
-PRECHECK = ["test_alf_text", "test_banned_words", "test_check_repo", "test_coverage_list", "test_drift", "test_game_names",
-            "test_game_names_cover", "test_glossary", "test_glossary_follow", "test_halves", "test_hash_twins",
-            "test_hook_guards", "test_hook_targets", "test_lessons_index", "test_listing", "test_load_bench_mods",
+# Tests that caught failed pushes, under ~2 min each, sorted; land_export.quick adds the quick ones. Never instead of the hook.
+PRECHECK = ["test_alf_text", "test_banned_words", "test_check_repo", "test_coverage_list", "test_dj_prose",
+            "test_drift", "test_font_chars", "test_game_names", "test_game_names_cover", "test_glossary",
+            "test_glossary_follow", "test_halves", "test_hash_twins", "test_health_dead", "test_hook_guards",
+            "test_hook_targets", "test_lessons_index", "test_listing", "test_load_bench_mods", "test_names_core",
             "test_new_module", "test_news", "test_open_boxes", "test_popups", "test_secret_order", "test_shared_state",
             "test_tip_fan", "test_tip_memo_all", "test_uall_routes", "test_width", "test_word_consistency"]
 PRECHECK_TIMEOUT = 600
@@ -169,7 +169,8 @@ def precheck(root, tree, say):
     (Path.home() / ".cache").mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="uadd-precheck.", dir=str(Path.home() / ".cache")) as d:
         land_export.export(root, tree, Path(d) / "tree", env)
-        rc, out = run_tests(Path(d) / "tree", PRECHECK, env)
+        names = land_export.quick(Path(d) / "tree", PRECHECK)
+        rc, out = run_tests(Path(d) / "tree", names, env)
         land_export.keep(root, Path(d) / "tree")
     secs = time.monotonic() - start
     if rc:
@@ -179,19 +180,19 @@ def precheck(root, tree, say):
                      f"Failing tests:\n  " + "\n  ".join(fails or ["(none named)"]) +
                      "\nLast lines:\n" + "\n".join(lines[-30:]))
     ran = re.findall(r"^Ran (\d+) tests?", out, re.M)
-    say(f"precheck: {ran[-1] if ran else '?'} tests ({len(PRECHECK)} modules), {secs:.1f} s, ok")
-    passed(tree)
+    say(f"precheck: {ran[-1] if ran else '?'} tests ({len(names)} modules), {secs:.1f} s, ok")
+    passed(tree, names)
 
 
 PASSED = Path.home() / ".cache" / "uadd" / "prechecked"
 
 
-def passed(tree, keep=40):
-    """Record that PRECHECK passed on this tree: the pre-push hook does not run those modules again on a commit with
+def passed(tree, names, keep=40):
+    """Record that these tests passed on this tree: the pre-push hook does not run those modules again on a commit with
     this very tree (tools/testpool.py, UADD_SKIP_MODULES); on any other tree it runs everything. The newest `keep`."""
     try:
         PASSED.mkdir(parents=True, exist_ok=True)
-        (PASSED / tree).write_text("\n".join(PRECHECK) + "\n", encoding="utf-8")
+        (PASSED / tree).write_text("\n".join(names) + "\n", encoding="utf-8")
         for old in sorted(PASSED.iterdir(), key=lambda p: p.stat().st_mtime)[:-keep]:
             old.unlink()
     except OSError:
