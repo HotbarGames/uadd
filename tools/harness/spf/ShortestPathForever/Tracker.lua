@@ -101,7 +101,8 @@ local function Refresh(sec, entries)
     end
 end
 
-S.tracker = NewSection("ShortestPathForeverObjectiveTracker")
+-- Called at the end of the load (Late.lua), or later when the addon starts late.
+function S.MakeTracker() S.tracker = S.tracker or NewSection("ShortestPathForeverObjectiveTracker") end
 S.other = NewSection("ForeverOtherSectionStandIn")
 
 function S.Track(header, entries)

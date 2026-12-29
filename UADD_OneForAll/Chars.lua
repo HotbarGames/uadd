@@ -155,7 +155,7 @@ local function Cat(p)
     P.asked = true                                    -- a source's word: a miss now may be an answer later
     local route = UADD.UALL and UADD.UALL.Text
     if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, p)
+    local ok, uk = W.Late(pcall(route, p))
     if ok and type(uk) == "string" and uk ~= p and find(uk, CYR) then return uk end
     return nil
 end

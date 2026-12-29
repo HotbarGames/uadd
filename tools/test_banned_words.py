@@ -40,8 +40,7 @@ BANNED = {
     r"каліграф": ("накреслення (prof.inscription)", "not UALL Forever's word for Inscription"),
     r"ювелірн\w* справ": ("ювелірство (prof.jewelcrafting)", "not UALL Forever's word for Jewelcrafting"),
     r"навич\w* зброї": ("володіння зброєю (weapon.skill)", "not UALL Forever's word for Weapon Skills"),
-    r"учител\w* рибальств": ("Учитель Риболовлі (npc.trainer_fishing)",
-                             "UALL Forever's Fishing Trainer changed (2026-12-01)"),
+    r"учител\w* рибальств": ("Учитель Риболовлі (npc.trainer_fishing)", "UALL Forever's Fishing Trainer changed (2026-12-01)"),
     # Reputation standings: ClassicUA's words win (2026-11-29, glossary rep.*). «Шанований» stays allowed:
     # it is ClassicUA's Revered (it was our Honored before), so check its meaning by hand.
     r"\bповажан(?:ий|а)\b": ("Шанований / Шанована (rep.revered)", "UALL Forever's Revered; ClassicUA's word wins"),
@@ -59,6 +58,7 @@ BANNED = {
     # Glued words (lesson 62): a lost space after «незібрані» ("незібранііграшки").
     r"незібран(?:і(?!й)|их)[а-яіїєґ]": ("a space after «незібрані» / «незібраних»", "two words glued, a lost space"),
     # The owner's words (2026-12-05, docs/LESSONS.md lesson 8). No stem edge: a glued word is caught too (lesson 62).
+    r"наб[оі]р\w* екіпірування": ("набір спорядження (glossary gear.equipment_set)", "one thing, two names, 2026-12-29"),
     r"торб": ("сумка (сумки, у сумці, сумочка; glossary item.bag)",
               "the owner's word for a bag is «сумка», 2026-12-05; «торба», «торбинка» banned (a pouch is «сумочка»)"),
     r"цепелін": ("дирижабль (дирижаблі, на дирижаблі; glossary map.zeppelin)",

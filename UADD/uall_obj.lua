@@ -1,5 +1,13 @@
 -- UADD core: a quest objective line ("0/2 <NPC> slain", "1/8 <item>") in Ukrainian, whole or nil.
 --
+-- The sources, in order; the first answer wins:
+--   1. ClassicUA's API by the quest's id (cua_api.lua QuestLine), when the caller knows the id;
+--   2. with ClassicUA active, an item line from UADD.UALL.Item and our count;
+--   3. UALL Forever's own line, borrowed from a drawn tracker line (below): the best grammar, but only a bonus.
+--      Another addon's tracker (Questie's) leaves no line to borrow, so it is never the only source (lesson 116);
+--   4. our own line from the names (Build): "<NPC>: 0/2 вбито", "1/8 <item>". It answers at once while 3 is "not now".
+-- No flicker: 2 to 4 are kept (Keep). A line of 4 made while 3 was "not now" may change once, to 3's; never back.
+--
 -- UALL Forever (UALLF) translates objective lines only in its own windows, and keeps its tables private.
 -- Its quest tracker puts a SetText hook on each tracker line it meets (TrackerHooks.lua PinTrackerFS):
 -- the hook reads the quest from the line's owner (the nearest parent with a number in .id) and writes
@@ -7,19 +15,19 @@
 -- As uall.lua does, we call that hook chain on a hidden font string of our own, whose parent's id is 0,
 -- so UALLF answers only for the whole line, never with a quest's summary; we keep what it writes.
 -- A tracker line is never written to. ClassicUA has no such hook on Forever (it walks the tracker after its
--- layout), so with ClassicUA active an item line ("1/8 <item>", "<item>: 1/8") is made from UADD.UALL.Item
--- (ClassicUA first) and our count; a kill line comes only from UALLF (lessons 25, 40).
+-- layout): hence 1 and 2 (lessons 25, 40).
 --
--- U.Objective(text) -> Ukrainian or nil; nil, true: not now (combat, a key held, no tracker line pinned
--- yet), never kept. A line with any Latin letter left is no answer: the line stays English (lesson 6).
--- UALLF's own settings count: off as a whole, its tracker (quests.tracker) or its objectives
--- (quests.objectives) off: nil.
+-- U.Objective(text[, questId]) -> Ukrainian or nil; nil, true: not now (combat, a key held, no tracker line pinned
+-- yet and no name for 4), never kept. A line with any Latin letter left is no answer: it stays English (lesson 6).
+-- The players' settings count. UALLF's tracker (quests.tracker) or objectives (quests.objectives) off: no 3 and
+-- no 4. UALLF off as a whole: 4 needs ClassicUA with its quest texts (translate_quest) on; 1 checks that itself.
 
 local U = UADD.UALL
 local MAX_LEN, MAX_CACHE, MAX_WALK = 200, 500, 400
 local CANARY = { "0/10 Kobold Vermin slain", "0/8 Linen Cloth", "0/6 Defias Pillager slain" }
 
 local cache, cacheN, sig = {}, 0, nil
+local soft = {}                                       -- kept lines we built while UALLF's hook could not be asked
 local verified, canaryAt, walkAt = false, nil, nil
 local borrowed = setmetatable({}, { __mode = "k" })   -- the tracker line whose hook chain we call
 local dud = setmetatable({}, { __mode = "k" })        -- lines whose hooks answered no canary: tried last
@@ -154,7 +162,8 @@ local function CheckSettings()                       -- once per frame at most: 
     local s = Settings()
     local now = tostring(s.enabled) .. tostring(s.reverseOriginal) .. tostring(s["quests.tracker"])
         .. tostring(s["quests.objectives"]) .. tostring(U.UallfAvailable()) .. tostring(U.ProviderSig and U.ProviderSig())
-    if now ~= sig then sig = now wipe(cache) cacheN = 0 verified = false canaryAt = nil wipe(dud) end
+        .. tostring(U.cua and U.cua.QuestsOn and U.cua.QuestsOn())
+    if now ~= sig then sig = now wipe(soft) wipe(cache) cacheN = 0 verified = false canaryAt = nil wipe(dud) end
 end
 
 -- A miss counts only once the route answered any canary line (lesson: uall.lua RouteWorks).
@@ -182,39 +191,104 @@ local function Uallf(en)
     return nil, false
 end
 
--- With ClassicUA active: "N/M <item>" or "<item>: N/M" from the Item route (ClassicUA first), else nil.
-local function Items(en)
-    local has = U.HasProvider and U.HasProvider("ClassicUA")
-    if not has or type(U.Item) ~= "function" then return nil end
+local function ClassicOn() return U.HasProvider and U.HasProvider("ClassicUA") end
+
+-- "N/M <words>" or "<words>: N/M" -> words, count, true when the count is first; else nil.
+local function Parts(en)
     local count, name = en:match("^(%d+/%d+) (.+)$")
-    local tail
-    if not count then name, tail = en:match("^(.-): (%d+/%d+)$") end
-    if not name or name:find(" slain$") then return nil end
+    if count then return name, count, true end
+    name, count = en:match("^(.-): (%d+/%d+)$")
+    if name then return name, count, false end
+end
+
+-- "N/M <item>" or "<item>: N/M" from the Item route (ClassicUA first), else nil.
+local function Items(en)
+    local name, count, first = Parts(en)
+    if not name or name:find(" slain$") or type(U.Item) ~= "function" then return nil end
     local ua, wait = U.Item(name)
     ua = Whole(name, ua)
     if not ua then return nil, wait end
-    return count and (count .. " " .. ua) or (ua .. ": " .. tail)
+    return first and (count .. " " .. ua) or (ua .. ": " .. count)
 end
 
-local function Lookup(en)
+-- Our own line when no other source has one: a kill line from the Npc route, in ClassicUA's shape (it keeps the
+-- name as the sources give it); an item line from the Item route. A player's switch stays a switch: with UALLF on
+-- its two settings count (Gone), with ClassicUA alone its translate_quest.
+local function May()
+    if U.UallfAvailable() then return not Gone() end
+    return ClassicOn() and U.cua.QuestsOn ~= nil and U.cua.QuestsOn()
+end
+local function Build(en)
+    if not May() then return nil end
+    local name, count = Parts(en)
+    name = name and name:match("^(.+) slain$")
+    if not name then return Items(en) end
+    if type(U.Npc) ~= "function" then return nil end
+    local ua, wait = U.Npc(name)
+    ua = Whole(name, ua)
+    if not ua then return nil, wait end
+    return ua .. ": " .. count .. " вбито"
+end
+
+-- Kept by the line without its done number (the total stays: UALLF's words follow it), so a line keeps its shape
+-- and its Ukrainian while the count grows, in combat too. "\1": the place of the count. -> key, count or nil.
+local function Key(en)
+    local name, count, first = Parts(en)
+    if not name then return en end
+    local total = count:match("/%d+$")
+    return first and ("\1" .. total .. " " .. name) or (name .. ": \1" .. total), count
+end
+local function Put(kept, count)
+    if not (kept and count) then return kept or nil end
+    return (kept:gsub("\1", count))
+end
+local function Keep(en, ua, ours)
+    local key, count = Key(en)
+    if ua and count then
+        local a, b = ua:find(count, 1, true)
+        if a and not ua:find(count, b + 1, true) then ua = ua:sub(1, a - 1) .. "\1" .. ua:sub(b + 1)
+        else key = en end                             -- the count is not there once: this one text only
+    elseif not ua then
+        key = en
+    end
+    if cacheN >= MAX_CACHE then wipe(cache) wipe(soft) cacheN = 0 end
+    if cache[key] == nil then cacheN = cacheN + 1 end
+    cache[key], soft[key] = ua or false, ours
+end
+
+local function Lookup(en, questId)
     if type(en) ~= "string" or en == "" or #en > MAX_LEN or en:find("[\n|]") or not en:find("%a") then return nil end
     CheckSettings()
-    local hit = cache[en]
-    if hit ~= nil then return hit or nil end
-    local ua, wait = Items(en)
+    local wait
+    if questId ~= nil and U.cua and U.cua.QuestLine then
+        local ua, w = U.cua.QuestLine(questId, en)    -- never kept: it asks the player's options itself (lesson 103)
+        ua = Whole(en, ua)
+        if ua then return ua end
+        wait = w
+    end
+    local key, count = Key(en)
+    local hit = cache[key]
+    if hit == nil then key, count, hit = en, nil, cache[en] end
+    if hit ~= nil and soft[key] then                  -- ours so far: UALLF's hook, once it answers, has the last word
+        local ua, w = Uallf(en)
+        if ua then Keep(en, ua) return ua end
+        if not w then soft[key] = nil end             -- it has no word for this line: ours stays
+    end
+    if hit ~= nil then return Put(hit, count) end
+    local ua, w, ours
+    if ClassicOn() then ua, w = Items(en) wait = wait or w end
     if not ua then
-        local w2
-        ua, w2 = Uallf(en)
-        wait = wait or w2
+        ua, w = Uallf(en)
+        wait = wait or w
+        if not ua then ours, ua, w = w, Build(en) wait = wait or w end
     end
     if not ua and wait then return nil, true end
-    if cacheN >= MAX_CACHE then wipe(cache) cacheN = 0 end
-    cache[en], cacheN = ua or false, cacheN + 1
+    Keep(en, ua, ua and ours or nil)
     return ua
 end
 
-function U.Objective(text)
-    local ok, ua, wait = pcall(Lookup, text)
+function U.Objective(text, questId)
+    local ok, ua, wait = pcall(Lookup, text, questId)
     if not ok then return nil end
     return ua, wait or nil
 end

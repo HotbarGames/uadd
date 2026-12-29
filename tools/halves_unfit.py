@@ -17,8 +17,6 @@ UNFIT = {
     "UADD_ShortestPathForever": {
         "Code.e6f69df3": "its slot is a duration with English units (sort u): the line stays English by rule",
         "Code.babb8e05": "no Ukrainian on purpose: a debug print with a u slot (a typed command stays English)",
-        "Code.411d066a": "its slot is an item name (an engineering device) with no item route here: the line stays English",
-        "Code.c0174fad": "its slot is an item name (an engineering device) with no item route here: the line stays English",
         "Code.b8e570df": "not a template: the '0% s' in its sentence reads as a slot; the whole sentence "
                          "translates when asked as it is",
     },
@@ -43,9 +41,8 @@ UNFIT = {
                       "node names stay English (GatherMate2 matches them with the game's tooltip); the module "
                       "never writes this key into GatherMate2's table (Swap.lua PIN)",
     },
-    "UADD_Scrap": {k: "stays English on purpose: a chat line with an item link (a game name) in it; the module "
-                      "never writes this key into Scrap's table (scrap_rules.STAY)"
-                   for k in ("L.Added", "L.Destroyed", "L.Forgotten", "L.Removed")},
+    "UADD_Scrap": {"M.Destroyed": "stays English on purpose: a chat line with an item link (a game name) in it "
+                                  "(scrap_rules.STAY)"},
     "UADD_WhatTheWhisper": {
         "L.17d2f1f2": "stays English on purpose: its slot holds a size with English units (sort u in "
                       "tools/wtw_rules.py); the module never writes this key into its table (Swap.lua W.Skip)",

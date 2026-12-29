@@ -38,8 +38,7 @@ SHAPES = {
     "UI/QoL.lua": ('local m = CreateFrame("Frame", nil, UIParent)', "m.catcher, m.rows, m.offset = catcher, {}, 0",
                    'm.title:SetText(L[src.title] .. "  |  " .. (#ids == 1 and L["1 item"] or string.format(L["%d items"], '
                    '#ids)))',
-                   'r.text:SetText((name or (L["Item"] .. " " .. id)) .. (src.label and ("  |cffb8b0a0" .. src.label(id) '
-                   '.. "|r") or ""))',
+                   'r.text:SetText((name or (L["Item"] .. " " .. id)))',   # 6.23.0: no grey count after it any more
                    'local r = CreateFrame("Frame", nil, m); r:SetSize(280, 22)',
                    'r.x = CreateFrame("Button", nil, r)'),
     "UI/DungeonMap.lua": ('pop = CreateFrame("Frame", nil, UIParent); pop._ofaNoBG = true',
@@ -67,7 +66,7 @@ PROOFS = {
                                    'return type(rawget(f, "rows")) == "table"'),
     "secret sizes": ("Menus.lua", "    if type(v) ~= \"number\" or U.Secret(v) then return nil end\n",
                      "    if type(v) ~= \"number\" then return nil end\n"),
-    "the same list": ("Born.lua", "        kind = U.CalledFrom(FROM) == true and k\n", "        kind = k\n"),
+    "the same list": ("Born.lua", "kind = U.CalledFrom(FROM) == true and k end", "kind = k end"),
 }
 
 

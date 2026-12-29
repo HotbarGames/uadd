@@ -1,197 +1,255 @@
--- Lua helpers for flow_scrap.py, on the Scrap stand-in (tools/harness/scrap). Reached from Python as
--- HARNESS.scrap. Run before the game starts. No English here: Scrap's words are in its own locale table
--- (run from the installed addon), and the few its settings code writes come from the flow (M.code).
-local H = HARNESS
-local M = {}
-H.scrap = M
+-- Scenes for flow_scrap.py: each opens one window, page, menu, tooltip or pop-up of the real Scrap2 (scrap_client.py)
+-- as the player does, by its own buttons and calls. The same scenes run without UADD_Scrap (the English that off and the
+-- hold key must give back) and with it. Run before the game starts. HARNESS.scrapflow: NAMES (the scenes in order),
+-- open(name), snap() (every text of the scene: { text, font file, in an edit box }), close(), key(down), wait(s).
+-- Item, tag and list names here are made up; one tag of the player's is named like a tag of Scrap2's own (lesson 13).
+local H, SC = HARNESS, HARNESS.sc
+local M, S, NAMES = {}, {}, {}
+H.scrapflow, M.NAMES = M, NAMES
 
-local CYR = "[\208-\210]"
-local TEST = "\208\162\208\181\209\129\209\130"          -- a Cyrillic test word
-local LINK = "|cff9d9d9d|Hitem:1::::::::::|h[Quix Blade]|h|r"
-local GROUPS = { "Main", "Filters", "Help", "Credits" }
-local BINDS = { "BINDING_NAME_SCRAP_TOGGLE", "BINDING_NAME_SCRAP_DESTROY_ONE", "BINDING_NAME_SCRAP_DESTROY_ALL",
-    "BINDING_NAME_SCRAP_SELL" }
-local function NS() return H.ns.UADD_Scrap end
-local function S() return rawget(_G, "ScrapStandIn") end
-local function L() return LibStub("AceLocale-3.0").apps["Scrap"] end
-local function CT() return LibStub("CustomTutorials-2.1") end
-local function Sushi() return LibStub("Sushi-3.2") end
+for i = 1, 6 do SC.item(100 + i, "Wobbly Gizmo " .. i, i % 3, 15, 7 * i) end
+SC.bags = { [0] = { 101, 102, 103, 104 } }
 
-function M.code(page, tutorial, community, join, item)
-    ScrapStandInCode = { page = page, tutorial = tutorial, community = community, join = join }
-    ScrapStandInItem = item
-end
-
--- Test Ukrainian for the rows that stay English (chat lines with an item link), so taking STAY out shows.
-M.data, M.used = {}, {}
-function M.put(row, uk) M.data[row] = uk end
-local watch = CreateFrame("Frame")
-watch:RegisterEvent("ADDON_LOADED")
-watch:SetScript("OnEvent", function(_, _, name)
-    if name ~= "UADD_Scrap" then return end
-    for row, uk in pairs(M.data) do
-        if NS().AL[row] == nil then NS().AL[row] = uk M.used[#M.used + 1] = row end
-    end
-end)
-
--- GameTooltip's lines get their text.
-local tip = GameTooltip
-for i = 1, 8 do
-    _G["GameTooltipTextLeft" .. i]:SetFontObject(i == 1 and GameTooltipHeaderText or GameTooltipText)  -- wow_fontfam.lua
-    _G["GameTooltipTextRight" .. i]:SetFontObject(GameTooltipText)
-end
-local function Clear(self)
-    for i = 1, 8 do _G["GameTooltipTextLeft" .. i]:SetText(nil) _G["GameTooltipTextRight" .. i]:SetText(nil) end
-    self.__lines = 0
-    local f = self:GetScript("OnTooltipCleared")
-    if f then f(self) end
-end
-local function Add(self, l, r)
-    self.__lines = (self.__lines or 0) + 1
-    _G["GameTooltipTextLeft" .. self.__lines]:SetText(l)
-    _G["GameTooltipTextRight" .. self.__lines]:SetText(r)
-end
-tip.ClearLines = Clear
-tip.SetOwner = function(self, owner) self.__owner = owner Clear(self) end
-tip.SetText = function(self, t) Clear(self) Add(self, t) end
-tip.AddLine = function(self, t) Add(self, t) end
-tip.GetItem = function() return nil end
-
--- ── Reading the game ──────────────────────────────────────────────────────────────────────────
-
--- The merchant button's tooltip: cursor (an item held), junk (it is junk), at a merchant.
-local function MerchantTip(cursor, junk, merchant)
-    local s = S()
-    s.cursor, s.junk, s.merchant = cursor and 1 or nil, { junk }, merchant
-    Scrap.Merchant:GetScript("OnEnter")(Scrap.Merchant)
-    local t = GameTooltipTextLeft1:GetText()
-    GameTooltip:Hide()
-    s.cursor, s.merchant = nil, nil
-    return t
-end
-
--- Every word Scrap shows that UADD_Scrap may change, as a flat map. Keys: L locale rows, S rows and chat
--- lines that stay English, B binding names, R/G/N page rows (ours, the game's, names), V the junk list,
--- M the merchant tooltip, U the tutorial, P the pop-up, H money lines.
-function M.snap()
-    local out, s = {}, S()
-    for k, v in pairs(L()) do
-        if type(v) == "string" then out[(M.stay[k] and "S:" or "L:") .. k] = v end
-    end
-    for i, v in ipairs(rawget(L(), "FAQ") or {}) do out["L:FAQ." .. i] = v end
-    for _, b in ipairs(BINDS) do out["B:" .. b] = rawget(_G, b) end
-    local O = Scrap.Options
-    for _, id in ipairs(O and GROUPS or {}) do
-        local g = rawget(O, id)
-        g:Show()
-        out[(g.tagTitle or "R") .. ":" .. id .. ".name"] = g.category:GetName()
-        for i, row in ipairs(g.rows) do
-            out[row.tag .. ":" .. id .. "." .. i] = row:GetText()
-            if row.tip then out[row.tag .. ":" .. id .. "." .. i .. ":tip"] = row.tip end
-        end
-        g:Hide()
-    end
-    local V = Scrap.Visualizer
-    if V then
-        out["V:tab1"], out["V:tab2"] = V.Tab1:GetText(), V.Tab2:GetText()
-        out["V:forget"], out["V:toggle"] = V.ForgetButton:GetText(), V.ToggleButton:GetText()
-        -- the leftover past the text as drawn now (Scrap's own fit is text + 20): 0 in every state that fits it
-        local function Left(b) return math.floor((b:GetWidth() - b:GetTextWidth() - 20) * 1000 + 0.5) / 1000 end
-        out["V:forget.w"], out["V:toggle.w"] = Left(V.ForgetButton), Left(V.ToggleButton)
-        for i, b in ipairs(V.items) do out["N:item." .. i] = b.Text:GetText() end
-    end
-    out["M:sell"], out["M:destroy"] = MerchantTip(false, false, true), MerchantTip(false, false, false)
-    out["M:add"], out["M:remove"] = MerchantTip(true, false), MerchantTip(true, true)
-    local f = CT().frames[Scrap.Tutorials]
-    for i, step in ipairs(f.data) do out["U:" .. i] = step.text end
-    Scrap.Tutorials:TriggerTutorial(2)
-    out["U:shown"] = f.text:GetText()
-    local p = s.Confirm()
-    out["P:confirm"], out["G:popup.yes"], out["G:popup.no"] = p.Text:GetText(), p.Yes:GetText(), p.No:GetText()
-    Sushi().Popup:Release(p)
-    out["H:sold"], out["H:repair"], out["H:guild"] = s.Sold(12345), s.Repair(678), s.Repair(910, true)
-    out["S:line.added"], out["S:line.removed"] = s.Toggle(LINK, false), s.Toggle(LINK, true)
-    out["S:line.forgot"], out["S:line.destroyed"] = s.Forget(LINK), s.Destroy(LINK, 3)
-    return out
-end
-M.stay = { Added = true, Removed = true, Forgotten = true, Destroyed = true }
-
--- A FontString shows Cyrillic exactly when our font is on it. (bad, n with ours, n on pages, n on the list)
-function M.fonts()
-    local bad, n, seen = {}, 0, {}
-    local function walk(f)
-        if type(f) ~= "table" or seen[f] or not f.GetObjectType then return 0 end
-        seen[f] = true
-        local c = 0
-        if f:GetObjectType() == "FontString" then
-            local t = f:GetText()
-            if f:IsVisible() and t and t ~= "" then
-                local cyr, ours = t:find(CYR) ~= nil, UADD.IsCyrFont((f:GetFont())) and true or false
-                if ours then c = 1 end
-                if cyr ~= ours then bad[#bad + 1] = t end
-            end
-            return c
-        end
-        for _, g in ipairs({ f:GetRegions() }) do c = c + walk(g) end
-        for _, k in ipairs({ f:GetChildren() }) do c = c + walk(k) end
-        return c
-    end
-    local pages, list = 0, 0
-    for _, id in ipairs(GROUPS) do
-        local g = rawget(Scrap.Options, id)
-        g:Show()
-        pages = pages + walk(g)
-        g:Hide()
-    end
-    Scrap.Visualizer:Show()
-    list = walk(Scrap.Visualizer)
-    Scrap.Visualizer:Hide()
-    Scrap.Tutorials:TriggerTutorial(3)
-    n = pages + list + walk(CT().frames[Scrap.Tutorials])
-    local p = S().Confirm()
-    n = n + walk(p)
-    Sushi().Popup:Release(p)
-    S().cursor = 1
-    Scrap.Merchant:GetScript("OnEnter")(Scrap.Merchant)
-    n = n + walk(GameTooltip)
-    GameTooltip:Hide()
-    S().cursor = nil
-    return bad, n, pages, list
-end
-
--- Work the game-wide hooks do: (on a foreign tooltip and chat line, on the merchant button's tooltip).
-function M.cheap()
-    local ns, n = NS(), 0
-    local W, A = ns.Swap, UADD.AceFont
-    local t, e, p, set = W.Translate, W.English, UADD.Plain, A.Set
-    local nl = rawget(GameTooltip, "NumLines")
-    local function count(f) return function(...) n = n + 1 return f(...) end end
-    W.Translate, W.English, UADD.Plain, A.Set = count(t), count(e), count(p), count(set)
-    GameTooltip.NumLines = count(nl or GameTooltip.NumLines)
-    GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
-    GameTooltip:SetText(TEST .. " " .. TEST)
-    GameTooltip:Show()
-    GameTooltip:Hide()
-    DEFAULT_CHAT_FRAME:AddMessage(TEST .. ", Quix")
-    local foreign = n
-    n = 0
-    MerchantTip(false, false, true)
-    local ours = n
-    W.Translate, W.English, UADD.Plain, A.Set = t, e, p, set
-    rawset(GameTooltip, "NumLines", nl)
-    return foreign, ours
-end
-
--- The line Scrap builds from one locale row with these values (the half-line check).
-function M.line(row, ...) return S().Line(row:sub(3), ...) end
-
-function M.want(row) return NS().AL[row] end
-function M.count() return NS().Swap.Count() + NS().Screen.Count() end
-function M.fontCount() return NS().Fonts.Count() end
+local function Add(name, open) NAMES[#NAMES + 1] = name S[name] = open end
+function M.wait(seconds) for _ = 1, math.ceil(seconds / 0.05 - 1e-6) do H.step(0.05) end end
 function M.key(down)
     H.keys.SHIFT = down
     H.fire("MODIFIER_STATE_CHANGED", "LSHIFT", down and 1 or 0)
-    M.wait(0.4)                         -- UADD/Original.lua switches once the key is held a while
+    M.wait(0.6)
 end
-function M.wait(seconds) for _ = 1, math.ceil(seconds / 0.05 - 1e-6) do H.step(0.05) end end
-function M.uadd(msg) return H.call("/uadd " .. msg, SlashCmdList.UADD, msg) end
+
+-- What a scene shows: the texts in its frames, or its rows, or its tooltip's lines.
+local roots
+local function Texts(f, out, seen)
+    if seen[f] or not f.__shown then return end
+    seen[f] = true
+    if f.__type == "FontString" and f.__text and f.__text ~= "" then
+        local up = f.__parent
+        out[#out + 1] = { f.__text, (f:GetFont()), up and up.__type == "EditBox" or false }
+    end
+    local r = {}
+    for c in pairs(f.__children or {}) do r[#r + 1] = c end
+    table.sort(r, function(a, b) return a.__id < b.__id end)
+    for _, c in ipairs(r) do Texts(c, out, seen) end
+end
+local function Tip()
+    local r = {}
+    for _, l in ipairs(SC.tip()) do r[#r + 1] = l[1] r[#r + 1] = l[2] end
+    return r
+end
+local function Menus()
+    local r = {}
+    for _, row in ipairs(SC.rows()) do r[#r + 1] = row.fs end
+    return r
+end
+function M.rows() return SC.rows() end
+function M.snap()
+    local out, seen = {}, {}
+    for _, f in ipairs(type(roots) == "function" and roots() or roots) do Texts(f, out, seen) end
+    return out
+end
+function M.close()
+    SC.close()
+    SC.held, SC.over, SC.free = nil, nil, nil
+    GameTooltip:Hide()
+    local s = LibStub("Sushi-3.3", true)
+    while s and s.Popup and s.Popup.Active[1] do s.Popup.Active[1]:Release("closed") end
+    if CustomTutorials1 then CustomTutorials1:Hide() end
+    SettingsPanel:Hide()
+    MerchantFrame:Hide()
+    GuildBankFrame:Hide()
+    local w = Scrap2.Frame
+    if w then
+        if w.SearchBox:GetText() ~= "" then M.search("") end
+        w.EditPopup:Hide()
+        if w:IsVisible() then Scrap2:ToggleWindow() end
+    end
+    roots = {}
+    M.wait(0.2)
+end
+function M.open(name)
+    M.close()
+    roots = S[name]()
+    M.wait(0.5)
+end
+function M.search(t)
+    local box = Scrap2.Frame.SearchBox
+    box:SetText(t)
+    box:GetScript("OnTextChanged")(box, true)
+    M.wait(0.3)
+end
+
+-- ── Its window ──────────────────────────────────────────────────────────────────────────────────
+
+local function Window()
+    if not (Scrap2.Frame and Scrap2.Frame:IsVisible()) then Scrap2:ToggleWindow() end
+    return Scrap2.Frame
+end
+local function Row(id)
+    local row
+    Window().TagsBox:ForEachFrame(function(b) if b.tag and b.tag.id == id and b:IsShown() then row = b end end)
+    return row
+end
+local function Enter(b) b:GetScript("OnEnter")(b) return Tip end
+
+Add("window: items", function()
+    Scrap2.List[102], Scrap2.List[103] = 5, 5
+    local w = Window()
+    Row(5):Click("LeftButton")
+    return { w }
+end)
+Add("window: an empty tag", function() local w = Window() Row(10):Click("LeftButton") return { w } end)
+Add("window: nothing found", function()
+    local w = Window()
+    Row(1001):Click("LeftButton")
+    M.search("zzz")
+    return { w }
+end)
+Add("new tag", function() local w = Window() w.NewTag:Click("LeftButton") return { w.EditPopup } end)
+Add("tag tooltip", function() return Enter(Row(5)) end)
+Add("player's tag tooltip", function() return Enter(Row(1001)) end)
+Add("dragged item tooltip", function()
+    local w = Window()
+    Row(15):Click("LeftButton")
+    GameTooltip:Hide()
+    SC.held, SC.over = 101, w.ItemsBox
+    return Tip
+end)
+
+-- ── Menus ───────────────────────────────────────────────────────────────────────────────────────
+
+Add("filters menu", function() SC.drop(Window().FiltersDropdown) return Menus end)
+for _, id in ipairs({ 5, 25, 1000, 1001 }) do
+    Add("options of tag " .. id, function() Row(id):Click("RightButton") return Menus end)
+end
+Add("lists menu", function() Window().ProfileButton:Click("LeftButton") return Menus end)
+Add("picker", function()
+    GameTooltip:SetOwner(UIParent, "ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(102)
+    GameTooltip:Show()
+    Scrap2.Picker:Open()
+    return Menus
+end)
+-- The tooltip of a menu's row: the at-th row that has one.
+local function RowTip(name, menu, at)
+    Add(name, function()
+        menu()
+        local n = 0
+        for _, r in ipairs(SC.rows()) do
+            if r.desc.tooltip then
+                n = n + 1
+                if n == at then return Enter(r.part) end
+            end
+        end
+        error("no such tooltip")
+    end)
+end
+for i = 1, 2 do RowTip("filters tooltip " .. i, function() SC.drop(Window().FiltersDropdown) end, i) end
+for i = 1, 3 do RowTip("merchant options tooltip " .. i, function() Row(5):Click("RightButton") end, i) end
+
+-- ── Welcome window, settings page ───────────────────────────────────────────────────────────────
+
+for i = 1, 3 do
+    Add("welcome " .. i, function()
+        C_AddOns.LoadAddOn("Scrap_Config")
+        Scrap2.Welcome:Open()
+        local w = CustomTutorials1
+        for _ = 1, 3 do if w.i < i then w.Next:Click() elseif w.i > i then w.Prev:Click() end end
+        return { w }
+    end)
+end
+Add("settings", function()
+    SettingsPanel:Show()
+    C_AddOns.LoadAddOn("Scrap_Config")
+    for cat, layout in pairs(SettingsPanel.categoryLayouts) do
+        if cat.name:find("Scrap2", 1, true) then
+            SettingsPanel:SelectCategory(cat)
+            M.page = layout.frame
+        end
+    end
+    return { M.page }
+end)
+Add("settings: answers open", function()
+    S.settings()
+    M.answers = 0
+    for _ = 1, 9 do                                 -- each click builds the page again
+        local list = {}
+        local function Find(f)
+            if not f.__shown then return end
+            if f.__type == "Button" and f.Right and f.SetExpanded and not f:GetChecked() then list[#list + 1] = f end
+            for c in pairs(f.__children or {}) do Find(c) end
+        end
+        Find(M.page)
+        if not list[1] then break end
+        table.sort(list, function(a, b) return a.__id < b.__id end)
+        M.answers = M.answers + 1
+        list[1]:Click("LeftButton")
+    end
+    return { M.page }
+end)
+
+-- ── Buttons at the merchant and the bank ────────────────────────────────────────────────────────
+
+local function Button(tag)
+    for b in pairs(Scrap2.Buttons.buttons) do if b.tag == tag then return b end end
+end
+Add("merchant button", function()
+    MerchantFrame:Show()
+    Scrap2.List[101], Scrap2.List[102] = 5, 5
+    return Enter(Button(5))
+end)
+Add("bank button", function() return Enter(Button(25)) end)
+Add("guild bank button", function()
+    GuildBankFrame:Show()
+    if SC.waits then                                -- the game's guild bank window loads when it first opens
+        local name, made = SC.waits[1], SC.waits[2]
+        SC.waits = nil
+        made()
+        H.fire("ADDON_LOADED", name)
+    end
+    return { Button(35) }
+end)
+Add("guild bank tooltip", function() GuildBankFrame:Show() return Enter(Button(35)) end)
+Add("item over the merchant button", function() SC.held = 104 return Enter(Button(5)) end)
+Add("item over the bank button", function() SC.held = 102 return Enter(Button(25)) end)
+
+-- ── Pop-ups ─────────────────────────────────────────────────────────────────────────────────────
+
+local function Active() return LibStub("Sushi-3.3").Popup.Active end
+local function Pick(menu, at)                       -- a menu's row, counted from the end
+    menu()
+    local rows = SC.rows()
+    SC.pick(rows[#rows - at])
+    return Active
+end
+Add("pop-up: a new list", function() return Pick(function() Window().ProfileButton:Click("LeftButton") end, 1) end)
+Add("pop-up: delete a tag", function() return Pick(function() Row(1000):Click("RightButton") end, 0) end)
+Add("pop-up: delete a list", function()
+    Window().ProfileButton:Click("LeftButton")
+    for _, r in ipairs(SC.rows()) do
+        for _, c in ipairs({ r.row:GetChildren() }) do
+            if c:GetScript("OnClick") and c:GetScript("OnEnter") then c:Click("LeftButton") return Active end
+        end
+    end
+    error("no delete button")
+end)
+Add("pop-up: destroy an item", function()
+    SC.free = 0
+    Scrap2.List[101], Scrap2.List[102] = nil, 5
+    Scrap2.Tags[5].autoClean = true
+    H.fire("BAG_UPDATE_DELAYED")
+    return Active
+end)
+Add("pop-up: a web page", function()                 -- a click on a card of its settings page with a link
+    S.settings()
+    M.wait(0.3)
+    local function Find(f)
+        for c in pairs(f.__children or {}) do
+            if c.__type == "Button" and c.Indicator and c:GetText() == "Patreon" and c:IsVisible() then return c end
+            local got = c.__children and Find(c)
+            if got then return got end
+        end
+    end
+    Find(M.page):Click("LeftButton")
+    return Active
+end)

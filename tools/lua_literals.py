@@ -55,11 +55,32 @@ def toc_version(addon, toc):
     return m.group(1) if m else "?"
 
 
+TOC_LINE = re.compile(r"^(.*?\.(?:lua|xml))((?:\s*\[[^\]]*\])*)\s*$", re.I)
+GAME_TYPE = "camelot"           # WoW Forever's game type in a TOC condition
+
+
+def toc_line(line):
+    """The file one TOC line loads on WoW Forever in English ("/" in it), or None: a comment, a directive, or a
+    condition behind the name ("UI\\Arrow.lua [AllowLoadGameType camelot]") that leaves it out."""
+    line = line.strip()
+    m = None if line.startswith("#") else TOC_LINE.match(line)
+    if not m:
+        return None
+    for cond in re.findall(r"\[([^\]]*)\]", m.group(2)):
+        word, _, rest = cond.strip().partition(" ")
+        names = {x.strip().lower() for x in rest.split(",")}
+        if (word == "AllowLoadGameType" and GAME_TYPE not in names) \
+                or (word == "ExcludeLoadGameType" and GAME_TYPE in names) \
+                or (word == "AllowLoadTextLocale" and "enus" not in names):
+            return None
+    return m.group(1).replace("\\", "/")
+
+
 def toc_files(addon, toc):
     """The .lua files its TOC loads, in TOC order (all .lua when the TOC lists none)."""
     path = Path(addon) / toc
-    names = [ln.strip().replace("\\", "/") for ln in path.read_text(encoding="utf-8-sig", errors="replace").split("\n")
-             if ln.strip().lower().endswith(".lua") and not ln.startswith("#")] if path.is_file() else []
+    lines = path.read_text(encoding="utf-8-sig", errors="replace").split("\n") if path.is_file() else []
+    names = [n for n in map(toc_line, lines) if n and n.lower().endswith(".lua")]
     return [n for n in names if (Path(addon) / n).is_file()] or sorted(p.name for p in Path(addon).glob("*.lua"))
 
 

@@ -25,6 +25,25 @@ function UI.GoldButton(parent, text, w, h)
     return b
 end
 
+-- Its gear set note over the game's own question (QoL/SetGuard.lua deleteNote, 6.23.0): nameless, no mark, its layer and
+-- its width set before its one text.
+function S.GearNote(text)
+    if not S.gearNote then
+        local n = CreateFrame("Frame", nil, UIParent)
+        n:SetFrameStrata("FULLSCREEN_DIALOG")
+        n:SetWidth(320)
+        UI.FramedPanel(n)
+        n.text = FLT.NewFS(n, nil, "OVERLAY", "GameFontNormal")
+        n.text:SetPoint("CENTER")
+        n.text:SetWidth(296)
+        S.gearNote = n
+    end
+    S.gearNote.text:SetText(text)
+    S.gearNote:SetHeight((S.gearNote.text:GetStringHeight() or 14) + 24)
+    S.gearNote:Show()
+    return S.gearNote.text
+end
+
 local function Row(m, i)
     local r = m.rows[i]
     if r then return r end

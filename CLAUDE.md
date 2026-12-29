@@ -101,8 +101,8 @@ free-slot mark points to a real `%s` slot. Free slots are marked here, by Englis
   name, `t` our text: the line stays English when a slot holds an `n`).
 - GatherMate2: `SORTS` in `tools/gm_rules.py` (same marks as Pawn; `f`: an addon's folder name kept as it is;
   the pin menu's node name is `n`, so that line stays English).
-- Scrap: `SORTS` in `tools/scrap_rules.py` (only `v`: money in the sold and repaired lines; lines with an item
-  link stay English).
+- Scrap: `SORTS` in `tools/scrap_rules.py` (`v` money or a count, `f` a tag's or addon's own name, `n` an item's game
+  name, `t` our text).
 - Speedy AutoLoot: `SORTS` in `tools/sal_rules.py` (only `v`: the sound's number).
 - BetterBlizzFrames: `SORTS_KEY` and `GLUED` in `tools/bbf_rules.py` (`f`: a profile's or streamer's name, what the
   player typed; `t` our text, `u` a duration: English when the slot is not ours).

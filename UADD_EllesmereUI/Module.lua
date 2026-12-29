@@ -205,7 +205,7 @@ local function Status()
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: EllesmereUI не завантажено" end
     if not db.enabled then return "вимкнено (/uadd eui on)" end
-    if db.choice == "other" then return "не працює: у списку мов EllesmereUI вибрано іншу мову (там же «Українська»)" end
+    if db.choice == "other" then return "не працює: у списку мов EllesmereUI вибрано іншу мову (наша «Українська» там остання)" end
     local own = OwnLanguage()
     if own then return ("не працює: у налаштуваннях EllesmereUI вибрано мову %s"):format(own) end
     return ("увімкнено: EllesmereUI українською; наших рядків показано: %d"):format(Engine.Served())

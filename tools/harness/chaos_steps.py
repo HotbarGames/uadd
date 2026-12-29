@@ -171,16 +171,17 @@ def idle(r):
         x = r.C.Idle(60)
         calls.extend(k for k in r.C.at.keys() if not str(k).startswith("visit"))
         return x
-    shown = [minute() for _ in range(2)]
+    r.C.Idle(1)                          # a walk the cases before asked for, spread over frames, ends first
+    shown = [minute() for _ in range(3)]     # three: a timer's beat moves one minute by about 50, a leak all
     where_shown = r.C.Where()
     r.C.HideOwn(r.target)
     hidden = [minute() for _ in range(2)]
     v = [int(x[0]) for x in shown + hidden]
-    r.notes.append(f"{r.folder}: frame visits a minute, windows open {v[:2]}, closed {v[2:]}")
+    r.notes.append(f"{r.folder}: frame visits a minute, windows open {v[:3]}, closed {v[3:]}")
     r.ok(f"idle minute, windows open: frame visits under {IDLE_OPEN} and not rising",
-         v[0] <= IDLE_OPEN and v[1] <= v[0] + 50, f"visits a minute {v[:2]}: {where_shown}")
-    r.ok(f"idle minute, its windows closed: frame visits under {IDLE}", max(v[2:]) <= IDLE,
-         f"visits a minute {v[2:]}: {r.C.Where()}")
+         v[0] <= IDLE_OPEN and min(v[1:3]) <= v[0] + 50, f"visits a minute {v[:3]}: {where_shown}")
+    r.ok(f"idle minute, its windows closed: frame visits under {IDLE}", max(v[3:]) <= IDLE,
+         f"visits a minute {v[3:]}: {r.C.Where()}")
     r.ok("idle minutes: no debugstack, no Translate", all(x[1] == 0 and x[2] == 0 for x in shown + hidden),
          f"{[(int(x[1]), int(x[2])) for x in shown + hidden]}: {sorted(set(calls))}")
 

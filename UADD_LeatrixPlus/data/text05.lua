@@ -1,10 +1,16 @@
--- Made by tools/make_lp_text.py build from Leatrix Plus 1.60.48. Do not edit: change the review files
+-- Made by tools/make_lp_text.py build from Leatrix Plus 1.60.50. Do not edit: change the review files
 -- (local/lp/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.LP or {}; ns.LP = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.028a965f"] = "Клацніть хрестик, щоб прибрати цей запис."
+T["Code.dab5cc3b"] = "Не можна використовувати разом із сумкою для кнопок мінікарти."
+T["Code.dbba3e17"] = "Немає кнопок аддонів"
+T["Code.e41e8e4d"] = "Це налаштування не діє для теми заголовка Blizzard."
+T["Code.e38ed05d"] = "Для цього повзунка потрібно ввімкнути \"Квадратна мінікарта\"."
+T["Code.7f8fe6d8"] = "Для цього налаштування потрібно ввімкнути \"Квадратна мінікарта\"."
 T["Code.01b95145"] = "Це нестандартна кнопка.  Будь ласка, попросіть автора аддона натомість використати стандартну бібліотеку LibDBIcon."
 T["Code.dda0864e"] = "Звіт про час польоту"
 T["Code.306d8502"] = "Збережений час польоту становить"
@@ -121,6 +127,7 @@ T["Code.f6db584d"] = "Перейти догори або донизу"
 T["Code.9ef61e34"] = "Оновити"
 T["Code.41865f27"] = "Вибрати розмір тексту"
 T["Code.8161f828"] = "Правий клік або Escape"
+T["Code.0cf88a3b"] = "Закрити"
 T["Code.39f580fd"] = "Відкрити клавішею"
 T["Code.1740be7c"] = "Призначте її в налаштуваннях клавіш"
 T["Code.adafc730"] = "Пошук і копіювання"
@@ -211,10 +218,3 @@ T["Code.b190027c"] = "Додатки"
 T["Code.f8bd278d"] = "Видимість"
 T["Code.56e9c7b1"] = "Навички збирання"
 T["Code.6bfc70c3"] = "Показувати в підказках світу"
-T["Code.fcd45040"] = "Якщо позначено, у трав і руди, професія для яких у вас є, але навички ще бракує, у підказках об'єктів світу буде показано потрібну навичку."
-T["Code.5a5b0349"] = "Допомагати з перекладами"
-T["Code.103c3e94"] = "Якщо позначено, під час збирання вам запропонують надіслати назви трав і руди, яких бракує або які помилкові у вашій мові."
-T["Code.44daf5b4"] = "і ще %d"
-S["Code.44daf5b4"] = "v"
-T["Code.51cc2940"] = "Зони, де це трапляється, невідомі."
-T["Code.0e196b84"] = "Навичка"

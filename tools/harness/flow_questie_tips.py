@@ -16,6 +16,7 @@ returns and the rows TooltipLayout.Render draws. The real Questie builds both he
   * qtips: 9 error: our part throws: the English lines, no error reaches Questie.
   * qtips: 10 off: a shown tooltip and a new one are the exact English ("on" waits for /reload).
   * qtips: 11 secret: a hidden line is never read.
+  * qtips: 12 quest: the objective route gets the quest's id with each line (ClassicUA answers by it, lesson 116).
 Each mutant (flow_questie_tips.lua CUTS) wants its step to fail; all run with every plain run.
 """
 import os
@@ -38,7 +39,7 @@ ANSWERS = {
 }
 MUTANTS = [("unit", "1"), ("pin", "3"), ("id", "7"), ("memo", "5"), ("count", "7"), ("whole", "2"), ("wait", "7"),
            ("hold", "6"), ("held", "set"), ("off", "10"), ("guard", "9"), ("drop", "8"), ("tail", "2"),
-           ("secret", "11")]
+           ("secret", "11"), ("quest", "12")]
 _cut = [None]
 
 
@@ -102,6 +103,8 @@ def _run(check):
     again = _l(M.unit())
     check("qtips: 5 cheap: the same tooltip asks the routes no more", M.objAsked == asked and again == on,
           f"{asked} -> {M.objAsked}")
+    check("qtips: 12 quest: the objective route is asked with the quest's id", asked > 0 and M.noId == 0,
+          f"{asked} asks, {M.noId} without it")
     n = M.dropped
     M.hold(True)
     shown, new = _l(M.shown()), _l(M.unit())

@@ -113,7 +113,7 @@ CUTS = {
                       "    if oursOn[fs] ~= true then return false end\n    local o = fs.GetFontObject and fs:GetFontObject() or nil\n"
                       "    return o ~= nil and (U.OurObject(o) or U.FontBase(o) ~= o)\n",
                       "    return oursOn[fs] == true\n", "st 11b a label ours left"),
-    "pinned ours": ("UADD/FontReadBack.lua", "    if oursOn[fs] then Hand(fs, U.IsCyrFont(path)) end", "",
+    "pinned ours": ("UADD/FontReadBack.lua", "    Hand(fs, U.IsCyrFont(path))                          -- ours", "    -- ours",
                     "st 11c our file pinned"),
     # the owner's run of 2026-12-16: `hand` stayed after an object went on, the member drawing our file
     "hand object": ("UADD/FontReadBack.lua", '    pcall(hooksecurefunc, fs, "SetFontObject", U.FontHandOff)\n', "",

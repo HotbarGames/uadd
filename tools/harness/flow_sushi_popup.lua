@@ -1,9 +1,9 @@
 -- Lua helpers for flow_sushi_popup.py: the game's button words on Bagnon's and Scrap's own Sushi pop-ups
 -- (the core helper UADD/SushiPopups.lua, which UADD_Bagnon and UADD_Scrap register with). Runs before the
--- game starts, on stand-ins for Bagnon and Scrap that load together (as players have them). Sushi-3.2's
--- Popup is put in the shape the real one has (pooled frames, button fields, a Header and RedButtons), from a
--- file under Scrap's "libs" folder, so the stack the helper reads looks as in the game. No English of Bagnon
--- or Scrap is here.
+-- game starts, on a stand-in for Bagnon and the real Scrap2 that load together (as players have them). Bagnon's Sushi-3.2
+-- Popup is put in the shape the real one has (pooled frames, button fields, a Header and RedButtons), from a file under
+-- BagBrother's "libs" folder, so the stack the helper reads looks as in the game; Scrap2 brings its own Sushi-3.3. No
+-- English of Bagnon or Scrap is here.
 local H = HARNESS
 local P = {}
 H.sushi = P
@@ -23,7 +23,8 @@ local CUTS = {
 }
 
 local SUSHI = [==[
-local Popup = LibStub("Sushi-3.2").Popup
+local Popup = {}
+LibStub:NewLibrary("Sushi-3.2", 1).Popup = Popup
 local pool = {}
 Popup.Active = {}
 setmetatable(Popup, { __call = function(self, info) return self:New(info) end })
@@ -76,15 +77,15 @@ function H.runFile(addon, path, code)
         if a then code, P.wasCut = code:sub(1, a - 1) .. c[2] .. code:sub(b + 1), true end
     end
     local r = runFile(addon, path, code)
-    if addon == "Scrap" and path == "Scrap.lua" then
-        assert(loadstring(SUSHI, "@AddOns/Scrap/libs/Sushi-3.2/classes/groups/Popup.lua"))()
+    if addon == "Bagnon" and path == "Bagnon.lua" then
+        assert(loadstring(SUSHI, "@AddOns/BagBrother/libs/Sushi-3.2/classes/groups/Popup.lua"))()
     end
     return r
 end
 function P.setCut(cut) P.cut, P.wasCut = cut, nil end
 
 local CYR = "[\208-\211][\128-\191]"
-local function C() return LibStub("Sushi-3.2").Popup end
+local function C(app) return LibStub(app == "Scrap2" and "Sushi-3.3" or "Sushi-3.2").Popup end
 
 -- A pop-up opened by code in AddOns/<folder>/<file> (a library file: "libs/..."), with the game's globals
 -- by name and the body read from that addon's locale table by key (nil: no body).
@@ -94,7 +95,7 @@ function P.open(folder, file, b1, b2, app, key, id)
         text = L and key and L[key] or nil }
     -- Not a tail call: the addon's own line must stay on the stack, as with Bagnon's and Scrap's real calls.
     local fn = assert(loadstring("local P, info = ... local f = P(info) return f", "@AddOns/" .. folder .. "/" .. file))
-    return fn(C(), info)
+    return fn(C(app), info)
 end
 
 -- What one pop-up shows: its fields "b1 / b2 / body" and its shown texts "body | b1 | b2", and whether each

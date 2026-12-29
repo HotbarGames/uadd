@@ -27,7 +27,9 @@ local ROOTS = { "OneForAllFrame", "OneForAllAlertTargetButton", "OneForAllBuffRe
     "OneForAllGuildGamesInvite", "OneForAllGuildGamesTurn", "OneForAllLibraryInfoPopup", "OneForAllLootFeed",
     "OneForAllLowRank", "OneForAllNearbyAlert", "OneForAllPreviewFrame", "OneForAllProfilePopup",
     "OneForAllQuestChain", "OneForAllQuestPrep", "OneForAllQuestSharePopup", "OneForAllRunTracker", "OneForAllSkillUpGuide",
-    "OneForAllTalentCode", "OneForAllTrainerSpells", "OneForAllWeightEditor", "OneForAllWelcome" }
+    "OneForAllTalentCode", "OneForAllTrainerSpells", "OneForAllWeightEditor", "OneForAllWelcome",
+    "OneForAllGearSwitch", "OneForAllBuffList", "OneForAllMiniDungeonMap", "OneForAllTextBox", "OneForAllTrackerSettings",
+    "OneForAllTSMSearch" }
 -- Frames of its prefix the walker leaves alone: map pins show game names; the scan tooltip is never shown; its
 -- "Noteworthy changes" window and that window's screenshot stay English (lesson 43: never its news).
 local SKIP_PREFIX = { "OneForAllMapPin", "OneForAllTrainerScanTip", "OneForAllWhatsNew", "OneForAllNewsShot" }
@@ -164,6 +166,7 @@ local W = U.Walk({
     Lookup = function(en, fs)
         local s = U.Plain(en)
         if not s or ProfileName(s) then return nil, false end
+        ns.Later.Begin()                            -- a source's "not now" from here on: asked again (Later.lua)
         if Typed(s) or ns.Menus.Typed(fs, s) then return nil, false end   -- its menus: the player's names (Menus.lua)
         local item = ns.Words.SetText(fs, s)        -- its Gear Sets page: the player's names as typed (Sets.lua)
         if item == nil then item = ns.Menus.Row(fs, s) end        -- its never list's row: the item by its id (Menus.lua)
@@ -175,10 +178,12 @@ local W = U.Walk({
         if item == nil then item = ns.Words.TrainerRow(fs, s) end -- a nearest-trainer row's "<NPC>, <zone>"
         if item == nil then item = ns.Words.TrainedBare(fs, s) end -- its trainer window's spell row, a name alone
         if item == nil then item = ns.Words.CharGear(fs, s) end   -- a character row's gear name (Readers.lua)
+        if item == false then ns.Later.Miss(fs, s) return nil, false end  -- the cards below ask again themselves
         if item == nil then item = ns.Words.Cards(fs, s) end      -- buff cards, loot feed, flight bar (Cards.lua)
         if item == false then return nil, false end
         -- last: its language button while ours (Language.lua); an error there leaves only that label English
         local uk = item or ns.Words.Translate(s) or ns.Lang.Label(fs, s)
+        if not uk and ns.Later.Miss(fs, s) then return nil, false end
         -- its trainer footer and legend: the fit hangs on the other's drawn width (Trained.lua), so never kept
         local keep = not ns.Words.TrainedPair(fs) and nil
         local fit = uk and ns.Fit.Label(fs, s, uk)
@@ -188,6 +193,8 @@ local W = U.Walk({
         end
         if uk and not ns.Words.ButtonRoom.Note(fs, s, uk) then return nil, false end  -- a gold button's (ButtonRoom.lua)
         if uk then TabName(fs) end
+        -- a question its code reads back (SetWords.lua): never kept, each time it is set needs its stand-in again
+        if uk and ns.SetWords.Answer(fs, s) then keep = false end
         return uk, keep
     end,
     prefix = "OneForAll",

@@ -1,7 +1,7 @@
 ## Interface: 16001, 16000
 ## Title: UADD - Scrap
 ## IconTexture: Interface\AddOns\UADD\Logo
-## Notes: Scrap in Ukrainian: its settings, junk list, merchant button, chat lines and tutorial. Part of UADD.
+## Notes: Scrap in Ukrainian: its window, tags, menus, settings, welcome window, tooltips and chat lines. Part of UADD.
 ## Author: HotbarGames
 ## Version: 1.6.5
 ## Dependencies: UADD
@@ -12,9 +12,12 @@
 # Our Ukrainian only (made by tools/make_scrap_text.py build), then the code.
 data/text01.lua
 data/text02.lua
-ChatKeys.lua
-Swap.lua
+Words.lua
+Tags.lua
+Bindings.lua
 Screen.lua
-Items.lua
-Fonts.lua
+Menu.lua
+Tips.lua
+Chat.lua
 Module.lua
+SelfTest.lua

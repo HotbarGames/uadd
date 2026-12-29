@@ -34,6 +34,11 @@ WHY = (
      "3 px are the empty edge of its frame", "5:0cd43e30/ea6b3786"),
     ("slider labels (4814-4820: 90 px wide, 100 px apart), size 11 with the number: 81 px at most; as a label before a "
      "menu (616-642: 50 px, size 13) the first is 42 px", "4:7c8c61c0/2490508e 8:e432f224/1cb15f49 8:d074c705/1cb15f4a"),
+    ("headings over a 125 px dropdown, 178 px apart (2.2.6: 5688-5711), and headings alone on their row (4756, 4820): 100 px at size 14", "10:535068ab/5ae6b269 10:93402220/1ab30b23"),
+    ("a checkbox with 205 px to the next column (2.2.6: 10686): 158 px", "18:be397578/6702f39e"),
+    ("button at least 80 px (2.2.6 shared/functions.lua: 223): 62 px; the popup's is widened by Popups.lua", "7:5f12ec2b/01a01153"),
+    ("red line of its own, the button is anchored to its right edge (2.2.6 shared/functions.lua: 216-224)",
+     "20:f701c6c0/3e09cdf4"),
     ("a word alone in the middle of a window (16134, 16167)", "2:005974c6/f7b26334"),
 )
 ALLOW_BBF = {h: why for why, hashes in WHY for h in hashes.split()}

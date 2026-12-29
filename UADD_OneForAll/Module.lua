@@ -18,6 +18,7 @@ local U = UADD
 local db
 local ready = false
 local ofaEnglish = false
+local other                      -- another Ukrainian addon that translates OneForAll this session (Family.lua)
 local KEY, TITLE, TARGET = "oneforall", "OneForAll", "OneForAll"
 
 local function Say(msg) U.Print(TITLE .. ": " .. msg) end
@@ -49,7 +50,7 @@ local function OfaLanguage()
 end
 
 -- db.choice (Language.lua): "other" when the player picked another language in OneForAll's own list.
-function ns.On() return ready and ofaEnglish and db ~= nil and db.enabled == true and english and db.choice ~= "other" end
+function ns.On() return ready and not other and ofaEnglish and db ~= nil and db.enabled == true and english and db.choice ~= "other" end
 function ns.WordsWanted() return ns.On() and not U.originalShown end
 
 -- Not U.Safe (lesson 19): hooks that also put the English back must run after an off for errors. An error is
@@ -110,6 +111,11 @@ local function Ready()
     -- Its language is known once its saved data is in (PLAYER_LOGIN); before that, wait.
     if type(IsLoggedIn) == "function" and not IsLoggedIn() then return end
     ready = true
+    other = ns.Family.Other()
+    if other then                                    -- its texts are that addon's: nothing of ours goes in (lesson 28)
+        if db.enabled and english then Say(other .. " уже перекладає OneForAll, тож UADD тут нічого не змінює.") end
+        return
+    end
     ofaEnglish = OfaLanguage() == "enUS"
     -- Drawn in another language at login: the player's pick (its list, its profile), until «Українська» is picked.
     if not ofaEnglish and db.choice ~= "other" then db.choice = "other" end
@@ -164,6 +170,10 @@ local function Status()
     if not db then return "ще не завантажено" end
     if not EnglishClient() then return "не працює: клієнт не англійський" end
     if not ready then return "чекає: OneForAll не завантажено" end
+    if other then
+        return ("не працює: OneForAll уже перекладає %s (вимкніть «Переклад OneForAll» у його налаштуваннях, потім /reload)")
+            :format(other)
+    end
     if not ofaEnglish then return "не працює: мова OneForAll не англійська (після зміни - /reload)" end
     if not db.enabled then return "вимкнено (/uadd oneforall on)" end
     if db.choice == "other" then return "не працює: у списку мов OneForAll обрано іншу мову («Українська» там - знову)" end
@@ -183,11 +193,11 @@ local function Command(args)
     if not db then return Say("ще не завантажено.") end
     local cmd = (args or ""):lower():match("^(%S*)")
     if cmd == "on" then
-        if db.enabled and db.choice ~= "other" then return Say("вже увімкнено.") end
+        if db.enabled and db.choice ~= "other" then return Say(other and Status() or "вже увімкнено.") end
         db.enabled = true
         if db.choice == "other" then db.choice = "uk" end   -- "on" also takes back another language picked
         Begin()
-        Say("увімкнено.")
+        Say(other and Status() or "увімкнено.")
     elseif cmd == "off" then
         if not db.enabled then return Say("вже вимкнено.") end
         db.enabled = false

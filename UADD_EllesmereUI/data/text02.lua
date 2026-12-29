@@ -1,10 +1,11 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.7. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.EUI or {}; ns.EUI = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.c976ad34"] = "Після прив'язки перетягніть до краю й виберіть напрямок росту, щоб елемент зберігав місце в куті, коли розмір панелей змінюється."
 T["Code.61db7c05"] = "Резервна прив'язка до %1$s"
 S["Code.61db7c05"] = "t"
 T["Code.5d33a0d0"] = "Прив'язати до %1$s"
@@ -276,4 +277,3 @@ T["Code.7ea655b6"] = "Дії"
 T["Code.0b87d4ae"] = "Додати"
 T["Code.7fb16118"] = "Додати нову"
 T["Code.48ec007f"] = "Швидка прив'язка"
-T["Code.354bef41"] = "Швидка прив'язка: наведіть на закляття й натисніть клавішу"

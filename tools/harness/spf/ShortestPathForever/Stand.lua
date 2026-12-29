@@ -226,4 +226,4 @@ function S.Say(text) print(S.PREFIX .. text) end
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
-ev:SetScript("OnEvent", function() S.Build() end)
+ev:SetScript("OnEvent", function() if not HARNESS.spfLate then S.Build() end end)    -- late: S.Activate (Late.lua)

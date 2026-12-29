@@ -40,13 +40,11 @@ REPO = HERE.parent
 CACHE = HERE / ".cache" / "drift_hooks.json"
 WORDS = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
 QUOTED = re.compile(rb"\"([^\"\\\n]*)\"|'([^'\\\n]*)'")
-EXTRA = {"UADD_Bagnon": ("Bagnon", "Bagnon_Config"), "UADD_Scrap": ("Scrap_Config", "Scrap_Merchant")}
+EXTRA = {"UADD_Bagnon": ("Bagnon", "Bagnon_Config"), "UADD_Scrap": ("Scrap_Config", "Scrap_Window")}
 NOT_GAME = {"UALLF", "ClassicUA", "QuestieDB"}   # translators and data: they name other addons' insides
 
 # Missing targets that are not bugs, per module: name -> why. Identifiers only, never the addon's English.
 ALLOW = {
-    "UADD_EllesmereUI": {"ukUA": "a check that its language list has no Ukrainian of its own yet; found again = "
-                                 "it got one, and Language.lua steps aside (lesson 101)"},
     "UADD_LeatrixPlus": {"ActionStatusText": "game frame (the action bar status line), not Leatrix Plus's"},
     "UADD_Questie": {"UpdateScrollLayout": "the canvas field before Questie 12.16: the wait accepts both names "
                                            "(HeaderFont.lua, lesson 2 again in part 7)"},
@@ -219,7 +217,7 @@ def missing(mod, got, allow=None):
 
 def stale_allow(mod, got, allow=None):
     """ALLOW names of the module that its own addon has now. One that only another pinned addon has ("other") is still
-    missing there: Last Target's list of flags holds "ukUA" (2026-12-28), EllesmereUI's languages do not."""
+    missing there."""
     allow = ALLOW.get(mod, {}) if allow is None else allow
     return sorted(set(allow) - {r[1] for r in got["rows"] if r[4] in ("missing", "other")})
 

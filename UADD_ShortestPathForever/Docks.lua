@@ -200,4 +200,63 @@ local function Clocks(s)
     return table.concat(out)
 end
 
+-- Its map pin's tooltip, for Chat.lua (UI/Map.lua AddDockTooltip, a pin of two docks or more): the title, its kinds
+-- joined by " & ", and each dock's name (LandingName): a dock's title as above, "<zone>, <compass word> <landing>", or
+-- "<Compass word> <landing>" alone, its first letter made a capital.
+-- Docky: cheap (two hashes at most), by the text alone; DockLine: ours or nil, and true when a route said "not now".
+local AND = " & "
+function W.Docky(s)
+    if #s > MAXNAME or find(s, "[|\n]") then return false end
+    local a = find(s, AND, 1, true)
+    if a then return ns.SPF[Key(sub(s, 1, a - 1))] ~= nil end
+    local c = Last(s, COMMA)
+    if c and #s - c < 12 and STOPS[Key(sub(s, c + 2))] then return true end
+    local sp = Last(s, " ")
+    if not sp or sp == 1 then return false end
+    local tail = sub(s, sp + 1)
+    if not find(tail, "^%l%l%l%l%l?%l?%l?$") then return false end   -- the eight are 4-7 small letters: no hash for others
+    return LANDS[Key(tail)] == true or PIERS[Key("%s " .. tail)] == true
+end
+local function Way(x)                                       -- "<compass word> <landing>"
+    local sp = Last(x, " ")
+    local k = sp and Key("%s" .. sub(x, sp))
+    local t = k and PIERS[k] and ns.SPF[k]
+    local dir = type(t) == "string" and Our(sub(x, 1, sp - 1), COMPASS)
+    return dir and Put(t, dir) or nil
+end
+local function Landing(s)
+    local c = Last(s, COMMA)
+    if c then
+        local way = Way(sub(s, c + 2))
+        local town = way and Town(sub(s, 1, c - 1))
+        return town and (town .. COMMA .. way) or nil
+    end
+    local way = Way(string.lower(sub(s, 1, 1)) .. sub(s, 2))
+    return way and (UADD.UpperUk(sub(way, 1, 2)) .. sub(way, 3)) or nil
+end
+local function Kinds(s)
+    local out, at = {}, 1
+    while #out < 4 do
+        local a, b = find(s, AND, at, true)
+        local uk, keep = W.Translate(sub(s, at, (a or (#s + 1)) - 1))
+        if not uk then
+            if keep == false then J.Wait(true) end
+            return nil
+        end
+        out[#out + 1] = #out > 0 and Lower1(uk) or uk
+        if not a then return table.concat(out, " та ") end
+        at = b + 1
+    end
+    return nil
+end
+function W.DockLine(s)
+    local was = Waited()
+    J.Wait(false)
+    local uk
+    if find(s, AND, 1, true) then uk = Kinds(s) else uk = Dock(s) or Landing(s) end
+    local wait = uk == nil and Waited() == true
+    J.Wait(was)
+    return uk, wait
+end
+
 J.Dock, J.Dest, J.Docked, W.Clocks = Dock, Dest, Docked, Clocks

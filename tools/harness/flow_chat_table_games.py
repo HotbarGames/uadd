@@ -62,11 +62,6 @@ def rarescanner():
     return f._game([f.TARGET])[0]
 
 
-def scrap():
-    import flow_scrap as f
-    return f.game(f.words()[0])[0]
-
-
 def tellmewhen():
     import flow_tmw as f
     return f.game(real=True)[0]
@@ -119,7 +114,6 @@ TABLES = {
     "OpenMap": (openmap, "openmap", "return OpenMap.L", False, False, 60, ("OpenMap",)),
     "Pawn": (pawn, "pawn", "return PawnLocal", False, False, 1, ("Pawn",)),
     "RareScanner": (rarescanner, "rarescanner", ACE % "RareScanner", False, True, 95, ("RareScanner",)),
-    "Scrap": (scrap, "scrap", ACE % "Scrap", False, True, 3, ("Scrap",)),
     "TellMeWhen": (tellmewhen, "tmw", ACE % "TellMeWhen", False, False, 25, ("TellMeWhen",)),
     "TomTom": (tomtom, "tomtom", "return TomTom.L", True, False, 40, ("TomTom",)),
     "WhatTheWhisper": (whisper, "wtw", "return WhatTheWhisper.LocaleData.enUS", True, True, 25, ("WhatTheWhisper",)),

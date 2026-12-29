@@ -52,7 +52,8 @@ local function Word(en)
     P.asked = true                                 -- a game name: a miss now may be an answer later
     if not (R and type(R.Text) == "function") then return nil end
     local ok, uk, later = pcall(R.Text, en)
-    if not ok or later then return nil end         -- "not now": ask again next time
+    if ok and later then P.late = true end         -- "not now": its label is asked again (Later.lua)
+    if not ok or later then return nil end
     local good = type(uk) == "string" and find(uk, CYR) and not find(uk, "%a") and not find(uk, "[|\n]") and uk or false
     if nwords >= 200 then words, nwords = {}, 0 end
     words[en], nwords = good, nwords + 1

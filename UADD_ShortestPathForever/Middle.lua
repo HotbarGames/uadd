@@ -9,7 +9,7 @@ local Key, Ours = W.Key, W.Ours
 
 -- The first words of the addon's middle-slot templates: only a line that starts with one is walked pair by pair.
 -- A new middle template needs its first word here (flow_spf4.lua step 19 fails for it).
-local FIRST = { Or = true, Last = true }
+local FIRST = { Or = true, Last = true, No = true }
 
 -- A duration the game formats itself ("Last seen 10 |4Day:Days; ago": a `u` slot): one unit, ours, the number kept; a
 -- unit we lack leaves the whole line English. Its colour code (lead, "|r") is kept as it is.
@@ -30,14 +30,14 @@ function W.Age(s)
 end
 
 -- A slot in the middle of a template ("Or choose %s in the journey tracker menu."): Shapes cuts only at the ends. A head
--- of 1..MAXHEAD words and a tail of up to MAXTAIL words from the end, a hash each pair (a line of up to 100 bytes, its
+-- of 1..MAXHEAD words and a tail of up to MAXTAIL words from the end, a hash each pair (a line of up to 120 bytes, its
 -- colour code off); fn(key, a, p) is asked per pair and stops the walk with a result. Plain finds, bounded (lesson 22).
 function W.Middle(s, fn)
     local lead = s:match("^|c%x%x%x%x%x%x%x%x") or ""
     local core = sub(s, #lead + 1)
     local tail = sub(core, -2) == "|r" and "|r" or ""
     core = sub(core, 1, #core - #tail)
-    if #core > 100 then return nil end
+    if #core > 120 then return nil end
     local sp = find(core, " ", 1, true)          -- the gate: one plain find, one table read, no hash (lessons 12, 22)
     if not sp or not FIRST[sub(core, 1, sp - 1)] then return nil end
     local heads, tails, at = {}, {}, 1
@@ -57,6 +57,9 @@ function W.Middle(s, fn)
         for _, p in ipairs(tails) do
             if p > a + 1 then
                 local r = fn(Key(sub(core, 1, a) .. "%s" .. sub(core, p)), core, a, p)
+                if not r and byte(core, p - 1) == 46 and p > a + 2 then      -- a full stop right after the slot
+                    r = fn(Key(sub(core, 1, a) .. "%s" .. sub(core, p - 1)), core, a, p - 1)
+                end
                 if r then return r, lead, tail end
             end
         end

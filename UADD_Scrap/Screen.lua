@@ -1,157 +1,286 @@
--- Words Scrap wrote once, when its parts loaded, switched both ways (lesson 15).
---   * Settings pages (Scrap_Config, Sushi OptionsGroups): each page keeps its name (title, also its name in
---     the game's settings list) and its line under the name (subtitle) in fields, and makes its header from
---     them on each rebuild. Ours goes in those fields; the English comes back on off. The settings list's
---     rows on screen: the core's UADD/TreeRows.lua.
---   * The help and patrons pages add buttons with English its code writes (keyed "Code." .. UADD.Hash):
---     those two pages get their own Add for as long as the module is on, which hands the button ours while
---     our words are wanted. Off, the page's own Add is back.
---   * The junk list window (Scrap_Merchant): its two tabs (an icon, then a word) and two buttons; a button's
---     width follows its text, as Scrap does.
---   * The tutorial (CustomTutorials): Scrap's own Register reads the table again. A step already open
---     keeps its text until the next step.
--- Item names, patron names, the copyright line and the game's own words are never changed.
+-- UADD - Scrap: its windows, walked by the core walker (U.Walk): its main window (also inside the merchant's window),
+-- the popup that edits a tag, the welcome window's pages, its settings page, its buttons at the bank. Each text of
+-- theirs that is a whole text of ours shows ours in UADD's Cyrillic font; off and the hold key give the English back.
+--   * The welcome window and the settings page are built of the Sushi library's frames, pooled and lent to any
+--     addon. So a text is asked only while its frame stands under one of the roots here (Owned), and no answer is kept
+--     per FontString.
+--   * A tag's row holds its tag (row.tag): the player's tags stay as typed (lesson 13), also one named as Scrap2's own.
+--     An item's row: the item's name by UADD's item route. Text boxes: their hint only.
+--   * Sushi sizes a header, a card or a checkbox by its text and places the next one under it. Where our text went in
+--     after that, the same methods run again on the next frame (Refit), inner groups first; also after off and the
+--     hold key. Not in combat (lesson 36).
+-- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
 local _, ns = ...
 local U = UADD
+local find = string.find
+
 local S = {}
 ns.Screen = S
 
-local GROUPS = { "Main", "Filters", "Help", "Credits" }
-local WRAP = { Help = true, Credits = true }
-local orig = {}        -- page -> { title, subtitle } in English
-local count = 0
+local KEY, TITLE, MAXUP, CYR = "scrap", "Scrap", 14, "[\208-\210]"
 
-local function Scrap() local a = rawget(_G, "Scrap") return type(a) == "table" and a or nil end
-local function Module(name)
-    local a = Scrap()
-    local m = a and a[name]
-    return type(m) == "table" and m or nil
+local function Scrap2Table() local a = rawget(_G, "Scrap2") return type(a) == "table" and a or nil end
+local function Field(t, k) return type(t) == "table" and rawget(t, k) or nil end
+
+-- ── The roots ───────────────────────────────────────────────────────────────────────────────────
+
+local function Window()
+    local c = rawget(_G, "Scrap2Container")
+    return type(c) == "table" and c.Frame or Field(Scrap2Table(), "Frame")
 end
 
--- A name with an icon glued after it: (the words, the rest).
-local function Split(s)
-    local a, b = s:match("^(.-)(%s*|[TA].*)$")
-    if a then return a, b end
-    return s, ""
+local function Welcome()
+    local lib = LibStub and LibStub("CustomTutorials-2.1", true)
+    local w = Field(Scrap2Table(), "Welcome")
+    local list = w and Field(lib, "frames")
+    return type(list) == "table" and list[w] or nil
 end
+S.Welcome = Welcome
 
-local function English(s)
-    if type(s) ~= "string" then return s end
-    local w, rest = Split(s)
-    local en = ns.Swap.English(w)
-    return en and (en .. rest) or s
-end
-
-local function Ukrainian(s)
-    if type(s) ~= "string" then return s end
-    local w, rest = Split(s)
-    local ua = ns.Swap.Translate(w)
-    return ua and (ua .. rest) or s
-end
-
-local function SetName(g, name)
-    local O = Module("Options")
-    local get = O and O.GetCategory
-    if type(get) ~= "function" or type(name) ~= "string" then return end
-    local ok, cat = pcall(get, g)
-    if not ok or type(cat) ~= "table" or not cat.GetName or cat:GetName() == name then return end
-    U.TreeRows.Name("scrap", cat, orig[g].title, Ukrainian(orig[g].title))       -- its row on screen
-    if cat.SetName then cat:SetName(name) else cat.name = name end
-end
-
-local function Wrap(g, on)
-    if not on then
-        if rawget(g, "Add") then rawset(g, "Add", nil) end
-        return
-    end
-    if rawget(g, "Add") then return end
-    local add = g.Add
-    if type(add) ~= "function" then return end
-    rawset(g, "Add", function(self, kind, text, ...)
-        if kind == "RedButton" and type(text) == "string" and ns.WordsWanted() then
-            text = ns.AL["Code." .. U.Hash(text)] or text
+-- Its settings page: a canvas the game's settings hold, under a name of its own (a name with its icon, kept English).
+local page
+local function Page()
+    if page then return page end
+    local panel = rawget(_G, "SettingsPanel")
+    local list = type(panel) == "table" and panel.categoryLayouts or nil
+    if type(list) ~= "table" then return nil end
+    for cat, layout in pairs(list) do
+        local ok, name = pcall(function() return cat:GetName() end)
+        if ok and type(name) == "string" and find(name, "Scrap2", 1, true) and type(layout) == "table"
+            and type(layout.frame) == "table" then
+            page = layout.frame
+            return page
         end
-        return add(self, kind, text, ...)
-    end)
+    end
+    return nil
+end
+S.Page = Page
+
+local isRoot = setmetatable({}, { __mode = "k" })
+local function Roots()
+    local list = {}
+    local function Put(f)
+        if type(f) == "table" and type(f.GetObjectType) == "function" then isRoot[f] = true list[#list + 1] = f end
+    end
+    Put(Window())
+    local w = Welcome()
+    Put(w)
+    for _, p in ipairs(type(Field(w, "data")) == "table" and w.data or {}) do Put(Field(p, "frame")) end
+    Put(Page())
+    local b = Field(Field(Scrap2Table(), "Buttons"), "buttons")
+    for button in pairs(type(b) == "table" and b or {}) do Put(button) end
+    return list
+end
+S.Roots = Roots
+
+-- Is this frame one of its windows, or in one? (Tips.lua asks too, also before the first walk: none in a fight.)
+function S.Owned(o)
+    local win, wel = Window(), Welcome()
+    for _ = 1, MAXUP do
+        if type(o) ~= "table" then return false end
+        if isRoot[o] or o == win or o == wel then return true end
+        o = U.ParentOf(o)
+    end
+    return false
 end
 
-local function Pages(on)
-    local O = Module("Options")
-    if not O then return end
-    for _, id in ipairs(GROUPS) do
-        local g = rawget(O, id)
-        if type(g) == "table" then
-            local o = orig[g]
-            if not o then
-                o = { title = English(g.title), subtitle = English(g.subtitle) }
-                orig[g] = o
+-- In the list of items?
+function S.InItems(o)
+    local box = Field(Window(), "ItemsBox")
+    for _ = 1, MAXUP do
+        if type(o) ~= "table" then return false end
+        if o == box then return true end
+        o = U.ParentOf(o)
+    end
+    return false
+end
+
+-- ── Sizes ───────────────────────────────────────────────────────────────────────────────────────
+
+local function Run(f, name, ...)
+    if type(f[name]) == "function" then pcall(f[name], f, ...) end
+end
+
+-- One of Sushi's frames by our text (or its English again), its children first.
+local function Size(f, depth)
+    if depth > 8 or not U.CanRead(f) then return end
+    local kids = rawget(f, "Children")
+    if type(kids) == "table" then
+        for _, k in ipairs(kids) do if type(k) == "table" and k.GetObjectType then Size(k, depth + 1) end end
+        Run(f, "Layout", true)
+    elseif type(f.GetFontString) == "function" and f:GetFontString() then
+        if rawget(f, "Indicator") and rawget(f, "Art") then                    -- a card
+            local w, a, i = f:GetWidth(), { f.Art:GetPoint(1) }, { f.Indicator:GetPoint(1) }
+            Run(f, "Layout")
+            if a[1] then f.Art:SetPoint(unpack(a)) end                           -- Scrap2 set these closer to its edge
+            if i[1] then f.Indicator:SetPoint(unpack(i)) end
+            if type(rawget(f, "width")) == "number" and rawget(f, "width") < 1 then f:SetWidth(w) end
+        elseif type(f.MinWidth) == "number" and type(f.WidthOff) == "number" and f.GetChecked then     -- a checkbox
+            f:SetWidth(math.max(f.MinWidth, f:GetTextWidth() + f.WidthOff))
+        elseif rawget(f, "Line") then                                         -- a header
+            Run(f, "OnResize")
+        end
+    end
+end
+
+-- A group of Sushi's with all in it; h: how much higher it became.
+local function Fit(group)
+    local was = group:GetHeight()
+    Size(group, 1)
+    return group:GetHeight() - was
+end
+S.Fit = function(f) if type(f) == "table" then Fit(f) end end       -- a pop-up of its own (Module.lua), off too
+
+local pending = false
+local function Shown(f)
+    local ok, yes = pcall(f.IsVisible, f)
+    return ok and U.Yes(yes)
+end
+local Labels
+local function Refit()
+    if U.AfterCombat(Refit) then return end
+    pending = false
+    U.SafeCall(Labels)
+    local w = Welcome()
+    if w and Shown(w) then
+        local group = Field(w, "widget")
+        if type(group) == "table" then
+            local more = Fit(group)
+            if more ~= 0 then w:SetHeight(w:GetHeight() + more) end
+        end
+    end
+    local p = Page()
+    if p and Shown(p) then
+        for _, f in ipairs(U.Children(p)) do
+            if type(rawget(f, "Children")) == "table" then Size(f, 1) end
+        end
+    end
+end
+-- Once on the next frame, for however many texts changed.
+local function Later()
+    if pending or not (C_Timer and C_Timer.After) then return end
+    pending = true
+    C_Timer.After(0, function() U.SafeCall(Refit) end)
+end
+
+-- ── The words ───────────────────────────────────────────────────────────────────────────────────
+
+local again, tries = false, 0
+local W
+-- A game name was not known yet (its source still loads): look again, a few times.
+local function AskAgain()
+    if again or tries >= 10 or not (C_Timer and C_Timer.After) then return end
+    again, tries = true, tries + 1
+    C_Timer.After(1, function() again = false if ns.On() then U.SafeCall(W.Later) end end)
+end
+
+local popItem = setmetatable({}, { __mode = "k" })            -- an item's name on a pop-up of its own (S.PopupItem)
+
+local function Lookup(en, fs)
+    if type(fs) ~= "table" then return (ns.Words.Translate(en)) end                -- a check asks by text alone
+    local row = U.ParentOf(fs)
+    if popItem[fs] then
+        if not U.SushiPopups.Has(KEY, fs, MAXUP) then return nil, false end
+        local uk, wait = ns.Words.Named(en)
+        if wait then AskAgain() end
+        return uk, false
+    end
+    if not S.Owned(row) then return nil, false end
+    if find(en, CYR) and ns.Bindings.English(en) then Later() return nil, false end      -- Labels, below
+    local tag = Field(row, "tag")
+    if type(tag) == "table" then return ns.Tags.Of(tag), false end                    -- its name, whole
+    local uk, wait = ns.Words.Translate(en)
+    if wait then AskAgain() end
+    if uk and type(row.FireCalls) == "function" then Later() end                  -- a frame of Sushi's
+    return uk, false
+end
+
+W = U.Walk({
+    key = KEY,
+    title = TITLE,
+    On = function() return ns.On() end,
+    Wanted = function() return ns.WordsWanted() end,
+    roots = Roots,
+    Lookup = Lookup,
+    -- The player's tag in Ukrainian in its English line; a key binding's name (Labels).
+    Mixed = function(t) return ns.Words.Mixed(t) or ns.Bindings.English(t) ~= nil end,
+    prefix = { "Scrap2", "CustomTutorials" },
+    font = true,
+    hints = true,                                               -- the search box's hint, never what is typed
+})
+S.W = W
+
+-- The name of the item a pop-up of its own asks about: a FontString of Sushi's canvas in the pop-up.
+function S.PopupItem(f)
+    for _, k in ipairs(type(rawget(f, "Children")) == "table" and f.Children or {}) do
+        if type(k) == "table" and not rawget(k, "Children") and type(k.GetFontString) ~= "function" then
+            for _, r in ipairs(U.Regions(k)) do
+                if r:GetObjectType() == "FontString" then popItem[r] = true W.Hook(r) end
             end
-            g.title = on and Ukrainian(o.title) or o.title
-            g.subtitle = on and Ukrainian(o.subtitle) or o.subtitle
-            if g.title ~= o.title or g.subtitle ~= o.subtitle then count = count + 1 end
-            SetName(g, g.title)
-            if WRAP[id] then Wrap(g, on) end
-            if g.IsVisible and g:IsVisible() and g.UpdateChildren then U.SafeCall(g.UpdateChildren, g, true) end
         end
     end
 end
 
--- A text in its word form for now: ours (on) or Scrap's English (off).
-local function Want(text, on)
-    if type(text) ~= "string" then return nil end
-    local en = ns.Swap.English(text) or text
-    return on and (ns.Swap.Translate(en) or en) or en
-end
-
-local function Tab(tab, on)
-    local t = tab and tab.GetText and tab:GetText()
-    if type(t) ~= "string" then return end
-    local icon, w = t:match("^(|T.-|t%s*)(.*)$")
-    if not icon then icon, w = "", t end
-    local want = Want(w, on)
-    if want and want ~= w then tab:SetText(icon .. want) end
-    if want ~= Want(w, false) then count = count + 1 end
-end
-
-local function Button(b, on)
-    local t = b and b.GetText and b:GetText()
-    local want = Want(t, on)
-    if want and want ~= t then b:SetText(want) end
-    if want then
-        -- Scrap sized it at load from its words, in the font it had before ours (its window still hidden): its own
-        -- fit (text + 20) again, measured in the font it draws now (lesson 5)
-        if ns.Fonts and ns.Fonts.Fit then pcall(ns.Fonts.Fit, b) end
-        if b.GetTextWidth and b.SetWidth then b:SetWidth(b:GetTextWidth() + 20) end
+-- The rows of key bindings on the welcome window's last page show a name read once from a global, which is ours by
+-- then (Bindings.lua): its English goes in, and the walker puts ours over it in our font. Held or off: the global's.
+Labels = function()
+    local w = Welcome()
+    local function Down(f, depth)
+        for _, k in ipairs(type(Field(f, "Children")) == "table" and f.Children or {}) do
+            if type(k) == "table" then
+                local action, label = Field(k, "action"), k.Label
+                local name = type(action) == "string" and rawget(_G, "BINDING_NAME_" .. action)
+                if type(name) == "string" and type(label) == "table" then
+                    local en = ns.Bindings.English(name)
+                    if en and not W.Ours(label) or not en and U.Plain(label:GetText()) ~= name then
+                        label:SetText(en or name)
+                    end
+                elseif depth < 4 then
+                    Down(k, depth + 1)
+                end
+            end
+        end
     end
-    if want and want ~= Want(t, false) then count = count + 1 end
+    if w and Shown(w) then Down(Field(w, "widget"), 1) end
 end
 
-local function List(on)
-    local V = Module("Visualizer") or rawget(_G, "ScrapVisualizer")
-    if type(V) ~= "table" then return end
-    Tab(V.Tab1, on)
-    Tab(V.Tab2, on)
-    Button(V.ForgetButton, on)
-    Button(V.ToggleButton, on)
+-- Such a row draws the global's name the moment it is made, in the game's font: boxes for a frame (lesson 45). Its
+-- class calls UpdateFont last, also when it gives the row back: our name goes out for its English in that same call,
+-- and the walker puts ours in with our font. Off, the global is English and this finds nothing.
+local bound
+local function OnRow(row)
+    local label = type(row) == "table" and row.Label
+    local t = type(label) == "table" and U.Plain(label:GetText())
+    local en = t and find(t, CYR) and ns.Bindings.English(t)
+    if en then label:SetText(en) end
+end
+function S.Rows()
+    local lib = LibStub and LibStub("Sushi-3.3", true)
+    local class = Field(lib, "Keybinding")
+    if not ns.On() or bound == class or type(class) ~= "table" or type(class.UpdateFont) ~= "function" then return end
+    bound = class
+    hooksecurefunc(class, "UpdateFont", ns.Guard(OnRow))
 end
 
-local function Tutorial()
-    local T = Module("Tutorials")
-    local a = Scrap()
-    if T and type(T.Register) == "function" and a and type(a.sets) == "table" then
-        U.SafeCall(T.Register, T)
-    end
+function S.Install()
+    if not ns.On() then return end
+    tries = 0
+    S.Rows()
+    W.Install()
 end
-
-local function Set(on)
-    count = 0
-    Pages(on)
-    U.TreeRows.Show("scrap", on)
-    List(on)
+-- On: walk again; off or held: the English back where ours shows.
+function S.Sync()
+    W.Sync()
+    Later()
 end
-
-function S.Apply() Set(true) end
-function S.Restore() Set(false) end
-S.Tutorial = Tutorial  -- after the table changed (Module.lua): Register reads it
-function S.Count() return count end
+function S.Remove()
+    W.Sync()
+    W.Remove()
+    U.SafeCall(U.Glue.Restore, KEY)      -- a button's font goes back past its label's setters: its own marks after it
+    W.Forget()
+    Later()
+end
+function S.Later() tries = 0 W.Later() end
+function S.Count() return W.Count() end
+function S.Shown() return W.Shown() end

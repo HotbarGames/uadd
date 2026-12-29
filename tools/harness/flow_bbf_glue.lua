@@ -164,7 +164,7 @@ end
 R.kick = function()
     local out = {}
     BetterBlizzFramesDB.kickPopupEnabled = true
-    local ok, err = pcall(BBF.ToggleKickPopup)
+    local ok, err = xpcall(BBF.ToggleKickPopup, function(e) return tostring(e) .. " " .. debugstack(2, 4, 0) end)
     local fs = BBF.kickPopupFrame and BBF.kickPopupFrame.label
     if not fs then return Res(out, "the interrupt line is made", false, tostring(err)) end
     Res(out, "the interrupt line is made", ok, err)
@@ -214,12 +214,13 @@ end
 -- Every popup by its own builder: text, text under it, each button; the news ones stay English.
 R.popups = function()
     local out, n, en, mix, bad, news, cut = {}, 0, {}, {}, {}, 0, {}
-    local NEWS = { BBF_UPDATE_220 = true, BBF_FOREVER_COMBO_REWORK = true, BBF_RACIAL_INDICATOR_RACES = true }
+    local NEWS = { BBF_UPDATE_220 = true, BBF_UPDATE_226 = true, BBF_FOREVER_COMBO_REWORK = true, BBF_RACIAL_INDICATOR_RACES = true }
     local keys = {}
     for k in pairs(BBF.popupBuilders) do keys[#keys + 1] = k end
     table.sort(keys)
     for _, k in ipairs(keys) do
-        local ok, err = pcall(BBF.ShowPopup, k, { name = "wobbly", profileName = "wobbly", text = "wobbly", listName = "auraBlacklist" })
+        local ok, err = pcall(BBF.ShowPopup, k, { name = "wobbly", profileName = "wobbly", text = "wobbly", listName = "auraBlacklist",
+            label = V("Force_English_GUI"), isToggle = true })
         if not ok then ok, err = pcall(BBF.ShowPopup, k, V("Force_English_GUI")) end
         M.wait(0.1)
         local p = ok and BBF.BBG.IsPopupShown(k)
@@ -264,7 +265,7 @@ R.popups = function()
     Res(out, "every popup shows", #bad == 0, #keys .. " popups; not shown: " .. M.list(bad, 12))
     Res(out, "popup texts and buttons are whole", #mix == 0 and n > 40, n .. " ours; mixed: " .. M.list(mix))
     Res(out, "each popup text left English is kept on purpose", #gaps == 0, M.list(gaps, 30) .. " | kept " .. M.list(kept))
-    Res(out, "the 3 news popups stay English", news > 3, news .. " texts")
+    Res(out, "the news popups stay English", news > 3, news .. " texts")
     Res(out, "each popup button holds its words", #cut == 0, M.list(cut))
     return out
 end

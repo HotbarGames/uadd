@@ -274,4 +274,4 @@ MUTANTS.update(_FEED)
 from flow_ofa_mut_ptip import MUTANTS as _PTIP  # noqa: E402  step 32 (PlayerTip.lua)
 MUTANTS.update(_PTIP)
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua",
-             "Lost.lua"}  # in the core UADD folder
+             "Lost.lua", "CodeText.lua"}  # in the core UADD folder

@@ -41,7 +41,11 @@ local FROM = "AddOns[/\\]ShortestPathForever[/\\]"
 local arrows = setmetatable({}, { __mode = "k" })
 local seen = setmetatable({}, { __mode = "k" })    -- frame -> true (made by it, looked at) or false (not its)
 
+-- Its files run at login or later (ForeverCoreRun.lua, 1.62), so its tracker section may come after our install: each
+-- walk (a new frame of its starts one) puts the layout hook in while it is missing.
+local HookLayout
 local function Roots()
+    if HookLayout then U.SafeCall(HookLayout) end
     local list = {}
     for _, name in ipairs(ROOTS) do
         local f = rawget(_G, name)
@@ -96,6 +100,11 @@ local W = U.Walk({
             local okT, where = pcall(Tracked, fs)
             if not okT or where == "out" then return nil, false end
             if where == "in" then return ns.Journey.Translate(en) end
+            local p = U.ParentOf(fs)
+            if p and arrows[p] then                    -- its quest lines, for the goal it built them from (Objectives.lua)
+                if fs == rawget(p, "Lines") then return ns.Objectives.Translate(en, rawget(p, "linesFor")) end
+                if fs == rawget(p, "ArrivalLines") then return ns.Objectives.Translate(en, rawget(p, "arrivalFor")) end
+            end
         end
         return ns.Words.Translate(en)
     end,
@@ -111,16 +120,17 @@ local function IsText(x)
     return ok and kind == "FontString"
 end
 
--- Made by it, one frame ago: the arrow once its two texts are there; a root from now on, walked after combat.
+-- Made by it, one frame ago: the arrow once its two texts are there, or its cast prompt (the same file: an .Icon and the
+-- text .Action, "Cast <spell>", "Use <item>"); a root from now on, walked after combat.
 local function Settle(f)
-    if not (IsText(rawget(f, "Distance")) and IsText(rawget(f, "Lines"))) then return end
+    if not (IsText(rawget(f, "Distance")) and IsText(rawget(f, "Lines"))) and not IsText(rawget(f, "Action")) then return end
     arrows[f] = true
     if ns.On() then W.Later() end
 end
 
 -- Every frame of every addon that makes a text passes here (lesson 84): its name, kind and parent are read once for
 -- both tests. "arrow": a nameless plain Frame right under UIParent; its Create sets these two before its first text,
--- so other addons' frames never pay for the stack (lesson 12). "row": a nameless Frame or Button under the panel;
+-- so other addons' frames never pay for the stack (lesson 12); its cast prompt sets .Icon, no .Action yet. "row": a nameless Frame or Button under the panel;
 -- the panel is under UIParent, so a walk that reaches UIParent has passed it by.
 local function Kind(f)
     if f:GetName() ~= nil then return nil end
@@ -128,7 +138,11 @@ local function Kind(f)
     if kind ~= "Frame" and kind ~= "Button" then return nil end
     local p, ui = f:GetParent(), rawget(_G, "UIParent")
     if p == ui then
-        if kind ~= "Frame" or type(rawget(f, "idle")) ~= "number" or type(rawget(f, "Mover")) ~= "table" then return nil end
+        if kind ~= "Frame" then return nil end
+        local icon = rawget(f, "Icon")
+        if icon == nil and rawget(f, "idle") == nil then return nil end         -- most frames: two table looks
+        local arrow = type(rawget(f, "idle")) == "number" and type(rawget(f, "Mover")) == "table"
+        if not arrow and (type(icon) ~= "table" or rawget(f, "Action") ~= nil) then return nil end
         return U.CalledFrom(FROM) == true and "arrow" or nil
     end
     local panel = rawget(_G, PANEL)
@@ -253,7 +267,7 @@ local function Laid(sec)
     if not ns.On() or (InCombatLockdown and InCombatLockdown()) then return end
     W.Walk(sec)
 end
-local function HookLayout()
+HookLayout = function()
     local sec = rawget(_G, TRACKER)
     if laid or type(sec) ~= "table" or type(sec.LayoutContents) ~= "function" or not ns.On() then return end
     laid = true

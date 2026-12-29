@@ -236,9 +236,8 @@ English. `/uadd wtw off`: English; `on`: Ukrainian.
 - GatherMate2's real windows: whether it loads on Forever at all (its TOC is for the main game), the
   Settings pages on real category IDs and their fit, the launcher tooltip, the pin menu, and that gathering
   still saves nodes while the module is on are only seen in the real client.
-- Scrap's real windows: whether UALL Forever puts its own word on a Scrap tab or title, whether «Корисне» and
-  «Мотлох» fit the junk list tabs, the key bindings list font (letters or boxes), the settings list page names
-  after a switch, and the tutorial steps are only seen in the real client.
+- Scrap's real windows: whether UALL Forever puts its own word on a Scrap title, the tags' and filters' fit, the key
+  bindings list font (letters or boxes) and the welcome window's pages are only seen in the real client.
 - Speedy AutoLoot's real loot display: the font of the anchor's label and test entries, whether they fit the
   box, and that real loot lines keep the game's item names and money are only seen in the real client.
 - Waypoint UI's real windows: the settings and prompt fonts (letters or boxes), whether the Ukrainian fits its

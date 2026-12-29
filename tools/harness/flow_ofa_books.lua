@@ -108,6 +108,10 @@ R.books = function()
     Is("search: a wing, whole", "Quest, Gizmo Keep: Cog Wing", F("Quest, %s", "Твердиня гаджетів — Крило зубців"))
     Is("quest prep: a dungeon no source has: whole English", "Quest preparation: Wobbly Keep", false)
     Is("search: no dungeon of its own: whole English", "Quest, Wobbly Gizmo", false)
+    -- its Library Books page's second NPC (UI/Books.lua :118)
+    local FOUR = "Set 4 and the 35 book reward: %s"
+    Is("books: who takes set 4", FOUR:format("Plonk Wobbler"), F(FOUR, "Плонк Хиткий"))
+    Is("books: an NPC no source has: whole English", FOUR:format("Wobbly Plonker"), false)
     -- its quest tracker
     local QH = O("Quests")
     Is("tracker: its title with the dungeon", "Quests - Gizmo Keep", QH and (QH .. " - Твердиня гаджетів"))

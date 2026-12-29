@@ -152,9 +152,16 @@ end
 -- Its durability line after a death (its print: two words of L around a whole percent, a "." after it):
 -- "<Code.127ff946> <n>% <Code.5312a87e>.". Ours only when both parts are those two keys and n is a bare number of 1-3
 -- digits; else nil (the whole line English, lesson 6). The cheap test first (lesson 12): a "." at the end and "% "
--- after a digit, then two hashes.
+-- after a digit, then two hashes. Since 1.60.50 worn slots may follow in a colour (Slots.lua Tail): all ours or nil.
 local DUR_A, DUR_B = "Code.127ff946", "Code.5312a87e"
 local function Durability(s)
+    local slots
+    if sub(s, -3) == ".|r" then
+        local at = find(s, ". |c", 1, true)
+        slots = at and ns.Slots.Tail(sub(s, at + 2), Whole)
+        if not slots then return nil end
+        s = sub(s, 1, at)
+    end
     if byte(s, -1) ~= 46 then return nil end                       -- "."
     local e = find(s, "% ", 2, true)
     if not e then return nil end
@@ -170,7 +177,7 @@ local function Durability(s)
     if head == "" or tail == "" or Key(head) ~= DUR_A or Key(tail) ~= DUR_B then return nil end
     local a, b = ns.LP[DUR_A], ns.LP[DUR_B]
     if type(a) ~= "string" or type(b) ~= "string" or a == "" or b == "" then return nil end
-    return a .. " " .. sub(before, d) .. "% " .. b .. "."
+    return a .. " " .. sub(before, d) .. "% " .. b .. "." .. (slots and " " .. slots or "")
 end
 W.Durability = Durability                         -- for the checks (feed it the real line)
 
@@ -180,7 +187,7 @@ local function Look(s)
     uk = Piece(s, 0)
     if uk == nil and find(s, "|n", 1, true) then uk = Lines(s, "|n") end
     if uk == nil and find(s, "\n", 1, true) then uk = Lines(s, "\n") end
-    return uk
+    return uk or ns.Slots.One(s)                  -- last: a word of its own ("Back") is not a slot
 end
 
 -- Our Ukrainian for one whole English text, or nil.
@@ -226,7 +233,7 @@ end
 function W.Maybe(en)
     local s = U.Plain(en)
     if not s or s == "" or #s > MAXLEN or find(s, CYR) then return false end
-    if ns.LP[Key(s)] ~= nil then return true end
+    if ns.Slots.One(s) or ns.LP[Key(s)] ~= nil then return true end
     local h = Head(s)
     return h ~= s and h ~= "" and ns.LP[Key(h)] ~= nil
 end

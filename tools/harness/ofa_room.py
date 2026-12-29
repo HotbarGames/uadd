@@ -83,7 +83,7 @@ SHAPES = {
     "UI/ProfessionRecipes.lua": ('b:SetWidth(400)', 't:SetPoint("TOPLEFT", 12, -9)'),
     "UI/Welcome.lua": ('local W, H = 600, 470', 'title:SetPoint("TOPLEFT", 52, -14)',
                        'close:SetPoint("TOPRIGHT", -12, -12)'),
-    "QoL.lua": ("local MAXC, CARD_W, CARD_H, GAP, ICON = 4, 270, 64, 6, 46",),
+    "QoL/Buffs.lua": ("local MAXC, CARD_W, CARD_H, GAP, ICON = 4, 270, 64, 6, 46",),
     "Flights.lua": ("local W, PAD, H = 210, 7, 44", "local room = math.max(40, W - PAD - 26 - 6 - tw - 6 - 22 - PAD - 4)"),
 }
 

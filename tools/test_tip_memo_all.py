@@ -39,6 +39,13 @@ EXEMPT = {
         "its Maybe also reads the tooltip's owner (RowTitle: a line equal to the hovered row's title, a game name): "
         "kept by text, a zone name once seen on a row would be tried on every other tooltip, or one seen elsewhere "
         "first would stay English on the row",
+    "UADD_ShortestPathForever/Chat.lua":
+        "its words' gate is kept by text (U.MemoMaybe in the file), but its Maybe also reads the tooltip's owner (Pin: "
+        "a game name alone on one of its map pins): kept by text, a town seen first on another tooltip would stay "
+        "English on the pin, or one seen on a pin would be tried on every other tooltip",
+    "UADD_Scrap/Tips.lua":
+        "its Maybe is only the tooltip's owner (one flag, set at SetOwner: Scrap's own rows and buttons) and then a "
+        "table look-up: kept by text, a line seen first on another tooltip would stay English on Scrap's",
 }
 
 MENTION = re.compile(r"TipLines")

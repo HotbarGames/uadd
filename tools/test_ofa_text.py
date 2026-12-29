@@ -160,7 +160,7 @@ class Guards(unittest.TestCase):
     BAD = {
         "addon messages": r"SendAddonMessage",
         "its saved data written": r"OneForAll(?:Char)?DB\s*(?:\.[\w.]+|\[[^\]]+\])\s*=[^=]",
-        "its L or metatables": r"FLT\.L\b|setmetatable",
+        "its L or metatables": r"FLT\.L\b|setmetatable(?!\s*\(\s*\{)",      # on a new table of ours only
         "a hook on a game or name API": r"hooksecurefunc\s*\(\s*[\"']?(?:C_Item|C_Spell|C_Map|GetTradeSkillLine|"
                                         r"UnitName|LNum|Name)\b|hooksecurefunc\s*\(\s*(?:C_Item|C_Spell|C_Map|FLT|F)\s*,"
                                         r"\s*[\"'](?:LNum|Name)",
@@ -172,7 +172,7 @@ class Guards(unittest.TestCase):
     def test_files_listed(self):
         self.assertEqual(set(module_code()), {"Words.lua", "Joined.lua", "Routed.lua", "Glued.lua", "Chars.lua", "Tames.lua", "Pets.lua",
                                                 "Trained.lua", "Extras.lua", "Rares.lua", "Readers.lua", "Books.lua", "Gear.lua", "Bis.lua", "PlayerTip.lua", "Sets.lua", "Reals.lua", "Fit.lua", "CardWait.lua", "FlightRoom.lua", "Feed.lua", "ButtonRoom.lua", "Cards.lua", "CapsRoom.lua", "Caps.lua", "Born.lua", "Screen.lua", "Menus.lua", "Chat.lua",
-                                                "Language.lua", "Module.lua", "SelfTest.lua"})
+                                                "Family.lua", "Later.lua", "SetWords.lua", "Language.lua", "Module.lua", "SelfTest.lua"})
         toc = (MOD / "UADD_OneForAll.toc").read_text(encoding="utf-8")
         for name in module_code():
             self.assertIn(name, toc)
@@ -188,6 +188,7 @@ class Guards(unittest.TestCase):
         for planted in ('SendAddonMessage("x")', "OneForAllDB.language = 1", 'hooksecurefunc(C_Item, "GetItemInfo", f)',
                         '_G["X"] = 1', "f.AddMessage = g", 'hooksecurefunc("CreateFrame", f)', "setmetatable(t, m)"):
             self.assertTrue(any(re.search(rx, planted) for rx in self.BAD.values()), planted)
+        self.assertFalse(re.search(self.BAD["its L or metatables"], 'setmetatable({}, { __mode = "k" })'))
 
     def test_game_names_through_routes(self):
         words = module_code()["Words.lua"]

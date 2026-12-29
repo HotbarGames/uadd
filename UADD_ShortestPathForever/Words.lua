@@ -221,9 +221,9 @@ end
 
 -- fn(s) through the cache: an answer or a miss with no route asked is kept; a route's miss or wait is asked again.
 local function Run(s, fn)
+    P.asked = false
     local hit = cache[s]
     if hit ~= nil then return hit or nil end
-    P.asked = false
     local ok, uk = pcall(fn, s)
     if not ok then
         pcall(U.ReportError, tostring(uk))
@@ -295,3 +295,4 @@ function W.Forget()
     pcall(P.Forget)
 end
 function W.CacheSize() return ncache end
+function W.Waited() return P.asked == true end    -- the last answer was a "not now" (Chat.lua: its tooltip asks again)

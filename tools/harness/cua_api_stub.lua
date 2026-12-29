@@ -18,6 +18,7 @@ S.WORDS = {
     spell = { [301] = "Іржавий вогник" },
     quest = { [401] = "Пошук ґаджета" },
 }
+S.LINES = { ["Wobbly Grunter"] = "Хиткий бурчун", ["Zorbel Medic"] = "Зорбельський лікар" }   -- by the NPC's English
 S.OPTION = { zone = "translate_zone", npc = "translate_npc", item = "translate_item", spell = "translate_spell",
              quest = "translate_quest" }
 
@@ -64,5 +65,13 @@ function S.Make(version)
         GetSpellName = function(id, en) return Answer("spell", id) end,
         GetQuestTitle = function(id) return Answer("quest", id) end,
         GetQuestObjective = function(id, en) return Answer("quest", id), false end,
+        -- Any whole positive id, as the real one (an unknown quest: the name by its English): "<name>: 0/4 вбито".
+        GetQuestObjectiveLine = function(id, en)
+            local n, name = tostring(en):match("^(%d+/%d+) (.-) slain$")
+            local ua = Answer("quest", id)
+            if S.odd then return ua end
+            if Off("quest") or type(id) ~= "number" or id < 1 then return nil end
+            return name and S.LINES[name] and (S.LINES[name] .. ": " .. n .. " вбито") or nil
+        end,
     }
 end

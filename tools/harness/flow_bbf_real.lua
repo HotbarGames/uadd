@@ -65,3 +65,12 @@ function M.list(t, top)
     for i = 1, math.min(#t, top or 6) do out[i] = M.Flat(t[i]):sub(1, 90) end
     return #t .. (#t > 0 and ": " .. table.concat(out, " ; ") or "")
 end
+
+-- A file of its that did not load hides its windows and words from every step here.
+function M.Loads(out, Res)
+    local broken = {}
+    for _, e in ipairs(H.errors) do
+        if type(e) == "table" and tostring(e.where):find("^load ") then broken[#broken + 1] = e.where .. ": " .. tostring(e.msg) end
+    end
+    Res(out, "each of its files loads", #broken == 0, M.list(broken, 20))
+end

@@ -26,6 +26,8 @@ CUTS = {
     # Names.lua takes an item button's text for its item's name without comparing.
     "itemsource": ("Names.lua", "if ItemName(iid) ~= en or not N.Wanted() then return nil end",
                    "if not N.Wanted() then return nil end"),
+    # Names.lua does not know the portrait: the NPC's name under it stays English.
+    "portrait": ("Names.lua", "if IsPortrait(b) then", "if false then"),
     # Names.lua cuts after one space only: the real line has two after the level ("|r " + "%s %s"), so the title is
     # asked with an edge space, the sources refuse it, and every quest button with a level stays English.
     "onespace": ("Names.lua", 'text:match("^(|c%x%x%x%x%x%x%x%x[^|]*|r +)([^ ].*)$")',
@@ -33,7 +35,7 @@ CUTS = {
 }
 
 UA = {"title": "Хиткий ґаджет", "quest": "|cffffff0012|r  Хиткий ґаджет", "plain": "    Хиткий ґаджет",
-      "item": "Іржавий ґаджет"}
+      "item": "Іржавий ґаджет", "portrait": "Хиткий коваль"}
 STAY = ("late", "gossip", "stale")
 
 
@@ -103,6 +105,8 @@ def steps(F, c, M, check):
     title = txt(M.cuaText("title"))
     chk("cua: UALL Forever loaded: the names stay English, nothing asked",
         title == "The Wobbly Gizmo" and int(M.cuaAsked()) == n0, [title, int(M.cuaAsked()) - n0])
+    chk("cua: UALL Forever loaded: the portrait's name its layer left English is ours",
+        txt(M.cuaText("portrait")) == UA["portrait"], txt(M.cuaText("portrait")))
     M.cuaUallf(False)
     M.cuaMode("throw")
     M.cuaShow()

@@ -17,8 +17,7 @@
 -- Questie keeps built lines for units the game hides (SecretUnitTooltipCache): dropped when our answers change.
 
 local _, ns = ...
-local U = UADD
-local L, N, T = ns.Locale, ns.Names, ns.Tracker
+local U, L, N, T = UADD, ns.Locale, ns.Names, ns.Tracker
 local Q = {}
 ns.TooltipLines = Q
 
@@ -64,8 +63,8 @@ local function CheckSource()
     local now = GetTime()
     if sigAt and now - sigAt < SIG_EVERY then return end
     sigAt = now
-    local ok, s = pcall(function() return UADD.UALL.ProviderSig() end)
-    s = ok and s or ""
+    local ok, s = pcall(function() return U.UALL.ProviderSig() .. tostring(U.UALL.cua.QuestsOn()) end)
+    if not ok then s = "" end
     if s ~= sig then sig = s Forget() end
 end
 
@@ -117,29 +116,29 @@ local function Shape(ua, count)
     return ua:sub(1, a - 1) .. SLOT .. ua:sub(b + 1)
 end
 
--- objectives: { { Type, Id } }. The name Names.lua has for the one this line names, and that one's kind.
+-- objectives: { { Type, Id }, of = { [it] = quest id } }. The named one's Names.lua name, kind, quest id (or the first's).
 local function ById(name, objectives)
-    local kinds
+    local mob, of, kinds, first, quest = name:match("^(.+) slain$"), objectives.of or {}
     for _, o in ipairs(objectives) do
         local kind = type(o) == "table" and KIND[o.Type]
+        first = first or of[o]
         if kind and type(o.Id) == "number" then
             local fixed, raw = N.EnglishNames(kind, o.Id)
             if name == fixed or name == raw then
-                local map = N.maps[kind]
-                local ua = Whole(name, map and map[o.Id])
+                local ua = Whole(name, N.maps[kind] and N.maps[kind][o.Id])
                 if ua then return ua, kind end
-                kinds = kind
-            end
+                kinds, quest = kind, of[o]
+            elseif mob and (mob == fixed or mob == raw) then quest = of[o] end
         end
     end
-    return nil, kinds
+    return nil, kinds, quest or first
 end
 
 -- The whole Ukrainian for a text, or nil. Get: gives the tooltip's objectives, only when a line needs them.
 local function Answer(body, Get)
     local name, count, key = Count(body)
     if not name:find("%a") then return nil end
-    local ua, kind = ById(name, Get())
+    local ua, kind, quest = ById(name, Get())
     if ua then                                        -- the name is in the key once, at its start or its end
         local at = key:find(name, 1, true)
         return Fill(key:sub(1, at - 1) .. ua .. key:sub(at + #name), count)
@@ -147,7 +146,7 @@ local function Answer(body, Get)
     local known = memo[key]
     if known ~= nil then return known and Fill(known, count) or nil end
     Q.asked = Q.asked + 1
-    local line, wait = UADD.UALL.Objective(body)
+    local line, wait = UADD.UALL.Objective(body, quest)
     local shape = Shape(Whole(body, line), count)
     if not shape and kind then
         local one, wait2 = UADD.UALL[kind](name)
@@ -182,19 +181,20 @@ end
 
 local function OfKey(key)                             -- what Questie registered for this unit or item
     local tips = Module("QuestieTooltips")
-    local out, list = {}, tips and type(tips.lookupByKey) == "table" and tips.lookupByKey[key]
-    for _, t in pairs(type(list) == "table" and list or {}) do out[#out + 1] = type(t) == "table" and t.objective or nil end
+    local out, list = { of = {} }, tips and type(tips.lookupByKey) == "table" and tips.lookupByKey[key]
+    for _, t in pairs(type(list) == "table" and list or {}) do
+        local o = type(t) == "table" and t.objective
+        if o then out[#out + 1], out.of[o] = o, t.questId end
+    end
     return out
 end
 
 local function OfQuests(quests)                       -- the objectives of the quests a pin lists
-    local player = Module("QuestiePlayer")
+    local player, out = Module("QuestiePlayer"), { of = {} }
     local log = player and player.currentQuestlog
-    local out = {}
     for id in pairs(type(log) == "table" and type(quests) == "table" and quests or {}) do
-        local quest = log[id]
-        local list = type(quest) == "table" and quest.Objectives
-        for _, o in pairs(type(list) == "table" and list or {}) do out[#out + 1] = o end
+        local list = type(log[id]) == "table" and log[id].Objectives
+        for _, o in pairs(type(list) == "table" and list or {}) do out[#out + 1], out.of[o] = o, id end
     end
     return out
 end

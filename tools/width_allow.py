@@ -155,7 +155,7 @@ ALLOW = {
             10:639a1ec8/fe5b5307 12:69153b6a/aa28e451 13:5c5797b6/a7d2732b 18:49b2a4a1/d9b17992"""),
         ("section heading over a settings list: free text on its own line", "10:624627f0/64aa0f1a 13:8c9ca91d/a8b43cc2"),
         ("tooltip line, list row, list heading or search hint with room to spare", """
-            12:1167ade7/737f86bc 13:055e9447/9a3cc70a 15:d1502418/daa1a5e6 19:7f460fb1/f8c2d15e"""),
+            12:1167ade7/737f86bc 13:055e9447/9a3cc70a 15:d1502418/daa1a5e6 19:7f460fb1/f8c2d15e 25:78423057/25ea64a9"""),
         ("panel tab: the tab takes its text's width and the addon fits the row (tighter padding, then cut with "
          "hover); three or four short words fit", "5:0e0cdab0/edec463a 6:a6b5d595/f47f843e 6:b190027c/d6d8a9c0"),
         ("dropdown caption or choice in a 146 px dropdown; the word fits", "6:a77cefc0/b493b1c7 6:acae5503/9068ff05 "
@@ -268,9 +268,7 @@ ALLOW = {
     "UADD_ShortestPathForever": _base("""
         22:2957e856/317ee8be 4:7c8a4b57/70457d70
     """),
-    "UADD_Syndicator": _base("""
-        5:0f88d15a/177dd022
-    """),
+    "UADD_Syndicator": _base("5:0f88d15a/177dd022"),
     "UADD_TellMeWhen": _base("""
         12:00fda57b/8fa9adc1 18:87ec0205/df2c0966 4:7c8646ce/09eb118e 4:7c86cb0e/e3900ac9
     """),
@@ -297,4 +295,5 @@ ALLOW = {
     },
 }
 from width_allow_bbf import ALLOW_BBF  # noqa: E402  (BetterBlizzFrames, split for size)
-ALLOW["UADD_BetterBlizzFrames"] = ALLOW_BBF
+from width_allow_scrap import ALLOW_SCRAP  # noqa: E402
+ALLOW.update(UADD_BetterBlizzFrames=ALLOW_BBF, UADD_Scrap=ALLOW_SCRAP)

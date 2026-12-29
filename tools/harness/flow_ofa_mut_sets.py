@@ -38,3 +38,5 @@ MUTANTS = {
     "realsroute": ("Reals.lua", "W.ROUTED[#W.ROUTED + 1] = Rewards", "", 27),
     "realshead": ("Reals.lua", "if not uk then return false end", "if not uk then uk = head end", 27),
 }
+from flow_ofa_mut_623 import MUTANTS as _623  # noqa: E402  steps 33, 34 (6.23.0: Later.lua, SetWords.lua)
+MUTANTS.update(_623)

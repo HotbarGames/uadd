@@ -1,4 +1,4 @@
--- Made by tools/make_spf_text.py build from Shortest Path Forever 1.59.5. Do not edit: change the review files
+-- Made by tools/make_spf_text.py build from Shortest Path Forever 1.62.0. Do not edit: change the review files
 -- (local/spf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -34,6 +34,7 @@ T["Code.7c82ebc1"] = "Банк"
 T["Code.f853f0bc"] = "Аукціон"
 T["Code.945e4f91"] = "Трансмогрифікатор"
 T["Code.14f13df1"] = "Поштова скринька"
+T["Code.59658555"] = "Вогнище"
 T["Code.31af49ef"] = "Постійне вогнище для рецептів кулінарії, яким воно потрібне."
 T["Code.d3685266"] = "Торговці"
 T["Code.32aab22d"] = "Тренери"
@@ -52,10 +53,12 @@ S["Code.23bb0d5b"] = "t"
 T["Code.b176ed2a"] = "Послуги поблизу"
 T["Code.acc2903c"] = "Відкрити послуги поблизу"
 T["Code.e5460ae9"] = "Ваше розташування недоступне"
+T["Code.6ef06791"] = "Звідси туди дороги немає."
 T["Code.7c94b1cb"] = "корабель"
 T["Code.7f326fec"] = "дирижабль"
 T["Code.7c9a14b4"] = "підйомник"
 T["Code.7c9e9d59"] = "трамвай"
+T["Code.96939958"] = "Шукаю найшвидший шлях…"
 T["Code.cb609b81"] = "Показати на карті"
 T["Code.dd934bee"] = "Пошук послуг і товарів"
 T["Code.ad9b1335"] = "Послуг поблизу немає."
@@ -274,6 +277,3 @@ T["Code.83611899"] = "Наскільки близько треба підійт�
 T["Code.6dc45877"] = "Допуск відхилення"
 T["Code.da821a06"] = "Наскільки можна відійти від пішого шляху, перш ніж почнеться пошук нового."
 T["Code.c91fb873"] = "Стрілки на табличці імені НІП"
-T["Code.92c283c9"] = "Показуються над табличкою імені НІП, до якого веде подорож із розділу Послуги поблизу."
-T["Code.17df8f12"] = "Маршрути"
-T["Code.32a2352b"] = "Обходити зони понад мій рівень"

@@ -4,7 +4,7 @@
 -- read-only, never throws and gives nil for "no translation". We use:
 --   zones              GetZoneName(english)
 --   NPCs, items, spells by id: GetNpcName(id, nil, english), GetItemName(id, english), GetSpellName(id, english)
---   quest titles by id GetQuestTitle(id)
+--   quest titles by id GetQuestTitle(id); a quest's goal GetQuestObjective, its objective lines GetQuestObjectiveLine
 -- The English, when given, lets ClassicUA fill a name template ("(Rank 2)") or an item's suffix ("of the Bear");
 -- an item word by id that would drop a suffix of the English is no word (Word).
 -- A route asks by id only when its caller gives one: UADD.UALL.Item(english, itemId) and the like.
@@ -186,6 +186,41 @@ cua.api = {
     end,
     State = function() return dead, errors, calls end,
 }
+
+-- ── One objective line of a quest ("0/4 <NPC> slain"), by the quest's id ──────────────────────
+-- For U.Objective (uall_obj.lua): cua.QuestLine(questId, line) -> ClassicUA's Ukrainian or nil; second: true = not now.
+-- GetQuestObjectiveLine takes any real quest id: it knows the quest's own tasks, then the name in the line by English.
+-- Both numbers of the count must be in its answer. Not kept here: it checks the player's options on each call.
+-- cua.QuestsOn(): ClassicUA is active and the player has its quest texts on.
+function cua.QuestsOn()
+    local ok, yes = pcall(function()
+        local o = _G.ClassicUA_Options
+        return cua.Active() and type(o) == "table" and A.Yes(o[OPT.quest])
+    end)
+    return ok and yes == true
+end
+function cua.QuestLine(questId, line)
+    local ok, ua, wait = pcall(function()
+        local id, en = Id(questId), English(line)
+        if not id or not en or not cua.QuestsOn() then return nil end
+        local t = On()
+        if not t then return nil, Waiting() or nil end
+        if type(t.GetQuestObjectiveLine) ~= "function" then return nil end
+        local fine, text = pcall(t.GetQuestObjectiveLine, id, en)
+        if not fine then
+            errors = errors + 1
+            if errors >= MAX_ERRORS then dead = true end
+            return nil
+        end
+        text = Good(text)
+        local count = en:match("^%d+/%d+") or en:match("%d+/%d+$")
+        if not text or (count and not text:find(count, 1, true)) then return nil end
+        calls = calls + 1
+        return (text:gsub("^[\208-\210][\128-\191]", A.UpperUk))     -- its names start small: "кобольд-шкідник: 0/6 вбито"
+    end)
+    if ok then return ua, wait end
+    return nil
+end
 
 -- ── A quest's goal text, by the quest's id ────────────────────────────────────────────────────
 -- UADD.UALL.QuestGoal(questId, english): the whole text a quest tells its goal with ("X wants you to kill 8 Y."), in

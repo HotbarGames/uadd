@@ -4,7 +4,8 @@
 --   * quest row: "[NN] " + title + " (tag)": the title by U.UALL.Quest (the line's quest ID; the client's title for
 --     it must be in the line), the tag by our word, the level mark only digits and marks.
 --   * objective: "- N/M <item>" or "- <item>: N/M" (and a " (N%)" end) by U.UALL.Item; "- " + its turn-in or failed
---     global by our word. Any other objective (a sentence of the game's): English.
+--     global by our word. Any other objective (a kill line, a sentence of the game's): U.UALL.Objective with the
+--     row's quest ID (lesson 116), else English.
 --   * the header: its Blizzard global by our word (Tracker.lua shows it only in a font with our letters).
 -- A game name no source has, an unknown part: nil (lessons 6, 7, 9, 20, 34, 40). No English of EllesmereUI here;
 -- the globals are the game's own, read at run time.
@@ -58,14 +59,8 @@ local function Quest(en, id)
     return prefix .. uk .. tag
 end
 
-local function Objective(en)
-    local body = en:match("^%- (.+)$")
-    if not body then return nil end
-    for name, uk in pairs(OBJ) do
-        if Global(name) == body then return "- " .. uk end
-    end
-    local pct = body:match("( %(%d+%%%))$") or ""
-    if pct ~= "" then body = body:sub(1, #body - #pct) end
+-- body: "N/M <item>" or "<item>: N/M" -> ours, else nil (a second return true: "wait").
+local function ItemLine(body)
     local have, need, item = body:match("^(%d+)/(%d+) (.+)$")
     local front = true
     if not have then
@@ -75,8 +70,24 @@ local function Objective(en)
     if not item or item == "" then return nil end
     local uk, wait = U.UALL.Item(item)
     if type(uk) ~= "string" or not uk:find(CYR) then return nil, wait end
-    if front then return "- " .. have .. "/" .. need .. " " .. uk .. pct end
-    return "- " .. uk .. ": " .. have .. "/" .. need .. pct
+    if front then return have .. "/" .. need .. " " .. uk end
+    return uk .. ": " .. have .. "/" .. need
+end
+
+local function Objective(en, id)
+    local body = en:match("^%- (.+)$")
+    if not body then return nil end
+    for name, uk in pairs(OBJ) do
+        if Global(name) == body then return "- " .. uk end
+    end
+    local pct = body:match("( %(%d+%%%))$") or ""
+    if pct ~= "" then body = body:sub(1, #body - #pct) end
+    local uk, wait = ItemLine(body)
+    if uk then return "- " .. uk .. pct end
+    if type(id) ~= "number" or not U.UALL.Objective then return nil, wait end
+    local line, later = U.UALL.Objective(body, id)
+    if type(line) ~= "string" or not line:find(CYR) then return nil, wait or later end
+    return "- " .. line .. pct
 end
 
 -- role: "header" or "line"; line: the row (its kind and id, set by the tracker before its text).
@@ -90,6 +101,6 @@ function ns.TrackerRead(role, line, en)
     local kind = rawget(line, "kind")
     if kind == "zone" then return Zone(en) end
     if kind == "quest" then return Quest(en, rawget(line, "id")) end
-    if kind == "obj" then return Objective(en) end
+    if kind == "obj" then return Objective(en, rawget(line, "id")) end
     return nil                                     -- recipes, timers: the game's own texts, English
 end

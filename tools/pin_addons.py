@@ -36,7 +36,7 @@ EXTRA = {
     "QuestieDB": "the harness runs Questie on it",
     "Bagnon_Config": "flow_bagnon.py loads it after login",
     "Scrap_Config": "flow_scrap.py loads it after login",
-    "Scrap_Merchant": "flow_scrap.py loads it after login",
+    "Scrap_Window": "flow_scrap.py loads it after login",
     "Mastercraft_Inbox": "copy_scan.py (all rights reserved)",
 }
 # Suites a tool reads by a folder pattern (lesson 81): every game folder that matches is pinned too. A tool that

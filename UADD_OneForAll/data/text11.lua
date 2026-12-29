@@ -1,10 +1,20 @@
--- Made by tools/make_ofa_text.py build from OneForAll 6.22.0. Do not edit: change the review files
+-- Made by tools/make_ofa_text.py build from OneForAll 6.23.0. Do not edit: change the review files
 -- (local/ofa/review_NN.txt) and build again.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of OneForAll's English as it draws it). S: what each slot of
 -- a template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.caab5030"] = "Учень"
+T["Code.2c35818d"] = "Підмайстер"
+T["Code.dedd2926"] = "%s %s: купити й прочитати %s"
+S["Code.dedd2926"] = "ttn"
+T["Code.cb43a0f6"] = "%s %s: за завдання"
+S["Code.cb43a0f6"] = "tt"
+T["Code.c50470ee"] = "Виготовити все"
+T["Code.a0ba5580"] = "Правий клік: позначити цей крок виконаним (або невиконаним)."
+T["Code.acceace5"] = "Виконано - більше не перевіряється. Правий клік: перевіряти знову."
+T["Code.f2c4a550"] = "Правий клік: позначити цей розділ виконаним."
 T["Code.1128351c"] = "Клік: вибрати для списку покупок і Списку виготовлення. Правий клік: відкрити рецепт у \"Усі рецепти\"."
 T["Code.21a7622a"] = "Додає кожен вибраний рецепт до Списку виготовлення, стільки виготовлень, скільки в його полі."
 T["Code.a25bfc43"] = "Матеріали з аукціону для вибраних рецептів (стільки виготовлень, скільки в їхніх полях) як список покупок \"OneForAll Profit\"."
@@ -267,13 +277,3 @@ T["Code.4425b2a1"] = "Ховати розподіл здобичі через"
 T["Code.6552f929"] = "%d с"
 S["Code.6552f929"] = "v"
 T["Code.a4cc89c2"] = "Видимих босів"
-T["Code.6a15a0f8"] = "%d / %d переможено"
-S["Code.6a15a0f8"] = "vv"
-T["Code.0faf00e1"] = "Ще %d"
-S["Code.0faf00e1"] = "v"
-T["Code.7c85588a"] = "Згорнути"
-T["Code.239f1293"] = "Без зелених предметів у розподілі"
-T["Code.0f91c6f2"] = "Завжди показувати поточний кидок"
-T["Code.5fd3b9b2"] = "Додати вартість здобичі до золота"
-T["Code.83d58a18"] = "Вартість здобичі %s"
-S["Code.83d58a18"] = "v"

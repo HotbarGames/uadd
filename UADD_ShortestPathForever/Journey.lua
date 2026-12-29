@@ -124,7 +124,7 @@ local function Icon(s)
 end
 
 -- A dock's title, a departure's destination, a title with a dock in its slot: Docks.lua (lesson 42 again).
-J.Put, J.Name, J.Waited = Put, Name, function() return waited end
+J.Put, J.Name, J.Waited, J.Wait = Put, Name, function() return waited end, function(v) waited = v end
 local function Dest(x) return J.Dest(x) end
 local function Dock(x) return J.Dock(x) end
 local function Docked(x) return J.Docked(x) end

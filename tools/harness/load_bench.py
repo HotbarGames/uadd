@@ -56,8 +56,9 @@ P_FRAMES = 10
 SCENARIOS = ("tooltip", "module", "plain", "frames", "chat", "idle", "hold", "walk", "auction", "keyjudge")
 LIVE = 3000                 # live texts on screen for the idle second
 WALK_FRAMES, WALK_PUMP = 4000, 60   # the walk: a window of 4000 frames, then 60 frames pumped (one counted at a time)
-# Deeper stand-ins (tools/harness/<dir>/<Addon>/) that flow_focus does not load; not these two:
-SKIP_DEEP = ("eui/ref", "qoverride")
+# Deeper stand-ins (tools/harness/<dir>/<Addon>/) that flow_focus does not load; not these (Scrap runs only as the real
+# addon in a game of its own, scrap_client.py, whose game stubs do not fit the other stand-ins: here UADD_Scrap waits):
+SKIP_DEEP = ("eui/ref", "qoverride", "scrap/")
 
 
 def _deps(toc):
@@ -94,7 +95,7 @@ def addons():
 # class made of them all loads every one as its flow does.
 REAL_LOADERS = (("flow_att_game", "AttClient"), ("flow_bagnon", "BgnClient"), ("flow_gm", "GmClient"),
                 ("flow_pawn_game", "PawnClient"), ("flow_rarescanner", "RsClient"), ("flow_sal", "SalClient"),
-                ("flow_scrap", "ScrapClient"), ("flow_wql", "WqlClient"), ("flow_wtw", "WtwClient"))
+                ("flow_wql", "WqlClient"), ("flow_wtw", "WtwClient"))
 
 
 # The Lua each flow runs before its game starts (what its stand-in needs: globals, stubs, method tables).
@@ -103,7 +104,7 @@ SCENARIOS += ("plates",)    # a fight's second of EllesmereUI enemy plates: 1000
 SCENARIOS += ("tipclear",)  # the guard's look at 4 tooltips' lines a frame after each clear (load_bench_tip.py)
 FIRST = ("UADD/SpfDots.lua", "UADD_ShortestPathForever/Screen.lua")   # frames' "first" count, with each Module.lua
 HELPERS = ("flow_mastercraft.lua", "flow_whatstraining.lua", "flow_att.lua", "flow_att_ui.lua", "flow_bagnon.lua",
-           "flow_gm.lua", "flow_pawn.lua", "flow_rarescanner.lua", "flow_scrap.lua", "flow_sal.lua", "flow_wql.lua",
+           "flow_gm.lua", "flow_pawn.lua", "flow_rarescanner.lua", "flow_sal.lua", "flow_wql.lua",
            "flow_wtw.lua", "flow_rts.lua")
 
 

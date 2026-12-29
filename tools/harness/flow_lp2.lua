@@ -119,7 +119,7 @@ end
 
 -- 13 "<word> <n>% <word>." : ours for a bare number of 1-3 digits; letters in the number, other end word, 4 digits,
 -- no "." and the same line from another addon: whole English
-function M.dur(a, b) M.durA, M.durB = a, b end
+function M.dur(a, b, broken) M.durA, M.durB, M.broken = a, b, broken end
 R[13] = function()
     local out = {}
     local a, b = M.durA, M.durB
@@ -142,6 +142,30 @@ R[13] = function()
         local g, line = one(c[1], c[2], c[3])
         out[#out + 1] = { "a broken shape stays whole English (" .. i .. ")", g == line, tostring(g) }
     end
+    -- worn slots after it (1.60.50), and the slot names of its tooltip
+    local C = "|cffFF2000"
+    local function worn(list)
+        local line, at = a .. " 60% " .. b .. ". " .. C .. list, #H.chat
+        Leatrix_PlusStandIn.Print(line)
+        return H.chat[at + 1], line
+    end
+    local g = worn(INVTYPE_HEAD .. ": 7%, " .. INVTYPE_WEAPONMAINHAND .. ": " .. M.broken .. ", " .. INVTYPE_FEET .. ": 19%.|r")
+    out[#out + 1] = { "worn slots after it are ours", g == "У вас 60% міцності. " .. C .. "Голова: 7%, Основна рука: Зламано, Стопи: 19%.|r", tostring(g) }
+    for i, list in ipairs({ "Wobbly: 7%.|r", INVTYPE_HEAD .. ": wobbly.|r", INVTYPE_HEAD .. ": 7%, Wobbly: 3%.|r", INVTYPE_HEAD .. " 7%.|r", ".|r" }) do
+        local got2, line = worn(list)
+        out[#out + 1] = { "a worn slot not ours: whole English (" .. i .. ")", got2 == line, tostring(got2) }
+    end
+    local S, right = Leatrix_PlusStandIn, C .. M.broken .. "|r"
+    local function Slot() return GameTooltipTextLeft2:GetText(), GameTooltipTextRight2:GetText() end
+    S.SlotTip(INVTYPE_HEAD, right)
+    local l, r = Slot()
+    out[#out + 1] = { "its tooltip's slot line is ours", l == "Голова" and r == C .. "Зламано|r", tostring(l) .. " / " .. tostring(r) }
+    GameTooltip:Hide()
+    M.key(true) S.SlotTip(INVTYPE_HEAD, right) l, r = Slot() GameTooltip:Hide() M.key(false)
+    out[#out + 1] = { "held: the slot line is English", l == INVTYPE_HEAD and r == right, tostring(l) .. " / " .. tostring(r) }
+    GameTooltip:SetOwner(UIParent) GameTooltip:AddLine("x") GameTooltip:AddDoubleLine(INVTYPE_HEAD, "Plate") GameTooltip:Show()
+    out[#out + 1] = { "an item's slot line from other code is left alone", (Slot()) == INVTYPE_HEAD, tostring((Slot())) }
+    GameTooltip:Hide()
     local n = #H.chat
     DEFAULT_CHAT_FRAME:AddMessage(a .. " 85% " .. b .. ".", 1, .85, 0)
     out[#out + 1] = { "the same line from another addon is left alone", H.chat[n + 1] == a .. " 85% " .. b .. ".", tostring(H.chat[n + 1]) }

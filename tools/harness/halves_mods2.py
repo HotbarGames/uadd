@@ -82,19 +82,7 @@ def gm(check, M, en=None, note=""):
     run(check, "UADD_GatherMate2", tps, tr, note, glue=True)
 
 
-def scrap(check, M, en=None, note=""):
-    """Scrap: its own code builds each line from its locale row (the stand-in's M.line). scrap_rules.SORTS: v money
-    (other English there is no line Scrap builds: kept as it is), n an item link (STAY keeps the line English)."""
-    if M is None:
-        return run(check, "UADD_Scrap", [], None, note or SKIP)
-    import scrap_rules as R
-    tps = [tpl(k, en[k], {}, sorts=s) for k, s in sorted(R.SORTS.items())]
-    def tr(tp, t):
-        v = parts(tp["en"], t)
-        if not v or any(s == "v" and not bgn_value(x) for s, x in zip(tp["sorts"], v)):
-            return v and t
-        return _t(M.line(lua_str(tp["id"]), *v))
-    run(check, "UADD_Scrap", tps, tr, note)
+def scrap(check, c, note=""): run(check, "UADD_Scrap", *__import__("halves_scrap").parts(c, note))  # noqa: E704,E501  Scrap: its templates (scrap_source, scrap_rules.SORTS) through the module's Words.Translate (halves_scrap.py); c None: not installed
 
 
 def rts(check, W, tps, note=""):

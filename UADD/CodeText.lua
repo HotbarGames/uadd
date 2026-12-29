@@ -12,6 +12,7 @@
 --   H.Flips(s, slots, Resolve, m) Fill again with up to m (4) %d number slots ({ kind = "num" }) as %s
 --   H.Numbers, H.OneLink, H.N, H.Item, H.Kept, H.OneName   slot readers (Shapes.lua says what each takes)
 --   H.asked                       a game-name route was asked (its answer may come later: not cached)
+--   H.waits                       how many times an item or quest route said "not now" (never reset: compare it)
 --   H.matched                     a template of ours matched in the last Fill
 -- A slot is { a, b, en, d (a number: %d) }; Resolve(letter, slot) gives what it puts in, or nil: then the
 -- whole line stays English (no half lines). Nothing here stores another addon's English.
@@ -76,7 +77,7 @@ local function OneName(x)                                -- a free slot's text: 
 end
 
 function U.CodeText(T, SORT)
-    local H = { asked = false, matched = false, Codes = Codes, InCode = InCode, Free = Free }
+    local H = { asked = false, matched = false, waits = 0, Codes = Codes, InCode = InCode, Free = Free }
 
     local function Key(s) return "Code." .. U.Hash(s) end
 
@@ -95,12 +96,13 @@ function U.CodeText(T, SORT)
         local c = o and find(text, "]|h", o + 3, true)
         if type(R) ~= "table" or not c then return nil end
         local name, kind = sub(text, o + 3, c - 1), match(text, "|H(%a+):")
-        local uk
+        local uk, wait
         H.asked = true
-        if kind == "item" and type(R.Item) == "function" then uk = R.Item(name, tonumber(match(text, "|Hitem:(%d+)")))
+        if kind == "item" and type(R.Item) == "function" then uk, wait = R.Item(name, tonumber(match(text, "|Hitem:(%d+)")))
         elseif kind == "quest" and type(R.Quest) == "function" then
-            uk = R.Quest(tonumber(match(text, "|Hquest:(%d+)")), name)
+            uk, wait = R.Quest(tonumber(match(text, "|Hquest:(%d+)")), name)
         end
+        if wait == true then H.waits = H.waits + 1 end
         if type(uk) ~= "string" or not find(uk, CYR) then return nil end
         return sub(text, 1, o + 2) .. uk .. sub(text, c)
     end
@@ -167,7 +169,8 @@ function U.CodeText(T, SORT)
         local R = U.UALL
         if type(R) ~= "table" or type(R.Item) ~= "function" then return nil end
         H.asked = true
-        local ok, uk = pcall(R.Item, x, id)
+        local ok, uk, wait = pcall(R.Item, x, id)
+        if ok and wait == true then H.waits = H.waits + 1 end
         if ok and type(uk) == "string" and find(uk, CYR) then return uk end
         return nil
     end

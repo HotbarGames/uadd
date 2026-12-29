@@ -1,10 +1,17 @@
--- Made by tools/make_lp_text.py build from Leatrix Plus 1.60.48. Do not edit: change the review files
+-- Made by tools/make_lp_text.py build from Leatrix Plus 1.60.50. Do not edit: change the review files
 -- (local/lp/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.LP or {}; ns.LP = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.54aa5e2a"] = "Сховати текст клавіш"
+T["Code.5dfc72e9"] = "Якщо позначено, текст призначених клавіш не показуватиметься на кнопках дій."
+T["Code.5549ee56"] = "Сховати текст макросів"
+T["Code.20d90c95"] = "Якщо позначено, текст макросів не показуватиметься на кнопках дій."
+T["Code.873fe185"] = "Розмір тексту"
+T["Code.02ed25b3"] = "Якщо позначено, можна буде змінювати розмір шрифту тексту завдань.|n|nУвімкнення цього налаштування також змінить розмір тексту в інших вікнах, які успадковують той самий шрифт (наприклад, вікно Пошуку підземелля)."
+T["Code.dc184bbe"] = "Покращення"
 T["Code.4781a3f0"] = "Якщо позначено, можна буде налаштувати мінікарту."
 T["Code.9c6217f1"] = "Якщо позначено, підказка матиме кольорове кодування, а також можна буде змінювати розташування й масштаб підказки."
 T["Code.f6ba24a7"] = "Якщо позначено, до гардеробної буде додано кнопки перемикання спорядження, а елементи керування положенням моделі буде прибрано."

@@ -140,6 +140,18 @@ for _, n in ipairs({ "PlayerFrame", "TargetFrame", "FocusFrame", "TargetFrameToT
     "PartyFrame", "PlayerLevelText", "PlayerName", "LossOfControlFrame", "AlternatePowerBar", "ExternalDefensivesFrame" }) do
     rawset(_G, n, Deep(rawget(_G, n) or create("Frame", n, UIParent), 0))
 end
+for _, f in ipairs({ TargetFrame, FocusFrame, PetFrame }) do
+    if not rawget(f, "name") then rawset(f, "name", Label(f)) end
+    if not rawget(f, "totFrame") then rawset(f, "totFrame", f == TargetFrame and TargetFrameToT or f == FocusFrame and FocusFrameToT or nil) end
+end
+for _, n in ipairs({ "healthbar", "manabar" }) do
+    if not rawget(PetFrame, n) then rawset(PetFrame, n, Deep(Plain(create("StatusBar", nil, PetFrame)), 1)) end
+end
+if not rawget(_G, "PartyMemberBuffTooltip") then create("Frame", "PartyMemberBuffTooltip", UIParent) end
+C_SpellBook = rawget(_G, "C_SpellBook") or {}
+for _, n in ipairs({ "IsSpellInSpellBook", "FindSpellBookSlotForSpell", "GetSpellBookItemInfo" }) do
+    C_SpellBook[n] = C_SpellBook[n] or function() end
+end
 PlayerFrame_GetManaBar = PlayerFrame_GetManaBar or function() return PlayerFrame.ManaBar end
 PlayerFrame_GetHealthBarContainer = PlayerFrame_GetHealthBarContainer or function() return PlayerFrame.HealthBarsContainer end
 if not EditModeManagerFrame then
@@ -197,6 +209,13 @@ C_Spell = rawget(_G, "C_Spell") or {}
 C_Spell.GetSpellTexture = function() return 1 end
 C_Texture = rawget(_G, "C_Texture") or {}
 C_Texture.GetAtlasInfo = function() return { width = 16, height = 16, file = 1 } end
+MenuTemplates = rawget(_G, "MenuTemplates") or {}
+MenuTemplates.AttachBasicButton = MenuTemplates.AttachBasicButton or function(b, w, h)
+    local f = CreateFrame("Button", nil, b)
+    f:SetSize(w or 16, h or 16)
+    return f
+end
+GetClassAtlas = GetClassAtlas or function(c) return "classicon-" .. tostring(c):lower() end
 ColorPickerFrame = rawget(_G, "ColorPickerFrame") or CreateFrame("Frame", "ColorPickerFrame", UIParent)
 ColorPickerFrame.SetupColorPickerAndShow = ColorPickerFrame.SetupColorPickerAndShow or function() end
 rawset(ExternalDefensivesFrame, "auraFrames", {})
@@ -211,6 +230,13 @@ function H.bbfFont(path, size, widths)
     t[path] = f
 end
 H.Widget.SetScale = function(self, s) rawset(self, "bbfScale", tonumber(s)) end
+local point = H.Widget.GetPoint                  -- SetPoint("TOP", x, y): the client answers the parent and the same corner
+H.Widget.GetPoint = function(self, i)
+    local p, rel, rp, x, y = point(self, i)
+    if type(rel) == "number" then return p, self:GetParent(), p, rel, rp end
+    if p and type(rp) ~= "string" then return p, rel or self:GetParent(), p, rp or 0, x or 0 end
+    return p, rel, rp, x or 0, y or 0
+end
 H.Widget.SetAllPoints = function(self, rel) rawset(self, "bbfAll", type(rel) == "table" and rel or self:GetParent()) end
 H.Widget.GetStringHeight = function(self)
     local fs = self:GetObjectType() == "FontString" and self or self:GetFontString()

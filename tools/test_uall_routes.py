@@ -42,7 +42,7 @@ NAMES_CALL = re.compile(r"\bU(?:ADD)?\.Name(?:Text|Cell)\b|\bU(?:ADD)?\.Shapes\(
 # module -> the routes its windows need (what it shows; see each module's notes)
 SHOWS = {
     "UADD_AutoPotion": {"Class", "Spell", "Item"},     # class headers, spell and potion boxes (Game.lua)
-    "UADD_Scrap": {"Item"},                            # item names (Items.lua)
+    "UADD_Scrap": {"Item"},                            # item names (Words.lua)
     "UADD_Bagnon": {"Text"},                           # bag titles (Game.lua)
     "UADD_Pawn": {"Text"},                             # Game.lua
     "UADD_Auctionator": {"Item"},                      # item rows (Rows.lua)
@@ -70,7 +70,7 @@ SHOWS = {
     "UADD_TellMeWhen": {"Spell"},                      # spell names in its StaticFormats lines (Static.lua)
     "UADD_LiminalPassage": {"Zone", "Npc", "Text"},    # destination, /who area and class, inn names (Words.lua NameText)
     "UADD_DBM": {"Spell", "Npc", "Item", "Zone"},      # n slots of warnings, bars and option lines (Words.lua, Lead.lua)
-    "UADD_DialogueUI": {"Quest", "Item"},              # quest titles and reward item names (Names.lua)
+    "UADD_DialogueUI": {"Quest", "Item", "Npc"},       # quest titles, reward items, the portrait's NPC (Names.lua)
     "UADD_BigWigs": {"Spell", "Npc", "Item", "Zone"},  # n slots of messages, bars and option lines (Words.lua, Gui.lua)
     "UADD_SpellActivationOverlay": {"Spell", "Item"},  # spell and item names of its option lists (Labels.lua)
     "UADD_Details": {"Spell", "Npc", "Zone"},          # its bar tooltip and breakdown rows, segments menu (Names.lua)
@@ -279,7 +279,7 @@ class UallRoutes(unittest.TestCase):
         self.assertIn(("UADD_WhatsTraining", "shows game names but never reaches UADD.UALL.Spell"), bad)
 
     def test_mutant_root_route_fails(self):
-        bad = self._mutant("UADD_Scrap/Items.lua", "U.UALL", "U")
+        bad = self._mutant("UADD_Scrap/Words.lua", "U.UALL", "U")
         self.assertTrue(any("UADD_Scrap" in w for w, _ in bad), bad)
 
     def test_new_module_with_n_slots_fails(self):

@@ -40,7 +40,7 @@ local function Ask(p, route, ...)
     if not Bare(p) or not find(p, "^%u") then return nil end
     P.asked = true                                  -- a game name: a miss now may be an answer later
     if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, ...)
+    local ok, uk = W.Late(pcall(route, ...))
     if ok and Good(uk, p) then return uk end
     return nil
 end
@@ -258,6 +258,17 @@ function W.PrepZone(fs, s)
     return J.Zone(s) or false
 end
 
+-- Its Library Books page's second NPC (UI/Books.lua :118, 6.23.0), the NPC through the Npc route.
+local FOUR = "Set 4 and the 35 book reward: "
+local function Four(s)
+    if sub(s, 1, #FOUR) ~= FOUR then return nil end
+    local who, t = Npc(sub(s, #FOUR + 1)), ns.OFA["Code." .. U.Hash(FOUR .. "%s")]
+    if not who or type(t) ~= "string" then return false end
+    local ok, uk = pcall(string.format, t, who)
+    return ok and uk or false
+end
+
+ROUTED[#ROUTED + 1] = Four
 ROUTED[#ROUTED + 1] = ZoneSub
 ROUTED[#ROUTED + 1] = Dungeoned
 ROUTED[#ROUTED + 1] = Quests

@@ -49,6 +49,8 @@ room, held, off (its own font), on again; made-up English, a narrow room, the sa
 31 (flow_ofa_feed.lua, lessons 5, 56, 103; measured as step 21) its loot feed's item lines and its gold buttons' room.
 32 (flow_ofa_playertip.lua, lessons 6, 18, 52, 60) its lines in a player's tooltip by the pinned code, new and written
 over the same font strings; its map pins' and trainer row's lines.
+33, 34 (flow_ofa_623.lua) a name whose source says "not now", asked again; its 6.23.0 gear set texts and Community page.
+35 (flow_ofa_again.lua) the same question asked again; each kind of name that waits.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -84,7 +86,7 @@ end
 """
 
 from flow_ofa_mut import CORE_CUTS, MUTANTS  # noqa: E402,F401
-from flow_ofa_shapes import bis_shapes, born_shapes, gold_code, tip_code, tip_shapes  # noqa: E402  the pinned code
+from flow_ofa_shapes import bis_shapes, born_shapes, gold_code, set_shapes, tip_code, tip_shapes  # noqa: E402
 
 
 def module_there():
@@ -126,6 +128,8 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_born.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_room.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_playertip.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_623.lua")))
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_again.lua")))
     c.lua.execute(gold_code())
     c.lua.execute(tip_code())
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_feed.lua")))
@@ -172,7 +176,8 @@ def results(M, n):
         else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
         else M.R.extras if n == 26 else M.R.sets if n == 27 \
         else M.R.books if n == 28 else M.R.born if n == 29 else M.R.feed if n == 31 \
-        else M.R.playertip if n == 32 else M.R[n]
+        else M.R.playertip if n == 32 else M.R.later if n == 33 else M.R.sets623 if n == 34 \
+            else M.R.again if n == 35 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 
@@ -215,9 +220,10 @@ def steps(check):
     real_keys(check, M)
     bis_shapes(check)
     tip_shapes(check)
+    set_shapes(check)
     for name, ok, detail in results(M, 11):
         check(f"11 {name}", ok, detail)
-    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28, 32):
+    for n in (12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 26, 27, 28, 32, 33, 34, 35):
         for name, ok, detail in results(M, n):
             check(f"{n} {name}", ok, detail)
     del c

@@ -19,6 +19,7 @@ local CUTS = {
     guard = { "local ok, err = pcall(fn, a, b)", "local ok, err = true, fn(a, b)" },
     secret = { "    line = U.Plain(line)\n", "" },
     drop = { "cache.Invalidate() end", "end" },
+    quest = { "UADD.UALL.Objective(body, quest)", "UADD.UALL.Objective(body)" },
     tail = { "if not (tail:find(\"^  |cFF999999\")", "if false and not (tail:find(\"^  |cFF999999\")" },
 }
 M.cut, M.wasCut = nil, false
@@ -58,7 +59,12 @@ end
 function M.setup(answers)
     M.realTip()
     M.answers = answers
-    UADD.UALL.Objective = function(en) M.objAsked = M.objAsked + 1 return Route(en) end
+    M.noId = 0                                  -- asks that named no quest or another one (ClassicUA's line needs its id)
+    UADD.UALL.Objective = function(en, quest)
+        M.objAsked = M.objAsked + 1
+        if quest ~= QUEST then M.noId = M.noId + 1 end
+        return Route(en)
+    end
     UADD.UALL.Item, UADD.UALL.Npc = Route, Route
     local list, objectives = {}, {}
     for i, t in ipairs(TEXTS) do

@@ -1,5 +1,5 @@
 """flow_ofa.py's checks that the pinned OneForAll code still builds what its steps feed (lesson 60): step 13's BiS
-rows (QoL.lua), step 29's labels on game frames (MapButton.lua, QoLExtras.lua) and step 32's tooltip lines."""
+rows (QoL/Tooltips.lua), step 29's labels on game frames (MapButton.lua, QoLExtras.lua) and step 32's tooltip lines."""
 import os
 
 from loader import read_text
@@ -10,17 +10,49 @@ BIS_SHAPES = ('L["BiS"] .. "  " .. FLT.DOT .. "  " .. label', 'string.format(L["
 
 
 def bis_shapes(check):
-    name = "13 its BiS rows are built as the flow feeds them (the pinned QoL.lua)"
+    name = "13 its BiS rows are built as the flow feeds them (the pinned QoL/Tooltips.lua)"
     try:
         import ofa_source
-        path = os.path.join(ofa_source.addon_dir(), "QoL.lua")
+        path = os.path.join(ofa_source.addon_dir(), "QoL", "Tooltips.lua")   # QoL.lua until 6.23.0
     except Exception as e:  # noqa: BLE001
         return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
     if not os.path.isfile(path):
-        return check(name, None, "SKIP: OneForAll is not installed (no QoL.lua)")
+        return check(name, None, "SKIP: OneForAll is not installed (no QoL/Tooltips.lua)")
     code = read_text(path)
     missing = [s for s in BIS_SHAPES if s not in code]
-    check(name, not missing, f"not in QoL.lua any more: {missing}")
+    check(name, not missing, f"not in QoL/Tooltips.lua any more: {missing}")
+
+
+# Step 34 builds its 6.23.0 surfaces in these shapes (lesson 60: from the pinned code; SetWords.lua, Born.lua).
+SET_SHAPES = {
+    "QoL/Tooltips.lua": ('tt:AddLine("|cffffd100" .. L["Set:"] .. "|r " .. names, 1, 1, 1, true)',),
+    "QoL/SetGuard.lua": ('note = CreateFrame("Frame", nil, UIParent); note:SetFrameStrata("FULLSCREEN_DIALOG"); '
+                         'note:SetWidth(320)',
+                         'string.format(L["This item is in your gear set: %s"], names)',
+                         'f.text:GetText() == offerText and "ours" or "other"',
+                         'string.format(L["Sold from your gear set: %s. Buy it back?"], table.concat(offer, ", "))'),
+    "UI/GearSwitch.lua": ('head:SetText(L["Gear Sets"] .. " - " .. L["Auto switch"])', "win.rows[i] = r",
+                          'r.set:SetLabel(cur and cur.set or ("|cff9a9a9a" .. L["Off"] .. "|r"))',
+                          '(off and ("\\n|cff9a9a9a" .. L["Not learned yet"] .. "|r") or "")', "function GS.Toggle()"),
+    "UI/Widgets.lua": ("f.text:SetText(text); f.yes:SetLabel(",),
+}
+
+
+def set_shapes(check):
+    name = "34 its 6.23.0 texts are built as the flow builds them (the pinned SetGuard, GearSwitch, Tooltips, Widgets)"
+    try:
+        import ofa_source
+        root = ofa_source.addon_dir()
+    except Exception as e:  # noqa: BLE001
+        return check(name, None, f"SKIP: OneForAll not found ({type(e).__name__})")
+    missing = []
+    for f, shapes in SET_SHAPES.items():
+        path = os.path.join(root, *f.split("/"))
+        if not os.path.isfile(path):
+            return check(name, None, f"SKIP: OneForAll is not installed (no {f})")
+        code = read_text(path)
+        missing += [f"{f}: {s}" for s in shapes if s not in code]
+    check(name, not missing, f"not in the addon any more: {missing}")
 
 
 # Step 31's buttons are the pinned GoldButton itself, not a copy of it: a stand-in once had a field the real one lacks,
@@ -89,7 +121,7 @@ HARNESS.ofaAddLines = addLines
 TIP_SHAPES = {
     "GearScore.lua": ("local _, u = tt:GetUnit()", "and addLines(tt, guid, hit) then tt:Show() end"),
     "MapLandmarks.lua": ('("  |cffb0b0b0" .. d.level .. "|r") or ""',
-                         "if b.subzone then GameTooltip:AddLine(FLT.ZoneName and FLT.ZoneName(b.subzone) or b.subzone"),
+                         "if b.subzone then GameTooltip:AddLine(L[b.subzone], 1, 1, 1, true) end"),
     "UI/TrainerSpells.lua": ('string.format(L["Learned from the quest %s, not at the trainer."], self.questName)',),
 }
 

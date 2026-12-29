@@ -93,7 +93,10 @@ local function LangCfg(shape)
     for _, c in ipairs(CODES) do values[c] = { text = TEXT[c], font = PATH } end
     local order = {}
     for i, c in ipairs(CODES) do order[i] = c end
-    if shape == "ukUA" then values.ukUA = { text = "own" } order[#order + 1] = "ukUA" end
+    if shape == "ukUA" then                               -- a Ukrainian of its own, after its Russian (10.2.7)
+        values.ukUA = { text = "Українська", font = "Fonts\\FRIZQT___CYR.TTF" }
+        table.insert(order, 10, "ukUA")
+    end
     local cfg = { type = "dropdown", text = "Options Language", values = values, order = order,
         disabledValues = function() return false end,
         getValue = function() return (EllesmereUIDB and EllesmereUIDB.displayLocale) or "auto" end,

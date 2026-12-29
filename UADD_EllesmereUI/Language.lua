@@ -6,6 +6,8 @@
 -- (EllesmereUI.Widgets.DualRow, called through the table, so our wrapper is reached), we hand the builder a copy with
 -- one more value, ours, at the end: our name in our Cyrillic font (else "Ukrainian"). Its own tables stay as they are.
 -- Its rows carry no flags or icons, so ours carries none either.
+-- Its list may have a Ukrainian of its own (since 10.2.7). It stays as it is, a language like any other of its; ours
+-- is then named «Українська (UADD)».
 --
 -- Picking ours: our choice saved in OUR data (UADD_DB.modules.eui.choice = "uk"), the module on. If EllesmereUI's
 -- saved language is not English, its own setter writes its English ("enUS", a code it knows) and asks for its reload,
@@ -24,10 +26,13 @@ ns.Lang = G
 G.VALUE = "uadd-ukUA"                 -- our value in its list: never handed to its setter
 G.NAME = "Українська"
 G.EN_NAME = "Ukrainian"               -- our name when no Cyrillic font takes (never boxes)
+G.NAME2 = "Українська (UADD)"         -- the same two when its list has a Ukrainian of its own
+G.EN_NAME2 = "Ukrainian (UADD)"
 
 -- Languages it has, other than English: a saved one of these is a language it draws. Anything else it reads as
 -- "the client's language", English here (its own Activate: an unknown code falls back to the client).
-local OTHER = { deDE = 1, esES = 1, esMX = 1, frFR = 1, itIT = 1, ptBR = 1, ruRU = 1, koKR = 1, zhCN = 1, zhTW = 1 }
+local OTHER = { deDE = 1, esES = 1, esMX = 1, frFR = 1, itIT = 1, ptBR = 1, ruRU = 1, koKR = 1, zhCN = 1, zhTW = 1,
+    ukUA = 1 }
 
 local function Saved()
     local db = rawget(_G, "EllesmereUIDB")
@@ -46,22 +51,26 @@ function G.Check()
 end
 
 -- Our name as drawn: our Cyrillic file when one opens (U.CyrFontPath reads it back), else the English name.
-local function Name()
+-- own: its list has a Ukrainian of its own.
+local function Name(own)
     local path = U.CyrFontPath and U.CyrFontPath()
-    if path then return G.NAME, path end
-    return G.EN_NAME, nil
+    if path then return own and G.NAME2 or G.NAME, path end
+    return own and G.EN_NAME2 or G.EN_NAME, nil
 end
 
 -- A string that shows our name: in a Cyrillic font, read back; else the English name (lesson 101, lesson 2).
-function G.Fix(fs)
-    if type(fs) ~= "table" or type(fs.GetText) ~= "function" or fs:GetText() ~= G.NAME then return end
+-- own: as in Name; then its own «Українська» is not ours to touch.
+function G.Fix(fs, own)
+    local name, en = G.NAME, G.EN_NAME
+    if own then name, en = G.NAME2, G.EN_NAME2 end
+    if type(fs) ~= "table" or type(fs.GetText) ~= "function" or fs:GetText() ~= name then return end
     if U.OwnCyr(fs) then return end
     local was = U.SaveFont(fs)
     local ok, took = pcall(U.CyrOnLocked, fs)
     -- its builder set a file by hand: our object does not take, then our file by hand (lesson 44), read back
     if not (ok and took) then ok, took = pcall(U.CyrOnOwn, fs, was) end
     if ok and took and U.IsCyrFont((fs:GetFont())) then return end
-    fs:SetText(G.EN_NAME)
+    fs:SetText(en)
 end
 
 -- The list's row config as we know it: a dropdown of locale codes, not translated, with its English and "auto".
@@ -72,7 +81,7 @@ local function Known(cfg)
     if type(rawget(v, "enUS")) ~= "table" or type(rawget(v, "auto")) ~= "table" or type(rawget(v, "deDE")) ~= "table" then
         return false
     end
-    if rawget(v, "ukUA") ~= nil or rawget(v, G.VALUE) ~= nil then return false end   -- a Ukrainian of its own
+    if rawget(v, G.VALUE) ~= nil then return false end   -- ours is in already
     return type(rawget(cfg, "getValue")) == "function" and type(rawget(cfg, "setValue")) == "function"
 end
 
@@ -93,13 +102,16 @@ local function Other()
     if was and ns.End then U.SafeCall(ns.End) end
 end
 
+-- Its list has a Ukrainian of its own.
+local function OwnUk(cfg) return rawget(cfg.values, "ukUA") ~= nil end
+
 -- A copy of its row config with ours in it; its own tables and functions untouched.
 local function Ours(cfg)
     local c, vals, ord = {}, {}, {}
     for k, x in pairs(cfg) do c[k] = x end
     for k, x in pairs(cfg.values) do vals[k] = x end
     for i, k in ipairs(cfg.order) do ord[i] = k end
-    local name, font = Name()
+    local name, font = Name(OwnUk(cfg))
     vals[G.VALUE] = { text = name, font = font }
     ord[#ord + 1] = G.VALUE
     local get, set, dis = cfg.getValue, cfg.setValue, cfg.disabledValues
@@ -129,15 +141,15 @@ local function Ours(cfg)
 end
 
 -- Its shown pick on the row just built: our name in a Cyrillic font (its button's label was set by its own font).
-local function FixRow(frame)
+local function FixRow(frame, own)
     if type(frame) ~= "table" then return end
     for _, kid in ipairs(U.Children(frame)) do
         for _, r in ipairs(U.Regions(kid)) do
-            if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "FontString" then G.Fix(r) end
+            if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "FontString" then G.Fix(r, own) end
         end
         for _, k2 in ipairs(U.Children(kid)) do
             for _, r in ipairs(U.Regions(k2)) do
-                if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "FontString" then G.Fix(r) end
+                if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "FontString" then G.Fix(r, own) end
             end
         end
     end
@@ -152,14 +164,14 @@ local function Wrap(W)
     wrapped[W] = theirs
     W.DualRow = function(self, parent, y, left, right, ...)
         if not U.EnglishClient then return theirs(self, parent, y, left, right, ...) end
-        local l, r, hit = left, right, false
+        local l, r, hit, own = left, right, false, false
         local ok = pcall(function()
             if Known(left) then l, hit = Ours(left), true elseif Known(right) then r, hit = Ours(right), true end
-            if hit then G.Check() end
+            if hit then own = OwnUk(l ~= left and left or right) G.Check() end
         end)
         if not ok then l, r, hit = left, right, false end
         local frame, h = theirs(self, parent, y, l, r, ...)
-        if hit then pcall(FixRow, frame) end
+        if hit then pcall(FixRow, frame, own) end
         return frame, h
     end
 end

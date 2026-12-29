@@ -4,13 +4,14 @@
 --     line is left as it is. It writes the chat only through print (ns.Print, Core/Core.lua): no AddMessage of its
 --     own, so no U.ChatLines. Its ns.Notice goes to the game's UIErrorsFrame and stays English (Screen.lua).
 --   * Tooltips: U.TipLines on GameTooltip. A line of the game is tried only when its whole text is a key of ours
---     (Words.Maybe, a hash: lesson 12), and only when the addon's files wrote it (the stack).
+--     (Words.Maybe, a hash: lesson 12), a dock's title, or a game name alone on one of its map pins (by the owner), and
+--     only when the addon's files wrote it (the stack).
 --   * Popups: U.Popups for its dialogs (the text and the buttons), both ways.
 -- Any error leaves the English as it was.
 
 local _, ns = ...
 local U = UADD
-local sub = string.sub
+local sub, find = string.sub, string.find
 
 local C = {}
 ns.Chat = C
@@ -47,10 +48,68 @@ local prints = U.PrintHook({ line = Line })
 
 -- ── Tooltips ─────────────────────────────────────────────────────────────────────────────────
 
-local tips = U.TipLines({
-    tips = { "GameTooltip" }, from = FROM, words = W, wanted = function() return ns.WordsWanted() end, missed = KEY,
-    memo = W,                                     -- W.Maybe reads only the text and ns.SPF: kept by text (lesson 53)
-})
+-- Its map pins' tooltips also show a game name alone: a town services pin's town, a flight point and where it flies, a
+-- portal's name (the owner's «Orgrimmar», 2026-12-29: our words hold no game names, so the gate let none in). Such a
+-- line is asked only by its source (lesson 13): GameTooltip's owner is one of its pins, told by the field each keeps
+-- (.cluster, .poiInfo, .portal; on the minimap in .entry). Not its goal and stop pins: the player's titles stand there.
+-- And a dock's title (Docks.lua W.Docky, by the text alone). The text's part of the gate is kept by text (lesson 53).
+local BARE, WHOLE = "^%u[%a' ,:%-]*%a$", { whole = true }
+local FIELDS = { "cluster", "poiInfo", "portal" }
+local PLACES, ANYONE = { "zone" }, { "zone", "npc" }
+local Kept = U.MemoMaybe(W, function(s) return W.Maybe(s) or W.Docky(s) end)
+local function KindsOf(owner)
+    if type(owner) ~= "table" or not U.CanRead(owner) then return nil end
+    local entry = rawget(owner, "entry")
+    if not (entry or rawget(owner, "cluster") or rawget(owner, "poiInfo") or rawget(owner, "portal")) then return nil end
+    if type(entry) == "table" and type(rawget(entry, "service")) == "table" then return ANYONE end
+    for _, k in ipairs(FIELDS) do
+        local v = rawget(owner, k)
+        if type(v) ~= "table" and type(entry) == "table" then v = rawget(entry, k) end
+        if type(v) == "table" then return k == "cluster" and rawget(v, "services") ~= nil and ANYONE or PLACES end
+    end
+    return nil
+end
+-- The owner is asked once a fill, at its SetOwner, not on each line of each tooltip of the game (lesson 84: an item
+-- filled 20 times cost 28k steps more). An error: not a pin (English).
+local kinds, hooked = nil, false
+local function OwnerHook()
+    local tip = rawget(_G, "GameTooltip")
+    if hooked or type(tip) ~= "table" or type(tip.SetOwner) ~= "function" then return end
+    hooked = true
+    hooksecurefunc(tip, "SetOwner", function(_, owner)
+        kinds = nil
+        local ok, k = pcall(KindsOf, owner)
+        if ok then kinds = k end
+    end)
+end
+local function Pin(s)
+    return kinds and type(s) == "string" and #s <= 60 and find(s, BARE) and kinds or nil
+end
+local nameWait = false
+local TW = {
+    Maybe = function(s)
+        if kinds and Pin(U.Plain(s)) then return true end
+        return Kept(s)                            -- a tail call: one step more a line of the game's other tooltips
+    end,
+    Translate = function(en)
+        nameWait = false
+        local uk = W.Translate(en)
+        local s = U.Plain(en)
+        if uk or not s then return uk end
+        nameWait = W.Waited()
+        if nameWait then return nil end
+        if W.Docky(s) then uk, nameWait = W.DockLine(s) return uk end
+        local pin, wait = Pin(s), nil
+        if not pin then return nil end
+        uk, wait = U.NameText(s, pin, WHOLE)
+        nameWait = uk == nil and wait == true
+        return uk
+    end,
+    Waited = function() return nameWait end,
+}
+
+local tips = U.TipLines({ tips = { "GameTooltip" }, from = FROM,
+    words = TW, wanted = function() return not U.originalShown and ns.On() end, missed = KEY })   -- ns.WordsWanted, one call less a line
 
 -- ── Popups ───────────────────────────────────────────────────────────────────────────────────
 
@@ -102,6 +161,7 @@ end
 function C.Install()
     if not ns.On() then return end
     U.SafeCall(prints.Start)
+    U.SafeCall(OwnerHook)
     U.SafeCall(tips.Install)
     if popupsOk then U.SafeCall(U.Popups.Sync, KEY) end
 end

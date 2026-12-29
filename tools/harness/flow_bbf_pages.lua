@@ -101,7 +101,7 @@ end
 
 R.build = function()
     local out, b = {}, M.build()
-    Res(out, "its settings are set up", b[1] == "", b[1])
+    M.Loads(out, Res)  Res(out, "its settings are set up", b[1] == "", b[1])
     Res(out, "every page is built to the end (LoadGUI)", b[2] == "", b[2])
     local n = M.count()
     Res(out, "the walk met its pages", n.all > 3000 and n.uk > 700,

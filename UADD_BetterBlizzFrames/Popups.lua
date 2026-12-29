@@ -17,7 +17,8 @@ local max, min, ceil = math.max, math.min, math.ceil
 local Po = {}
 ns.Popups = Po
 
-local NEWS = { BBF_UPDATE_220 = true, BBF_FOREVER_COMBO_REWORK = true, BBF_RACIAL_INDICATOR_RACES = true }
+local NEWS = { BBF_UPDATE_220 = true, BBF_UPDATE_226 = true, BBF_FOREVER_COMBO_REWORK = true,
+    BBF_RACIAL_INDICATOR_RACES = true }
 -- The library's own measures (shared/bbgPopup.lua): the middle's shift, side room, button gap, button side room, the
 -- alert picture with its gap, and the picture alone.
 local MID, SIDE, GAP, INSIDE, ALERT = 2, 22, 8, 30, 36

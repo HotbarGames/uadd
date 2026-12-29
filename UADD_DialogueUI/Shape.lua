@@ -41,3 +41,10 @@ function Sh.HasWords(line)
     line = line:gsub("|H.-|h.-|h", " "):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", " ")
     return line:find("%a%a") ~= nil
 end
+
+-- The experience a quest gives, on its bar's block: a number, a space and the two letters, no L value (StatusBar.lua
+-- builds it). The number stays as it is.
+function Sh.Xp(t)
+    local n = #t <= 12 and t:match("^(%d+) XP$")
+    return n and n .. " досв." or nil
+end

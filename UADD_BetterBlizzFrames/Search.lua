@@ -20,6 +20,18 @@ ns.Search = Sr
 local put = setmetatable({}, { __mode = "k" })     -- widget -> { list, words, made }; a slider: { words }
 local late = setmetatable({}, { __mode = "k" })    -- a slider's label with no text yet -> its slider
 local count = 0
+-- Where a setting stands ("Focus Name"), as its widget says: the addon puts it before the label in a result.
+local places = {}                                  -- the English -> a function that gives ours (asked once it is needed)
+Sr.places = places
+local function Place(f)
+    local s = U.Plain(rawget(f, "searchContext"))
+    if not s or s == "" or places[s] then return end
+    local uk
+    places[s] = function()
+        uk = uk or ns.Turn.Glued(s)
+        return uk
+    end
+end
 
 -- Small Cyrillic letters: А-Я, Ґ, Є, І, Ї (two bytes each).
 local LOW = { ["\208\129"] = "\209\145", ["\208\132"] = "\209\148", ["\208\134"] = "\209\150", ["\208\135"] = "\209\151",
@@ -82,6 +94,7 @@ end
 
 function Sr.Seen(f)
     if not ns.On() then return end
+    Place(f)
     local kind = f.GetObjectType and f:GetObjectType()
     if kind == "Slider" then return Slider(f) end
     if put[f] then return end

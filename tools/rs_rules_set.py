@@ -7,12 +7,12 @@ KINDS = tuple("DESIGNER_ALERT_KIND_" + k for k in ("NPC", "CONTAINER", "EVENT"))
 
 SORTS = {
     # a settings path is several of our texts joined with an arrow (RSSettingsSections.GetMenuPath)
-    "DESIGNER_BLIZZARD_ICONS_NOTE": "t", "DESIGNER_CNPC_EXPORT_HELP": "t", "DESIGNER_DISABLED_NOTE": "tt",
+    "DESIGNER_CNPC_EXPORT_HELP": "t", "DESIGNER_DISABLED_NOTE": "tt",
     "DESIGNER_MINIMAP_ICONS_NOTE": "t", "DESIGNER_MINIMAP_ROUTES_NOTE": "t", "DESIGNER_TIMER_DESC": "tt",
     "DESIGNER_ALERT_KIND_WARNING": "t",           # what kind of alert is edited, plural
     "DESIGNER_BUTTON_LABEL_DESC": "t",
     "DESIGNER_COPY_FROM_CONFIRM": "tt",
-    "DESIGNER_LOOT_EXPLORER_NOTE": "t",
+    "DESIGNER_LOOT_EXPLORER_NOTE": "t", "DESIGNER_TELEMETRY_RESPAWN_NOTE": "t",
     "MAP_MENU_FILTER_MINIEVENT": "t", "MAP_MENU_SHOW_MINIEVENT": "t",
     "DESIGNER_ADDON_MISSING": "f",                # an addon's name
     "DESIGNER_CNPC_CURRENT_MAP": "nv",            # map name, map id
@@ -30,7 +30,6 @@ SORTS = {
 # One item per t slot: the AL key RareScanner fills in, or every key it may fill in (another one each time, or
 # the parts of a settings path).
 INNER = {
-    "DESIGNER_BLIZZARD_ICONS_NOTE": ((G + "GENERAL", G + "MAP", S + "BLIZZARDICONS"),),
     "DESIGNER_CNPC_EXPORT_HELP": ((G + "CUSTOMNPCS", S + "CUSTOMNPCSIMPORT"),),
     "DESIGNER_DISABLED_NOTE": (("SHOW_CHAT_ALERT", "NAVIGATION_ENABLE", "DISPLAY_BUTTON"),
                                (G + "CUSTOMIZATION", S + "CHAT", G + "ALERT", S + "ARROWS") + BEHAVIOR),
@@ -41,6 +40,7 @@ INNER = {
     "DESIGNER_BUTTON_LABEL_DESC": (("STOP_BUTTON_TEXT", "RESUME_BUTTON_TEXT"),),
     "DESIGNER_COPY_FROM_CONFIRM": (KINDS, KINDS),
     "DESIGNER_LOOT_EXPLORER_NOTE": ("LOOT_EXPLORER_FILTER",),
+    "DESIGNER_TELEMETRY_RESPAWN_NOTE": ((G + "GENERAL", S + "TELEMETRY"),),
     "MAP_MENU_FILTER_MINIEVENT": ("MAP_MENU_MINIEVENT_FACTION_LIBRARIAN",),
     "MAP_MENU_SHOW_MINIEVENT": ("MAP_MENU_MINIEVENT_FACTION_LIBRARIAN",),
 }

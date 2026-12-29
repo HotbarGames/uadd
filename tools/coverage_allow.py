@@ -54,7 +54,14 @@ ALLOW = {
         "G.UNIT_FRAME_SHOW_HEALTH_ONLY": "not-shown: a yes or no of the game (bigPlayerHealthbar.lua:253)",
         "G.EXHAUSTION_TICK_OFFSET_Y": "not-shown: a number, an offset (xpBarTexture.lua:386)",
         "G.BBP": "not-shown: another addon's table (auras.lua:2942)",
-        "G.LEAVE_QUEUE": "not-shown: it only puts the game window's own button word back (queueTimer.lua:238)"},
+        **{"G.%s_KEY_TEXT" % k: "not-shown: a key's name it finds a short form by (actionBarTweaks.lua:855)"
+           for k in ("SHIFT", "CTRL", "ALT", "META")},
+        **{g: "not-shown: it only puts the game's own word back on the game's own frame (%s)" % w for g, w in (
+            ("G.LEAVE_QUEUE", "queueTimer.lua:238"), ("G.INTERRUPTED", "castbar.lua:729"),
+            ("G.PVP_ENABLED", "colorTooltips.lua:357"), ("G.SEARCH", "settingsSearch.lua:1140"))}},
+    "UADD_EllesmereUI": {
+        **{"G.%s_AMOUNT_SYMBOL" % k: "not-shown: only in the game's Colorblind Mode; its price box reads the same letter back"
+           for k in ("GOLD", "SILVER", "COPPER")}},
     "UADD_RareScanner": {
         "G.TSM_API": "not-shown: another addon's table, asked for a price (RSLootTooltip.lua)",
         "G.ERR_DECLINE_GROUP_S": "not-shown: a pattern it matches a system message with (RSWanted.lua)",
@@ -65,10 +72,6 @@ ALLOW = {
         **{k: "brand: a border named after the expansion or the game's own art (RSDesignerControls.lua)"
            for k in ("#42a2be52", "#9c8004fe")},
         "G.TOY": "not-shown: a line it looks for in the game's own item tooltip (RSLoot.lua)",
-        **{k: "retail-only: the event before the Midnight expansion (MidnightPrePatch.lua)" for k in (
-            "L.CMD_HELP_MIDNIGHT_PRE_PATCH", "L.PRE_PATCH_ADD_WAYPOINT", "L.PRE_PATCH_FIRST_FOUND",
-            "L.PRE_PATCH_MIDNIGHT_MISSING", "L.PRE_PATCH_MIDNIGHT_NO_TIMERS", "L.PRE_PATCH_NEXTSPAWN",
-            "L.PRE_PATCH_SPAWNINGTIMER")},
         **{g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
            for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
     "UADD_GearQuestForever": {
@@ -95,6 +98,8 @@ ALLOW = {
         "G.QUEST_MONSTERS_KILLED": "not-shown: a pattern it reads a quest's own line with (QuestText.lua)",
         "G.ERR_TAXINOSUCHPATH": "not-shown: compared with the game's own error, to try the flight again (RouteAuto.lua)"},
     "UADD_LeatrixPlus": {
+        **{"G.INVTYPE_" + k: "not-shown: a slot whose items have no durability (its list drops them)"
+           for k in ("BODY", "CLOAK", "FINGER", "NECK", "TABARD", "TRINKET")},
         "G.RECENT_ALLY_LABEL": "not-shown: a line it looks for in the game's own tooltip, to hide it"},
     "UADD_LeatrixMaps": {
         **{k: "not-shown: a row of map data its code splits (Leatrix_Maps_Caves.lua)"
@@ -120,6 +125,10 @@ ALLOW = {
         **{g: "not-shown: a number" for g in (
             "G.HBD_PINS_WORLDMAP_SHOW_WORLD", "G.QUEST_WATCH_NO_EXPIRE", "G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX",
             "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
+    "UADD_ShortestPathForever": {
+        **{k: "dev: a line of the bug report's copy text, for its author (Core/Report.lua)" for k in ("L#cb4a7bf1", "L#f5840ac6")},
+        **{k: "news: a What's New line, no other file shows it (lesson 43)" for k in ("L#95f2f71d", "L#899827c1")},
+        "L#4f5d108e": "brand: the addon's own name (UI/Broker.lua)"},
     "UADD_Wuber": {
         "G.ERR_CHAT_PLAYER_NOT_FOUND_S": "not-shown: a pattern it matches a system message with (Drive/Bell.lua)",
         "#ed53b31d": "not-shown: the names of a request's own fields (Drive/Queue.lua)",
@@ -132,7 +141,7 @@ ALLOW = {
 _NO_OWN = "0 texts read: no game global and no enUS locale table of its own; its texts are not checked here"
 EMPTY = {"BigWigs_Core": _NO_OWN, "BigWigs_Options": _NO_OWN,
          "Bagnon_Config": _NO_OWN, "DBM-StatusBarTimers": _NO_OWN, "Scrap_Config": _NO_OWN,
-         "Scrap_Merchant": _NO_OWN, "TellMeWhen_Options": _NO_OWN}
+         "Scrap_Window": _NO_OWN, "TellMeWhen_Options": _NO_OWN}
 # UADD_* modules the gate leaves out on purpose, with why (any other module without a source list fails).
 OUT = {}
 

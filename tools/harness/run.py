@@ -22,8 +22,7 @@ UADD_RareScanner's checks run next, on a stand-in for RareScanner (flow_rarescan
 UADD_Pawn's checks run next, on a stand-in for Pawn that runs Pawn's own locale files (flow_pawn.py).
 UADD_GatherMate2's checks run next, on a stand-in for GatherMate2 that runs GatherMate2's own libraries and
 locale files (flow_gm.py).
-UADD_Scrap's checks run next, on stand-ins for Scrap and its two load-on-demand parts that run Scrap's own
-locale file (flow_scrap.py).
+UADD_Scrap's checks run next, on the real Scrap2 and its two load-on-demand parts (flow_scrap.py).
 UADD_SpeedyAutoLoot's checks run next, on a stand-in for Speedy AutoLoot that runs its own two files (flow_sal.py).
 UADD_LiteMount's checks run next, on a stand-in for LiteMount that runs its own Localization.lua (flow_litemount.py).
 UADD_WhatTheWhisper's checks run next, on a stand-in for WhatTheWhisper that runs its own locale files (flow_wtw.py).
@@ -125,7 +124,7 @@ def run_all(cache=None):
     import flow_tomtom_menu
     import flow_wp
     import flow_wp_obj
-    import flow_wp_obj2
+    import flow_wp_obj2, flow_wp_obj3
     import flow_fqp
     import flow_rarescanner
     import flow_pawn
@@ -166,6 +165,7 @@ def run_all(cache=None):
     import flow_wfit_lang
     import flow_ofa_lang
     import flow_ofa_menus
+    import flow_quillshade
     import flow_dbm
     import flow_gtfo
     import flow_wff
@@ -214,7 +214,7 @@ def run_all(cache=None):
         ("dialogueui", flow_dialogueui), ("fxpb", flow_fxpb), ("auc", flow_auc), ("aucpop", flow_auc_popup),
         ("att", flow_att), ("lsw", flow_lsw), ("ap", flow_autopotion), ("bgn", flow_bagnon), ("mc", flow_mastercraft),
         ("mcl", flow_mc_lang), ("pll", flow_pl_lang),("wtwl", flow_wtw_lang), ("fxpbl", flow_fxpb_lang), ("wt", flow_whatstraining), ("tt", flow_tomtom), ("tta", flow_tomtom_arrow),
-        ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("wpobj", flow_wp_obj), ("wpobj2", flow_wp_obj2),
+        ("ttp", flow_tomtom_place), ("ttm", flow_tomtom_menu), ("wp", flow_wp), ("wpobj", flow_wp_obj), ("wpobj2", flow_wp_obj2), ("wpobj3", flow_wp_obj3),
         ("fqp", flow_fqp),
         ("rs", flow_rarescanner), ("pawn", flow_pawn), ("gm", flow_gm), ("scrap", flow_scrap),
         ("sushipop", flow_sushi_popup), ("sal", flow_sal), ("litemount", flow_litemount), ("wtw", flow_wtw), ("wtwf", flow_wtw_fonts),
@@ -222,7 +222,7 @@ def run_all(cache=None):
         ("rtsh", flow_rts_halves), ("gb", flow_gb), ("ofa", flow_ofa), ("ofah", flow_ofa_halves), ("lp", flow_lp), ("lm", flow_lm),
         ("ls", flow_ls),
         ("spf", flow_spf), ("eui", flow_eui), ("dt", flow_dt), ("pl", flow_pl), ("tmw", flow_tmw), ("lim", flow_lim), ("wfit", flow_wfit),
-        ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang), ("ofam", flow_ofa_menus),
+        ("wfitl", flow_wfit_lang), ("ofal", flow_ofa_lang), ("ofam", flow_ofa_menus), ("ofaq", flow_quillshade),
         ("dbm", flow_dbm), ("gtfo", flow_gtfo), ("wff", flow_wff),
         ("uwu", flow_uwu), ("bw", flow_bw), ("alf", flow_alf), ("sao", flow_sao),
         ("fcr", flow_fcr), ("fpf", flow_fpf), ("bgt", flow_bgt), ("syn", flow_syn),

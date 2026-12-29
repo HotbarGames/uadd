@@ -55,13 +55,6 @@ def _rs():
     return F._game([F.TARGET])[0], None
 
 
-def _scrap():
-    import flow_scrap as F
-    c = F.game(F.words()[0])[0]
-    return c, c.ev("(function() local t = {} for _, id in ipairs({ 'Main', 'Filters', 'Help', 'Credits' }) do "
-                   "local g = rawget(Scrap.Options, id) if g then t[#t + 1] = g.category end end return t end)()")
-
-
 def _fqp():
     import flow_fqp as F
     return F._game()[0], None
@@ -78,7 +71,7 @@ def _spf():
 # module key: (how to start its game, the addon it needs)
 GAMES = {
     "core": (_core, None), "gtfo": (_gtfo, None), "gathermate2": (_gm, "GatherMate2"), "litemount": (_litemount, "LiteMount"),
-    "rarescanner": (_rs, "RareScanner"), "scrap": (_scrap, "Scrap"), "foreverquestpins": (_fqp, "ForeverQuestPins"),
+    "rarescanner": (_rs, "RareScanner"), "foreverquestpins": (_fqp, "ForeverQuestPins"),
     "spf": (_spf, "ShortestPathForever"),
 }
 ROWS = "UADD/TreeRows.lua"
@@ -94,8 +87,6 @@ CUTS = {
                       "litemount", "off in a fight"),
     "rarescanner": ("UADD_RareScanner/Options.lua", 'U.TreeRows.Name("rarescanner", cat, en, uk)', "", "rarescanner", "drawn"),
     "rarescanner off": ("UADD_RareScanner/Options.lua", 'U.TreeRows.Show("rarescanner", false)', "", "rarescanner", "off in a fight"),
-    "scrap": ("UADD_Scrap/Screen.lua", 'U.TreeRows.Name("scrap", cat, orig[g].title, Ukrainian(orig[g].title))', "", "scrap", "drawn"),
-    "scrap off": ("UADD_Scrap/Screen.lua", 'U.TreeRows.Show("scrap", on)', 'U.TreeRows.Show("scrap", true)', "scrap", "off in a fight"),
     "foreverquestpins": ("UADD_ForeverQuestPins/Pages.lua",
                          'U.TreeRows.Name("foreverquestpins", cat, want and name or new, want and new or name)', "",
                          "foreverquestpins", "drawn"),

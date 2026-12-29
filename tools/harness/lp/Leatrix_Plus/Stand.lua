@@ -250,6 +250,14 @@ end
 
 function S.Tip() ShowTip(S.cb2) end
 
+INVTYPE_HEAD, INVTYPE_FEET = INVTYPE_HEAD or "Head", INVTYPE_FEET or "Feet"       -- the game's
+INVTYPE_WEAPONMAINHAND = INVTYPE_WEAPONMAINHAND or "Main Hand"
+function S.SlotTip(slot, right)                   -- its durability tooltip: a title and one slot
+    GameTooltip:SetOwner(S.cb, "ANCHOR_RIGHT")
+    GameTooltip:AddLine("x")
+    GameTooltip:AddDoubleLine(slot, right, 1, 1, 1, 1, 1, 1)
+    GameTooltip:Show()
+end
 function S.Print(text) DEFAULT_CHAT_FRAME:AddMessage(L[text], 1, .85, 0) end
 function S.PrintQuest(name, id)
     DEFAULT_CHAT_FRAME:AddMessage(name .. " (" .. id .. "):|cffffffff " .. L[T.quest], 1, .85, 0)

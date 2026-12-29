@@ -128,13 +128,42 @@ function ns.Quest(en)
     return true, uk
 end
 
--- A pin's name: the tracked quest's title (Quest) or its map's name (Place), else nil (kept as it is).
+-- A navigation Shortest Path Forever gave to Waypoint UI (WaypointUIAPI, its own flag on it) is named after its goal:
+-- a quest to take or turn in, a creature, an item. No quest is super-tracked then, so Quest can't tell it (the
+-- owner's «A Missing Hand», 2026-12-29). A quest's title first, then the names. A name no source knows: false.
+local GOALS = { "npc", "item" }
+local WHOLE = { whole = true }
+local function Goal(en)
+    local api = rawget(_G, "WaypointUIAPI")
+    local nav = type(api) == "table" and api.Navigation
+    if type(nav) ~= "table" or type(nav.GetUserNavigation) ~= "function" or not U.HasLatin(en) then return false end
+    local ok, pin = pcall(nav.GetUserNavigation)
+    if not ok or type(pin) ~= "table" or U.Plain(pin.flags) ~= "ShortestPathForever" or U.Plain(pin.name) ~= en then return false end
+    local route = U.UALL and U.UALL.Quest
+    if type(route) ~= "function" then return false end
+    local ok2, uk, wait = pcall(route, nil, en)
+    if ok2 and type(uk) == "string" and uk ~= "" and uk ~= en then return true, uk end
+    if ok2 and wait then return true, nil, true end
+    uk, wait = U.NameText(en, GOALS, WHOLE)
+    if uk or wait then return true, uk, wait end
+    return false
+end
+
+-- A pin's name: the client's own word for a pin with no name (MAP_PIN), the tracked quest's title (Quest), its map's
+-- name (Place) or Shortest Path Forever's goal (Goal), else nil (kept as it is).
 -- Returns the Ukrainian, "wait", and whether it is the quest's title.
 local function Name(en)
+    if en == rawget(_G, "MAP_PIN") then
+        local ok, uk = pcall(U.Glossary.Text, "map.pin")
+        return ok and type(uk) == "string" and uk ~= "" and uk or nil
+    end
     local isQuest, uk, wait = ns.Quest(en)
     if isQuest then return uk, wait, true end
     local place, w = ns.Place(en)
-    return place, w, false
+    if place or w then return place, w, false end
+    local isGoal, goal, gw = Goal(en)
+    if isGoal then return goal, gw, true end
+    return nil, nil, false
 end
 
 -- The waypoint's destination line: a quest's title or a map's name; any other name stays as typed.
@@ -159,7 +188,8 @@ end
 
 -- ── Objectives: a quest's pinpoint lists the tracked quest's unfinished objectives, one a line ──────────────
 -- Waypoint UI joins C_QuestLog.GetQuestObjectives texts with "\n" (English on Forever). We tell them by that source:
--- each line must be an objective text of the tracked quest. Each goes through UADD.UALL.Objective; one line with
+-- each line must be an objective text of the tracked quest. Each goes, with the quest's id (ClassicUA's API answers by
+-- it first), through UADD.UALL.Objective, whatever addon draws the quest tracker (lesson 116); one line with
 -- no Ukrainian keeps the whole text English (lesson 6). Returns false when en is not that list; else true, the
 -- Ukrainian or nil, and "not known yet" (ask again later, do not keep the answer).
 local MAX_LINES = 12

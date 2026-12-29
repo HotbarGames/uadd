@@ -100,11 +100,18 @@ def tip():
     return [halves_mods.tpl(f"code.tip.{i}", en, {}, good) for i, (en, good) in enumerate(TIP, 1)]
 
 
-NPC_SLOT = {"Code.7564be0e"}             # templates whose one n slot is an NPC's name (Extras.lua Fly)
+# templates whose one slot is an NPC's name (Extras.lua Fly; Books.lua Four, its Library Books page)
+NPC_SLOT = {"Code.7564be0e", "Code.01273e23"}
+# Its 6.23.0 gear set questions (SetWords.lua): the item a link whose name the Item route knows (SETS_STUB)
+SET_LINK = "|cff1eff00|Hitem:501::::::::|h[Sprocket Hat]|h|r"
+SET_ASKS = {"Code.d1eae22c", "Code.6337c45d", "Code.64bb9d51", "Code.b092b4e2"}
 # Its 6.11 gear sets (Sets.lua Named): a slot holds only a set the player has (SETS_STUB makes the free name one),
 # its macro note "/ofa set <set>", its chat list the sets joined with ", ".
 SETS_STUB = ('OneForAllCharDB = OneForAllCharDB or {} '
-             'OneForAllCharDB.gearSets = { { name = "' + halves_mods.NAME + '" } }').encode("utf-8")
+             'OneForAllCharDB.gearSets = { { name = "' + halves_mods.NAME + '" } }\n'
+             'local item = UADD.UALL.Item\n'
+             'UADD.UALL.Item = function(n, id) if n == "Sprocket Hat" then return "Капелюх зубчика" end '
+             'return item and item(n, id) end').encode("utf-8")
 SET_MACRO, SET_LIST = "Code.85d75b60", "Code.980fd4a0"
 
 
@@ -142,6 +149,8 @@ def templates(sorts, ours=()):
             good.update({1: CLASS})
         if key in NPC_SLOT or key == QUEST_SLOT:                # its flight reminder: the flight master (Extras.lua, the Npc route: BOSS)
             good.update({1: BOSS})
+        if key in SET_ASKS:
+            good.update({1: SET_LINK})
         if key == SET_MACRO:
             free = {1: "/ofa set " + halves_mods.NAME}
         tps.append(halves_mods.tpl(key, en, free, good, sorts=s, **({"lists": {1: ", "}} if key == SET_LIST else {})))

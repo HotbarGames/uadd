@@ -29,13 +29,13 @@ SORTS = {
     "Code.d0c53c8f": "v", "Code.f2ef0794": "v", "Code.d6782aaf": "vn", "Code.e886e403": "t",
     "Code.a6056771": "tn", "Code.9819a857": "n", "Code.38596e40": "nv", "Code.89ad16a4": "nv",
     "Code.c56fc7c6": "nv", "Code.50dae54c": "n", "Code.29b00937": "n", "Code.36891c19": "n",
-    "Code.c0c67ef2": "n", "Code.06d0040f": "f", "Code.4af17a52": "f", "Code.52f0e9fb": "n",
+    "Code.c0c67ef2": "t", "Code.06d0040f": "f", "Code.4af17a52": "f", "Code.52f0e9fb": "n",
     "Code.c5c36c29": "f", "Code.4b5b82bd": "n", "Code.357332b2": "nv", "Code.e42f5bf2": "t",
     "Code.2c6ced11": "nv", "Code.6dd0e5b2": "nv", "Code.da1d4b9f": "nv", "Code.a1868f01": "n",
     "Code.92fb0a43": "nv", "Code.4132859c": "f", "Code.babb8e05": "u", "Code.8d9573e4": "vvn",
     "Code.cb4a7bf1": "n", "Code.f5840ac6": "n", "Code.4fa50801": "nn", "Code.41eccc89": "f",
     "Code.ad350b26": "f", "Code.ee253f2b": "v", "Code.ea3f3c3c": "f",
-    "Code.32abbaec": "n",
+    "Code.32abbaec": "n", "Code.5730ae6e": "n", "Code.e73b0a3a": "n", "Code.411d066a": "n", "Code.c0174fad": "n",
 }
 # Kept although they hold an n slot: Words.lua reads the slot through the names core (U.Shapes names, U.NameText:
 # ClassicUA first, then UALL Forever; one unknown name and the whole line stays English). Each slot is one place
@@ -53,6 +53,11 @@ NAMED = {
     "Code.6b89c730", "Code.32abbaec",
     "Code.a6056771",                        # a step, then the water-walking spell in brackets (spell route)
     "Code.9819a857", "Code.38596e40", "Code.89ad16a4", "Code.c56fc7c6",   # Journey/Hazards.lua: a zone (and its level)
+    # The lines under its arrow (Objectives.lua here): a guide's action on a quest (Core/Objectives.lua: the quest's title,
+    # quest route by its id), the cave the walk goes down into (UI/Arrow.lua: zone route)
+    "Code.5730ae6e", "Code.e73b0a3a", "Code.ece2fd2d",
+    # UI/CastButton.lua, Journey/JourneySteps.lua: a teleport's item (item route) or its spell
+    "Code.0093c1d3", "Code.411d066a", "Code.80a22351", "Code.c0174fad",
 }
 STAY = {}           # key -> why it stays English (lesson 14: a saved or compared word); none found in 1.51.5
 # One lower-case word texts that are shown: the timetable states, the transport kinds of the sync line, the

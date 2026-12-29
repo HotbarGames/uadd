@@ -140,9 +140,11 @@ local function OnSet(fs)
 end
 
 -- One of its nameless windows on UIParent (Menus.lua): its lists keep their rows in `rows` (set before their first
--- text), its dungeon map settings panel is marked `_ofaNoBG`.
-local function Top(f)
+-- text), its dungeon map settings panel is marked `_ofaNoBG`; its gear set note over the game's own question
+-- (QoL/SetGuard.lua) has no mark: 320 wide, on the questions' layer, both set before its one text.
+local function Top(f, w)
     return rawget(f, "_ofaNoBG") == true or type(rawget(f, "rows")) == "table"
+        or ((w or f:GetWidth()) == 320 and f:GetFrameStrata() == "FULLSCREEN_DIALOG" and f:GetObjectType() == "Frame")
 end
 
 -- A new FontString: is its frame one of the two labels, or a part of one of its nameless windows on UIParent (up to
@@ -156,8 +158,9 @@ local function Shape(f)
         if f:GetWidth() ~= 1 or f:GetHeight() ~= 1 then return nil end
         return f:GetObjectType() == "Frame" and "map" or nil
     elseif p == ui then
-        if f:GetWidth() == 200 and f:GetHeight() == 16 and f:GetObjectType() == "Frame" then return "craft" end
-        return Top(f) and "menu" or nil
+        local w = f:GetWidth()
+        if w == 200 and f:GetHeight() == 16 and f:GetObjectType() == "Frame" then return "craft" end
+        return Top(f, w) and "menu" or nil
     elseif p:GetName() == CARDS or p:GetName() == FEED then
         return "card"
     end

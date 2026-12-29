@@ -36,7 +36,7 @@ local function Zone(p)
     P.asked = true                                -- a game name: a miss now may be an answer later, never kept
     local route = UADD.UALL and UADD.UALL.Zone
     if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, p)
+    local ok, uk = W.Late(pcall(route, p))        -- its "not now" noted (Later.lua)
     if ok and type(uk) == "string" and uk ~= p and find(uk, CYR) then return uk end
     return nil
 end
@@ -106,16 +106,16 @@ local TAG = "|cffc8961eOFA|r "                    -- its mark before its gear li
 local GREY = "  |cffb0b0b0"                       -- a second part in grey: "(replaces <item>)"
 
 -- A bare game name asked through one UADD.UALL route (lessons 20, 25: no [ ( | or edge spaces asked).
-local function Ask(p, route)
+local function Ask(p, route, id)
     if #p == 0 or #p > 60 or find(p, "[|%[%(\n]") or not find(p, "^%u") or find(p, "%s$") then return nil end
     P.asked = true                                -- a game name, as in Zone
     if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, p)
+    local ok, uk = W.Late(pcall(route, p, id))    -- id: a spell's, when its row has one
     if ok and type(uk) == "string" and uk ~= p and find(uk, CYR) then return uk end
     return nil
 end
 local function Npc(p) return Ask(p, UADD.UALL and UADD.UALL.Npc) end
-local function Spell(p) return Ask(p, UADD.UALL and UADD.UALL.Spell) end
+local function Spell(p, id) return Ask(p, UADD.UALL and UADD.UALL.Spell, id) end
 
 local function Text(p) return Ask(p, UADD.UALL and UADD.UALL.Text) end
 

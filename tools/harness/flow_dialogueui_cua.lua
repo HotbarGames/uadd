@@ -29,6 +29,10 @@ function M.cuaSetup()
     if C_Item then C_Item.GetItemInfo = GetItemInfo end
     UADD.UALL.Quest = function(_, en) return Answer(QUESTS, en) end
     UADD.UALL.Item = function(en) return Answer(ITEMS_UA, en) end
+    UADD.UALL.Npc = function(en)          -- asked with UALL Forever loaded too: not counted in `asked`
+        if mode == "throw" then error("stand-in ClassicUA throws") end
+        return en == "Wobbly Smith" and "Хиткий коваль" or nil
+    end
     local real = C_AddOns.IsAddOnLoaded
     C_AddOns.IsAddOnLoaded = function(name)
         if name == "UALLF" then return uallf, uallf end
@@ -48,11 +52,14 @@ function M.cuaSetup()
     Button("gossip", { type = "gossip" })                            -- the same words, no quest button
     Button("item", { itemID = 901 })
     Button("stale", { itemID = 902 })                                -- its text is not the item's name
+    Button("portrait", {})                                           -- the NPC beside the quest: known by its frame
+    q.FrontFrame.QuestPortrait = M.cua.portrait
 end
 
 M.CUA_EN = {
     quest = "|cffffff0012|r  The Wobbly Gizmo", plain = "    The Wobbly Gizmo", late = "|cff40c04011|r  The Late Sprocket",
     gossip = "The Wobbly Gizmo", item = "Rusty Gizmo", stale = "Rusty Gizmo",
+    portrait = "Wobbly Smith",
 }
 
 -- Dialogue UI shows the page again: the header title (its event) and each button's text.

@@ -1,0 +1,8 @@
+## Interface: 16001, 16000
+## Title: Quillshade
+## Notes: Harness stand-in, not Quillshade. It writes made-up Ukrainian over the OneForAll stand-in's texts, as that addon does (flow_quillshade.py).
+## Version: 0
+## OptionalDeps: OneForAll
+## SavedVariables: QuillshadeDB
+
+Stand.lua

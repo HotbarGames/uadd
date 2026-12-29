@@ -249,7 +249,7 @@ class RealAddons(unittest.TestCase):
                 self.assertTrue(has(c, "popup", part, "=G:"))
         self.assertTrue(has(real("Auctionator"), "popup", "button1=G:ACCEPT", "button2=G:CANCEL"))
         self.assertTrue(has(real("BagBrother"), "popup", "button1=G:YES", "button2=G:NO"))
-        self.assertTrue(has(real("Scrap"), "popup", "button1=G:OKAY"))
+        self.assertTrue(has(real("Scrap"), "popup", "button1=G:DELETE", "button2=G:CANCEL"))
 
     def test_5_fqp_world_map_menu(self):
         # 1.1.3-1.2: its own button and list on the World Map; since 1.3.0 back in the tracking menu, through pcall.

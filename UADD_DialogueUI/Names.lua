@@ -12,6 +12,8 @@
 --   * No answer, or "not now" (ClassicUA not settled yet): English; Screen.lua's tick asks again while the
 --     window shows. The quest's own text (description, objectives, progress) stays the game's: ClassicUA has
 --     no route we can reach for it.
+--   * The name under the quest's portrait (FrontFrame.QuestPortrait.Name) is an NPC's. UALL Forever's layer names it
+--     too, but leaves some in English: a name still English there is asked here, with UALL Forever loaded as well.
 -- Texts.lua calls N.Text right after Dialogue UI's SetText, so Dialogue UI measures our words.
 
 local _, ns = ...
@@ -38,6 +40,13 @@ function N.Header()
     local h = type(front) == "table" and rawget(front, "Header")
     local t = type(h) == "table" and rawget(h, "Title")
     return type(t) == "table" and t or nil
+end
+
+-- The portrait beside the quest: its Name is only ever an NPC's name (SetPortrait gives it).
+local function IsPortrait(f)
+    local q = rawget(_G, "DUIQuestFrame")
+    local front = type(q) == "table" and rawget(q, "FrontFrame")
+    return type(front) == "table" and rawget(front, "QuestPortrait") == f
 end
 
 local function Call(name, ...)
@@ -77,6 +86,7 @@ local function Lookup(fs, en)
     end
     local b = U.ParentOf(fs)
     if not b or rawget(b, "Name") ~= fs then return nil end
+    if IsPortrait(b) then return Whole(UADD.UALL.Npc(en)) end
     local qid, iid = rawget(b, "questID"), rawget(b, "itemID")
     if QUEST_BUTTON[rawget(b, "type")] and type(qid) == "number" then
         local pre, title = Split(en)

@@ -1,4 +1,4 @@
--- Made by tools/make_bgt_text.py build from Baganator 878. Do not edit: change the review files
+-- Made by tools/make_bgt_text.py build from Baganator 879. Do not edit: change the review files
 -- (local/bgt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -75,8 +75,8 @@ T["Code.5531bfe4"] = "Кількість"
 T["Code.ae49273a"] = "Доповнення"
 T["Code.67e2116a"] = "Кутки значка"
 T["Code.b295188e"] = "Жалюгідна якість"
-T["Code.feca10a9"] = "Набір екіпірування"
-T["Code.ac38adf2"] = "Значок набору екіпірування"
+T["Code.feca10a9"] = "Набір спорядження"
+T["Code.ac38adf2"] = "Значок набору спорядження"
 T["Code.28d29599"] = "Порожнє місце"
 T["Code.5745bcf0"] = "Унизу"
 T["Code.682dc54e"] = "Угорі"
@@ -222,8 +222,8 @@ T["Code.345958d7"] = "Ключ"
 T["Code.ca95c05e"] = "Зілля"
 T["Code.7c8558ed"] = "Їжа"
 T["Code.0b882701"] = "Іграшка"
-T["Code.d6afeacf"] = "Авто: набори екіпірування"
-T["Code.f9039906"] = "Набори екіпірування (авто)"
+T["Code.d6afeacf"] = "Авто: набори спорядження"
+T["Code.f9039906"] = "Набори спорядження (авто)"
 T["Code.4a532dd2"] = "Слоти спорядження (авто)"
 T["Code.ce81b906"] = "Нещодавні"
 T["Code.7132e490"] = "Нещодавні (авто)"

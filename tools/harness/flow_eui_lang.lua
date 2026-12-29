@@ -48,10 +48,11 @@ end
 function M.nvalues() return #S().Dd().cfg.order end
 function M.hasOurs() return S().Dd().cfg.values["uadd-ukUA"] ~= nil end
 function M.nitems() S().Open() local n = #S().Dd().items S().Close() return n end
-function M.lastItem()
+function M.lastItem(key)                         -- key: that row instead of the last
     S().Open()
     local its = S().Dd().items
     local it = its[#its]
+    for _, x in ipairs(its) do if x.key == key then it = x end end
     local text, cyr = it.label:GetText() or "", UADD.IsCyrFont((it.label:GetFont())) and true or false
     S().Close()
     return it.key, text, cyr

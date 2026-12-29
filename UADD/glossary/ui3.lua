@@ -101,7 +101,7 @@ E{ id = "ui.quickdraw", en = "Quickdraw", uk = "Швидкий виклик", no
 E{ id = "ui.pips", en = "Pips", uk = "Поділки", note = "Small dots. EllesmereUI, 2026-12-06." }
 E{ id = "ui.outfits", en = "Outfits", uk = "Образи", note = "Saved looks. EllesmereUI, 2026-12-06." }
 E{ id = "ui.interface_panels", en = "Interface Panels", uk = "Панелі інтерфейсу", note = "A list of Blizzard windows. EllesmereUI, 2026-12-06." }
-E{ id = "gear.equipment_sets", en = "Equipment Sets", uk = "Набори екіпірування", note = "Saved gear. EllesmereUI, 2026-12-06." }
+E{ id = "gear.equipment_sets", en = "Equipment Sets", uk = "Набори спорядження", note = "Saved gear. EllesmereUI, 2026-12-06." }
 E{ id = "ui.peek_modifier", en = "Peek Modifier", uk = "Клавіша перегляду", note = "A key that shows an extra tooltip. EllesmereUI, 2026-12-06." }
 E{ id = "ui.health_strip", en = "Health Strip", uk = "Смужка здоров'я", note = "A thin bar in a tooltip (ui.stripe = Смужка). EllesmereUI, 2026-12-06." }
 E{ id = "ui.away_tag", en = "Away Tag", uk = "Позначка відсутності", note = "An AFK tag. EllesmereUI, 2026-12-06." }

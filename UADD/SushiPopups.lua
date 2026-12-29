@@ -1,10 +1,10 @@
--- UADD.SushiPopups: the game's button words (OKAY, CANCEL, YES, ...) on a translated addon's own Sushi-3.2
+-- UADD.SushiPopups: the game's button words (OKAY, CANCEL, YES, ...) on a translated addon's own Sushi
 -- pop-ups (docs/LESSONS3.md, "Lesson 1 again, in Bagnon and Scrap's popups"). One helper for every module
--- whose addon opens pop-ups through that library (Bagnon, Scrap).
+-- whose addon opens pop-ups through that library (Bagnon: Sushi-3.2, Scrap: Sushi-3.3).
 --
--- Sushi-3.2 is one library for every addon that carries it (Bagnon's BagBrother, Scrap, others): one Popup
--- class, its frames pooled and given to any addon. A library shared by several addons is shared game state,
--- so only this core file hooks it, once, for all modules:
+-- Each Sushi version is one library for every addon that carries it (Bagnon's BagBrother, Scrap, others): one
+-- Popup class, its frames pooled and given to any addon. A library shared by several addons is shared game
+-- state, so only this core file hooks it, once a version, for all modules:
 --   * A module registers the folders its addon's code lives in (owners). A pop-up is that module's when the
 --     first file in the stack of its Popup:New that is not a library (".../libs/...") nor UADD's lies in one
 --     of them. Every other pop-up, and one a library opens on its own (StaleCheck), is never touched.
@@ -24,7 +24,8 @@ U.SushiPopups = P
 local CYR = "[\208-\211][\128-\191]"
 -- The game's globals on Sushi pop-ups -> glossary id.
 local WORDS = { OKAY = "ui.ok", CANCEL = "ui.cancel", ACCEPT = "ui.accept", YES = "ui.yes", NO = "ui.no",
-    UNLOCK = "ui.unlock", CHAT_LEAVE = "ui.leave" }
+    UNLOCK = "ui.unlock", CHAT_LEAVE = "ui.leave", DELETE = "ui.delete" }
+local LIBS = { "Sushi-3.2", "Sushi-3.3" }
 local FIELDS = { "button1", "button2", "text" }
 
 local specs = {}                                 -- module key -> spec
@@ -32,10 +33,10 @@ local order = {}                                 -- module keys, in register ord
 local seen = setmetatable({}, { __mode = "k" })  -- pop-up frame -> true: looked at once (any addon's)
 local mine = setmetatable({}, { __mode = "k" })  -- pop-up frame -> the spec of the module it belongs to
 local kept = setmetatable({}, { __mode = "k" })  -- pop-up or FontString -> { slot -> { en, uk } } we wrote
-local hooked = false
+local hooked = {}                                -- library name -> true: its Popup class has our hooks
 
-local function Popup()
-    local S = LibStub and LibStub("Sushi-3.2", true)
+local function Popup(lib)
+    local S = LibStub and LibStub(lib, true)
     local C = S and rawget(S, "Popup")
     return type(C) == "table" and C or nil
 end
@@ -101,6 +102,7 @@ local function Fill(f, s, want)
         -- Also a text the addon set itself from its locale (our body): the font that can draw it.
         if s.decide then U.SafeCall(s.decide, fs) end
     end
+    if s.after then U.SafeCall(s.after, f) end
 end
 
 local function Wanted(s)
@@ -135,8 +137,8 @@ local function OwnerSpec(folder)
     end
 end
 
-local function OnNew()
-    local C = Popup()
+local function OnNew(lib)
+    local C = Popup(lib)
     local A = C and rawget(C, "Active")
     local f = type(A) == "table" and A[#A]
     if type(f) ~= "table" or seen[f] then return end   -- New made nothing (a duplicate, too many): not new
@@ -152,19 +154,23 @@ local function OnRelease(f)
     seen[f], mine[f], kept[f] = nil, nil, nil
 end
 
--- One hook on the library's Popup class for every module, once, when the library is there.
+-- One hook on a library's Popup class for every module, once, when the library is there.
 local function Install()
-    if hooked or not hooksecurefunc then return end
-    local C = Popup()
-    if not C or type(C.New) ~= "function" or type(C.Release) ~= "function" then return end
-    hooked = true
-    hooksecurefunc(C, "New", function() pcall(OnNew) end)
-    hooksecurefunc(C, "Release", function(f) pcall(OnRelease, f) end)
+    if not hooksecurefunc then return end
+    for _, lib in ipairs(LIBS) do
+        local C = not hooked[lib] and Popup(lib) or nil
+        if C and type(C.New) == "function" and type(C.Release) == "function" then
+            hooked[lib] = true
+            hooksecurefunc(C, "New", function() pcall(OnNew, lib) end)
+            hooksecurefunc(C, "Release", function(f) pcall(OnRelease, f) end)
+        end
+    end
 end
 
 -- key: the module (for U.Safe). spec: owners = { Folder = true } (the folders its addon's code lives in);
 -- wanted() -> our words now; uk(t) / en(t): a whole body both ways (optional); decide(fs): the module's
--- font for that FontString (optional). Registering again (each "/uadd <key> on") updates the spec in place.
+-- font for that FontString (optional); after(f): the pop-up's texts are as they should be now, both ways (optional:
+-- its sizes, its other parts). Registering again (each "/uadd <key> on") updates the spec in place.
 function P.Register(key, spec)
     local s = specs[key]
     if not s then
@@ -180,8 +186,18 @@ function P.Register(key, spec)
     end
     s.owners = type(spec.owners) == "table" and spec.owners or {}
     s.wanted = spec.wanted or function() return false end
-    s.uk, s.en, s.decide = spec.uk, spec.en, spec.decide
+    s.uk, s.en, s.decide, s.after = spec.uk, spec.en, spec.decide, spec.after
     pcall(Install)
+end
+
+-- Is this frame (or text) on a pop-up of that module now? up: how many parents to look at.
+function P.Has(key, o, up)
+    for _ = 1, up or 8 do
+        if type(o) ~= "table" then return false end
+        if mine[o] then return mine[o] == specs[key] end
+        o = U.ParentOf(o)
+    end
+    return false
 end
 
 -- Off (also after the module went off for errors): every shown pop-up of the module English again, only

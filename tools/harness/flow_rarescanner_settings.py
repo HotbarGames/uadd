@@ -29,7 +29,7 @@ from loader import read_text, txt  # noqa: E402
 REF = {"Module.lua": ("function ns.On() return ready and", "function ns.On() return false and ready and")}
 LEFT = {"DESIGNER_ICON_TYPE_DEFAULT",            # the about page's title: the addon's name
         "EXPLORER_LOOT_FILTER_CATEGORY",         # the about page: a label of the library LibAboutPanel, not this key's
-        "EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT"}   # kept in its saved data (STAY in Module.lua)
+        "CUSTOM_NPC_GROUP_DEFAULT", "EXPLORER_CUSTOM_ITEMS_GROUP_DEFAULT"}   # kept in its saved data (STAY in Module.lua)
 FEW = "about catalog zoneFilters chat"           # the pages for a cut, a fight and a first opening
 BOX = "catalog"                                  # its page with a box of many lines
 

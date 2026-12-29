@@ -17,6 +17,7 @@ data/text04.lua
 data/text05.lua
 data/text06.lua
 data/text07.lua
+Slots.lua
 Words.lua
 Screen.lua
 Chat.lua

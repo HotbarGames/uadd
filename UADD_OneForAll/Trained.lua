@@ -70,7 +70,7 @@ local function Part(kind, inner)                   -- ours for one tail's text, 
     return inner == kind and P.Exact(inner) or nil
 end
 
-local function Row(s)
+local function Row(s, id)                          -- id: the row's own spell, when it is known (W.TrainedBare)
     if #s > 300 then return nil end
     local a = find(s, "  |c", 1, true)
     if not a or a < 2 then return nil end
@@ -96,7 +96,11 @@ local function Row(s)
         if not hit then return n > 0 and false or nil end   -- a tail not its: none read yet, not this line
     end
     if n == 0 or head == "" or find(head, "|", 1, true) or find(head, "%s$") then return nil end
-    local uk = J.Spell(head)
+    if id then
+        local ok, name = pcall(GetSpellInfo, id)
+        if not ok or name ~= head then id = nil end
+    end
+    local uk = J.Spell(head, id)
     if not uk then return false end                -- a spell no source knows: the whole row English
     return uk .. table.concat(out)
 end
@@ -111,6 +115,8 @@ end
 -- never by its words (lessons 13, 56): `row.name` of a row on the window's scroll child (`f.child`) whose `row.id` is
 -- a number (only `refresh`, its spells, sets one; every other view sets it nil), and the text that row's own name
 -- (`row.label`, or the game's name for `row.id`). Ours: the Spell route; a spell no source knows: English (false).
+-- Each spell row asks with its own id, tails or none: ClassicUA's API answers by id at once, in combat too, where a
+-- name alone may get "not now" (the owner's game of 2026-12-28: 11 rows English; lesson 103, Later.lua).
 local function SpellRow(fs)
     local r = U.ParentOf(fs)
     if not r or rawget(r, "name") ~= fs or type(rawget(r, "id")) ~= "number" then return nil end
@@ -119,13 +125,17 @@ local function SpellRow(fs)
     return r
 end
 function W.TrainedBare(fs, s)
-    if type(fs) ~= "table" or type(s) ~= "string" or s == "" or #s > 120 then return nil end
-    if find(s, "|", 1, true) or find(s, "^%s") or find(s, "%s$") then return nil end
+    if type(fs) ~= "table" or type(s) ~= "string" or s == "" or #s > 300 then return nil end
+    if find(s, "  |c", 1, true) then
+        local r = SpellRow(fs)
+        return r and Row(s, rawget(r, "id")) or nil      -- a miss: the readers as ever
+    end
+    if #s > 120 or find(s, "|", 1, true) or find(s, "^%s") or find(s, "%s$") then return nil end
     local r = SpellRow(fs)
     if not r then return nil end
     local okn, name = pcall(GetSpellInfo, rawget(r, "id"))
     if s ~= rawget(r, "label") and not (okn and s == name) then return nil end
-    local uk = J.Spell(s)
+    local uk = J.Spell(s, okn and s == name and rawget(r, "id") or nil)
     if type(uk) ~= "string" or uk == s or find(uk, "|", 1, true) then return false end
     return uk
 end

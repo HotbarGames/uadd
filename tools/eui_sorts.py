@@ -133,6 +133,15 @@ SORTS = {
     # game's words (n: English when a source lacks one).
     "Code.597a4fa1": "ff", "Code.fd64d2f5": "f", "Code.541cd4f8": "ff", "Code.61de40cd": "ff", "Code.9f72fe8d": "f",
     "Code.41cdccb6": "f", "Code.f81839cd": "vf", "Code.cb101597": "fv", "Code.21d49167": "n",
+    # 10.2.7 (2026-12-29), the bags' categories, rules and tooltip: a category or group name, the text of a name rule
+    # and the amount to type (its form is fixed) = f; a rule number, a count, an item level, money = v; the upgrade
+    # tracks (each through L, joined "/") and the sentence of the turned-off category = t. Fishing gear: item links = v.
+    # The sparkles' need: the game's own setting name = n.
+    "Code.8584a326": "f", "Code.6faeda48": "f", "Code.9f4413d8": "ft", "Code.6847587a": "f", "Code.77345f4f": "t",
+    "Code.2b386827": "v", "Code.2b37b16b": "v", "Code.13e409cd": "v", "Code.13e35311": "v", "Code.e42ee2b0": "f",
+    "Code.0fd98c19": "f", "Code.c064e98f": "f", "Code.90bbbe52": "f", "Code.a391e06a": "v", "Code.74fb8e17": "v",
+    "Code.12a19c98": "v", "Code.b41c14f2": "v", "Code.e2f1e237": "f", "Code.dc4dfc03": "f", "Code.70468ab6": "n",
+    "Code.09152444": "v",
     # Not sorted on purpose (the line stays English): a spec name next to our label in one template: 1f54c5ef;
     # an action menu's name, which falls back to an English "<menu> <n>" when the player gave none: ddfab9d2
 }

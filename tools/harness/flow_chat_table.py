@@ -4,7 +4,7 @@
   * One step per module with a table (UADD/ChatTable.lua): the keys of its ChatKeys.lua with the client's chat, a Latin
     chat font, the key held, off, on, in a fight, the font back, a value the addon wrote itself; every other key as it was.
   * A second chat window with a Latin font: only the modules whose addon prints there ("all").
-  * WHEN they turn (GatherMate2, Scrap): in the call that gives a window its font, a window made later too, and that
+  * WHEN they turn (GatherMate2, WhatTheWhisper): in the call that gives a window its font, a window made later too, and that
     gives one to the object a window follows or to one above it. Where the client runs no hook on an object: within a
     quarter of a second, and in the same frame as a sweep over all font objects (FontObject.lua Swept).
   * Function gates: EllesmereUI's L, Dungeon Journal's /dj lang, Wuber's Print. TellMeWhen: a group's name in its lines, and
@@ -94,7 +94,7 @@ def game(name, cut=None, cuts=None, step=None):
 MORE = {
     "GatherMate2": [("the font changed only on the object the chat follows, or on one above it: in that call", "followed"),
                     ("the words turn in the call that gives the chat its font; the net; nothing is written to it", "atOnce")],
-    "Scrap": [("a chat window made later is looked at too", "lateWindow"),
+    "WhatTheWhisper": [("a chat window made later is looked at too", "lateWindow"),
               ("the picked window counts, also a whisper's own", "picked")],
     "LiteMount": [("the rules it compiled, with their error lines, are made again at a turn", "rules")],
     "RareScanner": [("its own logger: every key its code gives it, the main window and its own", "rsLogger"),
@@ -121,7 +121,7 @@ def steps(name):
     out = [("printed keys: English in a Latin chat, ours else; held, off, on, a fight, its own value", "tableTurns"),
            ("a second window with a Latin font", "otherWindow")]
     more = MORE.get(name, [])
-    return more + out if name in ("GatherMate2", "Scrap") else out + more
+    return more + out if name in ("GatherMate2", "WhatTheWhisper") else out + more
 
 
 def play(M, fn):

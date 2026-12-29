@@ -79,6 +79,8 @@ MUTANTS = {
     # its quest tracker (Tracker.lua, flow_eui3.lua): ours on a Latin face; a half line; ours while held; a wait kept
     "trk-cyr": ("Tracker.lua", "if uk and #uk <= MAXLEN * 2 and CyrOn(fs) then", "if uk and #uk <= MAXLEN * 2 then", 10),
     "trk-whole": ("TrackerRead.lua", "if not tag then return nil end", "if not tag then tag = rest end", 10),
+    "trk-kill": ("TrackerRead.lua", "U.UALL.Objective(body, id)", "nil", 10),
+    "trk-kill-id": ("TrackerRead.lua", "U.UALL.Objective(body, id)", "U.UALL.Objective(body)", 10),
     "trk-held": ("Tracker.lua", '    if mode == "ours" then\n        local uk, wait', '    if mode ~= "off" then\n        local uk, wait', 10),
     "trk-wait": ("Tracker.lua", "if wait then sawWait = true Wait() end", "if wait then sawWait = true end", 10),
     # the review fix: the walker leaves the tracker to Tracker.lua; its draw again; waits per episode; a reused line;

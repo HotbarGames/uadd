@@ -1,21 +1,14 @@
 """The game's button words on Bagnon's and Scrap's own Sushi pop-ups (lesson 1 again, 2026-11-21).
 
-Both addons carry the same Sushi-3.2, so one Popup class serves them and every other addon that has it.
-The core helper UADD/SushiPopups.lua hooks it once; UADD_Bagnon and UADD_Scrap register their folders with
-it, and each module's pop-ups follow that module only. Bagnon and Scrap stand-ins load together here, with
-the core and both modules.
+Bagnon opens them through Sushi-3.2, Scrap through Sushi-3.3; one Popup class of each serves every addon that has
+that version. The core helper UADD/SushiPopups.lua hooks each once; UADD_Bagnon and UADD_Scrap register their folders
+with it, and each module's pop-ups follow that module only. Here a Bagnon stand-in (with a Sushi-3.2 of the real
+one's shape) and the real Scrap2 with its own Sushi-3.3 load together, with the core and both modules.
 
-  * sushi: 1  on: Bagnon's and Scrap's pop-ups show our words (fields and shown buttons, our font), their
-              bodies ours, the core helper counts each as its module's; a pop-up opened again on a pooled
-              frame is ours too.
-  * sushi: 2  hold key: the shown pop-ups English (buttons and body), one opened while held English; ours after.
-  * sushi: 3  "/uadd bagnon off": Bagnon's English, Scrap's still ours (shown and new); the other way round
-              with Scrap off; both on: ours.
-  * sushi: 4  the globals are never written; another addon's pop-up, one on a frame Bagnon used before, one
-              under a pop-up Bagnon opens twice, and one a library opens alone keep the game's words, also
-              after the hold key.
-  * sushi: 5  OKAY already Cyrillic (another addon set it): it stays on, held and off; CANCEL ours.
-  * sushi: 6  an error inside while a pop-up opens: the pop-up stays whole English; the next one is ours.
+The steps are in STEPS; more on two of them:
+  * sushi: 1  the core helper also counts each pop-up as its module's.
+  * sushi: 4  another addon's pop-up, one on a frame Bagnon used before, one under a pop-up Bagnon opens twice, and
+              one a library opens alone keep the game's words, also after the hold key.
 Each mutant cuts one fix out of the core file (in memory, flow_sushi_popup.lua) and wants its step to fail.
 """
 import collections
@@ -26,6 +19,7 @@ import sys
 
 import flow_bagnon
 import flow_scrap
+import scrap_client
 import session
 from loader import Addon, lua_str, read_text, txt
 
@@ -41,14 +35,15 @@ STEPS = {
     6: "sushi: 6 an error while a pop-up opens: that pop-up whole English, the next one ours",
 }
 BGN = ("Bagnon", "core/features/popup.lua", "Bagnon")
-SCR = ("Scrap", "addons/main/main.lua", "Scrap")
+SCR = ("Scrap", "main/features/automation.lua", "Scrap2")
+SCR_KEY = "DestroyCheapestJunk"                         # a text of its table with no slot, as the body
 
 
 def cyr(s): return re.search("[Ѐ-ӿ]", s or "") is not None  # noqa: E704
 
 
 class SushiClient(flow_bagnon.BgnClient, flow_scrap.ScrapClient):
-    """Bagnon's and Scrap's stand-ins, each with its installed addon's real files run first."""
+    """Bagnon's stand-in with BagBrother's own locale files, and the real Scrap2."""
 
 
 def installed():
@@ -56,7 +51,7 @@ def installed():
 
 
 def _game(cut=None, preset=None):
-    addons = [flow_bagnon._stand_in("Bagnon"), Addon("Scrap", os.path.join(HERE, "scrap", "Scrap"), session.FLAVOR)]
+    addons = [flow_bagnon._stand_in("Bagnon"), Addon("Scrap", scrap_client.folder("Scrap"), session.FLAVOR)]
     addons += [flow_bagnon._addon(n) for n in ("UADD", "UADD_Bagnon", "UADD_Scrap")]
     c = SushiClient(addons, None, "enUS")
     c.lua.execute(read_text(os.path.join(HERE, "flow_sushi_popup.lua")))
@@ -86,7 +81,7 @@ class Game:
     def open(self, who, b1="OKAY", b2="CANCEL", key=None, id_=None):
         folder, file, app = who
         if key is None:
-            key = self.bkey if app == "Bagnon" else "ConfirmDelete"
+            key = self.bkey if app == "Bagnon" else SCR_KEY
         return self.P.open(folder, file, b1, b2, app, key, id_)
 
     def view(self, f):
@@ -94,11 +89,15 @@ class Game:
         return txt(fields), txt(shown), bool(font)
 
     def want(self, who, want, b1="OKAY", b2="CANCEL", body=None):
-        """fields and shown texts the pop-up should have; body: the locale text read now (None: read it)."""
+        """fields and shown texts the pop-up should have; body: None for the locale text (Bagnon's table is ours while on;
+        Scrap2's stays English, our text comes from its module's words)."""
         P = self.P
         w1, w2 = txt(P.word(b1, want)), txt(P.word(b2, want))
-        if body is None:
-            body = txt(P.L(who[2], self.bkey if who[2] == "Bagnon" else "ConfirmDelete"))
+        if body is None and who[2] == "Bagnon":
+            body = txt(P.L(who[2], self.bkey))
+        elif body is None:
+            got = P.L(who[2], SCR_KEY) if want == "en" else self.c.H.ns.UADD_Scrap.Words.Translate(P.L(who[2], SCR_KEY))
+            body = txt(got[0] if isinstance(got, tuple) else got)
         return f"{w1} / {w2} / {body}", f"{body} | {w1} | {w2}"
 
     def plain(self, b1="OKAY", b2="CANCEL", body=""):

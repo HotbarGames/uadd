@@ -26,8 +26,8 @@ OTHER = "0/5 Flonk Beetle slain"                 # known to UALLF, not an object
 
 UALLF = r"""
 HARNESS.addons.UALLF = HARNESS.addons.UALLF or { meta = { Title = "UALLF" }, metaLower = { title = "UALLF" } }
-HARNESS.addons.UALLF.loaded = true
-UALLFSettingsDB = { enabled = true }
+HARNESS.addons.UALLF.loaded, UALLFSettingsDB = true, { enabled = true }
+UADD.UALL.Npc = function() return nil end       -- the names answer nothing here: these steps are about the borrowed hook
 local NPC = { ["Zorbel Medic"] = "Зорбельський медик", ["Zorbel Hunter"] = "Зорбельський мисливець",
               ["Zorbel Mage"] = "Зорбельський маг", ["Flonk Beetle"] = "Флонкський жук",
               ["Kobold Vermin"] = "Кобольд-шкідник" }
@@ -275,7 +275,7 @@ def proofs():
             ("obj 6", {O: ('s["quests.tracker"] == false or s["quests.objectives"] == false',
                            's["quests.tracker"] == false')}),                                   # its setting ignored
             ("obj 7", {O: ("wipe(cache) cacheN = 0 verified", "verified")}),
-            ("obj 9", {O: ("if hit ~= nil then return hit or nil end", "")}),                   # no memo
+            ("obj 9", {O: ("if hit ~= nil then return Put(hit, count) end", "")}),                   # no memo
             ("obj 10", {O: ("if not ua and wait then return nil, true end", "")}),              # a "wait" kept
             ("obj 12", {O: ("if fs then dud[fs] = true wipe(borrowed) end", "")})]              # stuck on the decoy
 

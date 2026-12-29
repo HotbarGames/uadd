@@ -71,6 +71,11 @@ MUTANTS = {
     "fault": ("Words.lua", 'if U.Fault then pcall(U.Fault, "lp", tostring(uk)) end', "", 8),
     "shown": ("Screen.lua", "if ok and open then pcall(S.W.Walk, f) end", "if false then pcall(S.W.Walk, f) end", 11),
     "durend": ("Words.lua", "or Key(tail) ~= DUR_B then return nil end", "then return nil end", 13),
+    "durslots": ("Words.lua", 'slots = at and ns.Slots.Tail(sub(s, at + 2), Whole)', "slots = nil", 13),
+    "durhalf": ("Slots.lua", "if not slot or not value then return nil end",
+                "slot, value = slot or sub(list, pos, at - 1), value or sub(list, at + 2, e - 1)", 13),
+    "durtip": ("Words.lua", "if ns.Slots.One(s) or ns.LP[Key(s)] ~= nil then return true end",
+               "if ns.LP[Key(s)] ~= nil then return true end", 13),
     "durnum": ("Words.lua", "if d == e or d < 3 or e - d > 3 or", "if d == e or d < 3 or", 13),
     "lang": ("Module.lua", "return choice == nil or choice == 1 or choice == 2", "return true", 10),
     "copy": ("Screen.lua", "local ok, err = pcall(Copies, f)", "local ok, err = true, nil", 14),
@@ -103,15 +108,15 @@ def game(saved=None, cut=None):
 
 
 def durability_words():
-    """The two real words of its durability line, read from the installed addon at run time (None: not readable)."""
+    """The three real words of its durability line (the last: broken), read from the installed addon at run time (None: not readable)."""
     try:
         import lp_source as S
         rows, _ = S.source(S.addon_dir())
     except (Exception, SystemExit):  # noqa: BLE001
         return None
     en = {r[0]: r[1] for r in rows}
-    a, b = en.get("Code.127ff946"), en.get("Code.5312a87e")
-    return (a, b) if a and b else None
+    got = [en.get("Code." + h) for h in ("127ff946", "5312a87e", "aa211a66")]
+    return got if all(got) else None
 
 
 def shown():
@@ -127,7 +132,7 @@ def results(M, n):
     if n == 13:
         words = durability_words()
         if words:
-            M.dur(lua_str(words[0]), lua_str(words[1]))
+            M.dur(*[lua_str(w) for w in words])
     f = M.R.lang if n == 10 else M.R.pages if n == 11 else M.R.auto if n == 12 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 

@@ -230,7 +230,7 @@ local function BodyFit(k, _, d) if d.kinds[k] == "s" then return false end end
 -- One text that is a single L value (or one in colour) in Ukrainian, or nil. `body`: quest text.
 One = function(t, body)
     if body and (#t > MAX_BODY or t:find("\n", 1, true)) then return nil end
-    local uk = index:Exact(t)
+    local uk = index:Exact(t) or ns.Shape.Xp(t)
     if uk then return uk end
     if #t > 600 then return nil end
     uk = index:Text(t, body and BodyFit or Filler)

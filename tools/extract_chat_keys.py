@@ -38,7 +38,6 @@ ADDONS = {
     "OpenMap": ("OpenMap",),
     "Pawn": ("Pawn",),
     "RareScanner": ("RareScanner",),
-    "Scrap": ("Scrap", "Scrap_Config", "Scrap_Merchant"),
     "TellMeWhen": ("TellMeWhen", "TellMeWhen_Options"),
     "TomTom": ("TomTom",),
     "WhatTheWhisper": ("WhatTheWhisper",),

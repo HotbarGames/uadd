@@ -5,6 +5,7 @@ local S = { errors = 0 }
 H.rss = S
 local W = RSSettingsFrame
 local U = UADD
+QUEST_SUGGESTED_GROUP_NUM = QUEST_SUGGESTED_GROUP_NUM or "Suggested Players [%d]"   -- the client's own text
 function S.wait(s) for _ = 1, math.ceil(s / 0.05) do H.step(0.05) end end
 
 local L = LibStub("AceLocale-3.0").apps.RareScanner

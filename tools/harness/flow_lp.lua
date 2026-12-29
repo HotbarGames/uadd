@@ -30,7 +30,9 @@ do
     tip.SetOwner = function(self, o) self.__owner = o Clear(self) end
     tip.ClearLines = Clear
     tip.NumLines = function() return n end
-    tip.AddLine = function(_, t) if n < 8 then n = n + 1 _G[name .. "TextLeft" .. n]:SetText(t) end end
+    tip.AddLineRaw = function(_, t) if n < 8 then n = n + 1 _G[name .. "TextLeft" .. n]:SetText(t) end end
+    tip.AddLine = tip.AddLineRaw
+    tip.AddDoubleLine = function(_, l, r) tip:AddLineRaw(l) _G[name .. "TextRight" .. n]:SetText(r) end
 end
 local function Tip1() return GameTooltipTextLeft1:GetText() end
 

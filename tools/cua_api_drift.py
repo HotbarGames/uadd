@@ -26,7 +26,8 @@ KNOWN_VERSION = 1   # the version UADD/cua_api.lua was written against ("increme
 KNOWN_FUNCS = frozenset("""GetQuestTitle GetQuestDescription GetQuestObjective GetQuestProgress GetQuestCompletion
     GetQuestObjectiveLine GetGossipText GetGossipOption GetNpcName GetItemName GetSpellName GetZoneName
     GetObjectName""".split())   # the 13 names in api.lua on 2026-12-17
-USED = frozenset("GetZoneName GetNpcName GetItemName GetSpellName GetQuestTitle GetQuestObjective".split())   # UADD calls these
+USED = frozenset("""GetZoneName GetNpcName GetItemName GetSpellName GetQuestTitle GetQuestObjective
+    GetQuestObjectiveLine""".split())   # UADD calls these
 # folders that are not a foreign translation: ours, or the translators themselves
 FAMILY_SKIP = ("UADD", "UALLF", "ClassicUA", "DialogueUI_UALL")   # prefixes; DialogueUI_UALL is our own
 # family addons already read and lived with: {folder: why}
@@ -34,6 +35,9 @@ FAMILY_KNOWN = {
     "QuestieUkrainianTranslation": "sets QUESTIE_LOCALES_OVERRIDE at file load, before UADD_Questie's Init: "
     "L.Prepare sees it, state 'conflict', UADD_Questie changes nothing; only the tag-letter box guard stays "
     "(Tracker.lua, flow_qtag's override stand-in). Questie stays theirs (owner, 2026-12-17)",
+    "Quillshade": "1.5.0 wraps OneForAll's label maker, chat line and names at login (its mod_ofa switch): "
+    "UADD_OneForAll/Family.lua sees it and the module changes nothing that session (flow_quillshade.py). Its Questie "
+    "part sets QUESTIE_LOCALES_OVERRIDE: UADD_Questie's state 'conflict', as in the row above",
 }
 DEP_KEYS = ("dependencies", "requireddeps", "optionaldeps", "deps")
 

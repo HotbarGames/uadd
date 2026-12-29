@@ -44,6 +44,27 @@ R.search = function()
     local q = asks.CheckButton[1]
     local _, texts = Query(q)
     Res(out, "the result reads Ukrainian", texts[q] ~= nil, q)
+    -- a result's label with its place before it, and with the setting it hangs on in grey after it: whole Ukrainian
+    local seen, placed, grey, bad = {}, 0, 0, {}
+    for _, f in ipairs(M.all()) do
+        local fs = rawget(f, "Text")
+        local t = type(fs) == "table" and fs.GetText and fs:GetText()
+        if M.kind(t) == "uk" and rawget(f, "searchContext") and not seen[t] then
+            seen[t] = true
+            local lone = t:gsub(":%s*[^:]*$", "")
+            local ask = (M.ns.Words.Back(lone) or M.ns.Turn.English(lone) or "Grow Down"):lower()
+            Query(ask)
+            M.wait(2)                              -- its rows are made on first need: the walk reaches new ones a little later
+            local _, rows = Query(ask)
+            for row in pairs(rows) do
+                if row:find("|cff909090(", 1, true) then grey = grey + 1 end
+                if row:find(": ", 1, true) then placed = placed + 1 end
+                if M.kind(row) == "mix" or M.kind(row) == "en" then bad[#bad + 1] = row end
+            end
+        end
+    end
+    Res(out, "a result's place and the setting it hangs on are ours too", grey > 0 and placed > 0 and #bad == 0,
+        ("%d with a place, %d with a setting; not whole: %s"):format(placed, grey, M.list(bad, 20)))
     local en = M.ns.Words.Back(q) or M.ns.Turn.English(q)
     Res(out, "the English name still finds it", (Query(en).CheckButton or 0) > 0, en)
     M.uadd("off") M.wait(1)
@@ -73,7 +94,7 @@ local function Ask(list, name)
         if got[q] == nil then
             local n, _, res = Query(q)
             local yes = (n.Slider or 0) >= 15
-            for _, s in ipairs(res) do if M.ns.Search.Lower(Label(s)) == M.ns.Search.Lower(Label(f)) then yes = true end end
+            for _, s in ipairs(res) do if rawget(s, "original") == f then yes = true end end
             got[q] = yes
             if not yes then miss[#miss + 1] = q end
         end

@@ -73,7 +73,7 @@ local function Dungeon(s)
     P.asked = true                                -- a game name: a miss now may be an answer later, never kept
     local route = UADD.UALL and UADD.UALL.Zone
     if type(route) ~= "function" then return nil end
-    local ok, uk = pcall(route, s)
+    local ok, uk = W.Late(pcall(route, s))
     if ok and type(uk) == "string" and uk ~= s and find(uk, CYR) then return uk end
     return nil
 end

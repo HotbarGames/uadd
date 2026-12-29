@@ -26,7 +26,6 @@ PINS = {
     "RareScanner": ("CMD_DISABLE_ALERTS", "WANTED_HOST_NOBODY", "MAP_ROUTES_NOT_ENOUGH_RARES", "TELEMETRY_NO_DATA",
                     "WANTED_POPUP_REJECTION_GROUP_FULL", "WANTED_POPUP_COMBAT_HINT", "DUNGEON_RARE_CANDIDATES",
                     "CUSTOM_NPC_ERROR1_NPCID", "CUSTOM_NPC_IMPORT_OK"),
-    "Scrap": ("Added", "Destroyed"),
     "TellMeWhen": ("NEWVERSION", "ERROR_INVALID_SPELLID2", "META_STACKED_TAKEN", "VALIDITY_META_DESC", "VALIDITY_ISINVALID"),
     "TomTom": ("7e99a6e5", "4247b056"),
     "WhatTheWhisper": ("675b0b9c", "3d8f8002"),                                  # a help line; the offline notice
@@ -37,7 +36,6 @@ CALLS = {
     "LiteMount": (("LiteMount",), "L", r"LM\.Print(?:Error)?", 5),
     "OpenMap": (("OpenMap",), r"(?:ns\.)?L", r"ns:Print", 50),
     "RareScanner": (("RareScanner",), "AL", r"RSLogger:Print(?:Telemetry)?Message", 65),
-    "Scrap": (("Scrap", "Scrap_Config", "Scrap_Merchant"), "L", r"(?:Scrap|self):Print(?:Money)?", 5),
     "TellMeWhen": (("TellMeWhen", "TellMeWhen_Options"), "L", r"TMW:(?:Printf?|Warn)", 20),
 }
 NOT_CODE = re.compile(r"/Lib/|/Libs/[^/]+/|/[Ll]ocal")

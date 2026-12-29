@@ -23,7 +23,8 @@
 --   skip      a set of frame names not walked (the player's own names: lesson 13), or a function(frame, name)
 --   prefix    a frame name prefix (or a list; read once, at the first Install): a new frame so named, or under a known frame, starts a walk
 --   font      true: put UADD's Cyrillic font on each text of ours (false: the addon's font draws Cyrillic)
---   Mixed     (text): a text with Ukrainian in it that Lookup still finishes (the game's line, the addon's word after it)
+--   Mixed     (text): a text with Ukrainian in it that Lookup still finishes (the game's line, the addon's word after it);
+--             a string: that text in whole English (the addon read a part of it from a label of ours): kept as its English
 --   hints     true: in a text box, its hint FontStrings only (a placeholder the addon sets), never the typed text
 --   depth, maxFrames, title   walk depth (12), frames one walk visits at most (4000), the name for /uadd perf
 --   perFrame  units all the walker's walks do a frame (WalkJob.lua: 200)
@@ -150,9 +151,14 @@ function U.Walk(spec)
             end
             rec[fs] = nil
             if not t or t == "" then Unfont(fs) return end
-            if find(t, CYR) and not (spec.Mixed and spec.Mixed(t)) then return end   -- another's Ukrainian, or a name: left
+            local whole = false
+            if find(t, CYR) then
+                local mixed = spec.Mixed and spec.Mixed(t)
+                if not mixed then return end          -- another's Ukrainian, or a name: left
+                if type(mixed) == "string" then t, whole = mixed, true end
+            end
             local uk = Look(fs, t)
-            if not uk then Unfont(fs) return end
+            if not uk then if whole then Put(fs, t) end Unfont(fs) return end
             if Put(fs, uk) and Font(fs) then
                 rec[fs] = { en = t, uk = uk }
                 count = count + 1

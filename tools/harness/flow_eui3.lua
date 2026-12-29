@@ -1,8 +1,8 @@
 -- More steps of flow_eui.py, run after flow_eui2.lua on the same game: its own quest tracker (Tracker.lua).
 -- 10 a stand-in of its tracker (EUI_CustomQuestTracker: a header, reused lines under a scroll child, each line's kind
 --    and id set before its text, the height measured after), made after UADD loaded, in its Latin face. Made-up names
---    from stand-in routes: a zone, a quest title with level mark and tag, an objective item, the turn-in line, the
---    header. A part no source has (an item, a title, a tag): the whole line English. A "wait" answer: English, then
+--    from stand-in routes: a zone, a quest title with level mark and tag, an objective item, a kill line, the
+--    turn-in line, the header. A part no source has (an item, a title, a tag): the whole line English. A "wait" answer: English, then
 --    ours once answered. Held: English at once in UADD's font; release: ours; off: English and its own font; on: ours.
 local H = HARNESS
 local M = H.eui
@@ -73,7 +73,7 @@ local slow = { asked = 0, answer = false }
 
 local function Routes()
     local R = UADD.UALL
-    local was = { Zone = R.Zone, Quest = R.Quest, Item = R.Item }
+    local was = { Zone = R.Zone, Quest = R.Quest, Item = R.Item, Objective = R.Objective }
     R.Zone = function(en)
         if en == "Slowford" then
             slow.asked = slow.asked + 1
@@ -84,7 +84,10 @@ local function Routes()
     end
     R.Quest = function(_, t) return NAMES.quest[t] end
     R.Item = function(en) return NAMES.item[en] end
-    return function() R.Zone, R.Quest, R.Item = was.Zone, was.Quest, was.Item end
+    R.Objective = function(en, id)                    -- a kill line, only by its own quest's ID (lesson 116)
+        if en == "0/4 Wobbly Kobold slain" and id == 90001 then return "Хиткий кобольд: 0/4 вбито" end
+    end
+    return function() R.Zone, R.Quest, R.Item, R.Objective = was.Zone, was.Quest, was.Item, was.Objective end
 end
 M.Q, M.NAMES, M.Routes = Q, NAMES, Routes             -- for flow_eui4.lua
 
@@ -120,15 +123,19 @@ M.R[10] = function()
         "[7] The Plonky Errand (Wobbly)",
         "Slowford",
         "- Gizmo Sprocket: 2/5",
+        "- 0/4 Wobbly Kobold slain (0%)",
+        "- 0/4 Wobbly Kobold slain",
     }
     local uk = {
         "Віблфордська долина", "[12+] Плонкове доручення (Елітне)", "- 0/3 Гаджетна зірочка", en[4],
         "- Готово до здачі", en[6], en[7], en[8], "- Гаджетна зірочка: 2/5",
+        "- Хиткий кобольд: 0/4 вбито (0%)", en[11],       -- the last: another quest's line, no source by its ID
     }
     Q.rows = {
         { "zone", "Wibbleford Vale", en[1] }, { "quest", 90001, en[2] }, { "obj", 90001, en[3] },
         { "obj", 90001, en[4] }, { "obj", 90001, en[5] }, { "quest", 90002, en[6] }, { "quest", 90003, en[7] },
         { "zone", "Slowford", en[8] }, { "obj", 90001, en[9] },
+        { "obj", 90001, en[10] }, { "obj", 90002, en[11] },
     }
     Q.Render()
     Q.RefreshFonts()

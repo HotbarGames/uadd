@@ -21,4 +21,10 @@ SORTS = {
     "Code.9b89211d": "nvv",   # SkillUp.lua: the game's own spell name
     "Code.4ad783a3": "tv",    # UI/HunterPets.lua: L[ability name], the rank
     "Code.abcdd57f": "f",     # UI/Armory.lua: the name the list has in Auctionator
+    # 6.23.0 gear set guard (QoL/SetGuard.lua) and auto switch (UI/GearSwitch.lua): item links; sets' names as typed
+    "Code.01273e23": "u",     # UI/Books.lua: the NPC who takes the books (as above)
+    "Code.d1eae22c": "nf", "Code.6337c45d": "nf", "Code.64bb9d51": "nf", "Code.6dd7bd0b": "f", "Code.eb9da721": "n",
+    "Code.b092b4e2": "n",     # the sold items' links, joined with ", "
+    "Code.c6978382": "tf",    # its own row label (L[LABEL]), the set's name
+    "Code.13984f01": "f", "Code.d4535c70": "f",
 }

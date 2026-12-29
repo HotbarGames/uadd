@@ -111,3 +111,59 @@ Rule: a name in the addon's code is no proof that a frame has it. A main window 
 (its buttons), looked for among UIParent's children once, and later as its parts are made. Fixed in `Screen.lua`
 (Panel, Adopt, OnCreate). The stand-in's panel is nameless too. Check: `flow_lsw.py --prove`, mutants `birth`, `search`,
 `any frame`.
+
+## 116. A route that borrowed from a drawn line was the only source (core, 2026-12-29)
+
+**What went wrong.** The owner reported quest objective lines in English ("0/4 <NPC> slain") many times. The core's route
+for them (`UADD/uall_obj.lua`) had one way to a kill line: UALL Forever's own hook, borrowed from a line the game's quest
+tracker had drawn. The owner's tracker is Questie's, so the game's draws none; the answer was "not now" for ever, and
+no check said so: each flow drew that tracker first. Both sources knew the names all the time.
+
+**Rule.** A route that needs something drawn (a tracker line, a hook on it) is a bonus, never the only source. Order: an
+API by id, then the item route, then the borrowed hook, then our own line from the names' routes, which answers at once
+while the hook is "not now". A kept line may change once, to the better source's, never back. Hand the id on: a caller
+that knows the quest passes it. A "not now" has an end: tries are counted, then the text is left.
+
+**The same day, the same lines elsewhere.** Waypoint UI showed a title another addon gave it (no quest was tracked), and
+the client's `MAP_PIN` for a pin with no name. Shortest Path Forever drew the quest lines under its arrow, bare names on
+its map pins' tooltips (the gate let in only our own words: lesson 110 again; asked now by the tooltip's owner), and its
+tracker section after our start (1.62 runs its files late): a hook put in at install only never came.
+
+**Fix.** `UADD/uall_obj.lua`, `UADD/cua_api.lua` (`QuestLine`), `UADD_WaypointUI/Words.lua` (`Goal`), `UADD_Questie/TooltipLines.lua`
+(the id), `UADD_ShortestPathForever/` `Objectives.lua`, `Chat.lua` (`Pin`), `Docks.lua` (`DockLine`), `Screen.lua` (`Roots`).
+
+**Check.** `python3 tools/harness/flow_wp_obj3.py --prove` (obj 16-24: no tracker line, each source alone, none, combat, the
+key held); `flow_spf.py --prove` steps 23-26; `flow_questie_tips.py` step 12.
+
+## 117. The addon updated itself, and the owner found the English (2026-12-29)
+
+**What went wrong.** The owner asked why half of the addons were English again and whether we broke something. UADD in
+the game was the same as main. Eleven addons had updated in the game an hour before, one of them rewritten from the
+start (Scrap), so their new and moved texts had no Ukrainian yet. Nothing told us: `drift.py` compares the pinned
+copies, and it runs only inside an update run.
+
+**Rule.** An addon that is newer in the game than our translation is our news, not the owner's. The lead learns it by
+itself, at the start of a session and at each of the owner's messages, and starts the update run or says plainly
+"these updated, their new texts are English until then".
+
+**Fix and check.** `tools/updated_addons.py` compares the TOC versions in the game with `tools/addon_versions.json`
+(about a second); the lead's hooks show its `--brief` line. `python3 -m unittest tools.test_updated_addons`.
+
+**Lesson 6 again, an old line with a new tail (Leatrix Plus 1.60.50, 2026-12-29).** Its durability line after a death was
+ours and tested. The update put the worn slots after it ("... durability. Head: 7%, Main Hand: Broken."), so with low
+gear the whole line was English again, and the slots in its tooltip were never ours. Drift showed new code, no new
+text: the words were old and the slot names are the game's. Rule: when an updated file glues one of our old lines, read
+the new code to the end of the line and give the flow that whole shape. Fix: `UADD_LeatrixPlus/Slots.lua`. Check:
+`python3 tools/harness/flow_lp.py --prove`, step 13 (worn slots, a slot or word not ours, the tooltip).
+
+**Lesson 117 again, rewritten under the same name (Scrap 12.1.14 -> 1.0, 2026-12-29).** The folder and the title stayed;
+the tables, the global, the library (Sushi 3.3), the saved data and the load-on-demand part were all new, so our module
+loaded without an error and turned nothing. Rule: a version that jumps back or a TOC with other files and dependencies
+means a new addon: map it again from its TOCs (`tools/scan_addon.py`), do not patch the old module. On the way: a silent
+AceLocale table shows a missing key's own name; a pooled Sushi frame is ours only after an owner test; off also gives
+label fonts back (`U.Glue.Restore`). Check: `python3 tools/harness/flow_scrap.py --prove` runs the real pinned files.
+
+**Lesson 22 again, a "not now" kept as a "no" (OneForAll's trainer rows, 2026-12-29).** Spell names both sources have
+stayed English in the owner's game: a route's second value ("not now") was dropped by our readers, the walker kept the
+miss, and the addon sets such a text once. Rule: every reader hands the "not now" on; such a miss is never kept; the
+label is asked again, with a cap, never in combat. Fix: `UADD_OneForAll/Later.lua`. Check: `flow_ofa.py --prove`.

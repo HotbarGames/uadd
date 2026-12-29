@@ -1,4 +1,4 @@
--- Made by tools/make_eui_text.py build from EllesmereUI 10.2.5. Do not edit: change the review files
+-- Made by tools/make_eui_text.py build from EllesmereUI 10.2.7. Do not edit: change the review files
 -- (local/eui/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -115,6 +115,8 @@ T["Code.0d2364e9"] = "Додатково"
 T["Code.3ccaa544"] = "3D-портрети"
 T["Code.fb8d4a36"] = "3D-портрети можуть трохи знизити продуктивність. Увімкнути їх?"
 T["Code.b0d05f8c"] = "Увімкнути"
+T["Code.ab3f6073"] = "Клацніть посилання, потім Ctrl+C, щоб скопіювати"
+T["Code.c09f017b"] = "Посилання скопійовано - вставте його у браузер"
 T["Code.697dba23"] = "Угорі ліворуч"
 T["Code.0b8826f8"] = "Угорі"
 T["Code.99a3c636"] = "Угорі праворуч"
@@ -275,4 +277,3 @@ T["Code.ea87dc6d"] = "Це створить замкнену прив'язку"
 T["Code.26f08d96"] = "Напрямок резервної прив'язки"
 T["Code.1b994961"] = "Напрямок прив'язки-перевизначення"
 T["Code.6ae9ce01"] = "Варіанти з кутами ставлять панель упритул до цього кута цілі й задають їй напрямок росту, щоб вона трималася там, коли розмір панелей змінюється."
-T["Code.c976ad34"] = "Після прив'язки перетягніть до краю й виберіть напрямок росту, щоб елемент зберігав місце в куті, коли розмір панелей змінюється."

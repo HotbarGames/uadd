@@ -49,14 +49,18 @@ def proofs():
         ("eul 6", _lang("local function Pick(set)\n", "local function Pick(set)\n    if InCombatLockdown() then return end\n")),
         ("eul 6", _lang("local function Other()\n", "local function Other()\n    if InCombatLockdown() then return end\n")),
         # 7: our name Cyrillic with no font; the read-back left out
-        ("eul 7", _lang("    if path then return G.NAME, path end\n", "    if true then return G.NAME, path end\n")),
+        ("eul 7", _lang("    if path then return own and", "    if true then return own and")),
         ("eul 7", _lang("    if ok and took and U.IsCyrFont((fs:GetFont())) then return end\n", "    if true then return end\n")),
         # 8: the shown row not fixed; our file not put on its label
-        ("eul 8", _lang("        if hit then pcall(FixRow, frame) end\n", "")),
+        ("eul 8", _lang("        if hit then pcall(FixRow, frame, own) end\n", "")),
         ("eul 8", _lang("    local ok, took = pcall(U.CyrOnLocked, fs)\n", "    local ok, took = true, true\n")),
-        # 9: a list of another shape taken for it
         ("eul 8", _lang("    if not (ok and took) then ok, took = pcall(U.CyrOnOwn, fs, was) end\n", "")),
-        ("eul 9", _lang('    if rawget(v, "ukUA") ~= nil or rawget(v, G.VALUE) ~= nil then return false end   -- a Ukrainian of its own\n', "")),
+        # 9: its own Ukrainian not read as another language; ours refused beside it; both rows of one name; our label
+        # with that name not looked at; a row of another shape taken for it
+        ("eul 9", _lang("zhTW = 1,\n    ukUA = 1 }", "zhTW = 1 }")),
+        ("eul 9", _lang("    if rawget(v, G.VALUE) ~= nil then return false end", '    if rawget(v, "ukUA") ~= nil then return false end')),
+        ("eul 9", _lang("Name(OwnUk(cfg))", "Name()")),
+        ("eul 9", _lang("pcall(FixRow, frame, own)", "pcall(FixRow, frame)")),
         ("eul 9", _lang('rawget(cfg, "type") ~= "dropdown"', 'false')),
         # 10: the list wrapped only by its load event, not when it is already in
         ("eul 10", _lang('    if type(W) == "table" and rawget(W, "DualRow") then Wrap(W) end\n', "")),

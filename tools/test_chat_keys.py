@@ -45,8 +45,7 @@ LEFT = {
 BUILT = {
     "DungeonJournal": {"MapMarkers.lua", "RPGMode.lua"},
     "EllesmereUI": {"EUI_AuraBuffReminders_Loadouts.lua",        # LISTS
-                    "EUI_Bags_Options.lua", "EllesmereUI_Widgets_CheckboxDropdowns.lua",       # an option's label, not printed
-                    "EllesmereUI_GlobalSearch.lua"},             # a page's or section's name, in lines for a broken page
+                    "EllesmereUI_Widgets_CheckboxDropdowns.lua"},       # an option's label, not printed
     "RareScanner": {"RSContainerDB.lua", "RSEventDB.lua",        # a chest's or event's name by its number: a game name
                     "RareScanner.lua"},                          # the designer's test alert: its two names are in EXTRA
     "WhatTheWhisper": {"GroupChat.lua"},                         # a group thread's name, kept English

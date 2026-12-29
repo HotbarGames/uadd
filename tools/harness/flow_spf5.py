@@ -5,7 +5,8 @@ launcher's tooltip), and hands step 20 that file, read at run time from the pinn
 addons_path: lesson 58); never kept in the repo. No file: step 20 is a named SKIP.
 It runs flow_spf6.lua too (step 21: its section of the shared Forever tracker, on spf/.../Tracker.lua), and
 flow_spf7.lua (step 22: the tracker's right-click menu in ForeverCore's own frames, on spf/.../Menu.lua).
-MUTANTS: the cuts that must fail step 20, 21 or 22 (merged into flow_spf.MUTANTS).
+flow_spf8.lua: steps 23-25 (its pins' tooltips, the arrow's quest lines, the cast prompt) and 26 (late(): the addon starts late).
+MUTANTS: the cuts that must fail steps 20 to 25 (merged into flow_spf.MUTANTS).
 """
 import os
 
@@ -13,13 +14,14 @@ from loader import lua_str, read_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BROKER = os.path.join("UI", "Broker.lua")
+LATE = [False]      # True: the next game's stand-in makes nothing at its load or login (step 26)
 
 MUTANTS = {
     # Chat.lua: U.TipLines no longer watches GameTooltip: its launcher's tooltip stays English
     "brokertips": ("Chat.lua", 'tips = { "GameTooltip" },', "tips = {},", 20),
     # Chat.lua: our words are wanted always: the launcher's tooltip is ours with the module off and the key held
-    "brokerheld": ("Chat.lua", "words = W, wanted = function() return ns.WordsWanted() end",
-                   "words = W, wanted = function() return true end", 20),
+    "brokerheld": ("Chat.lua", "words = TW, wanted = function() return not U.originalShown and ns.On() end",
+                   "words = TW, wanted = function() return true end", 20),
     # step 21 (flow_spf6.lua), its tracker section: a text under the section no longer goes to Journey.lua
     "tracker": ("Screen.lua", 'if where == "in" then return ns.Journey.Translate(en) end', "", 21),
     # a line lent to another section (ForeverCore's shared pool) is no longer left as that section set it
@@ -54,7 +56,47 @@ MUTANTS = {
     "popexact": ("ForeverMenu.lua", "return W.P.Exact(en) or W.Translate(en)", "return W.Translate(en)", 22),
     # the hold key no longer gives the menu's English back
     "popheld": ("ForeverMenu.lua", "            elseif not want and t == r[2] then", "            elseif false then", 22),
+    # step 23 (flow_spf8.lua), its map pins' tooltips: a dock's name is no longer let in, or no longer read
+    "docky": ("Chat.lua", "return W.Maybe(s) or W.Docky(s) end", "return W.Maybe(s) end", 23),
+    "landing": ("Docks.lua", "uk = Dock(s) or Landing(s) end", "uk = Dock(s) end", 23),
+    # a bare game name on its pin (the owner's town name) is no longer let in; let in with no look at whose pin it is
+    "pinname": ("Chat.lua", "if kinds and Pin(U.Plain(s)) then return true end", "", 23),
+    "pinowner": ("Chat.lua", 'rawget(owner, "portal")) then return nil end', 'rawget(owner, "portal")) then return ANYONE end', 23),
+    # a name not known yet is no longer asked again while the tooltip shows
+    "pinwait": ("Chat.lua", "Waited = function() return nameWait end", "Waited = function() return false end", 23),
+    # step 24, the arrow's quest lines: no longer read by Objectives.lua
+    "arrowlines": ("Screen.lua", 'if fs == rawget(p, "Lines") then', "if false then", 24),
+    "arrivallines": ("Screen.lua", 'if fs == rawget(p, "ArrivalLines") then', "if false then", 24),
+    # asked with no quest id (ClassicUA's own line needs it); a guide's action no longer read; no second ask
+    "arrowid": ("Objectives.lua", "U.UALL.Objective(line, id)", "U.UALL.Objective(line)", 24),
+    "action": ("Objectives.lua", "    if mine then return uk end\n", "", 24),
+    "again": ("Objectives.lua", "            Again(s)\n", "", 24),
+    "tries": ("Objectives.lua", "tries >= MAXTRIES or ", "", 24),
+    # step 25: the cast prompt is no longer known for its own
+    "prompt": ("Screen.lua", 'and not IsText(rawget(f, "Action")) then return end', "then return end", 25),
 }
+# step 26 (a game where the addon starts late): the layout hook is put in at our start only
+LATE_MUTANTS = {
+    "latehook": ("Screen.lua", "    if HookLayout then U.SafeCall(HookLayout) end\n", "", 26),
+}
+
+
+def late(check, game, results, prove=False):
+    """Step 26 on a game of its own whose stand-in starts late, then (prove) its mutants."""
+    def run(cut=None):
+        LATE[0] = True
+        try:
+            c, M, box = game(None, cut)
+            return results(M, 26), bool(box.wasCut)
+        finally:
+            LATE[0] = False
+    res, _ = run()
+    for name, ok, detail in res:
+        check(f"26 {name}", ok, detail)
+    for name, (f, old, new, _) in (LATE_MUTANTS if prove else {}).items():
+        got, was = run((f, old, new))
+        bad = [n for n, ok, _ in got if ok is False]
+        check(f"mutant {name}: {f} fix cut, step 26 fails", was and bool(bad), f"cut={was}; failing: {bad[:3]}")
 
 
 def broker():
@@ -68,7 +110,8 @@ def broker():
 
 
 def load(c):
-    for name in ("flow_spf4.lua", "flow_spf5.lua", "flow_spf6.lua", "flow_spf7.lua"):
+    c.H.spfLate = LATE[0]
+    for name in ("flow_spf4.lua", "flow_spf5.lua", "flow_spf6.lua", "flow_spf7.lua", "flow_spf8.lua"):
         c.lua.execute(read_text(os.path.join(HERE, name)))
     code = broker()
     if code is not None:

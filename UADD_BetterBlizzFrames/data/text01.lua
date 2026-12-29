@@ -1,4 +1,4 @@
--- Made by tools/make_bbf_text.py build from BetterBlizzFrames v2.2.5. Do not edit: change the review files
+-- Made by tools/make_bbf_text.py build from BetterBlizzFrames v2.2.6. Do not edit: change the review files
 -- (local/bbf/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one whole text). S: what each slot of a template holds, in
 -- order: v value, f free (kept as it is), n game name, t our text, u a duration in English units.
@@ -46,8 +46,6 @@ T["Code.87035ec4"] = "Темний режим для текстури еліти
 T["Code.92d6b59a"] = "Темний режим цілей завдань"
 T["Code.2cb932ae"] = "Темний режим для цілей/відстежувача завдань"
 T["Code.2ded7013"] = "Цілі завдань"
-T["Code.a3a20a21"] = "Темний режим для ресурсу на табличці імені (очки серії тощо)\n\n(Якщо така сама функція увімкнена в BBP,\nперевагу матиме вона)"
-T["Code.d6130bc4"] = "Ресурс на табличці імені"
 T["Code.98af5384"] = "Темний режим для рамки таблички імені.\n\nКольори рамок із BBP мають перевагу."
 T["Code.542c555a"] = "Рамка таблички імені"
 T["Code.aeb776e7"] = "Рівень темності"
@@ -148,6 +146,8 @@ T["Code.c5462563"] = "Порада: щоб переставити учасник
 T["Code.6b208508"] = "Смуги вимови групи"
 T["Code.cfa34866"] = "Показувати смуги вимови учасників на рамках групи.\n\nБільше налаштувань на вкладці \"Смуги вимови\"."
 T["Code.1881c353"] = "Сховати імена"
+T["Code.0a299afc"] = "Сховати прізвище"
+T["Code.8bd50fe1"] = "Сховати прізвище на рамках групи."
 T["Code.f72b6dcd"] = "Сховати значки ролей"
 T["Code.927723fd"] = "Сховати значки ролей на рамках групи"
 T["Code.0ae69be7"] = "Сховати підсвітку агро"
@@ -242,3 +242,4 @@ T["Code.604fd27d"] = "Різне"
 T["Code.f3b4caae"] = "Прибирати повідомлення \"Вдягнені предмети втратили міцність\"."
 T["Code.0dcf8390"] = "Рамка фокуса"
 T["Code.e607cc6e"] = "Клацання проходять крізь рамку фокуса.\nУтримуйте Shift і клацніть лівою/правою,\nщоб узяти в ціль, торгувати, оглянути тощо.\n\nУВАГА: якщо натиснути Shift у бою, підказки\nпри наведенні на рамку зникнуть до кінця бою."
+T["Code.f2a3138f"] = "Сховати ім'я фокуса\n\nІмена на арені все одно видно, якщо увімкнено."

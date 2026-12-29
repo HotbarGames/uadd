@@ -28,7 +28,7 @@ EXTRA = {"UADD_DBM": ["DBM-GUI", "DBM-StatusBarTimers"],
          "UADD_BigWigs": ["BigWigs_Core", "BigWigs_Options", "BigWigs_Plugins"],
          "UADD_AtlasLoot": ["AtlasLootClassic_Options"],
          "UADD_Bagnon": ["Bagnon", "Bagnon_Config"],
-         "UADD_Scrap": ["Scrap_Config", "Scrap_Merchant"],
+         "UADD_Scrap": ["Scrap_Config", "Scrap_Window"],
          "UADD_TellMeWhen": ["TellMeWhen_Options"]}
 ALSO = {"UADD_Mastercraft": "Mastercraft", "UADD_ForeverUwU": "ForeverUwU", "UADD_Syndicator": "Syndicator"}
 NOT_TEXT = re.compile(r"_CODE$|_CLOSE$|^TEXTURE_|_ATLAS|_ADDON$|FONT_COLOR|^GAMEPAD_|_COLOR$")

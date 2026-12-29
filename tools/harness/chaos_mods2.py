@@ -35,8 +35,9 @@ def _scrap():
     import flow_scrap as F
     if not F.installed():
         return None
-    code, _ = F.words()
-    c, _ = F.game(code)
+    c, M = F.game()
+    for n in ("welcome 1", "settings", "window: items"):     # each made once; its window stays open
+        M.open(n)
     return c
 
 

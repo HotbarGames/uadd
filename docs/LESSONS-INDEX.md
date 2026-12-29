@@ -50,7 +50,7 @@ A: all modules; P: some/once.
 - 73+ P Others' frames: pcall each, skip throwers; count 1st; no nested step
 - 77 P Core hook U.Hooks: Glue+CharFix on SetText, ours on SetFont; tips U.TipFix, menus U.MenuRow
 - 83 P Addon's font file after our text, unknown too: core redoes ours; later windows: roots
-- 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench per subject. Walk: sliced
+- 84+ A Busy path: cost/s, all hooks, Show/SetFont; load_bench per subject
 - 85 P Wrap over ours left at off: on takes no new orig; re-entry: orig once
 - 88 P Tip filled on enter: note answers; EN back on shown lines at hold/off
 - 89 A Walkers: 1 new-frame fan (FanJoin)
@@ -68,7 +68,7 @@ A: all modules; P: some/once.
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
 - 13*+ P Player's text as typed; by row's source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
-- 113 P Sent text: EN by source (field, slot), not words
+- 113 P Sent text: EN by source, not words
 - 15*+ P Set once: redo on/off/hold/rebuild. EN slot: line EN unless ours. Game global: while Cyr. Updates: new `..`
 - 27*+ P Our word glued in maybe-EN line: its EN back 1st, off, held too
 - 30 P Settings sub-pages by parent links, not name; rename while ours/EN
@@ -77,7 +77,7 @@ A: all modules; P: some/once.
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
 - 52 P Slot of addon's own set (spec, scale): not free; sources' word/EN
 - 55 P Other sense: SENSE+glossary word. "<set> (<spec>)": both or EN
-- 56+ P Lone item name in row: row data, Item route; collect drawn; gate: new shapes in
+- 56+ P Lone item name in row: row data, Item route
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
 - 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
@@ -90,12 +90,13 @@ A: all modules; P: some/once.
 - 20+ A Game names only via U.UALL routes; stubs patch it; in SHOWS
 - 25*+ A ClassicUA, then UALLF. Never ask [ ( | \n, edge spaces. Both: OptionalDeps. Game frame: names by source
 - 103+ A ClassicUA_API, then probe
-- 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item
+- 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA
+- 116 P Borrowed from a drawn line: bonus, never sole source
 - 62 A Glued words: BANNED regex
 - 79 A 1 glossary; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday; ban old
 - 109 A Same EN in 2+ modules: 1 wording; «Ви»
-- 43* P No What's New/changelog: no hook, extractors skip. Ours: button, 1-line notice
+- 43* P No What's New/changelog: no hook, extractors skip
 
 ## Checks
 - 10 A Checks read untracked files; local-only: ignored
@@ -105,13 +106,13 @@ A: all modules; P: some/once.
 - 42*+ P --update-versions hides no new text (--module: EN on purpose). Extractor: each place, keys as shown
 - 58+ A Addons: addons_path.py (pin), not live
 - 60+ P Update fails flow: new lines from pinned code; shown/hidden vs UADD off
-- 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove. All spec forms
+- 63+ A Missing addon: named skip/FAIL. Ignore pin/main input. --prove: test_prove.
 - 64 A Hooked names in pin (drift_hooks.py), or ALLOW+why
 - 65 A Land only by tools/land.py
 - 68 A Installed facts (version, guardLast): live, not pin
 - 69 A Tool refuses unused input; short keys unique (ALIAS)
 - 74+ P Client probe: at load, before addons' login, marked
-- 80 A Drafts lose edge spaces: [KEY] exact, then edge twin; ends from EN
+- 80 A Drafts lose edge spaces: ends from EN
 - 81 A Globbed addon folders in pin_addons SUITES
 - 82 P Addon fill call: extractor reads through; harness runs pinned
 - 86 A Profiler peak outlives /reload: own timers
@@ -122,6 +123,7 @@ A: all modules; P: some/once.
 - 107 A Fix ends in player data (triage.py)
 - 108 A Why EN: U.Lost
 - 111 A Line-range rules: PIN=pin
+- 117+ A Addon newer in game: updated_addons.py (hook); its new texts are EN till an update run
 - 112 A Tests: 1 game in RAM
 
 ## New addon, release

@@ -1,6 +1,6 @@
-"""Bagnon's and Scrap's own Sushi-3.2 pop-ups: each word they show is one the module handles (docs/LESSONS3.md).
+"""Bagnon's and Scrap's own Sushi pop-ups: each word they show is one the module handles (docs/LESSONS3.md).
 
-Both addons open pop-ups through the shared Sushi-3.2 library and put the game's globals (OKAY, CANCEL, YES, ...)
+Both addons open pop-ups through the shared Sushi library (3.2 and 3.3) and put the game's globals (OKAY, CANCEL, YES, ...)
 on the buttons, and L's words or a game global in the body. ClassicUA alone leaves those globals English, so the
 core helper UADD/SushiPopups.lua shows our word on them (WORDS), and flips a body that is one whole L text. This
 test reads the installed addons (their own .lua, not libs/), finds every Sushi pop-up they open (`Popup {`,
@@ -39,7 +39,10 @@ ALLOW = {
     "BagBrother/config/panels/infoPanels.lua:external": "Sushi's own link text (GPL library, no word of ours); "
         "its OKAY button is ours",
     "BagBrother/config/panels/ruleEdit.lua:external": "as infoPanels",
-    "Scrap/addons/config/options.lua:external": "as infoPanels",
+    "Scrap/config/options.lua:external": "Sushi's own link text: ours by its hash (UADD_Scrap, spec.after)",
+    "Scrap/main/features/automation.lua:text": "a built line: UADD_Scrap's own words read it (Words.Popup), with the "
+        "English kept for the hold key; tools/harness/flow_scrap.py opens it",
+    "Scrap/window/menus.lua:text": "as automation.lua",
 }
 SLOTS = ("button1", "button2", "button3", "text")
 CALL = re.compile(r"Popup\s*(?::\s*(New|Toggle|External)\s*)?[({]")
@@ -190,7 +193,7 @@ class SushiPopups(unittest.TestCase):
         for d in sorted(ROOT / n for n in wip.skip([p.name for p in ROOT.glob("UADD_*")], "test_sushi_popups")):
             if (d / "Popups.lua").exists():
                 code = (d / "Popups.lua").read_text(encoding="utf-8")
-                self.assertNotIn("Sushi-3.2", code, f"{d.name}/Popups.lua: Sushi pop-ups go through UADD/SushiPopups.lua")
+                self.assertNotIn("Sushi-3.", code, f"{d.name}/Popups.lua: Sushi pop-ups go through UADD/SushiPopups.lua")
             if d.is_dir() and d.name not in MODULES and (d / "Module.lua").exists():
                 self.assertEqual(_calls(d.name, "Register"), set(),
                                  f"{d.name} registers Sushi pop-ups: add it to MODULES here")

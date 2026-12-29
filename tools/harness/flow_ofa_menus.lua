@@ -144,6 +144,10 @@ local function Never(out)
     Uadd("on")
     Res(out, "never list on again: ours", r1:GetText() == HAT_UK .. "  |cffb8b0a0x3|r" and m.title:GetText() == T(3),
         Say(r1) .. " | " .. Say(m.title))
+    src.label = nil                                -- 6.23.0: the name alone, its amount in an edit box
+    m = S.NeverList(owner, src)
+    Res(out, "never list rows with no count (6.23.0): ours, an unknown item English", r1:GetText() == HAT_UK and CyrFont(r1)
+        and r2:GetText() == "Wobbly Gizmo" and r3:GetText() == Tr("Item 9103"), Say(r1) .. " | " .. Say(r2) .. " | " .. Say(r3))
     A.Item, GetItemInfo = item, gii
     m:Hide()
 end

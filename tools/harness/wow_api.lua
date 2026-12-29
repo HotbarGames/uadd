@@ -186,7 +186,7 @@ SlashCmdList = {}
 hash_SlashCmdList = {}
 ChatTypeInfo = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1 } end })
 ERR_QUEST_ACCEPTED_S, ERR_QUEST_COMPLETE_S = "Quest accepted: %s", "%s completed."
-ERR_QUEST_OBJECTIVE_COMPLETE_S, ERR_QUEST_UNKNOWN_COMPLETE = "%s (Complete)", "Objective Complete."
+ERR_QUEST_OBJECTIVE_COMPLETE_S, ERR_QUEST_UNKNOWN_COMPLETE, COMPLETE = "%s (Complete)", "Objective Complete.", "Complete"
 OKAY, CANCEL, YES, NO, ACCEPT, DECLINE, CLOSE = "Okay", "Cancel", "Yes", "No", "Accept", "Decline", "Close"
 LEVEL, NAME, QUESTS_LABEL, TRACK_QUEST, UNTRACK_QUEST = "Level", "Name", "Quests", "Track", "Untrack"
 FONT_COLOR_CODE_CLOSE, NORMAL_FONT_COLOR_CODE, HIGHLIGHT_FONT_COLOR_CODE = "|r", "|cffffd200", "|cffffffff"

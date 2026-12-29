@@ -13,7 +13,8 @@ the first click, EllesmereUIDB.displayLocale written by its own setter as given)
   eul 6  picks in combat: not refused, the module follows at once; its page is built again only after the fight.
   eul 7  no Cyrillic font takes: "Ukrainian" on the row and in its list (never boxes); the row still picks.
   eul 8  a builder that sets its own Latin font on the label: our name still in a Cyrillic font (or "Ukrainian").
-  eul 9  a row that is not the one we know (its own Ukrainian, not a dropdown): left as it was, no error.
+  eul 9  a list with a Ukrainian of its own: ours still there, named with "(UADD)"; its own picked or saved = another
+         language (inert); an old pick of ours holds. A row that is not a dropdown: left as it was, no error.
   eul 10 its options loaded before the module: the row has ours too.
   eul 11 "/uadd eui on" takes back another language picked in the row.
   eul 12 no Lua error of UADD's in any of these.

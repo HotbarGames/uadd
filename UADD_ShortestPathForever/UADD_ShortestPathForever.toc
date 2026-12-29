@@ -17,6 +17,7 @@ Words.lua
 Middle.lua
 Journey.lua
 Docks.lua
+Objectives.lua
 Screen.lua
 Chat.lua
 Menu.lua

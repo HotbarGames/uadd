@@ -31,8 +31,10 @@ def slots(M, check):
     every format of the installed DialogueUI); values, times and names of the right kind still fit."""
     halves_mods.dui(check, M)
     for t, end in (("Time Left: 2 |4Hr:Hr; 5 |4Min:Min;", ": 2 год 5 хв"), ("- You have |cffffffff1,234|r", " |cffffffff1,234|r"),
-                   ("Title: Scarab Lord", ": Scarab Lord"), ("Replace " + LINK, " " + LINK)):
+                   ("Title: Scarab Lord", ": Scarab Lord"), ("Replace " + LINK, " " + LINK),
+                   ("250 XP", "250 досв.")):
         got = txt(M.words(t, False)) or ""
         check(f"words: {t!r} in Ukrainian, its %s kept or translated", got.endswith(end) and got != t, got)
+    check("words: '250 XP' only as the whole text", M.words("Gain 250 XP", False) is None)
     n, bad = M.shapes()
     check("words: Lua's hashes of a game global = make_dui_data.py's", int(n or 0) > 0 and not bad, f"{n} looked at; {bad}")

@@ -30,7 +30,7 @@ local WINDOWS = { "BBFSearchFrame", "BBFIntro", "BBFMoveNamesWindow", "BBFDarkMo
     "BBFQueueTimerWindow", "BBFFormatNumbersWindow", "BBFBigDebuffsWindow", "BBFLossOfControlWindow",
     "BBFPetHappinessOptionsFrame", "BBFRemoveNameBorderWindow", "BBFQuestXpBarWindow", "BBFCalmerCombatGlowWindow",
     "BBF_playerCastBarTimerOptionsFrame", "BBF_targetCastBarTimerOptionsFrame", "BBF_focusCastBarTimerOptionsFrame",
-    "BBF_partyCastBarTimerOptionsFrame" }
+    "BBF_partyCastBarTimerOptionsFrame", "BBFCastOnMeWindow", "BBFDurationOnIconWindow", "BBFShortDurationWindow" }
 local PREFIX = { "BBF", "ClassOptionsFrame", "NoPortraitOptionsFrame", "IconChangeWindow" }
 
 local function Weak() return setmetatable({}, { __mode = "k" }) end
@@ -225,8 +225,7 @@ W = U.Walk({
     skip = Skip,
     Lookup = function(en, fs) if not ns.Menu.Sound(fs) then return S.Lookup(en, fs, W) end end,
     prefix = PREFIX,
-    font = true,
-    hints = true,
+    font = true, hints = true, Mixed = function(t) return ns.Turn.Mixed(t) end,
     depth = 30,                                    -- page, scroll frame, content, box, widget, its parts
     maxFrames = 12000,                             -- every page at once: about 465 checkboxes, 145 sliders, 73 menus
 })

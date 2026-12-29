@@ -5,6 +5,7 @@
 --     2. a known beginning: a text of the addon's that it puts straight before another (HEADS, by its own keys)
 --     3. several lines: the longest run of lines that is one text of ours, then the next run
 --     4. "label: value", "label:", "label X", "label 12", "label (3)", "label - label", a comma list of labels
+--     5. a row of its settings search (Row): "<place> <label>", then in grey the setting it hangs on
 --   A piece that is Ukrainian of ours already (the addon read its own label from the screen) counts as known.
 --   Two(s): two texts with one space between (chat only), and a list line: a spell, its IDs, then our words.
 -- Cheap first and bounded (lessons 12, 22): each step is a hash or a plain compare, at most BUDGET of them a text.
@@ -197,12 +198,61 @@ local function Broken(s)
     return uk and (uk:gsub(" ", "\n", 1)) or nil
 end
 
+-- A row of its settings search. The places ("Focus Name") are what its own widgets say (Search.lua), never a guess:
+-- two known words in a row are no proof of two texts. All its parts are ours, or the row stays English.
+local GREY = "  |cff909090("
+local function Place(s)
+    local places, at, uk = ns.Search and ns.Search.places, 1, nil
+    if not places then return nil end
+    for _ = 1, MAXSPACES do
+        local q = find(s, " ", at, true)
+        if not q or Tick() then break end
+        at = q + 1
+        local head = places[sub(s, 1, q - 1)] and places[sub(s, 1, q - 1)]()
+        local tail = head and One(sub(s, q + 1), 1)
+        if tail then uk = head .. ": " .. tail end        -- the longest place wins
+    end
+    return uk
+end
+local function Row(s)
+    local g = find(s, GREY, 1, true)
+    if not g then return Place(s) end
+    if sub(s, -3) ~= ")|r" then return nil end
+    local core, on = sub(s, 1, g - 1), One(sub(s, g + #GREY, -4), 1)
+    local uk = on and (One(core, 1) or Place(core))
+    return uk and (uk .. GREY .. on .. ")|r") or nil
+end
+-- That row in whole English: its code reads the setting's name from the screen, where ours stands by then.
+function T.Mixed(s)
+    local g = find(s, GREY, 1, true)
+    if not g or sub(s, -3) ~= ")|r" then return nil end
+    local core, on = sub(s, 1, g - 1), sub(s, g + #GREY, -4)
+    if find(core, "[\208-\210]") then return nil end
+    on = T.English(on)
+    return on and (core .. GREY .. on .. ")|r") or nil
+end
+-- A place in Ukrainian: two or three of its texts with a space between ("Player" "Health text" "Mana").
+function T.Glued(s, d)
+    d = d or 0
+    local at, uk = 1, Piece(s, d)
+    if uk or d > 2 then return uk end
+    for _ = 1, 8 do
+        local q = find(s, " ", at, true)
+        if not q then break end
+        at = q + 1
+        local head = Piece(sub(s, 1, q - 1), d)
+        local tail = head and T.Glued(sub(s, q + 1), d + 1)
+        if tail then uk = head .. ", " .. tail end
+    end
+    return uk
+end
+
 function T.Look(s)
     steps = 0
     local uk = Piece(s, 0)
     if uk then return uk end
     if find(s, "\n", 1, true) then return Broken(s) or Heads(s, 0) or Lines(s, 0) end
-    uk = One(s, 0)
+    uk = One(s, 0) or Row(s)
     if uk or W.Templates() > 0 then return uk end
     return W.Shape(s)                              -- the addon's table is not there (a check): by hash alone
 end
