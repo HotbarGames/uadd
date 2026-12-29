@@ -21,7 +21,7 @@ local cut = { wasCut = false }
 H.ltcut = cut
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_LootTriage" and cut.file and path == cut.file then
+    if cut.file and (addon == "UADD_LootTriage" and path == cut.file or addon .. "/" .. path == cut.file) then
         local a, b = code:find(cut.old, 1, true)
         if a then code, cut.wasCut = code:sub(1, a - 1) .. cut.new .. code:sub(b + 1), true end
     end
@@ -55,6 +55,7 @@ def game(cut=None):
 # cut -> (file, the fix as it is, without it, the step it must break: flow_lt.steps's name or a NEW key).
 MUTANTS = {
     "link": ("Slots.lua", 'if k == "link" then return Link(sl.en) end', 'if k == "link" then return sl.en end', "m1"),
+    "named": ("UADD/CodeText.lua", "e = ColourEnd(s, p) or p + 9", "e = p + 9", "m1"),
     "quest": ("Words.lua", '        local uk = R.Quest(nil, title)\n        if type(uk) ~= "string" or not find(uk, CYR) '
               'then return nil end\n        return "  " .. uk .. suffix', '        return "  " .. title .. suffix',
               "3 quest line by UALL's name"),
@@ -79,7 +80,11 @@ MUTANTS = {
     "menu": ("Menu.lua", "    if installed then return end\n", "    do return end\n",
              "14 its dropdown's menu: our names in our Cyrillic font"),
     "canfont": ("Screen.lua", "if not ns.Menu.CanFont() then return list end", "", "m4"),
-    "owner": ("Screen.lua", "if Forbidden(o) then break end", "", "15 a tooltip with a forbidden owner: no error, no fault"),
+    # both of its guards out: the question, and the climb by U.ParentOf (it answers nil where a call throws)
+    "owner": ("Screen.lua", "        if Forbidden(o) then break end                -- any call on one throws (as in Walk and Find)\n"
+              "        if o == delete or (win and o == win) then yes = true break end\n        o = U.ParentOf(o)\n",
+              "        if o == delete or (win and o == win) then yes = true break end\n        o = o:GetParent()\n",
+              "15 a tooltip with a forbidden owner: no error, no fault"),
     "newslabel": ("NewButton.lua","if t == en then l.en = en lab:SetText(NEW_UK) end", "",
                   "16 its New buttons: ours in our font, the button sized to it, the global not written"),
     "newsrefont": ("NewButton.lua", '        hooksecurefunc(lab, "SetFontObject", Relabel)\n', "",

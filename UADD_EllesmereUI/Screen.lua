@@ -202,8 +202,8 @@ function S.Top()
     for name in pairs(roots) do
         local f = rawget(_G, name)
         if type(f) == "table" and type(f.GetParent) == "function" then
-            local ok, p = pcall(f.GetParent, f)
-            local pn = ok and type(p) == "table" and type(p.GetName) == "function" and select(2, pcall(p.GetName, p)) or nil
+            local p = U.ParentOf(f)
+            local pn = p and type(p.GetName) == "function" and select(2, pcall(p.GetName, p)) or nil
             if type(pn) ~= "string" or not Its(pn) then out[#out + 1] = f end
         end
     end

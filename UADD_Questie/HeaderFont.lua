@@ -72,7 +72,7 @@ local function IsHeaderText(r, base, content)
     if content ~= nil and r:GetParent() == content then return true end
     -- If the client hides the inherited font object, the tab name is still the one after the bullet.
     local _, rel = r:GetPoint(1)
-    return type(rel) == "table" and rel.GetText ~= nil and UADD.Plain(rel:GetText()) == BULLET
+    return UADD.CanRead(rel) and rel.GetText ~= nil and UADD.Plain(rel:GetText()) == BULLET
 end
 
 -- The regions that can hold the header: the canvas's own (Questie before 12.8) and those of

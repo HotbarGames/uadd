@@ -23,8 +23,8 @@ local function Num(v)
 end
 
 local function Note(fs)
-    local okP, b = pcall(fs.GetParent, fs)
-    if not okP or type(b) ~= "table" or base[b] ~= nil or type(b.GetFontString) ~= "function" then return end
+    local b = U.ParentOf(fs)
+    if not b or base[b] ~= nil or type(b.GetFontString) ~= "function" then return end
     local okL, label = pcall(b.GetFontString, b)
     if not okL or label ~= fs then return end
     local okW, w = pcall(b.GetWidth, b)
@@ -47,8 +47,8 @@ local looked = setmetatable({}, { __mode = "k" })
 
 -- The frames a label's hit width may be set on: the checks beside it and its parent when that holds a check.
 local function HitFrames(fs)
-    local okP, p = pcall(fs.GetParent, fs)
-    if not okP or type(p) ~= "table" then return nil end
+    local p = U.ParentOf(fs)
+    if not p then return nil end
     local list = {}
     for _, c in ipairs(U.Children(p)) do
         local ok, kind = pcall(c.GetObjectType, c)

@@ -46,9 +46,9 @@ local function FontsBack()
 end
 
 local function Ours(owner)
-    local set, f = ns.Screen.RootSet(), owner
+    local set, f, CanRead = ns.Screen.RootSet(), owner, UADD.CanRead
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not CanRead(f) then return false end
         if set[f] then return true end
         f = f.GetParent and f:GetParent() or nil
     end

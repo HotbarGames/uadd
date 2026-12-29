@@ -59,7 +59,7 @@ local pages = setmetatable({}, { __mode = "k" })         -- hidden tab pages wit
 local function Fighting() return type(InCombatLockdown) == "function" and InCombatLockdown() end
 
 local function NameOf(f)
-    if type(f) ~= "table" then return nil end
+    if not U.CanRead(f) then return nil end
     local ok, name = pcall(f.GetName, f)
     return ok and U.Plain(name) or nil
 end
@@ -98,7 +98,7 @@ end
 local function UnderSearch(fs)
     local ok, p = pcall(fs.GetParent, fs)
     for _ = 1, 12 do
-        if not ok or type(p) ~= "table" then return false end
+        if not ok or not U.CanRead(p) then return false end
         if NameOf(p) == SEARCH then return true end
         ok, p = pcall(p.GetParent, p)
     end

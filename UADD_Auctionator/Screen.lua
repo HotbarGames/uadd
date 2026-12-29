@@ -147,7 +147,7 @@ function S.Inside(f)
     if inside[f] ~= nil then return inside[f] end
     local set, g, v = S.RootSet(), f, false
     for _ = 1, 30 do
-        if type(g) ~= "table" then break end
+        if not U.CanRead(g) then break end
         if set[g] then v = true break end
         g = g.GetParent and g:GetParent() or nil
     end

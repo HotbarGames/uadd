@@ -113,7 +113,7 @@ end
 local function PlayerLabel(fs)
     local ok, p = pcall(fs.GetParent, fs)
     for _ = 1, 3 do
-        if not ok or type(p) ~= "table" then return false end
+        if not ok or not U.CanRead(p) then return false end
         local okN, name = pcall(p.GetName, p)
         name = okN and U.Plain(name) or nil
         if name and find(name, "[Pp]rofile") then return true end

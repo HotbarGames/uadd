@@ -98,10 +98,7 @@ local function Ask(p)
 end
 N.Ask = Ask
 
-local function Parent(o)
-    local ok, p = pcall(function() return o.GetParent and o:GetParent() end)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 N.Parent = Parent
 
 -- The field of `parent` that holds `o` (its parentKey), looking at 100 fields at most.

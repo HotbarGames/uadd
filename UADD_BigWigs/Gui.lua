@@ -88,7 +88,7 @@ end
 local function Inside(f)
     if not next(roots) and not next(inside) then return false end
     for _ = 1, 40 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         if roots[f] or inside[f] then return f end
         local ok, p = pcall(f.GetParent, f)
         if not ok then return false end

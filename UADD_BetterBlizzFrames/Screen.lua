@@ -41,7 +41,7 @@ local function BBF() local b = rawget(_G, "BBF") return type(b) == "table" and b
 -- ── Where its pages are ──────────────────────────────────────────────────────────────────────
 
 local function Call(x, m, ...)
-    if type(x) ~= "table" or type(x[m]) ~= "function" then return nil end
+    if not U.CanRead(x) or type(x[m]) ~= "function" then return nil end
     local ok, v = pcall(x[m], x, ...)
     return ok and v or nil
 end

@@ -42,6 +42,7 @@ MUTANTS = {
     "gear": ("Gear.lua", "ROUTED[#ROUTED + 1] = Gear\n", "", 13),
     "geargate": ("Gear.lua", "return (headed ~= nil and headed(s)) or Gated(s)", "return headed(s)", 13),
     "geartyped": ("Gear.lua", "    if Typed(name) then return name end\n", "", 13),
+    "gearlevel": ("Gear.lua", ' or name == "Leveling"', "", 13),
     "gearsense": ("Gear.lua", "if SENSE[en] then return Gloss(SENSE[en]) end", "", 13),
     "gearnote": ("Gear.lua", 'if c == "  " then return Note(s) or Bonus(s) end', 'if c == "  " then return Bonus(s) end', 13),
     "counts": ("Routed.lua", 'TO, BOOK, "Completed: ", "Available: ",', "TO, BOOK,", 13),
@@ -144,6 +145,8 @@ MUTANTS = {
     "tamefit": ("Fit.lua", "        F.Lost(fs, s, w, box, en)\n        return false\n", "        return true\n", 19),
     # the owner's shots and missed log of 2026-11-29 evening (Readers.lua, Joined.lua Prof; steps 13 and 20)
     "hand": ("Readers.lua", "ROUTED[#ROUTED + 1] = Hand\n", "", 13),
+    "bufflist": ("Readers.lua", "table.insert(ROUTED, 1, Buff) ", "", 13),
+    "bufflistwhy": ("Readers.lua", "        if not why then return false end\n", "        why = why or sub(name, c + #WHY, -4)\n", 13),
     "handgate": ("Readers.lua", "return sub(s, -#HANDS[1]) == HANDS[1] or sub(s, -#HANDS[2]) == HANDS[2]", "return false", 13),
     "standing": ("Readers.lua", "ROUTED[#ROUTED + 1] = Standing\n", "", 20),
     "standtail": ("Readers.lua", '        if not find(tail, "^  %(%d+ / %d+%)$") then return false end\n', "", 20),
@@ -235,8 +238,8 @@ MUTANTS = {
     "coinstail": ("Routed.lua", "        vals[#vals + 1] = tail\n", "        t = nil\n", 25),
     "fiticons": ("Fit.lua", '    t, n = t:gsub("|T[^|]*|t", "")\n', "    n = 0\n", 25),
     "trainedbare": ("Screen.lua", "        if item == nil then item = ns.Words.TrainedBare(fs, s) end", "", 25),
-    "trainedbarerow": ("Trained.lua", 'not okc or c == nil or c ~= rawget(f, "child") then return nil end',
-                       "not okc then return nil end", 25),
+    "trainedbarerow": ("Trained.lua", 'if not U.CanRead(f) or c == nil or c ~= rawget(f, "child") then return nil end',
+                       "if not U.CanRead(f) then return nil end", 25),
     "trainedbeside": ("Trained.lua", 'if ok and shown then return room - Num(o, "GetStringWidth") - 24, true end',
                       "if ok and shown then return room, false end", 25),
     "trainedpair": ("Screen.lua", "local keep = not ns.Words.TrainedPair(fs) and nil", "local keep = nil", 25),
@@ -266,5 +269,7 @@ from flow_ofa_mut_books import MUTANTS as _BOOKS  # noqa: E402  step 28 (6.13.0 
 MUTANTS.update(_BOOKS)
 from flow_ofa_mut_cards import MUTANTS as _CARDS  # noqa: E402  step 24 (Cards.lua: buff cards, feed, flights, dock)
 MUTANTS.update(_CARDS)
+from flow_ofa_mut_feed import MUTANTS as _FEED  # noqa: E402  step 31 (Feed.lua, ButtonRoom.lua)
+MUTANTS.update(_FEED)
 CORE_CUTS = {"Font.lua", "FontReadBack.lua", "Walk.lua", "WalkFrames.lua", "BoxGuard.lua",
              "Lost.lua"}  # in the core UADD folder

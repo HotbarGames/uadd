@@ -47,10 +47,9 @@ local function Typed(s) return W.GearTyped ~= nil and W.GearTyped(s) or false en
 -- The set's name under the character: a label beside the set's icon (a texture of the same frame, GearSets.lua
 -- refreshHead), the icon under its level line (a text of that frame).
 local function Kind(x, p)                          -- x's widget kind when it is a child of p, else nil
-    if type(x) ~= "table" or type(x.GetObjectType) ~= "function" or type(x.GetParent) ~= "function" then return nil end
+    if not U.CanRead(x) or type(x.GetObjectType) ~= "function" then return nil end
     local ok, kind = pcall(x.GetObjectType, x)
-    local ok2, parent = pcall(x.GetParent, x)
-    return ok and ok2 and parent == p and kind or nil
+    return ok and U.ParentOf(x) == p and kind or nil
 end
 local function Beside(fs, p)
     local ok, pt, tex = pcall(fs.GetPoint, fs, 1)
@@ -90,8 +89,8 @@ end
 --   the set's name under the character, while it is one of the player's sets.
 local GREEN = "|cff7dff8a"
 function W.SetText(fs, s)
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" then return nil end
+    local p = U.ParentOf(fs)
+    if not p then return nil end
     if type(rawget(p, "set")) == "table" and rawget(p, "sub") ~= nil then
         if rawget(p, "name") == fs then return false end
         if rawget(p, "sub") == fs and Typed(s) then return false end

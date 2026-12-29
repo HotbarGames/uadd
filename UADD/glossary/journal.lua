@@ -112,7 +112,8 @@ E{ id = "item.ammo_pouch", en = "Ammo Pouch", uk = "Сумка для набої
 E{ id = "item.recipe", en = "Recipe", uk = "Рецепт", note = "Item type: teaches a profession recipe; one item." }
 E{ id = "item.leatherworking_recipe", en = "Leatherworking Recipe", uk = "Рецепт шкіряної справи", note = "Item type: a leatherworking pattern. Profession word as prof.leatherworking (owner 2026-11-20)." }
 E{ id = "item.blueprint", en = "Blueprint", uk = "Креслення", note = "Item type: an engineering schematic." }
-E{ id = "item.consumable", en = "Consumable", uk = "Витратний предмет", note = "Item type: used up when used." }
+E{ id = "item.consumable", en = "Consumable", uk = "Витратне", note = "Item type: used up when used. UALL Forever's word (was «Витратний предмет», cut in a bag heading), 2026-12-28." }
+E{ id = "item.enhancement", en = { "Item Enhancement", "Item Enhancements" }, uk = "Підсилення", note = "Item class: oils, stones, scopes put on gear; as prof.enhancements. Baganator, 2026-12-28." }
 E{ id = "item.potion", en = "Potion", uk = "Зілля", note = "Item type: a potion." }
 E{ id = "item.food", en = "Food", uk = "Їжа", note = "Item type: food (vendor.food is what a vendor sells)." }
 E{ id = "item.drink", en = "Drink", uk = "Напій", note = "Item type: one drink (vendor.drink is the vendor kind)." }

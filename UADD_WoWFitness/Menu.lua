@@ -33,11 +33,7 @@ local function GetText(d)
     return type(d) == "table" and rawget(d, "text") or nil
 end
 
-local function Parent(x)
-    if type(x) ~= "table" or type(x.GetParent) ~= "function" then return nil end
-    local ok, p = pcall(x.GetParent, x)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 
 -- Is the menu's owner one of its frames (a window of the addon, or under one)?
 local function Ours(owner)

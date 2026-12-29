@@ -22,8 +22,8 @@ local SLACK = 1                                     -- pixels: GetStringWidth ro
 
 -- Every label of a Journey window comes here once, at its birth (JourneyFont.lua).
 function H.Born(fs)
-    local ok, parent = pcall(fs.GetParent, fs)
-    if not ok or type(parent) ~= "table" or type(parent.GetObjectType) ~= "function"
+    local parent = U.ParentOf(fs)
+    if not parent or type(parent.GetObjectType) ~= "function"
         or parent:GetObjectType() ~= "Button" or not W.Pair("SHOW_MAP") then return end
     -- Once: Questie sets the label once, in its own font. Our own English (key held, off) comes here later in our font,
     -- whose width is not the button's room.

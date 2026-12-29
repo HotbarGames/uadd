@@ -41,7 +41,11 @@ function T.ItemId(key, en)
             if ok and not U.Secret(r) and type(r) == "number" then id = r end
         end
     end
+    return T.IdOf(id, en)
+end
+function T.IdOf(id, en)                            -- id, never one the game names otherwise; nil: none
     if not id or id <= 0 or id % 1 ~= 0 then return nil end
+    local C = rawget(_G, "C_Item")
     local by = type(C) == "table" and C.GetItemNameByID
     if type(by) == "function" then
         local ok, n = pcall(by, id)
@@ -162,13 +166,13 @@ end
 local HAND = { mh = "main hand", oh = "off hand" }
 function T.Hovered()                               -- the buff key of the card the game tooltip belongs to, or nil
     local h, tip = rawget(_G, "OneForAllBuffReminder"), rawget(_G, "GameTooltip")
-    if type(h) ~= "table" or type(tip) ~= "table" then return nil end
+    if not U.CanRead(h) then return nil end
     local okh, up = pcall(h.IsShown, h)             -- no card on screen: nothing more is asked (lesson 12)
     if not okh or not U.Yes(up) then return nil end
-    local ok, c = pcall(tip.GetOwner, tip)
-    if not ok or U.Secret(c) or type(c) ~= "table" or type(rawget(c, "title")) ~= "table" then return nil end
-    local okp, p = pcall(c.GetParent, c)
-    if not okp or U.Secret(p) or p ~= h then return nil end
+    local c = U.OwnerOf(tip)
+    if not c or U.Secret(c) or type(rawget(c, "title")) ~= "table" then return nil end
+    local p = U.ParentOf(c)
+    if U.Secret(p) or p ~= h then return nil end
     local key = U.Plain(rawget(c, "spell"))
     return key and #key <= 120 and key ~= "Example buff" and key or nil
 end

@@ -37,7 +37,7 @@ CUTS = {
     "objectcopy": (T, ', "CopyFontObject" }', ' }', "GatherMate2", "followed"),
     "objectswap": (T, "    pcall(Chain, o)", "", "GatherMate2", "followed"),
     "objectpoll": (T, "if o ~= follows[frame] then", "if follows[frame] == nil then", "GatherMate2", "followed"),
-    "fails": (T, "U.SafeCall(Look, tables[i], bad)", "Look(tables[i], bad)", "OpenMap", "fails"),
+    "fails": (T, "U.SafeCall(Looks, bad)", "Looks(bad)", "OpenMap", "fails"),
     "reentry": (T, "if looking then return end", "", "OpenMap", "reentry"),
     "swept": ("UADD:FontObject.lua", "    if U.ChatTableTick then U.SafeCall(U.ChatTableTick) end\n    C_Timer", "    C_Timer",
               "GatherMate2", "swept"),

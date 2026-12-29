@@ -1,29 +1,25 @@
--- Finds OpenMap's windows and fixes what they show: fonts (Fonts.lua) and words (Words.lua), on
--- shown frames only, at most one look per MIN_GAP.
--- The frames (each a "root"):
---   * the dungeon view (OpenMapDungeonView and its side panel), the dungeon chooser and the card on
---     a dungeon's map: every text there gets the Cyrillic font (Questie's Ukrainian titles need it);
---   * the map menu (OpenMapMenu), the pin list and editor, the note editor and export box, the
---     report box and the page in the game's Settings: words, and the Cyrillic font on a text only
---     once it shows Ukrainian letters;
---   * not the News window (OpenMapNews, with its Credits page): an addon's news stays its own English,
---     on, held and off (lesson 43, tools/news_texts.py), so it is no root and its MORPHEUS title is untouched.
--- The options window (AceConfig, built from L, so its words come from Locale.lua) is not ours to
--- walk: its widgets are shared with other addons' windows, so UADD/AceFont.lua does its fonts.
--- OpenMap makes these frames on first use, so we look for them every TICK seconds while the World
--- Map or one of them is shown (backing off to IDLE_MAX while a look finds no new frame or text), and once a second, while the World Map is shown, until all the
--- named ones exist; their OnShow is hooked. Nothing of the World Map's own is touched (but its hover
--- label, where OpenMap writes its own parts: Label.lua). Nothing is changed in combat. S.Sweep ("/uadd openmap off") reaches every text, shown or not.
+-- Finds OpenMap's windows and fixes what they show: fonts (Fonts.lua) and words (Words.lua), on shown frames only,
+-- at most one look per MIN_GAP. The frames (each a "root"):
+--   * the dungeon view (OpenMapDungeonView and its side panel), the dungeon chooser and the card on a dungeon's map:
+--     every text there gets the Cyrillic font (Questie's Ukrainian titles need it);
+--   * the map menu (OpenMapMenu), the pin list and editor, the note editor and export box, the report box and the
+--     page in the game's Settings: words, and the Cyrillic font on a text only once it shows Ukrainian letters;
+--   * not the News window (OpenMapNews, with its Credits page): an addon's news stays its own English, on, held and
+--     off (lesson 43, tools/news_texts.py), so it is no root and its MORPHEUS title is untouched.
+-- The options window (AceConfig, built from L, so its words come from Locale.lua) is not ours to walk: its widgets
+-- are shared with other addons' windows, so UADD/AceFont.lua does its fonts.
+-- OpenMap makes these frames on first use, so we look for them every TICK seconds while the World Map or one of them
+-- is shown (backing off to IDLE_MAX while a look finds nothing new), and once a second, while the World Map is shown,
+-- until all the named ones exist; their OnShow is hooked. Nothing of the World Map's own is touched (but its hover
+-- label, where OpenMap writes its own parts: Label.lua). Nothing is changed in combat. S.Sweep ("/uadd openmap off")
+-- reaches every text, shown or not.
 
 local _, ns = ...
-local U = UADD
-local S = {}
+local U, S = UADD, {}
 ns.Screen = S
 if type(UADD) == "table" then UADD.OpenMapScreen = S end   -- for the checks (tools/harness)
 
-local MIN_GAP = 0.2
-local TICK = 0.5
-local FIND = 1
+local MIN_GAP, TICK, FIND = 0.2, 0.5, 1
 local IDLE_MAX = 4   -- seconds: the longest wait between looks while a look finds nothing new
 
 local NAMED = { "OpenMapMenu", "OpenMapPins", "OpenMapPinEditor", "OpenMapPinsCode",
@@ -32,9 +28,8 @@ S.NAMED = NAMED
 
 local roots, seen, hookedRoot = {}, {}, {}
 local pending, last, ticker, finder = false, 0, nil, nil
--- The idle look backs off (lesson 12): each frame and text a look has met is known; a look that meets
--- nothing new doubles the wait before the next tick's look, up to IDLE_MAX. A window that shows or hides,
--- a text OpenMap sets (its SetText hook) or a look that meets something new brings it back to TICK.
+-- The idle look backs off (lesson 12): a look that meets no new frame or text doubles the wait before the next, up to
+-- IDLE_MAX. A window that shows or hides, a text OpenMap sets or a look that meets something new: back to TICK.
 local known = setmetatable({}, { __mode = "k" })
 local gap, fresh = TICK, false
 S.panel = nil        -- OpenMap's page in the game's Settings (caught when OpenMap registers it)
@@ -90,14 +85,19 @@ local function Collect()
 end
 
 -- OpenMap's windows and the map, for tooltips (every Show, lesson 84): no walk of the map's cards, no new table.
-local tipSet = {}
-local function Put(f) if type(f) == "table" then tipSet[f] = true end end
+local tipSet, tipNames = {}, { "WorldMapFrame", "OpenMapDungeonChooser", "OpenMapDungeonView" }
+for i = 1, #NAMED do tipNames[#tipNames + 1] = NAMED[i] end
 function S.RootSet()
     wipe(tipSet)
-    local view = rawget(_G, "OpenMapDungeonView")
-    Put(rawget(_G, "WorldMapFrame")) Put(view) Put(type(view) == "table" and rawget(view, "side") or nil)
-    Put(rawget(_G, "OpenMapDungeonChooser")) Put(S.panel)
-    for _, name in ipairs(NAMED) do Put(rawget(_G, name)) end
+    local G = _G
+    for i = 1, #tipNames do
+        local f = rawget(G, tipNames[i])
+        if type(f) == "table" then tipSet[f] = true end
+    end
+    local view = rawget(G, "OpenMapDungeonView")
+    local side = type(view) == "table" and rawget(view, "side")
+    if type(side) == "table" then tipSet[side] = true end
+    if type(S.panel) == "table" then tipSet[S.panel] = true end
     return tipSet
 end
 

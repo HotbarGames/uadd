@@ -2,6 +2,7 @@
 -- one part unknown keeps the whole line English. Loaded after Rares.lua: each reader at the end of W.ROUTED.
 --   its buff reminder's weapon line (QoL.lua `label`): "<item> (<hand>)", the item through the Item route
 --     (ClassicUA first), the hand our word; a tooltip line, so W.Headed knows it by its last bytes
+--   the list under its "Add a buff" box (Buff, below)
 --   the Armory's faction line (UI/Armory.lua): "Your standing: <standing>[  (<n> / <max>)]", the standing the
 --     game's FACTION_STANDING_LABELn (English on Forever): the glossary's rep.* word (ClassicUA's), the numbers kept
 --   the Gear Planner's header (UI/GearPlanner.lua `refreshSlots`): "<player>  <grey>Level <n>[  <dot>]|r", the
@@ -41,6 +42,32 @@ local function Hand(s)
         end
     end
     return nil
+end
+
+-- The rows of the list under its "Add a buff" box (UI/QoL.lua `suggest`; the owner's shot, 2026-12-28):
+-- "|T<icon>:14:14|t <buff>[ (<hand>)][  |cff9d9d9d(<why it is offered>)|r]", an icon size only this list draws at a
+-- line's start. The buff through the Spell route, else the Item route (a food, an oil); its grey part ours whole.
+-- Only the drawn row is ours: the row's key, which goes into the box, stays the English the addon looks for.
+local ICON, WHY = ":14:14|t ", "  |cff9d9d9d("
+local function Buff(s)
+    if sub(s, 1, 2) ~= "|T" or #s > 300 then return nil end
+    local a, b = find(s, "|t ", 3, true)
+    if not a or sub(s, b - #ICON + 1, b) ~= ICON then return nil end
+    local name, tail = sub(s, b + 1), ""
+    local c = find(name, WHY, 1, true)
+    if c then
+        local why = sub(name, -3) == ")|r" and P.Exact(sub(name, c + #WHY, -4))
+        if not why then return false end
+        name, tail = sub(name, 1, c - 1), WHY .. why .. ")|r"
+    end
+    local uk = Hand(name)
+    if uk == nil then
+        if name == "" or #name > 60 or find(name, "[|%[%(\n]") or find(name, "^%s") or find(name, "%s$") then return false end
+        P.asked = true                             -- a game name, as in Hand
+        uk = W.Pieces.Spell(name) or P.Item(name)
+    end
+    if type(uk) ~= "string" or uk == name or not find(uk, CYR) or find(uk, "|", 1, true) then return false end
+    return sub(s, 1, b) .. uk .. tail
 end
 
 local STAND = "Your standing: "
@@ -84,8 +111,8 @@ end
 -- by its words: the item through the Item route (ClassicUA first), the mark kept. Called by Screen.lua's walker.
 local QMARK = " |TInterface\\GossipFrame\\AvailableQuestIcon:0|t"
 function W.RowItem(fs, s)
-    local okp, r = pcall(fs.GetParent, fs)
-    local e = okp and type(r) == "table" and rawget(r, "name") == fs and rawget(r, "e")
+    local r = U.ParentOf(fs)
+    local e = r and rawget(r, "name") == fs and rawget(r, "e")
     if type(e) ~= "table" or type(e.id) ~= "number" or type(e.name) ~= "string" or e.name == "" then return nil end
     local tail = sub(s, #e.name + 1)
     if sub(s, 1, #e.name) ~= e.name or (tail ~= "" and (tail ~= QMARK or not e.qid)) then return nil end
@@ -108,8 +135,8 @@ local function LinkName(link)
     return e and sub(link, b + 3, e - 1) or nil
 end
 function W.CharGear(fs, s)
-    local okp, r = pcall(fs.GetParent, fs)
-    local link = okp and type(r) == "table" and rawget(r, "name") == fs and rawget(r, "link")
+    local r = U.ParentOf(fs)
+    local link = r and rawget(r, "name") == fs and rawget(r, "link")
     if type(link) ~= "string" or #link > 300 or not find(link, "item:%d+") then return nil end
     local name = LinkName(link)
     if type(name) ~= "string" or name ~= s then return nil end
@@ -127,8 +154,8 @@ end
 -- its English comes back on off and while held.
 function W.NavClass(fs, s)
     if #s > 24 or find(s, "[^%a ]") then return nil end
-    local okp, b = pcall(fs.GetParent, fs)
-    if not okp or type(b) ~= "table" or rawget(b, "_label") ~= fs then return nil end
+    local b = U.ParentOf(fs)
+    if not b or rawget(b, "_label") ~= fs then return nil end
     local names = rawget(_G, "LOCALIZED_CLASS_NAMES_MALE")
     if type(names) ~= "table" then return nil end
     local hit = false
@@ -144,8 +171,8 @@ end
 -- "<trainer>, <zone>" of its own trainer entry (`r.trainer`, [2] the NPC, [8] the zone). Known by that row: the NPC
 -- through the Npc route, the zone through the Zone route (ClassicUA first); one unknown: false (whole English).
 function W.TrainerRow(fs, s)
-    local okp, r = pcall(fs.GetParent, fs)
-    local t = okp and type(r) == "table" and rawget(r, "sub") == fs and rawget(r, "trainer")
+    local r = U.ParentOf(fs)
+    local t = r and rawget(r, "sub") == fs and rawget(r, "trainer")
     if type(t) ~= "table" then return nil end
     local npc, zone = rawget(t, 2), rawget(t, 8)
     if type(npc) ~= "string" or type(zone) ~= "string" or s ~= npc .. ", " .. zone then return nil end
@@ -155,6 +182,7 @@ function W.TrainerRow(fs, s)
     return a .. ", " .. z
 end
 
+table.insert(ROUTED, 1, Buff)                       -- before the readers that take a grey tail as theirs
 ROUTED[#ROUTED + 1] = Hand
 ROUTED[#ROUTED + 1] = Standing
 ROUTED[#ROUTED + 1] = Who

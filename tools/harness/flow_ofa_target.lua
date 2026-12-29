@@ -53,3 +53,26 @@ M.h.TargetUnit = function(Want, target)
     UnitName, UnitIsPlayer, UnitPlayerControlled, A.Npc = un, uip, upc, npc
     ns.Words.Forget()
 end
+
+M.h.BuffList = function(out, Res, Plain, Key)
+    local ns = H.ns.UADD_OneForAll
+    -- the list under its "Add a buff" box (the owner's shot, 2026-12-28): not a tooltip's line, asked as the walker asks
+    local ICON, GREY = "|TInterface\\Plonk\\buff:14:14|t ", "  |cff9d9d9d("
+    local function Row(what, en, uk)
+        local got = ns.Words.Translate(en) or en
+        Res(out, "buff list: " .. what, got == uk, Plain(got))
+    end
+    Row("a buff on you now", ICON .. "Plonk Shield" .. GREY .. "active now)|r",
+        ICON .. "Щит плонку" .. GREY .. ns.OFA[Key("active now")] .. ")|r")
+    Row("a class buff", ICON .. "Plonk Shield" .. GREY .. "class buff)|r",
+        ICON .. "Щит плонку" .. GREY .. ns.OFA[Key("class buff")] .. ")|r")
+    Row("an item's buff, none in the bags", ICON .. "Sprocket Hat" .. GREY .. "none in bags)|r",
+        ICON .. "Капелюх зубчика" .. GREY .. ns.OFA[Key("none in bags")] .. ")|r")
+    Row("an oil on a hand", ICON .. "Sprocket Hat (main hand)" .. GREY .. "active now)|r",
+        ICON .. "Капелюх зубчика (" .. ns.OFA[Key("main hand")] .. ")" .. GREY .. ns.OFA[Key("active now")] .. ")|r")
+    Row("a buff alone", ICON .. "Plonk Shield", ICON .. "Щит плонку")
+    for _, line in ipairs({ ICON .. "Wobbly Gizmo" .. GREY .. "active now)|r", ICON .. "Plonk Shield" .. GREY .. "wobbly)|r",
+        ICON .. "Wobbly Gizmo", ICON .. "Wobbly Gizmo (main hand)" .. GREY .. "active now)|r", ICON }) do
+        Row("an unknown part, whole English: " .. Plain(line), line, line)
+    end
+end

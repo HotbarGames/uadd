@@ -10,7 +10,7 @@
 -- Glued pieces (lesson 6): a category header is its name, maybe in a colour code, maybe with a grey count after it
 -- (CategoryViews/BagLayout.lua). W.Header swaps the name only and keeps the codes and the count as they are. A name
 -- the game made (an item class: C_Item.GetItemClassInfo, KEYRING, TOY, TOOLTIP_BATTLE_PET) is asked of UALL
--- Forever (U.UALL.Text, lesson 20); no answer: the whole header stays English.
+-- Forever (U.UALL.Text, lesson 20), then of our glossary (Shown.lua Class); neither: the header stays English.
 -- The player's own names stay as typed (lesson 13), known by source: Baganator's saved custom categories, sections,
 -- saved searches and profiles (W.Player). Its saved data may be private to it (PrivateSavedVariables): then only
 -- the words decide, a gap for the real client (Phase 2 notes).
@@ -226,7 +226,7 @@ Game = function(s)
     local ok, uk, wait = pcall(A.Text, s)
     if not ok then return nil end
     if type(uk) == "string" and find(uk, CYR) then return uk end
-    return nil, wait == true
+    return not wait and ns.Shown and ns.Shown.Class(s) or nil, wait == true      -- no route has it: our glossary's
 end
 
 -- A category's name alone: ours, else the game's (UALL Forever); the player's own: nil.

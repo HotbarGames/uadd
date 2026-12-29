@@ -126,7 +126,7 @@ local function Ours(f)
     local S = Sushi()
     local popups = S and S.Popup and S.Popup.Active or NONE
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         if roots[f] then return true end
         for _, p in ipairs(popups) do if p == f then return true end end
         f = f.GetParent and f:GetParent()

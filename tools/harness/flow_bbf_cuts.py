@@ -29,7 +29,7 @@ MUTANTS = {
     "late text": ("Screen.lua", "fontHook = U.OnNewFontString(NewText) or true", "fontHook = true", "glue"),
     "tip owner": ("Chat.lua", "toggleAuraIcon or ns.Menu.Mine(owner)", "toggleAuraIcon", "tips"),
     "tip aura button": ("Chat.lua", "b and owner == b.toggleAuraIcon or ", "", "outside"),
-    "tip xp bar": ("Chat.lua", "owner:GetParent() == bar then", "false then", "outside"),
+    "tip xp bar": ("Chat.lua", "U.ParentOf(owner) == bar then", "false then", "outside"),
     "tip rest mark": ("Chat.lua", "owner == UIParent and U.Yes(tick:IsMouseOver())", "false", "outside"),
     "tip whole screen": ("Chat.lua", "owner == UIParent and U.Yes(tick:IsMouseOver())", "owner == UIParent", "outside"),
     "tip of a menu row": ("Menu.lua", "d:AddInitializer(Mn.Take)", "", "menus"),

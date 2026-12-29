@@ -49,11 +49,10 @@ end
 -- One of its 13 dropdowns? By the frame chain (the custom form's have no name), asked again at each ToggleDropDownMenu:
 -- a frame may be reused or moved, so nothing of an earlier open decides a later one.
 local function Ours(frame)
-    if type(frame) ~= "table" then return false end
     local f = frame
     for _ = 1, DEPTH do
-        local ok, p = pcall(f.GetParent, f)
-        if not ok or type(p) ~= "table" then return false end
+        local p = U.ParentOf(f)
+        if not p then return false end
         for _, name in ipairs(ROOTS) do
             if rawget(_G, name) == p then return true end
         end

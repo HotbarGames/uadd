@@ -29,6 +29,7 @@ S.ROOT_NAMES = ROOTS                                  -- for U.MissedModule's ro
 
 -- Another addon's frame may answer with a secret value: forbidden then (lesson 98), never a test on it.
 local function Forbidden(f)
+    if not U.CanRead(f) then return true end               -- its first index would throw (lesson 98 again)
     if not f.IsForbidden then return false end
     local v = f:IsForbidden()
     if U.Secret(v) then return true end
@@ -68,7 +69,9 @@ local CAP = 200                                     -- frames looked at per game
 -- Inside one of Mastercraft's windows: a frame or a parent whose name starts with "Mastercraft".
 local function Inside(f)
     for _ = 1, 30 do
-        if type(f) ~= "table" or U.Secret(f) then return false end
+        if U.Secret(f) or not U.CanRead(f) then return false end
+        local no = f.IsForbidden and f:IsForbidden()              -- a forbidden one throws at GetName
+        if U.Secret(no) or no then return false end
         local name = U.Plain(f.GetName and f:GetName())
         if name and name:find("^Mastercraft") then return true end
         f = f.GetParent and f:GetParent()

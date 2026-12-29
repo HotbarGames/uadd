@@ -112,11 +112,10 @@ end
 -- a number (only `refresh`, its spells, sets one; every other view sets it nil), and the text that row's own name
 -- (`row.label`, or the game's name for `row.id`). Ours: the Spell route; a spell no source knows: English (false).
 local function SpellRow(fs)
-    local okp, r = pcall(fs.GetParent, fs)
-    if not okp or type(r) ~= "table" or rawget(r, "name") ~= fs or type(rawget(r, "id")) ~= "number" then return nil end
-    local f = rawget(_G, WINDOW)
-    local okc, c = pcall(r.GetParent, r)
-    if type(f) ~= "table" or not okc or c == nil or c ~= rawget(f, "child") then return nil end
+    local r = U.ParentOf(fs)
+    if not r or rawget(r, "name") ~= fs or type(rawget(r, "id")) ~= "number" then return nil end
+    local f, c = rawget(_G, WINDOW), U.ParentOf(r)
+    if not U.CanRead(f) or c == nil or c ~= rawget(f, "child") then return nil end
     return r
 end
 function W.TrainedBare(fs, s)
@@ -145,8 +144,8 @@ end
 --   not fit there either; a window not laid out yet (width 0) is no room known: asked again, never a final no.
 --   Returns its answer (true, false, nil: ask again) and true when fs is one of its labels.
 local function Pair(fs)
-    local okp, f = pcall(fs.GetParent, fs)
-    if not okp or type(f) ~= "table" then return nil end
+    local f = U.ParentOf(fs)
+    if not f then return nil end
     local okn, name = pcall(f.GetName, f)
     if not okn or name ~= WINDOW then return nil end
     if rawget(f, "total") == fs then return f, "legend" end
@@ -171,8 +170,8 @@ function W.TrainedFit(fs, s, uk)
         local room = Beside(pf, other)
         return Fit.Room(fs, s, uk, Num(pf, "GetWidth") > 0 and room or nil), true
     end
-    local okp, f = pcall(fs.GetParent, fs)
-    if okp and type(f) == "table" and rawget(f, "title") == fs then
+    local f = U.ParentOf(fs)
+    if f and rawget(f, "title") == fs then
         local okn, name = pcall(f.GetName, f)
         local fw = Num(f, "GetWidth")
         if okn and name == WINDOW then return Fit.Room(fs, s, uk, fw > 0 and fw - 74 - 40 or nil), true end

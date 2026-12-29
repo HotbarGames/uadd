@@ -75,8 +75,8 @@ local function UnderNamed(f)
     for _ = 1, 8 do
         local name = U.Plain(p:GetName())
         if name and NAMED_SET[name] and rawget(_G, name) == p then return true end
-        p = p:GetParent()
-        if type(p) ~= "table" then return false end
+        p = U.ParentOf(p)
+        if not p then return false end
     end
     return false
 end

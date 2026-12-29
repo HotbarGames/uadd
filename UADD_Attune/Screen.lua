@@ -115,7 +115,7 @@ end
 function S.Inside(f)
     local set = S.RootSet()
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end      -- a tooltip's owner, a parent: lesson 98 again
         if set[f] then return true end
         f = f.GetParent and f:GetParent() or nil
     end
@@ -234,8 +234,7 @@ local function OnNewFrame(_, _, parent)
     for _ = 1, 30 do
         if type(parent) ~= "table" or walked[parent] == nil then return end
         walked[parent] = true
-        local up = parent.GetParent
-        parent = type(up) == "function" and up(parent) or nil
+        parent = U.ParentOf(parent)
     end
 end
 

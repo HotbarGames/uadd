@@ -1,5 +1,5 @@
 -- Not LayerSwap: a small stand-in for tools/harness/flow_lsw.py, shaped like it where UADD touches it:
--- its named panel with a heading, a layer line and a button whose label it sets every second (font
+-- its nameless panel (no name since 1.14.92) with a heading, a layer line and a button whose label it sets every second (font
 -- object first, then the text, then a smaller font object when the label is too wide), two menus made
 -- only when first opened (the layer menu with an age column, the settings menu with a tooltip on its
 -- row), its chat lines through print with its name in front, and its minimap button's LibDBIcon
@@ -35,13 +35,17 @@ local function setButtonText(button, text)
 end
 
 -- ── The panel (hidden at first, refreshed every second while shown) ─────────────────────────
-local p = CreateFrame("Frame", "LayerSwapPanel", UIParent)
+local p = CreateFrame("Frame", nil, UIParent)
+p.bg, p.edges = p:CreateTexture(nil, "BACKGROUND"), {}
+p.closeButton = CreateFrame("Button", nil, p)
+p.lineButton = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
 p:SetSize(260, 200)
 p:SetPoint("CENTER")
 p.h1 = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 p.h1:SetText(EN.heading)
 p.layer = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-p.swapButton = CreateFrame("Button", "LayerSwapPanelSwapButton", p, "UIPanelButtonTemplate")
+p.swapButton = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+p.hostButton = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
 p.swapButton:SetSize(114, 24)
 S.texts.heading, S.texts.layer, S.texts.swap = p.h1, p.layer, p.swapButton:GetFontString()
 S.swapButton = p.swapButton
@@ -55,6 +59,23 @@ end
 C_Timer.NewTicker(1, function() if p:IsShown() then S.Refresh() end end)
 function S.Panel(show)
     if show then p:Show() S.Refresh() else p:Hide() end
+end
+
+-- The panel made after login, on the first /ls (its real way); `ours` false: another addon's frame of that look.
+function S.LatePanel(name, ours)
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetSize(260, 200)
+    f:SetPoint("CENTER")
+    f.bg, f.edges = f:CreateTexture(nil, "BACKGROUND"), {}
+    f.closeButton = CreateFrame("Button", nil, f)
+    if ours then
+        for _, key in ipairs({ "lineButton", "swapButton", "hostButton" }) do
+            f[key] = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+        end
+    end
+    S.texts[name] = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    S.texts[name]:SetText(EN.heading)
+    f:Show()
 end
 
 -- ── The layer menu: made when first opened, a row with a layer and an age ───────────────────

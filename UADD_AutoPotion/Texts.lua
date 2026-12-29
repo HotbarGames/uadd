@@ -49,7 +49,7 @@ end
 -- Missed texts (UADD/Missed.lua): a check box's label is a spell or item name from the game, unless it
 -- is one of the addon's own (those are all in the data), so check box labels are not noted.
 local function Note(fs, en)
-    local p = fs.GetParent and fs:GetParent()
+    local p = U.ParentOf(fs)
     if p and p.GetObjectType and p:GetObjectType() == "CheckButton" then return end
     U.Missed("autopotion", en, fs)
 end

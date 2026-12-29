@@ -105,7 +105,8 @@ local function Label(name)
     if Typed(name) then return name end
     if name == "OneForAll" then return name end
     if Spec(name) then return Word(name) end
-    if name == "Custom weights" then return P.Exact(name) end   -- its own name while no profile is made
+    -- its own names: no profile made yet; no talents spent (GearValue.lua: spec nil, 240+ tooltips in one evening)
+    if name == "Custom weights" or name == "Leveling" then return P.Exact(name) end
     return nil
 end
 W.GearLabel = Label                                -- for Sets.lua: the Gear Planner's set choice names the same specs

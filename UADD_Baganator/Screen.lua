@@ -12,7 +12,8 @@
 --   * Category headers glue a colour code and a count onto a name (Words.lua W.Header): our name, the rest kept.
 --   * Its item buttons (BGR*: counts, item levels, short corner marks that stay English) are never walked: hundreds
 --     of buttons with no text of ours (lesson 84). Its tab buttons (BGR...TabButton) are.
---   * The player's own names (lesson 13): Words.lua W.Player, by Baganator's saved data; text boxes are never walked.
+--   * The player's own names (lesson 13): Words.lua W.Player, by Baganator's saved data. A text box: only its
+--     hint (put in anew at each show), never the typed text (lesson 44).
 -- Any error leaves the English as it was (U.Walk runs each hook under a pcall that reports and counts).
 
 local _, ns = ...
@@ -62,7 +63,7 @@ end
 -- up to 3 levels) holds the character's full name (ItemViewCommon/CharacterSelect.lua), as in UADD_Syndicator.
 local function PlayerLabel(fs)
     local f, i = fs, 0
-    while type(f) == "table" and i < 4 do
+    while U.CanRead(f) and i < 4 do
         if rawget(f, "fullName") ~= nil then return true end
         local ok, p = pcall(f.GetParent, f)
         if not ok then return false end
@@ -125,6 +126,7 @@ local SPEC = {
     Lookup = function(en) return ns.Words.Screen(en) end,
     prefix = "Baganator",
     font = true,
+    hints = true,                               -- the search box's hint, never what is typed (lesson 44)
 }
 -- Its options window sizes each tab to its text when the tab shows (CustomiseDialog/Components.lua GetTab's OnShow) and
 -- itself to its tabs (Main.lua OnShow), both before our walk puts our words in: on the first open a longer word of ours
@@ -147,10 +149,9 @@ local function Refit(d)
     if ok and type(w) == "number" then pcall(d.SetWidth, d, w) end
 end
 local function TabWindow(fs)
-    local ok, b = pcall(fs.GetParent, fs)
-    if not ok or type(b) ~= "table" then return nil end
-    local ok2, d = pcall(b.GetParent, b)
-    local tabs = ok2 and type(d) == "table" and rawget(d, "Tabs")
+    local b = U.ParentOf(fs)
+    local d = U.ParentOf(b)
+    local tabs = d and rawget(d, "Tabs")
     if type(tabs) ~= "table" then return nil end
     local ok3, name = pcall(d.GetName, d)        -- the options window only: the bank's tabs are sized by the bank
     if not ok3 or type(name) ~= "string" or name:find("BaganatorCustomiseDialogFrame", 1, true) ~= 1 then return nil end
@@ -169,6 +170,7 @@ SPEC.Lookup = function(en, fs)                          -- a character's name in
     if type(fs) ~= "table" then return Words(en) end
     if PlayerLabel(fs) then return nil, false end
     local uk, keep = Words(en)
+    if not uk and ns.Shown and U.WalkFrames.Kind(U.ParentOf(fs)) == "EditBox" then uk = ns.Shown.Hint(en) end
     if uk then Tab(fs) end
     return uk, keep
 end

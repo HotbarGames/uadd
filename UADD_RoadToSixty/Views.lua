@@ -21,7 +21,7 @@ local WINDOW = "RoadToSixtyJourneyFrame"
 local DEPTH = 4
 
 local function Ask(f, what)
-    local get = f[what]
+    local get = U.CanRead(f) and f[what]
     if type(get) ~= "function" then return nil end
     local ok, a = pcall(get, f)
     return ok and a or nil

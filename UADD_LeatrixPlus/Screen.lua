@@ -144,8 +144,8 @@ end
 local typed, ntyped = {}, 0
 local function PlayerLabel(fs)
     if type(fs) ~= "table" or type(fs.GetParent) ~= "function" then return false end
-    local ok, row = pcall(fs.GetParent, fs)
-    if not ok or type(row) ~= "table" or rawget(row, "text") ~= fs
+    local row = U.ParentOf(fs)
+    if not row or rawget(row, "text") ~= fs
         or (rawget(row, "entryName") == nil and rawget(row, "entryToken") == nil) then
         return false
     end

@@ -38,11 +38,11 @@ end
 
 -- fs's parent, when fs is its field `field` and the parent sits in the frame named `root` (two levels at most)
 local function Own(fs, field, root)
-    local okp, c = pcall(fs.GetParent, fs)
-    if not okp or type(c) ~= "table" or rawget(c, field) ~= fs then return nil end
+    local c = U.ParentOf(fs)
+    if not c or rawget(c, field) ~= fs then return nil end
     if Named(c, root) then return c end
-    local okh, h = pcall(c.GetParent, c)
-    return okh and type(h) == "table" and Named(h, root) and c or nil
+    local h = U.ParentOf(c)
+    return h and Named(h, root) and c or nil
 end
 
 local function Width(f)
@@ -165,7 +165,7 @@ function W.FeedSkill(fs, s)
     local e = Own(fs, "text", "OneForAllLootFeed")
     if not e then return nil end
     local name, rank = s:match("^(%u[%a' %-]-) (%d+)$")
-    if not name then return nil end                -- its loot and money lines: as before
+    if not name then return W.FeedLoot(fs, s) end  -- its loot and money lines (Feed.lua)
     if Bad(name) then return false end
     local G, uk = U.Glossary, nil
     local id = "prof." .. (string.lower(name):gsub("[ %-']", "_"))
@@ -264,8 +264,8 @@ end
 -- Fit.lua still measures it (W.IsTo).
 local DOCK = "OneForAllDockTimer"
 local function DockRow(fs)
-    local okp, c = pcall(fs.GetParent, fs)
-    if not okp or type(c) ~= "table" or not Named(c, DOCK) then return false end
+    local c = U.ParentOf(fs)
+    if not c or not Named(c, DOCK) then return false end
     local lines = rawget(c, "lines")
     if type(lines) ~= "table" then return false end
     for i = 1, 40 do                               -- a few rows (two per stop); never a long walk

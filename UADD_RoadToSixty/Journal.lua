@@ -141,8 +141,8 @@ end
 -- Which field of a row this font string is: "title", "detail", "header" (History) or "char" (Characters).
 local function Place(fs)
     if type(fs) ~= "table" or type(fs.GetParent) ~= "function" then return nil end
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" then return nil end
+    local p = U.ParentOf(fs)
+    if not p then return nil end
     if rawget(p, "detail") == fs then
         if type(rawget(p, "entry")) == "table" then return "char" end
         if rawget(p, "title") ~= nil then return "detail" end

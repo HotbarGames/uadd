@@ -91,12 +91,13 @@ CUTS = {
     "chathook": ("UADD:Lines.lua", " and U.ChatDraws(self, out) then", " then", latin),
     "printed": (P, 'and U.ChatDraws(rawget(_G, "DEFAULT_CHAT_FRAME"), out) then', "then", latin),
     "own": ("UADD:Core.lua", "text = U.ChatLatin(text)", "do end", latin),
-    "client": (P, "if not low or U.IsCyrFont(path) then return true end", "if not low then return true end do return false end",
+    "client": (P, 'if type(path) ~= "string" or U.IsCyrFont(path) then return true end',
+               'if type(path) ~= "string" then return true end do return false end',
                default),
     "family": (P, "    local yes = known[low]\n", "    local o = frame.GetFontObject and frame:GetFontObject()\n"
                "    if o and Low((o:GetFont())) == low then return true end\n    local yes = known[low]\n", standard),
-    "size": (P, "if not low or U.IsCyrFont(path) then return true end",
-             "if not low or select(2, frame:GetFont()) == select(2, ChatFontNormal:GetFont()) then return true end"
+    "size": (P, 'if type(path) ~= "string" or U.IsCyrFont(path) then return true end',
+             "if type(path) ~= 'string' or select(2, frame:GetFont()) == select(2, ChatFontNormal:GetFont()) then return true end"
              " do return false end", size),
     "nilbad": (P, "if yes == false then return false end", "if not yes then return false end", unsure),
     "nilkept": (P, "known[low] = yes   ", "known[low] = yes ~= false   ", unsure),

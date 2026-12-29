@@ -26,11 +26,7 @@ local function Roots()
     return list
 end
 
-local function Parent(x)
-    if type(x) ~= "table" or type(x.GetParent) ~= "function" then return nil end
-    local ok, p = pcall(x.GetParent, x)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 
 -- Lesson 13, by place: an exercise row's name cell (a row with a colour swatch: My exercises, Statistics, Summary)
 -- holds a custom exercise's name as typed; the preset dropdown (the row with New, Rename and Delete) and its button

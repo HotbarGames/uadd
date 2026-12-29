@@ -5,16 +5,16 @@ A: all modules; P: some/once.
 
 ## Fonts, drawing
 - 2*+ P Read font back, not SetFont's return. Later windows, nameless pages, L copies
-- 5+ A Fit real room (shown parts); unknown: ask later; no: U.Lost px; not font/scale
+- 5+ A Fit real room (shown parts); unknown: ask later; no: U.Lost px; not font/scale. Own layout fn: call it after ours
 - 18*+ A Old font back only by U.SaveFont/FontBack (object); by path: U.CyrOnOwn label only
 - 32*+ A Our label: ours over SetFont(Object); no save while ours. Held/off/on: U.FontsKept/-Forced/FontOursOn
-- 33* P Game menu checkbox/dropdown: our initializer sets button.fontString
+- 33* P Game menu checkbox/dropdown: initializer sets button.fontString
 - 38*+ P MenuUtil row: SetFont/CreateFontString throw. U.Locked/CyrOnLocked, read back; else its object/EN
 - 44* P Hand-set font: our object, else U.CyrOnOwn (its size), read back. Edit box: hint only. Keep "- Name" lines
 - 45*+ A Cyr: Cyr font. Back: EN, then old font (U.CyrFix/CyrUnfix), addon's setter. Our-file label: its object's
 - 46*+ A Button states: all Cyr (U.ButtonCyr/-Back) or none; protected: EN. BoxGuard: U.BoxGiveUp
-- 47* A Saved font object: back only by U.SetFontObject (SafeFontObject); edit box loops
-- 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text back; joiner « — »; boxes.lua
+- 47* A Saved font object: back only by U.SetFontObject; edit box loops
+- 51+ A Mark our file lacks (· • ×): U.Glue swaps it, off: exact text; joiner « — »; boxes.lua
 - 54+ P Family's Cyr member draws our file: U.Glue.Watch, Cyr or not; new rows: same frame
 - 70+ P Others' frames: game family+Cyr=our file (U.Glue); core guards frames, tip
 - 75+ P Box per char in drawn file (U.BoxChars); new_module.py seeds
@@ -42,7 +42,7 @@ A: all modules; P: some/once.
 - 49+ P Lent frame (LibQTip): no HookScript; hook lib call, next frame. Post-hook: U.SafeCall
 - 57 P Secure child: walk skips it (U.WalkFrames.Protected)
 - 59 P ScrollBox row fn in closure: hook before 1st show; missed rows: GetElementData
-- 61 P Nil-holed list: no #, keep count
+- 61 P Nil-holed list: keep count, no #
 - 66 P Leatrix "F"+16 root: only by files/title
 - 67+ P Hold/on-off redraw: words; shown tabs; HelpTip: by text. Rebuilt window: flow opens real one
 - 71+ P Page built while held: release: fix frames, tips, font; format keys stay
@@ -55,15 +55,15 @@ A: all modules; P: some/once.
 - 88 P Tip filled on enter: note answers; EN back on shown lines at hold/off
 - 89 A Walkers: 1 new-frame fan (FanJoin)
 - 90 P Key-up: cache picks+inputs; off forgets
-- 91 P Budget walk: check per text/part; resume
-- 94 P Walk to deepest page; read mainline files
+- 91 P Budget walk: check per part; resume
+- 94 P Walk deepest page; read mainline
 - 93 P Tips: U.TipStack, st.Turn; no own debugstack
-- 98+ A Secret value: U.Yes/Secret 1st
+- 98+ A Secret: U.Yes/Secret 1st; frame: U.CanRead/ParentOf
 - 102 P Own menu frames: SetText post-hook pre-measure; lib extractor
 
 ## Finding texts
 - 1*+ P List shown EN: scan_addon.py. No global writes; swap EN on its frames. U.Popups. Game words: coverage_globals
-- 6*+ P Glued line: each part; 1 unknown: EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template
+- 6*+ P Glued line: each part; 1 unknown: EN. New joiner: tip gate too. No "•". STAY twin uncounted; filled v template. |cnIQ0: colour
 - 7*+ P Free slot: 1 name; no colour/number/clock/glue-only template. New joiner: SEPS, wider 1st. Whole-line: glue=True
 - 13*+ P Player's text as typed; by row's source, not words
 - 14*+ P Word addon saves/compares: EN (STAY). Saved+shown: wrap saver for EN
@@ -75,14 +75,14 @@ A: all modules; P: some/once.
 - 34*+ P Map/quest API EN game name: U.Place/UALL.Quest/.Objective, map chain, tracked quest only
 - 50+ P 1 data in forms: reader, flow each. Game name in sentence: n slot, sources' case. Wrap box: measure all
 - 52 P Slot naming addon's own set (spec, scale): not free; sources' word/EN
-- 55 P Word in another sense: SENSE+glossary word. "<set> (<spec>)": both or EN
+- 55 P Other sense: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Lone item name in row: row data, Item route; collect drawn; gate: new shapes in
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
 - 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
 ## Words, game names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words
-- 4 A Word decided against: BANNED, right one in glossary
+- 4 A Rejected word: BANNED, right one: glossary
 - 8 P Owner's word: glossary (owner, date), ban old, same turn
 - 9*+ P No own game name: runtime ClassicUA/UALLF, else rephrase/EN. SHOWS: game_names_src.py. Other sense: NO_WORD/SENSE
 - 17+ A Profession, rank, trainer, weapon: UALLF's exact word, else its pattern; ban old
@@ -91,7 +91,7 @@ A: all modules; P: some/once.
 - 103+ A ClassicUA_API, then probe
 - 40*+ A Name cache: ProviderSig, per-kind sources; no partial save; wait ClassicUA. Objective: UALL.Objective/Item
 - 62 A Glued words: BANNED regex
-- 79 A 1 glossary, all modules; else word_allow.py SENSE/FORM/NAME/SHORT+why
+- 79 A 1 glossary; else word_allow.py SENSE/FORM/NAME/SHORT+why
 - 100 A Unclear word: everyday one; ban old
 - 109 A Same EN in 2+ modules: 1 wording; «Ви»
 - 43* P No What's New/changelog: no hook, extractors skip. Ours: button, 1-line notice

@@ -57,8 +57,8 @@ MUTANTS = {
     "tipexec": ("Redraw.lua", '    local ok, err = pcall(run, o, "OnEnter")',
                 '    local ok, err = pcall(o:GetScript("OnEnter"), o)', 2),
     # no memo before the call: the stack walked at every SetOwner
-    "tipmemo": ("Redraw.lua", '        if type(owner) ~= "table" or made[owner] ~= nil then return end',
-                '        if type(owner) ~= "table" then return end', 11),
+    "tipmemo": ("Redraw.lua", 'if type(owner) ~= "table" or made[owner] ~= nil or not UADD.CanRead(owner)',
+                'if not UADD.CanRead(owner)', 11),
     # a game family's frame walked too
     "tipgame": ("Redraw.lua", "    if UADD.GameMade(owner) then made[owner] = false return end", "    if false then end", 11),
     # an OnEnter that leads back here runs again and again

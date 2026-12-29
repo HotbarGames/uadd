@@ -75,8 +75,8 @@ local function Lookup(fs, en)
         if not N.Wanted() then return nil end
         return Whole(UADD.UALL.Quest(Call("GetQuestID"), en))
     end
-    local b = fs.GetParent and fs:GetParent()
-    if type(b) ~= "table" or rawget(b, "Name") ~= fs then return nil end
+    local b = U.ParentOf(fs)
+    if not b or rawget(b, "Name") ~= fs then return nil end
     local qid, iid = rawget(b, "questID"), rawget(b, "itemID")
     if QUEST_BUTTON[rawget(b, "type")] and type(qid) == "number" then
         local pre, title = Split(en)

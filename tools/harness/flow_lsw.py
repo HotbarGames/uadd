@@ -1,4 +1,4 @@
-"""UADD_LayerSwap on a stand-in for LayerSwap (tools/harness/layerswap: its named panel refreshed every
+"""UADD_LayerSwap on a stand-in for LayerSwap (tools/harness/layerswap: its nameless panel refreshed every
 second, a button label set the way it sets it, two menus made when first opened, a tooltip on a menu
 row, chat lines through say()). The expected Ukrainian is data/words.lua's own wording.
 
@@ -104,6 +104,13 @@ def game_a(check, facts):
           f"{p} {size} {M.objectSize('swap')}")
     M.enabled(True)
     M.wait(1.1)
+    # Its panel made after login (nameless since 1.14.92): found by its fields; another addon's frame is not.
+    M.latePanel("late", True)
+    M.latePanel("other", False)
+    M.wait(0.1)
+    _eq(check, "late panel: its heading, one frame later", M.text("late"), UK["heading"])
+    M.wait(1.1)
+    _eq(check, "late panel: another addon's nameless frame stays English", M.text("other"), EN["heading"])
     # The layer menu: made when first opened (CreateFrame hook, a look on the next frame).
     M.menu(True, 0)
     M.wait(0.1)

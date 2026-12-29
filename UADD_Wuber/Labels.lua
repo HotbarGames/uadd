@@ -51,8 +51,8 @@ local FREE, DOT = ns.FREE, " \194\183 "
 local function IsNote(fs)
     local f = fs
     for _ = 1, 3 do
-        local ok, up = pcall(f.GetParent, f)
-        if not ok or type(up) ~= "table" then return false end
+        local up = U.ParentOf(f)
+        if not up then return false end
         if up.note == fs then return true end
         f = up
     end
@@ -105,12 +105,12 @@ end
 -- The pill on the map panel shows the player's zone as the game names it, not by W.PlaceLabel (UI/Rider/HomeMap.lua:452).
 local function ZoneTag(fs, t)
     if ns.Cyr(t) then return nil end
-    local ok, tag = pcall(fs.GetParent, fs)
-    if not ok or type(tag) ~= "table" or type(tag.SetTag) ~= "function" then return nil end
+    local tag = U.ParentOf(fs)
+    if not tag or type(tag.SetTag) ~= "function" then return nil end
     local f = tag
     for _ = 1, 2 do
-        ok, f = pcall(f.GetParent, f)
-        if not ok or type(f) ~= "table" then return nil end
+        f = U.ParentOf(f)
+        if not f then return nil end
         if f.zone == tag then
             local uk = ns.W.PlaceLabel(t)
             return type(uk) == "string" and ns.Cyr(uk) and uk or nil
@@ -146,8 +146,8 @@ end
 local COPIES = { "titleText", "subText", "valueText", "markLineText" }
 
 local function Put(fs, was, text)
-    local ok, row = pcall(fs.GetParent, fs)
-    row = ok and type(row) == "table" and type(row.titleText) == "string" and row or nil
+    local row = U.ParentOf(fs)
+    row = row and type(row.titleText) == "string" and row or nil
     fs:SetText(text)
     if row then
         for i = 1, #COPIES do
@@ -229,8 +229,8 @@ end
 -- A hidden row has a copy but no text on its label yet: the copy turns by itself, after the label.
 local OWN, copies = { title = "titleText", sub = "subText", markLine = "markLineText" }, setmetatable({}, weak)
 local function Copy(fs, ours, how)
-    local ok, row = pcall(fs.GetParent, fs)
-    if not ok or type(row) ~= "table" then return end
+    local row = U.ParentOf(fs)
+    if not row then return end
     for name, field in pairs(OWN) do
         if row[name] == fs then
             local list = ours and copies[fs] or {}

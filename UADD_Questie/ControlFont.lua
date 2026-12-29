@@ -214,7 +214,7 @@ local function OnOpen(dropdown)
         local ok, m = pcall(function() return Menu.GetManager():GetOpenMenu() end)
         menu = ok and m or nil
     end
-    if type(menu) ~= "table" or not menu.GetRegions then return end
+    if not UADD.CanRead(menu) or not menu.GetRegions then return end
     for _, fs in ipairs(Collect(menu, MENU_DEPTH, {})) do
         if kindOf[fs] ~= "control" then Track(fs, "menu") end
     end

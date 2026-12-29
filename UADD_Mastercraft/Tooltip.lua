@@ -51,7 +51,7 @@ local POST = { "msg", "head", "when", "info", "whisper" }
 local function Typed(tip)
     local owner = tip.GetOwner and tip:GetOwner()
     if U.Secret(owner) then return true end
-    if type(owner) ~= "table" then return false end
+    if not U.CanRead(owner) then return type(owner) == "table" end   -- one we may not read: as typed, left as it is
     for _, k in ipairs(POST) do
         if rawget(owner, k) == nil then return false end
     end

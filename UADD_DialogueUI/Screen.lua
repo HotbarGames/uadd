@@ -43,7 +43,7 @@ end
 
 -- DialogueUI's tooltip (CreateTooltipBase): a nameless frame with its mixin's methods on it.
 local function IsTip(f)
-    return type(f) == "table" and type(rawget(f, "AddDoubleLine")) == "function"
+    return U.CanRead(f) and type(rawget(f, "AddDoubleLine")) == "function"
         and type(rawget(f, "AddLeftLine")) == "function" and rawget(f, "ShowFrame") ~= nil
         and rawget(f, "HideFrame") ~= nil
 end
@@ -72,7 +72,7 @@ end
 local canvas
 
 local function IsCanvas(f)
-    if type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) or not f.GetChildren or not f.GetRegions or (f.GetName and f:GetName()) then return false end
+    if not U.CanRead(f) or (f.IsForbidden and f:IsForbidden()) or not f.GetChildren or not f.GetRegions or (f.GetName and f:GetName()) then return false end
     local want = type(ns.DUI_HASH) == "table" and type(ns.DUI_HASH["Open Settings"]) == "table"
         and ns.DUI_HASH["Open Settings"].e
     if not want or (f.GetNumChildren and f:GetNumChildren() ~= 1) then return false end
@@ -185,6 +185,7 @@ local function StopTicker()
     if ticker then ticker:Cancel() ticker = nil end
 end
 
+local function Look() U.SafeCall(S.Schedule) end     -- the ticker's: an error of ours never reaches the game
 local function Run()
     pending = false
     last = GetTime()
@@ -201,7 +202,7 @@ end
 
 function S.Start()
     if not ns.On() or not AnyShown() then return StopTicker() end
-    if not ticker then ticker = C_Timer.NewTicker(TICK, S.Schedule) end
+    if not ticker then ticker = C_Timer.NewTicker(TICK, Look) end
     S.Schedule()
 end
 

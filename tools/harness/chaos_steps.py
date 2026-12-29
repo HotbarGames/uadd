@@ -93,6 +93,9 @@ def foreign(r, en, snap):
     r.ok("a forbidden frame with new font strings: nothing reaches its code", ok, txt(err))
     e = r.errors()
     r.ok("a forbidden frame: UADD never reads it", not e, "; ".join(e[:2]))
+    # A read inside U.SafeCall reaches no one: it only counts, and turns the module off (Mastercraft, 2026-12-28).
+    r.ok("other code's lines, texts and a forbidden frame: the module is still on", not r.U.IsTurnedOff(r.key),
+         f"Safe.lua turned it off: {txt(r.U.lastError)}")
 
 
 def stress(r, snap):

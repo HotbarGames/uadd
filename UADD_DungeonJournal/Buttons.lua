@@ -54,7 +54,7 @@ local function Label(f)
     if not mine[fs] then
         local text = U.Plain(fs:GetText())
         if type(text) ~= "string" or text == "" then return end
-        local up = f.GetParent and f:GetParent()
+        local up = U.ParentOf(f)
         local menu = LABELS[up and up.GetName and up:GetName() or ""]
         if not (Find(menu, fs, text) or Find(ANY, fs, text)) then return end
     end

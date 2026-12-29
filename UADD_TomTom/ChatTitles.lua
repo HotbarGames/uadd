@@ -60,8 +60,8 @@ end
 -- A line of a pin's tooltip that is its waypoint's title -> true, ours or nil (English). Any other line: false.
 function ns.TipTitle(s)
     local tip = rawget(_G, "TomTomTooltip")
-    local pin = type(tip) == "table" and tip.GetOwner and tip:GetOwner()
-    local way = type(pin) == "table" and pin.uid
+    local pin = U.OwnerOf(tip)
+    local way = pin and pin.uid
     if type(way) == "table" and way.title == s then return true, ns.TitleWord(s, way) or ns.TipPlace(s) end
     for _, g in ipairs(GIVEN) do if s == g[1] then return true, nil end end
     return s:sub(1, #FROM[1]) == FROM[1], nil

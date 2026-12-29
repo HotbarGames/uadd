@@ -89,8 +89,8 @@ end
 --   * the gear card's portrait name (another character's journey): its frame on the card keeps it as .name.
 local COMPARE = "RoadToSixtyCompareWindow"
 local function NameLabel(fs)
-    local okP, p = pcall(fs.GetParent, fs)
-    if not okP or type(p) ~= "table" then return false end
+    local p = U.ParentOf(fs)
+    if not p then return false end
     if rawget(p, "label") == fs and type(rawget(p, "entry")) == "table" then return true end
     if card and rawget(p, "name") == fs then
         local okG, g = pcall(p.GetParent, p)

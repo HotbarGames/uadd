@@ -86,7 +86,7 @@ function L.TipInstall()
     end
     -- Every tooltip of the game passes here: a known owner leaves before any call; the stack once per owner.
     hooksecurefunc(tip, "SetOwner", function(_, owner)
-        if type(owner) ~= "table" or made[owner] ~= nil then return end
+        if type(owner) ~= "table" or made[owner] ~= nil or not UADD.CanRead(owner) then return end
         UADD.SafeCall(Noted, owner)
     end)
 end
@@ -103,7 +103,7 @@ function L.MapTip()
         return
     end
     local o = tip:GetOwner()
-    if type(o) ~= "table" or o == rawget(_G, "UIParent") or o == rawget(_G, "WorldFrame") or not Fdjs(o) then return end
+    if not UADD.CanRead(o) or o == rawget(_G, "UIParent") or o == rawget(_G, "WorldFrame") or not Fdjs(o) then return end
     if not (o.GetScript and o.IsMouseOver) or (o.IsForbidden and o:IsForbidden()) then return end
     if type(o:GetScript("OnEnter")) ~= "function" or not o:IsMouseOver() then return end
     if UADD.AfterCombat(function() tipWaiting = false UADD.SafeCall(L.MapTip) end) then

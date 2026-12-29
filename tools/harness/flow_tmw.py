@@ -150,6 +150,7 @@ def game(saved=None, cut=None, real=False, module=True):
     box = c.H.tmwcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
+        c.H.boxQuiet = True        # a mutant's boxes are wanted (its step fails), not a finding (lesson 45)
     if real:
         c.lua.execute("TellMeWhenStandInReal = true")
     c.lua.execute(read_text(os.path.join(HERE, "flow_tmw.lua")))

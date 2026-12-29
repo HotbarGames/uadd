@@ -56,7 +56,7 @@ end
 -- f, or a frame it is inside, is one of ForeverXP Bar's named frames.
 local function InOurs(f)
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         local name = f.GetName and f:GetName()
         if name and OURS[name] then return true end
         f = f.GetParent and f:GetParent()
@@ -89,7 +89,7 @@ local function FindExtra(force)
     if rawget(_G, "ForeverXPBarOptionsFrame") then built = true end
     local n, f = #extras, EnumerateFrames()
     while f do
-        if not extraSet[f] then
+        if not extraSet[f] and U.CanRead(f) then
             local kind = Kind(f)
             if kind then
                 extras[#extras + 1], extraSet[f] = f, true
@@ -176,10 +176,11 @@ local function Tick()
     ticks = ticks + 1
     U.SafeCall(S.Scan, ticks % BAR_EVERY == 0)
 end
+local function SafeTick() U.SafeCall(Tick) end      -- the ticker's: an error of ours never reaches the game
 
 function S.Start()
     if not ns.On() then return end
-    if not ticker then ticker = C_Timer.NewTicker(TICK, Tick) end
+    if not ticker then ticker = C_Timer.NewTicker(TICK, SafeTick) end
 end
 
 -- Once ForeverXP Bar is loaded and the module is on.

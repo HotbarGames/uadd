@@ -40,13 +40,14 @@ local function Fail(err)
 end
 
 local function News(f)
+    if not U.CanRead(f) then return type(f) == "table" end   -- one we may not read: maybe its news, so English
     for _ = 1, 8 do
-        if type(f) ~= "table" or type(f.GetName) ~= "function" then return false end
+        if not f or type(f.GetName) ~= "function" then return false end
         local name = f:GetName()
         if type(name) == "string" then
             for i = 1, #NEWS do if name:find(NEWS[i], 1, true) then return true end end
         end
-        f = f:GetParent()
+        f = U.ParentOf(f)
     end
     return false
 end
@@ -171,7 +172,7 @@ Later = function(holder, r)
 end
 
 local function Mark(t, holder, parent, text, big, small, color, template)
-    if type(holder) ~= "table" or type(text) ~= "string" or News(parent) then return end
+    if not U.CanRead(holder) or type(text) ~= "string" or News(parent) then return end
     local uk = W.Translate(text)
     if type(uk) ~= "string" or uk == "" then return end
     local r = { letters = Pieces(holder), args = { big, small, color, template }, uk = uk, t = t, en = text,

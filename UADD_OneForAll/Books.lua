@@ -95,8 +95,8 @@ function W.Forget(...)
 end
 
 function W.BookRow(fs, s)
-    local okp, r = pcall(fs.GetParent, fs)
-    local book = okp and type(r) == "table" and rawget(r, "book")
+    local r = U.ParentOf(fs)
+    local book = r and rawget(r, "book")
     if type(book) ~= "table" or rawget(r, "statusText") == fs then return nil end
     local name = rawget(book, "name")
     if type(name) ~= "string" or name ~= s then return nil end   -- its name column only (the zone column has more)
@@ -109,8 +109,8 @@ end
 
 -- A Library Books row's name label (its row.book's name, not its status), for Fit.lua's room (lesson 5).
 function W.IsBookName(fs, s)
-    local ok, r = pcall(fs.GetParent, fs)
-    local book = ok and type(r) == "table" and rawget(r, "book")
+    local r = U.ParentOf(fs)
+    local book = r and rawget(r, "book")
     return type(book) == "table" and rawget(r, "statusText") ~= fs and rawget(book, "name") == s
 end
 
@@ -242,12 +242,11 @@ end
 -- Its quest prep window's zone headers (UI/QuestPrep.lua:338): a header row (r.e nil) of its list, its title.
 local HERE = "Here: "
 function W.PrepZone(fs, s)
-    local okp, r = pcall(fs.GetParent, fs)
-    if not okp or type(r) ~= "table" or rawget(r, "title") ~= fs or rawget(r, "e") ~= nil then return nil end
+    local r = U.ParentOf(fs)
+    if not r or rawget(r, "title") ~= fs or rawget(r, "e") ~= nil then return nil end
     local qp = rawget(_G, "OneForAllQuestPrep")
-    local child = type(qp) == "table" and rawget(qp, "child")
-    local okc, parent = pcall(r.GetParent, r)
-    if not child or not okc or parent ~= child then return nil end
+    local child = U.CanRead(qp) and rawget(qp, "child")
+    if not child or U.ParentOf(r) ~= child then return nil end
     if #s > 100 or find(s, "[|\n]") then return nil end
     if sub(s, 1, #HERE) == HERE then
         local head = P.Exact("Here")

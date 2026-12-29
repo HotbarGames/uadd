@@ -70,7 +70,7 @@ end
 local function InLists(fs)
     local ok, f = pcall(fs.GetParent, fs)
     for _ = 1, 8 do
-        if not ok or type(f) ~= "table" then return false end
+        if not ok or not U.CanRead(f) then return false end
         local okN, name = pcall(f.GetName, f)
         name = okN and U.Plain(name) or nil
         if name then
@@ -79,7 +79,7 @@ local function InLists(fs)
             end
         end
         local okP, p = pcall(f.GetParent, f)
-        if okP and type(p) == "table" and rawget(p, "ScriptSelectionScrollBox") == f then return true end
+        if okP and U.CanRead(p) and rawget(p, "ScriptSelectionScrollBox") == f then return true end
         ok, f = okP, p
     end
     return false

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import test_char_fix as tcf  # noqa: E402
 from hooks_cuts import MUTANTS, STUBS  # noqa: E402
-FILES = ["GlyphHave.lua", "CharFix.lua", "Glue.lua", "<stubs>", "Hooks.lua", "MenuRow.lua"]
+FILES = ["Access.lua", "GlyphHave.lua", "CharFix.lua", "Glue.lua", "<stubs>", "Hooks.lua", "MenuRow.lua"]
 
 CASES = r"""
 local U, CF, H = UADD, UADD.CharFix, UADD.Hooks

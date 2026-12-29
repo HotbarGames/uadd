@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 
+import chaos_blocked  # noqa: E402
 import chaos_cases as K  # noqa: E402
 import chaos_flood  # noqa: E402
 import chaos_mods  # noqa: E402
@@ -45,8 +46,10 @@ class Spied:
 
         def spied(c, *a, **k):
             init(c, *a, **k)
-            for f in ("chaos.lua", "chaos_ops.lua", "chaos_more.lua", "chaos_flood.lua"):
+            for f in ("chaos.lua", "chaos_ops.lua", "chaos_more.lua", "chaos_flood.lua", chaos_blocked.LUA):
                 c.lua.execute(read_text(os.path.join(HERE, f)))
+            if Spied.blocked_cut:               # chaos_blocked.prove's mutant
+                c.lua.globals().CHAOS.cutBlocked = c.lua.table_from([lua_str(x) for x in Spied.blocked_cut])
             if Spied.hook_fail:
                 c.lua.globals().CHAOS.hookFail = Spied.hook_fail
             if Spied.cut:                       # chaos_flood.prove's mutant, cut as UADD/Lines.lua loads
@@ -58,6 +61,7 @@ class Spied:
         loader.Client.__init__ = self.init
     hook_fail = None
     cut = None
+    blocked_cut = None
 
 
 class Run:
@@ -114,6 +118,16 @@ class Run:
         return int(self.C.n.tr)
 
 
+def texts(r, notes):
+    """[(font string, its English)] the cases run on."""
+    fss = list(r.C.Touched(12).values()) or list(r.C.Seen(r.target, 4).values())
+    snap = [(fs, txt(r.C.Orig(fs))) for fs in fss]
+    if not snap:     # its words are swapped in before the addon sets them: one font string of its own
+        notes.append(f"{r.folder}: no English seen on its windows: the cases run on a new font string of its")
+        snap = [(r.C.NewFs(r.target, lua_str("Zorp Blatter")), "Zorp Blatter")]
+    return snap
+
+
 def module(folder, target, build, check, notes, hooks):
     rng = K.seeded(SEED, folder)
     t0 = time.time()
@@ -131,11 +145,7 @@ def module(folder, target, build, check, notes, hooks):
     r.ok("the keyboard is free after login", focus is None, focus and c.H.Widget.GetDebugName(focus))
     if not r.key:
         return
-    fss = list(r.C.Touched(12).values()) or list(r.C.Seen(target, 4).values())
-    snap = [(fs, txt(r.C.Orig(fs))) for fs in fss]
-    if not snap:     # its words are swapped in before the addon sets them: one font string of its own
-        notes.append(f"{folder}: no English seen on its windows: the cases run on a new font string of its")
-        snap = [(r.C.NewFs(target, lua_str("Zorp Blatter")), "Zorp Blatter")]
+    snap = texts(r, notes)
     r.off_gives_english("first off", snap)
     S.feeds(r, snap, rng)
     S.foreign(r, snap[0][1], snap)
@@ -145,6 +155,9 @@ def module(folder, target, build, check, notes, hooks):
     S.stress(r, snap)
     S.bulk(r, snap)
     S.idle(r)
+    r.C.ShowOwn()
+    chaos_blocked.blocked(r, snap)      # frames addons may not read, each way the game hands us one; after idle(): the
+    # frames it leaves behind would count in the idle minutes
     S.throw(r, snap)
     S.locale(r, snap, rng)
     focus = c.lua.globals().GetCurrentKeyBoardFocus()
@@ -182,6 +195,10 @@ def rest():
     import chaos_more
     checks, notes = [], []
     check = _adder(checks)
+    try:
+        chaos_blocked.prove(check, ONLY)        # it enters Spied itself, once per mutant
+    except Exception as e:
+        check("chaos: a table addons may not read, its mutants ran", False, f"{type(e).__name__}: {str(e)[:160]}")
     with Spied():
         try:
             chaos_flood.prove(check, Spied, chaos_mods.RECIPES, ONLY)

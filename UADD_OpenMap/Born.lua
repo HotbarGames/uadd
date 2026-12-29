@@ -19,8 +19,8 @@ local function UnderNamed(f)
     for _ = 1, 4 do
         local name = U.Plain(p:GetName())
         if name and NAMED_SET[name] and rawget(_G, name) == p then return true end
-        p = p:GetParent()
-        if type(p) ~= "table" then return false end
+        p = p:GetParent()                              -- under OnNewText's pcall
+        if not U.CanRead(p) then return false end
     end
     return false
 end

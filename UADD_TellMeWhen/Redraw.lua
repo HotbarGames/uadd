@@ -47,7 +47,7 @@ end
 -- The registry objects a row of its dropdown lists was drawn from (TMW.DD's AddButton keeps info.arg1 / arg2:
 -- the icon type, the condition): f is that row.
 local function RowData(f)
-    if type(f) ~= "table" then return nil end
+    if not U.CanRead(f) then return nil end
     local a, b = rawget(f, "arg1"), rawget(f, "arg2")
     if type(a) ~= "table" and type(b) ~= "table" then return nil end
     return { type(a) == "table" and a or nil, type(b) == "table" and b or nil }
@@ -105,8 +105,8 @@ end
 
 local function Under(f, root)
     for _ = 1, 4 do
-        local ok, p = pcall(f.GetParent, f)
-        if not ok or type(p) ~= "table" then return false end
+        local p = U.ParentOf(f)
+        if not p then return false end
         if p == root then return true end
         f = p
     end
@@ -122,8 +122,8 @@ local function Tip()
     if type(tip) ~= "table" or type(TMW) ~= "table" then return end
     local ok, shown = pcall(tip.IsShown, tip)
     if not ok or not shown then return end
-    local okO, owner = pcall(tip.GetOwner, tip)
-    if not okO or type(owner) ~= "table" then return end
+    local owner = U.OwnerOf(tip)
+    if not owner then return end
     if rawget(owner, "__ttHooked") then
         if type(TMW.TT_Update) == "function" then pcall(TMW.TT_Update, TMW, owner) end
         return

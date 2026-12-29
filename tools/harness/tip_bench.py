@@ -113,11 +113,12 @@ def digest(B):
     return out
 
 
-def stacks(b, B, on, n=20, base=5000):
-    """debugstack calls and UADD steps for n new items, then for one item filled n times (missed on or off)."""
+def stacks(b, B, on, n=20, base=5000, p=load_bench.P):
+    """debugstack calls and UADD steps for n new items, then for one item filled n times (missed on or off).
+    p: how fine the second is counted (1: every step, exact; load_bench.Bench.count)."""
     B.missed(on)
     new = b.count(f"new {on}", B.new, n, base)
-    same = b.count(f"same {on}", B.same, n)
+    same = b.count(f"same {on}", B.same, n, p=p)
     return new, same
 
 

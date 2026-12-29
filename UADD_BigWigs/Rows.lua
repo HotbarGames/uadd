@@ -37,8 +37,8 @@ end
 -- key: it stays as typed. Read only: the key, the item and the module are never changed (BigWigs selects by the key).
 function Rows.Boss(fs, en)
     if type(U.NameText) ~= "function" or type(en) ~= "string" then return false end
-    local ok, f = pcall(fs.GetParent, fs)
-    local item = ok and type(f) == "table" and rawget(f, "obj")
+    local f = U.ParentOf(fs)
+    local item = f and rawget(f, "obj")
     if type(item) ~= "table" or rawget(item, "text") ~= fs then return false end
     local data = rawget(item, "userdata")
     local key = type(data) == "table" and rawget(data, "value")
@@ -100,8 +100,8 @@ local PLACE_ON = { "SetText", "SetFont", "SetFontObject" }
 -- looks at its icons each time).
 function Rows.Watch(fs)
     if placed[fs] ~= nil then return end
-    local ok, f = pcall(fs.GetParent, fs)
-    local w = ok and type(f) == "table" and rawget(f, "obj")
+    local f = U.ParentOf(fs)
+    local w = f and rawget(f, "obj")
     if type(w) ~= "table" or rawget(w, "type") ~= "CheckBox" or rawget(w, "text") ~= fs then placed[fs] = false return end
     placed[fs] = f
     for _, m in ipairs(PLACE_ON) do

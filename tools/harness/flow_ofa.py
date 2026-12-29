@@ -46,6 +46,7 @@ flag, a book row's name (by its row's book, Item route), the quest prep window (
 29 (flow_ofa_born.lua, lessons 2, 5, 45, 48; measured as step 21) its labels on game frames, outside its windows: the
 world map's zone level ("Level 53 - 60", "Level 60") and the craft timer: ours whole in a Cyrillic font within its
 room, held, off (its own font), on again; made-up English, a narrow room, the same shape from other code: English.
+31 (flow_ofa_feed.lua, lessons 5, 56, 103; measured as step 21) its loot feed's item lines and its gold buttons' room.
 mutants(check) cuts one fix (MUTANTS, in flow_ofa_mut.py) out of the module in memory (CUT_LUA) and wants its step to fail;
 they run with --prove (run.py runs the steps only).
 """
@@ -63,7 +64,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODULE, TARGET = "UADD_OneForAll", "OneForAll"
 STAND_IN = Addon(TARGET, os.path.join(HERE, "ofa", TARGET), session.FLAVOR)
 LAST = 8                                     # the steps in the main game; 9 real texts; 10 its own game
-WIDE = (21, 24, 25, 29, 30)                  # the steps measured by the letters drawn (game(widths=True))
+WIDE = (21, 24, 25, 29, 30, 31)              # the steps measured by the letters drawn (game(widths=True))
 CUR = {}                                     # the game now (step 30 hands it its cases)
 OTHER = 'OneForAllDB = { language = "deDE", profiles = { Zorp = {} } }'
 
@@ -81,7 +82,7 @@ end
 """
 
 from flow_ofa_mut import CORE_CUTS, MUTANTS  # noqa: E402,F401
-from flow_ofa_shapes import bis_shapes, born_shapes  # noqa: E402  steps 13 and 29: the pinned code's shapes
+from flow_ofa_shapes import bis_shapes, born_shapes, gold_code  # noqa: E402  steps 13 and 29: the pinned code's shapes
 
 
 def module_there():
@@ -122,6 +123,8 @@ def game(saved=None, cut=None, widths=False):
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_books.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_born.lua")))
     c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_room.lua")))
+    c.lua.execute(gold_code())
+    c.lua.execute(read_text(os.path.join(HERE, "flow_ofa_feed.lua")))
     CUR["c"] = c
     if widths:
         c.H.glyphWidths = True
@@ -164,7 +167,7 @@ def results(M, n):
         else M.R.labels if n == 20 else M.R.secure if n == 21 else M.R.recipes if n == 22 \
         else M.R.chars if n == 23 else M.R.cards if n == 24 else M.R.trainer if n == 25 \
         else M.R.extras if n == 26 else M.R.sets if n == 27 \
-        else M.R.books if n == 28 else M.R.born if n == 29 else M.R[n]
+        else M.R.books if n == 28 else M.R.born if n == 29 else M.R.feed if n == 31 else M.R[n]
     return [(txt(r[1]), r[2], txt(r[3]) if r[3] is not None else "") for r in f().values()]
 
 

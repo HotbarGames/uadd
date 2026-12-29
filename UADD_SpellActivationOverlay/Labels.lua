@@ -229,8 +229,8 @@ end
 -- Is fs the label of one of its class option CheckButtons (by where it is, never by its words: lesson 13)?
 function L.IsLabel(fs)
     if type(fs) ~= "table" or type(fs.GetParent) ~= "function" then return false end
-    local ok, cb = pcall(fs.GetParent, fs)
-    if not ok or type(cb) ~= "table" or rawget(cb, "Text") ~= fs then return false end
+    local cb = U.ParentOf(fs)
+    if not cb or rawget(cb, "Text") ~= fs then return false end
     local okT, kind = pcall(cb.GetObjectType, cb)
     if not okT or kind ~= "CheckButton" then return false end
     local okP, p = pcall(cb.GetParent, cb)

@@ -1,4 +1,4 @@
--- Made by tools/make_bgt_text.py build from Baganator 877. Do not edit: change the review files
+-- Made by tools/make_bgt_text.py build from Baganator 878. Do not edit: change the review files
 -- (local/bgt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
@@ -11,6 +11,8 @@ T["Code.ef2d4cfd"] = "Версія: %s"
 S["Code.ef2d4cfd"] = "v"
 T["Code.c9136983"] = "Налаштування"
 T["Code.7c82ebc1"] = "Банк"
+T["Code.7148f8be"] = "Реагенти"
+T["Code.7c87eda1"] = "Ключі"
 T["Code.719b1f03"] = "%s: банк і сумки"
 S["Code.719b1f03"] = "f"
 T["Code.b274ee14"] = "%s: сумки"
@@ -212,6 +214,8 @@ T["Code.ed146b33"] = "Виведе результати пошуку у ваш �
 T["Code.cc6a4d3e"] = "Цей предмет вдягнено"
 T["Code.d3d75c5b"] = "Цей предмет виставлено на аукціон"
 T["Code.db3dde05"] = "Цей предмет у поштовій скриньці"
+T["Code.7c8c7aa8"] = "Душі"
+T["Code.7c85ba91"] = "Самоцвіти"
 T["Code.0b87d88f"] = "Сумка"
 T["Code.0dd5f3c7"] = "Інше"
 T["Code.345958d7"] = "Ключ"
@@ -273,7 +277,3 @@ T["Code.0dbbdd25"] = "Ніколи"
 T["Code.e2198507"] = "Скільки предмет вважається новим"
 T["Code.970818a6"] = "Враховувати наявні"
 T["Code.7b121f94"] = "Негайно"
-T["Code.1b61271e"] = "Назавжди"
-T["Code.38b0af87"] = "Клацніть заголовок, щоб негайно очистити."
-T["Code.6949cfd6"] = "Групувати порожні комірки"
-T["Code.0d695507"] = "Предмети"

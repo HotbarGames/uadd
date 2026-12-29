@@ -96,10 +96,8 @@ end
 -- A row: a nameless Button on a level's body, the scroll frame's child; the level a frame named LEVEL..n.
 local function IsRow(f)
     if f:GetName() ~= nil or f:GetObjectType() ~= "Button" then return false end
-    local body = f:GetParent()
-    local scroll = type(body) == "table" and body:GetParent()
-    local level = type(scroll) == "table" and scroll:GetParent()
-    local name = type(level) == "table" and level:GetName()
+    local level = U.ParentOf(U.ParentOf(U.ParentOf(f)))      -- its body, the scroll box, the level
+    local name = level and level:GetName()
     return type(name) == "string" and find(name, LEVEL, 1, true) == 1
 end
 

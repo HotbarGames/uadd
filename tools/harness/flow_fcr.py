@@ -74,6 +74,7 @@ def game(saved=None, cut=None):
     box = c.H.fcrcut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
+        c.H.boxQuiet = True        # a mutant's boxes are wanted (its step fails), not a finding (lesson 45)
     for part in ("flow_fcr.lua", "flow_fcr_steps.lua", "flow_fcr_more.lua"):     # helpers and steps 1-3, 4-9, 10-15
         c.lua.execute(read_text(os.path.join(HERE, part)))
     c.start()

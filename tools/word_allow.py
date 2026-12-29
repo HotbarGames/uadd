@@ -84,6 +84,7 @@ ALLOW = {
                                                          "EllesmereUI's «Питати» is a setting: prompt each time"),
     ("ShortestPathForever", "34e4be30", "ваш порядок"): ("SENSE", "a sort order"),
     ("Questie", "0b889d4c", "шпилька"): ("SENSE", "a map pin (a noun)"),
+    ("RareScanner", "97547efb", "скарби"): ("SENSE", "chests to loot on the map, not the item category of bags"),
     ("RareScanner", "0f3b7ecb", "клік"): ("SENSE", "a click (a noun, a key binding's name); the glossary's word is the verb"),
     ("RoadToSixty", "7c9c525b", "відтворити"): ("SENSE", "play a sound; not play the game"),
     ("WaypointUI", "c28c7547", "прослухати"): ("SENSE", "listen to a sound first; not look at a picture"),

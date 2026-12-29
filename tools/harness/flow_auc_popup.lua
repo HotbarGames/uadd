@@ -17,6 +17,7 @@ local CUTS = {
     cyr = { CORE, "Popups.lua", ' or en:find(CYR)', "" },
     prefix = { CORE, "Popups.lua", "which:sub(1, #s.prefix):upper() == s.prefix", "which:sub(1, #s.prefix) == s.prefix" },
     ours = { CORE, "Popups.lua", 'if type(which) ~= "string" then return false end', "do return true end" },
+    gems = { MOD, "Popup.lua", 'AUCTION_CATEGORY_GEMS = "item.gems", ', "" },
     words = { MOD, "Words.lua", "for _, p in ipairs(ns.Popup and ns.Popup.Pairs() or {}) do Add(p[1], p[2]) end", "" },
 }
 local runFile = H.runFile
@@ -120,5 +121,11 @@ function P.threeExpect()
         out[#out + 1] = tostring(uk) .. " | " .. tostring(uk and Grey(uk))
     end
     return table.concat(out, " || ")
+end
+-- The game's item categories (headings of its default quantities page): what Words.lua gives for each global.
+function P.category(g, en)
+    rawset(_G, g, en)
+    H.ns[MOD].Words.Build()
+    return H.ns[MOD].Words.Text(en)
 end
 function P.presetBack(word) BACK = word end

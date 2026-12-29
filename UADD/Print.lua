@@ -116,8 +116,8 @@ end
 
 local function Judge(frame, text)
     local path = type(frame) == "table" and frame.GetFont and frame:GetFont()
+    if type(path) ~= "string" or U.IsCyrFont(path) then return true end
     local low = Low(path)
-    if not low or U.IsCyrFont(path) then return true end
     local yes = known[low]
     if yes == nil then
         yes = UADD.GlyphHas(path, 0x456)

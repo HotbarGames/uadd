@@ -29,7 +29,7 @@ local texts = {}                -- their texts, given to the walker
 local function Top(fs)
     local ui, f = rawget(_G, "UIParent"), fs
     for _ = 1, 5 do
-        local p = f:GetParent()
+        local p = U.ParentOf(f)
         if p == nil then return nil end
         if p == ui then return f end
         f = p
@@ -57,8 +57,8 @@ end
 local GREY = "  |cffb8b0a0"
 function Mn.Row(fs, s)
     if not texts[fs] or #s > 200 then return nil end
-    local ok, r = pcall(fs.GetParent, fs)
-    local id = ok and type(r) == "table" and rawget(r, "text") == fs and type(rawget(r, "x")) == "table" and rawget(r, "id")
+    local r = U.ParentOf(fs)
+    local id = r and rawget(r, "text") == fs and type(rawget(r, "x")) == "table" and rawget(r, "id")
     if type(id) ~= "number" then return nil end
     local head, tail = s, ""
     local a = find(s, GREY, 1, true)
@@ -116,7 +116,7 @@ local function Widen(top)
     for _, fs in ipairs(U.Regions(top)) do
         if fs:GetObjectType() == "FontString" then
             local _, rel = fs:GetPoint(1)
-            if type(rel) == "table" and type(rel.GetObjectType) == "function" and rel:GetObjectType() == "CheckButton" then
+            if U.CanRead(rel) and type(rel.GetObjectType) == "function" and rel:GetObjectType() == "CheckButton" then
                 local bw, sw = Num(rel:GetWidth() or 22), Num(fs:GetStringWidth() or 0)
                 if not (bw and sw) then return end
                 w = max(w, bw + 8 + sw)

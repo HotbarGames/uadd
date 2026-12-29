@@ -65,7 +65,7 @@ local over, hooked = false, false
 local function Ours(owner)
     local x = owner
     for _ = 1, MAXUP do
-        if type(x) ~= "table" then return false end
+        if not U.CanRead(x) then return false end
         local ok, name = pcall(x.GetName, x)
         if ok and not IsSecret(name) and type(name) == "string" and sub(name, 1, #HOST) == HOST then return true end
         local okP, p = pcall(x.GetParent, x)

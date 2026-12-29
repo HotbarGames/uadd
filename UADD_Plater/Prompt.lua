@@ -36,7 +36,7 @@ local W
 local giving = false                             -- Follow gives a button its English (the walker's off branch)
 
 local function NameOf(f)
-    if type(f) ~= "table" then return nil end
+    if not U.CanRead(f) then return nil end
     local ok, name = pcall(f.GetName, f)
     return ok and U.Plain(name) or nil
 end
@@ -45,7 +45,7 @@ end
 local function Window(fs)
     local f = fs
     for _ = 1, 6 do
-        if type(f) ~= "table" then return nil end
+        if not U.CanRead(f) then return nil end
         local name = NameOf(f)
         if name and MSG[name] then
             local msg = rawget(f, MSG[name])

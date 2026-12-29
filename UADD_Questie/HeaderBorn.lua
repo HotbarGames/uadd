@@ -27,8 +27,8 @@ local hookedText = setmetatable({}, { __mode = "k" }) -- FontString -> true once
 local isOn, onText                            -- set by B.Install: is the module on; fn(canvas) on a SetText
 
 local function CanvasOf(f)
-    local canvas = f:GetParent()
-    if type(canvas) ~= "table" or rawget(canvas, "content") ~= f then return false end
+    local canvas = U.ParentOf(f)
+    if not canvas or rawget(canvas, "content") ~= f then return false end
     local name = U.Plain(canvas:GetName())
     if not name or name:sub(1, #PREFIX) ~= PREFIX or rawget(_G, name) ~= canvas then return false end
     return canvas

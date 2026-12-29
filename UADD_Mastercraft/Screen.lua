@@ -80,8 +80,8 @@ end
 local function Box(fs)
     local box = rawget(fs, "mcFitTo")
     if type(box) == "table" then return box end
-    local p = fs.GetParent and fs:GetParent()
-    if type(p) == "table" and not U.Secret(p) and rawget(p, "label") == fs and p.GetWidth then return p end
+    local p = U.ParentOf(fs)
+    if p and not U.Secret(p) and rawget(p, "label") == fs and p.GetWidth then return p end
     return nil
 end
 

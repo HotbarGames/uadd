@@ -65,3 +65,7 @@ E{ id = "quest.ready_to_turn_in", en = "Ready for turn-in", uk = "Готово �
 E{ id = "quest.active", en = "You are on this quest", uk = "Ви виконуєте це завдання", note = "Tooltip line: the quest is in the log. Questie, 2026-12-27." }
 E{ id = "game.requires_level", en = "Requires Level %d", uk = "Потрібен рівень %d", note = "What an item or a quest asks for. Questie, 2026-12-27." }
 E{ id = "ui.lfg_timer", en = "LFG Timer", uk = "Таймер пошуку групи", note = "BigWigs: the group finder's countdown bar, 2026-12-23." }
+E{ id = "item.containers", en = "Containers", uk = "Контейнери", note = "Item category: bags and other containers (UALL Forever). Auctionator, 2026-12-28." }
+E{ id = "item.gems", en = "Gems", uk = "Самоцвіти", note = "Item category, many (UALL Forever); gear.gem is one gem. Auctionator, 2026-12-28." }
+E{ id = "item.prof_equipment", en = "Profession Equipment", uk = "Спорядження професій", note = "Item category: tools and gear for professions; as EllesmereUI's bags say it. Auctionator, 2026-12-28." }
+E{ id = "game.glyphs", en = "Glyphs", uk = "Гліфи", note = "Item category, many (UALL Forever); game.glyph is one. Auctionator, 2026-12-28." }

@@ -6,11 +6,29 @@
 
 - **Last Target** заговорив українською, і мобів у ньому тепер теж звуть по-нашому. Знайти їх так само легко, втекти від них так само важко.
 
+Виправлено:
+
+- TellMeWhen: переклад більше не вимикає сам себе посеред гри. Тепер його вимикаєте тільки ви.
+- OneForAll: підібрана здобич, список бафів, кнопка «Інструменти» й підказки на сторінці бафів тепер українською.
+- LayerSwap: головне вікно після оновлення аддона заговорило англійською. Повернули до тями.
+- Baganator: назви категорій, підказка в полі пошуку й типи сумок тепер українською.
+- What's Training?: гримуари чорнокнижника й демони в списках тепер теж українською.
+- Auctionator: заголовки категорій у налаштуваннях кількості тепер українською.
+
 ---
 
 New:
 
 - **Last Target** now speaks Ukrainian, and so do the names of the mobs in it. They are as easy to find as before, and just as hard to run away from.
+
+Fixed:
+
+- TellMeWhen: the translation no longer switches itself off in the middle of a game. Now only you can do that.
+- OneForAll: looted items, the buff list, the Tools button and the hints on the buffs page are now in Ukrainian.
+- LayerSwap: after the addon's update its main window went back to English. We talked it out of that.
+- Baganator: category names, the search box hint and bag types are now in Ukrainian.
+- What's Training?: warlock grimoires and demons in its lists are now in Ukrainian too.
+- Auctionator: the category headings in its quantity settings are now in Ukrainian.
 
 ## 1.6.4
 

@@ -69,11 +69,7 @@ local function Roots()
     return list
 end
 
-local function Parent(f)
-    if type(f) ~= "table" then return nil end
-    local ok, p = pcall(f.GetParent, f)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 local function Var(row)
     local v = type(row) == "table" and rawget(row, "optionVariable")
     return type(v) == "string" and NAMES[v] or nil
@@ -217,7 +213,7 @@ local function Under(f)
         local okP, p = pcall(top.GetParent, top)
         if not okP then return false end
         if p == nil or p == ui then return nil, top end
-        if type(p) ~= "table" then return false end
+        if not U.CanRead(p) then return false end
         local okN, name = pcall(p.GetName, p)
         if not okN then return false end
         if name ~= nil then return Ours(name) end

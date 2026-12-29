@@ -69,8 +69,8 @@ function R.Room(holder)
     local okn, n = pcall(holder.GetNumPoints, holder)
     if not okn or n ~= 1 then return nil end
     local point, rel, rp, x, y = Point(holder)
-    local okp, parent = pcall(holder.GetParent, holder)
-    if not point or not okp or type(parent) ~= "table" then return nil end
+    local parent = U.ParentOf(holder)
+    if not point or not parent then return nil end
     if rel ~= nil and rel ~= parent then return nil end
     local pw = Num(parent, "GetWidth")
     if pw <= 0 then return nil end

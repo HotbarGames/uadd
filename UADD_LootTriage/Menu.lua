@@ -24,7 +24,7 @@ local open = {}            -- menu frame -> { owner = its dropdown, list = { { f
 local hookedHide = {}      -- menu frame -> true once its OnHide is hooked
 local installed = false
 
-local function Forbidden(f) return type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) end
+local function Forbidden(f) return not U.CanRead(f) or (f.IsForbidden and f:IsForbidden()) end
 local function Fighting() local ok, yes = pcall(InCombatLockdown) return ok and yes == true end
 
 -- Can our font be set now? Read back on a hidden text of ours, then given back (lesson 2). Screen's choices wrap
@@ -49,7 +49,7 @@ local function Inside(o)
     for _ = 1, 12 do
         if Forbidden(o) then return false end
         if o == win then return true end
-        o = o.GetParent and o:GetParent()
+        o = U.ParentOf(o)
         if not o then return false end
     end
     return false

@@ -52,7 +52,7 @@ end
 -- own field fullName): never ours, even when a name is spelled like one of our words.
 local function PlayerLabel(fs)
     local f, i = fs, 0
-    while type(f) == "table" and i < 3 do
+    while U.CanRead(f) and i < 3 do
         if rawget(f, "fullName") ~= nil then return true end
         local ok, p = pcall(f.GetParent, f)
         if not ok then return false end

@@ -84,8 +84,8 @@ function N.Label(fs, en)
     if fs == Field("WFF_KOSToast", "name") or fs == Field("WFF_HeatMapFrame", "nameText") then return true end
     local box = rawget(_G, "accountDebtScrollFrame")
     if box == nil or find(en, "\n", 1, true) then return false end
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" then return false end
+    local p = U.ParentOf(fs)
+    if not p then return false end
     local ok2, pp = pcall(p.GetParent, p)
     return ok2 and pp == box
 end

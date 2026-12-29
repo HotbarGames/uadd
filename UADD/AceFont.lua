@@ -90,8 +90,8 @@ end
 -- row either: even GetParent throws there (lesson 38; U.Glue.Watch leaves it too).
 local function Glue(fs)
     if UADD.Locked(fs) then return end
-    local p = fs.GetParent and fs:GetParent()
-    if type(p) == "table" and p.GetObjectType and p:GetObjectType() == "GameTooltip" then return end
+    local p = UADD.ParentOf(fs)
+    if p and p.GetObjectType and p:GetObjectType() == "GameTooltip" then return end
     if UADD.Glue and UADD.IsCyrFont((fs:GetFont())) then UADD.Glue.Watch(fs) end
 end
 

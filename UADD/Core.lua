@@ -110,6 +110,7 @@ else
     function U.Secret() return false end
     function U.Yes(v) return v and true or false end
 end
+-- A table we may not look into (not secret, yet any index throws, lesson 98 again): U.CanRead (UADD/Access.lua).
 
 -- The client's language never changes in a session, and every module's ns.On() runs on each hook of a busy
 -- path (lesson 84): it is read once here, and each module keeps this answer (true: an English client).

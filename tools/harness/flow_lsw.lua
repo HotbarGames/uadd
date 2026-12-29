@@ -57,6 +57,7 @@ function M.zoneStub(en, ua, wait)
         if name == en then return ua end
     end
 end
+function M.latePanel(name, ours) S().LatePanel(name, ours) end
 function M.fontCount() return NS().Fonts.Count() end
 -- The record of its own font before ours is still there (the hold key keeps it, docs/LESSONS5.md).
 function M.kept(name) return NS().Fonts.Original(S().texts[name]) ~= nil end

@@ -45,7 +45,8 @@ end
 -- hundreds: nameplates, raid frames), so there is one hook for all modules, each fn runs under U.SafeCall
 -- (an error is counted for its module and goes no further, lesson 35), and each fn must leave at once, with a
 -- type or table look-up, for a frame that is not its addon's. Odd arguments (nil, a number, a name with no
--- frame, a table that is no frame) reach fn as they came.
+-- frame, a table that is no frame) reach fn as they came; a frame or parent we may not read reaches none.
+local CanRead = U.CanRead
 local onFrame, onFont, fontHooked = {}, {}, {}
 local FONT_KINDS = { "Frame", "Button", "CheckButton", "StatusBar", "ScrollFrame", "Slider", "EditBox" }
 
@@ -62,6 +63,10 @@ local frameWhat, fontWhat = "all 0 handlers", "all 0 handlers"
 local function RunFrame(kind, name, parent)
     if C.on then C.frame = (C.frame or 0) + 1 end
     if type(name) == "string" and Busy(name) then return end
+    -- A parent we may not read (or the name of one) reaches no handler: its first index would throw (lesson 98 again).
+    local p = parent
+    if type(p) == "string" then p = U.Plain(p) and rawget(_G, p) end
+    if type(p) == "table" and not CanRead(p) then return end
     if C.on then return U.PerfFan("frameMs", onFrame, frameWhat, Throw, kind, name, parent) end
     for i = 1, #onFrame do
         local ok, err = pcall(onFrame[i], kind, name, parent)
@@ -73,8 +78,11 @@ local function RunFont(self)
     if type(self) == "table" then
         local b = busy[self]
         if b == nil then
-            local ok, g = pcall(U.GameMade, self)      -- an odd table (its look-up throws): not the game's
-            b = ok and g == true
+            b = not CanRead(self)                      -- as RunFrame's parent; asked once per frame
+            if not b then
+                local ok, g = pcall(U.GameMade, self)  -- an odd table (its look-up throws): not the game's
+                b = ok and g == true
+            end
             busy[self] = b
         end
         if b then return end
@@ -110,7 +118,7 @@ Busy = function(name)                               -- a busy family's name (nam
     return false
 end
 function U.GameMade(f)
-    local get = type(f) == "table" and f.GetName
+    local get = CanRead(f) and f.GetName
     if type(get) ~= "function" then return false end
     local ok, name = pcall(get, f)
     return ok and type(name) == "string" and Busy(name)

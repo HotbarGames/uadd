@@ -5,6 +5,7 @@
 local _, ns = ...
 local T = ns.OFA or {}; ns.OFA = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.acc5f6ea"] = "Картинка того, як це виглядає в грі."
 T["Code.187a57c3"] = "Приклад із гри. Клацніть і перетягніть, щоб перемістити; Escape закриває."
 T["Code.0e043268"] = "Скинути"
 T["Code.7c8cdc45"] = "Тест"

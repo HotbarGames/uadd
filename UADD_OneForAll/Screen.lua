@@ -138,9 +138,9 @@ local function Queue()
     if C_Timer and C_Timer.After then C_Timer.After(0, Relayout) else Relayout() end
 end
 local function TabName(fs)
-    if relayout or type(fs) ~= "table" or type(fs.GetParent) ~= "function" then return end
-    local ok, b = pcall(fs.GetParent, fs)
-    if not ok or type(b) ~= "table" or rawget(b, "_label") ~= fs or type(rawget(b, "_place")) ~= "function" then return end
+    if relayout then return end
+    local b = U.ParentOf(fs)
+    if not b or rawget(b, "_label") ~= fs or type(rawget(b, "_place")) ~= "function" then return end
     tabsOurs = true
     Queue()
 end
@@ -186,6 +186,7 @@ local W = U.Walk({
             if fit == nil then ns.Fit.Again(fs, s) return nil, false end   -- its room not known yet: asked again
             return nil, keep
         end
+        if uk and not ns.Words.ButtonRoom.Note(fs, s, uk) then return nil, false end  -- a gold button's (ButtonRoom.lua)
         if uk then TabName(fs) end
         return uk, keep
     end,

@@ -26,7 +26,7 @@ import coverage_allow as CA  # noqa: E402
 
 # Game globals parked in tools/coverage_todo on 2026-12-27, per module. Lower a number when its list gets shorter.
 OLD = {
-    "UADD_AtlasLoot": 51, "UADD_Attune": 4, "UADD_Auctionator": 3, "UADD_AutoPotion": 1, "UADD_Baganator": 50,
+    "UADD_AtlasLoot": 51, "UADD_Attune": 4, "UADD_Auctionator": 3, "UADD_AutoPotion": 1, "UADD_Baganator": 49,
     "UADD_Bagnon": 76, "UADD_BigWigs": 3, "UADD_BugSack": 2, "UADD_DBM": 44, "UADD_DeleteCheapestItem": 5,
     "UADD_Details": 93, "UADD_DialogueUI": 29, "UADD_DungeonJournal": 11, "UADD_EllesmereUI": 40, "UADD_FitCraft": 6,
     "UADD_ForeverXPBar": 1, "UADD_GatherMate2": 2, "UADD_GearQuestForever": 10, "UADD_LayerSwap": 7,

@@ -86,7 +86,7 @@ local MAXUP = 12
 local function Owned(owner)
     local x = owner
     for _ = 1, MAXUP do
-        if type(x) ~= "table" or type(x.GetName) ~= "function" then return false end
+        if not U.CanRead(x) or type(x.GetName) ~= "function" then return false end
         local ok, name = pcall(x.GetName, x)
         if ok and type(name) == "string" and sub(name, 1, #HOST) == HOST then return true end
         local okP, p = pcall(x.GetParent, x)

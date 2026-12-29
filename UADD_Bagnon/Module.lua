@@ -44,7 +44,7 @@ local function Refresh()
     end
     U.SafeCall(U.SushiPopups.Sync, "bagnon")
     U.SafeCall(ns.Fonts.Sync)
-    local tip, owner = GameTooltip, GameTooltip and GameTooltip:GetOwner()
+    local tip, owner = GameTooltip, U.OwnerOf(GameTooltip)
     if tip and tip:IsShown() and owner and ns.Fonts.Ours(owner) and owner.GetScript then
         local enter = owner:GetScript("OnEnter")
         if enter then U.SafeCall(enter, owner) end

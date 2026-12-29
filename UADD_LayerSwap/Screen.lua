@@ -1,5 +1,6 @@
 -- Finds LayerSwap's FontStrings and buttons and hands them to Texts.lua (hook once, then our words).
--- The roots are its named frames (NAMED): the panel, the small bar and its logo button, the layer
+-- The roots are its panel (nameless since 1.14.92: known by its fields, Panel()) and its named frames
+-- (NAMED): the small bar and its logo button, the layer
 -- menu, the settings menu and the options window (its page in the game's Settings window). Its
 -- minimap button (TIPS) only counts as a tooltip owner: it has no text of its own (its LibDBIcon
 -- tooltip: Tooltip.lua wraps the data object's OnTooltipShow; the tick tries again until it is there).
@@ -23,12 +24,14 @@ ns.Screen = S
 if type(UADD) == "table" then UADD.LayerSwapScreen = S end   -- for the checks (tools/harness)
 
 local TICK = 1
-local NAMED = { "LayerSwapPanel", "LayerSwapMini", "LayerSwapMenu", "LayerSwapSettingsMenu", "LayerSwapOptions" }
+local NAMED = { "LayerSwapPanel", "LayerSwapMini", "LayerSwapMenu", "LayerSwapSettingsMenu", "LayerSwapOptions",
+    "LayerSwapBackBox" }
 local TIPS = { "LibDBIcon10_LayerSwap" }
 local OURS = {}
 for _, name in ipairs(NAMED) do OURS[name] = true end
 
 local roots, rootSet, seen, hookedRoot = {}, {}, {}, {}
+local panels, maybe = {}, {}                          -- its nameless panel; new frames that may be it (OnCreate)
 local ticker, soon, createHooked = nil, false, false
 local rootsStale = true                                -- a frame with LayerSwap in its name was made
 local parentOurs = setmetatable({}, { __mode = "k" })  -- parent frame -> InOurs(parent), looked up once
@@ -55,9 +58,9 @@ end
 -- f, or a frame it is inside, is one of LayerSwap's named frames.
 local function InOurs(f)
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         local name = f.GetName and f:GetName()
-        if name and OURS[name] then return true end
+        if name and OURS[name] or panels[f] then return true end
         f = f.GetParent and f:GetParent()
     end
     return false
@@ -65,19 +68,43 @@ end
 
 local OnRoot
 
+-- Its panel has no name since 1.14.92: a frame right under UIParent that holds its three buttons.
+local function Has(f, key) return type(rawget(f, key)) == "table" end
+local function Bare(f)                                 -- a nameless frame right under UIParent
+    if type(f) ~= "table" or not U.CanRead(f) or not f.GetName or f:GetName() ~= nil then return false end
+    return U.ParentOf(f) == rawget(_G, "UIParent")
+end
+local function Panel(f)
+    return Has(f, "swapButton") and Has(f, "hostButton") and Has(f, "lineButton") and Bare(f)
+end
+local function Adopt(f)
+    if panels[f] or type(f) ~= "table" or not U.CanRead(f) or not Panel(f) then return end
+    panels[f] = true
+    wipe(parentOurs)                                   -- its parts were looked up before it was known
+end
+local function Search()                                -- made before our hook
+    for _, f in ipairs(U.Children(rawget(_G, "UIParent"))) do pcall(Adopt, f) end
+end
+
+local function Root(f)
+    if type(f) ~= "table" or rootSet[f] then return end
+    roots[#roots + 1], rootSet[f] = f, true
+    if not hookedRoot[f] and f.HookScript then
+        hookedRoot[f] = true
+        f:HookScript("OnShow", function(self) U.SafeCall(OnRoot, self) end)
+    end
+end
+
 local function Collect()
     rootsStale = false
     wipe(roots) wipe(rootSet)
-    for _, name in ipairs(NAMED) do
-        local f = rawget(_G, name)
-        if type(f) == "table" and not rootSet[f] then
-            roots[#roots + 1], rootSet[f] = f, true
-            if not hookedRoot[f] and f.HookScript then
-                hookedRoot[f] = true
-                f:HookScript("OnShow", function(self) U.SafeCall(OnRoot, self) end)
-            end
-        end
+    for f in pairs(maybe) do pcall(Adopt, f) end
+    for f in pairs(maybe) do
+        if not panels[f] then parentOurs[f] = false end   -- another addon's: its next parts ask for no look
     end
+    wipe(maybe)
+    for f in pairs(panels) do Root(f) end
+    for _, name in ipairs(NAMED) do Root(rawget(_G, name)) end
     for _, name in ipairs(TIPS) do
         local f = rawget(_G, name)
         if type(f) == "table" then rootSet[f] = true end   -- tooltips only: never walked
@@ -156,6 +183,11 @@ local function OnCreate(_, name, parent)
         local ok, yes = pcall(InOurs, parent)          -- a table that is no frame: not ours, no error (lesson 35)
         ours = ok and yes == true
         parentOurs[parent] = ours
+        -- Its panel's first part is made after its background and edges: a look on the next frame (Collect).
+        if not ours and rawget(parent, "edges") and rawget(parent, "bg") then
+            local fine, bare = pcall(Bare, parent)
+            if fine and bare then maybe[parent], rootsStale, ours = true, true, true end
+        end
     end
     if ours then Soon() end
 end
@@ -174,6 +206,7 @@ function S.Install()
     if not createHooked and type(CreateFrame) == "function" then
         createHooked = true
         U.OnNewFrame(OnCreate)                    -- one core hook, each call under U.SafeCall (lesson 35)
+        U.SafeCall(Search)
     end
     if not ticker then ticker = C_Timer.NewTicker(TICK, SafeTick) end
 end

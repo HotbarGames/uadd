@@ -39,10 +39,7 @@ end
 -- its text it is sized again. Hooked once, when the walker first asks for its words (so only while on, lesson 37); the
 -- hook stays (a post-hook cannot come off) and still runs after an off, when the English goes back (lesson 19).
 local sized = setmetatable({}, { __mode = "k" })     -- label -> { kind, parent, last height }
-local function Parent(fs)
-    local ok, p = pcall(fs.GetParent, fs)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 local function Height(fs)
     local ok, h = pcall(fs.GetStringHeight, fs)
     return ok and type(h) == "number" and h or nil

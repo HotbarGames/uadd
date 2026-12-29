@@ -143,7 +143,7 @@ end
 -- Is frame f (or one of its parents) ours?
 local function Ours(f)
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         if roots[f] then return true end
         local n = f.GetName and f:GetName()
         if type(n) == "string" and n:find("^TomTom") then return true end

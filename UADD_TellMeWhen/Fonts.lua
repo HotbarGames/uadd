@@ -135,11 +135,9 @@ local function Under(f)
     if underSeen[first] ~= nil then return underSeen[first] end
     local yes = false
     for _ = 1, 10 do
-        if type(f) ~= "table" or type(f.GetParent) ~= "function" then break end
+        if not f then break end
         if rootSet[f] then yes = true break end
-        local ok, p = pcall(f.GetParent, f)
-        if not ok then break end
-        f = p
+        f = U.ParentOf(f)                                -- nil too for one we may not read (lesson 98 again)
     end
     underSeen[first] = yes
     return yes

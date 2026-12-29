@@ -55,8 +55,8 @@ end
 -- more, and the holder by the same change (the addon sizes it from the two buttons).
 local function Refit(fs, fit)
     if fit ~= "fit" then return end
-    local b = fs:GetParent()
-    if type(b) ~= "table" or type(b.SetWidth) ~= "function" then return end
+    local b = U.ParentOf(fs)
+    if not b or type(b.SetWidth) ~= "function" then return end
     local old = b:GetWidth()
     fs:SetWidth(0)
     local w = fs:GetStringWidth()
@@ -64,8 +64,8 @@ local function Refit(fs, fit)
     if w > MAXW then w = MAXW end
     fs:SetWidth(w)
     b:SetWidth(w + PAD)
-    local holder = b:GetParent()
-    if type(old) == "number" and b:IsShown() and type(holder) == "table" and type(holder.SetWidth) == "function" then
+    local holder = U.ParentOf(b)
+    if type(old) == "number" and b:IsShown() and holder and type(holder.SetWidth) == "function" then
         holder:SetWidth(holder:GetWidth() + (w + PAD - old))
     end
 end
@@ -126,10 +126,10 @@ end
 -- nameless holder, a nameless title bar on WorldMapFrame; then who made it (the stack, once per button).
 local function MenuButton(f)
     if f:GetObjectType() ~= "Button" or f:GetName() ~= nil then return false end
-    local holder = f:GetParent()
-    if type(holder) ~= "table" or holder:GetName() ~= nil then return false end
-    local bar = holder:GetParent()
-    if type(bar) ~= "table" or bar:GetName() ~= nil then return false end
+    local holder = U.ParentOf(f)
+    if not holder or holder:GetName() ~= nil then return false end
+    local bar = U.ParentOf(holder)
+    if not bar or bar:GetName() ~= nil then return false end
     local map = rawget(_G, "WorldMapFrame")
     if map == nil or bar:GetParent() ~= map then return false end
     return U.CalledFrom(FROM) == true

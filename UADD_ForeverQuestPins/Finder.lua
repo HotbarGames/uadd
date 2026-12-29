@@ -41,8 +41,8 @@ local panel
 local function Read(fs, t)
     local r = how[fs]
     if r == "title" then
-        local row = fs.GetParent and fs:GetParent()
-        return Ask("t", Title, t, type(row) == "table" and row.entry or nil)
+        local row = U.ParentOf(fs)
+        return Ask("t", Title, t, row and row.entry or nil)
     elseif r == "drop" then return Ask("d", Drop, t)
     elseif r == "tab" then return Tab(t)
     end

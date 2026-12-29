@@ -46,9 +46,9 @@ end
 
 -- The owner, or one of its parents, is one of ForeverXP Bar's frames.
 local function Ours(owner)
-    local set, f = ns.Screen.RootSet(), owner
+    local set, f, CanRead = ns.Screen.RootSet(), owner, UADD.CanRead
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not CanRead(f) then return false end
         if set[f] then return true end
         f = f.GetParent and f:GetParent() or nil
     end
@@ -59,7 +59,7 @@ end
 -- bar), and its drag tooltip is owned by it. Such an owner counts only while the tooltip's first line
 -- is one of the addon's long texts (Words.Distinct), so other addons' nameless frames stay untouched.
 local function Loose(owner)
-    if type(owner) ~= "table" or not owner.GetParent or owner:GetParent() ~= rawget(_G, "UIParent") then
+    if not UADD.CanRead(owner) or not owner.GetParent or owner:GetParent() ~= rawget(_G, "UIParent") then
         return false
     end
     if owner.GetName and owner:GetName() then return false end

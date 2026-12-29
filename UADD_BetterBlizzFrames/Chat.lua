@@ -74,7 +74,7 @@ local tips = U.TipLines({
 -- Its lines on the game's XP bar: its own part of the bar (no name), and what it adds to the tooltip of the rest mark,
 -- whose owner is the mark or, set by the game, the whole screen: then the mouse is on the mark.
 local function OnBar(owner, bar, tick)
-    if type(bar) == "table" and owner ~= UIParent and owner:GetParent() == bar then return true end
+    if type(bar) == "table" and owner ~= UIParent and U.ParentOf(owner) == bar then return true end
     return type(tick) == "table" and (owner == tick or owner == UIParent and U.Yes(tick:IsMouseOver()))
 end
 local function XpBar(owner)

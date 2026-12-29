@@ -87,8 +87,8 @@ end
 
 -- What a FontString is to us: "line" (a row's text), "header" (the "Quests" title), or nil (not ours to touch).
 local function Role(fs)
-    local okP, p = pcall(fs.GetParent, fs)
-    if not okP or type(p) ~= "table" then return nil end
+    local p = U.ParentOf(fs)
+    if not p then return nil end
     if rawget(p, "text") ~= fs then return nil end
     local f = Frame()
     if not f then return nil end

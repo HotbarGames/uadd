@@ -71,6 +71,8 @@ except ImportError:
 # keyjudge 2690000 -> 2205000, hold 2000000 -> 1785000, idle 68000 -> 47000, the walker 1625000 -> 1473000.
 # Keyjudge 2205000 -> 2100000 (review, 2026-12-22): with W.Sync's switch return 1842204, without it 2177854, so the
 # "switch walks again" mutant fails it.
+# Idle 47304 (2026-12-29, over): the chat fonts' net (ChatTable.lua) 7354 of it. One guard for all its tables, a window
+# looked at once, twice a second (was 4): alone 46540 -> 42463. Budget kept.
 BUDGET = {"hold": 1785000, "frames": 355000, "module": 1110000, "tooltip": 775000, "chat": 425000,
           "idle": 47000, "plain": 1000, "walk": 820000, "auction": 1500000, "keyjudge": 2100000}
 # A scenario's other counts (results[scenario][key]): their budgets.

@@ -15,6 +15,7 @@ flips a shown button both ways. Words.lua takes the same pairs (also BACK, NOT_B
   * pop: 6  a field the addon changed after us stays the addon's, off and on.
   * pop: 7  BACK, NOT_BOUND, EMPTY as Auctionator shows them (alone, NOT_BOUND and EMPTY grey) are ours.
   * pop: 8  a BACK already Cyrillic gets no word of ours.
+  * pop: 9  every game global the installed addon's quantities page takes as a heading (its Quantities.xml) is ours.
 Each mutant cuts one fix out of the core helper or a module file (in memory, flow_auc_popup.lua) and wants its step to fail.
 The mutant "shown" wants step 1 (no Cyrillic font on the buttons): its step 2 passes now without it, since a dialog
 with no record gets its buttons' English back on the hold key anyway (Unrecorded, flow_popups.py step 8).
@@ -27,6 +28,7 @@ import re
 import sys
 
 import flow_auc
+from addons_path import addons_dir
 from loader import Client, lua_str, read_text, txt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +44,7 @@ STEPS = {
     6: "pop: 6 a field the addon changed after us stays the addon's, off and on",
     7: "pop: 7 BACK / NOT_BOUND / EMPTY on its frames (alone, or grey) are ours",
     8: "pop: 8 a BACK already Cyrillic gets no word of ours; NOT_BOUND / EMPTY still ours",
+    9: "pop: 9 every item category heading of its quantities page is ours",
 }
 
 
@@ -145,6 +148,16 @@ def step7(check, P, step=7):
     return ok
 
 
+def step9(check, P):
+    path = os.path.join(addons_dir(), "Auctionator", "Source_ModernAH", "Config", "Frames", "Quantities.xml")
+    if not os.path.isdir(os.path.join(addons_dir(), "Auctionator")):
+        return check(STEPS[9] + " (skipped: Auctionator not installed)", True)
+    names = [n for n in re.findall(r'key="subHeadingText" value="(\w+)"', read_text(path))
+             if not n.startswith("AUCTIONATOR_")]
+    got = {n: txt(P.category(lua_str(n), lua_str("Quix kind " + chr(65 + i)))) for i, n in enumerate(names)}
+    check(STEPS[9], len(got) > 5 and all(cyr(v) for v in got.values()), {n: v for n, v in got.items() if not cyr(v)})
+
+
 def game_a(check, cut=None):
     c, M, P = _game(cut)
     seen = [txt(P.globals())]
@@ -154,6 +167,7 @@ def game_a(check, cut=None):
         seen.append(txt(P.globals()))
     step4(check, M, P, seen)
     step6(check, M, P)
+    step9(check, P)
     flow_auc._errors(c, check, "pop: game A")
     return c, P
 
@@ -168,7 +182,7 @@ def game_b(check, cut=None):
 
 # cut -> (the step it must break, the game that reaches it)
 MUTANTS = {"fields": (1, game_a), "prefix": (1, game_a), "shown": (1, game_a), "restore": (3, game_a),
-           "rescan": (3, game_a), "ours": (4, game_a), "cyr": (5, game_b), "words": (7, game_a)}
+           "rescan": (3, game_a), "ours": (4, game_a), "cyr": (5, game_b), "words": (7, game_a), "gems": (9, game_a)}
 
 
 def mutants(check):

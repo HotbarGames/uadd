@@ -81,5 +81,17 @@ class SmallCapsTitles(unittest.TestCase):
         self.assertLessEqual(uk_w, room + 2, f"{uk}: {uk_w:.1f} against its room {room}")
 
 
+class BuffHint(unittest.TestCase):
+    """UI/QoL.lua: the grey example in the buff reminder's name box (150 wide, 6 and 4 in, no wrap, size 10). It named
+    a spell, so it was left English (the owner's shot of 2026-12-28); ours says what to type, with no game name."""
+
+    def test_hint_fits(self):
+        en = "any buff, e.g. Demon Skin"
+        self.assertIn(f'hint:SetText(L["{en}"])', source("UI/QoL.lua"))
+        uk = ours().get("Code." + H.djb2(en))
+        self.assertTrue(uk)
+        self.assertLessEqual(fonts(10)[0].getlength(uk), 150 - 10, uk)
+
+
 if __name__ == "__main__":
     unittest.main()

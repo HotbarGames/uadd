@@ -104,8 +104,8 @@ function T.Row(fs, s)
     end
     local f = fs
     for _ = 1, UP do
-        local ok, p = pcall(f.GetParent, f)
-        if not ok or type(p) ~= "table" then return false end
+        local p = U.ParentOf(f)
+        if not p then return false end
         if pickers[p] or menus[p] then return true end
         f = p
     end

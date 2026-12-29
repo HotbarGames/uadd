@@ -40,8 +40,8 @@ local function Tip(self)
     if english or not ns.WordsWanted() then return end   -- it fills them in English at each hover
     local entry, pin = self.entry, false
     if entry == nil and type(self.GetParent) == "function" then      -- a row's Pin button: its row's entry
-        local row = self:GetParent()
-        if type(row) == "table" and rawget(row, "pin") == self then entry, pin = rawget(row, "entry"), true end
+        local row = U.ParentOf(self)
+        if row and rawget(row, "pin") == self then entry, pin = rawget(row, "entry"), true end
     end
     local changed = false
     for i = 1, math.min(GameTooltip:NumLines() or 0, 12) do
@@ -75,8 +75,8 @@ function Ft.Retip(want)
             if U.Plain(fs:GetText()) == p[2] then pcall(fs.SetText, fs, p[1]) end
         end
     end
-    local owner = GameTooltip:GetOwner()
-    if type(owner) ~= "table" or not tipped[owner] or not GameTooltip:IsShown() then return end
+    local owner = U.OwnerOf(GameTooltip)
+    if not owner or not tipped[owner] or not GameTooltip:IsShown() then return end
     local enter = owner:GetScript("OnEnter")
     english = not want
     if type(enter) == "function" then pcall(enter, owner) end

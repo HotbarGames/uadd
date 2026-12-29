@@ -142,7 +142,7 @@ def read(path):
 
 
 # In the core TOC's order (UADD/UADD.toc).
-FILES = ("WalkFrames.lua", "Missed.lua", "MissedText.lua", "NameNet.lua", "NameNetLent.lua",
+FILES = ("Access.lua", "WalkFrames.lua", "Missed.lua", "MissedText.lua", "NameNet.lua", "NameNetLent.lua",
          "NameNetText.lua")
 SOURCES = {name: read(CORE / name) for name in FILES}
 

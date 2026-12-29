@@ -128,6 +128,7 @@ R.tips = function()
         "Капелюх зубчика (" .. ns.OFA[Key("main hand")] .. ")")
     Want("buff reminder: an item on its off hand", "Sprocket Hat (off hand)",
         "Капелюх зубчика (" .. ns.OFA[Key("off hand")] .. ")")
+    H.ofa.h.BuffList(out, Res, Plain, Key)
     for _, line in ipairs({ "Wobbly Gizmo (main hand)", " (off hand)", "Sprocket Hat (wobbly hand)",
         "Sprocket Hat  (main hand)", "Sprocket Hat |cffffffff(main hand)" }) do
         Want("buff reminder: an unknown part, whole English: " .. Plain(line), line, line)
@@ -185,6 +186,10 @@ R.tips = function()
     Want("gear: its own name kept", "|cffc8961eOneForAll:|r " .. SAME, "|cffc8961eOneForAll:|r " .. same)
     Want("gear: its custom weights", "|cffc8961eCustom weights:|r " .. SAME,
         "|cffc8961e" .. ns.OFA[Key("Custom weights")] .. ":|r " .. same)
+    Want("gear: no talents spent, Leveling", "|cff8788eeLeveling:|r " .. SAME,
+        "|cff8788ee" .. ns.OFA[Key("Leveling")] .. ":|r " .. same)
+    Want("gear: Leveling, the slot empty", "|cff8788eeLeveling:|r " .. GA .. " (slot empty)",
+        "|cff8788ee" .. ns.OFA[Key("Leveling")] .. ":|r " .. GA .. " " .. ns.OFA[Key("(slot empty)")])
     Want("gear: a profile the player named, kept", "|cffc8961eZorp's tank:|r " .. SAME, "|cffc8961eZorp's tank:|r " .. same)
     Want("gear: a Pawn scale the player named, kept", "|cffc79c6eWobbly Mine:|r " .. SAME, "|cffc79c6eWobbly Mine:|r " .. same)
     Want("gear: a set bonus lost", "    |cffb0b0b0(set bonus lost)|r " .. GD .. " -1.5%",

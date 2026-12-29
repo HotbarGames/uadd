@@ -61,16 +61,15 @@ end
 local function Walk(owner)
     local set, f = Roots(), owner
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
+        if not f then return false end
         if set[f] then return true end
-        local ok, p = pcall(function() return f.GetParent and f:GetParent() or nil end)
-        f = ok and p or nil
+        f = U.ParentOf(f)
     end
     return false
 end
 
 local function Ours(owner)
-    if type(owner) ~= "table" then return false end
+    if not U.CanRead(owner) then return false end
     if owner == lastOwner and nroots >= 2 then return lastAns end
     local ok, name = pcall(owner.GetName, owner)
     name = ok and U.Plain(name) or nil

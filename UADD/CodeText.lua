@@ -21,6 +21,13 @@ local find, sub, byte, match, format = string.find, string.sub, string.byte, str
 local concat, unpack = table.concat, unpack
 local CYR = "[\208-\210]"
 
+-- The last byte of the colour code at p: "|c" and 8 hex digits, or a named one ("|cnIQ0:", the game's own item
+-- links have it); nil when it is neither.
+local function ColourEnd(s, p)
+    if sub(s, p + 2, p + 2) == "n" then return select(2, find(s, "^[%w_]+:", p + 3)) end
+    return find(s, "^%x%x%x%x%x%x%x%x", p + 2) and p + 9 or nil
+end
+
 -- The escape codes of a text, in order: { a, b, link } (a link with its colour and |r is one range).
 local function Codes(s)
     local out, i, n = {}, 1, #s
@@ -28,7 +35,7 @@ local function Codes(s)
         local p = find(s, "|", i, true)
         if not p or p >= n then break end
         local c, e, link = sub(s, p + 1, p + 1), nil, false
-        if c == "c" then e = p + 9
+        if c == "c" then e = ColourEnd(s, p) or p + 9
         elseif c == "T" then e = select(2, find(s, "|t", p + 2, true))
         elseif c == "A" then e = select(2, find(s, "|a", p + 2, true))
         elseif c == "H" then
@@ -109,7 +116,7 @@ function U.CodeText(T, SORT)
                 local _, e = find(x, "|t", i + 2, true)
                 if not e then break end
                 i = e + 1
-            elseif c == 124 and sub(x, i + 1, i + 1) == "c" then i = i + 10
+            elseif c == 124 and sub(x, i + 1, i + 1) == "c" then i = (ColourEnd(x, i) or i + 9) + 1
             elseif c == 124 and sub(x, i + 1, i + 1) == "r" then i = i + 2
             else break end
         end
@@ -130,7 +137,7 @@ function U.CodeText(T, SORT)
             elseif c == 32 or c == 44 or c == 46 or c == 47 or c == 58 then i = i + 1
             elseif c == 124 then
                 local k = sub(x, i + 1, i + 1)
-                if k == "c" and find(sub(x, i + 2, i + 9), "^%x%x%x%x%x%x%x%x$") then i = i + 10
+                if k == "c" and ColourEnd(x, i) then i = ColourEnd(x, i) + 1
                 elseif k == "r" then i = i + 2
                 elseif k == "T" and find(x, "|t", i + 2, true) then i = select(2, find(x, "|t", i + 2, true)) + 1
                 else return nil end

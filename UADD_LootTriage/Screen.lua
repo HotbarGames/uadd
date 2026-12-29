@@ -34,7 +34,7 @@ local count = 0
 
 local function Wanted() return ns.WordsWanted() end
 local function Fighting() local ok, yes = pcall(InCombatLockdown) return ok and yes == true end
-local function Forbidden(f) return type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) end
+local function Forbidden(f) return not U.CanRead(f) or (f.IsForbidden and f:IsForbidden()) end
 
 local Font, Unfont = ns.Fonts.On, ns.Fonts.Off      -- Font.lua: ours on, read back; its own back
 S.Font, S.Unfont = Font, Unfont
@@ -152,7 +152,7 @@ function S.OwnsTip()
     for _ = 1, 12 do
         if Forbidden(o) then break end                -- any call on one throws (as in Walk and Find)
         if o == delete or (win and o == win) then yes = true break end
-        o = o.GetParent and o:GetParent()
+        o = U.ParentOf(o)
         if not o then break end
     end
     tipOwner, tipAns = first, yes

@@ -70,8 +70,8 @@ local function FitTab(btn)
     local name = btn and U.Plain(btn.GetName and btn:GetName())
     local fit = rawget(_G, "PanelTemplates_TabResize")
     if not name or name:sub(1, #ns.TAB) ~= ns.TAB or type(fit) ~= "function" then return end
-    local p = btn:GetParent()
-    if type(p) ~= "table" then return end
+    local p = U.ParentOf(btn)
+    if not p then return end
     pcall(fit, btn, p.tabPadding, nil, p.minTabWidth, p.maxTabWidth)
 end
 

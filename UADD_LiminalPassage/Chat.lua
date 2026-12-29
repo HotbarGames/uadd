@@ -43,8 +43,8 @@ local chat = U.ChatLines({ prefix = PREFIX, words = W, wanted = function() retur
 local function RowTitle(s)
     local tip = rawget(_G, "GameTooltip")
     if type(tip) ~= "table" or type(s) ~= "string" then return false end
-    local ok, owner = pcall(tip.GetOwner, tip)
-    local item = ok and type(owner) == "table" and rawget(owner, "item")
+    local owner = U.OwnerOf(tip)
+    local item = owner and rawget(owner, "item")
     return type(item) == "table" and rawget(item, "title") == s and ns.Screen.NamedRow(owner)
 end
 local TW = {

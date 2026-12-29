@@ -215,8 +215,8 @@ end
 -- our font on it and its English back at off and while held). nil: not that label.
 function Lg.Label(fs, s)
     if not Lg.Wanted() or type(s) ~= "string" or s:sub(-#TAIL) ~= TAIL then return nil end
-    local p = type(fs) == "table" and type(fs.GetParent) == "function" and fs:GetParent()
-    if type(p) ~= "table" or type(rawget(p, "SetLabel")) ~= "function" then return nil end
+    local p = U.ParentOf(fs)
+    if not p or type(rawget(p, "SetLabel")) ~= "function" then return nil end
     for _, l in ipairs(Langs() or {}) do
         if l.key == "enUS" and s == tostring(l.label) .. TAIL then return Lg.NAME .. TAIL end
     end

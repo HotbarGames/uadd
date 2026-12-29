@@ -97,8 +97,8 @@ function S.Install() Collect() end
 -- The box around FontString fs fitted again: `from` is the label width it was fitted to, `to` the
 -- width to fit now (our words in our font, or Auto Potion's English in its own font).
 function S.Refit(fs, from, to)
-    local b = fs.GetParent and fs:GetParent()
-    if type(b) ~= "table" or not b.GetObjectType or type(from) ~= "number" or type(to) ~= "number" then return end
+    local b = U.ParentOf(fs)
+    if not b or not b.GetObjectType or type(from) ~= "number" or type(to) ~= "number" then return end
     local kind = b:GetObjectType()
     if kind == "Button" and b.GetFontString and b:GetFontString() == fs and b.SetWidth then
         b:SetWidth(math.max(BUTTON_MIN, to + BUTTON_PAD))

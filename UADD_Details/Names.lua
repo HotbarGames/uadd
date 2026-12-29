@@ -61,7 +61,7 @@ end
 N.Named = Named
 
 local function Call(t, m, ...)
-    local f = type(t) == "table" and t[m]
+    local f = U.CanRead(t) and t[m]
     if type(f) ~= "function" then return nil end
     local ok, v = pcall(f, t, ...)
     if ok then return v end

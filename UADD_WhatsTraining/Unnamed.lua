@@ -42,7 +42,7 @@ local function Look(f)
     local ui = rawget(_G, "UIParent")
     if not ui then return nil end
     local p, top, n = f, nil, 0
-    while type(p) == "table" and n < 15 do
+    while U.CanRead(p) and n < 15 do
         if p == ui then break end
         if p.GetName and p:GetName() ~= nil then return nil end   -- named: Own.lua's test, not ours here
         top = p

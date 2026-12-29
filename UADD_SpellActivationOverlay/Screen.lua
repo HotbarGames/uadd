@@ -35,8 +35,8 @@ end
 
 -- A variant dropdown's shown text, by where it is (its frame's name), never by its words.
 local function InDropdown(fs)
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" or type(p.GetName) ~= "function" then return false end
+    local p = U.ParentOf(fs)
+    if not p or type(p.GetName) ~= "function" then return false end
     local okN, name = pcall(p.GetName, p)
     return okN and type(name) == "string" and sub(name, 1, 16) == "OptionSubValues_"
 end

@@ -81,20 +81,20 @@ R.cards = function()
 
     local feed = CreateFrame("Frame", "OneForAllLootFeed", UIParent)
     feed:SetSize(260, 200)
+    local fonts = {}
     local function Entry(text)
         local e = CreateFrame("Frame", nil, feed)
         e:SetSize(252, 20)
         e.text = e:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         local f = e.text:GetFont() e.text:SetFont(f, 14, "OUTLINE")             -- QoL.lua feedAdd: by hand, size 14
         e.text:SetWidth(226) e.text:SetWordWrap(false)
+        fonts[#fonts + 1], set[e.text] = { e.text:GetFont() }, text             -- ours from birth (Born.lua)
         e.text:SetText(text)
         return e.text
     end
     local tailor = UADD.Glossary.Text("prof.tailoring")
     local feeds = { Entry("Tailoring 205"), Entry("Plonk Shield 12"), Entry("Wobbly Gizmo 5"),
         Entry("Wobble Ward 7") }                                                -- 4: ours wider than its 226: English
-    local fonts = {}
-    for i, fs in ipairs(feeds) do fonts[i] = { fs:GetFont() } end
     local function Font(fs, want)                   -- its font as want (path, size, flags), or ours at its own size
         local p, size, flags = fs:GetFont()
         if want then return p == want[1] and size == want[2] and flags == want[3] end

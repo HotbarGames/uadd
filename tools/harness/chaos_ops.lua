@@ -179,13 +179,27 @@ end
 
 -- The addon's windows closed: every frame its code made, hidden; also its own parts loaded later (Bagnon_Config's
 -- settings pages are Bagnon's windows too: left shown, the box guard's sweep, which now reaches all, counted them).
+local hid = {}
 function C.HideOwn(addon)
     for f, a in pairs(C.frames) do
-        if (a == addon or a:sub(1, #addon + 1) == addon .. "_") and f.Hide then pcall(f.Hide, f) end
+        if (a == addon or a:sub(1, #addon + 1) == addon .. "_") and f.Hide then
+            if f.IsShown and f:IsShown() then hid[#hid + 1] = f end
+            pcall(f.Hide, f)
+        end
     end
     local map = rawget(_G, "WorldMapFrame")
     if type(map) == "table" and map.Hide then pcall(map.Hide, map) end
     H.pump(5)
+end
+
+-- What HideOwn hid, shown again. An edit box that takes the keyboard when shown (the addon's own way, UADD or not)
+-- gives it back, as a player's click elsewhere: "the keyboard is free at the end" looks for one UADD left behind.
+function C.ShowOwn()
+    local had = GetCurrentKeyBoardFocus()
+    for i = #hid, 1, -1 do pcall(hid[i].Show, hid[i]) hid[i] = nil end
+    H.pump(5)
+    local now = GetCurrentKeyBoardFocus()
+    if now and now ~= had then now:ClearFocus() end
 end
 
 -- UADD's own error lines in chat since line n.

@@ -40,8 +40,8 @@ local function Roots()
     for name, f in pairs(_G) do
         if type(name) == "string" and name:sub(1, #PREFIX) == PREFIX and type(f) == "table"
             and type(f.GetObjectType) == "function" and type(f.GetParent) == "function" then
-            local ok, p = pcall(f.GetParent, f)
-            local pn = ok and p and type(p.GetName) == "function" and select(2, pcall(p.GetName, p)) or nil
+            local p = U.ParentOf(f)
+            local pn = p and type(p.GetName) == "function" and select(2, pcall(p.GetName, p)) or nil
             if type(pn) ~= "string" or pn:sub(1, #PREFIX) ~= PREFIX then roots[#roots + 1] = f end
         end
     end

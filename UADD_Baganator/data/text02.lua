@@ -1,10 +1,14 @@
--- Made by tools/make_bgt_text.py build from Baganator 877. Do not edit: change the review files
+-- Made by tools/make_bgt_text.py build from Baganator 878. Do not edit: change the review files
 -- (local/bgt/review_NN.txt) and build again. Only hashes and our Ukrainian.
 -- T: key = Ukrainian (Code.<hash>: UADD.Hash of one string literal of its code). S: what each slot of a
 -- template holds, in order: v value, f free (kept as it is), n game name, t our text.
 local _, ns = ...
 local T = ns.BGT or {}; ns.BGT = T
 local S = ns.SORT or {}; ns.SORT = S
+T["Code.1b61271e"] = "Назавжди"
+T["Code.38b0af87"] = "Клацніть заголовок, щоб негайно очистити."
+T["Code.6949cfd6"] = "Групувати порожні комірки"
+T["Code.0d695507"] = "Предмети"
 T["Code.7fb1478e"] = "Додати ID"
 T["Code.4af9ea59"] = "Додати список предметів за ID предмета"
 T["Code.3e59d6e1"] = "Додавайте до цієї категорії предмети з вікон міні-списків All The Things."

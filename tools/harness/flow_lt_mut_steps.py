@@ -55,8 +55,11 @@ def ours_tip(M):
 def m_link(q, c, M, E, en):
     known = {k: tr(M, s) for k, s in linked(en, M.ITEM).items()}
     lost = {k: (s, tr(M, s)) for k, s in linked(en, "Quix Gizmo").items()}
-    q("m1 a link UALL lacks: line whole English; one it knows: ours",
-      any(cyr(o) and ZORP in o for o in known.values()) and lost and all(o == s for s, o in lost.values()),
+    # the game's own links have a named colour since the triage of 2026-12-28 ("|cnIQ0:"): the same lines ours
+    named = [tr(M, s.replace("|cff1eff00", "|cnIQ0:")) for s in linked(en, M.ITEM).values()]
+    q("m1 a link UALL lacks: line whole English; one it knows: ours, a named colour too",
+      any(cyr(o) and ZORP in o for o in known.values())
+      and len(named) == len(known) and [o.replace("|cnIQ0:", "|cff1eff00") for o in named] == list(known.values()) and lost and all(o == s for s, o in lost.values()),
       [o for _, o in lost.values()][:2])
 
 

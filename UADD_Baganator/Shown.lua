@@ -13,6 +13,8 @@
 --     (U.UALL.Text, lesson 20). Baganator lowers its
 --     own English into the category's search at load, and we never write its locale table: only the drawn label
 --     changes (lesson 14, saved+shown).
+--   * The game's item class names no route has (its default categories, CategoryViews/Constants.lua): the glossary's
+--     word for that class, the English read from the game by the class number. Only the drawn label (lesson 14).
 -- A part a route cannot give yet ("not now") marks P.asked, so no miss is kept and the text is asked again.
 
 local _, ns = ...
@@ -26,6 +28,11 @@ local CYR = "[\208-\210]"
 local GLOBALS = { SEARCH = "ui.search", DELETE = "ui.delete", NAME = "ui.name" }
 local ITEMS = { ["Code.3a7e2f4a"] = true }                 -- CATEGORY_HEARTHSTONE: the item's name
 local MAXPARTS = 4
+-- Enum.ItemClass number (or the game's global) -> our glossary word.
+local CLASS = { [0] = "item.consumable", [1] = "item.bag", [2] = "gear.weapon", [3] = "gear.gem", [4] = "gear.armor",
+    [5] = "item.reagent_class", [6] = "gear.projectile", [7] = "bag.trade_goods", [8] = "item.enhancement",
+    [9] = "item.recipe", [11] = "item.quiver", [12] = "game.quest", [13] = "item.key", [15] = "item.misc",
+    [16] = "game.glyph", [17] = "game.battle_pets", KEYRING = "bag.keyring", TOY = "game.toy" }
 
 local function P() return ns.Words.P end
 local function Key(s) return "Code." .. U.Hash(s) end
@@ -37,6 +44,20 @@ local function Global(s)
         if en == s and not find(s, CYR) then
             local uk = U.Glossary and U.Glossary.Text and U.Glossary.Text(id)
             if type(uk) == "string" and find(uk, CYR) then return uk end
+        end
+    end
+    return nil
+end
+
+-- An item class's name no route has: our glossary's word for the class. Asked only for a text Words.lua knows as a class.
+function Sh.Class(s)
+    local get = C_Item and C_Item.GetItemClassInfo or rawget(_G, "GetItemClassInfo")
+    for k, id in pairs(CLASS) do
+        local ok, en = true, nil
+        if type(k) == "string" then en = rawget(_G, k) elseif type(get) == "function" then ok, en = pcall(get, k) end
+        if ok and U.Plain(en) == s then
+            local uk = U.Glossary and U.Glossary.Text and U.Glossary.Text(id)
+            return type(uk) == "string" and find(uk, CYR) and uk or nil
         end
     end
     return nil
@@ -102,6 +123,24 @@ end
 -- The cheap tooltip gate's extra yes (Tips.lua): a text whose template with an empty end slot is ours.
 function Sh.Maybe(s)
     return byte(s, #s) == 32 and ns.BGT[Key(s .. "%s")] ~= nil
+end
+
+-- An edit box's hint (Screen.lua asks this for a label in an edit box only): "<words> <sample search>". The sample is a
+-- search term the player can type (a word, a level, a filter): in small letters, so no free name (lesson 7), and
+-- kept as it is, because Baganator's search knows only the English.
+function Sh.Hint(s)
+    s = U.Plain(s)
+    if not s or #s > 120 or find(s, CYR) or find(s, "[\n\t]") or find(s, "  ", 1, true) then return nil end
+    local i, cuts = find(s, " ", 1, true), 0
+    while i and cuts < 12 do
+        local k = Key(sub(s, 1, i) .. "%s")
+        if ns.SORT[k] == "f" and i < #s then
+            local ok, uk = pcall(string.format, ns.BGT[k], sub(s, i + 1))
+            return ok and uk or nil
+        end
+        i, cuts = find(s, " ", i + 1, true), cuts + 1
+    end
+    return nil
 end
 
 -- Words.lua's last try for a whole text: ours, or nil.

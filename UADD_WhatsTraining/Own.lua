@@ -17,7 +17,7 @@ function O.Owned(f)
     if type(f) ~= "table" then return false end
     if owned[f] then return true end
     local p, n = f, 0
-    while type(p) == "table" and n < 15 do
+    while UADD.CanRead(p) and n < 15 do
         if (p.IsForbidden and p:IsForbidden()) or Is(p, "GameTooltip") then return false end
         if owned[p] then                                -- an ancestor already known (rows made later)
             owned[f] = true

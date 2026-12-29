@@ -25,6 +25,7 @@ ns.Born = B
 local KEY = "oneforall"
 local FROM = "AddOns[/\\]OneForAll[/\\]"
 local CARDS = "OneForAllBuffReminder"           -- its buff cards' holder: only its own cards sit in it
+local FEED = "OneForAllLootFeed"                -- its loot feed: a row made in a fight is met at birth too (Feed.lua)
 
 local busy = false              -- our own SetText is running: the hook skips it
 -- Plain tables (the client never frees a frame): only frames of these shapes go in, so few.
@@ -74,12 +75,12 @@ local READ = {
 
 -- Its room: the map's top right third (its own map button sits at the top left), the timer frame's width.
 local function Room(fs, kind)
-    local f = fs:GetParent()
+    local f = U.ParentOf(fs)
     if kind == "craft" then
         local w = f and tonumber(f:GetWidth())
         return w and w > 0 and w or nil
     end
-    local box = f and f:GetParent()
+    local box = U.ParentOf(f)
     local w = box and tonumber(box:GetWidth())
     return w and w > 0 and w / 3 or nil
 end
@@ -148,7 +149,7 @@ end
 -- two nameless frames under it: a row, a row's button)? Cheap tests first (lesson 12): no name, its parent, its size
 -- or its window's mark; then who made it (the stack, once per frame of that shape).
 local function Shape(f)
-    local p = f:GetParent()
+    local p = U.ParentOf(f)                     -- none, or one we may not read: not theirs (lesson 98 again)
     if p == nil or f:GetName() ~= nil then return nil end
     local map, ui = rawget(_G, "WorldMapFrame"), rawget(_G, "UIParent")
     if map ~= nil and (p == map or p == rawget(map, "ScrollContainer")) then
@@ -157,12 +158,12 @@ local function Shape(f)
     elseif p == ui then
         if f:GetWidth() == 200 and f:GetHeight() == 16 and f:GetObjectType() == "Frame" then return "craft" end
         return Top(f) and "menu" or nil
-    elseif p:GetName() == CARDS then
+    elseif p:GetName() == CARDS or p:GetName() == FEED then
         return "card"
     end
     for _ = 1, 2 do
         if p:GetName() ~= nil then return nil end
-        local g = p:GetParent()
+        local g = U.ParentOf(p)
         if g == ui then return Top(p) and "menu" or nil end
         if g == nil then return nil end
         p = g
@@ -171,7 +172,7 @@ local function Shape(f)
 end
 
 local function OnNewText(f)
-    if type(f) ~= "table" then return end
+    if not U.CanRead(f) then return end
     local kind = seen[f]
     if kind == false then return end
     if kind == nil then

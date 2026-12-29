@@ -23,6 +23,30 @@ def bis_shapes(check):
     check(name, not missing, f"not in QoL.lua any more: {missing}")
 
 
+# Step 31's buttons are the pinned GoldButton itself, not a copy of it: a stand-in once had a field the real one lacks,
+# so our fix ran only there (2026-12-28). Its plate, its colours and its pictures are left out.
+GOLD_LUA = """
+local ASSET_ROOT, MapIcon = "", nil
+local FLT = { SetTex = function() end, Desat = function() end, TextC = function(...) return ... end,
+    NewFS = function(p, ...) return p:CreateFontString(...) end }
+local function Plate() return {} end
+%s
+HARNESS.ofaGold = GoldButton
+"""
+
+
+def gold_code():
+    """The pinned UI/Widgets.lua GoldButton as Lua that sets HARNESS.ofaGold; "" when the addon is not there."""
+    try:
+        import ofa_source
+        code = read_text(os.path.join(ofa_source.addon_dir(), "UI", "Widgets.lua"))
+    except Exception:  # noqa: BLE001
+        return ""
+    a = code.find("local function GoldButton(")
+    z = code.find("\nend\n", a)
+    return GOLD_LUA % code[a:z + 4] if a >= 0 and z > a else ""
+
+
 # Step 29 builds its labels on game frames in these shapes (lesson 60: from the pinned code; Born.lua).
 BORN_SHAPES = {
     "UI/MapButton.lua": ('local parent = WorldMapFrame.ScrollContainer or WorldMapFrame',

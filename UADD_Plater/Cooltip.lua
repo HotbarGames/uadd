@@ -35,7 +35,7 @@ end
 local function Host(f)
     local known = ns.Screen and ns.Screen.W and ns.Screen.W.Known
     for _ = 1, DEPTH do
-        if type(f) ~= "table" then return false end
+        if not U.CanRead(f) then return false end
         if known and known(f) then return true end
         local okN, name = pcall(f.GetName, f)
         name = okN and U.Plain(name) or nil

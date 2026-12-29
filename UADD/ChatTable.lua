@@ -10,14 +10,14 @@
 --     the value that was there before. Off, the hold key and the addon's own language are the module's, as ever.
 --   * A value is changed only while it is still ours (or still the English we put): what the addon wrote stays.
 --   * The font is looked at when a chat window gets one, and when the font OBJECT it follows gets one, or an object that
---     one follows (that calls nothing on the window): a post-hook on their setters, it only looks. A few times a second
---     as the net, for a client that does not run the hook on an object: only there a line can be the old one that long.
+--     one follows (that calls nothing on the window): a post-hook on their setters, it only looks. Twice a second, as
+--     the net, for a client that does not run the hook on an object: only there a line can be the old one that long.
 --   * Plain table writes: safe in combat and in an instance.
 -- A word already inside a text the addon keeps for later (a queue) is the module's: UADD_TellMeWhen/ChatLines.lua.
 -- A text an addon SENDS never depends on this player's font (lesson 113): such a key is not switched ("sent").
 
 local U = UADD
-local CYR, POLL = "[\208\209\210][\128-\191]", 0.25
+local CYR, POLL = "[\208\209\210][\128-\191]", 0.5
 local tables, ticker = {}, nil
 
 local function Lacks(frame) return type(frame) == "table" and not U.ChatDraws(frame, "ґ") end
@@ -39,9 +39,15 @@ local function Look(C, bad)
     if bad[all] == nil then bad[all] = U.ChatBad(C.all) end
     if bad[all] ~= C.bad then C.Show(bad[all]) end
 end
-local function Tick()                                    -- each under its own guard: one that fails stops no other
-    local bad = {}
-    for i = 1, #tables do U.SafeCall(Look, tables[i], bad) end
+local function Looks(bad)
+    while bad.at < #tables do
+        bad.at = bad.at + 1
+        Look(tables[bad.at], bad)
+    end
+end
+local function Tick()                                    -- one that fails stops no other: the rest go on under a new guard
+    local bad = { at = 0 }
+    while bad.at < #tables do U.SafeCall(Looks, bad) end
 end
 U.ChatTableTick = Tick                                   -- a font sweep (FontObject.lua) and the checks
 
@@ -84,8 +90,9 @@ local function Window(frame)
     if o ~= follows[frame] then follows[frame] = o Chain(frame) end
 end
 local function HookMain()                                -- cheap: another addon can put its own window there any time
-    pcall(Window, rawget(_G, "DEFAULT_CHAT_FRAME"))
-    pcall(Window, rawget(_G, "SELECTED_CHAT_FRAME"))
+    local main, picked = rawget(_G, "DEFAULT_CHAT_FRAME"), rawget(_G, "SELECTED_CHAT_FRAME")
+    pcall(Window, main)
+    if picked ~= main then pcall(Window, picked) end
 end
 local function HookAll()
     HookMain()

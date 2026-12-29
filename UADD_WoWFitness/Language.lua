@@ -127,7 +127,7 @@ local function Draw(button, en, uk) U.MenuRow(button, en, uk) end
 -- The post-hook: cheap first (its language dropdown is the owner with its options table).
 local function OnMenu(_, owner, root)
     local options = Options()
-    if type(options) ~= "table" or type(owner) ~= "table" or type(root) ~= "table"
+    if type(options) ~= "table" or not U.CanRead(owner) or not U.CanRead(root)
         or rawget(owner, "options") ~= options or type(root.CreateRadio) ~= "function" then
         return
     end

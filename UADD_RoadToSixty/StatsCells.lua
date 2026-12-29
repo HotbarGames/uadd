@@ -27,8 +27,8 @@ local BAR = { JP.Item }
 function S.Name(en, fs)
     local x = U.Plain(en)
     if type(x) ~= "string" or #x > 60 or not find(x, PLACE) or type(fs) ~= "table" then return nil, false end
-    local okP, p = pcall(fs.GetParent, fs)
-    if not okP or type(p) ~= "table" or type(rawget(p, "entry")) == "table" then return nil, false end
+    local p = U.ParentOf(fs)
+    if not p or type(rawget(p, "entry")) == "table" then return nil, false end
     local kinds
     for field, list in pairs(KINDS) do
         if rawget(p, field) == fs then kinds = list break end
@@ -36,8 +36,8 @@ function S.Name(en, fs)
     -- a gear bar's item name (its Gear screen's timeline, 2026-12-21 audit; lesson 56): the bar keeps the frame on
     -- top of it as .top and this text, made on that frame, as .text
     if not kinds then
-        local okG, g = pcall(p.GetParent, p)
-        if okG and type(g) == "table" and rawget(g, "top") == p and rawget(g, "text") == fs then kinds = BAR end
+        local g = U.ParentOf(p)
+        if g and rawget(g, "top") == p and rawget(g, "text") == fs then kinds = BAR end
     end
     if not kinds then return nil, false end
     JP.Unwait()
@@ -61,8 +61,8 @@ function S.Cell(en, fs)
     if type(x) ~= "string" or #x > 40 or type(fs) ~= "table" then return nil end
     local forms = CELL[Key(x)]
     if not forms then return nil end
-    local okP, p = pcall(fs.GetParent, fs)
-    if not okP or type(p) ~= "table" or rawget(p, "label") ~= fs then return nil end
+    local p = U.ParentOf(fs)
+    if not p or rawget(p, "label") ~= fs then return nil end
     local v = rawget(p, "value")
     if type(v) ~= "table" or type(v.GetText) ~= "function" then return nil end
     local okT, t = pcall(v.GetText, v)

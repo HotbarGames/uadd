@@ -148,6 +148,24 @@ end
 function issecretvalue(v)                   -- a C call in the client: kept to a few steps (load_bench counts them)
     return H.secret[v] == true or secretAny[v] == true
 end
+-- A table addons may not read (UADD 1.6.4, 2026-12-28, TellMeWhen's Fonts.lua; lesson 98 again): type() says "table",
+-- but any index, set, call, `#`, `..` or order compare on it throws the client's text; canaccesstable says false, and
+-- issecretvalue says NO (it asks of the value, not of what is inside). By reference it is fine: ==, a table's key.
+local blocked = setmetatable({}, { __mode = "k" })
+local function Blocked()
+    error("attempted to index a table that cannot be accessed while tainted (execution tainted by 'UADD')", 2)
+end
+local blockedMeta = { __index = Blocked, __newindex = Blocked, __call = Blocked, __len = Blocked, __concat = Blocked,
+                      __lt = Blocked, __le = Blocked, __tostring = function() return "<blocked table>" end }
+function H.BlockedTable()
+    local t = setmetatable({}, blockedMeta)
+    blocked[t] = true
+    return t
+end
+function H.IsBlocked(t) return t ~= nil and blocked[t] == true end
+function canaccesstable(t)                  -- a C call in the client: a few steps, as issecretvalue
+    return blocked[t] ~= true and secretAny[t] ~= true
+end
 function H.Secret(on)
     if on then
         stringMeta.__index = function(s, k)

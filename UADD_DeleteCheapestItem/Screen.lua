@@ -42,7 +42,7 @@ local count = 0
 local tipOwner, tipAns
 
 local function Wanted() return ns.WordsWanted() end
-local function Forbidden(f) return type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) end
+local function Forbidden(f) return not U.CanRead(f) or (f.IsForbidden and f:IsForbidden()) end
 
 -- Our font on a text, read back; true when it can draw Cyrillic now.
 local function Font(fs)
@@ -228,7 +228,7 @@ function S.OwnsTip()
         if o == main or known[o] then yes = true break end
         local name = Name(o)
         if name and find(name, "DeleteCheapestItem", 1, true) then yes = true break end   -- its minimap button
-        o = o.GetParent and o:GetParent()
+        o = U.ParentOf(o)
         if not o then break end
     end
     tipOwner, tipAns = first, yes

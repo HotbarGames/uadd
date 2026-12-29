@@ -10,8 +10,16 @@ a stand-in too: UADD.UALL.Spell, .Npc, .Zone, .Item and .Text answer from tables
   6. Foreign frames (the CreateFontString hook, review 5b): a parented frame of another addon making many font
      strings is looked at once, then left at once; a forbidden frame is never asked for its regions, even when its
      name starts with "WhatsTraining"; a frame with no parent yet is not marked, and is ours once it gets one.
-  7. No Lua errors.
+  7. A grimoire drawn without its rank: the item asked with "(Rank N)", the rank cut off the answer; an answer
+     with no such rank, or none at all: English; "not now" is asked again. A title "<demon> • 17": the demon by
+     the NPC route, the count kept; a name only another route knows: English.
+  8. No Lua errors.
+
+  python3 tools/harness/flow_whatstraining_names.py --prove: each cut of Names.lua (CUTS) breaks step 7.
 """
+import gc
+import sys
+
 import flow_whatstraining as fw
 import hashtext
 from flow_whatstraining_texts import rows
@@ -80,6 +88,43 @@ ROWS = ["spell", "trainer", "missing", "later"]
 ENGLISH = {"spell": "Quix Bolt", "trainer": "Zorp the Quixy", "missing": "Quix Gloom", "later": "Quix Tide"}
 
 
+GRIM = {"grim1": "Grimoire of Quix Pact", "grim2": "Grimoire of Quix Lash", "grimodd": "Grimoire of Quix Odd",
+        "grimnone": "Grimoire of Quix None", "grimlater": "Grimoire of Quix Later",
+        "demon": "Zorpling • 17", "nodemon": "Quix Spell • 17"}
+GRIM_UK = {"grim1": "Гримуар Пакту Квікса", "grim2": "Гримуар Удару Квікса", "grimlater": "Гримуар Чекання Квікса",
+           "demon": "Зорпік • 17"}
+CUTS = {        # --prove: a cut of Names.lua: the text there, what stands in its place
+    "rank": ("not en:find(RANKED)", "true"),
+    "ranks": ("RANKED, RANKS = { \"Item\" }, \"^Grimoire of %u\", 3", "RANKED, RANKS = { \"Item\" }, \"^Grimoire of %u\", 1"),
+    "tail": ("return uk:match(\"^([^()]+) %(Ранг \" .. rank .. \"%)$\")", "return uk"),
+    "wait": ("if wait then return nil, true end", ""),
+    "count": ("if head then", "if false then"),
+    "npc": ("ns.Words.Name(head, NPC)", "ns.Words.Name(head, BARE)"),
+}
+
+
+def _grimoires(check, c, N, wait):
+    item = N.names["Item"]
+    for key, rank in (("grim1", 1), ("grim2", 2), ("grimlater", 1)):
+        item[lua_str(f"{GRIM[key]} (Rank {rank})")] = lua_str(f"{GRIM_UK[key]} (Ранг {rank})")
+    item[lua_str(GRIM["grimodd"] + " (Rank 1)")] = lua_str("Гримуар Дива Квікса")
+    N.names["Npc"][lua_str("Zorpling")] = lua_str("Зорпік")
+    N.names["Spell"][lua_str("Quix Spell")] = lua_str("Чари Квікса")
+    late = lua_str(GRIM["grimlater"] + " (Rank 1)")
+    N.later[late] = True
+    for key, en in GRIM.items():
+        N.make(key, lua_str(en))
+    wait()
+    got = {k: txt(N.shown(k)).replace("·", "•") for k in GRIM}
+    N.later[late] = None
+    c.H.time = c.H.time + 1.1
+    N.set("grimlater", lua_str(GRIM["grimlater"]))
+    got["again"] = txt(N.shown("grimlater"))
+    want = {**GRIM, **{k: GRIM_UK[k] for k in ("grim1", "grim2", "demon")}, "again": GRIM_UK["grimlater"]}
+    check("names 7: a grimoire without its rank: the item's name by rank, the rank cut off; a demon's title with its count",
+          got == want and N.cyr("grim1"), {k: v for k, v in got.items() if v != want[k]})
+
+
 def _rank():
     """What's Training?'s own English of the rank line, from the installed addon (None: no such line)."""
     for en, kind in rows():
@@ -87,6 +132,27 @@ def _rank():
             if hashtext.key(line) == RANK_ID:
                 return line
     return None
+
+
+def prove():
+    """Each cut: a fresh game without that part of Names.lua; step 7 must fail. Returns the exit code."""
+    bad = 0
+    for name, (old, new) in CUTS.items():
+        got = []
+
+        def pre(c, M, name=name, old=old, new=new):
+            M.addCut(lua_str(name), "Names.lua", lua_str(old), lua_str(new))
+            M.cut = lua_str(name)
+            c.H.boxQuiet = True             # a mutant's boxes are its point, not a finding
+        c, M = fw._game([fw._stand_in(), fw._addon("UADD"), fw._addon(fw.MODULE)], "enUS", pre=pre)
+        c.lua.execute(STUB)
+        _grimoires(lambda n, ok, d="", got=got: got.append(bool(ok)), c, c.H.wtNames, lambda M=M: M.wait(0.1))
+        fine = bool(M.wasCut) and got == [False]
+        bad += not fine
+        print(("ok    " if fine else "FAIL  ") + f"cut {name}: cut={bool(M.wasCut)}, step 7 ok={got}")
+        del c, M
+        gc.collect()
+    return 1 if bad else 0
 
 
 def run(check, facts):
@@ -145,6 +211,7 @@ def run(check, facts):
     before, after, cyr = N.orphan(wait)
     check("names 6: a frame with no parent yet is not marked: once under What's Training?'s window, ours",
           (txt(before), txt(after), bool(cyr)) == ("Quix Bolt", UK["Quix Bolt"], True), (txt(before), txt(after), cyr))
+    _grimoires(check, c, N, wait)
     fw._errors(c, check, "names")
 
 
@@ -162,3 +229,7 @@ def _rank_line(check, M, N, wait):
     got, miss = txt(N.shown("rank")), txt(N.shown("rank2"))
     check("names 4: the rank line: ours around UALL Forever's spell name, in our font; an unknown spell: English",
           got == want and want != line and N.cyr("rank") and miss == en % (3, "Quix Gloom"), (got, want, miss))
+
+
+if __name__ == "__main__":
+    sys.exit(prove())

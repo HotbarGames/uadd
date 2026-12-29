@@ -30,7 +30,7 @@ local seen = setmetatable({}, { __mode = "k" })         -- FontString or child f
 
 local function Find(f)
     for _ = 1, DEPTH do
-        if type(f) ~= "table" or f == UIParent or type(f.GetParent) ~= "function" then return false end
+        if not U.CanRead(f) or f == UIParent or type(f.GetParent) ~= "function" then return false end
         local known = inside[f]
         if known ~= nil then return known end
         local name = type(f.GetName) == "function" and U.Plain(f:GetName())

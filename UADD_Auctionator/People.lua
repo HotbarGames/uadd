@@ -11,10 +11,10 @@ local PEOPLE = { otherSellers = true, bidder = true }
 
 -- Does f show people's names? parent: f's parent when the caller has it (Screen.lua's walk).
 function ns.People(f, parent)
-    if type(f) ~= "table" then return false end
+    if not UADD.CanRead(f) then return false end
     local col = rawget(f, "columnName")
     if col ~= nil then return PEOPLE[col] == true end
     if rawget(f, "translators") ~= nil then return true end
     if parent == nil and f.GetParent then parent = f:GetParent() end
-    return type(parent) == "table" and (rawget(parent, "Author") == f or rawget(parent, "PastAuthor") == f)
+    return UADD.CanRead(parent) and (rawget(parent, "Author") == f or rawget(parent, "PastAuthor") == f)
 end

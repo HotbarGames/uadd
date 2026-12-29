@@ -100,6 +100,7 @@ def game(saved=None, cut=None):
     box = c.H.saocut
     if cut:
         box.file, box.old, box.new = (lua_str(x) for x in cut[:3])
+        c.H.boxQuiet = True        # a mutant's boxes are wanted (its step fails), not a finding (lesson 45)
     for f in ("flow_sao_base.lua", "flow_sao.lua"):
         c.lua.execute(read_text(os.path.join(HERE, f)))
     c.start()

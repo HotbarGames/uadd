@@ -17,7 +17,7 @@ local function Owned(tip)
     v = false
     local f = owner
     for _ = 1, 12 do
-        if type(f) ~= "table" or type(f.GetName) ~= "function" or type(f.GetParent) ~= "function" then break end
+        if not U.CanRead(f) or type(f.GetName) ~= "function" or type(f.GetParent) ~= "function" then break end
         local okn, name = pcall(f.GetName, f)
         if okn and not U.Secret(name) and name == "MastercraftFrame" then v = true break end
         local okp, p = pcall(f.GetParent, f)

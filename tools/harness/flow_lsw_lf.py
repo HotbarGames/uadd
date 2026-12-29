@@ -178,7 +178,12 @@ def _serve(rel, old, new):
 
 def _cuts():
     import lsw_scan
-    return [("lf 1", "sets locale", lambda: _serve("Module.lua", "local TARGET = \"LayerSwap\"\n",
+    return [("late panel", "birth", lambda: _serve("Screen.lua", "maybe[parent], rootsStale, ours = true, true, true",
+                                                  "ours = false")),
+            ("panel heading", "search", lambda: _serve("Screen.lua", "        U.SafeCall(Search)\n", "")),
+            ("late panel", "any frame", lambda: _serve("Screen.lua", "    return Has(f, \"swapButton\") and Has(f, \"hostButton\") and Has(f, \"lineButton\") and Bare(f)",
+                                                      "    return Bare(f)")),
+            ("lf 1", "sets locale", lambda: _serve("Module.lua", "local TARGET = \"LayerSwap\"\n",
                                                    "local TARGET = \"LayerSwap\"\nLayerSwapLocale = {}\n")),
             ("lf 3", "no {n} slots", lambda: _patch(lsw_scan, "lf_template", lambda text, escaped=False: text)),
             ("lf 3", "no LF read", lambda: _patch(lsw_scan, "FILL", "\0")),
@@ -192,7 +197,7 @@ def prove(run_checks):
         undo = cut()
         try:
             cs, _ = run_checks()
-            failed = [f"{x.name} [{x.detail}]" for x in cs if step + ":" in x.name and not x.ok]
+            failed = [f"{x.name} [{x.detail}]" for x in cs if (step + ":" in x.name or x.name == "lsw: " + step) and not x.ok]
         except Exception as e:                         # the cut broke the flow itself: no proof
             failed = []
             print(f"  flow stopped: {e!r}"[:300])

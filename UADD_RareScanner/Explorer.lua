@@ -76,8 +76,8 @@ end
 local function Rec(fs)
     local rec = rows[fs]
     if rec then return rec end
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" or rawget(p, "Name") ~= fs or type(p.GetElementData) ~= "function" then
+    local p = U.ParentOf(fs)
+    if not p or rawget(p, "Name") ~= fs or type(p.GetElementData) ~= "function" then
         return nil
     end
     local okd, d = pcall(p.GetElementData, p)

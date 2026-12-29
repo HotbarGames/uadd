@@ -40,6 +40,9 @@ import test_tip_shared as shared  # noqa: E402
 # Gated (lesson 84): the owner's answer kept per fill, forgotten at each clear: 1.600M (1.595M without TipLone).
 # 2026-12-27: BetterBlizzFrames: 1.600M without its hook, 1.652M with it on each line. Not raised: it asks the owner
 # once a fill, at SetOwner, and joins the fan only at the first tooltip of its own (Chat.lua Owner; NO_GATE cuts it).
+# 2026-12-29: counted finely (a sample per 13 steps), as lesson 84 asks near a budget: one per 50 said 1.602-1.606M for
+# an exact 1.5989M (1.5962M before U.CanRead, the question a table addons may not read needs); 13 says 1.5983M in 7 s
+# more a run, every step in 9 minutes more. Not raised.
 REFILL_STEPS = 1601000
 FILLS = 20
 NO_GATE = ("UADD_BetterBlizzFrames", "Chat.lua", "    mine = false\n", "    mine = true tips.Install()\n")
@@ -182,7 +185,7 @@ class Bench(unittest.TestCase):
         import tip_bench
         b, B = tip_bench.make(cuts)
         d = tip_bench.digest(B)
-        _, same = tip_bench.stacks(b, B, False, FILLS, 5000)
+        _, same = tip_bench.stacks(b, B, False, FILLS, 5000, p=13)     # finely: the count is near its budget
         return {"digest": d, "refill": same["uadd"], "cuts": b.cuts_made, "errors": b.c.errors()[b.load_errors:]}
 
     def test_refill_budget_and_same_output(self):

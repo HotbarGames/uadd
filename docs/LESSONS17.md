@@ -67,3 +67,47 @@ whoever puts our font on a line it did not write asks U.Glue right after, there 
 another font, proves nothing. A player's own text is known by what it shows after the swap too. Fixed in
 `UADD_OpenMap/Tooltip.lua` (Take, in combat too) and `Popup.lua` (the notes in the shared-pins question). Check:
 `flow_openmap_nodes.py --prove` steps 13-16, mutants `dot`, `dotfight`; `flow_openmap_popup.py`.
+
+**Lesson 5 again, a button that measures itself only in its own setter (UADD_OneForAll, 2026-12-28).** The owner's
+shot: «Інструменти» past the right edge of a tool's back button. OneForAll's GoldButton puts its icon and its words in
+the middle by the words' width, and grows for longer ones, but only at its making and in its own SetLabel; ours comes by
+SetText, so the place stayed the English one. No rule saw it: Fit.lua knew only the labels it lists, and the client cuts
+nothing there. Rule: where an addon's own function lays a label out, our text on it needs that same function after it,
+and after its font. Fixed for every GoldButton in `UADD_OneForAll/ButtonRoom.lua`. Our first fix ran only in the test: the
+stand-in button had a field (`_place`) that the real one lacks (lesson 60; a review found it). So the flow now runs the
+pinned GoldButton itself (`flow_ofa_shapes.py` `gold_code`). Check: `flow_ofa.py --prove` step 31, mutants `gold*`.
+
+**Lessons 56 and 108 again, a reader that answers "not mine" for a known frame (UADD_OneForAll, 2026-12-28).** Each
+looted item's name in the loot feed was English since the module began: its reader knew only the feed's skill lines and
+gave nil for the rest, with no U.Lost, and a line lives 4.5 seconds, so no log ever held it. Rule: once a reader knows the
+frame, every line of it it leaves English says why; a name lost its id on the way: take it from the message the addon
+read (the chat link). Fixed in `Feed.lua`. Check: `flow_ofa.py --prove` step 31, mutants `feed*`.
+
+**Lesson 98 again, a table addons may not read (TellMeWhen, 2026-12-28).** UADD_TellMeWhen was off for a session in the
+owner's game (1.6.4) after 5 times "attempted to index a table that cannot be accessed while tainted" at its climb over
+a new frame's parents. The client keeps some frames from addons: `type()` says "table", yet any index, call, rawget or
+loop on one throws, and U.Secret need not say yes to it. Every CreateFrame of the game reaches our handlers, so any
+module that looks at a parent could go the same way; 39 more folders read such an answer after a type test only. Rule: a
+frame the game gives us (a parent, a tooltip's owner, a hook's argument, a child in a list) is asked with `U.CanRead`
+before its first index, or taken with `U.ParentOf` / `U.OwnerOf` (a readable one or nil), never by `type(x) == "table"`
+alone. No answer means "not ours": the text stays English. By reference (`==`, as a table's key) it is safe. The core
+keeps such a parent from every U.OnNewFrame and U.OnNewFontString handler (`UADD/Widgets.lua`) and leaves it out of
+U.Children and U.Regions (`UADD/Guard.lua`). Fix: `UADD/Access.lua` and each place. Check: `python3 -m unittest
+tools.test_frame_access` (the source: an answer read, never asked) and `tools/harness/chaos_blocked.py --prove` (in the
+chaos test: every module meets one each way the game gives it, 6 times).
+
+**Lesson 6 again, a colour code with a name (UADD_LootTriage, 2026-12-28).** A tooltip line with an item link stayed
+English 239 times in one evening, though we had its words. The game's own item links start with a named colour
+(`|cnIQ0:`, the item's quality), not with `|c` and 8 hex digits; our reader took 10 characters for the code, ate the
+start of the link, and found no link. The harness fed only links with hex digits, so every test passed. Rule: a colour
+code ends after 8 hex digits, or at the ":" of `|cn<name>:`; a reader of links or coloured text takes both
+(`ColourEnd` in `UADD/CodeText.lua`). A stand-in's item link has the named colour, as the game's. Check:
+`python3 tools/harness/flow_lt.py --prove` (step m1, mutant "named").
+
+**Lessons 2 and 64 again, a window that lost its name (UADD_LayerSwap, 2026-12-29).** LayerSwap 1.14.92 makes its panel
+without a name (`Layer.frameName` gives nil). Our walk looked for `LayerSwapPanel` in _G, so the whole panel, its main
+window, was English again, with no error and no drift: the string is still in its code, so `drift_hooks.py` found it.
+Rule: a name in the addon's code is no proof that a frame has it. A main window is known by its name or by its own fields
+(its buttons), looked for among UIParent's children once, and later as its parts are made. Fixed in `Screen.lua`
+(Panel, Adopt, OnCreate). The stand-in's panel is nameless too. Check: `flow_lsw.py --prove`, mutants `birth`, `search`,
+`any frame`.

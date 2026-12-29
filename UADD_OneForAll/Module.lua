@@ -85,6 +85,7 @@ local function Begin()
     U.SafeCall(Screen.Install)
     U.SafeCall(Caps.Install)
     U.SafeCall(Born.Install)
+    U.SafeCall(W.Feed.Install)
     Sync()
 end
 
@@ -94,6 +95,7 @@ local function End()
     U.SafeCall(Screen.Remove)
     U.SafeCall(Caps.Remove)
     U.SafeCall(Born.Remove)
+    U.SafeCall(W.Feed.Remove)
     W.Forget()
 end
 ns.Begin, ns.End = Begin, End

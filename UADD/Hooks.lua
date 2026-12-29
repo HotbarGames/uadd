@@ -164,8 +164,8 @@ function H.Busy() return busy end
 
 -- A game tooltip's line (Lines.lua, OpenMap's shared lines): no hook of ours, no file by hand (lesson 18).
 local function TipLine(fs)
-    local p = fs.GetParent and fs:GetParent()
-    return type(p) == "table" and type(p.GetObjectType) == "function" and p:GetObjectType() == "GameTooltip"
+    local p = U.ParentOf(fs)
+    return p ~= nil and type(p.GetObjectType) == "function" and p:GetObjectType() == "GameTooltip"
 end
 
 local function NoHook(fs)

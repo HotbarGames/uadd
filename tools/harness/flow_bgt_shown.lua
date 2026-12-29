@@ -17,6 +17,7 @@ R[16] = function()
     Put("Wobbly Gizmos", "Хиткі гаджети")
     Put("Wobbly gold: %s", "Хитке золото: %s", "v")
     Put("Plonk", "Плонкування гаджетів")
+    Put("Rummage, have a go at %s", "Порийтеся, наприклад %s", "f")
     ns.Words.Forget()
     ns.Screen.W.Forget()
     local function Drawn(en) S.title:SetText(en) M.wait(0.1) return S.title:GetText() end
@@ -66,7 +67,53 @@ R[16] = function()
     got = Drawn(row)
     Res(out, "its indented hearthstone row once the route is ready: ours (no miss was kept)",
         got == "      |cffffffffКамінь Повернення|r", got)
+    -- the owner's shot of 2026-12-28: a default category named by an item class no route has
+    local info, asked = C_Item.GetItemClassInfo, 0
+    C_Item.GetItemClassInfo = function(i) return i == 0 and "Consumable" or i == 7 and "Trade Goods" or nil end
+    A.Text = function(s)
+        if s == "Trade Goods" then return "Товари для Ремесел" end
+        if s == "Consumable" then asked = asked + 1 return nil, asked == 1 end
+        return text(s)
+    end
+    ns.Words.Forget()
+    ns.Screen.W.Forget()
+    got = Drawn("|cffffffffConsumable|r")
+    Res(out, "an item class while the route is not ready: English, asked again", got == "|cffffffffConsumable|r", got)
+    S.title:SetText("x") M.wait(0.05)
+    got = Drawn("|cffffffffConsumable|r")
+    Res(out, "an item class no route has: the glossary's word, colour kept", got == "|cffffffffВитратне|r", got)
+    got = Drawn("Consumable")
+    Res(out, "the same class name alone: the glossary's word", got == "Витратне", got)
+    got = Drawn("Trade Goods")
+    Res(out, "an item class the route has: the route's word first", got == "Товари для Ремесел", got)
+    C_Item.GetItemClassInfo = info
     A.Text = text
+
+    -- the search box's hint, put in anew at each show; what is typed is never changed
+    ns.Words.Forget()
+    local box = S.box
+    box.Instructions = box:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    box.Instructions:SetPoint("LEFT")
+    box.Instructions:SetText("Rummage, have a go at plonk")
+    box:SetText("Plonk Gizmos")
+    ns.Screen.Later()
+    M.wait(0.5)
+    got = box.Instructions:GetText()
+    Res(out, "the search box's hint: ours, the sample word as it is", got == "Порийтеся, наприклад plonk", got)
+    box.Instructions:SetText("Rummage, have a go at wobble")
+    got = box.Instructions:GetText()
+    Res(out, "the hint put in anew: ours at once", got == "Порийтеся, наприклад wobble", got)
+    box.Instructions:SetText("Rummage, have a go at ~wobble|plonk&<40")
+    got = box.Instructions:GetText()
+    Res(out, "a hint with the search's own signs: ours, the sample as it is", got == "Порийтеся, наприклад ~wobble|plonk&<40", got)
+    got = Drawn("Rummage, have a go at wobble")
+    Res(out, "the same words outside an edit box: no small-letter name in a slot", got == "Rummage, have a go at wobble", got)
+    box.Instructions:SetText("Rummage, have a go at wobble")
+    Res(out, "the typed text stays, though it is a text of ours", box:GetText() == "Plonk Gizmos", box:GetText())
+    SlashCmdList.UADD("bgt off") M.wait(0.1)
+    got = box.Instructions:GetText()
+    Res(out, "off: the hint's English back", got == "Rummage, have a go at wobble", got)
+    SlashCmdList.UADD("bgt on") M.wait(0.5)
 
     local tw = ns.TipWords()
     Res(out, "a gold line with its value left out: the tooltip gate lets it in", tw.Maybe("Wobbly gold: ") == true)

@@ -267,11 +267,12 @@ def run_checks():
 
 if __name__ == "__main__":       # alone: python3 tools/harness/flow_whatstraining.py [--prove]
     if "--prove" in sys.argv:           # the mutants of the font-object step, then of the recipe-sources step
+        import flow_whatstraining_names
         import flow_whatstraining_objs
         import flow_whatstraining_reach
         a = flow_whatstraining_objs.prove()
         b = flow_whatstraining_reach.prove()
-        sys.exit(a or b)
+        sys.exit(flow_whatstraining_names.prove() or a or b)
     cs, fs = run_checks()
     for x in cs:
         print(("ok    " if x.ok else "FAIL  ") + x.name + (f"  [{x.detail}]" if x.detail else ""))

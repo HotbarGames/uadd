@@ -83,10 +83,9 @@ local function InMap(owner)
     local root, f = rawget(_G, JOURNEY), owner
     v = false
     for _ = 1, 10 do
-        if type(f) ~= "table" or type(f.GetParent) ~= "function" then break end
+        if not f then break end
         if f == root then v = true break end
-        local ok, p = pcall(f.GetParent, f)
-        f = ok and p or nil
+        f = U.ParentOf(f)
     end
     if root ~= nil then under[owner] = v end
     return v
@@ -95,8 +94,8 @@ local function MapName(s)
     if type(s) ~= "string" or #s > 60 or not find(s, BARE) then return false end
     local tip = rawget(_G, "GameTooltip")
     if type(tip) ~= "table" then return false end
-    local ok, owner = pcall(tip.GetOwner, tip)
-    if not ok or type(owner) ~= "table" then return false end
+    local owner = U.OwnerOf(tip)
+    if not owner then return false end
     local okN, n = pcall(tip.NumLines, tip)
     if not okN or type(n) ~= "number" or (n < 2 and rawget(owner, "title") ~= s) then return false end
     return InMap(owner)

@@ -49,14 +49,13 @@ end
 -- The Life page's body holding fs, or nil.
 local function Body(fs)
     if type(fs) ~= "table" or type(fs.GetParent) ~= "function" then return nil end
-    local okP, body = pcall(fs.GetParent, fs)
-    if not okP or type(body) ~= "table" then return nil end
+    local body = U.ParentOf(fs)
+    if not body then return nil end
     if proven[body] then return body end
     local seen = refused[body]
     if seen and Now() - seen < AGAIN then return nil end
-    if type(body.GetParent) ~= "function" then return nil end
-    local okB, box = pcall(body.GetParent, body)
-    if not okB or type(box) ~= "table" then return nil end
+    local box = U.ParentOf(body)
+    if not box then return nil end
     local ours = ns.RTS and ns.RTS[TITLE]
     for _, r in ipairs(U.Regions(box)) do
         local t = Text(r)

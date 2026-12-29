@@ -113,8 +113,8 @@ local function FitLater()
     if C_Timer and C_Timer.After then C_Timer.After(0, Run) else Run() end
 end
 local function TabLabel(fs)
-    local ok, p = pcall(fs.GetParent, fs)
-    if not ok or type(p) ~= "table" then return false end
+    local p = U.ParentOf(fs)
+    if not p then return false end
     local okN, name = pcall(p.GetName, p)
     name = okN and U.Plain(name) or nil
     return type(name) == "string" and find(name, TABS, 1, true) == 1

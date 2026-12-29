@@ -129,11 +129,7 @@ function Gm.Back(ua)
     return back[ua] or nil
 end
 
-local function Parent(f)
-    if type(f) ~= "table" or type(f.GetParent) ~= "function" then return nil end
-    local ok, p = pcall(f.GetParent, f)
-    return ok and type(p) == "table" and p or nil
-end
+local Parent = U.ParentOf
 
 local function Keyed(parent, child, keys)
     if not parent then return false end

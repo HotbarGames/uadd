@@ -56,8 +56,8 @@ end
 -- (Core/APIStops.lua; its "Stop %d of %d: %s" shape is not ours). Its ArrivalTitle shows that same routeTitle first,
 -- else its own label: the player's when it reads as the Progress line does. The rest of its windows hold no such text.
 local function PlayerLabel(fs)
-    local parent = fs:GetParent()
-    if not arrows[parent] then return false end
+    local parent = U.ParentOf(fs)
+    if not parent or not arrows[parent] then return false end
     local progress = rawget(parent, "Progress")
     if fs == progress then return true end
     if fs ~= rawget(parent, "ArrivalTitle") or type(progress) ~= "table" then return false end
@@ -76,7 +76,7 @@ local function Tracked(fs)
         if type(p.GetParent) ~= "function" then break end
         p = p:GetParent()
         if p == sec then tracked[fs] = true return "in" end
-        if p == nil or p == ui or type(p) ~= "table" then break end
+        if p == ui or not U.CanRead(p) then break end
     end
     return tracked[fs] and "out" or nil
 end
@@ -135,7 +135,7 @@ local function Kind(f)
     if panel == nil then return nil end
     for _ = 1, 6 do
         if p == panel then return "row" end
-        if p == ui or type(p) ~= "table" or type(p.GetParent) ~= "function" then return nil end
+        if p == ui or not U.CanRead(p) or type(p.GetParent) ~= "function" then return nil end
         p = p:GetParent()
     end
     return nil

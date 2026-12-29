@@ -81,7 +81,19 @@ end
 -- "stack overflow" (a map layer of thousands of lines). Over U.MAX_KIDS, or on a throw: an empty list, so the
 -- texts there stay English and the walk goes on (tools/test_walk_overflow.py).
 U.MAX_KIDS = 4000
-local function Pack(ok, ...) if ok then return { ... } end return {} end
+-- One we may not read is left out (its first index would throw in the module's walk, lesson 98 again).
+local CanRead = U.CanRead
+local function Readable(list)
+    local out = {}
+    for i = 1, #list do if CanRead(list[i]) then out[#out + 1] = list[i] end end
+    return out
+end
+local function Pack(ok, ...)
+    if not ok then return {} end
+    local list = { ... }
+    for i = 1, #list do if not CanRead(list[i]) then return Readable(list) end end
+    return list
+end
 local function Reader(f, count, read)
     if Forbidden(f) then return nil end
     local get = f[read]
@@ -253,7 +265,7 @@ end
 
 local function Keyboard()
     local f = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
-    if not f or Forbidden(f) or not f.ClearFocus or not Unseen(f) then stuck = nil return end
+    if not CanRead(f) or Forbidden(f) or not f.ClearFocus or not Unseen(f) then stuck = nil return end
     if stuck ~= f then stuck = f return end      -- the same box on two looks in a row
     stuck = nil
     f:ClearFocus()

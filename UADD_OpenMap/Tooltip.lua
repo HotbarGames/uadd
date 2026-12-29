@@ -24,17 +24,19 @@ ns.Tooltip = T
 if type(UADD) == "table" then UADD.OpenMapTooltip = T end   -- for the checks (tools/harness)
 
 local CYR = "[\208-\210]"   -- the first byte of a Cyrillic letter in UTF-8
+local CanRead = UADD.CanRead
 local hooked = false
 local lines = {}            -- tooltip lines that carry UADD's font object now
 local named = {}            -- a node pin's lines with a game name of ours now -> { en = its English, uk = ours }
 
 -- The owner, or one of its parents, is one of OpenMap's windows.
 local function Ours(owner)
-    local set, f = ns.Screen.RootSet(), owner
+    if not CanRead(owner) or not owner.GetParent then return false end
+    local set, f, top = ns.Screen.RootSet(), owner, UIParent
     for _ = 1, 30 do
-        if type(f) ~= "table" then return false end
         if set[f] then return true end
-        f = f.GetParent and f:GetParent() or nil
+        f = f:GetParent()
+        if f == top or not CanRead(f) then return false end      -- no window of ours is above UIParent
     end
     return false
 end

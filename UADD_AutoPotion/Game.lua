@@ -54,7 +54,7 @@ end
 -- UALL Forever's Ukrainian for the game name FontString fs shows (English en), or nil.
 function G.Text(fs, en)
     if type(en) ~= "string" or en == "" or en:find(CYR) then return nil end
-    local p = fs.GetParent and fs:GetParent()
+    local p = U.ParentOf(fs)
     if p and p.GetObjectType and p:GetObjectType() == "CheckButton" then
         return Uk("Spell", en) or Uk("Item", en)
     end
