@@ -16,8 +16,8 @@ local U = UADD
 local O = {}
 ns.Options = O
 
-local PREFIX = "^RareScanner"                  -- its AceConfig app names start so
-local SKIP = { ["RareScanner Profiles"] = true } -- AceDBOptions' own words (the player's profile names)
+local PREFIX = "^RareScanner" -- its AceConfig app names start so. SKIP: AceDBOptions' own words (profile names); Settings.lua's
+local SKIP = { ["RareScanner Profiles"] = true, ["RareScanner Settings"] = true, ["RareScanner Settings 2"] = true, ["RareScanner Custom NPC"] = true }
 local FIELDS = { "name", "desc", "confirmText" }
 
 local edits = {}                                -- { t, k, en, uk }: one changed field
@@ -33,7 +33,7 @@ local function Pattern(en)
     local out, lit, best, i = { "^" }, "", "", 1
     local function Cut() if #lit > #best then best = lit end lit = "" end
     while i <= #en do
-        local s, e, conv = en:find("^%%[-+ #0]*%d*%.?%d*(%a)", i)
+        local s, e, conv = en:find("^%%[-+#0]*%d*%.?%d*(%a)", i)
         if en:sub(i, i + 1) == "%%" then
             out[#out + 1], lit, i = "%%", lit .. "%", i + 2
         elseif s then

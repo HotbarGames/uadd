@@ -15,6 +15,7 @@ import rs_rules as R  # noqa: E402
 LOCALE = "Locales/RareScanner-enUS.lua"
 SKIP_DIRS = ("Locales/", "ExternalLibs/", "Media/")
 XML_STR = re.compile(r'"([A-Z][A-Z0-9_]+)"')
+PREFIX = re.compile(r"[A-Z][A-Z0-9_]*_")
 
 
 def addon_dir(arg=None):
@@ -71,6 +72,23 @@ def code_uses(addon, keys):
     return uses, lines
 
 
+def built_uses(addon, keys, uses):
+    """{key: [(file, line)]} of the keys no string names whole, but that start with a Lua string ending in "_":
+    AL["DESIGNER_SECTION_"..key] and the prefix arguments of its helpers. The longest such string wins."""
+    heads = {}
+    for rel, p in code_files(addon):
+        if p.suffix == ".lua" and rel not in R.DEAD_FILES:
+            for kind, v, ln in luatok.tokens(luatok.read(p)):
+                if kind == luatok.STR and PREFIX.fullmatch(v):
+                    heads.setdefault(v, []).append((rel, ln))
+    out = {}
+    for key in keys:
+        head = max((h for h in heads if key.startswith(h) and key != h), key=len, default=None)
+        if head and key not in uses and not R.ID_KEY.match(key):
+            out[key] = heads[head]
+    return out
+
+
 def table_ids(addon):
     """{"entity": ids, "event": ids, "map": ids} from RareScanner's Tables (stage 1 map A)."""
     def read(name):
@@ -108,6 +126,7 @@ def source(addon):
         return [], {}
     loc = read_locale(path)
     uses, lines = code_uses(addon, set(loc))
+    uses.update(built_uses(addon, loc, uses))
     ids = table_ids(addon)
     rows, why = [], {}
 

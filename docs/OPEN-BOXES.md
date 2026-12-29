@@ -24,6 +24,10 @@ Latin file back after ours inside the same call, or a file set in the very frame
 addon itself in its own Cyrillic font: a Latin file set on them would stay, with boxes: Dungeon Journal's options, Wuber,
 Questie's options, one EllesmereUI menu row.
 
+Closed 2026-12-29 (found by our own run of the real addon, no in-game look), not in 1.6.4: RareScanner 1.60.1.28's own
+settings window (`/rarescanner`), 184 texts on its 45 pages: labels, notes, buttons, dropdown rows, the alert's preview.
+Fixed: UADD_RareScanner/Settings.lua. Check: `python3 tools/harness/flow_rarescanner_settings.py --prove` (`font`, `menus`).
+
 Closed 2026-12-29 (found by our own run, no in-game look), in 1.6.4 too: with the original-text key held, the middle dot
 of Mastercraft's lines (18 of its texts, "Rare · 5 crafters", and the profile line on both crafters pages): the English
 stays in our font, which has no dot. Fixed: UADD_Mastercraft/TipChar.lua (`ns.LineHeld`, `ns.LineChar`, from Screen.lua);

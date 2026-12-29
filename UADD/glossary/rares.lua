@@ -38,3 +38,13 @@ E{ id = "map.inside", en = "Inside", uk = "Усередині", note = "A rare o
 E{ id = "rare.wanted", en = "Wanted", uk = "Розшукуваний", note = "A rare NPC the player marked as wanted (RareScanner 1.60.1.13). Agrees as needed (розшукувані НІПи)." }
 E{ id = "rare.host", en = "Host", uk = "Господар", note = "The player who found a wanted rare and invites others to it (RareScanner)." }
 E{ id = "rare.mobs", en = "Rare mobs", uk = "Рідкісні монстри", note = "Rare creatures as a group (OpenMap and Road to Sixty use it)." }
+
+-- The window where alerts are designed
+E{ id = "rare.thumbnail", en = "Thumbnail", uk = "Мініатюра", note = "The small picture beside an alert's text. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.time_bar", en = "Time bar", uk = "Смуга часу", note = "The strip on an alert that shrinks until it hides. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.preset_themes", en = "Included themes", uk = "Готові теми", note = "Looks that come with the addon. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.chevron", en = "Chevron", uk = "Кутова стрілка", note = "An arrow shape without a tail. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.bevel", en = "Bevel", uk = "Скошений край", note = "A slanted edge that makes a frame look raised. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.studs", en = "Studs", uk = "Заклепки", note = "Small metal dots on a leather border. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.spotlight", en = "Spotlight", uk = "Прожектор", note = "A light effect over a picture. RareScanner's settings window, 2026-12-29." }
+E{ id = "rare.chat_bubble", en = "Chat bubble", uk = "Хмаринка чату", note = "A speech bubble icon. RareScanner's settings window, 2026-12-29." }

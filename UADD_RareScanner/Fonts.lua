@@ -14,7 +14,7 @@
 
 local _, ns = ...
 local U = UADD
-local F = {}
+local F = { Typed = setmetatable({}, { __mode = "k" }) }       -- Typed: labels of the player's text (Window.lua), as typed
 ns.Fonts = F
 
 local APP = "RareScanner"
@@ -254,9 +254,9 @@ local function Flip(wanted)
         return
     end
     local back = {}
-    for en, uk in pairs(ns.Reverse or {}) do back[uk] = en end
+    for en, uk in pairs(ns.Reverse or {}) do back[uk] = back[uk] == nil and en end   -- 2 English: false, never a guess
     for fs in pairs(own) do
-        local t = fs:GetText()
+        local t = not F.Typed[fs] and fs:GetText()
         local en = t and back[t]
         if en then
             flipped[fs] = { en, t }
@@ -274,9 +274,9 @@ end
 
 -- Decide again for every FontString hooked so far (after the words changed: hold key, on, off).
 function F.Sync()
-    U.SafeCall(Flip, ns.WordsWanted())
     U.SafeCall(ns.Names.Back)                       -- held or off: a rare's name line English again
-    U.SafeCall(ns.Explorer.Sync)                    -- Explorer rows' names English again (held, off), its search hint
+    U.SafeCall(ns.Explorer.Sync)                    -- Explorer rows' names English again (held, off), the game's words
+    U.SafeCall(Flip, ns.WordsWanted())              -- after them: they know their English by the label, Flip by its words
     for fs in pairs(hooked) do U.SafeCall(Decide, fs) end
     if ns.On() then U.SafeCall(F.Scan) end
 end

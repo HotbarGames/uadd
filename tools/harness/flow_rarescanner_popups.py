@@ -8,7 +8,9 @@
 (Options.lua's pop-up walk without the button part of Popups.lua) wants the "on" step to fail.
 """
 import os
+import sys
 
+import flow_rarescanner_settings  # step 14: its settings window, run and proved from here
 import session
 from loader import txt
 
@@ -47,6 +49,8 @@ def run(check, c, M):
     M.uadd("rarescanner on")
     again = _rows(M)
     check("12 popups: on again: each button ours in our font", again == want, again)
+    if "--prove" not in sys.argv:              # its games are its own: no cut of the others' reaches them
+        flow_rarescanner_settings.run(check)
 
 
 def prove(run_checks):
@@ -76,4 +80,4 @@ def prove(run_checks):
         detail = failed[0].detail[:200] if failed else ""
         print(("proof ok  " if failed else "PROOF BAD ") + f"rs popups {name}: " + detail)
         good = good and bool(failed)
-    return good
+    return flow_rarescanner_settings.prove() and good

@@ -120,6 +120,13 @@ function S.Row(kind, i, data, raw)
     return b.Name
 end
 function S.Select(data) picked(data, true) return ex.RareInfo.Name end
+-- Two buttons whose English comes by their own key: Back (the game's word, set at each scan started again) and the one
+-- to delete a group (its text set once, on the first open; another key of its has the same Ukrainian).
+BACK = rawget(_G, "BACK") or "Back"
+ex.ScanRequired.BackButton = CreateFrame("Button", nil, ex, "UIPanelButtonTemplate")
+ex.CustomLoot = { GroupInfo = { DeleteGroup = CreateFrame("Button", nil, ex, "UIPanelButtonTemplate") } }
+function S.Rescan() ex.ScanRequired.BackButton:SetText(BACK) end
+function S.TwoButtons() return ex.ScanRequired.BackButton, ex.CustomLoot.GroupInfo.DeleteGroup end
 function S.Hint() return lists.loot.SearchBox.Instructions end
 function S.Box() return lists.loot.SearchBox end
 
@@ -134,6 +141,7 @@ function S.OpenExplorer()
         local sel = lists.npc.OnElementSelectionChanged
         picked = function(...) return sel(lists.npc, ...) end
         ex.Filters.RestartScanningButton:SetText(AL["EXPLORER_RESCANN"])
+        ex.CustomLoot.GroupInfo.DeleteGroup:SetText(AL["EXPLORER_CUSTOM_ITEMS_DELETE_GROUP"])
         ex.Control.ApplyFiltersButton.tooltip = string.format(AL["EXPLORER_FILTERING_DESC"], AL["EXPLORER_FILTERS"],
             AL["EXPLORER_FILTER_COLLECTIONS"])
         ex.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_SCAN_MANUAL"])

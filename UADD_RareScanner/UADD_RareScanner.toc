@@ -20,10 +20,13 @@ data/text06.lua
 data/text07.lua
 data/text08.lua
 ChatKeys.lua
+Inner.lua
 Module.lua
 Options.lua
 Popups.lua
 Fonts.lua
+Window.lua
+Settings.lua
 Names.lua
 ButtonTitle.lua
 Explorer.lua

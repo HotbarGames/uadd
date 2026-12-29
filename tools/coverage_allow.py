@@ -57,6 +57,18 @@ ALLOW = {
         "G.LEAVE_QUEUE": "not-shown: it only puts the game window's own button word back (queueTimer.lua:238)"},
     "UADD_RareScanner": {
         "G.TSM_API": "not-shown: another addon's table, asked for a price (RSLootTooltip.lua)",
+        "G.ERR_DECLINE_GROUP_S": "not-shown: a pattern it matches a system message with (RSWanted.lua)",
+        "#005973f2": "brand: the two letters every site uses for an NPC's number (RSCustomNpcImportOptions.lua)",
+        "#23aa0839": "brand: the addon's own name, for its own icon (RSDesignerButtonOptions.lua)",
+        "#45cdf4b7": "brand: a sample alert's title, a game place no source has (RSDesignerMixin.lua)",
+        **{k: "not-shown: only number slots and a mark, no word (RSButtonSkin.lua)" for k in ("#0ad42dc6", "#0b876ef9")},
+        **{k: "brand: a border named after the expansion or the game's own art (RSDesignerControls.lua)"
+           for k in ("#42a2be52", "#9c8004fe")},
+        "G.TOY": "not-shown: a line it looks for in the game's own item tooltip (RSLoot.lua)",
+        **{k: "retail-only: the event before the Midnight expansion (MidnightPrePatch.lua)" for k in (
+            "L.CMD_HELP_MIDNIGHT_PRE_PATCH", "L.PRE_PATCH_ADD_WAYPOINT", "L.PRE_PATCH_FIRST_FOUND",
+            "L.PRE_PATCH_MIDNIGHT_MISSING", "L.PRE_PATCH_MIDNIGHT_NO_TIMERS", "L.PRE_PATCH_NEXTSPAWN",
+            "L.PRE_PATCH_SPAWNINGTIMER")},
         **{g: "not-shown: a texture corner number passed to SetVertexOffset (RSOverlayZone.lua), never a text"
            for g in ("G.UPPER_LEFT_VERTEX", "G.LOWER_LEFT_VERTEX", "G.UPPER_RIGHT_VERTEX", "G.LOWER_RIGHT_VERTEX")}},
     "UADD_GearQuestForever": {

@@ -14,6 +14,7 @@ times: one wrap only (one warning per call), RareScanner's own function back on 
 the game, and an alert after it all still works.
 """
 import chaos_cases as K
+import chaos_rarescanner_window      # its own settings window: the real one, shaken in a game of its own
 from chaos_steps import SEED
 from loader import lua_str, txt
 
@@ -142,4 +143,7 @@ def _rs():
     bad = shake()
     if bad:
         raise AssertionError(f"wanted wrap shake ({len(bad)}): " + "; ".join(bad))
+    bad = chaos_rarescanner_window.shake()
+    if bad:
+        raise AssertionError(f"settings window shake ({len(bad)}): " + "; ".join(bad))
     return build()

@@ -32,7 +32,7 @@ OLD = {
     "UADD_ForeverXPBar": 1, "UADD_GatherMate2": 2, "UADD_GearQuestForever": 10, "UADD_LayerSwap": 7,
     "UADD_LeatrixMaps": 1, "UADD_LeatrixPlus": 48, "UADD_LeatrixSounds": 4, "UADD_LiminalPassage": 4,
     "UADD_LiteMount": 109, "UADD_LootTriage": 5, "UADD_Mastercraft": 13, "UADD_OneForAll": 30, "UADD_OpenMap": 18,
-    "UADD_Pawn": 145, "UADD_Plater": 13, "UADD_RareScanner": 7, "UADD_RoadToSixty": 18, "UADD_ShortestPathForever": 5,
+    "UADD_Pawn": 145, "UADD_Plater": 13, "UADD_RareScanner": 5, "UADD_RoadToSixty": 18, "UADD_ShortestPathForever": 5,
     "UADD_SpeedyAutoLoot": 3, "UADD_SpellActivationOverlay": 40, "UADD_Syndicator": 29, "UADD_TellMeWhen": 86,
     "UADD_TomTom": 8, "UADD_WaypointUI": 6, "UADD_WhatsTraining": 17, "UADD_WoWFitness": 10,
     "UADD_WoWForeverFitness": 10,

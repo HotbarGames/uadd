@@ -6,7 +6,8 @@ entry is keyed by its AceLocale key (AL["KEY"]); the English is read from the in
 generator. Run `python3 tools/make_rs_text.py review` to see which text a key is.
 
 Which keys (lead decision, stage 1 map A):
-  - a non-id key named as a string in RareScanner's Lua or XML (not in a file of DEAD_FILES only);
+  - a non-id key named as a string in RareScanner's Lua or XML (not in a file of DEAD_FILES only), or one that
+    starts with a string of its Lua that ends in "_" (AL["DESIGNER_SECTION_"..key]; rs_source.built_uses);
   - NOTE_<id> (and NOTE_<id>_<map>, EVENT_<id>, ZONE_<map>) only when the id (and map) is in its Tables:
     they are read with a built key (Core/Plugins/Tooltips/RSNotes.lua, RSEventDB, RSMapDB);
   - never CONTAINER_<id>: treasure names are game names, UALL Forever's or English (lesson 9);
@@ -25,6 +26,8 @@ Ukrainian until one is added.
 Lua's string.format has no %2$s: the Ukrainian keeps every slot in the English order.
 """
 import re
+
+import rs_rules_set as W
 
 # Never translated, with the reason.
 STAY = {
@@ -141,6 +144,7 @@ SORTS = {
     "WANTED_HOST_MOVED": "fn",                    # a player's name, then an NPC name
     "WANTED_POPUP_DESC": "v",                     # a worldmap pin link (GetMapPinLink)
     "WANTED_POPUP_NO_MOVES": "u",                 # SecondsToTime: the game's English units, the line stays English
+    **W.SORTS,
 }
 # The AL keys RareScanner fills into each t slot, in order. The module (Module.lua INNER, kept the same by
 # tools/test_rs_text.py) uses a template only when each of these is ours too: else the line stays English.
@@ -153,7 +157,18 @@ INNER = {
     "IGNORE_WORLDMAP_SHOW_ON_MINIMAP": ("MAP_MENU_SHOW",),
     "IGNORE_WORLDMAP_SHOW_ON_MINIMAP_DESC": ("MAP_MENU_SHOW",),
     "SOUND_CUSTOM_FILE_INFO3": ("SOUND_RELOAD",),
+    **W.INNER,
 }
+
+
+def inner_words(key):
+    """The AL keys of all t slots of `key`, each once, in order (Lua's ns.INNER)."""
+    out = []
+    for slot in INNER[key]:
+        out += [w for w in ((slot,) if isinstance(slot, str) else slot) if w not in out]
+    return tuple(out)
+
+
 # Templates whose n slot can be filled from RareScanner's own English data, not the game: a treasure name
 # falls back to AL["CONTAINER_<id>"] or AL["CONTAINERS_*_CHESTS"] (RSContainerDB.GetContainerName), which we
 # leave English. Such a line shows our Ukrainian around an English name (CLAUDE.md "No half translations"):
@@ -190,7 +205,8 @@ def batch_of(path):
     return BATCHES[-1][0]
 
 
-SLOT = re.compile(r"%%|%[-+ #0-9.]*[a-zA-Z]")
+# No "% t" slot (a flag space): "100% to" is plain words
+SLOT = re.compile(r"%%|%[-+#0-9.]*[a-zA-Z]")
 
 
 def slots(en):
@@ -199,7 +215,7 @@ def slots(en):
 
 
 # What must stay, in the same order: slots, colour codes, icons, links, atlas marks, {tags}, line breaks.
-SPECIAL = re.compile(r"%%|%[-+ #0-9.]*[a-zA-Z]|\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|\|H[^|]*\|h|\|h"
+SPECIAL = re.compile(r"%%|%[-+#0-9.]*[a-zA-Z]|\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t|\|A[^|]*\|a|\|H[^|]*\|h|\|h"
                      r"|\|n|\{[a-z]+:\d+\}|\n")
 POSITIONAL = re.compile(r"%\d+\$")
 PLURAL = re.compile(r"\{[^{}]*\|[^{}]*\}")

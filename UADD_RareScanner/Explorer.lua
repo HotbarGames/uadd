@@ -2,7 +2,8 @@
 --   * The loot list's search box shows the game's SEARCH as its grey hint. Ours is «Пошук» (glossary ui.search)
 --     while our words are wanted; held and off, the game's English, only while ours still shows (lesson 23). Only
 --     the hint, never what the player types (lesson 44); the global is never written (lesson 1); a SEARCH already
---     Cyrillic (another addon's) is left as it is.
+--     Cyrillic (another addon's) is left as it is. The notice's Back button (BACK) and the settings window's Accept
+--     button (ACCEPT, Settings.lua) go the same way.
 --   * An NPC row is "[done icon ][level - ]<name>", a loot row the item's name in its quality's colour, the detail
 --     panel's title the name alone. Each is read by the row's own entry (isNpc, itemID), never by its words, and
 --     the name is asked from UADD.UALL.Npc / UADD.UALL.Item (ClassicUA first). Unknown: English; "not now": English,
@@ -27,7 +28,7 @@ local lines = setmetatable({}, { __mode = "k" })  -- FontString -> { its English
 local refused = setmetatable({}, { __mode = "k" })   -- FontString -> its English, when no Cyrillic font took
 local tries = setmetatable({}, { __mode = "k" })     -- FontString -> { the English asked, retries left }
 local pending = setmetatable({}, { __mode = "k" })
-local hint                                        -- the hint FontString, once ours went in
+local words = setmetatable({}, { __mode = "k" })     -- FontString -> { global, glossary id, on = ours went in }
 local hooked = false
 
 local function Frame() return rawget(_G, "RSExplorerFrame") end
@@ -144,30 +145,51 @@ function E.Back()
     end
 end
 
--- The search box's hint: ours while wanted, the game's English held and off (only while ours shows).
-function E.Hint(wanted)
-    local f = Frame()
-    local loot = type(f) == "table" and rawget(f, "RareLoot")
-    local box = type(loot) == "table" and rawget(loot, "SearchBox")
-    local fs = type(box) == "table" and rawget(box, "Instructions")
-    if type(fs) ~= "table" or not fs.GetText then return end
-    local en, uk = rawget(_G, "SEARCH"), U.Glossary and U.Glossary.Text and U.Glossary.Text("ui.search")
+-- A label of the game's own word (the search box's hint, a Back or Accept button): ours while wanted, the game's
+-- English held and off (only while ours shows). Its English comes from the global it was drawn from, never from ours:
+-- RareScanner has other words with the same Ukrainian (lesson 23).
+local function Word(fs, w, wanted)
+    local en, uk = rawget(_G, w.global), U.Glossary and U.Glossary.Text and U.Glossary.Text(w.id)
     if type(en) ~= "string" or en == "" or en:find(CYR) or type(uk) ~= "string" or uk == "" then return end
     local t = U.Plain(fs:GetText())
     if wanted and t == en then
-        hint = fs
+        w.on = true
         ns.Fonts.Hook(fs)                                    -- its SetText decides our font from now on
         fs:SetText(uk)
         if not U.IsCyrFont((fs:GetFont())) then fs:SetText(en) end   -- no Cyrillic font took (lesson 46)
-    elseif not wanted and t == uk and hint == fs then
+    elseif not wanted and t == uk and w.on then
         fs:SetText(en)
     end
+end
+
+-- Label fs shows the game's `global` (glossary word `id`): kept, and as it should be now. Settings.lua calls it too.
+function E.Game(fs, global, id)
+    if type(fs) ~= "table" or not fs.GetText then return end
+    words[fs] = words[fs] or { global = global, id = id }
+    Word(fs, words[fs], ns.WordsWanted())
+end
+
+local function At(...)                                       -- the Explorer's part by its names, or nil
+    local f = Frame()
+    for i = 1, select("#", ...) do f = type(f) == "table" and rawget(f, (select(i, ...))) or nil end
+    return type(f) == "table" and f or nil
+end
+local function Hint() E.Game(At("RareLoot", "SearchBox", "Instructions"), "SEARCH", "ui.search") end
+
+-- The notice's Back button gets its word at each scan started again (a button's SetText runs no setter of its label).
+local function BackButton()
+    local b = At("ScanRequired", "BackButton")
+    if not b or type(b.SetText) ~= "function" then return end
+    hooksecurefunc(b, "SetText", function(self)                -- off too: only noted, for the next on
+        U.SafeCall(function() E.Game(self:GetFontString(), "BACK", "ui.back") end)
+    end)
 end
 
 -- Fonts.lua Sync: after the words changed (hold key, on, off).
 function E.Sync()
     U.SafeCall(E.Back)
-    U.SafeCall(E.Hint, ns.WordsWanted())
+    U.SafeCall(Hint)
+    for fs, w in pairs(words) do U.SafeCall(Word, fs, w, ns.WordsWanted()) end
 end
 
 local function Row(fs, info, data)
@@ -187,6 +209,7 @@ function E.Install()
     local f = Frame()
     if hooked or type(f) ~= "table" then return end
     hooked = true
+    U.SafeCall(BackButton)
     for _, key in ipairs({ "RareNPCList", "RareLoot" }) do
         local list = rawget(f, key)
         if type(list) == "table" and type(list.OnElementInitialize) == "function" then

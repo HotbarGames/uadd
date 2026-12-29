@@ -10,6 +10,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import make_rs_text as M  # noqa: E402
 import rs_rules as R  # noqa: E402
+import rs_rules_set as W  # noqa: E402
 import rs_source as S  # noqa: E402
 
 STAY = next(iter(R.STAY))
@@ -185,7 +186,7 @@ def formats(addon):
         if p.suffix == ".lua":
             for _, args in S.calls(p.read_text(encoding="utf-8", errors="replace"), r"\bstring\.format\("):
                 parts = S.split_args(args)
-                m = re.fullmatch(r'AL\["([A-Z0-9_]+)"\]', parts[0]) if parts else None
+                m = re.fullmatch(r'(?:"[^"]*"\.\.)?AL\["([A-Z0-9_]+)"\](?:\.\."[^"]*")?', parts[0]) if parts else None
                 if m:
                     out.setdefault(m.group(1), []).append([AL_KEY.findall(a) for a in parts[1:]])
     return out
@@ -193,19 +194,25 @@ def formats(addon):
 
 class Slots(unittest.TestCase):
     def test_inner_words(self):
-        mod = (M.ROOT / "UADD_RareScanner" / "Module.lua").read_text(encoding="utf-8")
-        block = re.search(r"\nlocal INNER = \{(.*?)\n\}", mod, re.S).group(1)
+        mod = (M.ROOT / "UADD_RareScanner" / "Inner.lua").read_text(encoding="utf-8")
+        block = re.search(r"\nns\.INNER = \{(.*?)\n\}", mod, re.S).group(1)
         lua = {k: tuple(re.findall(r'"([A-Z0-9_]+)"', v)) for k, v in re.findall(r"(\w+) = \{([^}]*)\}", block)}
-        self.assertEqual(lua, R.INNER, "Module.lua INNER and tools/rs_rules.py INNER differ")
+        self.assertEqual(lua, {k: R.inner_words(k) for k in R.INNER}, "Inner.lua and tools/rs_rules.py INNER differ")
         t_keys = {k: s.count("t") for k, s in R.SORTS.items() if "t" in s}
         self.assertEqual({k: len(v) for k, v in R.INNER.items()}, t_keys, "each t slot needs its INNER word")
         addon = M.addon_dir()
         if not addon.is_dir():
             self.skipTest("RareScanner is not installed")
         found = formats(addon)
-        for key, words in R.INNER.items():
-            seen = [tuple(w for slot in call for w in slot) for call in found.get(key, [])]
-            self.assertIn(words, seen, f"{key}: the code fills other words in: {seen}")
+        for key, slots in R.INNER.items():
+            if key in W.INNER_BUILT:
+                continue
+            want = [{s} if isinstance(s, str) else set(s) for s in slots]
+            seen = [set() for _ in slots]
+            for call in found.get(key, []):     # the t slots only: a call's other args name no AL key
+                for i, words in enumerate(w for w in call if w):
+                    seen[i].update(words)
+            self.assertEqual(want, seen, f"{key}: the code fills other words in")
 
     def test_duration_slots_are_u(self):
         addon = M.addon_dir()

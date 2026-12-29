@@ -254,8 +254,11 @@ ALLOW = {
                                "wrapping text row, label: value); «Закляття» is 49 px",
     },
     "UADD_RareScanner": {
-        "15:6cd9bd40/a4b53e6a": "an icon button's tooltip (RSCustomNpcList.lua CreateRowButton): the tooltip sizes itself",
-        "17:0c15e16c/82885323": "an icon button's tooltip (RSCustomNpcList.lua CreateRowButton): the tooltip sizes itself",
+        **{k: "an icon button's tooltip (RSCustomNpcList.lua CreateRowButton): the tooltip sizes itself"
+           for k in ("15:6cd9bd40/a4b53e6a", "17:0c15e16c/82885323")},
+        "4:7c887790/a97ad964": "a row of a full-width dropdown (RSDesignerControls.lua)", "5:0e063143/e61d9492": "same",
+        "4:7c8cdcea/8a38e3eb": "a group's heading over the whole panel (RSDesignerControls.lua Group)",
+        "6:adde7058/04324881": "a button half the panel wide (RSDesignerThemeOptions.lua, relWidth 0.49)",
     },
     "UADD_RoadToSixty": _base("""
         10:654ca02e/14c6b05e 11:cb609b81/22908df0 12:8fd0686d/a8a1ec21 21:0f3807ac/3881969c 23:fbcb2fdd/d83d0247

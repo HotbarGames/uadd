@@ -32,18 +32,7 @@ local STAY = {
     CONTAINER = true,                 -- a nameless treasure's name: saved, then compared with this text
     EVENT = true,                     -- a nameless event's name: TomTom's waypoint title, sent to other players
 }
--- The words RareScanner fills into a template's `t` slots (tools/rs_rules.py INNER, kept the same by
--- tools/test_rs_text.py): the template is ours only when each of them is ours too.
-local INNER = {
-    EXPLORER_CREATE_BACKUP_DESC = { "EXPLORER_FILTERING" },
-    EXPLORER_FILTERING_DESC = { "EXPLORER_FILTERS", "EXPLORER_FILTER_COLLECTIONS" },
-    EXPLORER_FILTERING_DIALOG = { "EXPLORER_FILTERS", "EXPLORER_FILTER_COLLECTIONS", "EXPLORER_FILTER_MOUNTS",
-        "EXPLORER_FILTER_TOYS" },
-    FILTER_DESC = { "FILTER_TYPE_ALL", "FILTER_TYPE_WORLDMAP", "FILTER_TYPE_ALERTS" },
-    IGNORE_WORLDMAP_SHOW_ON_MINIMAP = { "MAP_MENU_SHOW" },
-    IGNORE_WORLDMAP_SHOW_ON_MINIMAP_DESC = { "MAP_MENU_SHOW" },
-    SOUND_CUSTOM_FILE_INFO3 = { "SOUND_RELOAD" },
-}
+local INNER = ns.INNER                -- Inner.lua: the words that fill a template's `t` slots
 
 ns.AL = ns.AL or {}
 ns.SORT = ns.SORT or {}
@@ -70,10 +59,10 @@ local function Locale()
 end
 ns.Locale = Locale
 
--- The % conversions of a text, in order ("sd" for "%s ... %d"); "%%" is not one.
+-- The % conversions of a text, in order ("sd" for "%s ... %d"); "%%" is not one, nor "100% to" (a space is no flag).
 local function Specs(s)
     local out = {}
-    for c in s:gsub("%%%%", ""):gmatch("%%[-+ #0]*%d*%.?%d*(%a)") do out[#out + 1] = c end
+    for c in s:gsub("%%%%", ""):gmatch("%%[-+#0]*%d*%.?%d*(%a)") do out[#out + 1] = c end
     return table.concat(out)
 end
 ns.Specs = Specs
@@ -112,7 +101,7 @@ ns.Usable = Usable
 -- which keys take ours never changes while what it rests on stays the same. A key that took ours keeps its
 -- English in `saved` (so its pick holds); a key that took none is read again from the table, so `held` keeps
 -- the English it had then. ns.AL, ns.SORT, STAY and INNER are fixed after load. Anything else: the full path.
-local plan, held, planL = {}, {}, nil   -- [i] = { key, en, uk, plain } in the full path's order; key -> en
+local picked, held, planL = 0, {}, nil  -- how many took ours (`ours`: which, kept while swapped out); key -> en
                                         -- (false: none) of each key that took none; the table they were read in
 
 local function Reuse(L)
@@ -120,15 +109,8 @@ local function Reuse(L)
     for key, en in pairs(held) do
         if (EnglishOf(key, L) or false) ~= en then return false end   -- its English changed: the full path
     end
-    wipe(reverse) wipe(templates) wipe(ours)
-    for i = 1, #plan do
-        local p = plan[i]
-        local key, en, uk = p[1], p[2], p[3]
-        saved[key], ours[key] = en, uk
-        rawset(L, key, uk)
-        if p[4] then reverse[en] = uk else templates[key] = true end
-    end
-    swapped = #plan
+    for key, uk in pairs(ours) do rawset(L, key, uk) end              -- saved, reverse, templates: still the pick's
+    swapped = picked
     return true
 end
 
@@ -137,7 +119,7 @@ function ns.SwapIn()
     if not L or not ns.WordsWanted() then return end
     if Reuse(L) then return end
     planL = nil
-    wipe(plan) wipe(held)
+    wipe(held)
     local n = 0
     wipe(reverse) wipe(templates) wipe(ours)
     for key in pairs(ns.AL) do
@@ -147,14 +129,12 @@ function ns.SwapIn()
             saved[key], ours[key] = en, uk
             rawset(L, key, uk)
             n = n + 1
-            local plain = Specs(en) == ""
-            plan[n] = { key, en, uk, plain }
-            if plain then reverse[en] = uk else templates[key] = true end
+            if Specs(en) == "" then reverse[en] = uk else templates[key] = true end
         else
             held[key] = en or false
         end
     end
-    swapped = n
+    swapped, picked = n, n
     planL = L
 end
 
@@ -177,7 +157,7 @@ function ns.SwapOut()
     local L = Locale()
     if not L then return end
     for key, en in pairs(saved) do rawset(L, key, en) end
-    wipe(ours) swapped = 0
+    swapped = 0
 end
 
 function ns.Swapped() return swapped end

@@ -9,17 +9,17 @@
 Свіжі версії:
 
 - **OneForAll**, **Questie**, **Dungeon Journal**, **Mastercraft**, **PriceHead**, **Wuber**, **EllesmereUI**, **BigWigs**, **LayerSwap**: усі нові тексти вже українською, разом із вікном PriceHead, маршрутами Dungeon Journal і сторінкою ремісників Mastercraft.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**: теж.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**, **RareScanner** з новим вікном налаштувань: теж.
 
 Виправлено:
 
 - TellMeWhen: переклад більше не вимикає сам себе посеред гри. Тепер його вимикаєте тільки ви.
-- OneForAll: підібрана здобич, список бафів, кнопка «Інструменти» й підказки на сторінці бафів тепер українською.
+- OneForAll: здобич, список бафів і підказки до них тепер українською.
 - LayerSwap: головне вікно після оновлення аддона заговорило англійською. Повернули до тями.
 - Baganator: назви категорій, підказка в полі пошуку й типи сумок тепер українською.
 - What's Training?: гримуари чорнокнижника й демони в списках тепер теж українською.
 - Auctionator: заголовки категорій у налаштуваннях кількості тепер українською.
-- RareScanner: рідкісного моба у сповіщенні тепер звуть так само, як у підказці. Questie: рядки завдань у підказках мобів і предметів українською.
+- RareScanner: моб у сповіщенні й підказці тепер зветься однаково. Questie: рядки завдань у підказках українською.
 - GearQuest Forever: кнопки професій у замовленнях на виготовлення тепер українською.
 
 ---
@@ -31,7 +31,7 @@ New:
 Fresh versions:
 
 - **OneForAll**, **Questie**, **Dungeon Journal**, **Mastercraft**, **PriceHead**, **Wuber**, **EllesmereUI**, **BigWigs**, **LayerSwap**: all new texts are in Ukrainian, with PriceHead's window, Dungeon Journal's routes and Mastercraft's crafters page.
-- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**: same here.
+- **Leatrix Plus**, **Leatrix Maps**, **Leatrix Sounds**, **LootTriage**, **GearQuest Forever**, **Attune**, **Forever UwU**, **Glowing Bars**, **Shortest Path Forever**, **RareScanner** with its new settings window: same here.
 
 Fixed:
 

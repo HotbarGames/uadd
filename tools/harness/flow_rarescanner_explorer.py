@@ -16,7 +16,8 @@ after the module's hooks went on at login, as RareScanner does. Every name here 
 loot row), `custom` (containers and custom NPCs asked), `detail` (no selection hook), `hint` (the hint never
 ours), `back` (held and off never put the rows' English back), `sync` (Fonts.lua Sync never calls Explorer.lua),
 `retry` (no try again after "not now"), `missed` (no reading by the row's element data), `guard` (no pcall
-around our part) and `gate` (the text test after GetParent, lesson 12) each want their step to fail.
+around our part), `gate` (the text test after GetParent, lesson 12), `backword` (no hook on the Back button) and
+`group` (the shared word left to the map) each want their step to fail.
 Then step 12 (flow_rarescanner_popups: the pop-ups' buttons), run and proved from here.
 """
 import os
@@ -62,6 +63,16 @@ function M.exSelect(name)
     return M.exText(fs, ok and #H.errors == n0)
 end
 function M.exHint() return M.exText(S().Hint(), true) end
+-- The Back and Delete-a-group buttons: "text|cyr" of each; again: a scan started again sets Back's text anew.
+function M.exButtons(again)
+    if again then S().Rescan() end
+    local out = {}
+    for i, b in ipairs({ S().TwoButtons() }) do
+        local fs = b:GetFontString()
+        out[i] = (fs and fs:GetText() or "") .. "|" .. (fs and UADD.IsCyrFont((fs:GetFont())) and "cyr" or "lat")
+    end
+    return table.concat(out, "\n")
+end
 function M.exTitle() return RSExplorerFrame.RareInfo.Name:GetText() or "" end
 function M.exType(s) if s then S().Box():SetText(s) end return S().Box():GetText() or "" end
 function M.exReopen() RSExplorerFrame:Hide() S().OpenExplorer() end
@@ -100,7 +111,9 @@ CUT = {"swap": [(FONTS, "    if t and ns.Explorer.Swap(fs, t) then return end", 
        "retry": [(EXPL, "    if try[2] <= 0 or pending[fs] then return end", "    do return end")],
        "missed": [(EXPL, "    if rec then return rec end", "    do return rec end")],
        "guard": [(EXPL, "    local ok, done = pcall(Swap, fs, t)", "    local ok, done = true, Swap(fs, t)")],
-       "gate": [(EXPL, "    if #t > MAX + 40 or t:find(CYR) then return false end", "    local _ = MAX")]}
+       "gate": [(EXPL, "    if #t > MAX + 40 or t:find(CYR) then return false end", "    local _ = MAX")],
+       "backword": [(EXPL, "    U.SafeCall(BackButton)", "    local _ = BackButton")],
+       "group": [("UADD_RareScanner/Options.lua", '"CustomLoot.GroupInfo.DeleteGroup text ~DELETE_GROUP", ', "")]}
 STEPS = {"swap": "rs: 11 explorer: NPC rows ours in the same call, in our font",
          "rows": "rs: 11 explorer: NPC rows ours in the same call, in our font",
          "item": "rs: 11 explorer: a loot row ours in its colour, in our font",
@@ -112,12 +125,36 @@ STEPS = {"swap": "rs: 11 explorer: NPC rows ours in the same call, in our font",
          "retry": "rs: 11 explorer: the route says not now: English; a second later ours",
          "missed": "rs: 11 explorer: a row the hooks missed: ours once the window shows again",
          "guard": "rs: 11 explorer: the route throws: English, no error",
-         "gate": "rs: 11 explorer: a Cyrillic or long text on a hooked label asks no parent (lesson 12)"}
+         "gate": "rs: 11 explorer: a Cyrillic or long text on a hooked label asks no parent (lesson 12)",
+         "backword": "rs: 11 explorer: the Back button (the game's word): ours on, English held and off, set again too",
+         "group": "rs: 11 explorer: a button set once whose Ukrainian two keys share: its own English held and off"}
 
 
 def _t(x):
     t = tuple(x)
     return txt(t[0]), bool(t[1]), bool(t[2])
+
+
+def _buttons(check, M):
+    """Back is the game's word; the other's Ukrainian is another key's too, so no map can give its English."""
+    key = "EXPLORER_CUSTOM_ITEMS_DELETE_GROUP"
+    en, uk = ("Back", txt(M.english(key))), ("Назад", txt(M.want(key)))
+
+    def view(again=False):
+        return [tuple(r.rsplit("|", 1)) for r in txt(M.exButtons(again)).split("\n")]
+    on = view(True)
+    M.key(True)
+    held, held_again = view(), view(True)
+    M.key(False)
+    up = view()
+    M.uadd("rarescanner off")
+    off, off_again = view(), view(True)
+    M.uadd("rarescanner on")
+    ours = [(t, "cyr") for t in uk]
+    check(STEPS["backword"][4:], on[0] == up[0] == view()[0] == ours[0] and held[0][0] == held_again[0][0] == en[0]
+          and off[0] == off_again[0] == (en[0], "lat"), (on, held, held_again, up, off, off_again))
+    check(STEPS["group"][4:], on[1] == up[1] == view()[1] == ours[1] and held[1][0] == en[1]
+          and off[1] == (en[1], "lat"), (on[1], held[1], up[1], off[1], en[1]))
 
 
 def run(check, c, M):
@@ -160,6 +197,7 @@ def run(check, c, M):
     typed = txt(M.exType(None))
     check("11 explorer: off, English in its own font; on, ours; the typed text never changed",
           off == held and off_font == (False, False) and again == up and typed == TYPED, (off, off_font, again, typed))
+    _buttons(check, M)
     M.exMode = "wait"
     waited = _t(M.exNpc(8, NAME))[0]
     M.exMode = "ok"
