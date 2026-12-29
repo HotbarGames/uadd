@@ -215,7 +215,7 @@ local function Look(s)
     if uk == nil and find(s, DOT, 1, true) then uk = Glued(s) or Named(s) end
     if uk == nil and find(s, "|4", 1, true) then uk = W.Age(s) end
     if uk == nil then uk = W.Mid(s) end
-    if uk == nil then uk = Places(s) end
+    if uk == nil then uk = Places(s) or W.Docked(s) end      -- a step to a dock or "your corpse": Docks.lua
     return uk
 end
 

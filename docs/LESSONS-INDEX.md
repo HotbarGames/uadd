@@ -79,7 +79,7 @@ A: all modules; P: some/once.
 - 55 P Other sense: SENSE+glossary word. "<set> (<spec>)": both or EN
 - 56+ P Lone item name in row: row data, Item route
 - 78 P Our slot: Cyr only whole (our L/Lf output). News file's every-time popup: its block only
-- 110 P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
+- 110+ P Game-name slot: NAME. Free slot fed profession: EN. EN units: ours/EN. Tip gate: owner in window, 2+ words
 
 ## Words, names
 - 3+ P New UALLF: read Settings.lua, *Hooks.lua; skip its parts, use its words

@@ -123,11 +123,10 @@ local function Icon(s)
     return uk and (sub(s, 1, e) .. uk) or nil
 end
 
--- A dock's title, a departure's destination, a title with a dock in its slot: Docks.lua (lesson 42 again).
+-- A dock's title, a departure's destination: Docks.lua (lesson 42 again).
 J.Put, J.Name, J.Waited, J.Wait = Put, Name, function() return waited end, function(v) waited = v end
 local function Dest(x) return J.Dest(x) end
 local function Dock(x) return J.Dock(x) end
-local function Docked(x) return J.Docked(x) end
 
 -- row: the last wide gap; the time after it in its grey (a |c..|r run with no other code in it) or bare.
 local function Time(x)
@@ -232,7 +231,7 @@ Line = function(s)
         local uk = Brackets(s)
         if uk then return uk end
     end
-    return Part(s) or Docked(s) or Dock(s)                  -- a dock's title alone or in a title's slot (Docks.lua)
+    return Part(s) or Dock(s)                               -- a dock's title alone (Docks.lua)
 end
 
 -- Several lines: each one ours (or one with no letters); else the whole text English.

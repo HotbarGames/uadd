@@ -111,6 +111,32 @@ class Files(unittest.TestCase):
         self.assertTrue({"south lift", "Top", "%s lift"} <= rows)
         self.assertNotIn("Gizmo Post", rows)          # a place: the zone route's, never a row (lesson 9)
 
+    def test_place_words(self):
+        """Lesson 110 again: the addon's own words for a place (PlaceLabel's, a goal's LABEL) stand in a game name's slot
+        ("Walk to %s"), which asks the sources only: each is in Docks.lua's OWN and has our text."""
+        try:
+            root = Path(str(S.addon_dir()))
+        except (SystemExit, OSError) as e:
+            raise unittest.SkipTest(f"not here: {e}")
+        steps = (root / "Journey" / "JourneySteps.lua").read_text(encoding="utf-8")
+        body = re.search(r"(?ms)^function ns\.PlaceLabel\(.*?^end", steps)
+        self.assertIsNotNone(body, "PlaceLabel moved: find where a step's place is named now")
+        words = set(re.findall(r'L\["([^"%]+)"\]', body.group(0)))
+        for p in sorted((root / "Journey").glob("*.lua")):
+            text = p.read_text(encoding="utf-8")
+            for name in set(re.findall(r"\blabel\b[^=\n]*= *([A-Z]{3,})\b", text)):
+                m = re.search(r"(?m)^local ([A-Z, ]*\b" + name + r"\b[A-Z, ]*) = (.*)$", text)
+                self.assertIsNotNone(m, f"{p.name}: {name}")
+                at = [x.strip() for x in m.group(1).split(",")].index(name)
+                words.add(re.findall(r'L\["([^"]+)"\]', m.group(2))[at])
+        self.assertGreaterEqual(len(words), 2, "the start and the corpse at least")
+        src = (MOD / "Docks.lua").read_text(encoding="utf-8")
+        own = set(re.findall(r"Code\.[0-9a-f]{8}", re.search(r"(?m)^local OWN = \{.*\}", src).group(0)))
+        self.assertEqual({code(w) for w in words}, own)
+        data = "".join(p.read_text(encoding="utf-8") for p in (MOD / "data").glob("*.lua"))
+        for key in own:
+            self.assertIn(f'T["{key}"]', data)
+
     def test_data_holds_hashes_only(self):
         for p in (MOD / "data").glob("*.lua"):
             for line in p.read_text(encoding="utf-8").split("\n"):

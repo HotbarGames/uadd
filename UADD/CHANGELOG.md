@@ -10,7 +10,7 @@
 Виправлено:
 
 - Waypoint UI: ціль завдання над міткою у світі тепер українською, навіть коли завдання показує Questie. Кого бити, буде зрозуміло здалеку.
-- Shortest Path Forever: рядки завдань під стрілкою й підказки міток на мапі тепер українською.
+- Shortest Path Forever: рядки завдань під стрілкою, підказки міток на мапі, вежі дирижаблів і шлях до власного тіла тепер українською.
 - Dialogue UI: рядки, що лишались англійською, коли з джерел стоїть тільки ClassicUA, тепер українською.
 - OneForAll: назви заклять у вікні вчителя, що інколи лишались англійською, тепер українською.
 - Leatrix Plus: повідомлення про міцність після смерті разом зі слотами тепер українською. Приємніше від цього не стало.
@@ -25,7 +25,7 @@ Fresh versions:
 Fixed:
 
 - Waypoint UI: the quest goal over the marker in the world is now in Ukrainian, also when Questie shows your quests. You can tell from afar who is in trouble.
-- Shortest Path Forever: quest lines under the arrow and the tips of map pins are now in Ukrainian.
+- Shortest Path Forever: quest lines under the arrow, the tips of map pins, airship towers and the walk to your own body are now in Ukrainian.
 - Dialogue UI: lines that stayed in English with only ClassicUA installed are now in Ukrainian.
 - OneForAll: spell names in the trainer window that sometimes stayed in English are now in Ukrainian.
 - Leatrix Plus: the durability message after a death, worn slots included, is now in Ukrainian. It is no more pleasant for that.

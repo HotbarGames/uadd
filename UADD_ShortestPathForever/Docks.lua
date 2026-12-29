@@ -99,7 +99,7 @@ local function Pier(x)
     local w = Our(tail, LANDS)
     if w then
         local town = Town(head)
-        return town and (town .. COMMA .. w) or nil
+        if town then return town .. COMMA .. w end          -- none: "tower" is also the last word of "<way> tower"
     end
     local k = Key("%s " .. tail)
     local t = PIERS[k] and ns.SPF[k]
@@ -153,7 +153,10 @@ local function Dest(x)
     end
 end
 
--- "<words> %s" (a ride's or a step's title, sort n) with a dock's title in its slot, in a colour or bare.
+-- The addon's own words for a place (Journey/Corpse.lua, its start): no name, so the n slot refuses them.
+local OWN = { ["Code.b5502fc0"] = true, ["Code.4b4a1869"] = true }
+
+-- "<words> %s" (a ride's or a step's title, sort n) with a dock's title or such words in its slot, in a colour or bare.
 local function Docked(s)
     local at = 1
     for _ = 1, 4 do
@@ -165,7 +168,7 @@ local function Docked(s)
             local x = sub(s, a + 1)
             local lead, inner, close = match(x, "^(|c%x%x%x%x%x%x%x%x)(.*)(|r)$")
             if not lead or find(inner, "|", 1, true) then lead, inner, close = "", x, "" end
-            local d = Dock(inner)
+            local d = Our(inner, OWN) or Dock(inner)
             return d and Put(t, lead .. d .. close) or nil
         end
         at = a + 1
@@ -259,4 +262,14 @@ function W.DockLine(s)
     return uk, wait
 end
 
-J.Dock, J.Dest, J.Docked, W.Clocks = Dock, Dest, Docked, Clocks
+-- For Words.lua's Look (its goal pin, its arrow, its menu show the same steps): Docked, a "not now" told its way.
+function W.Docked(s)
+    local was = Waited()
+    J.Wait(false)
+    local uk = Docked(s)
+    if not uk and Waited() then W.P.asked = true end
+    J.Wait(was)
+    return uk
+end
+
+J.Dock, J.Dest, W.Clocks = Dock, Dest, Clocks

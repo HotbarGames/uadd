@@ -97,6 +97,19 @@ R[23] = function()
         w1 == "Later Glen" and w2 == "Later Glen, west lift, Top" and GameTooltipTextLeft1:GetText() == "Пізня Долина"
         and GameTooltipTextLeft2:GetText() == "Пізня Долина, західний підйомник, угорі",
         tostring(w1) .. " -> " .. tostring(GameTooltipTextLeft1:GetText()) .. " | " .. tostring(GameTooltipTextLeft2:GetText()))
+    -- its goal pin's list of steps: plain, no colour, no time (the owner's «Walk to your corpse», 2026-12-29)
+    late = false
+    h.ns.Words.Forget() UADD.NameForget()
+    h.S.PinTip(goal, "Walk to your corpse", "Walk to Gizmo Post northwest tower", "Walk to Later Glen north pier")
+    M.wait(0.05)
+    a, b, c = GameTooltipTextLeft1:GetText(), GameTooltipTextLeft2:GetText(), GameTooltipTextLeft3:GetText()
+    late = true
+    M.wait(4)
+    local c2 = GameTooltipTextLeft3:GetText()
+    Res(out, "a step on the goal pin: the addon's own place, a landing by its way, a town known later",
+        a == "Пішки до: ваше тіло" and b == "Пішки до: Пост Ґизмо, вежа на північному заході"
+        and c == "Walk to Later Glen north pier" and c2 == "Пішки до: Пізня Долина, причал на півночі",
+        Show({ a, b, c, c2 }))
     M.key(true)
     l = Tip(town, "Wobble Vale")
     M.key(false)

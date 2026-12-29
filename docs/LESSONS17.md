@@ -167,3 +167,14 @@ label fonts back (`U.Glue.Restore`). Check: `python3 tools/harness/flow_scrap.py
 stayed English in the owner's game: a route's second value ("not now") was dropped by our readers, the walker kept the
 miss, and the addon sets such a text once. Rule: every reader hands the "not now" on; such a miss is never kept; the
 label is asked again, with a cap, never in combat. Fix: `UADD_OneForAll/Later.lua`. Check: `flow_ofa.py --prove`.
+
+**Lesson 110 again, a word that is not a name in a name's slot, and one word with two jobs (Shortest Path Forever,
+2026-12-29).** The owner's journey panel had two English lines. "Walk to <place>" takes a game name, but while you are a
+ghost the place is the addon's own words for your body: ours, yet the name slot asks the sources only. And a pier is
+read by its last word: "tower" is a landing alone ("<town> tower") and the end of "<town> <way> tower"; the reader took
+the first job, found no town and stopped. The flow had only the pier, whose two words differ. Rule: list what the
+addon itself puts in a name slot (its fallback and special cases) and let those keys in; a reader that fails on one
+reading tries the next; a flow has each word of such a set, not one of them. The same steps show with no colour in the
+goal pin's tooltip, so the reader sits where every window asks (Words.lua's Look), not in the tracker's. Check:
+`python3 tools/harness/flow_spf.py --prove` (docktower, corpse, docked, stepwait) and `tools.test_spf_text`
+(test_place_words: the addon's own place words are in Docks.lua's OWN).

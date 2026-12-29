@@ -40,8 +40,13 @@ MUTANTS = {
     # the departures block (lesson 42 again): a row's destination ("<stop>, then <stop>", a zone) is no longer read
     "dockdest": ("Journey.lua", "    local head = Line(h) or Dest(h)", "    local head = Line(h)", 21),
     # a dock's title alone (the block's title), or in a ride's or a step's slot, is no longer read
-    "docktitle": ("Journey.lua", "return Part(s) or Docked(s) or Dock(s)", "return Part(s) or Docked(s)", 21),
-    "docked": ("Journey.lua", "return Part(s) or Docked(s) or Dock(s)", "return Part(s) or Dock(s)", 21),
+    "docktitle": ("Journey.lua", "return Part(s) or Dock(s)", "return Part(s)", 21),
+    "docked": ("Words.lua", "Places(s) or W.Docked(s) end", "Places(s) end", 21),
+    # "<town> <way> tower" stops at "tower" alone; "your corpse" in a name's slot is no longer read
+    "docktower": ("Docks.lua", "if town then return town .. COMMA .. w end", "do return town and (town .. COMMA .. w) or nil end", 21),
+    "corpse": ("Docks.lua", "Our(inner, OWN) or Dock(inner)", "Dock(inner)", 21),
+    # the same step with no colour in its goal pin's tooltip, a town not known yet there: no longer asked again
+    "stepwait": ("Docks.lua", "if not uk and Waited() then W.P.asked = true end", "", 23),
     # a departure not seen yet (the whole row in grey) is no longer unwrapped
     "dockgrey": ("Journey.lua", "    if byte(s, 1) == 124 and byte(s, 2) == 99 then", "    if false then", 21),
     # a site known only with its article ("Great Lift": "The Great Lift") is no longer asked so

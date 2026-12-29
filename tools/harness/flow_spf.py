@@ -92,7 +92,7 @@ MUTANTS = {
     # the tooltip gate no longer lets a template with its slot at the end through ("Click to show <zone>")
     "tipslot": ("Words.lua", 'if ns.SPF[Key(sub(s, 1, a) .. "%s")] ~= nil then return true end', "", 19),
     # a lone "<town>, <zone>" list is no longer read
-    "places": ("Words.lua", "    if uk == nil then uk = Places(s) end\n", "", 19),
+    "places": ("Words.lua", "uk = Places(s) or W.Docked(s) end", "uk = W.Docked(s) end", 19),
     # a slot in the middle of a template is no longer filled / a duration with |4 is no longer read
     "middle": ("Words.lua", "    if uk == nil then uk = W.Mid(s) end\n", "", 19),
     "age": ("Words.lua", '    if uk == nil and find(s, "|4", 1, true) then uk = W.Age(s) end\n', "", 19),
