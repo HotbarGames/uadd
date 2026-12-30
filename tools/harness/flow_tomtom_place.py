@@ -14,6 +14,8 @@ the player typed stays as typed. Made-up maps and zone answers (flow_tomtom_plac
   * place 6 pin tooltip: TomTom's pin tooltip title, the arrow waypoint's map name, is ours; another stays.
   * place 7 five errors turn the module off (English title); on again: ours on every set, English held and off
     (lesson 19: the hook is not under U.Safe).
+  * place 8 a title another addon gave (Questie, a quest-pin addon, one with no name of its own): a quest's, an
+    object's, an item's name ours by the waypoint's source; the same words typed by the player stay (lesson 13).
 
 `python3 tools/harness/flow_tomtom_place.py --prove`: each mutant (flow_tomtom_place.lua CUTS) takes one fix out of
 UADD_TomTom/Module.lua and wants its step to fail.
@@ -34,7 +36,9 @@ ZONES = {"Zorpwood Vale": "Зорпова долина", "Blatter Reach": "Бл�
 NOTE = "My camp spot"
 ELSEWHERE = 9999
 MUTANTS = [("hook", "tt: place 2"), ("map", "tt: place 1"), ("cache", "tt: place 2"), ("wait", "tt: place 4"),
-           ("back", "tt: place 3"), ("tip", "tt: place 6"), ("bare", "tt: place 6"), ("guard", "tt: place 7")]
+           ("back", "tt: place 3"), ("tip", "tt: place 6"), ("bare", "tt: place 6"), ("guard", "tt: place 7"),
+           ("given", "tt: place 8"), ("source", "tt: place 8"), ("mirror", "tt: place 8"), ("soon", "tt: place 8"),
+           ("tries", "tt: place 8")]
 
 _cut = [None]
 
@@ -141,7 +145,53 @@ def _run(check, p):
     M.uadd("tomtom off"); seen.append(title())
     check("place 7 five errors turn it off; on again: the title hook works, English held and off",
           said and seen == [uk, en, uk, NOTE, uk, en, uk, en], f"said {said}: " + " / ".join(seen))
+    M.uadd("tomtom on"); M.wait(0.2)
+    _given(check, c, M, T, title)
     return T
+
+
+QUEST, THING, ITEM = "Zibble's Lost Glove", "Quobble Heap", "Blatter Plank"
+GIVEN = {QUEST: ("Quest", "Рукавиця Зіббла"), THING: ("Npc", "Купа кваблу"), ITEM: ("Item", "Блатерська дошка")}
+TYPED = ("TomTom/way", "TomTom/Quix", "TomTom/Block", "OpenMap", "Anon")
+
+
+def _given(check, c, M, T, title):
+    """Step 8: who gave the title decides (the waypoint's from), never its words."""
+    for en, (kind, uk) in GIVEN.items():
+        T.name(lua_str(kind), lua_str(en), lua_str(uk))
+    T.sources()
+
+    def given(en, from_, corpse=None):
+        return txt(T.given(lua_str(en), lua_str(from_) if from_ else None, corpse) or "")
+    want = {en: uk for en, (_, uk) in GIVEN.items()}
+    got = {en: given(en, "Questie") for en in GIVEN}
+    others = [given(QUEST, f) for f in ("ForeverQuestPins", "?", "TomTom/poi", "ShortestPathForever")]
+    odd = [given(t, "Questie") for t in (f"Turn in: {QUEST}", f"{QUEST}\nGlorp", "Unknown Plonk")]
+    check("place 8 an addon's title: a quest, an object, an item ours from every addon; glued or unknown: English",
+          got == want and others == [want[QUEST]] * 4 and odd == [f"Turn in: {QUEST}", f"{QUEST}\nGlorp", "Unknown Plonk"],
+          (got, others, odd))
+    typed = [given(QUEST, f) for f in TYPED] + [given(QUEST, None), given(QUEST, "Questie", True)]
+    tips = [txt(T.tip(lua_str(QUEST), False, lua_str(f)) or "") for f in ("Questie", "TomTom/way")]
+    check("place 8 the same words typed by the player, sent, a note, not known whose: as they are; the pin tooltip too",
+          typed == [QUEST] * 7 and tips == [want[QUEST], QUEST], (typed, tips))
+    T.hold(lua_str(QUEST), lua_str("TomTom/way"))
+    held = [given(QUEST, "ShortestPathForever"), given(THING, "ShortestPathForever"), given(QUEST, "Questie")]
+    T.hold(None, None)
+    check("place 8 an addon that follows the player's own waypoint repeats its typed title: as typed",
+          held == [QUEST, want[THING], want[QUEST]], held)
+    seen = []
+    for en in (QUEST, THING):                       # the first runs out of its 10 tries, the second has its own
+        T.sources()
+        T.wait4(True)
+        seen.append(given(en, "Questie"))
+        M.wait(40 if en == QUEST else 1)
+        T.wait4(False)
+        M.wait(4)
+        seen.append(title())
+    check("place 8 not known yet: English, then ours; one that never came leaves the next its own tries",
+          seen == [QUEST, QUEST, THING, want[THING]], seen)
+    T.untold()
+    flow_tomtom._errors(c, check, "place 8")
 
 
 def run(check, facts=None, cut=None):

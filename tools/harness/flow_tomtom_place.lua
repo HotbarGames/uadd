@@ -20,11 +20,20 @@ local CUTS = {
     back = { "            U.SafeCall(Title.Restore)\n            U.SafeCall(ns.SwapOut)", "\n", "\n" },
     tip = { "return true, ns.TitleWord(s, way) or ns.TipPlace(s) end", "\n", "return true, nil end\n" },
     bare = { " or Coords(s) or ns.TipPlace(s)", "\n", " or Coords(s)\n" },
+    -- a title another addon gave (step 8). given: never asked; source: any title counts as an addon's (typed too);
+    -- mirror: a typed title an addon repeats; soon: the names' "not now" dropped; tries: one count of tries for good
+    given = { "    if not own then return U.PinTitle(en, way) end", "\n", "    if not own then return nil end\n" },
+    source = { "    if not from or NOT_ADDON[from] or way.corpse then return false end", "\n", "    do return true end\n" },
+    mirror = { "return ByAddon(way) and not (MIRROR[way.from] and Typed(en)) end)", "\n", "return ByAddon(way) end)\n" },
+    soon = { "            uk, wait = place, not place and (wait or w)", "\n", "            uk, wait = place, w\n" },
+    tries = { "        if way ~= Title.tway then", "\n", "\n" },
 }
+local FILES = { ["Module.lua"] = "UADD_TomTom", ["Title.lua"] = "UADD_TomTom", ["ChatTitles.lua"] = "UADD_TomTom",
+    ["Place.lua"] = "UADD" }
 M.cut, M.wasCut = nil, false
 local runFile = H.runFile
 function H.runFile(addon, path, code)
-    if addon == "UADD_TomTom" and (path == "Module.lua" or path == "Title.lua" or path == "ChatTitles.lua") and M.cut then
+    if M.cut and FILES[path] == addon then
         local c = CUTS[M.cut]
         local a = code:find(c[1], 1, true)
         local b = a and select(2, code:find(c[2], a + #c[1], true))   -- the rest of c[1]'s line goes too
@@ -89,11 +98,38 @@ function M.throw(on)
         ns.Place, place = place, nil
     end
 end
+-- Step 8: titles as the addons give them. The names come from stub routes (made-up quest, creature, item); the arrow's
+-- waypoint is told as TomTom tells it (private.GetCrazyArrowTarget), and TomTom holds the ones in M.held.
+M.names = { Quest = {}, Npc = {}, Item = {} }
+function M.sources()
+    local ua = UADD.UALL
+    ua.IsAvailable = function() return true end
+    local function Has(kind, en)
+        if M.waiting then return nil, true end
+        return M.names[kind][en]
+    end
+    ua.Quest = function(_, en) return Has("Quest", en) end
+    ua.Npc = function(en) return Has("Npc", en) end
+    ua.Item = function(en) return Has("Item", en) end
+    UADD.NameForget()
+end
+function M.name(kind, en, uk) M.names[kind][en] = uk end
+local function Way(title, from) return { 7001, 0.5, 0.5, title = title, from = from } end
+function M.given(title, from, corpse)            -- the arrow to a waypoint of `from`; its title then
+    local way = Way(title, from)
+    way.corpse = corpse
+    TomTom.private = TomTom.private or {}
+    TomTom.private.GetCrazyArrowTarget = function() return way, title end
+    TomTom:SetCrazyArrow(way, 10, title)
+    return T():GetText()
+end
+function M.hold(title, from) TomTom.waypoints = { [7001] = { key = title and Way(title, from) or nil } } end
+function M.untold() if TomTom.private then TomTom.private.GetCrazyArrowTarget = nil end end
 function M.title() return T():GetText() end
 local pin
-function M.tip(title, bare)                     -- TomTom's code shows a pin's tooltip, its title first; bare: on no pin
+function M.tip(title, bare, from)               -- TomTom's code shows a pin's tooltip, its title first; bare: on no pin
     pin = pin or CreateFrame("Frame", nil, UIParent)
-    pin.uid = { 7001, 0.5, 0.5, title = title, from = "OpenMap" }
+    pin.uid = Way(title, from or "OpenMap")
     TomTomTooltip:SetOwner(bare and UIParent or pin, "ANCHOR_NONE")
     TomTomTooltip:SetText(title)
     TomTomTooltip:Show()

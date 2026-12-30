@@ -121,6 +121,18 @@ function M.bytes(n) S().bytes, S().raw = n, nil S().render() end
 function M.raw(text) S().raw = text S().render() end
 function M.popout(id) S().popout(id) end
 function M.closePopout(id) local w = S().popouts[id] if w then w:Hide() S().popouts[id] = nil end end
+-- The main panel on a whisper with this player (Stand.lua S.people); bn: a Battle.net friend's character. Its values.
+function M.who(class, race, raceName, guild, bn)
+    local p = S().window.view.profile
+    S().people["Zorp"] = { class = class, race = race, raceName = raceName, guild = guild }
+    p.conv = { id = "Zorp", isBN = bn and true or nil, character = bn }
+    p:Refresh()
+end
+function M.cells()
+    local out = {}
+    for i, row in ipairs(S().window.view.profile.rows) do out[i] = row.value:GetText() end
+    return table.concat(out, "|")
+end
 function M.hidePanel() S().window.view.profile:Hide() end
 function M.showPanel()
     local p = S().window.view.profile

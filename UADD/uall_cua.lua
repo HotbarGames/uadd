@@ -221,10 +221,11 @@ local function Pick(kind, en, id, uallf, ...)
     if not ok then broken = true return uallf(...) end
     if ua then return ua end
     if wait then return nil, true end
-    if UallfOn() and not GateOff(kind) then return uallf(...) end
-    return nil
+    if not UallfOn() or GateOff(kind) then return nil end
+    if kind == "zone" then ua, wait = U.TownZone(en, Word, uallf) end      -- "<town>, <zone>": Routes.lua
+    if ua or wait then return ua, wait end
+    return uallf(...)
 end
-
 -- byId: the route takes the thing's id after its English (U.Item(en, itemId)), for ClassicUA's API.
 local function Wrap(kind, old, byId)
     if type(old) ~= "function" then return old end
@@ -262,7 +263,6 @@ local routeOff = U.RouteOff
 if type(routeOff) == "function" then
     function U.RouteOff(kind) if Active() then return false end return routeOff(kind) end
 end
--- U.Providers, U.HasProvider, U.IsAvailable and U.ProviderSig: cua_api.lua.
 -- ── When to ask ───────────────────────────────────────────────────────────────────────────────
 
 pcall(function()

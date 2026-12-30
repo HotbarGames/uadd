@@ -85,10 +85,18 @@ end
 local function Pin(s)
     return kinds and type(s) == "string" and #s <= 60 and find(s, BARE) and kinds or nil
 end
+-- A line it capitalised in code on such a pin (UI/Map.lua: gsub("^%l", string.upper) over a dock's status), any text of
+-- ours that starts with a small letter: the gate asks for that text. Only on its own pins: a player's title is on others.
+local Capped = U.MemoMaybe(W, function(s)
+    return find(s, "^%u") ~= nil and W.Maybe(string.lower(sub(s, 1, 1)) .. sub(s, 2))
+end)
 local nameWait = false
 local TW = {
     Maybe = function(s)
-        if kinds and Pin(U.Plain(s)) then return true end
+        if kinds then
+            local p = U.Plain(s)
+            if p and (Pin(p) or Capped(p)) then return true end
+        end
         return Kept(s)                            -- a tail call: one step more a line of the game's other tooltips
     end,
     Translate = function(en)
@@ -98,6 +106,8 @@ local TW = {
         if uk or not s then return uk end
         nameWait = W.Waited()
         if nameWait then return nil end
+        uk = kinds and W.Capital(s)
+        if uk then return uk end
         if W.Docky(s) then uk, nameWait = W.DockLine(s) return uk end
         local pin, wait = Pin(s), nil
         if not pin then return nil end

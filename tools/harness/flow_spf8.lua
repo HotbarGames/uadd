@@ -72,6 +72,14 @@ R[23] = function()
     l = Tip(dock, "Plonk Mire, west scaffold lift, Top", "Zeppelins & Wobbles")
     Res(out, "a zone nobody knows, a kind that is not ours: whole English",
         l[1] == "Plonk Mire, west scaffold lift, Top" and l[2] == "Zeppelins & Wobbles", Show(l))
+    -- a dock's status the addon capitalised in code: a plain text, a countdown, two of them; the same words on a pin
+    -- that may hold the player's title stay
+    l = Tip(dock, "No sighting yet", "Leaves 3:37", "Leaves 3:37, then 9:41", "Wobbles 3:37")
+    local own = Tip(S.Pin({ point = {} }), "No sighting yet", "Leaves 3:37")
+    Res(out, "a dock's status with its first letter made a capital: ours, a capital first; not on the player's pins",
+        l[1] == "Ще не бачили" and h.Whole(l[2]) and l[2]:find("^\208[\144-\175].*3:37") and h.Whole(l[3])
+        and l[3]:find("^\208[\144-\175].*3:37.*9:41") ~= nil and l[4] == "Wobbles 3:37"
+        and own[1] == "No sighting yet" and own[2] == "Leaves 3:37", Show(l) .. " || " .. Show(own))
     local town = S.Pin({ cluster = { services = {} } })
     local flight, portal = S.Pin({ poiInfo = {} }), S.Pin({ portal = {} })
     local mini = S.Pin({ entry = { service = {} } })

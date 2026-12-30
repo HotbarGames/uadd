@@ -38,24 +38,20 @@ local function Given(way, t, i)
     return who and t == FROM[i] .. who and FROM[1] .. who or nil
 end
 
--- Our words for the title en of the waypoint way, or nil: not TomTom's own, or its waypoint is not known.
+-- Our words for the title en of the waypoint way, or nil: typed, or its waypoint is not known. TomTom's own title: our
+-- data; one another addon gave (a quest, an object, a creature): the sources' name (core U.PinTitle), or nil and true
+-- for "not known yet".
 function ns.TitleWord(en, way)
     if type(way) ~= "table" then return nil end
     -- A waypoint with no title: TomTom's menu gives the arrow its plain one.
     local own = way.title == en and Given(way, en, 1) or way.title == nil and en == WAY
-    local uk = own and ns.Words.Translate(en)
+    if not own then return U.PinTitle(en, way) end
+    local uk = ns.Words.Translate(en)
     return type(uk) == "string" and uk ~= en and uk or nil
 end
 
 -- The waypoint the arrow points to. TomTom sets it before it writes the title; a TomTom that does not tell: nil.
-function ns.Target()
-    local A = ns.Addon()
-    local private = A and rawget(A, "private")
-    local get = type(private) == "table" and private.GetCrazyArrowTarget
-    if type(get) ~= "function" then return nil end
-    local ok, way = pcall(get)
-    return ok and way or nil
-end
+function ns.Target() return ns.Addon() and U.ArrowWay() or nil end
 
 -- A line of a pin's tooltip that is its waypoint's title -> true, ours or nil (English). Any other line: false.
 function ns.TipTitle(s)

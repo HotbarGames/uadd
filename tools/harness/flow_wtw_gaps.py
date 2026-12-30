@@ -1,5 +1,6 @@
 """Step 8 of flow_wtw.py (UADD_WhatTheWhisper, Gaps.lua), on game A after login: the labels its enUS table lacks
-(the profile panel's rows, settings captions) and the History page's size line. Its cuts are in flow_wtw_steps.py."""
+(the profile panel's rows, settings captions) and the History page's size line. Its cuts are in flow_wtw_steps.py.
+Step 8b: the race and the class beside those labels (lesson 107 again: said fixed while they were English)."""
 import flow_wtw as F
 from flow_pawn_game import cyr, diff
 from loader import lua_str, txt
@@ -68,3 +69,45 @@ def gaps(check, c, M, E, A):
     check(f"{STEP} ({len(rows)} rows, {len(caps)} captions)", ok,
           (gap_row, [k for k in rows + caps if k not in ours][:3], first, bad[:3], sizes[:3], pop[:3]))
     return ok
+
+
+PEOPLE = "8b the profile panel's race and class in the glossary's word (a race it lacks: a source's), English held and off"
+KEEP = "8b a guild, a Battle.net friend's character and an unknown race stay as they are, named like a race or a class"
+NAMES = """
+local old = UADD.UALL.Text
+UADD.UALL.Text = function(en) if en == "Zorbel Skyborne" then return "Зорбельський небороджений" end return old(en) end
+LOCALIZED_CLASS_NAMES_MALE = LOCALIZED_CLASS_NAMES_MALE or {}
+LOCALIZED_CLASS_NAMES_MALE.WARLOCK, LOCALIZED_CLASS_NAMES_MALE.ROGUE = "Warlock", "Rogue"
+"""
+
+
+def people(check, c, M, E, A):
+    """The panel on made-up whispers. The addon's own redraw writes the English at each hold, off and on."""
+    c.lua.execute(NAMES.encode("utf-8"))
+
+    def who(*args):
+        M.who(*(lua_str(a) if a else None for a in args))
+        return set(txt(M.cells()).split("|")) - {"?"}
+
+    both, bad = {"Нежить", "Чорнокнижник"}, []
+    for args, want in ((("WARLOCK", "Scourge", "Undead", None), both), (("ROGUE", "Orc", None, None), {"Орк", "Розбійник"}),
+                       (("ROGUE", "NightElf", "Night Elf", None), {"Нічний ельф", "Розбійник"}),
+                       (("WARLOCK", "X", "Zorbel Skyborne", None), {"Зорбельський небороджений", "Чорнокнижник"})):
+        got = who(*args)
+        if got != want:
+            bad.append((args, got))
+    who("WARLOCK", "Scourge", "Undead")
+    for how, want in (("hold", {"Undead", "Warlock"}), ("release", both), ("off", {"Undead", "Warlock"}), ("on", both)):
+        M.key(how == "hold") if how in ("hold", "release") else M.uadd("wtw " + how)
+        M.wait(0.2)
+        got = set(txt(M.cells()).split("|")) - {"?"}
+        if got != want:
+            bad.append((how, got))
+    check(PEOPLE, not bad, bad[:3])
+    kept = [(a, g) for a, want in ((("WARLOCK", "Scourge", "Undead", "Orc"), both | {"<Orc>"}),
+                                   (("WARLOCK", "Scourge", "Undead", None, "Undead"), {"Undead"}),
+                                   (("WARLOCK", "Q", "Quobble", None), {"Quobble", "Чорнокнижник"}))
+            for g in [who(*a)] if g != want]
+    check(KEEP, not kept, kept[:3])
+    M.who(None, None, None, None)
+    return not bad and not kept

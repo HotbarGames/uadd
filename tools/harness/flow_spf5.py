@@ -65,8 +65,11 @@ MUTANTS = {
     "docky": ("Chat.lua", "return W.Maybe(s) or W.Docky(s) end", "return W.Maybe(s) end", 23),
     "landing": ("Docks.lua", "uk = Dock(s) or Landing(s) end", "uk = Dock(s) end", 23),
     # a bare game name on its pin (the owner's town name) is no longer let in; let in with no look at whose pin it is
-    "pinname": ("Chat.lua", "if kinds and Pin(U.Plain(s)) then return true end", "", 23),
+    "pinname": ("Chat.lua", "(Pin(p) or Capped(p))", "Capped(p)", 23),
     "pinowner": ("Chat.lua", 'rawget(owner, "portal")) then return nil end', 'rawget(owner, "portal")) then return ANYONE end', 23),
+    # a status it capitalised in code: no longer let in, or no longer read
+    "capgate": ("Chat.lua", "(Pin(p) or Capped(p))", "Pin(p)", 23),
+    "capline": ("Chat.lua", "uk = kinds and W.Capital(s)", "uk = nil", 23),
     # a name not known yet is no longer asked again while the tooltip shows
     "pinwait": ("Chat.lua", "Waited = function() return nameWait end", "Waited = function() return false end", 23),
     # step 24, the arrow's quest lines: no longer read by Objectives.lua

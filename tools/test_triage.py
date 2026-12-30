@@ -1,6 +1,7 @@
 """tools/triage.py (lesson 107) on made-up saved files and a made-up git history (no owner data, no addon's text):
 the narrowing, last seen against session loads, FIX DID NOT TAKE by the frame-word rule, verdicts (hidden rows, a
 "fixed" row seen after its commit), --mark, --brief, the refusals and exit codes, and mutants of (b) and (d).
+When a fix reached the game, and what may be marked fixed: tools/test_triage_push.py.
 
 Run: python3 -m unittest tools.test_triage
 """
@@ -59,6 +60,7 @@ def variant(old=None, new=None):
     f.commits = lambda folder, since: list(COMMITS) if folder == "UADD_Gizmo" else []
     f.haystack = lambda h, folder: HAY.get(h, "")
     f.commit_time = lambda h: dict((c[0], c[1]) for c in COMMITS + [("ccc3333", "2026-12-12 12:00", "")]).get(h)
+    f.pushes = lambda: []
     m = types.ModuleType("triage_variant")
     m.__file__ = triage.__file__
     exec(compile(src, triage.__file__, "exec"), m.__dict__)
@@ -205,6 +207,7 @@ class Main(Base):
     def test_mark_fixed_and_refusals(self):
         m = self.world(variant())
         m.fix.git = lambda *a: "aaa1111\n" if a[0] == "rev-parse" and a[3].startswith("aaa1111") else ""
+        m.fix.touched = lambda h: {"UADD_Gizmo"}
         rows, _ = self.rows(m)
         rid = {r["text"]: r["id"] for r in rows}
         self.assertEqual(self.main(m, "--mark", rid["Wobbly dial"], "fixed", "aaa1111")[0], 0)

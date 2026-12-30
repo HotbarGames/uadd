@@ -2,6 +2,11 @@
 --   * Labels its code draws through L though its enUS table lacks the key (its L then gives the key itself):
 --     the profile panel's rows (ProfilePanel.New, each panel's Refresh) and the settings captions (each fresh
 --     Options.BuildSchema). Ours is keyed "X." .. UADD.Hash(English); a key its enUS table has is never touched.
+--   * The race and the class in the profile panel's values: the client's own English names. Ours is the shared
+--     glossary's word (ClassicUA answers some of them in another sense: the elves as a people), else the core's name
+--     route (a race of Forever's own). Found by source, never by what a row says: a value is touched only while it is
+--     the race or the class its PlayerInfo gives for this whisper. A guild stands in < >, and a Battle.net friend's
+--     character name is never looked at (lesson 13).
 --   * The History page's size line: a template whose slot its Format.Bytes fills with its own English units, so
 --     Swap.lua leaves it English (sort u, lesson 15). Here the line is ours only when the size is in a unit we say
 --     (B, KB, MB); any other text keeps the whole line English (no half lines). Format.Bytes itself is never
@@ -21,9 +26,12 @@ local SIZE = "L.17d2f1f2"
 local UNITS = { { "^(%d+) B$", "%s Б" }, { "^(%d+%.%d) KB$", "%s КБ" }, { "^(%d+%.%d) MB$", "%s МБ" } }
 local FIELDS = { "label", "caption", "title" }
 
-local shown = setmetatable({}, { __mode = "k" })     -- a row label of ours -> { its English, ours }
+local WHOLE = { whole = true }
+
+local shown = setmetatable({}, { __mode = "k" })     -- a row label or value of ours -> { its English, ours }
 local panels = setmetatable({}, { __mode = "k" })    -- each profile panel seen (true: its Refresh is hooked)
 local news, schemas                                  -- { orig, fn } while ours wraps them
+local ids                                            -- a race's or class's English -> its glossary id
 
 local function Want()
     local W = ns.Swap
@@ -72,11 +80,61 @@ local function Rows(panel)
 end
 local SafeRows = Guarded(Rows)
 
+-- Ours for a race's or a class's name, or nil ("not now" too: asked again at its next Refresh).
+local function Name(en)
+    local words = U.Glossary
+    if not ids then
+        ids = {}
+        for id, e in pairs(words.entries) do
+            if id:find("^race%.") or id:find("^class%.") then
+                for _, x in ipairs(e.en or {}) do ids[x] = id end
+            end
+        end
+    end
+    if ids[en] then return words.Text(ids[en]) end
+    return (U.NameText(en, "text", WHOLE))
+end
+
+-- The race and the class it knows of this whisper's player, as its panel draws them; nil, nil: a Battle.net friend.
+local function Person(conv)
+    local a = ns.Swap.Addon()
+    local PI = a and a.PlayerInfo
+    if type(conv) ~= "table" or conv.isBN or type(PI) ~= "table" or type(PI.Get) ~= "function" then return nil end
+    local e = PI.Get(conv.id)
+    if type(e) ~= "table" then return nil end
+    local file, names = U.Plain(e.class), rawget(_G, "LOCALIZED_CLASS_NAMES_MALE")
+    return U.Plain(e.raceName) or U.Plain(e.race), file and type(names) == "table" and U.Plain(names[file]) or nil
+end
+
+local function Values(panel)
+    local rows = type(panel) == "table" and panel.rows
+    if type(rows) ~= "table" then return end
+    local race, class
+    if Want() then race, class = Person(panel.conv) end
+    for _, row in ipairs(rows) do
+        local fs = type(row) == "table" and row.value
+        if type(fs) == "table" and type(fs.GetText) == "function" then
+            local text = U.Plain(fs:GetText())
+            if shown[fs] and text ~= shown[fs][2] then shown[fs] = nil end    -- it wrote its own text since
+            if text and not shown[fs] and (text == race or text == class) then
+                local ua = Name(text)
+                if ua then
+                    fs:SetText(ua)
+                    shown[fs] = { text, ua }
+                end
+            end
+        end
+    end
+end
+local SafeValues = Guarded(Values)
+
 local function Panel(p)
     if type(p) ~= "table" or panels[p] or type(p.Refresh) ~= "function" then return end
     panels[p] = true
     hooksecurefunc(p, "Refresh", SafeRows)
+    hooksecurefunc(p, "Refresh", SafeValues)
     SafeRows(p)
+    SafeValues(p)
 end
 local SafePanel = Guarded(Panel)
 
@@ -192,7 +250,7 @@ function G.Remove()
     end
 end
 
--- Labels of ours shown now.
+-- Labels and values of ours shown now.
 function G.Count()
     local n = 0
     for _ in pairs(shown) do n = n + 1 end

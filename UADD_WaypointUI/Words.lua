@@ -128,29 +128,54 @@ function ns.Quest(en)
     return true, uk
 end
 
--- A navigation Shortest Path Forever gave to Waypoint UI (WaypointUIAPI, its own flag on it) is named after its goal:
--- a quest to take or turn in, a creature, an item. No quest is super-tracked then, so Quest can't tell it (the
--- owner's «A Missing Hand», 2026-12-29). A quest's title first, then the names. A name no source knows: false.
-local GOALS = { "npc", "item" }
-local WHOLE = { whole = true }
-local function Goal(en)
+-- A navigation another addon gave to Waypoint UI is named after a quest, an object, a creature or an item. No quest is
+-- super-tracked then, so Quest can't tell it (the owner's «A Missing Hand», 2026-12-29). Told by the pin's own flag:
+-- the addons below; TomTom's: the arrow's waypoint keeps who gave the title. No flag: typed, or an addon through the
+-- public API (WatchPins notes that call; Waypoint UI itself never uses it). Any other flag may hold the player's words.
+local FLAGS = { ShortestPathForever = true, GuidePin = true, APR_Waypoint = true, Dugis_Waypoint = true,
+    RestedXP_Waypoint = true, SilverDragon_Waypoint = true }
+local noted = setmetatable({}, { __mode = "k" })
+local function Nav()
     local api = rawget(_G, "WaypointUIAPI")
     local nav = type(api) == "table" and api.Navigation
-    if type(nav) ~= "table" or type(nav.GetUserNavigation) ~= "function" or not U.HasLatin(en) then return false end
+    return type(nav) == "table" and type(nav.GetUserNavigation) == "function" and nav or nil
+end
+-- The pin and its waypoint as TomTom keeps one ({ title, from }: core U.PinTitle), or the pin alone.
+local function Given()
+    local nav = Nav()
+    if not nav then return nil end
     local ok, pin = pcall(nav.GetUserNavigation)
-    if not ok or type(pin) ~= "table" or U.Plain(pin.flags) ~= "ShortestPathForever" or U.Plain(pin.name) ~= en then return false end
-    local route = U.UALL and U.UALL.Quest
-    if type(route) ~= "function" then return false end
-    local ok2, uk, wait = pcall(route, nil, en)
-    if ok2 and type(uk) == "string" and uk ~= "" and uk ~= en then return true, uk end
-    if ok2 and wait then return true, nil, true end
-    uk, wait = U.NameText(en, GOALS, WHOLE)
+    if not ok or type(pin) ~= "table" then return nil end
+    local flag = U.Plain(pin.flags)
+    if flag == "TomTom_Waypoint" then return pin, U.ArrowWay() end
+    if FLAGS[flag or ""] or pin.flags == nil and noted[pin] then return pin, { title = pin.name, from = flag or "?" } end
+    return pin
+end
+function ns.WatchPins()
+    local nav = Nav()
+    if not nav or ns.pinsWatched or type(nav.NewUserNavigation) ~= "function" then return end
+    ns.pinsWatched = true
+    hooksecurefunc(nav, "NewUserNavigation", function()
+        local ok, pin = pcall(nav.GetUserNavigation)
+        if not ok or type(pin) ~= "table" or pin.flags ~= nil then return end
+        noted[pin] = true
+        if ns.WordsWanted() then U.SafeCall(ns.Screen.Apply) end      -- its name was drawn inside that call
+    end)
+end
+local function Goal(en)
+    local pin, way = Given()
+    if type(way) ~= "table" or U.Plain(pin.name) ~= en then return false end
+    local uk, wait = U.PinTitle(en, way)
     if uk or wait then return true, uk, wait end
     return false
 end
+local function GoalKey()
+    local pin, way = Given()
+    return pin and tostring(U.Plain(pin.flags)) .. ":" .. tostring(type(way) == "table" and U.Plain(way.from)) or ""
+end
 
 -- A pin's name: the client's own word for a pin with no name (MAP_PIN), the tracked quest's title (Quest), its map's
--- name (Place) or Shortest Path Forever's goal (Goal), else nil (kept as it is).
+-- name (Place) or the name another addon gave it (Goal), else nil (kept as it is).
 -- Returns the Ukrainian, "wait", and whether it is the quest's title.
 local function Name(en)
     if en == rawget(_G, "MAP_PIN") then
@@ -174,10 +199,10 @@ function ns.Info(en)
     return uk, wait
 end
 
--- What a Place or Quest answer depends on (the waypoint's map, the player's map, the tracked quest), so a kept
--- answer is asked again when one changes.
+-- What a Place, Quest or Goal answer depends on (the waypoint's map, the player's map, the tracked quest, who gave the
+-- pin), so a kept answer is asked again when one changes.
 function ns.PlaceMaps()
-    local q = Tracked()
+    local q = tostring(Tracked()) .. ":" .. GoalKey()
     if type(C_Map) ~= "table" then return ":" .. tostring(q) end
     local ok, w = false, nil
     if type(C_Map.GetUserWaypoint) == "function" then ok, w = pcall(C_Map.GetUserWaypoint) end

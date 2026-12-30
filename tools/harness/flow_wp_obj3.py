@@ -10,7 +10,7 @@ bonus; the names answer at once. obj 16-20 run the real pinned ClassicUA and UAL
   at once, a new one without it waits and is ours after; 21 UALLF's hook comes later: its line takes the place once and
   stays, in combat with a grown count too, also when the hook is gone again; 22 Waypoint UI over Questie's tracker: the
   pinpoint is ours, held and off English, the quest's id reaches ClassicUA's API; 23 a pin with no name (the client's
-  MAP_PIN) in the footer; 24 a goal Shortest Path Forever gave to Waypoint UI: its quest's title or creature.
+  MAP_PIN) in the footer; 24 a goal Shortest Path Forever gave to Waypoint UI: its quest's title or creature; 25 by who gave it.
 python3 tools/harness/flow_wp_obj3.py [--prove]   the checks [each step with its fix cut in memory: each must FAIL]
 """
 import gc
@@ -160,9 +160,14 @@ def pinpoint(check, p):
 
 GOAL = r"""
 MAP_PIN = "Map Pin"
-WPNAV = nil
+WPNAV, TomTom = nil, { private = { GetCrazyArrowTarget = function() return WPWAY end } }
 WaypointUIAPI = { Navigation = { GetUserNavigation = function() return WPNAV end } }
 function WPGOAL(name, flags) WPNAV = name and { name = name, flags = flags } or nil end
+function WPARROW(name, from) WPGOAL(name, "TomTom_Waypoint") WPWAY = { 7001, 0, 0, title = name, from = from } end
+function WaypointUIAPI.Navigation.NewUserNavigation(o)      -- as the real one: its name is drawn inside the call
+    WPGOAL(o.name, o.flags) WUIWaypointFrame.Footer.InfoText:SetText(o.name) end
+UADD.UALL.IsAvailable = function() return true end
+HARNESS.ns.UADD_WaypointUI.WatchPins()
 """
 
 
@@ -190,19 +195,31 @@ def goals(check, p):
         S.put(M, "info", "Quix")
         S.put(M, "pin", "Quix")
         return got
-    typed = shown("Zibble's Lost Glove", None)
-    goal = [shown(n, "ShortestPathForever") for n in ("Zibble's Lost Glove", "Zorbel Medic", "Quobble Snout")]
+    typed, goal = shown("Zibble's Lost Glove", None), [shown(n, "ShortestPathForever") for n in ("Zibble's Lost Glove", "Zorbel Medic", "Quobble Snout")]
     ua = ["Рукавиця Зіббла", "Зорбельський медик", "Quobble Snout"]
     check("obj 24: Shortest Path Forever's goal: a quest's title and a creature ours, an unknown and a typed name kept",
           goal == [[x, x + grey] for x in ua] and typed == ["Zibble's Lost Glove", "Zibble's Lost Glove" + grey],
           (goal, typed))
+    en, got = "Zibble's Lost Glove", {}
     M.wait4(True)
-    G.WPGOAL(lua_str("Zibble's Lost Glove"), lua_str("ShortestPathForever"))
-    first = S.put(M, "info", "Zibble's Lost Glove")
+    L.execute("UADD.NameForget()")                  # the names core knows it by now
+    G.WPGOAL(lua_str(en), lua_str("ShortestPathForever"))
+    first = S.put(M, "info", en)
     M.wait4(False)
     M.wait(4)
     check("obj 24: a title not known yet: English, then ours with no new text from the addon",
-          (first, S.t(M, "info")) == ("Zibble's Lost Glove", ua[0]), (first, S.t(M, "info")))
+          (first, S.t(M, "info")) == (en, ua[0]), (first, S.t(M, "info")))
+    for who in ("Questie", "TomTom/way", "?", "TomTom/Quix", "OpenMap"):      # one text, one map: only its giver changes
+        G.WPARROW(lua_str(en), lua_str(who))
+        got[who] = [S.put(M, "pin", "Quix"), S.put(M, "pin", en + grey), S.put(M, "info", "Quix"), S.put(M, "info", en)][1::2]
+    check("obj 25: TomTom's arrow through Waypoint UI: an addon's title ours, one the player typed or was sent kept",
+          got == {w: [x + grey, x] for w, x in zip(got, (ua[0], en, ua[0], en, en))}, got)
+    G.WPGOAL(lua_str(en), None)
+    typed = S.put(M, "info", en)
+    L.execute('WaypointUIAPI.Navigation.NewUserNavigation({ name = "Zorbel Medic" })')
+    api, flag = S.t(M, "info"),[shown(en, f)[0] for f in ("Pathlab_Destination", "GuidePin")]
+    check("obj 25: a pin with no flag: ours when an addon gave it through the API; typed, or PathLab's: kept",
+          (typed, api, flag) == (en, ua[1], [en, ua[0]]), (typed, api, flag))
     check("obj 24: no Lua errors", not c.errors(), c.errors()[:2])
 
 
@@ -230,7 +247,6 @@ def run(check, facts=None, cuts=None):
 
 
 def run_checks(cuts=None):
-    """Every check of this file. Returns (checks, facts)."""
     checks = []
 
     def check(name_, ok, detail=""):
@@ -256,8 +272,12 @@ def proofs():
             ("obj 22", {W: ("pcall(route, part, id)", "pcall(route, part)")}),                  # no id passed
             ("obj 23", {W: ('if en == rawget(_G, "MAP_PIN") then', "if false then")}),
             ("obj 24", {W: ("if isGoal then return", "if false then return")}),                 # the goal never read
-            ("obj 24", {W: ('U.Plain(pin.flags) ~= "ShortestPathForever"', "false")}),          # any typed name too
-            ("obj 24", {W: ("if ok2 and wait then return true, nil, true end", "")})]           # a wait kept
+            ("obj 24", {W: ("if FLAGS[flag or \"\"] or pin.flags == nil and noted[pin] then", "if true then")}),   # typed too
+            ("obj 24", {W: ("if uk or wait then return true, uk, wait end", "if uk then return true, uk end")}),   # wait kept
+            ("obj 25", {W: ('if flag == "TomTom_Waypoint" then', "if false then")}),
+            ("obj 25", {W: ('tostring(Tracked()) .. ":" .. GoalKey()', "tostring(Tracked())")}),   # one text, another giver
+            ("obj 25", {W: ("noted[pin] = true\n", "\n")}),
+            ("obj 25", {W: ("then U.SafeCall(ns.Screen.Apply) end      --", "then end --")})]      # drawn inside the call
 
 
 if __name__ == "__main__":

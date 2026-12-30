@@ -14,7 +14,7 @@ local U = UADD.UALL
 local exact = U.Quest
 local uallfRoutes = { U.Item, U.Npc }   -- UALLF's own, taken before uall_cua.lua puts ClassicUA first
 
-U.RULES = 3   -- version of these lookup rules; part of the saved-cache signature (Names.lua)
+U.RULES = 4   -- version of these lookup rules; part of the saved-cache signature (Names.lua)
 
 local SMALL = {}
 for w in ("a an and as at but by for from in into of on or the to with"):gmatch("%a+") do SMALL[w] = true end

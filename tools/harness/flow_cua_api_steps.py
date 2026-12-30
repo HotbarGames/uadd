@@ -112,6 +112,11 @@ def both(c, ref, check, facts):
     check("both: the API misses: the probe answers; the probe misses too: UALLF answers",
           miss_probe[0] == F.cap(BY_ENGLISH[1], F.gloss(c, BY_ENGLISH[1])) and miss_probe[0] != ref[BY_ENGLISH]
           and miss_uallf[0] == ref[PAREN[:2]] and miss_uallf[0], f"{miss_probe} {miss_uallf}")
+    town, zone, both_ = ask(c, "Zone", "Kargath")[0], ask(c, "Zone", "Badlands"), ask(c, "Zone", "Kargath, Badlands")
+    odd = ask(c, "Zone", "Zz Nowhere Qq, Badlands")
+    check("both: '<town>, <zone>': the words each has alone (ClassicUA's zone), not UALLF's whole line; one unknown: none",
+          zone == (api(c, "Zone", "Badlands"), False) and both_ == (f"{town}, {zone[0]}", False) and odd == (None, False),
+          f"{both_} {odd}")
     options(c, ref, check)
     zs = g.ZoneTextString
     check("both: the game's zone text is never written by a lookup",

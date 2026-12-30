@@ -30,6 +30,7 @@ function ns.WordsWanted() return ns.On() and not U.originalShown end
 local function Begin()
     if not ns.On() then return end
     U.SafeCall(ns.Fonts.On)
+    U.SafeCall(ns.WatchPins)
     U.SafeCall(ns.Screen.Watch)
     U.SafeCall(ns.Screen.Apply)
     U.SafeCall(ns.Tooltip.Install)

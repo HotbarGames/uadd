@@ -43,3 +43,49 @@ function U.Place(en, zone, ...)
     end
     return uk
 end
+
+-- A waypoint's title given by an ADDON (Questie, a quest-pin addon, a node or rare finder: a quest's title, an object's,
+-- a creature's or an item's name), as TomTom keeps it: { title =, from = }, `from` the addon's own word for itself, "?"
+-- when it gave none. Told by that source, never by the words (lesson 13): a title typed with /way, sent in chat or made
+-- by TomTom's own menus has "TomTom/..." there (but "TomTom/poi": the game's quest), OpenMap's is the player's note,
+-- "Anon" is not known. An addon that follows the player's own waypoints (MIRROR) may repeat a typed title, so such a
+-- title stays while TomTom holds a waypoint of the player's with the very same one.
+local NOT_ADDON = { OpenMap = true, Anon = true, [""] = true }
+local MIRROR = { ShortestPathForever = true, Polestar = true }
+local NAMES, WHOLE = { "quest", "npc", "item", "zone" }, { whole = true }
+
+local function ByAddon(way)
+    local from = U.Plain(way.from)
+    if not from or NOT_ADDON[from] or way.corpse then return false end
+    return from == "TomTom/poi" or from:sub(1, 7) ~= "TomTom/"
+end
+local function Typed(en)
+    local T = rawget(_G, "TomTom")
+    local all = type(T) == "table" and rawget(T, "waypoints")
+    for _, ways in pairs(type(all) == "table" and all or {}) do
+        for _, way in pairs(type(ways) == "table" and ways or {}) do
+            if type(way) == "table" and way.title == en and not ByAddon(way) then return true end
+        end
+    end
+    return false
+end
+
+-- The Ukrainian of such a title, only when the whole of it is one name of the sources (the names core: ClassicUA, then
+-- UALL Forever); nil: it stays; nil, true: not known yet (ask again later, do not keep the answer).
+function U.PinTitle(en, way)
+    en = U.Plain(en)
+    if not en or type(way) ~= "table" or way.title ~= en or #en > 120 or en:find("[\n|]") then return nil end
+    local ok, by = pcall(function() return ByAddon(way) and not (MIRROR[way.from] and Typed(en)) end)
+    if not ok or not by then return nil end
+    return U.NameText(en, NAMES, WHOLE)
+end
+
+-- The waypoint TomTom's arrow points to (set before TomTom writes its title); a TomTom that does not tell: nil.
+function U.ArrowWay()
+    local T = rawget(_G, "TomTom")
+    local private = type(T) == "table" and rawget(T, "private")
+    local get = type(private) == "table" and private.GetCrazyArrowTarget
+    if type(get) ~= "function" then return nil end
+    local ok, way = pcall(get)
+    return ok and way or nil
+end

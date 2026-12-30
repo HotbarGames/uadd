@@ -120,10 +120,10 @@ A: all modules; P: some/once.
 - 92 A Twin hash: HashTwins.lua, U.HashAlt
 - 97 P Row left EN: why by hash
 - 104+ A Drawn text (/uadd audit, tips), all addons (coverage_list)
-- 107 A Fix ends in player data (triage.py)
+- 107+ A Fix ends in player data, from its push (triage.py)
 - 108 A Why EN: U.Lost
 - 111 A Line-range rules: PIN=pin
-- 117+ A Addon newer in game: updated_addons.py (hook); its new texts are EN till an update run
+- 117+ A Addon newer in game: updated_addons.py (hook); its new texts are EN till update
 - 112 A Tests: 1 game in RAM
 
 ## New addon, release

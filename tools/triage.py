@@ -7,8 +7,8 @@ tools/missed.py listed them among hundreds of rows. This tool sorts the rows, so
 It reads the files tools/missed.py reads (or the UADD.lua paths given) and the git log, then prints:
   (a) DEAD OR OFF MODULES (tools/health_dead.py): a module that draws no Ukrainian in the installed UADD.
   (b) FIX DID NOT TAKE (tools/triage_fix.py): a commit to a module's folder after which the module still shows
-      English rows of a frame the commit names, seen in a session loaded after it; and each row marked
-      "fixed <hash>" seen in a session loaded after that commit.
+      English rows of a frame the commit names, seen in a session loaded after it reached the game (its push,
+      else the commit time); and each row marked "fixed <hash>" seen in a session loaded after that.
   (c) NEW ROWS (tools/triage_rows.py): rows without a verdict, grouped by module and frame, each with a stable id;
       "new" ones were seen after the last triage. A module's STAY texts and the shared tooltips' rows are left out.
   (d) Verdicts: local/triage.tsv (git-ignored: id, verdict, date). A row with a verdict is not shown in (c);
@@ -17,7 +17,9 @@ Exit: 3 while (a) has a line, else 1 while (b) has a line or (c) a row, 0 when n
 
   python3 tools/triage.py [UADD.lua ...] [--module KEY]   the report (--module: every row of one module)
   python3 tools/triage.py --mark ID|KEY ... VERDICT        VERDICT: ours-fix, on-purpose, not-ours,
-                                                           name-no-source, or fixed HASH (KEY: all its rows in (c))
+                                                           name-no-source, or fixed HASH (KEY: all its rows in (c)).
+                                                           HASH must change the row's module; a fix made only in the
+                                                           core: fixed HASH --core
   python3 tools/triage.py --brief                          one line for a hook, fast: new rows since the last triage
 Account folders are never printed. Standard library only."""
 import os
@@ -144,6 +146,8 @@ def brief(files):
 
 def mark(args, rows):
     """--mark ID|KEY ... VERDICT: returns the exit code."""
+    core, full, targets = "--core" in args, None, None
+    args = [a for a in args if a != "--core"]
     if len(args) >= 3 and args[-2] == "fixed":
         targets = args[:-2]
         full = fix.git("rev-parse", "--verify", "--short", args[-1] + "^{commit}").strip()
@@ -153,8 +157,8 @@ def mark(args, rows):
         verdict = "fixed " + full
     elif len(args) >= 2 and args[-1] in KINDS:
         verdict, targets = args[-1], args[:-1]
-    else:
-        print("usage: --mark ID|KEY ... (%s | fixed HASH)" % " | ".join(KINDS))
+    if not targets or (core and not full):
+        print("usage: --mark ID|KEY ... (%s | fixed HASH [--core])" % " | ".join(KINDS))
         return 2
     by_id = {r["id"]: r for r in rows}
     verdicts = read_verdicts()
@@ -167,6 +171,10 @@ def mark(args, rows):
         else:
             print("no row or module %s in the saved file" % t)
             return 2
+    why = full and fix.cannot_fix([by_id[rid] for rid in dict.fromkeys(pick)], full, core)
+    if why:
+        print(why)
+        return 2
     write_verdicts([(rid, verdict) for rid in dict.fromkeys(pick)])
     print("marked %d rows: %s" % (len(dict.fromkeys(pick)), verdict))
     return 0

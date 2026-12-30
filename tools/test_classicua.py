@@ -73,6 +73,8 @@ def world(source, stack="Interface/AddOns/ClassicUA/scripts/frame_hooks.lua:870"
     L = LUA.LuaRuntime(unpack_returned_tuples=True)
     L.execute(WORLD)
     L.globals().STACK = stack
+    routes = read(os.path.join(REPO, "UADD", "Routes.lua"))       # the TOC loads it before uall_cua.lua; its pair rule
+    L.execute("local U = UADD.UALL\n" + routes[routes.index("local COMMA"):])
     L.execute(source)
     L.execute("FIRE()")
     return L
@@ -120,6 +122,8 @@ def behaviour_problems(source):
         out.append("ClassicUA's answer is not used first")
     if zone(L, "Linen Cloth", "Item") != "Лляна тканина":
         out.append("a name in small letters keeps them though the English has a capital")
+    if zone(L, "Zorbel, Durotar") != "UALLF:Zorbel, Дуротар":
+        out.append("'<town>, <zone>' is not made of its parts, ClassicUA's word first")
     calls = L.globals().CALLS
     for en in ("[Durotar]", "Durotar (1-10)", "Durotar|r", "Duro\ntar", " Durotar", "Durotar "):
         zone(L, en)

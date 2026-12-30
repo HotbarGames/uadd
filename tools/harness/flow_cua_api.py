@@ -99,6 +99,8 @@ CUTS = {
              '        end\n    end\n', "", "cuaapi: both: a spell '(Rank N)' by id"),
     "suffix": ("UADD/cua_api.lua", '    if kind == "item" and en and en:find(" of ", 1, true) then\n',
                "    if false then\n", "cuaapi: both: an item ' of ...' by id"),
+    "town": ("UADD/uall_cua.lua", 'if kind == "zone" then ua, wait = U.TownZone(en, Word, uallf) end', "",
+             "cuaapi: both: '<town>, <zone>'"),
 }
 
 

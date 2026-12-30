@@ -110,6 +110,7 @@ local function Capital(one)
     local w = (n and n >= 208 and n <= 210) and 2 or 1
     return U.UpperUk(sub(uk, 1, w)) .. sub(uk, w + 1)
 end
+W.Capital = Capital      -- a whole line it capitalised (a dock's status with no middle dot): Chat.lua, by the pin
 local function Glued(s)
     local out, n, any, pos = {}, 0, false, 1
     while pos <= #s + 1 do

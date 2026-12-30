@@ -1,7 +1,8 @@
 """FIX DID NOT TAKE for tools/triage.py (lesson 107): a commit to a module's folder (UADD_<Folder>/) after which the
-module still shows English rows, seen in a game session that loaded after the commit, on a frame whose word (5+
+module still shows English rows, seen in a game session that loaded after the fix reached the game, on a frame whose word (5+
 letters, not generic, not the addon's own name) is in the commit's changed lines of that folder or its message. Also
-each row marked "fixed <hash>" and seen in a session loaded after that commit. Standard library only."""
+each row marked "fixed <hash>" and seen in a session loaded after it. A fix reaches the game with its push (the hook
+installs it), often an hour after its commit: reached(). Standard library only."""
 import os
 import re
 import subprocess
@@ -92,13 +93,54 @@ def commits(folder, since):
         touched = {p.split("/")[0] for st in status for p in st[1:] if p.startswith("UADD_")}
         made = any(st[0] == "A" and st[-1] == "%s/%s.toc" % (folder, folder) for st in status)
         if h and ct.isdigit() and len(touched) <= MAX_FOLDERS and not made:
-            out.append((h, time.strftime("%Y-%m-%d %H:%M", time.gmtime(int(ct))), subj))
+            out.append((h, reached(h), subj))
     return out
+
+
+def utc(ct):
+    return time.strftime("%Y-%m-%d %H:%M", time.gmtime(int(ct)))
 
 
 def commit_time(h):
     ct = git("show", "-s", "--format=%ct", h).strip()
-    return time.strftime("%Y-%m-%d %H:%M", time.gmtime(int(ct))) if ct.isdigit() else None
+    return utc(ct) if ct.isdigit() else None
+
+
+def pushes():
+    """[(UTC time, hash)], oldest first: each move of origin/main this clone's reflog knows."""
+    out = re.findall(r"^(\w+)\t.*@\{(\d+)", git("reflog", "show", "origin/main", "--date=unix", "--format=%H%x09%gd"), re.M)
+    return [(utc(t), h) for h, t in reversed(out)]
+
+
+def reached(h):
+    """When commit h reached the game (UTC): the first push of origin/main that contains it, as each push installs
+    main; the commit time when the reflog has no such push (none kept, made before its first line, not pushed)."""
+    made, moves = commit_time(h), pushes()
+    if made and moves and made >= moves[0][0]:
+        for when, tip in moves:
+            if when >= made and git("merge-base", h, tip).strip() == git("rev-parse", h + "^{commit}").strip():
+                return when
+    return made
+
+
+def touched(h):
+    """The top folders whose code a commit changed ("UADD" is the core). A TOC (every release bumps them all) or a
+    text page fixes no text on screen."""
+    names = git("show", "--name-only", "--format=", h).splitlines()
+    return {p.split("/")[0] for p in names if "/" in p and not p.endswith((".toc", ".md", ".txt"))}
+
+
+def cannot_fix(rows, h, core=False):
+    """Why these rows cannot be marked "fixed h", or "": h must change the code of each row's module, or, said on
+    purpose (core: the --core flag), of the core that draws for every module."""
+    got, fmap = touched(h), folders()
+    out = [r for r in rows if fmap.get(r["mod"]) not in got]
+    ids = ", ".join("%s (%s)" % (r["id"], r["mod"]) for r in out)
+    if out and "UADD" not in got:
+        return "refused: %s changed no code of the module or the core for: %s" % (h, ids)
+    if out and not core:
+        return "refused: %s changed only the core for: %s. If that is the fix, add --core" % (h, ids)
+    return "refused: --core is not needed, %s changed each row's module" % h if core and not out else ""
 
 
 def haystack(h, folder):
@@ -136,7 +178,7 @@ def not_taken(rows, verdicts, loads, fmap, now=None):
         v = verdicts.get(r["id"])
         if v and v[0].startswith("fixed "):
             h = v[0].split()[1]
-            when = commit_time(h)
+            when = reached(h)
             if when and after(r, when, loads, start):
                 latest[r["id"]] = max(latest.get(r["id"], ("",)), (when, r["mod"], h, "marked fixed by this commit"))
     groups = {}

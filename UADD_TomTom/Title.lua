@@ -1,5 +1,5 @@
--- UADD - TomTom: the arrow's title and a pin tooltip's title, when it is a waypoint named after its map (and on the
--- arrow a title TomTom itself gave: ChatTitles.lua).
+-- UADD - TomTom: the arrow's title and a pin tooltip's title, when it is a waypoint named after its map (and a title
+-- TomTom itself or another addon gave, told by its waypoint: ChatTitles.lua).
 --
 -- OpenMap gives TomTom its map's English name as the title of a pin with no note (C_Map.GetMapInfo().name).
 -- It is a game name: ours from ClassicUA or UALL Forever (core U.Place), only when it is the name of the
@@ -73,8 +73,12 @@ function Title.OnText(fs, text)
     local way = ns.Target()                                         -- typed or TomTom's own: its waypoint tells
     if en ~= Title.ken or Title.map ~= Title.kmap or way ~= Title.kway then
         if en == Title.wen and Title.later then return end          -- asked already; the timer asks again
-        local uk, wait = ns.TitleWord(en, way), nil                 -- TomTom's own title: ChatTitles.lua
-        if not uk then uk, wait = ns.Place(en, Title.map, UserMap()) end
+        if way ~= Title.tway then Title.tway, Title.tries = way, 0 end   -- another waypoint: its own 10 tries
+        local uk, wait = ns.TitleWord(en, way)                      -- TomTom's own title, an addon's: ChatTitles.lua
+        if not uk then
+            local place, w = ns.Place(en, Title.map, UserMap())
+            uk, wait = place, not place and (wait or w)
+        end
         if wait and CanWait() then                                  -- after 10 tries: English, kept
             Title.wen = en
             Title.Later()
@@ -99,7 +103,8 @@ end
 
 function Title.Later()
     if Title.later or not CanWait() then return end
-    Title.later, Title.tries = true, Title.tries + 1
+    local fight = InCombatLockdown and InCombatLockdown()      -- in combat a name waits for its end: not a try
+    Title.later, Title.tries = true, Title.tries + (fight and 0 or 1)
     C_Timer.After(3, Guard(function()
         Title.later, Title.wen = false, nil
         if ns.On() then Title.Redo() end

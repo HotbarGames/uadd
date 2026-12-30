@@ -3,7 +3,7 @@ fresh game with one fix of the module cut out (in memory, flow_wtw.lua M.cut).""
 import flow_wtw as F
 from flow_pawn_game import cyr, diff
 from flow_wtw_faults import faults, refaults  # noqa: F401  (flow_wtw.py calls S.faults, S.refaults)
-from flow_wtw_gaps import gaps
+from flow_wtw_gaps import gaps, people
 from flow_wtw_texts import STEPS
 import flow_wtw_lines as LN
 from loader import lua_str, txt
@@ -193,7 +193,7 @@ def export(check, c, M, E, A):
 
 def steps(check, facts, c, M, E, A):
     F.E_PATHS = facts.get("E_paths")
-    for fn in (loop, locale, once, copies, stay, combat, langcombat, dups, export, gaps, LN.zone, LN.windows,
+    for fn in (loop, locale, once, copies, stay, combat, langcombat, dups, export, gaps, people, LN.zone, LN.windows,
                LN.titlefont):
         fn(check, c, M, E, A)
     font(check, c, M, E, A, facts)
@@ -238,6 +238,12 @@ CUTS = {
     "gapsunits": ("Gaps.lua", '{ "^(%d+%.%d) KB$", "%s КБ" }, ', "", gaps),
     "gapssize": ("Gaps.lua", "        SizeRow(spec)\n", "", gaps),
     "gapsnew": ("Gaps.lua", "        P.New = news.fn\n", "", gaps),
+    # the race and the class: not looked at; ours also while held or off; a friend's character taken for a race
+    "people": ("Gaps.lua", '    hooksecurefunc(p, "Refresh", SafeValues)\n', "", people),
+    "peopleheld": ("Gaps.lua", "    if Want() then race, class = Person(panel.conv) end\n",
+                   "    race, class = Person(panel.conv)\n", people),
+    "peoplebn": ("Gaps.lua", " or conv.isBN or type(PI)", " or type(PI)", people),
+    "peopleroute": ("Gaps.lua", '    return (U.NameText(en, "text", WHOLE))\n', "    return nil\n", people),
     **LN.CUTS,
 }
 E_PATHS = None

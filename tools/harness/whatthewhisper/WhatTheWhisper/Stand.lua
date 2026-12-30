@@ -141,18 +141,29 @@ end
 for i = 1, math.floor(#(feed.dialogs or {}) / 2) do S.buildDialog(i) end
 
 -- Its profile panel (UI/ProfilePanel.lua): New copies the methods onto a hidden frame; Refresh draws one row
--- label per field through L (rows reused), and skips a hidden panel. The fields' labels come from the feed.
+-- label per field through L (rows reused), and skips a hidden panel. The fields' labels come from the feed. Beside each
+-- its value, as its fields give them: the class, race and guild PlayerInfo knows; a Battle.net friend's character.
 local P = {}
+S.people = {}
+ns.PlayerInfo = { Get = function(id) return S.people[id] end }
+local function Value(conv, k)
+    local e = conv and ns.PlayerInfo.Get(conv.id) or {}
+    if conv and conv.isBN then return conv.character end
+    return k == "Class" and (LOCALIZED_CLASS_NAMES_MALE or {})[e.class] or k == "Race" and (e.raceName or e.race)
+        or k == "Guild" and e.guild and "<" .. e.guild .. ">" or "?"
+end
 function P:Refresh()
     if not self:IsShown() then return end
     for i, k in ipairs(feed.profile or {}) do
         local row = self.rows[i]
         if not row then
-            row = { label = self:CreateFontString(nil, "ARTWORK") }
+            row = { label = self:CreateFontString(nil, "ARTWORK"), value = self:CreateFontString(nil, "ARTWORK") }
             row.label:SetFontObject(font)
+            row.value:SetFontObject(font)
             self.rows[i] = row
         end
         row.label:SetText(L[k])
+        row.value:SetText(Value(self.conv, k))
     end
 end
 function P:Relocalize() self:Refresh() end

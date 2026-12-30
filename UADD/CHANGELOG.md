@@ -14,6 +14,8 @@
 - Dialogue UI: рядки, що лишались англійською, коли з джерел стоїть тільки ClassicUA, тепер українською.
 - OneForAll: назви заклять у вікні вчителя, що інколи лишались англійською, тепер українською.
 - Leatrix Plus: повідомлення про міцність після смерті разом зі слотами тепер українською. Приємніше від цього не стало.
+- TomTom і Waypoint UI: назви завдань, предметів і речей на стрілці та мітках, які ставлять інші аддони, тепер українською. Те, що пишеш сам, лишається як є.
+- WhatTheWhisper: раса й клас у картці співрозмовника тепер українською.
 
 ---
 
@@ -29,6 +31,8 @@ Fixed:
 - Dialogue UI: lines that stayed in English with only ClassicUA installed are now in Ukrainian.
 - OneForAll: spell names in the trainer window that sometimes stayed in English are now in Ukrainian.
 - Leatrix Plus: the durability message after a death, worn slots included, is now in Ukrainian. It is no more pleasant for that.
+- TomTom and Waypoint UI: names of quests, items and objects on the arrow and on pins set by other addons are now in Ukrainian. What you type yourself stays as it is.
+- WhatTheWhisper: race and class in the other player's card are now in Ukrainian.
 
 ## 1.6.5
 

@@ -178,3 +178,31 @@ reading tries the next; a flow has each word of such a set, not one of them. The
 goal pin's tooltip, so the reader sits where every window asks (Words.lua's Look), not in the tracker's. Check:
 `python3 tools/harness/flow_spf.py --prove` (docktower, corpse, docked, stepwait) and `tools.test_spf_text`
 (test_place_words: the addon's own place words are in Docks.lua's OWN).
+
+**Lesson 107 again, a fix marked done by a commit that never touched the addon, and judged by commit time (triage,
+2026-12-29).** 19 rows were marked `fixed <hash>` with a commit that changed nothing in their modules, so nobody looked
+at them again: the race and the class in WhatTheWhisper's profile panel stayed English (only the labels beside them were
+ours). And a fix was judged from its commit, while the game gets it only at the push: rows of a session on the old build
+read as "did not take". Rule: a row is fixed only by a commit that changed its module or, said out loud, the core; a fix
+counts from the moment it reached the game. Fix: `tools/triage_fix.py` (`reached`: the time origin/main moved to it, from
+the reflog, else the commit time; `cannot_fix`: `--mark ... fixed` refuses and names the rows, `--core` when only the
+core changed), `UADD_WhatTheWhisper/Gaps.lua` (Values). A label turned is half a row: look at the value beside it too.
+Check: `tools.test_triage_push`, `python3 tools/harness/flow_wtw.py --prove` (people*).
+
+**Lesson 34 again, a pin's title is told by who gave it (TomTom's arrow, Waypoint UI, 2026-12-31).** Object and quest
+names stayed English on both, seen again and again: TomTom's module turned only its own titles and map names, Waypoint
+UI's only one addon's goals. Many addons set such pins. Rule: read the source, never the words (lesson 13): TomTom keeps
+the giver in the waypoint's `from`, Waypoint UI in the pin's `flags`. An addon's title goes through the core
+(`U.PinTitle`: whole quest, creature, object, item, zone names); typed, sent, a note or unknown: as it is. An addon that
+follows the player's own waypoint repeats a typed title: it stays too. The text's cache holds the giver in its key, and
+each waypoint has its own tries. Check: `flow_tomtom_place.py --prove` (place 8), `flow_wp_obj3.py --prove` (obj 24, 25).
+
+**Lesson 50 again, a line the addon capitalises in code (Shortest Path Forever's dock status, 2026-12-31).** Our words
+had it in small letters, and the capital form was read only inside a line joined with a dot. Rule: for each `:upper()`
+on a first letter in the addon's code, the whole line is a form too, for every word of that kind; only on the addon's
+own info pins. Check: `python3 tools/harness/flow_spf.py --prove` (capgate, capline).
+
+**Lesson 25 again, "<town>, <zone>" (2026-12-31).** UALL Forever has such pairs as one entry, ClassicUA only the parts,
+so the pair showed another word than the zone alone. Rule: with both sources a pair is made of its parts, each by the
+usual order (`U.TownZone`); a part nobody knows: the whole entry or English. A new order needs a new `U.RULES`, or saved
+names keep the old word. Check: `python3 tools/harness/flow_cua_api.py --prove` (town).
