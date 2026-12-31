@@ -109,6 +109,19 @@ class Push(T.Base):
         rid = self.rows(m)[0][0]["id"]
         self.assertEqual(self.main(m, "--mark", rid, "not-ours", "--core")[0], 2)       # --core is for a fix only
 
+    def test_name_with_a_source(self):
+        """name-no-source is refused for a name UALL Forever or ClassicUA has, whole mark or nothing written."""
+        def codes(m):
+            m.fix.source_has = lambda w: w == "Wobbly dial"
+            rid = {r["text"]: r["id"] for r in self.rows(m)[0]}
+            dial, lever = rid["Wobbly dial"], rid["Wobbly lever"]
+            out = [self.main(m, "--mark", *ids, verdict)[0] for ids, verdict in (
+                ((dial,), "name-no-source"), ((lever, dial), "name-no-source"), ((lever,), "name-no-source"),
+                ((dial,), "ours-fix"))]
+            return out, m.read_verdicts().get(dial, ("",))[0]
+        self.assertEqual(codes(self.tool()), ([2, 2, 0, 0], "ours-fix"))
+        self.assertNotEqual(codes(self.tool('if source_has(r["text"])]', "if False]")), ([2, 2, 0, 0], "ours-fix"))
+
     def test_mutants(self):
         for name, (old, new) in MUTANTS.items():
             with self.subTest(mutant=name):

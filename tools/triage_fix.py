@@ -139,8 +139,23 @@ def cannot_fix(rows, h, core=False):
     if out and "UADD" not in got:
         return "refused: %s changed no code of the module or the core for: %s" % (h, ids)
     if out and not core:
-        return "refused: %s changed only the core for: %s. If that is the fix, add --core" % (h, ids)
+        return ("refused: %s changed no code of the module, only the core, for: %s. These rows stay open (ours-fix), "
+                "unless you can name the core line in that commit that draws this very text: only then --core") % (h, ids)
     return "refused: --core is not needed, %s changed each row's module" % h if core and not out else ""
+
+
+def source_has(word):
+    """Upper case does not matter: a frame may draw a name in capitals."""
+    import coverage_src
+    return word.lower() in {w.lower() for w in coverage_src.ui_words() | coverage_src.game_names()}
+
+
+def named(rows):
+    """Why these rows cannot be marked name-no-source, or "": UALL Forever or ClassicUA has the name, so the English on
+    screen is ours to fix (2026-12-31: a blind test hid 19 such rows in every full run, and 2 of our own 6 were wrong)."""
+    out = [r for r in rows if source_has(r["text"])]
+    return "refused: UALL Forever or ClassicUA has the name, so it is ours-fix: %s" % ", ".join(
+        "%s (%s)" % (r["id"], r["text"]) for r in out) if out else ""
 
 
 def haystack(h, folder):

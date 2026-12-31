@@ -187,6 +187,9 @@ read as "did not take". Rule: a row is fixed only by a commit that changed its m
 counts from the moment it reached the game. Fix: `tools/triage_fix.py` (`reached`: the time origin/main moved to it, from
 the reflog, else the commit time; `cannot_fix`: `--mark ... fixed` refuses and names the rows, `--core` when only the
 core changed), `UADD_WhatTheWhisper/Gaps.lua` (Values). A label turned is half a row: look at the value beside it too.
+The same day "name-no-source" hid rows too: 2 of our 6 had a name in the sources, and in a blind test every full run
+hid all 19. `--mark ... name-no-source` now looks the name up and refuses (`named`): 18 of 19 right in 3 runs of 3; a
+line in the skill's text changed nothing. A verdict that closes a row is checked by the tool, not trusted.
 Check: `tools.test_triage_push`, `python3 tools/harness/flow_wtw.py --prove` (people*).
 
 **Lesson 34 again, a pin's title is told by who gave it (TomTom's arrow, Waypoint UI, 2026-12-31).** Object and quest

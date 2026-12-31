@@ -171,7 +171,8 @@ def mark(args, rows):
         else:
             print("no row or module %s in the saved file" % t)
             return 2
-    why = full and fix.cannot_fix([by_id[rid] for rid in dict.fromkeys(pick)], full, core)
+    chosen = [by_id[rid] for rid in dict.fromkeys(pick)]
+    why = fix.cannot_fix(chosen, full, core) if full else fix.named(chosen) if verdict == "name-no-source" else ""
     if why:
         print(why)
         return 2
